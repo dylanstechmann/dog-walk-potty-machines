@@ -1,0 +1,265 @@
+{
+  "schema": "dog-walk-potty-machines/safety-wiring-netlist/1",
+  "schema_version": 1,
+  "machine_id": "d05",
+  "code": "D05",
+  "display_name": "D05 Zero-Electronics Passive Gravity-Slat Unit",
+  "architecture_class": "zero_electronics_pure_mechanical_interlock",
+  "schematic_svg_path": "docs/schematics/d05_safety_schematic.svg",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "hardware_status": "unmeasured",
+  "bench_measurements": [],
+  "power_domains": [
+    {
+      "domain_id": "DOM-KINETIC",
+      "name": "Dog-Powered Kinetic Drive Domain (0 W)",
+      "nominal_rating": "0 V, 0 W \u2014 dog stride drives curved slat-mill against passive eddy-current flywheel",
+      "safety_isolated": true
+    },
+    {
+      "domain_id": "DOM-MECH-INT",
+      "name": "Deck-Weight Mechanical Occupancy Interlock",
+      "nominal_rating": "4x 25 N preload springs drive CNC POM-C cam physically blocking pedal shaft when occupied",
+      "safety_isolated": true
+    },
+    {
+      "domain_id": "DOM-WASTE-SEAL",
+      "name": "Spring-Closed Airtight Waste Trapdoor & Passive Charcoal",
+      "nominal_rating": "Foot-pedal crank + torsion return spring + gravity urine siphon + 0.9 kg charcoal chimney",
+      "safety_isolated": true
+    }
+  ],
+  "components": [
+    {
+      "id": "PAW_DRV",
+      "label": "Dog-Paced Curved Slat Deck",
+      "domain": "DOM-KINETIC",
+      "safety_role": "passive_mechanical",
+      "spec": "20 curved elastomer slats (<= 3.5 mm gap), 0 motors, instant stop when dog pauses",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "EDDY1",
+      "label": "Copper Eddy-Current Brake",
+      "domain": "DOM-KINETIC",
+      "safety_role": "passive_mechanical",
+      "spec": "6 mm C110 copper flywheel + adjustable neodymium drag caliper (self-limiting speed)",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "WT_SPR",
+      "label": "25 N Deck-Weight Springs",
+      "domain": "DOM-MECH-INT",
+      "safety_role": "passive_mechanical",
+      "spec": "4x compression springs sense >= 4 kg dog weight on deck without electronics",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "CAM_LCK",
+      "label": "POM-C Mechanical Latch Cam",
+      "domain": "DOM-MECH-INT",
+      "safety_role": "passive_mechanical",
+      "spec": "10 mm CNC POM-C latch physically blocks foot-pedal rotation whenever deck is loaded",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "PEDAL1",
+      "label": "Mechanical Foot-Pedal Crank",
+      "domain": "DOM-WASTE-SEAL",
+      "safety_role": "actuator",
+      "spec": "Owner-actuated 6061-T6 crank linkage rotating airtight waste drum",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "DRUM1",
+      "label": "Spring-Closed Rotary Drum",
+      "domain": "DOM-WASTE-SEAL",
+      "safety_role": "passive_mechanical",
+      "spec": "EPDM-gasketed rotary trapdoor returned closed by dual stainless torsion springs",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "CHAR1",
+      "label": "0.9 kg Charcoal Chimney",
+      "domain": "DOM-WASTE-SEAL",
+      "safety_role": "passive_mechanical",
+      "spec": "Passive diffusion charcoal odor vent + gravity siphon urine trap (0 CFM, 0 W)",
+      "hardware_status": "unmeasured"
+    }
+  ],
+  "nets": [
+    {
+      "net_id": "NET-D05-K1",
+      "from_id": "PAW_DRV",
+      "to_id": "EDDY1",
+      "signal_type": "mechanical_link",
+      "label": "Passive Eddy Drag"
+    },
+    {
+      "net_id": "NET-D05-M1",
+      "from_id": "PAW_DRV",
+      "to_id": "WT_SPR",
+      "signal_type": "mechanical_link",
+      "label": "Dog Load Deflection"
+    },
+    {
+      "net_id": "NET-D05-M2",
+      "from_id": "WT_SPR",
+      "to_id": "CAM_LCK",
+      "signal_type": "safety_sto",
+      "label": "Physical Latch Engage"
+    },
+    {
+      "net_id": "NET-D05-M3",
+      "from_id": "CAM_LCK",
+      "to_id": "PEDAL1",
+      "signal_type": "safety_sto",
+      "label": "Blocks Pedal Shaft"
+    },
+    {
+      "net_id": "NET-D05-W1",
+      "from_id": "PEDAL1",
+      "to_id": "DRUM1",
+      "signal_type": "mechanical_link",
+      "label": "Manual Dump Stroke"
+    },
+    {
+      "net_id": "NET-D05-W2",
+      "from_id": "DRUM1",
+      "to_id": "CHAR1",
+      "signal_type": "mechanical_link",
+      "label": "Sealed Drop & Vent"
+    }
+  ],
+  "single_fault_fmea": [
+    {
+      "fault_id": "FMEA-D05-01",
+      "scenario": "Owner steps on foot pedal while dog is still standing on deck",
+      "affected_components": [
+        "WT_SPR",
+        "CAM_LCK",
+        "PEDAL1"
+      ],
+      "hardware_mitigation": "Deck deflection engages 10 mm POM-C mechanical latch cam directly onto pedal shaft, physically preventing drum rotation.",
+      "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D05-02",
+      "scenario": "Whole-house electrical power outage",
+      "affected_components": [
+        "PAW_DRV",
+        "DRUM1",
+        "CHAR1"
+      ],
+      "hardware_mitigation": "0 W purely mechanical design has zero electrical dependencies and operates normally.",
+      "residual_risk": "none_electrical",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D05-03",
+      "scenario": "Dog accelerates rapidly or abruptly stops trotting",
+      "affected_components": [
+        "PAW_DRV",
+        "EDDY1"
+      ],
+      "hardware_mitigation": "Velocity-proportional eddy-current drag smoothly damps overspeed while dog-paced inertia stops naturally without dragging paws.",
+      "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D05-04",
+      "scenario": "Owner releases foot pedal mid-stroke",
+      "affected_components": [
+        "PEDAL1",
+        "DRUM1"
+      ],
+      "hardware_mitigation": "Dual stainless torsion return springs automatically snap the EPDM-gasketed rotary drum back to sealed closed position.",
+      "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D05-05",
+      "scenario": "Charcoal bed saturation over weeks without active fan",
+      "affected_components": [
+        "CHAR1",
+        "DRUM1"
+      ],
+      "hardware_mitigation": "Gasketed drum + gravity urine siphon trap remain primary odor barriers; top-lift cartridge enables tool-free charcoal media swap.",
+      "residual_risk": "medium_odor_or_service_notice",
+      "hardware_status": "unmeasured"
+    }
+  ],
+  "ctp_traceability": [
+    {
+      "test_id": "CTP-01",
+      "title": "Mechanical Weight-Latch Lockout Proof",
+      "target_criteria": "Pedal resists 150 N foot force without rotating drum under 5 kg dummy deck load",
+      "verified_components": [
+        "WT_SPR",
+        "CAM_LCK",
+        "PEDAL1"
+      ],
+      "hardware_status": "unmeasured",
+      "bench_measurements": []
+    },
+    {
+      "test_id": "CTP-02",
+      "title": "Slat-Gap & Roller Shroud Pinch Proof",
+      "target_criteria": "<= 3.5 mm slat gap gauge pass + zero exposed roller nip points",
+      "verified_components": [
+        "PAW_DRV"
+      ],
+      "hardware_status": "unmeasured",
+      "bench_measurements": []
+    },
+    {
+      "test_id": "CTP-03",
+      "title": "Torsion-Spring Fail-Closed Seal Proof",
+      "target_criteria": "Rotary drum returns flush against EPDM gasket in <= 0.5 s on pedal release",
+      "verified_components": [
+        "DRUM1"
+      ],
+      "hardware_status": "unmeasured",
+      "bench_measurements": []
+    },
+    {
+      "test_id": "CTP-04",
+      "title": "Manual Squeegee Washdown Containment Proof",
+      "target_criteria": "Zero liquid leakage past sloped birch/stainless drip tray during 500 mL rinse test",
+      "verified_components": [
+        "DRUM1",
+        "CHAR1"
+      ],
+      "hardware_status": "unmeasured",
+      "bench_measurements": []
+    },
+    {
+      "test_id": "CTP-05",
+      "title": "Passive Siphon & Charcoal Odor Seal Proof",
+      "target_criteria": "Water-seal urine siphon holds airtight barrier and charcoal cartridge swaps tool-free",
+      "verified_components": [
+        "CHAR1"
+      ],
+      "hardware_status": "unmeasured",
+      "bench_measurements": []
+    },
+    {
+      "test_id": "CTP-06",
+      "title": "Tip/Slide & Eddy-Brake Thermal Proof",
+      "target_criteria": "Static 67.5 kg proof load (< 3 deg tilt) and eddy copper disc stays <= 45 C during 20 min spin",
+      "verified_components": [
+        "EDDY1",
+        "PAW_DRV"
+      ],
+      "hardware_status": "unmeasured",
+      "bench_measurements": []
+    }
+  ]
+}

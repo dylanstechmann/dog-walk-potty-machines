@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 680" width="1120" height="680">
+<defs>
+  <marker id="arrow-sto" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/></marker>
+  <marker id="arrow-pwr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/></marker>
+  <marker id="arrow-act" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/></marker>
+  <marker id="arrow-mech" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/></marker>
+  <marker id="arrow-cmd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
+</defs>
+<rect width="1120" height="680" fill="#0b1018"/>
+<rect x="16" y="14" width="1088" height="56" rx="8" fill="#131c2a" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="39" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="18" font-weight="700">D03 Wall-Mount Fold-Away Apartment Station — Hardware Safety Schematic</text>
+<text x="32" y="59" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="12">Architecture: dual_channel_24v_sto_wall_foldaway  |  Zero-Software Cutoff Path  |  Hardware Status: UNMEASURED</text>
+<rect x="854" y="24" width="234" height="34" rx="6" fill="#451a03" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="971" y="46" text-anchor="middle" fill="#fde68a" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">SIMULATION ONLY · UNMEASURED</text>
+<rect x="16" y="88.0" width="1088" height="83.6" rx="8" fill="#101826" stroke="#1e3a5f" stroke-width="1.2"/>
+<text x="28" y="105.0" fill="#38bdf8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">DOM-SUPPLY: Isolated Mains &amp; Class-II Power Input</text>
+<rect x="16" y="181.6" width="1088" height="83.6" rx="8" fill="#101826" stroke="#1e3a5f" stroke-width="1.2"/>
+<text x="28" y="198.6" fill="#38bdf8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">DOM-STO: Zero-Software Hardware STO Safety Chain</text>
+<rect x="16" y="275.2" width="1088" height="83.6" rx="8" fill="#101826" stroke="#1e3a5f" stroke-width="1.2"/>
+<text x="28" y="292.2" fill="#38bdf8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">DOM-ACT: Switched Actuator &amp; Thermal-Cutoff Bus</text>
+<rect x="16" y="368.8" width="1088" height="83.6" rx="8" fill="#101826" stroke="#1e3a5f" stroke-width="1.2"/>
+<text x="28" y="385.8" fill="#38bdf8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">DOM-PASSIVE: Continuous Odor Vent &amp; Passive Mechanical Safety</text>
+<rect x="16" y="462.4" width="1088" height="83.6" rx="8" fill="#101826" stroke="#475569" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="28" y="479.4" fill="#38bdf8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">DOM-LOGIC: Isolated 5 V Non-Safety MCU Logic</text>
+<path d="M 576.0 165.4 L 576.0 184.2 L 909.3 184.2 L 909.3 203.0" fill="none" stroke="#f59e0b" stroke-width="2.2" marker-end="url(#arrow-pwr)"/>
+<text x="742.7" y="179.2" text-anchor="middle" fill="#f59e0b" font-family="ui-monospace,monospace" font-size="10">Isolated DC Bus</text>
+<line x1="347.7" y1="231.0" x2="804.3" y2="231.0" stroke="#ef4444" stroke-width="2.4" marker-end="url(#arrow-sto)"/>
+<text x="576.0" y="223.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="10">Dual-NC Occupied Cut</text>
+<line x1="681.0" y1="231.0" x2="804.3" y2="231.0" stroke="#ef4444" stroke-width="2.4" marker-end="url(#arrow-sto)"/>
+<text x="742.7" y="223.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="10">Series Hardware Trip</text>
+<path d="M 909.3 259.0 L 909.3 277.8 L 242.7 277.8 L 242.7 296.6" fill="none" stroke="#ef4444" stroke-width="2.4" marker-end="url(#arrow-sto)"/>
+<text x="576.0" y="272.8" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="10">Switched Wash Rail</text>
+<path d="M 576.0 165.4 L 576.0 277.8 L 326.0 277.8 L 326.0 390.2" fill="none" stroke="#f59e0b" stroke-width="2.2" marker-end="url(#arrow-pwr)"/>
+<text x="451.0" y="272.8" text-anchor="middle" fill="#f59e0b" font-family="ui-monospace,monospace" font-size="10">Dedicated Odor Rail</text>
+<path d="M 576.0 352.6 L 576.0 371.4 L 826.0 371.4 L 826.0 390.2" fill="none" stroke="#22c55e" stroke-width="2.2" marker-end="url(#arrow-mech)"/>
+<text x="701.0" y="366.4" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="10">Fail-Safe Mechanical Hold</text>
+<path d="M 576.0 483.8 L 576.0 418.2 L 576.0 418.2 L 576.0 352.6" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-cmd)"/>
+<text x="576.0" y="413.2" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="10">Non-Safety Enable</text>
+<path d="M 909.3 259.0 L 909.3 277.8 L 576.0 277.8 L 576.0 296.6" fill="none" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrow-act)"/>
+<text x="742.7" y="272.8" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="10">STO-Gated Power</text>
+<line x1="347.7" y1="324.6" x2="804.3" y2="324.6" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrow-act)"/>
+<text x="576.0" y="316.6" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="10">STO-Gated Power</text>
+<rect x="471.0" y="109.4" width="210" height="56" rx="7" fill="#422a0d" stroke="#f59e0b" stroke-width="1.8"/>
+<text x="576.0" y="131.4" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">PSU1 · GFCI + Class-II PSU</text>
+<text x="576.0" y="150.4" text-anchor="middle" fill="#f59e0b" font-family="ui-monospace,monospace" font-size="10">POWER_SOURCE</text>
+<rect x="137.7" y="203.0" width="210" height="56" rx="7" fill="#451219" stroke="#ef4444" stroke-width="1.8"/>
+<text x="242.7" y="225.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">OCC1 · Dual-NC Occupancy Pad</text>
+<text x="242.7" y="244.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="10">HARDWARE_CUTOFF</text>
+<rect x="471.0" y="203.0" width="210" height="56" rx="7" fill="#451219" stroke="#ef4444" stroke-width="1.8"/>
+<text x="576.0" y="225.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">STOW1 · Deck Fold-Stow NC Switch</text>
+<text x="576.0" y="244.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="10">HARDWARE_CUTOFF</text>
+<rect x="804.3" y="203.0" width="210" height="56" rx="7" fill="#451219" stroke="#ef4444" stroke-width="1.8"/>
+<text x="909.3" y="225.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">KSAFE1 · Force-Guided STO Relay</text>
+<text x="909.3" y="244.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="10">HARDWARE_CUTOFF</text>
+<rect x="137.7" y="296.6" width="210" height="56" rx="7" fill="#451219" stroke="#ef4444" stroke-width="1.8"/>
+<text x="242.7" y="318.6" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">TFUSE1 · 40 C Thermal Cutoff</text>
+<text x="242.7" y="337.6" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="10">HARDWARE_CUTOFF</text>
+<rect x="471.0" y="296.6" width="210" height="56" rx="7" fill="#132a44" stroke="#38bdf8" stroke-width="1.8"/>
+<text x="576.0" y="318.6" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">GATE_M · Compact Drum Gearmotor</text>
+<text x="576.0" y="337.6" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="10">ACTUATOR</text>
+<rect x="804.3" y="296.6" width="210" height="56" rx="7" fill="#132a44" stroke="#38bdf8" stroke-width="1.8"/>
+<text x="909.3" y="318.6" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">MIST_V · Compact Mist-Rinse Valve</text>
+<text x="909.3" y="337.6" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="10">ACTUATOR</text>
+<rect x="221.0" y="390.2" width="210" height="56" rx="7" fill="#132a44" stroke="#38bdf8" stroke-width="1.8"/>
+<text x="326.0" y="412.2" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">FAN1 · Carbon Plenum Blower</text>
+<text x="326.0" y="431.2" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="10">ACTUATOR</text>
+<rect x="721.0" y="390.2" width="210" height="56" rx="7" fill="#0f3526" stroke="#22c55e" stroke-width="1.8"/>
+<text x="826.0" y="412.2" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">STRUT1 · Twin Gas Struts + Floor Latch</text>
+<text x="826.0" y="431.2" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="10">PASSIVE_MECHANICAL</text>
+<rect x="471.0" y="483.8" width="210" height="56" rx="7" fill="#242933" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3"/>
+<text x="576.0" y="505.8" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">MCU1 · Non-Safety Cycle MCU</text>
+<text x="576.0" y="524.8" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="10">LOGIC_NON_SAFETY</text>
+<rect x="16" y="564.0" width="1088" height="102" rx="8" fill="#131c2a" stroke="#334155" stroke-width="1.2"/>
+<text x="30" y="586.0" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">Single-Fault FMEA Coverage (5 Scenarios) &amp; Legend</text>
+<rect x="30" y="597.0" width="12" height="12" rx="2" fill="#f59e0b"/>
+<text x="48" y="607.0" fill="#cbd5e1" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11">Power Source</text>
+<rect x="200" y="597.0" width="12" height="12" rx="2" fill="#ef4444"/>
+<text x="218" y="607.0" fill="#cbd5e1" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11">Hardware STO Cutoff</text>
+<rect x="370" y="597.0" width="12" height="12" rx="2" fill="#22c55e"/>
+<text x="388" y="607.0" fill="#cbd5e1" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11">Passive Mechanical</text>
+<rect x="540" y="597.0" width="12" height="12" rx="2" fill="#38bdf8"/>
+<text x="558" y="607.0" fill="#cbd5e1" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11">Switched Actuator</text>
+<rect x="710" y="597.0" width="12" height="12" rx="2" fill="#94a3b8"/>
+<text x="728" y="607.0" fill="#cbd5e1" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11">Non-Safety Logic</text>
+<text x="30" y="632.0" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="10">FMEA-D03-01: Frozen MCU commands wash/waste cycle | FMEA-D03-02: Paw or tail approaches belt/roller p | FMEA-D03-03: Sudden household mains power loss mi</text>
+<text x="30" y="652.0" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">STATUS BOUNDARY: simulation_only=true | physical_operation_authorized=false | veterinary_or_animal_tested=false | CTP-01..CTP-06: UNMEASURED</text>
+</svg>

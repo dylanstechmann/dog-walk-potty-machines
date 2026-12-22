@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 680" width="1120" height="680">
+<defs>
+  <marker id="arrow-sto" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/></marker>
+  <marker id="arrow-pwr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/></marker>
+  <marker id="arrow-act" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/></marker>
+  <marker id="arrow-mech" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/></marker>
+  <marker id="arrow-cmd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
+</defs>
+<rect width="1120" height="680" fill="#0b1018"/>
+<rect x="16" y="14" width="1088" height="56" rx="8" fill="#131c2a" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="39" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="18" font-weight="700">D05 Zero-Electronics Passive Gravity-Slat Unit — Hardware Safety Schematic</text>
+<text x="32" y="59" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="12">Architecture: zero_electronics_pure_mechanical_interlock  |  Zero-Software Cutoff Path  |  Hardware Status: UNMEASURED</text>
+<rect x="854" y="24" width="234" height="34" rx="6" fill="#451a03" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="971" y="46" text-anchor="middle" fill="#fde68a" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">SIMULATION ONLY · UNMEASURED</text>
+<rect x="16" y="88.0" width="1088" height="146.0" rx="8" fill="#101826" stroke="#1e3a5f" stroke-width="1.2"/>
+<text x="28" y="105.0" fill="#38bdf8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">DOM-KINETIC: Dog-Powered Kinetic Drive Domain (0 W)</text>
+<rect x="16" y="244.0" width="1088" height="146.0" rx="8" fill="#101826" stroke="#1e3a5f" stroke-width="1.2"/>
+<text x="28" y="261.0" fill="#38bdf8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">DOM-MECH-INT: Deck-Weight Mechanical Occupancy Interlock</text>
+<rect x="16" y="400.0" width="1088" height="146.0" rx="8" fill="#101826" stroke="#1e3a5f" stroke-width="1.2"/>
+<text x="28" y="417.0" fill="#38bdf8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">DOM-WASTE-SEAL: Spring-Closed Airtight Waste Trapdoor &amp; Passive Charcoal</text>
+<line x1="431.0" y1="172.9" x2="721.0" y2="172.9" stroke="#22c55e" stroke-width="2.2" marker-end="url(#arrow-mech)"/>
+<text x="576.0" y="164.9" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="10">Passive Eddy Drag</text>
+<path d="M 326.0 200.9 L 326.0 250.9 L 326.0 250.9 L 326.0 300.9" fill="none" stroke="#22c55e" stroke-width="2.2" marker-end="url(#arrow-mech)"/>
+<text x="326.0" y="245.9" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="10">Dog Load Deflection</text>
+<line x1="431.0" y1="328.9" x2="721.0" y2="328.9" stroke="#ef4444" stroke-width="2.4" marker-end="url(#arrow-sto)"/>
+<text x="576.0" y="320.9" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="10">Physical Latch Engage</text>
+<path d="M 826.0 356.9 L 826.0 406.9 L 242.7 406.9 L 242.7 456.9" fill="none" stroke="#ef4444" stroke-width="2.4" marker-end="url(#arrow-sto)"/>
+<text x="534.3" y="401.9" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="10">Blocks Pedal Shaft</text>
+<line x1="347.7" y1="484.9" x2="471.0" y2="484.9" stroke="#22c55e" stroke-width="2.2" marker-end="url(#arrow-mech)"/>
+<text x="409.3" y="476.9" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="10">Manual Dump Stroke</text>
+<line x1="681.0" y1="484.9" x2="804.3" y2="484.9" stroke="#22c55e" stroke-width="2.2" marker-end="url(#arrow-mech)"/>
+<text x="742.7" y="476.9" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="10">Sealed Drop &amp; Vent</text>
+<rect x="221.0" y="144.9" width="210" height="56" rx="7" fill="#0f3526" stroke="#22c55e" stroke-width="1.8"/>
+<text x="326.0" y="166.9" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">PAW_DRV · Dog-Paced Curved Slat Deck</text>
+<text x="326.0" y="185.9" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="10">PASSIVE_MECHANICAL</text>
+<rect x="721.0" y="144.9" width="210" height="56" rx="7" fill="#0f3526" stroke="#22c55e" stroke-width="1.8"/>
+<text x="826.0" y="166.9" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">EDDY1 · Copper Eddy-Current Brake</text>
+<text x="826.0" y="185.9" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="10">PASSIVE_MECHANICAL</text>
+<rect x="221.0" y="300.9" width="210" height="56" rx="7" fill="#0f3526" stroke="#22c55e" stroke-width="1.8"/>
+<text x="326.0" y="322.9" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">WT_SPR · 25 N Deck-Weight Springs</text>
+<text x="326.0" y="341.9" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="10">PASSIVE_MECHANICAL</text>
+<rect x="721.0" y="300.9" width="210" height="56" rx="7" fill="#0f3526" stroke="#22c55e" stroke-width="1.8"/>
+<text x="826.0" y="322.9" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">CAM_LCK · POM-C Mechanical Latch Cam</text>
+<text x="826.0" y="341.9" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="10">PASSIVE_MECHANICAL</text>
+<rect x="137.7" y="456.9" width="210" height="56" rx="7" fill="#132a44" stroke="#38bdf8" stroke-width="1.8"/>
+<text x="242.7" y="478.9" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">PEDAL1 · Mechanical Foot-Pedal Crank</text>
+<text x="242.7" y="497.9" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="10">ACTUATOR</text>
+<rect x="471.0" y="456.9" width="210" height="56" rx="7" fill="#0f3526" stroke="#22c55e" stroke-width="1.8"/>
+<text x="576.0" y="478.9" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">DRUM1 · Spring-Closed Rotary Drum</text>
+<text x="576.0" y="497.9" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="10">PASSIVE_MECHANICAL</text>
+<rect x="804.3" y="456.9" width="210" height="56" rx="7" fill="#0f3526" stroke="#22c55e" stroke-width="1.8"/>
+<text x="909.3" y="478.9" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">CHAR1 · 0.9 kg Charcoal Chimney</text>
+<text x="909.3" y="497.9" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="10">PASSIVE_MECHANICAL</text>
+<rect x="16" y="564.0" width="1088" height="102" rx="8" fill="#131c2a" stroke="#334155" stroke-width="1.2"/>
+<text x="30" y="586.0" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">Single-Fault FMEA Coverage (5 Scenarios) &amp; Legend</text>
+<rect x="30" y="597.0" width="12" height="12" rx="2" fill="#f59e0b"/>
+<text x="48" y="607.0" fill="#cbd5e1" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11">Power Source</text>
+<rect x="200" y="597.0" width="12" height="12" rx="2" fill="#ef4444"/>
+<text x="218" y="607.0" fill="#cbd5e1" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11">Hardware STO Cutoff</text>
+<rect x="370" y="597.0" width="12" height="12" rx="2" fill="#22c55e"/>
+<text x="388" y="607.0" fill="#cbd5e1" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11">Passive Mechanical</text>
+<rect x="540" y="597.0" width="12" height="12" rx="2" fill="#38bdf8"/>
+<text x="558" y="607.0" fill="#cbd5e1" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11">Switched Actuator</text>
+<rect x="710" y="597.0" width="12" height="12" rx="2" fill="#94a3b8"/>
+<text x="728" y="607.0" fill="#cbd5e1" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11">Non-Safety Logic</text>
+<text x="30" y="632.0" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="10">FMEA-D05-01: Owner steps on foot pedal while dog  | FMEA-D05-02: Whole-house electrical power outage | FMEA-D05-03: Dog accelerates rapidly or abruptly </text>
+<text x="30" y="652.0" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">STATUS BOUNDARY: simulation_only=true | physical_operation_authorized=false | veterinary_or_animal_tested=false | CTP-01..CTP-06: UNMEASURED</text>
+</svg>

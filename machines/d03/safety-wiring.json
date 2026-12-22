@@ -1,0 +1,324 @@
+{
+  "schema": "dog-walk-potty-machines/safety-wiring-netlist/1",
+  "schema_version": 1,
+  "machine_id": "d03",
+  "code": "D03",
+  "display_name": "D03 Wall-Mount Fold-Away Apartment Station",
+  "architecture_class": "dual_channel_24v_sto_wall_foldaway",
+  "schematic_svg_path": "docs/schematics/d03_safety_schematic.svg",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "hardware_status": "unmeasured",
+  "bench_measurements": [],
+  "power_domains": [
+    {
+      "domain_id": "DOM-SUPPLY",
+      "name": "Isolated Mains & Class-II Power Input",
+      "nominal_rating": "120 V AC GFCI outlet -> 5 A fuse -> UL Class-II 24 V DC 8 A wall-cabinet PSU",
+      "safety_isolated": true
+    },
+    {
+      "domain_id": "DOM-STO",
+      "name": "Zero-Software Hardware STO Safety Chain",
+      "nominal_rating": "Dual-channel NC interlocks -> force-guided safety relay (<= 25 ms target, unmeasured)",
+      "safety_isolated": true
+    },
+    {
+      "domain_id": "DOM-ACT",
+      "name": "Switched Actuator & Thermal-Cutoff Bus",
+      "nominal_rating": "De-energized upstream by KSAFE1 + series 40 C mechanical thermal fuse",
+      "safety_isolated": true
+    },
+    {
+      "domain_id": "DOM-PASSIVE",
+      "name": "Continuous Odor Vent & Passive Mechanical Safety",
+      "nominal_rating": "40 CFM vertical wall-cabinet blower drawing through 1.4 kg activated-carbon tower",
+      "safety_isolated": true
+    },
+    {
+      "domain_id": "DOM-LOGIC",
+      "name": "Isolated 5 V Non-Safety MCU Logic",
+      "nominal_rating": "5 V DC non-safety sequencing only; cannot bypass KSAFE1 or mechanical stops",
+      "safety_isolated": false
+    }
+  ],
+  "components": [
+    {
+      "id": "PSU1",
+      "label": "GFCI + Class-II PSU",
+      "domain": "DOM-SUPPLY",
+      "safety_role": "power_source",
+      "spec": "120 V AC GFCI outlet -> 5 A fuse -> UL Class-II 24 V DC 8 A wall-cabinet PSU",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "OCC1",
+      "label": "Dual-NC Occupancy Pad",
+      "domain": "DOM-STO",
+      "safety_role": "hardware_cutoff",
+      "spec": "Dual-NC deck occupancy switches (< 26 kg cap) wired upstream of STO relay",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "STOW1",
+      "label": "Deck Fold-Stow NC Switch",
+      "domain": "DOM-STO",
+      "safety_role": "hardware_cutoff",
+      "spec": "Positive-opening NC switch cuts rotary gate & rinse whenever deck lifts from floor latch",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "KSAFE1",
+      "label": "Force-Guided STO Relay",
+      "domain": "DOM-STO",
+      "safety_role": "hardware_cutoff",
+      "spec": "Dual-channel redundant NO contactors cutting actuator bus independently of MCU",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "TFUSE1",
+      "label": "40 C Thermal Cutoff",
+      "domain": "DOM-ACT",
+      "safety_role": "hardware_cutoff",
+      "spec": "Series mechanical bimetallic snap-action fuse on rinse heater",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "GATE_M",
+      "label": "Compact Drum Gearmotor",
+      "domain": "DOM-ACT",
+      "safety_role": "actuator",
+      "spec": "24 V DC rotary trapdoor drive ahead of wall cabinet",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "MIST_V",
+      "label": "Compact Mist-Rinse Valve",
+      "domain": "DOM-ACT",
+      "safety_role": "actuator",
+      "spec": "24 V NC mist valve downstream of 40 C mechanical thermal cutoff",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "FAN1",
+      "label": "Carbon Plenum Blower",
+      "domain": "DOM-PASSIVE",
+      "safety_role": "actuator",
+      "spec": "40 CFM vertical wall-cabinet blower drawing through 1.4 kg activated-carbon tower",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "STRUT1",
+      "label": "Twin Gas Struts + Floor Latch",
+      "domain": "DOM-PASSIVE",
+      "safety_role": "passive_mechanical",
+      "spec": "Hydraulic-damped gas struts prevent uncontrolled deck drop + positive mechanical floor latch",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "MCU1",
+      "label": "Non-Safety Cycle MCU",
+      "domain": "DOM-LOGIC",
+      "safety_role": "logic_non_safety",
+      "spec": "Phase sequencing & telemetry only; zero override authority over KSAFE1",
+      "hardware_status": "unmeasured"
+    }
+  ],
+  "nets": [
+    {
+      "net_id": "NET-D03-PWR",
+      "from_id": "PSU1",
+      "to_id": "KSAFE1",
+      "signal_type": "power_supply",
+      "label": "Isolated DC Bus"
+    },
+    {
+      "net_id": "NET-D03-OCC",
+      "from_id": "OCC1",
+      "to_id": "KSAFE1",
+      "signal_type": "safety_sto",
+      "label": "Dual-NC Occupied Cut"
+    },
+    {
+      "net_id": "NET-D03-INT2",
+      "from_id": "STOW1",
+      "to_id": "KSAFE1",
+      "signal_type": "safety_sto",
+      "label": "Series Hardware Trip"
+    },
+    {
+      "net_id": "NET-D03-THERM",
+      "from_id": "KSAFE1",
+      "to_id": "TFUSE1",
+      "signal_type": "safety_sto",
+      "label": "Switched Wash Rail"
+    },
+    {
+      "net_id": "NET-D03-FAN",
+      "from_id": "PSU1",
+      "to_id": "FAN1",
+      "signal_type": "power_supply",
+      "label": "Dedicated Odor Rail"
+    },
+    {
+      "net_id": "NET-D03-PASS",
+      "from_id": "GATE_M",
+      "to_id": "STRUT1",
+      "signal_type": "mechanical_link",
+      "label": "Fail-Safe Mechanical Hold"
+    },
+    {
+      "net_id": "NET-D03-CMD",
+      "from_id": "MCU1",
+      "to_id": "GATE_M",
+      "signal_type": "non_safety_cmd",
+      "label": "Non-Safety Enable"
+    },
+    {
+      "net_id": "NET-D03-ACT1",
+      "from_id": "KSAFE1",
+      "to_id": "GATE_M",
+      "signal_type": "switched_actuator",
+      "label": "STO-Gated Power"
+    },
+    {
+      "net_id": "NET-D03-ACT2",
+      "from_id": "TFUSE1",
+      "to_id": "MIST_V",
+      "signal_type": "switched_actuator",
+      "label": "STO-Gated Power"
+    }
+  ],
+  "single_fault_fmea": [
+    {
+      "fault_id": "FMEA-D03-01",
+      "scenario": "Frozen MCU commands wash/waste cycle while dog stands on deck",
+      "affected_components": [
+        "MCU1",
+        "OCC1",
+        "KSAFE1"
+      ],
+      "hardware_mitigation": "Dual-NC occupancy switches open KSAFE1 coil upstream of actuators; zero software path can energize scraper, gate, or wash manifold.",
+      "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D03-02",
+      "scenario": "Paw or tail approaches belt/roller pinch boundary",
+      "affected_components": [
+        "STOW1",
+        "KSAFE1",
+        "GATE_M"
+      ],
+      "hardware_mitigation": "Covered roller aprons + <= 3.5 mm slat gap + hardware trip (Deck Fold-Stow NC Switch) opens KSAFE1 immediately.",
+      "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D03-03",
+      "scenario": "Sudden household mains power loss mid-cycle",
+      "affected_components": [
+        "PSU1",
+        "KSAFE1",
+        "STRUT1"
+      ],
+      "hardware_mitigation": "KSAFE1 drops open passively; Twin Gas Struts + Floor Latch engages mechanical safe state with zero stored downward crush hazard.",
+      "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D03-04",
+      "scenario": "Rinse heater MOSFET shorts closed (over-temperature risk)",
+      "affected_components": [
+        "TFUSE1",
+        "MIST_V"
+      ],
+      "hardware_mitigation": "Series 40 C mechanical bimetallic cutoff opens heater power directly independent of MCU thermistor reading.",
+      "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D03-05",
+      "scenario": "Deck unlatched or folded upward mid-rinse",
+      "affected_components": [
+        "STOW1",
+        "KSAFE1",
+        "STRUT1"
+      ],
+      "hardware_mitigation": "STOW1 positive-opening NC switch drops KSAFE1 immediately; twin damped struts control fold velocity.",
+      "residual_risk": "medium_odor_or_service_notice",
+      "hardware_status": "unmeasured"
+    }
+  ],
+  "ctp_traceability": [
+    {
+      "test_id": "CTP-01",
+      "title": "Occupancy Interlock Zero-Motion Proof",
+      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash",
+      "verified_components": [
+        "OCC1",
+        "KSAFE1"
+      ],
+      "hardware_status": "unmeasured",
+      "bench_measurements": []
+    },
+    {
+      "test_id": "CTP-02",
+      "title": "Paw/Tail Pinch & Slat-Gap Gauge Proof",
+      "target_criteria": "<= 3.5 mm slat gap gauge pass + covered roller apron probe clearance",
+      "verified_components": [
+        "STOW1",
+        "GATE_M"
+      ],
+      "hardware_status": "unmeasured",
+      "bench_measurements": []
+    },
+    {
+      "test_id": "CTP-03",
+      "title": "Mains Power-Loss Safe-Stop Proof",
+      "target_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
+      "verified_components": [
+        "PSU1",
+        "STRUT1"
+      ],
+      "hardware_status": "unmeasured",
+      "bench_measurements": []
+    },
+    {
+      "test_id": "CTP-04",
+      "title": "40 C Thermal Cutoff & Splash Barrier Proof",
+      "target_criteria": "Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay",
+      "verified_components": [
+        "TFUSE1",
+        "MIST_V"
+      ],
+      "hardware_status": "unmeasured",
+      "bench_measurements": []
+    },
+    {
+      "test_id": "CTP-05",
+      "title": "Negative-Pressure Odor Capture Proof",
+      "target_criteria": "Inward smoke-tracer draw into carbon plenum at rated 40 CFM target",
+      "verified_components": [
+        "FAN1"
+      ],
+      "hardware_status": "unmeasured",
+      "bench_measurements": []
+    },
+    {
+      "test_id": "CTP-06",
+      "title": "Tip/Slide & Anchor Structural Load Proof",
+      "target_criteria": "Static 1.5x max dog load (39.0 kg) with < 3 deg tilt (wall_stud_french_cleat_rails_with_damped_gas_struts)",
+      "verified_components": [
+        "STRUT1"
+      ],
+      "hardware_status": "unmeasured",
+      "bench_measurements": []
+    }
+  ]
+}

@@ -4,6 +4,7 @@ __all__ = [
     "dog_envelopes",
     "home_fit",
     "ledger",
+    "safety_wiring",
     "scad_pipeline",
     "schemas",
     "stl_to_glb",

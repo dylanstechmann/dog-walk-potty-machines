@@ -1,0 +1,738 @@
+"""Zero-dependency hardware safety netlists, single-fault FMEAs, and vector SVG schematics (D01-D06).
+
+Generates and validates:
+- ``machines/d01..d06/safety-wiring.json``
+- ``docs/schematics/d01..d06_safety_schematic.svg``
+- ``docs/SAFETY_SCHEMATICS_AND_SUB_BOMS.md``
+
+All physical protective functions, trip latencies, and bench test criteria
+remain strictly ``unmeasured`` on real hardware (``simulation_only: true``).
+"""
+
+from __future__ import annotations
+
+import argparse
+import html
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from typing import Any
+
+from dog_machines.ledger import (
+    EXPECTED_MACHINE_IDS,
+    loads_strict_json,
+    repo_root_from_module,
+    validate_all_profiles,
+    validate_no_currency,
+    validate_no_host_paths,
+    write_json_clean,
+)
+from dog_machines.schemas import (
+    REQUIRED_STATUS_BOUNDARY,
+    SchemaValidationError,
+    validate_status_boundary,
+)
+from dog_machines.sub_bom import validate_all_sub_boms
+
+SAFETY_WIRING_SCHEMA = "dog-walk-potty-machines/safety-wiring-netlist/1"
+
+VALID_SAFETY_ROLES: tuple[str, ...] = (
+    "power_source",
+    "hardware_cutoff",
+    "passive_mechanical",
+    "actuator",
+    "logic_non_safety",
+    "test_point",
+)
+
+ROLE_COLORS: dict[str, tuple[str, str]] = {
+    "power_source": ("#422a0d", "#f59e0b"),
+    "hardware_cutoff": ("#451219", "#ef4444"),
+    "passive_mechanical": ("#0f3526", "#22c55e"),
+    "actuator": ("#132a44", "#38bdf8"),
+    "logic_non_safety": ("#242933", "#94a3b8"),
+    "test_point": ("#2d1f47", "#c084fc"),
+}
+
+
+def _powered_blueprint(
+    mid: str,
+    profile: dict[str, Any],
+    *,
+    arch_class: str,
+    supply_spec: str,
+    occupancy_spec: str,
+    extra_interlock: tuple[str, str, str],
+    actuators: list[tuple[str, str, str]],
+    odor_blower_spec: str,
+    passive_element: tuple[str, str, str],
+    fmea_extra: dict[str, str],
+) -> dict[str, Any]:
+    code = profile["code"]
+    domains = [
+        {
+            "domain_id": "DOM-SUPPLY",
+            "name": "Isolated Mains & Class-II Power Input",
+            "nominal_rating": supply_spec,
+            "safety_isolated": True,
+        },
+        {
+            "domain_id": "DOM-STO",
+            "name": "Zero-Software Hardware STO Safety Chain",
+            "nominal_rating": "Dual-channel NC interlocks -> force-guided safety relay (<= 25 ms target, unmeasured)",
+            "safety_isolated": True,
+        },
+        {
+            "domain_id": "DOM-ACT",
+            "name": "Switched Actuator & Thermal-Cutoff Bus",
+            "nominal_rating": "De-energized upstream by KSAFE1 + series 40 C mechanical thermal fuse",
+            "safety_isolated": True,
+        },
+        {
+            "domain_id": "DOM-PASSIVE",
+            "name": "Continuous Odor Vent & Passive Mechanical Safety",
+            "nominal_rating": odor_blower_spec,
+            "safety_isolated": True,
+        },
+        {
+            "domain_id": "DOM-LOGIC",
+            "name": "Isolated 5 V Non-Safety MCU Logic",
+            "nominal_rating": "5 V DC non-safety sequencing only; cannot bypass KSAFE1 or mechanical stops",
+            "safety_isolated": False,
+        },
+    ]
+
+    components: list[dict[str, Any]] = [
+        {"id": "PSU1", "label": "GFCI + Class-II PSU", "domain": "DOM-SUPPLY", "safety_role": "power_source", "spec": supply_spec, "hardware_status": "unmeasured"},
+        {"id": "OCC1", "label": "Dual-NC Occupancy Pad", "domain": "DOM-STO", "safety_role": "hardware_cutoff", "spec": occupancy_spec, "hardware_status": "unmeasured"},
+        {"id": extra_interlock[0], "label": extra_interlock[1], "domain": "DOM-STO", "safety_role": "hardware_cutoff", "spec": extra_interlock[2], "hardware_status": "unmeasured"},
+        {"id": "KSAFE1", "label": "Force-Guided STO Relay", "domain": "DOM-STO", "safety_role": "hardware_cutoff", "spec": "Dual-channel redundant NO contactors cutting actuator bus independently of MCU", "hardware_status": "unmeasured"},
+        {"id": "TFUSE1", "label": "40 C Thermal Cutoff", "domain": "DOM-ACT", "safety_role": "hardware_cutoff", "spec": "Series mechanical bimetallic snap-action fuse on rinse heater", "hardware_status": "unmeasured"},
+    ]
+    for aid, alabel, aspec in actuators:
+        components.append(
+            {"id": aid, "label": alabel, "domain": "DOM-ACT", "safety_role": "actuator", "spec": aspec, "hardware_status": "unmeasured"}
+        )
+    components.extend(
+        [
+            {"id": "FAN1", "label": "Carbon Plenum Blower", "domain": "DOM-PASSIVE", "safety_role": "actuator", "spec": odor_blower_spec, "hardware_status": "unmeasured"},
+            {"id": passive_element[0], "label": passive_element[1], "domain": "DOM-PASSIVE", "safety_role": "passive_mechanical", "spec": passive_element[2], "hardware_status": "unmeasured"},
+            {"id": "MCU1", "label": "Non-Safety Cycle MCU", "domain": "DOM-LOGIC", "safety_role": "logic_non_safety", "spec": "Phase sequencing & telemetry only; zero override authority over KSAFE1", "hardware_status": "unmeasured"},
+        ]
+    )
+
+    nets: list[dict[str, Any]] = [
+        {"net_id": f"NET-{code}-PWR", "from_id": "PSU1", "to_id": "KSAFE1", "signal_type": "power_supply", "label": "Isolated DC Bus"},
+        {"net_id": f"NET-{code}-OCC", "from_id": "OCC1", "to_id": "KSAFE1", "signal_type": "safety_sto", "label": "Dual-NC Occupied Cut"},
+        {"net_id": f"NET-{code}-INT2", "from_id": extra_interlock[0], "to_id": "KSAFE1", "signal_type": "safety_sto", "label": "Series Hardware Trip"},
+        {"net_id": f"NET-{code}-THERM", "from_id": "KSAFE1", "to_id": "TFUSE1", "signal_type": "safety_sto", "label": "Switched Wash Rail"},
+        {"net_id": f"NET-{code}-FAN", "from_id": "PSU1", "to_id": "FAN1", "signal_type": "power_supply", "label": "Dedicated Odor Rail"},
+        {"net_id": f"NET-{code}-PASS", "from_id": actuators[0][0], "to_id": passive_element[0], "signal_type": "mechanical_link", "label": "Fail-Safe Mechanical Hold"},
+        {"net_id": f"NET-{code}-CMD", "from_id": "MCU1", "to_id": actuators[0][0], "signal_type": "non_safety_cmd", "label": "Non-Safety Enable"},
+    ]
+    for idx, (aid, _lbl, _sp) in enumerate(actuators):
+        src_id = "TFUSE1" if idx == len(actuators) - 1 else "KSAFE1"
+        nets.append(
+            {"net_id": f"NET-{code}-ACT{idx+1}", "from_id": src_id, "to_id": aid, "signal_type": "switched_actuator", "label": "STO-Gated Power"}
+        )
+
+    fmea = [
+        {
+            "fault_id": f"FMEA-{code}-01",
+            "scenario": "Frozen MCU commands wash/waste cycle while dog stands on deck",
+            "affected_components": ["MCU1", "OCC1", "KSAFE1"],
+            "hardware_mitigation": "Dual-NC occupancy switches open KSAFE1 coil upstream of actuators; zero software path can energize scraper, gate, or wash manifold.",
+            "residual_risk": "low_pending_bench_proof",
+            "hardware_status": "unmeasured",
+        },
+        {
+            "fault_id": f"FMEA-{code}-02",
+            "scenario": "Paw or tail approaches belt/roller pinch boundary",
+            "affected_components": [extra_interlock[0], "KSAFE1", actuators[0][0]],
+            "hardware_mitigation": f"Covered roller aprons + <= {profile['mechanics']['slat_gap_mm']} mm slat gap + hardware trip ({extra_interlock[1]}) opens KSAFE1 immediately.",
+            "residual_risk": "low_pending_bench_proof",
+            "hardware_status": "unmeasured",
+        },
+        {
+            "fault_id": f"FMEA-{code}-03",
+            "scenario": "Sudden household mains power loss mid-cycle",
+            "affected_components": ["PSU1", "KSAFE1", passive_element[0]],
+            "hardware_mitigation": f"KSAFE1 drops open passively; {passive_element[1]} engages mechanical safe state with zero stored downward crush hazard.",
+            "residual_risk": "low_pending_bench_proof",
+            "hardware_status": "unmeasured",
+        },
+        {
+            "fault_id": f"FMEA-{code}-04",
+            "scenario": "Rinse heater MOSFET shorts closed (over-temperature risk)",
+            "affected_components": ["TFUSE1", actuators[-1][0]],
+            "hardware_mitigation": "Series 40 C mechanical bimetallic cutoff opens heater power directly independent of MCU thermistor reading.",
+            "residual_risk": "low_pending_bench_proof",
+            "hardware_status": "unmeasured",
+        },
+        {
+            "fault_id": f"FMEA-{code}-05",
+            "scenario": fmea_extra["scenario"],
+            "affected_components": list(fmea_extra["affected_components"]),
+            "hardware_mitigation": fmea_extra["hardware_mitigation"],
+            "residual_risk": "medium_odor_or_service_notice",
+            "hardware_status": "unmeasured",
+        },
+    ]
+
+    ctp = [
+        {"test_id": "CTP-01", "title": "Occupancy Interlock Zero-Motion Proof", "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash", "verified_components": ["OCC1", "KSAFE1"], "hardware_status": "unmeasured", "bench_measurements": []},
+        {"test_id": "CTP-02", "title": "Paw/Tail Pinch & Slat-Gap Gauge Proof", "target_criteria": f"<= {profile['mechanics']['slat_gap_mm']} mm slat gap gauge pass + covered roller apron probe clearance", "verified_components": [extra_interlock[0], actuators[0][0]], "hardware_status": "unmeasured", "bench_measurements": []},
+        {"test_id": "CTP-03", "title": "Mains Power-Loss Safe-Stop Proof", "target_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds", "verified_components": ["PSU1", passive_element[0]], "hardware_status": "unmeasured", "bench_measurements": []},
+        {"test_id": "CTP-04", "title": "40 C Thermal Cutoff & Splash Barrier Proof", "target_criteria": "Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay", "verified_components": ["TFUSE1", actuators[-1][0]], "hardware_status": "unmeasured", "bench_measurements": []},
+        {"test_id": "CTP-05", "title": "Negative-Pressure Odor Capture Proof", "target_criteria": f"Inward smoke-tracer draw into carbon plenum at rated {profile['odor_and_hygiene']['negative_pressure_fan_cfm']:.0f} CFM target", "verified_components": ["FAN1"], "hardware_status": "unmeasured", "bench_measurements": []},
+        {"test_id": "CTP-06", "title": "Tip/Slide & Anchor Structural Load Proof", "target_criteria": f"Static 1.5x max dog load ({profile['canine_envelope']['max_dog_mass_kg'] * 1.5:.1f} kg) with < 3 deg tilt ({profile['safety_architecture']['anchoring_method']})", "verified_components": [passive_element[0]], "hardware_status": "unmeasured", "bench_measurements": []},
+    ]
+
+    return {
+        "schema": SAFETY_WIRING_SCHEMA,
+        "schema_version": 1,
+        "machine_id": mid,
+        "code": code,
+        "display_name": profile["display_name"],
+        "architecture_class": arch_class,
+        "schematic_svg_path": f"docs/schematics/{mid}_safety_schematic.svg",
+        "status_boundary": dict(REQUIRED_STATUS_BOUNDARY),
+        "hardware_status": "unmeasured",
+        "bench_measurements": [],
+        "power_domains": domains,
+        "components": components,
+        "nets": nets,
+        "single_fault_fmea": fmea,
+        "ctp_traceability": ctp,
+    }
+
+
+def _build_d05_passive_blueprint(profile: dict[str, Any]) -> dict[str, Any]:
+    """Build 0 W purely mechanical energy-flow safety netlist for D05."""
+    domains = [
+        {
+            "domain_id": "DOM-KINETIC",
+            "name": "Dog-Powered Kinetic Drive Domain (0 W)",
+            "nominal_rating": "0 V, 0 W — dog stride drives curved slat-mill against passive eddy-current flywheel",
+            "safety_isolated": True,
+        },
+        {
+            "domain_id": "DOM-MECH-INT",
+            "name": "Deck-Weight Mechanical Occupancy Interlock",
+            "nominal_rating": "4x 25 N preload springs drive CNC POM-C cam physically blocking pedal shaft when occupied",
+            "safety_isolated": True,
+        },
+        {
+            "domain_id": "DOM-WASTE-SEAL",
+            "name": "Spring-Closed Airtight Waste Trapdoor & Passive Charcoal",
+            "nominal_rating": "Foot-pedal crank + torsion return spring + gravity urine siphon + 0.9 kg charcoal chimney",
+            "safety_isolated": True,
+        },
+    ]
+    components = [
+        {"id": "PAW_DRV", "label": "Dog-Paced Curved Slat Deck", "domain": "DOM-KINETIC", "safety_role": "passive_mechanical", "spec": "20 curved elastomer slats (<= 3.5 mm gap), 0 motors, instant stop when dog pauses", "hardware_status": "unmeasured"},
+        {"id": "EDDY1", "label": "Copper Eddy-Current Brake", "domain": "DOM-KINETIC", "safety_role": "passive_mechanical", "spec": "6 mm C110 copper flywheel + adjustable neodymium drag caliper (self-limiting speed)", "hardware_status": "unmeasured"},
+        {"id": "WT_SPR", "label": "25 N Deck-Weight Springs", "domain": "DOM-MECH-INT", "safety_role": "passive_mechanical", "spec": "4x compression springs sense >= 4 kg dog weight on deck without electronics", "hardware_status": "unmeasured"},
+        {"id": "CAM_LCK", "label": "POM-C Mechanical Latch Cam", "domain": "DOM-MECH-INT", "safety_role": "passive_mechanical", "spec": "10 mm CNC POM-C latch physically blocks foot-pedal rotation whenever deck is loaded", "hardware_status": "unmeasured"},
+        {"id": "PEDAL1", "label": "Mechanical Foot-Pedal Crank", "domain": "DOM-WASTE-SEAL", "safety_role": "actuator", "spec": "Owner-actuated 6061-T6 crank linkage rotating airtight waste drum", "hardware_status": "unmeasured"},
+        {"id": "DRUM1", "label": "Spring-Closed Rotary Drum", "domain": "DOM-WASTE-SEAL", "safety_role": "passive_mechanical", "spec": "EPDM-gasketed rotary trapdoor returned closed by dual stainless torsion springs", "hardware_status": "unmeasured"},
+        {"id": "CHAR1", "label": "0.9 kg Charcoal Chimney", "domain": "DOM-WASTE-SEAL", "safety_role": "passive_mechanical", "spec": "Passive diffusion charcoal odor vent + gravity siphon urine trap (0 CFM, 0 W)", "hardware_status": "unmeasured"},
+    ]
+    nets = [
+        {"net_id": "NET-D05-K1", "from_id": "PAW_DRV", "to_id": "EDDY1", "signal_type": "mechanical_link", "label": "Passive Eddy Drag"},
+        {"net_id": "NET-D05-M1", "from_id": "PAW_DRV", "to_id": "WT_SPR", "signal_type": "mechanical_link", "label": "Dog Load Deflection"},
+        {"net_id": "NET-D05-M2", "from_id": "WT_SPR", "to_id": "CAM_LCK", "signal_type": "safety_sto", "label": "Physical Latch Engage"},
+        {"net_id": "NET-D05-M3", "from_id": "CAM_LCK", "to_id": "PEDAL1", "signal_type": "safety_sto", "label": "Blocks Pedal Shaft"},
+        {"net_id": "NET-D05-W1", "from_id": "PEDAL1", "to_id": "DRUM1", "signal_type": "mechanical_link", "label": "Manual Dump Stroke"},
+        {"net_id": "NET-D05-W2", "from_id": "DRUM1", "to_id": "CHAR1", "signal_type": "mechanical_link", "label": "Sealed Drop & Vent"},
+    ]
+    fmea = [
+        {"fault_id": "FMEA-D05-01", "scenario": "Owner steps on foot pedal while dog is still standing on deck", "affected_components": ["WT_SPR", "CAM_LCK", "PEDAL1"], "hardware_mitigation": "Deck deflection engages 10 mm POM-C mechanical latch cam directly onto pedal shaft, physically preventing drum rotation.", "residual_risk": "low_pending_bench_proof", "hardware_status": "unmeasured"},
+        {"fault_id": "FMEA-D05-02", "scenario": "Whole-house electrical power outage", "affected_components": ["PAW_DRV", "DRUM1", "CHAR1"], "hardware_mitigation": "0 W purely mechanical design has zero electrical dependencies and operates normally.", "residual_risk": "none_electrical", "hardware_status": "unmeasured"},
+        {"fault_id": "FMEA-D05-03", "scenario": "Dog accelerates rapidly or abruptly stops trotting", "affected_components": ["PAW_DRV", "EDDY1"], "hardware_mitigation": "Velocity-proportional eddy-current drag smoothly damps overspeed while dog-paced inertia stops naturally without dragging paws.", "residual_risk": "low_pending_bench_proof", "hardware_status": "unmeasured"},
+        {"fault_id": "FMEA-D05-04", "scenario": "Owner releases foot pedal mid-stroke", "affected_components": ["PEDAL1", "DRUM1"], "hardware_mitigation": "Dual stainless torsion return springs automatically snap the EPDM-gasketed rotary drum back to sealed closed position.", "residual_risk": "low_pending_bench_proof", "hardware_status": "unmeasured"},
+        {"fault_id": "FMEA-D05-05", "scenario": "Charcoal bed saturation over weeks without active fan", "affected_components": ["CHAR1", "DRUM1"], "hardware_mitigation": "Gasketed drum + gravity urine siphon trap remain primary odor barriers; top-lift cartridge enables tool-free charcoal media swap.", "residual_risk": "medium_odor_or_service_notice", "hardware_status": "unmeasured"},
+    ]
+    ctp = [
+        {"test_id": "CTP-01", "title": "Mechanical Weight-Latch Lockout Proof", "target_criteria": "Pedal resists 150 N foot force without rotating drum under 5 kg dummy deck load", "verified_components": ["WT_SPR", "CAM_LCK", "PEDAL1"], "hardware_status": "unmeasured", "bench_measurements": []},
+        {"test_id": "CTP-02", "title": "Slat-Gap & Roller Shroud Pinch Proof", "target_criteria": "<= 3.5 mm slat gap gauge pass + zero exposed roller nip points", "verified_components": ["PAW_DRV"], "hardware_status": "unmeasured", "bench_measurements": []},
+        {"test_id": "CTP-03", "title": "Torsion-Spring Fail-Closed Seal Proof", "target_criteria": "Rotary drum returns flush against EPDM gasket in <= 0.5 s on pedal release", "verified_components": ["DRUM1"], "hardware_status": "unmeasured", "bench_measurements": []},
+        {"test_id": "CTP-04", "title": "Manual Squeegee Washdown Containment Proof", "target_criteria": "Zero liquid leakage past sloped birch/stainless drip tray during 500 mL rinse test", "verified_components": ["DRUM1", "CHAR1"], "hardware_status": "unmeasured", "bench_measurements": []},
+        {"test_id": "CTP-05", "title": "Passive Siphon & Charcoal Odor Seal Proof", "target_criteria": "Water-seal urine siphon holds airtight barrier and charcoal cartridge swaps tool-free", "verified_components": ["CHAR1"], "hardware_status": "unmeasured", "bench_measurements": []},
+        {"test_id": "CTP-06", "title": "Tip/Slide & Eddy-Brake Thermal Proof", "target_criteria": "Static 67.5 kg proof load (< 3 deg tilt) and eddy copper disc stays <= 45 C during 20 min spin", "verified_components": ["EDDY1", "PAW_DRV"], "hardware_status": "unmeasured", "bench_measurements": []},
+    ]
+    return {
+        "schema": SAFETY_WIRING_SCHEMA,
+        "schema_version": 1,
+        "machine_id": "d05",
+        "code": "D05",
+        "display_name": profile["display_name"],
+        "architecture_class": "zero_electronics_pure_mechanical_interlock",
+        "schematic_svg_path": "docs/schematics/d05_safety_schematic.svg",
+        "status_boundary": dict(REQUIRED_STATUS_BOUNDARY),
+        "hardware_status": "unmeasured",
+        "bench_measurements": [],
+        "power_domains": domains,
+        "components": components,
+        "nets": nets,
+        "single_fault_fmea": fmea,
+        "ctp_traceability": ctp,
+    }
+
+
+def build_safety_wiring(machine_id: str, profile: dict[str, Any]) -> dict[str, Any]:
+    if machine_id == "d01":
+        nl = _powered_blueprint(
+            "d01",
+            profile,
+            arch_class="dual_channel_24v_sto_rear_dock",
+            supply_spec="120 V AC GFCI outlet -> 5 A fuse -> UL Class-II 24 V DC 10 A isolated PSU",
+            occupancy_spec="4x NC deck load-cell/reed switches wired in dual series STO channels",
+            extra_interlock=("PAW1", "Roller Apron & E-Stop", "Dual-NC covered apron reed + latching E-stop button"),
+            actuators=[
+                ("GATE_M", "Rotary Drum Gearmotor", "24 V DC planetary drive cycling silicone-gasketed rear waste drum"),
+                ("WASH_V", "Under-Dock Rinse Valve", "24 V NC solenoid + warm rinse heater downstream of 40 C thermal fuse"),
+            ],
+            odor_blower_spec="24 V 45 CFM brushless blower drawing through 1.2 kg activated-carbon bed",
+            passive_element=("SPR_BRK", "Spring-Closed Gate + Magnetic Brake", "Spring return seals drum closed + passive magnetic deck drag on power loss"),
+            fmea_extra={
+                "scenario": "45 CFM carbon fan stalls during potty pause",
+                "affected_components": ["FAN1", "SPR_BRK"],
+                "hardware_mitigation": "Tachometer loss raises owner fault LED while spring-closed gasketed rotary drum retains primary mechanical seal.",
+            },
+        )
+    elif machine_id == "d02":
+        nl = _powered_blueprint(
+            "d02",
+            profile,
+            arch_class="dual_channel_24v_sto_underdeck_washdown",
+            supply_spec="120 V AC GFCI outlet -> 5 A fuse -> UL Class-II 24 V DC 12 A isolated PSU",
+            occupancy_spec="4x NC corner load-cell safety relays locking out belt wash & scraper whenever dog is present",
+            extra_interlock=("PAW1", "Paw/Tail Apron & E-Stop", "Front/rear roller apron NC switches + latching E-stop mushroom"),
+            actuators=[
+                ("BELT_M", "Soft-Start Belt Motor", "Torque-limited 24 V brushless belt drive (<= 1.8 m/s) with spring-applied brake"),
+                ("SCRP_M", "Under-Deck Scraper Actuator", "24 V linear/rotary scraper strictly below walking deck (0.00 kg overhead)"),
+                ("WASH_V", "Under-Deck Rinse & Air-Knife", "24 V NC wash solenoid + heater downstream of 40 C bimetallic cutoff"),
+            ],
+            odor_blower_spec="Continuous 55 CFM brushless blower pulling negative pressure across 1.8 kg carbon sump",
+            passive_element=("SPR_BRK", "Zero-Power Spring Belt Brake", "Electromagnetic fail-safe spring brake locks belt at 0.00 m/s immediately on power loss"),
+            fmea_extra={
+                "scenario": "55 CFM sump blower stalls or carbon filter clogs",
+                "affected_components": ["FAN1", "SCRP_M"],
+                "hardware_mitigation": "Differential pressure/tach fault halts automated wash queuing while enclosed lower sump and sealed bagger drawer slow vapor escape.",
+            },
+        )
+    elif machine_id == "d03":
+        nl = _powered_blueprint(
+            "d03",
+            profile,
+            arch_class="dual_channel_24v_sto_wall_foldaway",
+            supply_spec="120 V AC GFCI outlet -> 5 A fuse -> UL Class-II 24 V DC 8 A wall-cabinet PSU",
+            occupancy_spec="Dual-NC deck occupancy switches (< 26 kg cap) wired upstream of STO relay",
+            extra_interlock=("STOW1", "Deck Fold-Stow NC Switch", "Positive-opening NC switch cuts rotary gate & rinse whenever deck lifts from floor latch"),
+            actuators=[
+                ("GATE_M", "Compact Drum Gearmotor", "24 V DC rotary trapdoor drive ahead of wall cabinet"),
+                ("MIST_V", "Compact Mist-Rinse Valve", "24 V NC mist valve downstream of 40 C mechanical thermal cutoff"),
+            ],
+            odor_blower_spec="40 CFM vertical wall-cabinet blower drawing through 1.4 kg activated-carbon tower",
+            passive_element=("STRUT1", "Twin Gas Struts + Floor Latch", "Hydraulic-damped gas struts prevent uncontrolled deck drop + positive mechanical floor latch"),
+            fmea_extra={
+                "scenario": "Deck unlatched or folded upward mid-rinse",
+                "affected_components": ["STOW1", "KSAFE1", "STRUT1"],
+                "hardware_mitigation": "STOW1 positive-opening NC switch drops KSAFE1 immediately; twin damped struts control fold velocity.",
+            },
+        )
+    elif machine_id == "d04":
+        nl = _powered_blueprint(
+            "d04",
+            profile,
+            arch_class="dual_channel_24v_sto_enclosed_pod",
+            supply_spec="120 V AC GFCI outlet -> 6 A fuse -> UL Class-II 24 V DC 12 A isolated PSU",
+            occupancy_spec="Dual-NC booth deck load-cells + open-portal optical breakbeam wired to KSAFE1",
+            extra_interlock=("PORT1", "Open-Portal Guard & E-Stop", "Permanently open walk-in portal (no locking door) + side latching E-stop"),
+            actuators=[
+                ("GATE_M", "Booth Rotary Seal Drive", "24 V DC rotary drum below self-rinsing grate"),
+                ("WASH_V", "Wall & Grate Wash Manifold", "24 V NC wash valves + warm breeze heater downstream of 40 C cutoff"),
+            ],
+            odor_blower_spec="80 CFM rooftop dual-stage HEPA + 2.5 kg carbon turret blower",
+            passive_element=("LOUV1", "Fail-Open Spring Exhaust Louver", "Spring-return rooftop damper fails OPEN on power loss for passive ventilation (1.15 kg overhead -> Tier B)"),
+            fmea_extra={
+                "scenario": "80 CFM turret fan loses power while dog is inside booth",
+                "affected_components": ["FAN1", "LOUV1", "PORT1"],
+                "hardware_mitigation": "Fail-open spring louver opens top vent and permanently open walk-in front portal ensures natural airflow and free exit.",
+            },
+        )
+    elif machine_id == "d05":
+        nl = _build_d05_passive_blueprint(profile)
+    elif machine_id == "d06":
+        nl = _powered_blueprint(
+            "d06",
+            profile,
+            arch_class="industrial_240v_sto_commercial_tunnel",
+            supply_spec="240 V AC commercial GFCI washdown breaker -> isolated 48 V / 24 V industrial safety PSU",
+            occupancy_spec="Dual IP67 entry/exit light curtains + dual floor weight pads in series on industrial STO contactor",
+            extra_interlock=("PULL1", "Dual-End E-Stop Pull Cords", "Positive-opening emergency pull-cord switches spanning both tunnel ends"),
+            actuators=[
+                ("CONV_M", "Heavy Conveyor Motor", "48 V industrial washdown slat conveyor drive (<= 65 kg dogs)"),
+                ("MAC_P", "Plumbed Macerator & Flush", "Sanitary P-trap flush solenoid and macerator drain pump"),
+                ("UVC_H", "Interlocked UV-C & Hot Rinse", "Overhead UV-C sanitizer hood + hot-rinse rail gated by KSAFE1 + 40 C wash cutoff"),
+            ],
+            odor_blower_spec="120 CFM commercial rooftop exhaust + 3.2 kg activated-carbon bank",
+            passive_element=("UV_SH", "Fail-Closed Mechanical UV-C Shutter", "Spring-loaded opaque stainless shutter physically blocks UV-C tube whenever KSAFE1 opens or power drops"),
+            fmea_extra={
+                "scenario": "Dog enters tunnel while UV-C sanitize cycle is armed",
+                "affected_components": ["OCC1", "KSAFE1", "UV_SH", "UVC_H"],
+                "hardware_mitigation": "IP67 light curtains + weight pads open KSAFE1 directly, de-energizing UV-C ballast and snapping mechanical shutter closed.",
+            },
+        )
+    else:
+        raise SchemaValidationError(f"Unsupported machine_id for safety_wiring: {machine_id!r}")
+    return validate_safety_wiring(nl, machine_id, profile)
+
+
+def validate_safety_wiring(
+    payload: dict[str, Any],
+    expected_machine_id: str,
+    profile: dict[str, Any],
+) -> dict[str, Any]:
+    src = f"machines/{expected_machine_id}/safety-wiring.json"
+    if payload.get("schema") != SAFETY_WIRING_SCHEMA:
+        raise SchemaValidationError(f"{src}: unexpected schema {payload.get('schema')!r}")
+    if payload.get("machine_id") != expected_machine_id:
+        raise SchemaValidationError(f"{src}: machine_id mismatch")
+    validate_status_boundary(payload.get("status_boundary"), src)
+    validate_no_host_paths(payload, src)
+    validate_no_currency(payload, src)
+
+    if payload.get("hardware_status") != "unmeasured":
+        raise SchemaValidationError(f"{src}: hardware_status must remain 'unmeasured'")
+    if payload.get("bench_measurements") != []:
+        raise SchemaValidationError(f"{src}: bench_measurements must remain [] until bench tests exist")
+
+    domains = payload.get("power_domains", [])
+    domain_ids = {d["domain_id"] for d in domains}
+    if not domain_ids:
+        raise SchemaValidationError(f"{src}: power_domains cannot be empty")
+
+    components = payload.get("components", [])
+    comp_ids: set[str] = set()
+    roles: set[str] = set()
+    for c in components:
+        cid = c["id"]
+        if cid in comp_ids:
+            raise SchemaValidationError(f"{src}: duplicate component id {cid!r}")
+        if c["domain"] not in domain_ids:
+            raise SchemaValidationError(f"{src}: component {cid!r} references unknown domain {c['domain']!r}")
+        if c["safety_role"] not in VALID_SAFETY_ROLES:
+            raise SchemaValidationError(f"{src}: invalid safety_role {c['safety_role']!r}")
+        if c.get("hardware_status") != "unmeasured":
+            raise SchemaValidationError(f"{src}: component {cid!r} hardware_status must be 'unmeasured'")
+        comp_ids.add(cid)
+        roles.add(c["safety_role"])
+
+    electronics_req = bool(profile["mechanics"]["electronics_required"])
+    if electronics_req:
+        if "hardware_cutoff" not in roles:
+            raise SchemaValidationError(f"{src}: powered machine must declare at least one hardware_cutoff")
+        if "power_source" not in roles:
+            raise SchemaValidationError(f"{src}: powered machine must declare a power_source")
+    else:
+        if "passive_mechanical" not in roles:
+            raise SchemaValidationError(f"{src}: passive 0 W machine must declare passive_mechanical interlocks")
+        if "logic_non_safety" in roles:
+            raise SchemaValidationError(f"{src}: passive 0 W machine must not contain MCU logic_non_safety")
+
+    nets = payload.get("nets", [])
+    if not nets:
+        raise SchemaValidationError(f"{src}: nets cannot be empty")
+    for n in nets:
+        if n["from_id"] not in comp_ids or n["to_id"] not in comp_ids:
+            raise SchemaValidationError(
+                f"{src}: net {n['net_id']!r} references unknown component ({n['from_id']} -> {n['to_id']})"
+            )
+
+    fmea = payload.get("single_fault_fmea", [])
+    if len(fmea) < 5:
+        raise SchemaValidationError(f"{src}: single_fault_fmea requires >= 5 scenarios")
+    for row in fmea:
+        if row.get("hardware_status") != "unmeasured":
+            raise SchemaValidationError(f"{src}: FMEA {row['fault_id']!r} must be 'unmeasured'")
+        for cid in row["affected_components"]:
+            if cid not in comp_ids:
+                raise SchemaValidationError(f"{src}: FMEA {row['fault_id']!r} unknown component {cid!r}")
+
+    ctp = payload.get("ctp_traceability", [])
+    if len(ctp) != 6:
+        raise SchemaValidationError(f"{src}: ctp_traceability must contain CTP-01..CTP-06")
+    for row in ctp:
+        if row.get("hardware_status") != "unmeasured" or row.get("bench_measurements") != []:
+            raise SchemaValidationError(f"{src}: CTP {row['test_id']!r} must remain unmeasured")
+        for cid in row["verified_components"]:
+            if cid not in comp_ids:
+                raise SchemaValidationError(f"{src}: CTP {row['test_id']!r} unknown component {cid!r}")
+
+    return payload
+
+
+def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
+    """Render a clean vector SVG hardware safety architecture schematic (stdlib-only)."""
+    width, height = 1120, 680
+    domains = netlist["power_domains"]
+    components = netlist["components"]
+    nets = netlist["nets"]
+
+    # Group components by domain row
+    by_dom: dict[str, list[dict[str, Any]]] = {d["domain_id"]: [] for d in domains}
+    for c in components:
+        by_dom[c["domain"]].append(c)
+
+    top_margin = 84
+    usable_h = 468
+    row_h = usable_h / max(1, len(domains))
+    box_w, box_h = 210, 56
+
+    coords: dict[str, tuple[float, float]] = {}
+    svg: list[str] = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}">',
+        "<defs>",
+        '  <marker id="arrow-sto" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/></marker>',
+        '  <marker id="arrow-pwr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/></marker>',
+        '  <marker id="arrow-act" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/></marker>',
+        '  <marker id="arrow-mech" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/></marker>',
+        '  <marker id="arrow-cmd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>',
+        "</defs>",
+        f'<rect width="{width}" height="{height}" fill="#0b1018"/>',
+        f'<rect x="16" y="14" width="{width - 32}" height="56" rx="8" fill="#131c2a" stroke="#334155" stroke-width="1.5"/>',
+        f'<text x="32" y="39" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="18" font-weight="700">{html.escape(netlist["display_name"])} — Hardware Safety Schematic</text>',
+        f'<text x="32" y="59" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="12">Architecture: {html.escape(netlist["architecture_class"])}  |  Zero-Software Cutoff Path  |  Hardware Status: UNMEASURED</text>',
+        '<rect x="854" y="24" width="234" height="34" rx="6" fill="#451a03" stroke="#f59e0b" stroke-width="1.2"/>',
+        '<text x="971" y="46" text-anchor="middle" fill="#fde68a" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">SIMULATION ONLY · UNMEASURED</text>',
+    ]
+
+    # Swimlanes per power/energy domain
+    for idx, d in enumerate(domains):
+        y0 = top_margin + idx * row_h
+        iso = bool(d["safety_isolated"])
+        stroke = "#1e3a5f" if iso else "#475569"
+        dash = "" if iso else ' stroke-dasharray="6 4"'
+        svg.append(
+            f'<rect x="16" y="{y0 + 4:.1f}" width="{width - 32}" height="{row_h - 10:.1f}" rx="8" fill="#101826" stroke="{stroke}" stroke-width="1.2"{dash}/>'
+        )
+        svg.append(
+            f'<text x="28" y="{y0 + 21:.1f}" fill="#38bdf8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">{html.escape(d["domain_id"])}: {html.escape(d["name"])}</text>'
+        )
+        dom_comps = by_dom[d["domain_id"]]
+        n_c = max(1, len(dom_comps))
+        spacing = (width - 120) / n_c
+        for j, c in enumerate(dom_comps):
+            cx = 76 + spacing * (j + 0.5)
+            cy = y0 + row_h * 0.57
+            coords[c["id"]] = (cx, cy)
+
+    # Directed signal / power / mechanical nets behind boxes
+    net_styles = {
+        "safety_sto": ("#ef4444", "2.4", "", "url(#arrow-sto)"),
+        "power_supply": ("#f59e0b", "2.2", "", "url(#arrow-pwr)"),
+        "switched_actuator": ("#38bdf8", "2.2", "", "url(#arrow-act)"),
+        "mechanical_link": ("#22c55e", "2.2", "", "url(#arrow-mech)"),
+        "non_safety_cmd": ("#94a3b8", "1.6", ' stroke-dasharray="5 4"', "url(#arrow-cmd)"),
+    }
+    for n in nets:
+        x1, y1 = coords[n["from_id"]]
+        x2, y2 = coords[n["to_id"]]
+        col, sw, dash, marker = net_styles.get(n["signal_type"], ("#94a3b8", "1.8", "", "url(#arrow-cmd)"))
+        if abs(y1 - y2) < 8.0:
+            sx = x1 + (box_w / 2 if x2 > x1 else -box_w / 2)
+            ex = x2 + (-box_w / 2 if x2 > x1 else box_w / 2)
+            svg.append(
+                f'<line x1="{sx:.1f}" y1="{y1:.1f}" x2="{ex:.1f}" y2="{y2:.1f}" stroke="{col}" stroke-width="{sw}"{dash} marker-end="{marker}"/>'
+            )
+            mx, my = (sx + ex) / 2.0, y1 - 8.0
+        else:
+            sy = y1 + (box_h / 2 if y2 > y1 else -box_h / 2)
+            ey = y2 + (-box_h / 2 if y2 > y1 else box_h / 2)
+            mid_y = (sy + ey) / 2.0
+            svg.append(
+                f'<path d="M {x1:.1f} {sy:.1f} L {x1:.1f} {mid_y:.1f} L {x2:.1f} {mid_y:.1f} L {x2:.1f} {ey:.1f}" fill="none" stroke="{col}" stroke-width="{sw}"{dash} marker-end="{marker}"/>'
+            )
+            mx, my = (x1 + x2) / 2.0, mid_y - 5.0
+        svg.append(
+            f'<text x="{mx:.1f}" y="{my:.1f}" text-anchor="middle" fill="{col}" font-family="ui-monospace,monospace" font-size="10">{html.escape(n["label"])}</text>'
+        )
+
+    # Component blocks
+    for c in components:
+        cx, cy = coords[c["id"]]
+        fill, stroke = ROLE_COLORS[c["safety_role"]]
+        dash = ' stroke-dasharray="4 3"' if c["safety_role"] == "logic_non_safety" else ""
+        svg.append(
+            f'<rect x="{cx - box_w/2:.1f}" y="{cy - box_h/2:.1f}" width="{box_w}" height="{box_h}" rx="7" fill="{fill}" stroke="{stroke}" stroke-width="1.8"{dash}/>'
+        )
+        svg.append(
+            f'<text x="{cx:.1f}" y="{cy - 6:.1f}" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">{html.escape(c["id"])} · {html.escape(c["label"])}</text>'
+        )
+        svg.append(
+            f'<text x="{cx:.1f}" y="{cy + 13:.1f}" text-anchor="middle" fill="{stroke}" font-family="ui-monospace,monospace" font-size="10">{html.escape(c["safety_role"].upper())}</text>'
+        )
+
+    # Legend & FMEA summary footer
+    fy = top_margin + usable_h + 12
+    svg.append(
+        f'<rect x="16" y="{fy:.1f}" width="{width - 32}" height="102" rx="8" fill="#131c2a" stroke="#334155" stroke-width="1.2"/>'
+    )
+    svg.append(
+        f'<text x="30" y="{fy + 22:.1f}" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">Single-Fault FMEA Coverage ({len(netlist["single_fault_fmea"])} Scenarios) &amp; Legend</text>'
+    )
+    legend = [
+        ("Power Source", "#f59e0b"),
+        ("Hardware STO Cutoff", "#ef4444"),
+        ("Passive Mechanical", "#22c55e"),
+        ("Switched Actuator", "#38bdf8"),
+        ("Non-Safety Logic", "#94a3b8"),
+    ]
+    lx = 30
+    for lbl, col in legend:
+        svg.append(f'<rect x="{lx}" y="{fy + 33:.1f}" width="12" height="12" rx="2" fill="{col}"/>')
+        svg.append(f'<text x="{lx + 18}" y="{fy + 43:.1f}" fill="#cbd5e1" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11">{lbl}</text>')
+        lx += 170
+
+    fmea_brief = " | ".join(f"{r['fault_id']}: {r['scenario'][:36]}" for r in netlist["single_fault_fmea"][:3])
+    svg.append(
+        f'<text x="30" y="{fy + 68:.1f}" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="10">{html.escape(fmea_brief)}</text>'
+    )
+    svg.append(
+        f'<text x="30" y="{fy + 88:.1f}" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">STATUS BOUNDARY: simulation_only=true | physical_operation_authorized=false | veterinary_or_animal_tested=false | CTP-01..CTP-06: UNMEASURED</text>'
+    )
+    svg.append("</svg>\n")
+    xml_text = "\n".join(svg)
+    ET.fromstring(xml_text)  # Fail closed on malformed XML
+    return xml_text
+
+
+def render_safety_and_sub_bom_markdown(
+    netlists: dict[str, dict[str, Any]],
+    boms: dict[str, dict[str, Any]],
+) -> str:
+    lines = [
+        "# Hardware Safety Schematics, Single-Fault FMEAs & Reconciled Sub-BOMs (`D01`–`D06`)",
+        "",
+        "> **Honest Status Boundary:** Personal hobby and learning concept study developed with AI assistance. All wiring netlists, mechanical interlock diagrams, single-fault FMEAs, sub-BOM masses, and `CTP-01`–`CTP-06` bench-test protocols remain **analytical concepts pending owner review** (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `veterinary_or_animal_tested: false`, `hardware_status: \"unmeasured\"`, `bench_measurements: []`).",
+        "",
+        "## 1. Cross-Catalog Safety & Sub-BOM Summary",
+        "",
+        "| ID | Safety Architecture | Reconciled Mass | CAD Parts | Unmodeled Fasteners (`cad_modeled: false`) | FMEA Cases | Hardware Schematic |",
+        "|---|---|---:|---:|---:|---:|---|",
+    ]
+    for mid in EXPECTED_MACHINE_IDS:
+        nl = netlists[mid]
+        bom = boms[mid]
+        tot = bom["cad_bom_totals"]
+        lines.append(
+            f"| **{nl['code']}** | `{nl['architecture_class']}` | `{tot['total_estimated_mass_kg']:.1f} kg` (Δ `{tot['mass_delta_kg']:+.2f}`) | "
+            f"`{tot['part_count']}` | `{len(bom['cots_fastener_schedule'])}` schedules | `{len(nl['single_fault_fmea'])}` | "
+            f"[SVG](schematics/{mid}_safety_schematic.svg) / [`safety-wiring.json`](../machines/{mid}/safety-wiring.json) |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "## 2. Flagship Contrast: `D02` Hardware-STO vs. `D05` Zero-Electronics Mechanical Interlock",
+            "",
+            "### `D02` Under-Deck Washdown Belt (Automated Tier A Flagship)",
+            "![D02 Safety Schematic](schematics/d02_safety_schematic.svg)",
+            "",
+            "### `D05` Zero-Electronics Passive Gravity-Slat Unit (0 W Track 2 Champion)",
+            "![D05 Safety Schematic](schematics/d05_safety_schematic.svg)",
+            "",
+            "## 3. Canine Test Protocol Traceability (`CTP-01`–`CTP-06` — All `unmeasured`)",
+            "",
+            "| Test ID | Protocol Focus | Hardware Status |",
+            "|---|---|---|",
+            "| **CTP-01** | Occupancy Interlock Zero-Motion Proof (STO relay / mechanical weight latch) | `unmeasured` |",
+            "| **CTP-02** | Paw/Tail Pinch & Slat-Gap (`<= 3.5 mm`) Probe Clearance | `unmeasured` |",
+            "| **CTP-03** | Mains Power-Loss Safe-Stop / Torsion-Spring Fail-Closed Proof | `unmeasured` |",
+            "| **CTP-04** | `40 °C` Mechanical Thermal Cutoff & Splash/Liquid Containment Proof | `unmeasured` |",
+            "| **CTP-05** | Negative-Pressure Carbon Airflow / Passive Siphon Odor Seal Proof | `unmeasured` |",
+            "| **CTP-06** | `1.5×` Max Dog Load Tip/Slide & Wall-Anchor Structural Proof | `unmeasured` |",
+            "",
+            "## 4. Verification Commands",
+            "",
+            "```bash",
+            "PYTHONPATH=src python3 -m dog_machines.sub_bom --check",
+            "PYTHONPATH=src python3 -m dog_machines.safety_wiring --check",
+            "```",
+            "",
+        ]
+    )
+    text = "\n".join(lines)
+    validate_no_host_paths(text, "docs/SAFETY_SCHEMATICS_AND_SUB_BOMS.md")
+    validate_no_currency(text, "docs/SAFETY_SCHEMATICS_AND_SUB_BOMS.md")
+    return text
+
+
+def write_all_safety_wiring(repo_root: Path | None = None) -> dict[str, dict[str, Any]]:
+    root = repo_root or repo_root_from_module()
+    profiles = validate_all_profiles(root)
+    boms = validate_all_sub_boms(root)
+    out: dict[str, dict[str, Any]] = {}
+    svg_dir = root / "docs" / "schematics"
+    svg_dir.mkdir(parents=True, exist_ok=True)
+    for mid in EXPECTED_MACHINE_IDS:
+        nl = build_safety_wiring(mid, profiles[mid])
+        write_json_clean(root / "machines" / mid / "safety-wiring.json", nl)
+        (svg_dir / f"{mid}_safety_schematic.svg").write_text(
+            render_safety_schematic_svg(nl), encoding="utf-8"
+        )
+        out[mid] = nl
+    (root / "docs" / "SAFETY_SCHEMATICS_AND_SUB_BOMS.md").write_text(
+        render_safety_and_sub_bom_markdown(out, boms), encoding="utf-8"
+    )
+    return out
+
+
+def validate_all_safety_wiring(repo_root: Path | None = None) -> dict[str, dict[str, Any]]:
+    root = repo_root or repo_root_from_module()
+    profiles = validate_all_profiles(root)
+    boms = validate_all_sub_boms(root)
+    out: dict[str, dict[str, Any]] = {}
+    for mid in EXPECTED_MACHINE_IDS:
+        json_p = root / "machines" / mid / "safety-wiring.json"
+        svg_p = root / "docs" / "schematics" / f"{mid}_safety_schematic.svg"
+        if not json_p.exists():
+            raise SchemaValidationError(f"Missing machines/{mid}/safety-wiring.json")
+        if not svg_p.exists():
+            raise SchemaValidationError(f"Missing docs/schematics/{mid}_safety_schematic.svg")
+        expected = build_safety_wiring(mid, profiles[mid])
+        actual = validate_safety_wiring(loads_strict_json(json_p), mid, profiles[mid])
+        if actual != expected:
+            raise SchemaValidationError(f"machines/{mid}/safety-wiring.json out of sync")
+        expected_svg = render_safety_schematic_svg(actual)
+        actual_svg = svg_p.read_text(encoding="utf-8")
+        ET.fromstring(actual_svg)
+        if actual_svg != expected_svg:
+            raise SchemaValidationError(f"docs/schematics/{mid}_safety_schematic.svg out of sync")
+        out[mid] = actual
+
+    md_p = root / "docs" / "SAFETY_SCHEMATICS_AND_SUB_BOMS.md"
+    if not md_p.exists():
+        raise SchemaValidationError("Missing docs/SAFETY_SCHEMATICS_AND_SUB_BOMS.md")
+    if md_p.read_text(encoding="utf-8") != render_safety_and_sub_bom_markdown(out, boms):
+        raise SchemaValidationError("docs/SAFETY_SCHEMATICS_AND_SUB_BOMS.md out of sync")
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Generate or verify D01-D06 hardware safety schematics.")
+    parser.add_argument("--check", action="store_true", help="Verify tracked netlists, SVGs & docs parity.")
+    args = parser.parse_args(argv)
+    if args.check:
+        nls = validate_all_safety_wiring()
+        print(f"Safety wiring & SVG schematics parity PASS ({len(nls)}/6 machines, all hardware unmeasured)")
+    else:
+        nls = write_all_safety_wiring()
+        print(f"Generated {len(nls)} safety-wiring.json, 6 vector SVG schematics, and docs/SAFETY_SCHEMATICS_AND_SUB_BOMS.md")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

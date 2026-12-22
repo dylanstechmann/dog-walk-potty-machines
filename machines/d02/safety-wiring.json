@@ -1,0 +1,338 @@
+{
+  "schema": "dog-walk-potty-machines/safety-wiring-netlist/1",
+  "schema_version": 1,
+  "machine_id": "d02",
+  "code": "D02",
+  "display_name": "D02 Under-Deck Washdown Belt (Home Flagship)",
+  "architecture_class": "dual_channel_24v_sto_underdeck_washdown",
+  "schematic_svg_path": "docs/schematics/d02_safety_schematic.svg",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "hardware_status": "unmeasured",
+  "bench_measurements": [],
+  "power_domains": [
+    {
+      "domain_id": "DOM-SUPPLY",
+      "name": "Isolated Mains & Class-II Power Input",
+      "nominal_rating": "120 V AC GFCI outlet -> 5 A fuse -> UL Class-II 24 V DC 12 A isolated PSU",
+      "safety_isolated": true
+    },
+    {
+      "domain_id": "DOM-STO",
+      "name": "Zero-Software Hardware STO Safety Chain",
+      "nominal_rating": "Dual-channel NC interlocks -> force-guided safety relay (<= 25 ms target, unmeasured)",
+      "safety_isolated": true
+    },
+    {
+      "domain_id": "DOM-ACT",
+      "name": "Switched Actuator & Thermal-Cutoff Bus",
+      "nominal_rating": "De-energized upstream by KSAFE1 + series 40 C mechanical thermal fuse",
+      "safety_isolated": true
+    },
+    {
+      "domain_id": "DOM-PASSIVE",
+      "name": "Continuous Odor Vent & Passive Mechanical Safety",
+      "nominal_rating": "Continuous 55 CFM brushless blower pulling negative pressure across 1.8 kg carbon sump",
+      "safety_isolated": true
+    },
+    {
+      "domain_id": "DOM-LOGIC",
+      "name": "Isolated 5 V Non-Safety MCU Logic",
+      "nominal_rating": "5 V DC non-safety sequencing only; cannot bypass KSAFE1 or mechanical stops",
+      "safety_isolated": false
+    }
+  ],
+  "components": [
+    {
+      "id": "PSU1",
+      "label": "GFCI + Class-II PSU",
+      "domain": "DOM-SUPPLY",
+      "safety_role": "power_source",
+      "spec": "120 V AC GFCI outlet -> 5 A fuse -> UL Class-II 24 V DC 12 A isolated PSU",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "OCC1",
+      "label": "Dual-NC Occupancy Pad",
+      "domain": "DOM-STO",
+      "safety_role": "hardware_cutoff",
+      "spec": "4x NC corner load-cell safety relays locking out belt wash & scraper whenever dog is present",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "PAW1",
+      "label": "Paw/Tail Apron & E-Stop",
+      "domain": "DOM-STO",
+      "safety_role": "hardware_cutoff",
+      "spec": "Front/rear roller apron NC switches + latching E-stop mushroom",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "KSAFE1",
+      "label": "Force-Guided STO Relay",
+      "domain": "DOM-STO",
+      "safety_role": "hardware_cutoff",
+      "spec": "Dual-channel redundant NO contactors cutting actuator bus independently of MCU",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "TFUSE1",
+      "label": "40 C Thermal Cutoff",
+      "domain": "DOM-ACT",
+      "safety_role": "hardware_cutoff",
+      "spec": "Series mechanical bimetallic snap-action fuse on rinse heater",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "BELT_M",
+      "label": "Soft-Start Belt Motor",
+      "domain": "DOM-ACT",
+      "safety_role": "actuator",
+      "spec": "Torque-limited 24 V brushless belt drive (<= 1.8 m/s) with spring-applied brake",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "SCRP_M",
+      "label": "Under-Deck Scraper Actuator",
+      "domain": "DOM-ACT",
+      "safety_role": "actuator",
+      "spec": "24 V linear/rotary scraper strictly below walking deck (0.00 kg overhead)",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "WASH_V",
+      "label": "Under-Deck Rinse & Air-Knife",
+      "domain": "DOM-ACT",
+      "safety_role": "actuator",
+      "spec": "24 V NC wash solenoid + heater downstream of 40 C bimetallic cutoff",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "FAN1",
+      "label": "Carbon Plenum Blower",
+      "domain": "DOM-PASSIVE",
+      "safety_role": "actuator",
+      "spec": "Continuous 55 CFM brushless blower pulling negative pressure across 1.8 kg carbon sump",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "SPR_BRK",
+      "label": "Zero-Power Spring Belt Brake",
+      "domain": "DOM-PASSIVE",
+      "safety_role": "passive_mechanical",
+      "spec": "Electromagnetic fail-safe spring brake locks belt at 0.00 m/s immediately on power loss",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "MCU1",
+      "label": "Non-Safety Cycle MCU",
+      "domain": "DOM-LOGIC",
+      "safety_role": "logic_non_safety",
+      "spec": "Phase sequencing & telemetry only; zero override authority over KSAFE1",
+      "hardware_status": "unmeasured"
+    }
+  ],
+  "nets": [
+    {
+      "net_id": "NET-D02-PWR",
+      "from_id": "PSU1",
+      "to_id": "KSAFE1",
+      "signal_type": "power_supply",
+      "label": "Isolated DC Bus"
+    },
+    {
+      "net_id": "NET-D02-OCC",
+      "from_id": "OCC1",
+      "to_id": "KSAFE1",
+      "signal_type": "safety_sto",
+      "label": "Dual-NC Occupied Cut"
+    },
+    {
+      "net_id": "NET-D02-INT2",
+      "from_id": "PAW1",
+      "to_id": "KSAFE1",
+      "signal_type": "safety_sto",
+      "label": "Series Hardware Trip"
+    },
+    {
+      "net_id": "NET-D02-THERM",
+      "from_id": "KSAFE1",
+      "to_id": "TFUSE1",
+      "signal_type": "safety_sto",
+      "label": "Switched Wash Rail"
+    },
+    {
+      "net_id": "NET-D02-FAN",
+      "from_id": "PSU1",
+      "to_id": "FAN1",
+      "signal_type": "power_supply",
+      "label": "Dedicated Odor Rail"
+    },
+    {
+      "net_id": "NET-D02-PASS",
+      "from_id": "BELT_M",
+      "to_id": "SPR_BRK",
+      "signal_type": "mechanical_link",
+      "label": "Fail-Safe Mechanical Hold"
+    },
+    {
+      "net_id": "NET-D02-CMD",
+      "from_id": "MCU1",
+      "to_id": "BELT_M",
+      "signal_type": "non_safety_cmd",
+      "label": "Non-Safety Enable"
+    },
+    {
+      "net_id": "NET-D02-ACT1",
+      "from_id": "KSAFE1",
+      "to_id": "BELT_M",
+      "signal_type": "switched_actuator",
+      "label": "STO-Gated Power"
+    },
+    {
+      "net_id": "NET-D02-ACT2",
+      "from_id": "KSAFE1",
+      "to_id": "SCRP_M",
+      "signal_type": "switched_actuator",
+      "label": "STO-Gated Power"
+    },
+    {
+      "net_id": "NET-D02-ACT3",
+      "from_id": "TFUSE1",
+      "to_id": "WASH_V",
+      "signal_type": "switched_actuator",
+      "label": "STO-Gated Power"
+    }
+  ],
+  "single_fault_fmea": [
+    {
+      "fault_id": "FMEA-D02-01",
+      "scenario": "Frozen MCU commands wash/waste cycle while dog stands on deck",
+      "affected_components": [
+        "MCU1",
+        "OCC1",
+        "KSAFE1"
+      ],
+      "hardware_mitigation": "Dual-NC occupancy switches open KSAFE1 coil upstream of actuators; zero software path can energize scraper, gate, or wash manifold.",
+      "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D02-02",
+      "scenario": "Paw or tail approaches belt/roller pinch boundary",
+      "affected_components": [
+        "PAW1",
+        "KSAFE1",
+        "BELT_M"
+      ],
+      "hardware_mitigation": "Covered roller aprons + <= 3.0 mm slat gap + hardware trip (Paw/Tail Apron & E-Stop) opens KSAFE1 immediately.",
+      "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D02-03",
+      "scenario": "Sudden household mains power loss mid-cycle",
+      "affected_components": [
+        "PSU1",
+        "KSAFE1",
+        "SPR_BRK"
+      ],
+      "hardware_mitigation": "KSAFE1 drops open passively; Zero-Power Spring Belt Brake engages mechanical safe state with zero stored downward crush hazard.",
+      "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D02-04",
+      "scenario": "Rinse heater MOSFET shorts closed (over-temperature risk)",
+      "affected_components": [
+        "TFUSE1",
+        "WASH_V"
+      ],
+      "hardware_mitigation": "Series 40 C mechanical bimetallic cutoff opens heater power directly independent of MCU thermistor reading.",
+      "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D02-05",
+      "scenario": "55 CFM sump blower stalls or carbon filter clogs",
+      "affected_components": [
+        "FAN1",
+        "SCRP_M"
+      ],
+      "hardware_mitigation": "Differential pressure/tach fault halts automated wash queuing while enclosed lower sump and sealed bagger drawer slow vapor escape.",
+      "residual_risk": "medium_odor_or_service_notice",
+      "hardware_status": "unmeasured"
+    }
+  ],
+  "ctp_traceability": [
+    {
+      "test_id": "CTP-01",
+      "title": "Occupancy Interlock Zero-Motion Proof",
+      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash",
+      "verified_components": [
+        "OCC1",
+        "KSAFE1"
+      ],
+      "hardware_status": "unmeasured",
+      "bench_measurements": []
+    },
+    {
+      "test_id": "CTP-02",
+      "title": "Paw/Tail Pinch & Slat-Gap Gauge Proof",
+      "target_criteria": "<= 3.0 mm slat gap gauge pass + covered roller apron probe clearance",
+      "verified_components": [
+        "PAW1",
+        "BELT_M"
+      ],
+      "hardware_status": "unmeasured",
+      "bench_measurements": []
+    },
+    {
+      "test_id": "CTP-03",
+      "title": "Mains Power-Loss Safe-Stop Proof",
+      "target_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
+      "verified_components": [
+        "PSU1",
+        "SPR_BRK"
+      ],
+      "hardware_status": "unmeasured",
+      "bench_measurements": []
+    },
+    {
+      "test_id": "CTP-04",
+      "title": "40 C Thermal Cutoff & Splash Barrier Proof",
+      "target_criteria": "Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay",
+      "verified_components": [
+        "TFUSE1",
+        "WASH_V"
+      ],
+      "hardware_status": "unmeasured",
+      "bench_measurements": []
+    },
+    {
+      "test_id": "CTP-05",
+      "title": "Negative-Pressure Odor Capture Proof",
+      "target_criteria": "Inward smoke-tracer draw into carbon plenum at rated 55 CFM target",
+      "verified_components": [
+        "FAN1"
+      ],
+      "hardware_status": "unmeasured",
+      "bench_measurements": []
+    },
+    {
+      "test_id": "CTP-06",
+      "title": "Tip/Slide & Anchor Structural Load Proof",
+      "target_criteria": "Static 1.5x max dog load (67.5 kg) with < 3 deg tilt (antislip_leveling_feet_and_rear_wall_antitip_brackets)",
+      "verified_components": [
+        "SPR_BRK"
+      ],
+      "hardware_status": "unmeasured",
+      "bench_measurements": []
+    }
+  ]
+}

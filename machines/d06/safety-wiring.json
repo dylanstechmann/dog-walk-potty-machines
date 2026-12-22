@@ -1,0 +1,340 @@
+{
+  "schema": "dog-walk-potty-machines/safety-wiring-netlist/1",
+  "schema_version": 1,
+  "machine_id": "d06",
+  "code": "D06",
+  "display_name": "D06 Commercial Multi-Dog Washdown Tunnel",
+  "architecture_class": "industrial_240v_sto_commercial_tunnel",
+  "schematic_svg_path": "docs/schematics/d06_safety_schematic.svg",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "hardware_status": "unmeasured",
+  "bench_measurements": [],
+  "power_domains": [
+    {
+      "domain_id": "DOM-SUPPLY",
+      "name": "Isolated Mains & Class-II Power Input",
+      "nominal_rating": "240 V AC commercial GFCI washdown breaker -> isolated 48 V / 24 V industrial safety PSU",
+      "safety_isolated": true
+    },
+    {
+      "domain_id": "DOM-STO",
+      "name": "Zero-Software Hardware STO Safety Chain",
+      "nominal_rating": "Dual-channel NC interlocks -> force-guided safety relay (<= 25 ms target, unmeasured)",
+      "safety_isolated": true
+    },
+    {
+      "domain_id": "DOM-ACT",
+      "name": "Switched Actuator & Thermal-Cutoff Bus",
+      "nominal_rating": "De-energized upstream by KSAFE1 + series 40 C mechanical thermal fuse",
+      "safety_isolated": true
+    },
+    {
+      "domain_id": "DOM-PASSIVE",
+      "name": "Continuous Odor Vent & Passive Mechanical Safety",
+      "nominal_rating": "120 CFM commercial rooftop exhaust + 3.2 kg activated-carbon bank",
+      "safety_isolated": true
+    },
+    {
+      "domain_id": "DOM-LOGIC",
+      "name": "Isolated 5 V Non-Safety MCU Logic",
+      "nominal_rating": "5 V DC non-safety sequencing only; cannot bypass KSAFE1 or mechanical stops",
+      "safety_isolated": false
+    }
+  ],
+  "components": [
+    {
+      "id": "PSU1",
+      "label": "GFCI + Class-II PSU",
+      "domain": "DOM-SUPPLY",
+      "safety_role": "power_source",
+      "spec": "240 V AC commercial GFCI washdown breaker -> isolated 48 V / 24 V industrial safety PSU",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "OCC1",
+      "label": "Dual-NC Occupancy Pad",
+      "domain": "DOM-STO",
+      "safety_role": "hardware_cutoff",
+      "spec": "Dual IP67 entry/exit light curtains + dual floor weight pads in series on industrial STO contactor",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "PULL1",
+      "label": "Dual-End E-Stop Pull Cords",
+      "domain": "DOM-STO",
+      "safety_role": "hardware_cutoff",
+      "spec": "Positive-opening emergency pull-cord switches spanning both tunnel ends",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "KSAFE1",
+      "label": "Force-Guided STO Relay",
+      "domain": "DOM-STO",
+      "safety_role": "hardware_cutoff",
+      "spec": "Dual-channel redundant NO contactors cutting actuator bus independently of MCU",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "TFUSE1",
+      "label": "40 C Thermal Cutoff",
+      "domain": "DOM-ACT",
+      "safety_role": "hardware_cutoff",
+      "spec": "Series mechanical bimetallic snap-action fuse on rinse heater",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "CONV_M",
+      "label": "Heavy Conveyor Motor",
+      "domain": "DOM-ACT",
+      "safety_role": "actuator",
+      "spec": "48 V industrial washdown slat conveyor drive (<= 65 kg dogs)",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "MAC_P",
+      "label": "Plumbed Macerator & Flush",
+      "domain": "DOM-ACT",
+      "safety_role": "actuator",
+      "spec": "Sanitary P-trap flush solenoid and macerator drain pump",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "UVC_H",
+      "label": "Interlocked UV-C & Hot Rinse",
+      "domain": "DOM-ACT",
+      "safety_role": "actuator",
+      "spec": "Overhead UV-C sanitizer hood + hot-rinse rail gated by KSAFE1 + 40 C wash cutoff",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "FAN1",
+      "label": "Carbon Plenum Blower",
+      "domain": "DOM-PASSIVE",
+      "safety_role": "actuator",
+      "spec": "120 CFM commercial rooftop exhaust + 3.2 kg activated-carbon bank",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "UV_SH",
+      "label": "Fail-Closed Mechanical UV-C Shutter",
+      "domain": "DOM-PASSIVE",
+      "safety_role": "passive_mechanical",
+      "spec": "Spring-loaded opaque stainless shutter physically blocks UV-C tube whenever KSAFE1 opens or power drops",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "MCU1",
+      "label": "Non-Safety Cycle MCU",
+      "domain": "DOM-LOGIC",
+      "safety_role": "logic_non_safety",
+      "spec": "Phase sequencing & telemetry only; zero override authority over KSAFE1",
+      "hardware_status": "unmeasured"
+    }
+  ],
+  "nets": [
+    {
+      "net_id": "NET-D06-PWR",
+      "from_id": "PSU1",
+      "to_id": "KSAFE1",
+      "signal_type": "power_supply",
+      "label": "Isolated DC Bus"
+    },
+    {
+      "net_id": "NET-D06-OCC",
+      "from_id": "OCC1",
+      "to_id": "KSAFE1",
+      "signal_type": "safety_sto",
+      "label": "Dual-NC Occupied Cut"
+    },
+    {
+      "net_id": "NET-D06-INT2",
+      "from_id": "PULL1",
+      "to_id": "KSAFE1",
+      "signal_type": "safety_sto",
+      "label": "Series Hardware Trip"
+    },
+    {
+      "net_id": "NET-D06-THERM",
+      "from_id": "KSAFE1",
+      "to_id": "TFUSE1",
+      "signal_type": "safety_sto",
+      "label": "Switched Wash Rail"
+    },
+    {
+      "net_id": "NET-D06-FAN",
+      "from_id": "PSU1",
+      "to_id": "FAN1",
+      "signal_type": "power_supply",
+      "label": "Dedicated Odor Rail"
+    },
+    {
+      "net_id": "NET-D06-PASS",
+      "from_id": "CONV_M",
+      "to_id": "UV_SH",
+      "signal_type": "mechanical_link",
+      "label": "Fail-Safe Mechanical Hold"
+    },
+    {
+      "net_id": "NET-D06-CMD",
+      "from_id": "MCU1",
+      "to_id": "CONV_M",
+      "signal_type": "non_safety_cmd",
+      "label": "Non-Safety Enable"
+    },
+    {
+      "net_id": "NET-D06-ACT1",
+      "from_id": "KSAFE1",
+      "to_id": "CONV_M",
+      "signal_type": "switched_actuator",
+      "label": "STO-Gated Power"
+    },
+    {
+      "net_id": "NET-D06-ACT2",
+      "from_id": "KSAFE1",
+      "to_id": "MAC_P",
+      "signal_type": "switched_actuator",
+      "label": "STO-Gated Power"
+    },
+    {
+      "net_id": "NET-D06-ACT3",
+      "from_id": "TFUSE1",
+      "to_id": "UVC_H",
+      "signal_type": "switched_actuator",
+      "label": "STO-Gated Power"
+    }
+  ],
+  "single_fault_fmea": [
+    {
+      "fault_id": "FMEA-D06-01",
+      "scenario": "Frozen MCU commands wash/waste cycle while dog stands on deck",
+      "affected_components": [
+        "MCU1",
+        "OCC1",
+        "KSAFE1"
+      ],
+      "hardware_mitigation": "Dual-NC occupancy switches open KSAFE1 coil upstream of actuators; zero software path can energize scraper, gate, or wash manifold.",
+      "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D06-02",
+      "scenario": "Paw or tail approaches belt/roller pinch boundary",
+      "affected_components": [
+        "PULL1",
+        "KSAFE1",
+        "CONV_M"
+      ],
+      "hardware_mitigation": "Covered roller aprons + <= 3.0 mm slat gap + hardware trip (Dual-End E-Stop Pull Cords) opens KSAFE1 immediately.",
+      "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D06-03",
+      "scenario": "Sudden household mains power loss mid-cycle",
+      "affected_components": [
+        "PSU1",
+        "KSAFE1",
+        "UV_SH"
+      ],
+      "hardware_mitigation": "KSAFE1 drops open passively; Fail-Closed Mechanical UV-C Shutter engages mechanical safe state with zero stored downward crush hazard.",
+      "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D06-04",
+      "scenario": "Rinse heater MOSFET shorts closed (over-temperature risk)",
+      "affected_components": [
+        "TFUSE1",
+        "UVC_H"
+      ],
+      "hardware_mitigation": "Series 40 C mechanical bimetallic cutoff opens heater power directly independent of MCU thermistor reading.",
+      "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D06-05",
+      "scenario": "Dog enters tunnel while UV-C sanitize cycle is armed",
+      "affected_components": [
+        "OCC1",
+        "KSAFE1",
+        "UV_SH",
+        "UVC_H"
+      ],
+      "hardware_mitigation": "IP67 light curtains + weight pads open KSAFE1 directly, de-energizing UV-C ballast and snapping mechanical shutter closed.",
+      "residual_risk": "medium_odor_or_service_notice",
+      "hardware_status": "unmeasured"
+    }
+  ],
+  "ctp_traceability": [
+    {
+      "test_id": "CTP-01",
+      "title": "Occupancy Interlock Zero-Motion Proof",
+      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash",
+      "verified_components": [
+        "OCC1",
+        "KSAFE1"
+      ],
+      "hardware_status": "unmeasured",
+      "bench_measurements": []
+    },
+    {
+      "test_id": "CTP-02",
+      "title": "Paw/Tail Pinch & Slat-Gap Gauge Proof",
+      "target_criteria": "<= 3.0 mm slat gap gauge pass + covered roller apron probe clearance",
+      "verified_components": [
+        "PULL1",
+        "CONV_M"
+      ],
+      "hardware_status": "unmeasured",
+      "bench_measurements": []
+    },
+    {
+      "test_id": "CTP-03",
+      "title": "Mains Power-Loss Safe-Stop Proof",
+      "target_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
+      "verified_components": [
+        "PSU1",
+        "UV_SH"
+      ],
+      "hardware_status": "unmeasured",
+      "bench_measurements": []
+    },
+    {
+      "test_id": "CTP-04",
+      "title": "40 C Thermal Cutoff & Splash Barrier Proof",
+      "target_criteria": "Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay",
+      "verified_components": [
+        "TFUSE1",
+        "UVC_H"
+      ],
+      "hardware_status": "unmeasured",
+      "bench_measurements": []
+    },
+    {
+      "test_id": "CTP-05",
+      "title": "Negative-Pressure Odor Capture Proof",
+      "target_criteria": "Inward smoke-tracer draw into carbon plenum at rated 120 CFM target",
+      "verified_components": [
+        "FAN1"
+      ],
+      "hardware_status": "unmeasured",
+      "bench_measurements": []
+    },
+    {
+      "test_id": "CTP-06",
+      "title": "Tip/Slide & Anchor Structural Load Proof",
+      "target_criteria": "Static 1.5x max dog load (97.5 kg) with < 3 deg tilt (bolted_commercial_floor_flanges)",
+      "verified_components": [
+        "UV_SH"
+      ],
+      "hardware_status": "unmeasured",
+      "bench_measurements": []
+    }
+  ]
+}
