@@ -102,16 +102,48 @@ func _init() -> void:
 	_assert_true(ctrl.phase == "FAULT_STOP", "paw guard trip enters FAULT_STOP")
 	ctrl.set_fault("paw_guard_tripped", false)
 
-	# Power loss immediately stops belt
-	ctrl.request_phase("WALK")
-	ctrl.step(0.2)
+	# Power loss immediately stops belt and must NOT flip dog_present when unoccupied
+	ctrl.request_phase("WASH_AND_DRY")
+	ctrl.step(0.1)
+	_assert_true(not ctrl.dog_present, "WASH_AND_DRY should start unoccupied")
 	ctrl.set_fault("power_loss", true)
 	ctrl.step(0.1)
 	_assert_true(ctrl.belt_speed_mps == 0.0, "power loss must zero belt speed")
+	_assert_true(
+		not ctrl.dog_present,
+		"unoccupied power_loss must NOT flip dog_present to true"
+	)
 	ctrl.set_fault("power_loss", false)
 
-	# Review Focus #2: Occupancy interlock MUST block WASH_AND_DRY & WASTE_CAPTURE while occupied
+	# Review Focus #2: Occupancy interlock MUST block BOTH WASTE_CAPTURE and WASH_AND_DRY
 	ctrl.set_fault("occupancy_override", true)
+	ctrl.request_phase("WASTE_CAPTURE")
+	ctrl.step(0.2)
+	_assert_true(ctrl.interlock_blocked, "occupancy_override must block WASTE_CAPTURE")
+	_assert_true(not ctrl.gate_open, "gate_open must stay false when occupied")
+	_assert_true(not ctrl.scraper_active, "scraper_active must stay false when occupied")
+	_assert_true(ctrl.belt_speed_mps == 0.0, "belt_speed_mps must be 0 when capture blocked")
+
+	# Mid-WASTE_CAPTURE occupancy must immediately halt gate/scraper AND freeze rig motion
+	var d02_rig = rig_script.new()
+	d02_rig.load_machine(by_id["d02"], catalog["dog_envelopes"])
+	ctrl.set_fault("occupancy_override", false)
+	ctrl.request_phase("WASTE_CAPTURE")
+	ctrl.step(0.25)
+	d02_rig.apply_cycle_state(ctrl, 0.25)
+	_assert_true(ctrl.gate_open, "gate_open true during unoccupied WASTE_CAPTURE")
+	var gate_before_halt: float = d02_rig._gate_angle
+	ctrl.set_fault("occupancy_override", true)
+	ctrl.step(0.1)
+	d02_rig.apply_cycle_state(ctrl, 0.25)
+	_assert_true(ctrl.interlock_blocked, "mid-capture occupancy triggers interlock")
+	_assert_true(not ctrl.gate_open, "mid-capture occupancy stops gate drive")
+	_assert_true(
+		is_equal_approx(d02_rig._gate_angle, gate_before_halt),
+		"gate animation must freeze in place while interlock_blocked"
+	)
+	d02_rig.free()
+
 	ctrl.request_phase("WASH_AND_DRY")
 	ctrl.step(0.2)
 	_assert_true(ctrl.interlock_blocked, "occupancy_override must set interlock_blocked=true")
@@ -149,8 +181,46 @@ func _init() -> void:
 
 	ctrl.free()
 
+	# Verify main.tscn boots cleanly, HUD reports splash deficit on D03+large_38kg,
+	# and Showroom ray-pick resolves clicked machine IDs
+	var packed := load("res://scenes/main.tscn") as PackedScene
+	_assert_true(packed != null, "res://scenes/main.tscn loads cleanly")
+	if packed != null:
+		_main_node = packed.instantiate()
+		root.add_child(_main_node)
+		# Defer assertions to frame 1 after _ready() has finished on main_node
+		return
+
+	_finish()
+
+
+var _main_node: Node = null
+var _checked_main: bool = false
+
+
+func _process(_dt: float) -> bool:
+	if _main_node == null or _checked_main:
+		return false
+	_checked_main = true
+	_main_node.select_machine("d03", true)
+	_main_node.set_dog_size("large_38kg")
+	var fit_txt: String = _main_node._hud._fit_banner.text
+	_assert_true(fit_txt.contains("OUT OF ENVELOPE"), "HUD displays OUT OF ENVELOPE for D03 large")
+	_assert_true(fit_txt.contains("splash"), "HUD displays splash height deficit for D03 large")
+	_main_node.set_showroom_mode(true, true)
+	var picked: String = _main_node.pick_showroom_machine_by_ray(
+		Vector3(0.0, 5.0, -1.25),
+		Vector3(0.0, -1.0, 0.0)
+	)
+	_assert_true(picked == "d02", "Showroom ray-pick expected 'd02', got '%s'" % picked)
+	_main_node.queue_free()
+	_finish()
+	return false
+
+
+func _finish() -> void:
 	if _failures.is_empty():
-		print("GODOT HEADLESS VERIFY PASS: 6/6 GLBs loaded, 48/48 articulated parts bound, all cycle & safety interlock assertions passed.")
+		print("GODOT HEADLESS VERIFY PASS: 6/6 GLBs loaded, 48/48 articulated parts bound, all cycle, safety interlock, HUD & ray-pick assertions passed.")
 		quit(0)
 	else:
 		printerr("GODOT HEADLESS VERIFY FAILED (%d failures)" % _failures.size())

@@ -163,6 +163,42 @@ class TestStlToGlb(unittest.TestCase):
             vol = _signed_volume_from_accessor(gltf, bin_chunk, pos_acc_idx)
             self.assertAlmostEqual(vol, 0.002, places=6)
 
+            # Exact float32 accessor min/max bounds parity (no f64 rounding drift)
+            bv = gltf["bufferViews"][pos_acc["bufferView"]]
+            off = bv.get("byteOffset", 0) + pos_acc.get("byteOffset", 0)
+            unpacked = [
+                struct.unpack_from("<3f", bin_chunk, off + i * 12)
+                for i in range(pos_acc["count"])
+            ]
+            for axis in range(3):
+                vals = [p[axis] for p in unpacked]
+                self.assertEqual(pos_acc["min"][axis], min(vals))
+                self.assertEqual(pos_acc["max"][axis], max(vals))
+
+    def test_float32_bounds_exact_for_non_dyadic_coordinates(self) -> None:
+        # 13.7 mm -> 0.0137 m is not exact in float32; accessor min/max must equal float32 values
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            stl_path = tmp_path / "odd.stl"
+            glb_path = tmp_path / "odd.glb"
+            _write_box_binary_stl(stl_path, -13.7, 147.3, -29.1, 88.9, 0.3, 199.7)
+            build_glb_from_parts(
+                [PartSpec(name="odd", stl_path=stl_path, rgba=(0.5, 0.5, 0.5, 1.0))],
+                glb_path,
+            )
+            gltf, bin_chunk = _parse_glb(glb_path.read_bytes())
+            pos_acc = gltf["accessors"][0]
+            bv = gltf["bufferViews"][pos_acc["bufferView"]]
+            off = bv.get("byteOffset", 0) + pos_acc.get("byteOffset", 0)
+            unpacked = [
+                struct.unpack_from("<3f", bin_chunk, off + i * 12)
+                for i in range(pos_acc["count"])
+            ]
+            for axis in range(3):
+                vals = [p[axis] for p in unpacked]
+                self.assertEqual(pos_acc["min"][axis], min(vals))
+                self.assertEqual(pos_acc["max"][axis], max(vals))
+
     def test_nonzero_pivot_sets_node_translation_and_local_origin(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)

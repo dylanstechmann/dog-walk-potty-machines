@@ -40,9 +40,19 @@ module roller_cylinder(wid_y, r = 36) {
 
 module capsule(p1, p2, r1, r2 = -1) {
     rad2 = (r2 < 0) ? r1 : r2;
-    hull() {
-        translate(p1) sphere(r = r1);
-        translate(p2) sphere(r = rad2);
+    v = p2 - p1;
+    len_v = norm(v);
+    if (len_v < 0.001) {
+        translate(p1) sphere(r = max(r1, rad2), $fn = 8);
+    } else {
+        b = acos(max(-1, min(1, v[2] / len_v)));
+        c = atan2(v[1], v[0]);
+        translate(p1) {
+            sphere(r = r1, $fn = 8);
+            rotate([0, b, c])
+                cylinder(h = len_v, r1 = r1, r2 = rad2, $fn = 8);
+        }
+        translate(p2) sphere(r = rad2, $fn = 8);
     }
 }
 

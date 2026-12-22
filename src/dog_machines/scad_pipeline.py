@@ -86,61 +86,61 @@ PART_VISUAL_STYLE: dict[str, dict[str, Any]] = {
 MACHINE_PART_PIVOTS_MM: dict[str, dict[str, tuple[float, float, float]]] = {
     "d01": {
         "frame": (0.0, 0.0, 0.0),
-        "belt": (180.0, 0.0, 195.0),
-        "potty_gate": (-460.0, 0.0, 155.0),
-        "waste_drawer": (-460.0, 0.0, 80.0),
-        "wash_bar": (-460.0, 0.0, 195.0),
-        "odor_fan": (-680.0, 0.0, 260.0),
+        "belt": (210.0, 0.0, 195.0),
+        "potty_gate": (-460.0, 0.0, 152.0),
+        "waste_drawer": (-460.0, 0.0, 68.0),
+        "wash_bar": (-265.0, 0.0, 194.0),
+        "odor_fan": (-748.0, 0.0, 260.0),
         "safety_guard": (0.0, 0.0, 220.0),
         "dog_proxy": (180.0, 0.0, 220.0),
     },
     "d02": {
         "frame": (0.0, 0.0, 0.0),
-        "belt": (40.0, 0.0, 235.0),
-        "potty_gate": (-320.0, 0.0, 145.0),
-        "waste_drawer": (-320.0, 0.0, 75.0),
-        "wash_bar": (60.0, 0.0, 130.0),
-        "odor_fan": (-610.0, 0.0, 290.0),
+        "belt": (65.0, 0.0, 235.0),
+        "potty_gate": (-340.0, 0.0, 146.0),
+        "waste_drawer": (-340.0, 0.0, 66.0),
+        "wash_bar": (120.0, 0.0, 140.0),
+        "odor_fan": (-682.0, 0.0, 290.0),
         "safety_guard": (0.0, 0.0, 260.0),
         "dog_proxy": (80.0, 0.0, 260.0),
     },
     "d03": {
         "frame": (0.0, 0.0, 0.0),
-        "belt": (140.0, 0.0, 165.0),
-        "potty_gate": (-320.0, 0.0, 145.0),
-        "waste_drawer": (-360.0, 0.0, 75.0),
-        "wash_bar": (-320.0, 0.0, 180.0),
-        "odor_fan": (-435.0, 0.0, 980.0),
+        "belt": (260.0, 0.0, 165.0),
+        "potty_gate": (-240.0, 0.0, 142.0),
+        "waste_drawer": (-240.0, 0.0, 64.0),
+        "wash_bar": (-120.0, 0.0, 168.0),
+        "odor_fan": (-356.0, 0.0, 980.0),
         "safety_guard": (0.0, 0.0, 190.0),
-        "dog_proxy": (140.0, 0.0, 190.0),
+        "dog_proxy": (180.0, 0.0, 190.0),
     },
     "d04": {
         "frame": (0.0, 0.0, 0.0),
-        "belt": (170.0, 0.0, 195.0),
-        "potty_gate": (-410.0, 0.0, 155.0),
-        "waste_drawer": (-410.0, 0.0, 75.0),
-        "wash_bar": (-410.0, 0.0, 210.0),
-        "odor_fan": (-410.0, 0.0, 1180.0),
+        "belt": (210.0, 0.0, 195.0),
+        "potty_gate": (-430.0, 0.0, 152.0),
+        "waste_drawer": (-430.0, 0.0, 66.0),
+        "wash_bar": (-260.0, 0.0, 194.0),
+        "odor_fan": (-410.0, 0.0, 1272.0),
         "safety_guard": (0.0, 0.0, 220.0),
         "dog_proxy": (170.0, 0.0, 220.0),
     },
     "d05": {
         "frame": (0.0, 0.0, 0.0),
-        "belt": (180.0, 0.0, 185.0),
-        "potty_gate": (-420.0, 0.0, 145.0),
-        "waste_drawer": (-420.0, 0.0, 70.0),
-        "wash_bar": (-420.0, 0.0, 190.0),
+        "belt": (210.0, 0.0, 185.0),
+        "potty_gate": (-440.0, 0.0, 146.0),
+        "waste_drawer": (-440.0, 0.0, 64.0),
+        "wash_bar": (-255.0, 0.0, 186.0),
         "odor_fan": (-640.0, 0.0, 320.0),
         "safety_guard": (0.0, 0.0, 210.0),
         "dog_proxy": (180.0, 0.0, 210.0),
     },
     "d06": {
         "frame": (0.0, 0.0, 0.0),
-        "belt": (180.0, 0.0, 250.0),
-        "potty_gate": (-560.0, 0.0, 175.0),
-        "waste_drawer": (-560.0, 0.0, 90.0),
-        "wash_bar": (-260.0, 0.0, 230.0),
-        "odor_fan": (-520.0, 0.0, 1240.0),
+        "belt": (260.0, 0.0, 250.0),
+        "potty_gate": (-620.0, 0.0, 178.0),
+        "waste_drawer": (-620.0, 0.0, 74.0),
+        "wash_bar": (-460.0, 0.0, 232.0),
+        "odor_fan": (-520.0, 0.0, 1332.0),
         "safety_guard": (0.0, 0.0, 280.0),
         "dog_proxy": (220.0, 0.0, 280.0),
     },
@@ -256,6 +256,7 @@ def compile_machine_scad(
     repo_root: Path | None = None,
     render_png: bool = True,
     check_bounds: bool = True,
+    output_dir: Path | None = None,
 ) -> MachineBuildReceipt:
     """Compile all 8 OpenSCAD subassemblies for a machine into a multi-node GLB and optional PNG."""
     root = repo_root or repo_root_from_module()
@@ -267,7 +268,7 @@ def compile_machine_scad(
     if not scad_path.exists():
         raise FileNotFoundError(f"Missing OpenSCAD source: {scad_path}")
 
-    stl_dir = root / "builds" / "stl" / machine_id
+    stl_dir = (output_dir / "stl" / machine_id) if output_dir else (root / "builds" / "stl" / machine_id)
     pivots = MACHINE_PART_PIVOTS_MM[machine_id]
 
     part_specs: list[PartSpec] = []
@@ -306,31 +307,46 @@ def compile_machine_scad(
             )
         )
 
-    glb_path = root / profile["provenance"]["model_glb"]
-    report = build_glb_from_parts(part_specs, glb_path, root_name=f"{machine_id}_root")
+    glb_path = (output_dir / f"{machine_id}.glb") if output_dir else (root / profile["provenance"]["model_glb"])
+    staged_glb = glb_path.with_suffix(".glb.tmp")
+    report = build_glb_from_parts(part_specs, staged_glb, root_name=f"{machine_id}_root")
     bounds_mm, extents_mm = compute_machine_envelope_mm(report.part_bounds_mm)
 
-    if check_bounds:
-        min_z = bounds_mm["min"][2]
-        if abs(min_z) > 2.5:
-            raise ValueError(
-                f"{machine_id}: machine floor contact off by {min_z:.2f} mm (must be within ±2.5 mm)"
-            )
-        expected_fp = profile["dimensions"]["deployed_footprint_mm"]
-        for axis, label in enumerate(("length_x", "width_y", "height_z")):
-            diff = abs(extents_mm[axis] - float(expected_fp[axis]))
-            if diff > 35.0:
+    try:
+        if check_bounds:
+            min_z = bounds_mm["min"][2]
+            if abs(min_z) > 1.0:
                 raise ValueError(
-                    f"{machine_id}: compiled {label}={extents_mm[axis]:.1f} mm deviates "
-                    f"from profile deployed_footprint_mm[{axis}]={expected_fp[axis]:.1f} mm "
-                    f"by {diff:.1f} mm (> 35.0 mm tolerance)"
+                    f"{machine_id}: machine floor contact off by {min_z:.2f} mm (must be within ±1.0 mm)"
                 )
+            expected_fp = profile["dimensions"]["deployed_footprint_mm"]
+            for axis, label in enumerate(("length_x", "width_y", "height_z")):
+                diff = abs(extents_mm[axis] - float(expected_fp[axis]))
+                if diff > 30.0:
+                    raise ValueError(
+                        f"{machine_id}: compiled {label}={extents_mm[axis]:.1f} mm deviates "
+                        f"from profile deployed_footprint_mm[{axis}]={expected_fp[axis]:.1f} mm "
+                        f"by {diff:.1f} mm (> 30.0 mm tolerance)"
+                    )
+        staged_glb.replace(glb_path)
+    except Exception:
+        if staged_glb.exists():
+            staged_glb.unlink()
+        raise
+
+    report = GlbBuildReport(
+        output_path=glb_path,
+        part_names=report.part_names,
+        total_triangles=report.total_triangles,
+        part_bounds_mm=report.part_bounds_mm,
+        overall_bounds_mm=report.overall_bounds_mm,
+        file_size_bytes=report.file_size_bytes,
+    )
 
     png_path: Path | None = None
     if render_png:
-        png_path = render_scad_preview_png(
-            scad_path, root / profile["provenance"]["render_png"]
-        )
+        png_target = (output_dir / f"{machine_id}.png") if output_dir else (root / profile["provenance"]["render_png"])
+        png_path = render_scad_preview_png(scad_path, png_target)
 
     return MachineBuildReceipt(
         machine_id=machine_id,

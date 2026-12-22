@@ -1,5 +1,5 @@
 // D04 — Enclosed Carbon-Pod Walk & Relief Booth (Track 1 / Tier B Conditional Home)
-// Deployed footprint target: 1560 x 750 x 1280 mm | Floor at Z = 0
+// Deployed footprint target: 1560 x 750 x 1280 mm | Floor at Z = 0 | True 940 mm interior headroom
 use <../lib/common.scad>;
 use <../lib/dog_envelope.scad>;
 use <../lib/subsystems.scad>;
@@ -15,75 +15,79 @@ DECK_Z = 220;
 INNER_W = 580;
 
 module d04_frame() {
-    // 4 heavy-duty lockable caster pads touching Z = 0
     for (sx = [-1, 1], sy = [-1, 1]) {
         foot_pad([sx * (L / 2 - 80), sy * (W / 2 - 55)], 30, 28);
     }
-    // Heavy lower base chassis & sloped internal basin (X = -780..+780, Y = ±375)
+    // Lower base chassis & open recessed trough below deck
     translate([0, 0, 122])
         difference() {
             cube([L, W, 192], center = true);
-            translate([-20, 0, 24])
-                cube([L - 120, INNER_W + 24, 172], center = true);
+            translate([-10, 0, 24])
+                cube([L - 110, INNER_W + 24, 174], center = true);
         }
-    // Front gentle step-in ramp lip at +X
-    translate([L / 2 - 40, 0, 88])
-        cube([80, INNER_W, 130], center = true);
+    // Front step-in threshold ramp
+    translate([L / 2 - 36, 0, 96])
+        cube([72, INNER_W, 148], center = true);
 
-    // Semi-enclosed acoustic shell arch (open +X walk-in doorway, big side viewing cutouts)
-    translate([0, 0, DECK_Z]) {
-        difference() {
-            // Outer pod walls & roof up to Z = 1130 mm (leaving room for roof carbon turret to 1280)
-            translate([0, 0, 455])
-                cube([L - 20, W, 910], center = true);
-            // Hollow dog interior chamber (940 mm headroom above deck)
-            translate([35, 0, 445])
-                cube([L - 110, W - 76, 860], center = true);
-            // Wide front walk-in portal (+X) so dog never feels trapped
-            translate([L / 2 - 20, 0, 420])
-                cube([140, W - 110, 810], center = true);
-            // Large panoramic side viewing cutouts on both ±Y sides
-            translate([120, 0, 470])
-                cube([820, W + 40, 560], center = true);
-            // Rear top duct aperture into carbon turret
-            translate([-410, 0, 890])
-                cylinder(h = 90, r = 120, center = true);
-        }
+    // Semi-enclosed acoustic shell arch (Z = 220..1180 mm)
+    // Interior cutout drops cleanly to Z = 206 mm (below DECK_Z) so belt & grate are 100% open!
+    // Ceiling sits at Z = 1160 mm -> exact 940 mm clear headroom above DECK_Z = 220 mm!
+    difference() {
+        translate([0, 0, 700])
+            cube([L - 20, W, 960], center = true); // Z = 220..1180
+        // Main dog interior chamber: Z = 206..1160 (940 mm headroom above Z=220)
+        translate([35, 0, 683])
+            cube([L - 105, W - 76, 954], center = true);
+        // Wide open front walk-in portal (+X): Z = 206..1100 (880 mm clear >= 840 mm large dog)
+        translate([L / 2 - 20, 0, 653])
+            cube([140, W - 110, 894], center = true);
+        // Large panoramic side viewing cutouts on both ±Y sides
+        translate([120, 0, 720])
+            cube([820, W + 40, 580], center = true);
+        // Rear roof exhaust duct into carbon turret
+        translate([-410, 0, 1170])
+            cylinder(h = 60, r = 110, center = true);
     }
+
+    // Stationary rear slotted relief grate & stationary roof carbon filter turret housing
+    translate([-430, 0, 0])
+        potty_relief_grate(len_x = 320, wid_y = INNER_W - 14, z_center = DECK_Z - 6);
+    translate([-410, 0, 1220])
+        rotate([0, 90, 0])
+            carbon_plenum_housing(box_x = 100, box_y = 400, box_z = 340, port_r = 112);
 }
 
 module d04_belt() {
-    translate([170, 0, 0])
-        slat_mill_deck(len_x = 920, wid_y = INNER_W, z_top = DECK_Z, curve_rise = 18);
+    translate([210, 0, 0])
+        slat_mill_deck(len_x = 860, wid_y = INNER_W, z_top = DECK_Z, curve_rise = 18);
 }
 
 module d04_potty_gate() {
-    translate([-410, 0, 0])
-        rotary_odor_gate(len_x = 340, wid_y = INNER_W - 14, z_center = 155, grate_z_offset = 58);
+    translate([-430, 0, 0])
+        rotary_odor_drum(wid_y = INNER_W - 14, z_center = 152, drum_r = 32);
 }
 
 module d04_waste_drawer() {
-    translate([-410, 0, 0])
-        sealed_waste_drawer(len_x = 340, wid_y = INNER_W - 32, height_z = 104, z_bottom = 26);
+    translate([-430, 0, 0])
+        sealed_waste_drawer(len_x = 300, wid_y = INNER_W - 32, height_z = 84, z_bottom = 24);
 }
 
 module d04_wash_bar() {
-    translate([-410, 0, 0])
-        wash_and_airknife_bar(wid_y = INNER_W - 22, z_center = 210);
+    translate([-260, 0, 0])
+        wash_and_airknife_bar(wid_y = INNER_W - 22, z_center = 194);
 }
 
 module d04_odor_fan() {
-    // Roof-mounted dual-stage HEPA + 2.5 kg carbon turret (Z = 1110..1280 mm)
-    translate([-410, 0, 1185])
+    // Spinning horizontal rooftop impeller ONLY (reaches Z = 1280 mm)
+    translate([-410, 0, 1272])
         rotate([0, 90, 0])
-            carbon_plenum_blower(box_x = 170, box_y = 420, box_z = 360, include_impeller = true);
+            carbon_fan_impeller(fan_r = 105);
 }
 
 module d04_safety_guard() {
-    // Clear polycarbonate viewing panes filling the side window cutouts + high rear splash liner
     for (sy = [-1, 1]) {
-        translate([120, sy * (W / 2 - 18), DECK_Z + 190])
-            splash_shield_panel(len_x = 810, wall_h = 560, thick = 10);
+        translate([120, sy * (W / 2 - 18), 430])
+            splash_shield_panel(len_x = 810, wall_h = 580, thick = 10);
         translate([-460, sy * (INNER_W / 2 + 12), DECK_Z])
             splash_shield_panel(len_x = 440, wall_h = 760, thick = 10);
     }

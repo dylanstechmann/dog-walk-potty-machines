@@ -199,20 +199,22 @@ def build_glb_from_parts(
                 nx, ny, nz = 0.0, 1.0, 0.0
 
             for gx, gy, gz in (g0, g1, g2):
-                pos_bytes += struct.pack("<3f", gx, gy, gz)
+                packed_pos = struct.pack("<3f", gx, gy, gz)
+                qx, qy, qz = struct.unpack("<3f", packed_pos)
+                pos_bytes += packed_pos
                 norm_bytes += struct.pack("<3f", nx, ny, nz)
-                if gx < pos_min[0]:
-                    pos_min[0] = gx
-                if gy < pos_min[1]:
-                    pos_min[1] = gy
-                if gz < pos_min[2]:
-                    pos_min[2] = gz
-                if gx > pos_max[0]:
-                    pos_max[0] = gx
-                if gy > pos_max[1]:
-                    pos_max[1] = gy
-                if gz > pos_max[2]:
-                    pos_max[2] = gz
+                if qx < pos_min[0]:
+                    pos_min[0] = qx
+                if qy < pos_min[1]:
+                    pos_min[1] = qy
+                if qz < pos_min[2]:
+                    pos_min[2] = qz
+                if qx > pos_max[0]:
+                    pos_max[0] = qx
+                if qy > pos_max[1]:
+                    pos_max[1] = qy
+                if qz > pos_max[2]:
+                    pos_max[2] = qz
 
         vert_count = stl.triangle_count * 3
 

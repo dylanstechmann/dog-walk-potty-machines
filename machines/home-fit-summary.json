@@ -185,11 +185,11 @@
         1280.0
       ],
       "deployed_footprint_mm": [
-        1240.0,
+        1280.0,
         660.0,
         1280.0
       ],
-      "deployed_area_m2": 0.818,
+      "deployed_area_m2": 0.845,
       "estimated_mass_kg": 48.0,
       "overhead_moving_mass_kg": 0.0,
       "estimated_noise_dba": 49.0,
@@ -226,7 +226,7 @@
         "large_38kg": {
           "size_id": "large_38kg",
           "fits": false,
-          "length_overflow_mm": 140.0,
+          "length_overflow_mm": 180.0,
           "width_overflow_mm": 40.0,
           "splash_height_deficit_mm": 80.0,
           "headroom_deficit_mm": 0.0,

@@ -27,7 +27,7 @@
     "overhead_moving_mass_kg": 0.0
   },
   "canine_envelope": {
-    "usable_deck_length_mm": 1220.0,
+    "usable_deck_length_mm": 1190.0,
     "usable_deck_width_mm": 560.0,
     "splash_wall_height_mm": 600.0,
     "headroom_mm": null,

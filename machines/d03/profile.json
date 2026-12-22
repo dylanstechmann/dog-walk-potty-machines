@@ -22,12 +22,12 @@
   },
   "dimensions": {
     "stowed_footprint_mm": [280.0, 660.0, 1280.0],
-    "deployed_footprint_mm": [1240.0, 660.0, 1280.0],
+    "deployed_footprint_mm": [1280.0, 660.0, 1280.0],
     "estimated_mass_kg": 48.0,
     "overhead_moving_mass_kg": 0.0
   },
   "canine_envelope": {
-    "usable_deck_length_mm": 1040.0,
+    "usable_deck_length_mm": 1000.0,
     "usable_deck_width_mm": 480.0,
     "splash_wall_height_mm": 500.0,
     "headroom_mm": null,
@@ -64,9 +64,9 @@
   },
   "sim_tuning": {
     "deck_surface_height_mm": 190.0,
-    "walk_zone_x_mm": 140.0,
-    "potty_zone_x_mm": -320.0,
-    "odor_plume_origin_mm": [-460.0, 0.0, 260.0],
+    "walk_zone_x_mm": 180.0,
+    "potty_zone_x_mm": -140.0,
+    "odor_plume_origin_mm": [-240.0, 0.0, 260.0],
     "fan_purge_rate_ppm_s": 3.8,
     "seal_leak_rate_ppm_s": 0.40,
     "unsealed_leak_rate_ppm_s": 3.1,

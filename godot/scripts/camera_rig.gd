@@ -1,6 +1,8 @@
 class_name CameraRig
 extends Node3D
-## Damped orbital studio camera with mouse drag orbit/pan, zoom, and preset focus points.
+## Damped orbital studio camera with mouse drag orbit/pan, zoom, click detection, and presets.
+
+signal clicked_screen_pos(screen_pos: Vector2)
 
 @export var yaw: float = 0.68
 @export var pitch: float = 0.42
@@ -14,6 +16,7 @@ var _target_pos: Vector3 = Vector3(0.0, 0.46, 0.0)
 
 var _orbiting: bool = false
 var _panning: bool = false
+var _press_pos: Vector2 = Vector2.ZERO
 var _camera: Camera3D = null
 
 
@@ -52,7 +55,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
-			_orbiting = mb.pressed
+			if mb.pressed:
+				_orbiting = true
+				_press_pos = mb.position
+			else:
+				if _orbiting and mb.position.distance_to(_press_pos) < 8.0:
+					clicked_screen_pos.emit(mb.position)
+				_orbiting = false
 		elif mb.button_index == MOUSE_BUTTON_RIGHT or mb.button_index == MOUSE_BUTTON_MIDDLE:
 			_panning = mb.pressed
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
@@ -79,6 +88,10 @@ func _process(dt: float) -> void:
 	distance = lerpf(distance, _target_distance, k)
 	target = target.lerp(_target_pos, k)
 	_apply_transform()
+
+
+func get_camera() -> Camera3D:
+	return _camera
 
 
 func _apply_transform() -> void:

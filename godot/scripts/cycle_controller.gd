@@ -141,7 +141,7 @@ func _recompute_outputs(dt: float) -> void:
 
 	if paw_tripped or power_lost:
 		phase = "FAULT_STOP"
-		dog_present = true if occupied_override else (phase_timer < 0.01 or dog_present)
+		dog_present = true if occupied_override else dog_present
 		interlock_blocked = true
 		if power_lost:
 			interlock_reason = "POWER LOSS: Belt brake engaged, wash valves closed, damper safe-state"

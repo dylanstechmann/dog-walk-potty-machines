@@ -106,20 +106,21 @@ func build_ui(machines: Array) -> void:
 
 	var left_v := VBoxContainer.new()
 	left_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left_v.add_theme_constant_override("separation", 3)
+	left_v.add_theme_constant_override("separation", 2)
 	left_scroll.add_child(left_v)
 
 	left_v.add_child(_section_hdr("1. Machine Concept (Keys 1–6)"))
 	var m_grid := GridContainer.new()
 	m_grid.columns = 3
 	m_grid.add_theme_constant_override("h_separation", 4)
-	m_grid.add_theme_constant_override("v_separation", 4)
+	m_grid.add_theme_constant_override("v_separation", 3)
 	left_v.add_child(m_grid)
 	for m in machines:
 		var mid: String = str(m["machine_id"])
 		var btn := Button.new()
 		btn.text = str(m["code"])
 		btn.tooltip_text = str(m["display_name"])
+		btn.add_theme_font_size_override("font_size", 12)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.pressed.connect(func(): machine_selected.emit(mid))
 		m_grid.add_child(btn)
@@ -133,6 +134,7 @@ func build_ui(machines: Array) -> void:
 		var sid: String = pair[0]
 		var dbtn := Button.new()
 		dbtn.text = pair[1]
+		dbtn.add_theme_font_size_override("font_size", 12)
 		dbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		dbtn.pressed.connect(func(): dog_size_selected.emit(sid))
 		d_box.add_child(dbtn)
@@ -140,19 +142,20 @@ func build_ui(machines: Array) -> void:
 
 	_fit_banner = Label.new()
 	_fit_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_fit_banner.add_theme_font_size_override("font_size", 12)
+	_fit_banner.add_theme_font_size_override("font_size", 11)
 	left_v.add_child(_fit_banner)
 
 	left_v.add_child(_section_hdr("3. Walk → Potty → Clean Cycle"))
 	_auto_btn = CheckButton.new()
 	_auto_btn.text = "Auto Cycle (Space)"
+	_auto_btn.add_theme_font_size_override("font_size", 12)
 	_auto_btn.toggled.connect(func(on: bool): auto_cycle_toggled.emit(on))
 	left_v.add_child(_auto_btn)
 
 	var p_grid := GridContainer.new()
 	p_grid.columns = 2
 	p_grid.add_theme_constant_override("h_separation", 4)
-	p_grid.add_theme_constant_override("v_separation", 4)
+	p_grid.add_theme_constant_override("v_separation", 3)
 	left_v.add_child(p_grid)
 	for p_item in [
 		["IDLE", "Idle"],
@@ -165,6 +168,7 @@ func build_ui(machines: Array) -> void:
 		var pname: String = p_item[0]
 		var pbtn := Button.new()
 		pbtn.text = p_item[1]
+		pbtn.add_theme_font_size_override("font_size", 12)
 		pbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pbtn.pressed.connect(func(): phase_requested.emit(pname))
 		p_grid.add_child(pbtn)
@@ -172,7 +176,7 @@ func build_ui(machines: Array) -> void:
 
 	_speed_label = Label.new()
 	_speed_label.text = "Walk Pace: 1.1 m/s"
-	_speed_label.add_theme_font_size_override("font_size", 12)
+	_speed_label.add_theme_font_size_override("font_size", 11)
 	left_v.add_child(_speed_label)
 	_speed_slider = HSlider.new()
 	_speed_slider.min_value = 0.3
@@ -188,7 +192,7 @@ func build_ui(machines: Array) -> void:
 	left_v.add_child(_section_hdr("4. CAD Inspection"))
 	var exp_lbl := Label.new()
 	exp_lbl.text = "Exploded View (Key E)"
-	exp_lbl.add_theme_font_size_override("font_size", 12)
+	exp_lbl.add_theme_font_size_override("font_size", 11)
 	left_v.add_child(exp_lbl)
 	_explode_slider = HSlider.new()
 	_explode_slider.min_value = 0.0
@@ -200,17 +204,20 @@ func build_ui(machines: Array) -> void:
 
 	_cutaway_btn = CheckButton.new()
 	_cutaway_btn.text = "X-Ray Frame Cutaway (X)"
+	_cutaway_btn.add_theme_font_size_override("font_size", 12)
 	_cutaway_btn.toggled.connect(func(on: bool): cutaway_toggled.emit(on))
 	left_v.add_child(_cutaway_btn)
 
 	_envelope_btn = CheckButton.new()
 	_envelope_btn.text = "Dog Clearance Wireframe"
+	_envelope_btn.add_theme_font_size_override("font_size", 12)
 	_envelope_btn.button_pressed = true
 	_envelope_btn.toggled.connect(func(on: bool): envelope_toggled.emit(on))
 	left_v.add_child(_envelope_btn)
 
 	_airflow_btn = CheckButton.new()
 	_airflow_btn.text = "Airflow / Odor Plume"
+	_airflow_btn.add_theme_font_size_override("font_size", 12)
 	_airflow_btn.button_pressed = true
 	_airflow_btn.toggled.connect(func(on: bool): airflow_toggled.emit(on))
 	left_v.add_child(_airflow_btn)
@@ -225,7 +232,7 @@ func build_ui(machines: Array) -> void:
 		var fkey: String = f_item[0]
 		var cb := CheckBox.new()
 		cb.text = f_item[1]
-		cb.add_theme_font_size_override("font_size", 12)
+		cb.add_theme_font_size_override("font_size", 11)
 		cb.toggled.connect(func(on: bool): fault_toggled.emit(fkey, on))
 		left_v.add_child(cb)
 		_fault_checks[fkey] = cb
@@ -304,7 +311,7 @@ func _make_panel(bg: Color) -> PanelContainer:
 func _section_hdr(txt: String) -> Label:
 	var lbl := Label.new()
 	lbl.text = txt
-	lbl.add_theme_font_size_override("font_size", 13)
+	lbl.add_theme_font_size_override("font_size", 12)
 	lbl.add_theme_color_override("font_color", Color(0.45, 0.82, 0.98))
 	return lbl
 
@@ -316,11 +323,20 @@ func sync_controls(
 	exploded_val: float,
 	cutaway_val: bool,
 	auto_val: bool = false,
+	max_speed_mps: float = 1.6,
+	target_speed_mps: float = 1.1,
+	faults: Dictionary = {},
 ) -> void:
 	_showroom_btn.set_pressed_no_signal(showroom)
 	_explode_slider.set_value_no_signal(exploded_val)
 	_cutaway_btn.set_pressed_no_signal(cutaway_val)
 	_auto_btn.set_pressed_no_signal(auto_val)
+	_speed_slider.max_value = max_speed_mps
+	_speed_slider.set_value_no_signal(clampf(target_speed_mps, _speed_slider.min_value, max_speed_mps))
+	_speed_label.text = "Walk Pace: %.1f / %.1f m/s" % [_speed_slider.value, max_speed_mps]
+	for fkey in _fault_checks.keys():
+		if faults.has(fkey):
+			(_fault_checks[fkey] as CheckBox).set_pressed_no_signal(bool(faults[fkey]))
 	for mid in _machine_buttons.keys():
 		(_machine_buttons[mid] as Button).disabled = (mid == machine_id and not showroom)
 	for sid in _dog_buttons.keys():
@@ -353,13 +369,23 @@ func update_state(
 		_fit_banner.text = "Envelope Fit: PASS (deck, splash height & weight clear)"
 		_fit_banner.add_theme_color_override("font_color", Color(0.34, 0.92, 0.56))
 	else:
+		var deficits: Array[String] = []
 		var l_ov: float = float(fit_info.get("length_overflow_mm", 0.0))
 		var w_ov: float = float(fit_info.get("width_overflow_mm", 0.0))
+		var s_def: float = float(fit_info.get("splash_height_deficit_mm", 0.0))
+		var h_def: float = float(fit_info.get("headroom_deficit_mm", 0.0))
 		var m_ov: float = float(fit_info.get("weight_overflow_kg", 0.0))
-		_fit_banner.text = (
-			"OUT OF ENVELOPE: +%.0f mm len, +%.0f mm wid, +%.0f kg mass"
-			% [l_ov, w_ov, m_ov]
-		)
+		if l_ov > 0.0:
+			deficits.append("+%.0f mm len" % l_ov)
+		if w_ov > 0.0:
+			deficits.append("+%.0f mm wid" % w_ov)
+		if s_def > 0.0:
+			deficits.append("+%.0f mm splash" % s_def)
+		if h_def > 0.0:
+			deficits.append("+%.0f mm headroom" % h_def)
+		if m_ov > 0.0:
+			deficits.append("+%.0f kg mass" % m_ov)
+		_fit_banner.text = "OUT OF ENVELOPE: " + ", ".join(deficits)
 		_fit_banner.add_theme_color_override("font_color", Color(0.98, 0.30, 0.30))
 
 	if ctrl.interlock_blocked:

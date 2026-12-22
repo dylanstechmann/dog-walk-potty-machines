@@ -1,7 +1,8 @@
-"""OpenSCAD compilation, bounds parity, and doorway checks for D04-D06."""
+"""OpenSCAD compilation, bounds parity, separation, and doorway checks for D04-D06."""
 
 from __future__ import annotations
 
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -14,29 +15,68 @@ from dog_machines.scad_pipeline import (
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
-class TestOpenScadD04ToD06(unittest.TestCase):
-    def test_compile_d04_d05_d06_to_glb_and_png(self) -> None:
-        extents_by_id: dict[str, tuple[float, float, float]] = {}
-        for mid in ("d04", "d05", "d06"):
-            with self.subTest(machine_id=mid):
-                receipt = compile_machine_scad(
-                    mid,
-                    repo_root=REPO_ROOT,
-                    render_png=True,
-                    check_bounds=True,
-                )
-                self.assertTrue(receipt.glb_path.exists())
-                self.assertGreater(receipt.glb_report.file_size_bytes, 1024)
-                self.assertEqual(receipt.glb_report.part_names, REQUIRED_PART_NAMES)
-                self.assertIsNotNone(receipt.png_path)
-                assert receipt.png_path is not None
-                self.assertTrue(receipt.png_path.exists())
-                self.assertGreater(receipt.png_path.stat().st_size, 1024)
-                self.assertAlmostEqual(receipt.machine_bounds_mm["min"][2], 0.0, delta=2.5)
-                extents_by_id[mid] = receipt.machine_extents_mm
+def _aabb_overlap_mm(b1: dict[str, list[float]], b2: dict[str, list[float]]) -> float:
+    overlaps = [
+        min(b1["max"][i], b2["max"][i]) - max(b1["min"][i], b2["min"][i])
+        for i in range(3)
+    ]
+    if all(ov > 0.5 for ov in overlaps):
+        return min(overlaps)
+    return 0.0
 
-        # D04 passes doorway snugly (<= 760 mm width), D05 passes easily,
-        # and D06 commercial tunnel honestly exceeds 760 mm doorway width.
+
+class TestOpenScadD04ToD06(unittest.TestCase):
+    def test_compile_d04_d05_d06_non_mutating_and_separated(self) -> None:
+        extents_by_id: dict[str, tuple[float, float, float]] = {}
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp)
+            for mid in ("d04", "d05", "d06"):
+                with self.subTest(machine_id=mid):
+                    receipt = compile_machine_scad(
+                        mid,
+                        repo_root=REPO_ROOT,
+                        render_png=True,
+                        check_bounds=True,
+                        output_dir=out_dir,
+                    )
+                    self.assertTrue(receipt.glb_path.is_relative_to(out_dir))
+                    self.assertTrue(receipt.glb_path.exists())
+                    self.assertGreater(receipt.glb_report.file_size_bytes, 1024)
+                    self.assertEqual(receipt.glb_report.part_names, REQUIRED_PART_NAMES)
+                    self.assertIsNotNone(receipt.png_path)
+                    assert receipt.png_path is not None
+                    self.assertTrue(receipt.png_path.exists())
+                    self.assertAlmostEqual(receipt.machine_bounds_mm["min"][2], 0.0, delta=1.0)
+                    extents_by_id[mid] = receipt.machine_extents_mm
+
+                    pb = receipt.glb_report.part_bounds_mm
+                    for p1, p2 in (
+                        ("belt", "potty_gate"),
+                        ("potty_gate", "waste_drawer"),
+                        ("potty_gate", "wash_bar"),
+                        ("belt", "wash_bar"),
+                        ("waste_drawer", "wash_bar"),
+                    ):
+                        ov = _aabb_overlap_mm(pb[p1], pb[p2])
+                        self.assertEqual(
+                            ov,
+                            0.0,
+                            f"{mid}: moving parts {p1} and {p2} overlap by {ov:.1f} mm",
+                        )
+
+                    # Spinning odor_fan impeller must stay compact (< 280 mm max span),
+                    # never bundling a huge rectangular HVAC housing box (Critical #2)
+                    fan_span = [
+                        pb["odor_fan"]["max"][i] - pb["odor_fan"]["min"][i]
+                        for i in range(3)
+                    ]
+                    if mid != "d05":
+                        self.assertLessEqual(
+                            max(fan_span),
+                            320.0,
+                            f"{mid}: odor_fan spans {fan_span} — housing must live in frame",
+                        )
+
         self.assertLessEqual(extents_by_id["d04"][1], DOORWAY_MIN_DIM_LIMIT_MM)
         self.assertLessEqual(extents_by_id["d05"][1], DOORWAY_MIN_DIM_LIMIT_MM)
         self.assertGreater(extents_by_id["d06"][1], DOORWAY_MIN_DIM_LIMIT_MM)

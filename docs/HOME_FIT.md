@@ -26,7 +26,7 @@
 |---|---|---|---|---:|---:|---:|---:|---|---|---|
 | **D01** | Rear Potty-Dock Slat-Mill | **Tier A** | PASS (700 mm) | 1.06 m^2 | 68.5 kg | 0.00 kg | 51 dBA | high (45 CFM) | small, medium, large | wide_rubber_leveling_feet_and_rear_wall_tether |
 | **D02** | Under-Deck Washdown Belt | **Tier A** | PASS (720 mm) | 0.99 m^2 | 72.0 kg | 0.00 kg | 53 dBA | high (55 CFM) | small, medium, large | antislip_leveling_feet_and_rear_wall_antitip_brackets |
-| **D03** | Wall-Mount Fold-Away | **Tier A** | PASS (280 mm) | 0.82 m^2 | 48.0 kg | 0.00 kg | 49 dBA | high (40 CFM) | small, medium | wall_stud_french_cleat_rails_with_damped_gas_struts |
+| **D03** | Wall-Mount Fold-Away | **Tier A** | PASS (280 mm) | 0.84 m^2 | 48.0 kg | 0.00 kg | 49 dBA | high (40 CFM) | small, medium | wall_stud_french_cleat_rails_with_damped_gas_struts |
 | **D04** | Enclosed Carbon-Pod Booth | **Tier B** | PASS (750 mm) | 1.17 m^2 | 92.0 kg | 1.15 kg | 46 dBA | high (80 CFM) | small, medium, large | heavy_gravity_base_with_lockable_transport_casters; flags: mass_gt_80kg, overhead_moving_mass_gt_0.75kg |
 
 ## 4. Track 2 — Zero-Electronics Mechanical Home Concepts (`0 W`)

@@ -40,6 +40,8 @@ var _anim_phase: float = 0.0
 var _fan_angle: float = 0.0
 var _gate_angle: float = 0.0
 var _drawer_slide: float = 0.0
+var _wash_x: float = 0.0
+var _wash_phase: float = 0.0
 var _dog_x_offset: float = 0.0
 var _dog_squat: float = 0.0
 
@@ -256,6 +258,17 @@ func get_odor_origin_local() -> Vector3:
 	return Vector3(float(arr[0]) * 0.001, float(arr[2]) * 0.001, -float(arr[1]) * 0.001)
 
 
+func get_showroom_aabb_world() -> AABB:
+	var fp: Array = machine_data.get("deployed_footprint_mm", [1500.0, 720.0, 1000.0])
+	var sx: float = float(fp[0]) * 0.001
+	var sy: float = float(fp[2]) * 0.001
+	var sz: float = float(fp[1]) * 0.001
+	return AABB(
+		global_position + Vector3(-sx * 0.5, 0.0, -sz * 0.5),
+		Vector3(sx, sy, sz)
+	)
+
+
 func apply_cycle_state(ctrl: CycleControllerScript, dt: float) -> void:
 	var sim_t: Dictionary = machine_data.get("sim_tuning", {})
 	var walk_x: float = float(sim_t.get("walk_zone_x_mm", 180.0)) * 0.001
@@ -268,16 +281,24 @@ func apply_cycle_state(ctrl: CycleControllerScript, dt: float) -> void:
 	if ctrl.fan_running:
 		_fan_angle += dt * 11.0
 
-	var target_gate: float = 1.25 if ctrl.gate_open else 0.0
-	_gate_angle = lerpf(_gate_angle, target_gate, clampf(dt * 5.0, 0.0, 1.0))
+	# Strictly freeze waste gate, drawer, and wash bar whenever safety interlock is active
+	if not ctrl.interlock_blocked:
+		var target_gate: float = 1.25 if ctrl.gate_open else 0.0
+		_gate_angle = lerpf(_gate_angle, target_gate, clampf(dt * 5.0, 0.0, 1.0))
 
-	var target_drawer: float = 0.14 if (ctrl.phase == "WASTE_CAPTURE" and not ctrl.interlock_blocked) else 0.0
-	_drawer_slide = lerpf(_drawer_slide, target_drawer, clampf(dt * 4.0, 0.0, 1.0))
+		var target_drawer: float = 0.14 if ctrl.phase == "WASTE_CAPTURE" else 0.0
+		_drawer_slide = lerpf(_drawer_slide, target_drawer, clampf(dt * 4.0, 0.0, 1.0))
+
+		if ctrl.wash_active:
+			_wash_phase += dt * 3.8
+			_wash_x = sin(_wash_phase) * 0.10
+		else:
+			_wash_x = lerpf(_wash_x, 0.0, clampf(dt * 4.0, 0.0, 1.0))
 
 	var target_dog_x: float = 0.0
 	var target_squat: float = 0.0
 	if ctrl.phase == "POTTY_PAUSE":
-		target_dog_x = delta_potty_x * 0.72
+		target_dog_x = clampf(delta_potty_x * 0.55, -0.32, 0.0)
 		target_squat = 1.0
 	elif not ctrl.dog_present:
 		target_dog_x = 0.55
@@ -311,8 +332,7 @@ func _apply_part_transforms(ctrl: CycleControllerScript = null) -> void:
 				"waste_drawer":
 					dyn_pos.z = _drawer_slide
 				"wash_bar":
-					if ctrl.wash_active and not ctrl.interlock_blocked:
-						dyn_pos.x = sin(ctrl.sim_time * 3.8) * 0.16
+					dyn_pos.x = _wash_x
 				"odor_fan":
 					if mid in ["d04", "d06"]:
 						dyn_rot.y = _fan_angle

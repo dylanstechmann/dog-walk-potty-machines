@@ -16,18 +16,15 @@ DECK_Z = 280;
 INNER_W = 720;
 
 module d06_frame() {
-    // 6 heavy bolted stainless commercial floor flanges touching Z = 0
     for (px = [-960, 0, 960], sy = [-1, 1]) {
         foot_pad([px, sy * (W / 2 - 55)], 38, 28);
     }
-    // Deep commercial stainless washdown trough chassis (X = -1050..+1050, Y = ±470)
     translate([0, 0, 152])
         difference() {
             cube([L, W, 248], center = true);
             translate([0, 0, 32])
                 cube([L - 120, INNER_W + 30, 220], center = true);
         }
-    // Ribbed heavy stainless tunnel ribs & top canopy beam (Z up to 1160; exhaust reaches 1340)
     for (px = [-980, -490, 0, 490, 980]) {
         for (sy = [-1, 1]) {
             translate([px, sy * (W / 2 - 26), DECK_Z])
@@ -36,56 +33,56 @@ module d06_frame() {
         translate([px, 0, DECK_Z + 860])
             cube([46, W, 44], center = true);
     }
-    // Longitudinal stainless roof rails & splash lower wall skirts
     for (sy = [-1, 1]) {
         translate([0, sy * (W / 2 - 26), DECK_Z + 860])
             cube([L - 40, 44, 44], center = true);
         translate([0, sy * (W / 2 - 24), DECK_Z + 120])
             cube([L - 40, 36, 240], center = true);
     }
-    // Top stainless canopy shell over rear sanitize/washdown half
     translate([-490, 0, DECK_Z + 876])
         cube([1020, W - 20, 24], center = true);
-    // Plumbed sanitary drain stub protruding down toward floor drain under rear trough
-    translate([-560, 0, 16])
+    translate([-620, 0, 16])
         cylinder(h = 32, r = 56, center = true);
+    // Stationary slotted commercial relief grate & stationary roof exhaust bank housing
+    translate([-620, 0, 0])
+        potty_relief_grate(len_x = 420, wid_y = INNER_W - 18, z_center = DECK_Z - 6);
+    translate([-520, 0, 1255])
+        rotate([0, 90, 0])
+            carbon_plenum_housing(box_x = 150, box_y = 520, box_z = 420, port_r = 142);
 }
 
 module d06_belt() {
-    translate([180, 0, 0])
-        perforated_drain_belt(len_x = 1480, wid_y = INNER_W, z_top = DECK_Z, slat_pitch = 42);
+    // Perforated conveyor slat deck X = -390..+910 (clearly separated from wash_bar & potty_gate)
+    translate([260, 0, 0])
+        perforated_drain_belt(len_x = 1300, wid_y = INNER_W, z_top = DECK_Z, slat_pitch = 42);
 }
 
 module d06_potty_gate() {
-    // Heavy commercial stainless grate & flush-trough diversion baffle
-    translate([-560, 0, 0])
-        rotary_odor_gate(len_x = 440, wid_y = INNER_W - 18, z_center = 175, grate_z_offset = 96);
+    translate([-620, 0, 0])
+        rotary_odor_drum(wid_y = INNER_W - 18, z_center = 178, drum_r = 38);
 }
 
 module d06_waste_drawer() {
-    // Plumbed stainless macerator hopper & P-trap sump cassette
-    translate([-560, 0, 0])
-        sealed_waste_drawer(len_x = 420, wid_y = INNER_W - 40, height_z = 128, z_bottom = 26);
+    translate([-620, 0, 0])
+        sealed_waste_drawer(len_x = 400, wid_y = INNER_W - 40, height_z = 100, z_bottom = 24);
 }
 
 module d06_wash_bar() {
-    // High-flow hot-rinse manifold + overhead interlocked UV-C hood bar
-    translate([-260, 0, 0])
-        wash_and_airknife_bar(wid_y = INNER_W - 24, z_center = 230);
-    // Overhead UV-C shuttered hood bar (accounts for 4.2 kg overhead moving mass)
-    translate([-260, 0, DECK_Z + 780])
-        cube([190, INNER_W - 40, 68], center = true);
+    // High-flow hot-rinse manifold cleanly between potty_gate (-578) and belt (-390) + overhead UV-C hood
+    translate([-460, 0, 0])
+        wash_and_airknife_bar(wid_y = INNER_W - 24, z_center = 232);
+    translate([-460, 0, DECK_Z + 780])
+        cube([96, INNER_W - 40, 64], center = true);
 }
 
 module d06_odor_fan() {
-    // Heavy commercial 120 CFM exhaust plenum & carbon bank on roof (Z = 1150..1340 mm)
-    translate([-520, 0, 1245])
+    // Spinning horizontal commercial roof impeller ONLY (max span 270 mm <= 320 mm)
+    translate([-520, 0, 1332])
         rotate([0, 90, 0])
-            carbon_plenum_blower(box_x = 190, box_y = 540, box_z = 440, include_impeller = true);
+            carbon_fan_impeller(fan_r = 135);
 }
 
 module d06_safety_guard() {
-    // Full-length industrial clear viewing & splash panels along both tunnel flanks
     for (sy = [-1, 1]) {
         translate([0, sy * (W / 2 - 26), DECK_Z + 240])
             splash_shield_panel(len_x = L - 140, wall_h = 560, thick = 12);

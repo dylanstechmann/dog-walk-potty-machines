@@ -79,14 +79,24 @@ func _connect_hud() -> void:
 	_hud.phase_requested.connect(func(pname: String):
 		_cycle.set_auto_cycle(false)
 		_cycle.request_phase(pname)
+		_sync_hud()
 	)
-	_hud.auto_cycle_toggled.connect(func(on: bool): _cycle.set_auto_cycle(on))
-	_hud.walk_speed_changed.connect(func(v: float): _cycle.set_target_walk_speed(v))
+	_hud.auto_cycle_toggled.connect(func(on: bool):
+		_cycle.set_auto_cycle(on)
+		_sync_hud()
+	)
+	_hud.walk_speed_changed.connect(func(v: float):
+		_cycle.set_target_walk_speed(v)
+		_sync_hud()
+	)
 	_hud.exploded_changed.connect(func(v: float): set_exploded(v))
 	_hud.cutaway_toggled.connect(func(on: bool): set_cutaway(on))
 	_hud.envelope_toggled.connect(func(on: bool): set_envelope_visible(on))
 	_hud.airflow_toggled.connect(func(on: bool): _airflow.set_airflow_visible(on))
-	_hud.fault_toggled.connect(func(fkey: String, on: bool): _cycle.set_fault(fkey, on))
+	_hud.fault_toggled.connect(func(fkey: String, on: bool):
+		_cycle.set_fault(fkey, on)
+		_sync_hud()
+	)
 	_hud.showroom_toggled.connect(func(on: bool): set_showroom_mode(on))
 	_hud.camera_reset_requested.connect(func():
 		if showroom_mode:
@@ -95,6 +105,7 @@ func _connect_hud() -> void:
 			var fp: Array = machines_by_id[active_machine_id]["deployed_footprint_mm"]
 			_camera_rig.focus_single(float(fp[2]) * 0.001, false)
 	)
+	_camera_rig.clicked_screen_pos.connect(_on_viewport_clicked)
 
 
 func _setup_studio_environment() -> void:
@@ -224,11 +235,54 @@ func _apply_layout() -> void:
 	_airflow.visible = (not showroom_mode)
 
 
+func _on_viewport_clicked(screen_pos: Vector2) -> void:
+	if not showroom_mode:
+		return
+	var cam := _camera_rig.get_camera()
+	if cam == null:
+		return
+	var origin := cam.project_ray_origin(screen_pos)
+	var dir := cam.project_ray_normal(screen_pos)
+	var picked := pick_showroom_machine_by_ray(origin, dir)
+	if not picked.is_empty():
+		set_showroom_mode(false)
+		select_machine(picked, false)
+
+
+func pick_showroom_machine_by_ray(ray_origin: Vector3, ray_dir: Vector3) -> String:
+	var best_id := ""
+	var best_dist := INF
+	var seg_end := ray_origin + ray_dir.normalized() * 60.0
+	for mid in machine_order:
+		var rig: MachineRigScript = _rigs[mid]
+		if not rig.visible:
+			continue
+		var aabb := rig.get_showroom_aabb_world()
+		var hit = aabb.intersects_segment(ray_origin, seg_end)
+		if hit != null:
+			var d: float = ray_origin.distance_to(hit as Vector3)
+			if d < best_dist:
+				best_dist = d
+				best_id = mid
+	return best_id
+
+
 func _sync_hud() -> void:
 	if _hud == null or not _rigs.has(active_machine_id):
 		return
 	var rig: MachineRigScript = _rigs[active_machine_id]
-	_hud.sync_controls(active_machine_id, active_dog_size, showroom_mode, exploded_amount, cutaway_enabled, _cycle.auto_cycle)
+	var max_spd: float = float(machines_by_id[active_machine_id].get("max_belt_speed_mps", 1.6))
+	_hud.sync_controls(
+		active_machine_id,
+		active_dog_size,
+		showroom_mode,
+		exploded_amount,
+		cutaway_enabled,
+		_cycle.auto_cycle,
+		max_spd,
+		_cycle.target_walk_speed_mps,
+		_cycle.faults
+	)
 	_hud.update_state(machines_by_id[active_machine_id], rig.current_dog_fit_info(), _cycle, showroom_mode)
 
 
@@ -261,6 +315,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			set_showroom_mode(not showroom_mode)
 		KEY_SPACE:
 			_cycle.set_auto_cycle(not _cycle.auto_cycle)
+			_sync_hud()
 		KEY_E:
 			set_exploded(0.0 if exploded_amount > 0.1 else 0.75)
 		KEY_X:
