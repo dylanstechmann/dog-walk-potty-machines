@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   python-unit-and-scorecards:
-    name: Stock Python Unit Tests, Profiles & Home-Fit Parity
+    name: Stock Python Unit Tests, Profiles, Sub-BOMs, Safety Schematics & DXF Parity
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -20,13 +20,16 @@ jobs:
           persist-credentials: false
       - name: Run zero-dependency stdlib unit tests
         run: PYTHONPATH=src python3 -m unittest discover -s tests/unit -v
-      - name: Verify machine profiles, Home-Fit scorecard, and Godot catalog parity
+      - name: Verify profiles, Home-Fit, sub-BOMs, safety schematics, DXF packs & Godot catalog parity
         run: |
           PYTHONPATH=src python3 -m dog_machines.ledger --check
           PYTHONPATH=src python3 -m dog_machines.home_fit --check
+          PYTHONPATH=src python3 -m dog_machines.sub_bom --check
+          PYTHONPATH=src python3 -m dog_machines.safety_wiring --check
+          PYTHONPATH=src python3 -m dog_machines.dxf_packs --check
 
   openscad-cad-validation:
-    name: OpenSCAD Compilation, Bounds & Fail-Closed Tests
+    name: OpenSCAD 3D Models, 2D DXF Plates, Bounds & Fail-Closed Tests
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -37,22 +40,23 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends openscad xvfb libgl1-mesa-dri
-      - name: Run OpenSCAD D01-D06 build, bounds parity, and fail-closed tests
+      - name: Run non-mutating OpenSCAD 3D CAD + 2D DXF tests (D01-D06 + 12 DXF plates)
         run: PYTHONPATH=src python3 -m unittest discover -s tests/cad -v
 
   godot-headless-verification:
-    name: Godot 4.7 Headless GLB Load & Safety Interlock Verification
+    name: Godot 4.7 Headless GLB Load, Passive D05 & Safety Interlock Verification
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Download Godot 4.7.2 Linux x86_64 binary
+      - name: Download & SHA-256 verify Godot 4.7.2 Linux x86_64 binary
         run: |
-          curl -fsSL -o godot.zip \
+          curl -fsSL -o /tmp/godot.zip \
             https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
-          unzip -q godot.zip -d /tmp/godot_bin
+          unzip -q -o /tmp/godot.zip -d /tmp/godot_bin
+          echo "8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e  /tmp/godot_bin/Godot_v4.7.2-stable_linux.x86_64" | sha256sum -c -
           chmod +x /tmp/godot_bin/Godot_v4.7.2-stable_linux.x86_64
       - name: Run clean-cache Godot headless verification suite
         run: |

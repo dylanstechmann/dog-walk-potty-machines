@@ -17,7 +17,21 @@ Six parametric indoor dog walk, odor-controlled potty, and washdown machine conc
 | **D05** | Zero-Electronics Passive Gravity-Slat Unit | Track 2 (`0 W`) / **Tier A** | PASS (`680 mm`) | `1480 × 680 × 900 mm` (`1.01 m²`) | `0.00 kg` | Medium (`0 CFM`, foot-pedal rotary trapdoor + charcoal bin) | Small, Medium, Large | [`d05_passive_gravity_slat.scad`](cad/machines/d05_passive_gravity_slat.scad) | [PNG](renders/d05.png) |
 | **D06** | Commercial Multi-Dog Washdown Tunnel | Commercial / **Tier C** | FAIL (`940 mm`) | `2100 × 940 × 1340 mm` (`1.97 m²`) | `4.20 kg` | High (`120 CFM`, plumbed hot flush + macerator) | Small, Medium, Large (`<= 65 kg`) | [`d06_commercial_tunnel.scad`](cad/machines/d06_commercial_tunnel.scad) | [PNG](renders/d06.png) |
 
-See the full published gate rules and side-by-side comparison in [`docs/HOME_FIT.md`](docs/HOME_FIT.md), technical pipeline details in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), and canine mechanical safety & odor-control engineering notes in [`docs/SAFETY_AND_ODOR_DESIGN.md`](docs/SAFETY_AND_ODOR_DESIGN.md).
+See the full published gate rules and side-by-side comparison in [`docs/HOME_FIT.md`](docs/HOME_FIT.md), technical pipeline details in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), canine mechanical safety & odor-control notes in [`docs/SAFETY_AND_ODOR_DESIGN.md`](docs/SAFETY_AND_ODOR_DESIGN.md), zero-software hardware safety schematics & sub-BOMs in [`docs/SAFETY_SCHEMATICS_AND_SUB_BOMS.md`](docs/SAFETY_SCHEMATICS_AND_SUB_BOMS.md), and the `D02`/`D05` 2D CNC/laser DXF packs in [`docs/D02_D05_ENGINEERING_PACKS.md`](docs/D02_D05_ENGINEERING_PACKS.md).
+
+## Engineering Packs, Safety Schematics & Sub-BOMs (Wave 2)
+
+- **Reconciled Hardware Sub-BOMs (`D01`–`D06`):** `machines/d01..d06/sub-bom.json` reconciles all CAD-modeled part groups (`fabricated_structural`, `printable_petg_pom`, `cots_hardware_and_drive`, `soft_contact_and_consumables`) to exact `0.00 kg` mass parity against `profile.json`, paired with explicit `cad_modeled: false` fastener/bearing/seal schedules and assembly sequences.
+- **Zero-Software Hardware Safety Schematics & FMEAs (`D01`–`D06`):** `machines/d01..d06/safety-wiring.json` + vector diagrams in [`docs/schematics/`](docs/schematics/d02_safety_schematic.svg) document dual-channel Hardware-STO occupancy cutoffs and `40 °C` mechanical thermal fuses (`D01`–`D04`, `D06`) contrasted against `D05`'s `0 W` deck-weight mechanical pedal latch (`CTP-01`–`CTP-06` all `unmeasured`).
+- **Parametric OpenSCAD 2D CNC/Laser DXF Packs (`D02` & `D05`):** `12` tracked 2D DXF plates compiled from [`cad/dxf/d02_plates.scad`](cad/dxf/d02_plates.scad) and [`cad/dxf/d05_plates.scad`](cad/dxf/d05_plates.scad) under `fabrication/d02/` and `fabrication/d05/`, verified for bounding-box parity and previewed in [`docs/dxf_previews/d02_plates_sheet.svg`](docs/dxf_previews/d02_plates_sheet.svg) and [`docs/dxf_previews/d05_plates_sheet.svg`](docs/dxf_previews/d05_plates_sheet.svg) (`manufacturing_release: false`).
+
+| `D02` Flagship Safety Schematic (24 V STO) | `D05` Zero-Electronics Schematic (`0 W`) |
+|---|---|
+| ![D02 Safety Schematic](docs/schematics/d02_safety_schematic.svg) | ![D05 Safety Schematic](docs/schematics/d05_safety_schematic.svg) |
+
+| `D02` 2D CNC/Laser DXF Cut Sheet (6 Plates) | `D05` 2D CNC/Laser DXF Cut Sheet (6 Plates) |
+|---|---|
+| ![D02 DXF Sheet](docs/dxf_previews/d02_plates_sheet.svg) | ![D05 DXF Sheet](docs/dxf_previews/d05_plates_sheet.svg) |
 
 ## Interactive Godot 4.7.2 Simulator
 
@@ -40,15 +54,19 @@ Open [`godot/project.godot`](godot/project.godot) in **Godot 4.7+** and press **
 All Python scripts use strictly **stock Python 3.11+ stdlib** (zero third-party pip dependencies):
 
 ```bash
-# 1. Zero-dependency Python unit tests (schemas, dog envelopes, Home-Fit, STL->GLB math & fail-closed checks)
+# 1. Zero-dependency Python unit tests (schemas, envelopes, STL->GLB, sub-BOMs, safety schematics)
 PYTHONPATH=src python3 -m unittest discover -s tests/unit -v
 
-# 2. Validate machine profiles, Home-Fit scorecard, and Godot catalog parity
+# 2. Validate machine profiles, Home-Fit scorecard, sub-BOMs, safety schematics, DXF packs & Godot catalog parity
 PYTHONPATH=src python3 -m dog_machines.ledger --check
 PYTHONPATH=src python3 -m dog_machines.home_fit --check
+PYTHONPATH=src python3 -m dog_machines.sub_bom --check
+PYTHONPATH=src python3 -m dog_machines.safety_wiring --check
+PYTHONPATH=src python3 -m dog_machines.dxf_packs --check
 
-# 3. Recompile all 6 OpenSCAD models -> articulated .glb + isometric PNGs and verify CAD bounds/doorways
+# 3. Recompile all 6 OpenSCAD 3D models + 12 2D DXF plates and run non-mutating CAD tests
 PYTHONPATH=src python3 -m dog_machines.scad_pipeline --machine all --render-png
+PYTHONPATH=src python3 -m dog_machines.dxf_packs --build
 PYTHONPATH=src python3 -m unittest discover -s tests/cad -v
 
 # 4. Godot 4.7+ headless verification suite (works on a clean clone with no .godot/ cache)

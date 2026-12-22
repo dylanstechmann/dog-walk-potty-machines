@@ -17,7 +17,9 @@ The repository delivers:
 
 ---
 
-## User Review Required
+> **Archive Status:** Completed in Wave 1 (`e4fa21a`). Pre-approval questions below were resolved during Wave 1 approval (`public` GitHub repo, Option 1 interactive Godot simulator, Native execution).
+
+## Historical User Review Decisions (Resolved)
 
 > [!IMPORTANT]
 > **Please confirm these four decisions before execution starts:**
@@ -66,7 +68,7 @@ flowchart LR
     end
 
     subgraph GODOT["Godot 4.7.2 Interactive Simulator (godot/)"]
-        LOAD["machine_loader.gd (GLTFDocument runtime loader)"]
+        LOAD["catalog_loader.gd & machine_rig.gd (GLTFDocument runtime loader)"]
         SIM["cycle_controller.gd (Walk/Potty/Seal/Wash/Purge + Faults)"]
         UI["hud_controller.gd + camera_rig.gd (Single & Showroom)"]
         LOAD --> SIM --> UI
