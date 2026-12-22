@@ -37,6 +37,21 @@ class TestDxfPacks(unittest.TestCase):
                         self.assertTrue(dxf_file.exists(), f"Missing {dxf_file}")
                         stats = parse_dxf_geometry(dxf_file)
                         self.assertGreaterEqual(stats.entity_count, 8)
+                        self.assertEqual(
+                            stats.open_endpoint_count,
+                            0,
+                            f"{plate['plate_id']}: open contour endpoints={stats.open_endpoint_count}",
+                        )
+                        self.assertEqual(
+                            stats.retracing_segment_count,
+                            0,
+                            f"{plate['plate_id']}: retracing/duplicate segments={stats.retracing_segment_count}",
+                        )
+                        self.assertEqual(
+                            stats.closed_loop_count,
+                            plate["expected_loop_count"],
+                            f"{plate['plate_id']}: expected {plate['expected_loop_count']} disjoint closed loops, got {stats.closed_loop_count}",
+                        )
                         self.assertAlmostEqual(
                             stats.width_mm,
                             float(plate["nominal_width_mm"]),
@@ -60,9 +75,24 @@ class TestDxfPacks(unittest.TestCase):
             with self.assertRaises((ValueError, RuntimeError)):
                 export_scad_plate_dxf(scad_path, "nonexistent_plate", Path(tmp) / "bad.dxf")
 
-    def test_tracked_dxf_packs_and_dossier_parity(self) -> None:
+    def test_tracked_dxf_packs_and_manifest_tamper_rejected(self) -> None:
+        import copy
+        from dog_machines.dxf_packs import validate_dxf_pack_manifest
+        from dog_machines.schemas import SchemaValidationError
+
         manifests = validate_all_dxf_packs(REPO_ROOT)
         self.assertEqual(tuple(sorted(manifests.keys())), DXF_PACK_MACHINES)
+
+        # Tampering with thickness_mm or duplicating a plate must fail validation
+        bad_thick = copy.deepcopy(manifests["d02"])
+        bad_thick["plates"][0]["thickness_mm"] = 99.0
+        with self.assertRaises(SchemaValidationError):
+            validate_dxf_pack_manifest(bad_thick, "d02", REPO_ROOT)
+
+        bad_dup = copy.deepcopy(manifests["d02"])
+        bad_dup["plates"][1] = copy.deepcopy(bad_dup["plates"][0])
+        with self.assertRaises(SchemaValidationError):
+            validate_dxf_pack_manifest(bad_dup, "d02", REPO_ROOT)
 
 
 if __name__ == "__main__":

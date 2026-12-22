@@ -58,11 +58,11 @@ module d05_pedal_crank_arm() {
 }
 
 module d05_weight_interlock_latch() {
-    // 140 x 80 mm, 10 mm CNC POM-C zero-electronics deck-weight occupancy latch cam
+    // 140 x 80 mm, 10 mm CNC POM-C zero-electronics deck-weight occupancy latch cam (3 loops)
     difference() {
         rounded_rect(140, 80, 10);
-        // Hooked locking notch engaging pedal shaft under dog weight
-        translate([54, -22]) rounded_rect(36, 36, 6);
+        // Hooked locking notch extends cleanly past Y = -40 so slot walls exit cleanly at 90 deg
+        translate([54, -26]) rounded_rect(36, 44, 6);
         // Main pivot bushing bore
         translate([-44, 0]) circle(d = 14);
         // Deck-weight plunger guide slot

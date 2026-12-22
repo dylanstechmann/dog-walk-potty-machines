@@ -114,7 +114,7 @@
     },
     {
       "id": "SPR_BRK",
-      "label": "Spring-Closed Gate + Magnetic Brake",
+      "label": "Spring Gate + Mag Brake",
       "domain": "DOM-PASSIVE",
       "safety_role": "passive_mechanical",
       "spec": "Spring return seals drum closed + passive magnetic deck drag on power loss",
@@ -170,7 +170,7 @@
       "from_id": "GATE_M",
       "to_id": "SPR_BRK",
       "signal_type": "mechanical_link",
-      "label": "Fail-Safe Mechanical Hold"
+      "label": "Fail-Safe Gate Hold"
     },
     {
       "net_id": "NET-D01-CMD",
@@ -227,7 +227,7 @@
         "KSAFE1",
         "SPR_BRK"
       ],
-      "hardware_mitigation": "KSAFE1 drops open passively; Spring-Closed Gate + Magnetic Brake engages mechanical safe state with zero stored downward crush hazard.",
+      "hardware_mitigation": "KSAFE1 drops open passively; Spring Gate + Mag Brake engages mechanical safe state with zero stored downward crush hazard.",
       "residual_risk": "low_pending_bench_proof",
       "hardware_status": "unmeasured"
     },

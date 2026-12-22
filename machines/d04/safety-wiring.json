@@ -114,7 +114,7 @@
     },
     {
       "id": "LOUV1",
-      "label": "Fail-Open Spring Exhaust Louver",
+      "label": "Fail-Open Exhaust Louver",
       "domain": "DOM-PASSIVE",
       "safety_role": "passive_mechanical",
       "spec": "Spring-return rooftop damper fails OPEN on power loss for passive ventilation (1.15 kg overhead -> Tier B)",
@@ -167,10 +167,10 @@
     },
     {
       "net_id": "NET-D04-PASS",
-      "from_id": "GATE_M",
+      "from_id": "FAN1",
       "to_id": "LOUV1",
       "signal_type": "mechanical_link",
-      "label": "Fail-Safe Mechanical Hold"
+      "label": "Fail-Open Vent Link"
     },
     {
       "net_id": "NET-D04-CMD",
@@ -227,7 +227,7 @@
         "KSAFE1",
         "LOUV1"
       ],
-      "hardware_mitigation": "KSAFE1 drops open passively; Fail-Open Spring Exhaust Louver engages mechanical safe state with zero stored downward crush hazard.",
+      "hardware_mitigation": "KSAFE1 drops open passively; Fail-Open Exhaust Louver engages mechanical safe state with zero stored downward crush hazard.",
       "residual_risk": "low_pending_bench_proof",
       "hardware_status": "unmeasured"
     },

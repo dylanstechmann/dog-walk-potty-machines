@@ -122,7 +122,7 @@
     },
     {
       "id": "UV_SH",
-      "label": "Fail-Closed Mechanical UV-C Shutter",
+      "label": "Fail-Closed UV-C Shutter",
       "domain": "DOM-PASSIVE",
       "safety_role": "passive_mechanical",
       "spec": "Spring-loaded opaque stainless shutter physically blocks UV-C tube whenever KSAFE1 opens or power drops",
@@ -175,10 +175,10 @@
     },
     {
       "net_id": "NET-D06-PASS",
-      "from_id": "CONV_M",
+      "from_id": "UVC_H",
       "to_id": "UV_SH",
       "signal_type": "mechanical_link",
-      "label": "Fail-Safe Mechanical Hold"
+      "label": "Fail-Closed UV Shutter"
     },
     {
       "net_id": "NET-D06-CMD",
@@ -242,7 +242,7 @@
         "KSAFE1",
         "UV_SH"
       ],
-      "hardware_mitigation": "KSAFE1 drops open passively; Fail-Closed Mechanical UV-C Shutter engages mechanical safe state with zero stored downward crush hazard.",
+      "hardware_mitigation": "KSAFE1 drops open passively; Fail-Closed UV-C Shutter engages mechanical safe state with zero stored downward crush hazard.",
       "residual_risk": "low_pending_bench_proof",
       "hardware_status": "unmeasured"
     },

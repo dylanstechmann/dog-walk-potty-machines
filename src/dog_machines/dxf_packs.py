@@ -1,7 +1,8 @@
 """Zero-dependency OpenSCAD 2D CNC/Laser DXF fabrication pack builder & validator (D02 & D05).
 
 Compiles parametric OpenSCAD 2D plate profiles into DXF files, parses DXF entities
-to verify exact bounding extents, renders 2x3 blueprint SVG cut-sheet previews, and
+to verify exact bounding extents, closed manifold contours (zero open endpoints and
+zero retracing/duplicate slits), renders 2x3 blueprint SVG cut-sheet previews, and
 generates tracked manifests + engineering dossier (`docs/D02_D05_ENGINEERING_PACKS.md`).
 """
 
@@ -13,6 +14,7 @@ import math
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
+from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -41,23 +43,23 @@ DXF_PLATE_CATALOG: dict[str, dict[str, Any]] = {
     "d02": {
         "scad_source": "cad/dxf/d02_plates.scad",
         "plates": [
-            {"plate_id": "d02_side_chassis_plate", "title": "Side Chassis Skirt", "material": "aluminum_6061_t6", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 1350.0, "nominal_height_mm": 232.0, "description": "Lower washdown chassis side plate with 6204-2RS drum bores and sump hatch"},
-            {"plate_id": "d02_sump_drip_pan", "title": "Sloped Sump Drip Pan", "material": "stainless_304", "thickness_mm": 2.0, "qty": 1, "nominal_width_mm": 1260.0, "nominal_height_mm": 648.0, "description": "Under-deck washdown sump pan blank with Ø60 mm graywater drain port"},
-            {"plate_id": "d02_perforated_slat_profile", "title": "Perforated Drain Slat", "material": "pom_c_acetal", "thickness_mm": 14.0, "qty": 29, "nominal_width_mm": 560.0, "nominal_height_mm": 35.0, "description": "Drainage walking slat template with 3 longitudinal urine channels"},
-            {"plate_id": "d02_scraper_blade_bar", "title": "Under-Deck Scraper Bar", "material": "stainless_304", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 536.0, "nominal_height_mm": 120.0, "description": "Solid-waste scraper bar with silicone wiper holes and pivot slots"},
-            {"plate_id": "d02_carbon_baffle_plate", "title": "Carbon Plenum Baffle", "material": "aluminum_5052", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 380.0, "nominal_height_mm": 260.0, "description": "Rear carbon filter baffle with Ø188 mm 55 CFM impeller intake port"},
-            {"plate_id": "d02_splash_guard_panel", "title": "Stepped Splash Guard", "material": "polycarbonate_6mm", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 1230.0, "nominal_height_mm": 600.0, "description": "Stepped 600 mm rear leg-lift / 260 mm forward pinch guard contour"},
+            {"plate_id": "d02_side_chassis_plate", "title": "Side Chassis Skirt", "material": "aluminum_6061_t6", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 1350.0, "nominal_height_mm": 232.0, "expected_loop_count": 15, "description": "Lower washdown chassis side plate with 6204-2RS drum bores and sump hatch"},
+            {"plate_id": "d02_sump_drip_pan", "title": "Sloped Sump Drip Pan", "material": "stainless_304", "thickness_mm": 2.0, "qty": 1, "nominal_width_mm": 1260.0, "nominal_height_mm": 648.0, "expected_loop_count": 11, "description": "Under-deck washdown sump pan blank with Ø60 mm graywater drain port"},
+            {"plate_id": "d02_perforated_slat_profile", "title": "Perforated Drain Slat", "material": "pom_c_acetal", "thickness_mm": 14.0, "qty": 29, "nominal_width_mm": 560.0, "nominal_height_mm": 35.0, "expected_loop_count": 6, "description": "Drainage walking slat template with 3 longitudinal urine channels"},
+            {"plate_id": "d02_scraper_blade_bar", "title": "Under-Deck Scraper Bar", "material": "stainless_304", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 536.0, "nominal_height_mm": 120.0, "expected_loop_count": 9, "description": "Solid-waste scraper bar with silicone wiper holes and pivot slots"},
+            {"plate_id": "d02_carbon_baffle_plate", "title": "Carbon Plenum Baffle", "material": "aluminum_5052", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 380.0, "nominal_height_mm": 260.0, "expected_loop_count": 10, "description": "Rear carbon filter baffle with Ø188 mm 55 CFM impeller intake port"},
+            {"plate_id": "d02_splash_guard_panel", "title": "Stepped Splash Guard", "material": "polycarbonate_6mm", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 1230.0, "nominal_height_mm": 600.0, "expected_loop_count": 9, "description": "Stepped 600 mm rear leg-lift / 260 mm forward pinch guard contour"},
         ],
     },
     "d05": {
         "scad_source": "cad/dxf/d05_plates.scad",
         "plates": [
-            {"plate_id": "d05_birch_side_cheek", "title": "Baltic Birch Side Cheek", "material": "baltic_birch_18mm_sealed", "thickness_mm": 18.0, "qty": 2, "nominal_width_mm": 1460.0, "nominal_height_mm": 196.0, "description": "Sculpted birch side frame with lightening cutout and bearing bores"},
-            {"plate_id": "d05_eddy_flywheel_disc", "title": "Copper Eddy Flywheel", "material": "copper_c110_6mm", "thickness_mm": 6.0, "qty": 1, "nominal_width_mm": 190.0, "nominal_height_mm": 190.0, "description": "Ø190 mm passive magnetic eddy-current drag disc with radial vent slots"},
-            {"plate_id": "d05_pedal_crank_arm", "title": "Foot-Pedal Crank Arm", "material": "aluminum_6061_t6", "thickness_mm": 8.0, "qty": 1, "nominal_width_mm": 160.0, "nominal_height_mm": 44.0, "description": "Mechanical crank linkage driving spring-closed rotary odor trapdoor"},
-            {"plate_id": "d05_weight_interlock_latch", "title": "Weight Interlock Cam", "material": "pom_c_acetal", "thickness_mm": 10.0, "qty": 1, "nominal_width_mm": 140.0, "nominal_height_mm": 80.0, "description": "0 W deck-weight occupancy latch blocking pedal shaft whenever dog stands on deck"},
-            {"plate_id": "d05_grate_support_frame", "title": "Rear Relief Grate Plate", "material": "stainless_304", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 526.0, "nominal_height_mm": 300.0, "description": "6-slot 304 stainless rear relief grate with corner alignment bores"},
-            {"plate_id": "d05_splash_guard_panel", "title": "Rear Splash Guard Panel", "material": "polycarbonate_6mm", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 450.0, "nominal_height_mm": 590.0, "description": "590 mm polycarbonate rear leg-lift splash panel with curb slots"},
+            {"plate_id": "d05_birch_side_cheek", "title": "Baltic Birch Side Cheek", "material": "baltic_birch_18mm_sealed", "thickness_mm": 18.0, "qty": 2, "nominal_width_mm": 1460.0, "nominal_height_mm": 196.0, "expected_loop_count": 13, "description": "Sculpted birch side frame with lightening cutout and bearing bores"},
+            {"plate_id": "d05_eddy_flywheel_disc", "title": "Copper Eddy Flywheel", "material": "copper_c110_6mm", "thickness_mm": 6.0, "qty": 1, "nominal_width_mm": 190.0, "nominal_height_mm": 190.0, "expected_loop_count": 12, "description": "Ø190 mm passive magnetic eddy-current drag disc with radial vent slots"},
+            {"plate_id": "d05_pedal_crank_arm", "title": "Foot-Pedal Crank Arm", "material": "aluminum_6061_t6", "thickness_mm": 8.0, "qty": 1, "nominal_width_mm": 160.0, "nominal_height_mm": 44.0, "expected_loop_count": 5, "description": "Mechanical crank linkage driving spring-closed rotary odor trapdoor"},
+            {"plate_id": "d05_weight_interlock_latch", "title": "Weight Interlock Cam", "material": "pom_c_acetal", "thickness_mm": 10.0, "qty": 1, "nominal_width_mm": 140.0, "nominal_height_mm": 80.0, "expected_loop_count": 3, "description": "0 W deck-weight occupancy latch blocking pedal shaft whenever dog stands on deck"},
+            {"plate_id": "d05_grate_support_frame", "title": "Rear Relief Grate Plate", "material": "stainless_304", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 526.0, "nominal_height_mm": 300.0, "expected_loop_count": 11, "description": "6-slot 304 stainless rear relief grate with corner alignment bores"},
+            {"plate_id": "d05_splash_guard_panel", "title": "Rear Splash Guard Panel", "material": "polycarbonate_6mm", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 450.0, "nominal_height_mm": 590.0, "expected_loop_count": 7, "description": "590 mm polycarbonate rear leg-lift splash panel with curb slots"},
         ],
     },
 }
@@ -72,6 +74,9 @@ class DxfGeometryStats:
     max_y: float
     width_mm: float
     height_mm: float
+    closed_loop_count: int
+    open_endpoint_count: int
+    retracing_segment_count: int
     segments: tuple[tuple[float, float, float, float], ...]
 
 
@@ -99,8 +104,66 @@ def export_scad_plate_dxf(scad_path: Path, plate_id: str, dxf_out: Path) -> Path
     return dxf_out
 
 
+def _analyze_contour_topology(
+    segments: list[tuple[float, float, float, float]],
+) -> tuple[int, int, int]:
+    """Return (closed_loop_count, open_endpoint_count, retracing_segment_count)."""
+    adj: dict[tuple[int, int], list[tuple[int, int]]] = defaultdict(list)
+    edge_counts: dict[tuple[tuple[int, int], tuple[int, int]], int] = defaultdict(int)
+    retracing = 0
+
+    for x0, y0, x1, y1 in segments:
+        p0 = (round(x0 * 100), round(y0 * 100))
+        p1 = (round(x1 * 100), round(y1 * 100))
+        if p0 == p1:
+            retracing += 1
+            continue
+        adj[p0].append(p1)
+        adj[p1].append(p0)
+        key = (p0, p1) if p0 < p1 else (p1, p0)
+        edge_counts[key] += 1
+
+    # Any duplicated edge or sharp 180-deg retracing vertex indicates a zero-kerf slit
+    retracing += sum(cnt - 1 for cnt in edge_counts.values() if cnt > 1)
+    for v, nbrs in adj.items():
+        if len(nbrs) == 2:
+            a, b = nbrs[0], nbrs[1]
+            ux, uy = a[0] - v[0], a[1] - v[1]
+            wx, wy = b[0] - v[0], b[1] - v[1]
+            mu = math.hypot(ux, uy)
+            mw = math.hypot(wx, wy)
+            if mu > 0 and mw > 0:
+                cos_ang = (ux * wx + uy * wy) / (mu * mw)
+                # cos_ang > 0.999 implies an ~0-deg hairpin retracing spike
+                if cos_ang > 0.999:
+                    retracing += 1
+
+    open_endpoints = sum(1 for nbrs in adj.values() if len(nbrs) != 2)
+
+    visited: set[tuple[int, int]] = set()
+    loops = 0
+    for node in adj:
+        if node in visited:
+            continue
+        stack = [node]
+        comp: list[tuple[int, int]] = []
+        while stack:
+            cur = stack.pop()
+            if cur in visited:
+                continue
+            visited.add(cur)
+            comp.append(cur)
+            for nb in adj[cur]:
+                if nb not in visited:
+                    stack.append(nb)
+        if all(len(adj[n]) == 2 for n in comp) and len(comp) >= 3:
+            loops += 1
+
+    return loops, open_endpoints, retracing
+
+
 def parse_dxf_geometry(path: Path) -> DxfGeometryStats:
-    """Parse ASCII DXF LINE/LWPOLYLINE/CIRCLE entities to extract segments & 2D bounds."""
+    """Parse ASCII DXF LINE/LWPOLYLINE/CIRCLE entities to extract segments, bounds & topology."""
     if not path.exists():
         raise ValueError(f"DXF missing: {path}")
     raw_lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -180,6 +243,7 @@ def parse_dxf_geometry(path: Path) -> DxfGeometryStats:
     max_x = max(max(s[0], s[2]) for s in segments)
     min_y = min(min(s[1], s[3]) for s in segments)
     max_y = max(max(s[1], s[3]) for s in segments)
+    loops, open_eps, retracing = _analyze_contour_topology(segments)
 
     return DxfGeometryStats(
         entity_count=entity_count,
@@ -189,6 +253,9 @@ def parse_dxf_geometry(path: Path) -> DxfGeometryStats:
         max_y=round(max_y, 3),
         width_mm=round(max_x - min_x, 3),
         height_mm=round(max_y - min_y, 3),
+        closed_loop_count=loops,
+        open_endpoint_count=open_eps,
+        retracing_segment_count=retracing,
         segments=tuple(segments),
     )
 
@@ -228,7 +295,6 @@ def render_dxf_sheet_svg(
             f'<text x="{x0 + 12:.1f}" y="{y0 + 38:.1f}" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="10">{html.escape(meta["material"])} · {meta["thickness_mm"]:.1f} mm · {stats.width_mm:.0f} × {stats.height_mm:.0f} mm</text>'
         )
 
-        # Fit DXF segments cleanly inside inner viewport of cell
         pad = 20.0
         vx0 = x0 + pad
         vy0 = y0 + 50.0
@@ -249,7 +315,7 @@ def render_dxf_sheet_svg(
             f'<path d="{"".join(path_parts)}" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-linecap="round"/>'
         )
         svg.append(
-            f'<text x="{x0 + 12:.1f}" y="{y0 + cell_h - 10:.1f}" fill="#64748b" font-family="ui-monospace,monospace" font-size="9">{html.escape(meta["plate_id"])}.dxf · {stats.entity_count} entities</text>'
+            f'<text x="{x0 + 12:.1f}" y="{y0 + cell_h - 10:.1f}" fill="#64748b" font-family="ui-monospace,monospace" font-size="9">{html.escape(meta["plate_id"])}.dxf · {stats.closed_loop_count} loops · {stats.entity_count} entities</text>'
         )
 
     svg.append(
@@ -266,6 +332,8 @@ def render_engineering_packs_markdown(
     boms: dict[str, dict[str, Any]],
     netlists: dict[str, dict[str, Any]],
 ) -> str:
+    d02_bom = boms["d02"]["cad_bom_totals"]
+    d05_bom = boms["d05"]["cad_bom_totals"]
     lines = [
         "# `D02` & `D05` Parametric 2D DXF Fabrication & Engineering Packs",
         "",
@@ -273,8 +341,8 @@ def render_engineering_packs_markdown(
         "",
         "## 1. Track Champions Covered",
         "",
-        "- **Track 1 Automated Home Champion — `D02` Under-Deck Washdown Belt (`Tier A`):** `72.0 kg` reconciled sub-BOM (`48` CAD parts), dual-channel 24 V DC Hardware-STO safety schematic (`docs/schematics/d02_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d02/`).",
-        "- **Track 2 Zero-Electronics Champion — `D05` Passive Gravity-Slat Unit (`Tier A`, `0 W`):** `52.0 kg` reconciled sub-BOM (`38` CAD parts), `0 W` purely mechanical deck-weight interlock schematic (`docs/schematics/d05_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d05/`).",
+        f"- **Track 1 Automated Home Champion — `D02` Under-Deck Washdown Belt (`Tier A`):** `{d02_bom['total_estimated_mass_kg']:.1f} kg` reconciled sub-BOM (`{d02_bom['part_count']}` CAD parts), dual-channel 24 V DC Hardware-STO safety schematic (`docs/schematics/d02_safety_schematic.svg`), and `{manifests['d02']['plate_count']}` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d02/`).",
+        f"- **Track 2 Zero-Electronics Champion — `D05` Passive Gravity-Slat Unit (`Tier A`, `0 W`):** `{d05_bom['total_estimated_mass_kg']:.1f} kg` reconciled sub-BOM (`{d05_bom['part_count']}` CAD parts), `0 W` purely mechanical deck-weight interlock schematic (`docs/schematics/d05_safety_schematic.svg`), and `{manifests['d05']['plate_count']}` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d05/`).",
         "",
     ]
     for mid in DXF_PACK_MACHINES:
@@ -283,7 +351,7 @@ def render_engineering_packs_markdown(
         nl = netlists[mid]
         lines.extend(
             [
-                f"## {m['code']} — {m['display_name']}",
+                f"## {m['display_name']}",
                 "",
                 f"- **OpenSCAD 2D Source:** [`{m['scad_source']}`](../{m['scad_source']})",
                 f"- **Reconciled Sub-BOM:** [`machines/{mid}/sub-bom.json`](../machines/{mid}/sub-bom.json) (`{bom['cad_bom_totals']['part_count']}` CAD parts, `{bom['cad_bom_totals']['total_estimated_mass_kg']:.1f} kg`)",
@@ -291,14 +359,14 @@ def render_engineering_packs_markdown(
                 "",
                 f"![{m['code']} 2D DXF Cut Sheet](dxf_previews/{mid}_plates_sheet.svg)",
                 "",
-                "| DXF Plate | Material | Thickness | Qty | Compiled Size (`W × H` mm) | Entities | Description |",
+                "| DXF Plate | Material | Thickness | Qty | Compiled Size (`W × H` mm) | Closed Loops | Description |",
                 "|---|---|---:|---:|---|---:|---|",
             ]
         )
         for p in m["plates"]:
             lines.append(
                 f"| [`{p['plate_id']}.dxf`](../{p['dxf_path']}) | `{p['material']}` | `{p['thickness_mm']:.1f} mm` | `{p['qty']}` | "
-                f"`{p['compiled_width_mm']:.1f} × {p['compiled_height_mm']:.1f}` | `{p['entity_count']}` | {p['description']} |"
+                f"`{p['compiled_width_mm']:.1f} × {p['compiled_height_mm']:.1f}` | `{p['closed_loop_count']}` | {p['description']} |"
             )
         lines.append("")
 
@@ -319,12 +387,56 @@ def render_engineering_packs_markdown(
     return text
 
 
+def _build_plate_entry(machine_id: str, meta: dict[str, Any], stats: DxfGeometryStats) -> dict[str, Any]:
+    return {
+        "plate_id": meta["plate_id"],
+        "title": meta["title"],
+        "material": meta["material"],
+        "thickness_mm": float(meta["thickness_mm"]),
+        "qty": int(meta["qty"]),
+        "dxf_path": f"fabrication/{machine_id}/{meta['plate_id']}.dxf",
+        "nominal_width_mm": float(meta["nominal_width_mm"]),
+        "nominal_height_mm": float(meta["nominal_height_mm"]),
+        "compiled_width_mm": stats.width_mm,
+        "compiled_height_mm": stats.height_mm,
+        "expected_loop_count": int(meta["expected_loop_count"]),
+        "closed_loop_count": stats.closed_loop_count,
+        "entity_count": stats.entity_count,
+        "description": meta["description"],
+    }
+
+
+def _check_plate_geometry(machine_id: str, meta: dict[str, Any], stats: DxfGeometryStats) -> None:
+    pid = meta["plate_id"]
+    w_diff = abs(stats.width_mm - float(meta["nominal_width_mm"]))
+    h_diff = abs(stats.height_mm - float(meta["nominal_height_mm"]))
+    if w_diff > BOUNDS_TOLERANCE_MM or h_diff > BOUNDS_TOLERANCE_MM:
+        raise SchemaValidationError(
+            f"{machine_id}/{pid}: compiled DXF bounds {stats.width_mm:.2f}x{stats.height_mm:.2f} mm "
+            f"deviate from nominal {meta['nominal_width_mm']}x{meta['nominal_height_mm']} mm "
+            f"(> ±{BOUNDS_TOLERANCE_MM} mm)"
+        )
+    if stats.open_endpoint_count != 0:
+        raise SchemaValidationError(
+            f"{machine_id}/{pid}: DXF has {stats.open_endpoint_count} open contour endpoints"
+        )
+    if stats.retracing_segment_count != 0:
+        raise SchemaValidationError(
+            f"{machine_id}/{pid}: DXF has {stats.retracing_segment_count} retracing/duplicate slit segments"
+        )
+    if stats.closed_loop_count != int(meta["expected_loop_count"]):
+        raise SchemaValidationError(
+            f"{machine_id}/{pid}: expected {meta['expected_loop_count']} disjoint closed loops, "
+            f"got {stats.closed_loop_count}"
+        )
+
+
 def compile_dxf_pack(
     machine_id: str,
     repo_root: Path | None = None,
     output_dir: Path | None = None,
 ) -> dict[str, Any]:
-    """Compile all 6 OpenSCAD 2D plates for D02 or D05, validate bounds, and emit cut-sheet SVG."""
+    """Compile all 6 OpenSCAD 2D plates for D02 or D05, validate topology/bounds, and emit cut-sheet SVG."""
     root = repo_root or repo_root_from_module()
     if machine_id not in DXF_PLATE_CATALOG:
         raise ValueError(f"Unsupported DXF pack machine_id: {machine_id!r}")
@@ -345,30 +457,8 @@ def compile_dxf_pack(
         dxf_path = dxf_dir / f"{pid}.dxf"
         export_scad_plate_dxf(scad_path, pid, dxf_path)
         stats = parse_dxf_geometry(dxf_path)
-        w_diff = abs(stats.width_mm - float(meta["nominal_width_mm"]))
-        h_diff = abs(stats.height_mm - float(meta["nominal_height_mm"]))
-        if w_diff > BOUNDS_TOLERANCE_MM or h_diff > BOUNDS_TOLERANCE_MM:
-            raise ValueError(
-                f"{machine_id}/{pid}: compiled DXF bounds {stats.width_mm:.2f}x{stats.height_mm:.2f} mm "
-                f"deviate from nominal {meta['nominal_width_mm']}x{meta['nominal_height_mm']} mm "
-                f"(> ±{BOUNDS_TOLERANCE_MM} mm)"
-            )
-        plates_out.append(
-            {
-                "plate_id": pid,
-                "title": meta["title"],
-                "material": meta["material"],
-                "thickness_mm": float(meta["thickness_mm"]),
-                "qty": int(meta["qty"]),
-                "dxf_path": f"fabrication/{machine_id}/{pid}.dxf",
-                "nominal_width_mm": float(meta["nominal_width_mm"]),
-                "nominal_height_mm": float(meta["nominal_height_mm"]),
-                "compiled_width_mm": stats.width_mm,
-                "compiled_height_mm": stats.height_mm,
-                "entity_count": stats.entity_count,
-                "description": meta["description"],
-            }
-        )
+        _check_plate_geometry(machine_id, meta, stats)
+        plates_out.append(_build_plate_entry(machine_id, meta, stats))
         svg_records.append((meta, stats))
 
     svg_xml = render_dxf_sheet_svg(machine_id, profile, svg_records)
@@ -399,6 +489,54 @@ def compile_dxf_pack(
     return manifest
 
 
+def validate_dxf_pack_manifest(
+    manifest: dict[str, Any],
+    machine_id: str,
+    repo_root: Path | None = None,
+) -> tuple[dict[str, Any], list[tuple[dict[str, Any], DxfGeometryStats]]]:
+    """Validate a dxf-pack.json manifest strictly against catalog metadata and tracked DXF files."""
+    root = repo_root or repo_root_from_module()
+    profiles = validate_all_profiles(root)
+    profile = profiles[machine_id]
+    spec = DXF_PLATE_CATALOG[machine_id]
+    src = f"machines/{machine_id}/dxf-pack.json"
+
+    validate_status_boundary(manifest.get("status_boundary"), src)
+    validate_no_host_paths(manifest, src)
+    validate_no_currency(manifest, src)
+
+    expected_plates: list[dict[str, Any]] = []
+    svg_records: list[tuple[dict[str, Any], DxfGeometryStats]] = []
+    for meta in spec["plates"]:
+        pid = meta["plate_id"]
+        dxf_p = root / "fabrication" / machine_id / f"{pid}.dxf"
+        if not dxf_p.exists():
+            raise SchemaValidationError(f"{src}: missing tracked DXF fabrication/{machine_id}/{pid}.dxf")
+        stats = parse_dxf_geometry(dxf_p)
+        _check_plate_geometry(machine_id, meta, stats)
+        expected_plates.append(_build_plate_entry(machine_id, meta, stats))
+        svg_records.append((meta, stats))
+
+    expected_manifest: dict[str, Any] = {
+        "schema": DXF_PACK_SCHEMA,
+        "schema_version": 1,
+        "machine_id": machine_id,
+        "code": profile["code"],
+        "display_name": profile["display_name"],
+        "scad_source": spec["scad_source"],
+        "preview_svg_path": f"docs/dxf_previews/{machine_id}_plates_sheet.svg",
+        "status_boundary": dict(REQUIRED_STATUS_BOUNDARY),
+        "hardware_status": "unmeasured",
+        "plate_count": len(expected_plates),
+        "plates": expected_plates,
+    }
+    if manifest != expected_manifest:
+        raise SchemaValidationError(
+            f"{src}: manifest deviates from catalog/tracked DXF geometry; run `python3 -m dog_machines.dxf_packs --build`"
+        )
+    return manifest, svg_records
+
+
 def write_all_dxf_packs(repo_root: Path | None = None) -> dict[str, dict[str, Any]]:
     root = repo_root or repo_root_from_module()
     boms = validate_all_sub_boms(root)
@@ -410,7 +548,7 @@ def write_all_dxf_packs(repo_root: Path | None = None) -> dict[str, dict[str, An
 
 
 def validate_all_dxf_packs(repo_root: Path | None = None) -> dict[str, dict[str, Any]]:
-    """Verify tracked DXF files, manifests, SVG cut sheets, and dossier without running OpenSCAD."""
+    """Verify tracked DXF files, exact manifest parity, SVG cut sheets, and dossier without running OpenSCAD."""
     root = repo_root or repo_root_from_module()
     profiles = validate_all_profiles(root)
     boms = validate_all_sub_boms(root)
@@ -422,46 +560,17 @@ def validate_all_dxf_packs(repo_root: Path | None = None) -> dict[str, dict[str,
         if not man_path.exists():
             raise SchemaValidationError(f"Missing machines/{mid}/dxf-pack.json")
         man = loads_strict_json(man_path)
-        src = f"machines/{mid}/dxf-pack.json"
-        if man.get("schema") != DXF_PACK_SCHEMA:
-            raise SchemaValidationError(f"{src}: unexpected schema")
-        validate_status_boundary(man.get("status_boundary"), src)
-        validate_no_host_paths(man, src)
-        validate_no_currency(man, src)
-        if man.get("hardware_status") != "unmeasured":
-            raise SchemaValidationError(f"{src}: hardware_status must remain 'unmeasured'")
+        validated, svg_records = validate_dxf_pack_manifest(man, mid, root)
 
-        spec_plates = {p["plate_id"]: p for p in DXF_PLATE_CATALOG[mid]["plates"]}
-        plates = man.get("plates", [])
-        if len(plates) != len(spec_plates):
-            raise SchemaValidationError(f"{src}: expected {len(spec_plates)} plates, got {len(plates)}")
-
-        svg_records: list[tuple[dict[str, Any], DxfGeometryStats]] = []
-        for p in plates:
-            pid = p["plate_id"]
-            if pid not in spec_plates:
-                raise SchemaValidationError(f"{src}: unexpected plate {pid!r}")
-            dxf_p = root / p["dxf_path"]
-            if not dxf_p.exists():
-                raise SchemaValidationError(f"{src}: missing tracked DXF {p['dxf_path']}")
-            stats = parse_dxf_geometry(dxf_p)
-            if abs(stats.width_mm - float(p["nominal_width_mm"])) > BOUNDS_TOLERANCE_MM:
-                raise SchemaValidationError(f"{src}: {pid} width_mm out of bounds")
-            if abs(stats.height_mm - float(p["nominal_height_mm"])) > BOUNDS_TOLERANCE_MM:
-                raise SchemaValidationError(f"{src}: {pid} height_mm out of bounds")
-            if stats.entity_count != int(p["entity_count"]):
-                raise SchemaValidationError(f"{src}: {pid} entity_count mismatch vs tracked DXF")
-            svg_records.append((spec_plates[pid], stats))
-
-        svg_p = root / man["preview_svg_path"]
+        svg_p = root / validated["preview_svg_path"]
         if not svg_p.exists():
-            raise SchemaValidationError(f"Missing {man['preview_svg_path']}")
+            raise SchemaValidationError(f"Missing {validated['preview_svg_path']}")
         expected_svg = render_dxf_sheet_svg(mid, profiles[mid], svg_records)
         actual_svg = svg_p.read_text(encoding="utf-8")
         ET.fromstring(actual_svg)
         if actual_svg != expected_svg:
-            raise SchemaValidationError(f"{man['preview_svg_path']} out of sync")
-        manifests[mid] = man
+            raise SchemaValidationError(f"{validated['preview_svg_path']} out of sync")
+        manifests[mid] = validated
 
     md_p = root / "docs" / "D02_D05_ENGINEERING_PACKS.md"
     if not md_p.exists():

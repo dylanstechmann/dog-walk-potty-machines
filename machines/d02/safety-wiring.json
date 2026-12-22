@@ -122,7 +122,7 @@
     },
     {
       "id": "SPR_BRK",
-      "label": "Zero-Power Spring Belt Brake",
+      "label": "Zero-Power Spring Brake",
       "domain": "DOM-PASSIVE",
       "safety_role": "passive_mechanical",
       "spec": "Electromagnetic fail-safe spring brake locks belt at 0.00 m/s immediately on power loss",
@@ -178,7 +178,7 @@
       "from_id": "BELT_M",
       "to_id": "SPR_BRK",
       "signal_type": "mechanical_link",
-      "label": "Fail-Safe Mechanical Hold"
+      "label": "Zero-Power Brake"
     },
     {
       "net_id": "NET-D02-CMD",
@@ -242,7 +242,7 @@
         "KSAFE1",
         "SPR_BRK"
       ],
-      "hardware_mitigation": "KSAFE1 drops open passively; Zero-Power Spring Belt Brake engages mechanical safe state with zero stored downward crush hazard.",
+      "hardware_mitigation": "KSAFE1 drops open passively; Zero-Power Spring Brake engages mechanical safe state with zero stored downward crush hazard.",
       "residual_risk": "low_pending_bench_proof",
       "hardware_status": "unmeasured"
     },

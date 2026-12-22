@@ -27,6 +27,8 @@
       "nominal_height_mm": 196.0,
       "compiled_width_mm": 1460.0,
       "compiled_height_mm": 196.0,
+      "expected_loop_count": 13,
+      "closed_loop_count": 13,
       "entity_count": 320,
       "description": "Sculpted birch side frame with lightening cutout and bearing bores"
     },
@@ -41,6 +43,8 @@
       "nominal_height_mm": 190.0,
       "compiled_width_mm": 190.0,
       "compiled_height_mm": 190.0,
+      "expected_loop_count": 12,
+      "closed_loop_count": 12,
       "entity_count": 312,
       "description": "\u00d8190 mm passive magnetic eddy-current drag disc with radial vent slots"
     },
@@ -55,6 +59,8 @@
       "nominal_height_mm": 44.0,
       "compiled_width_mm": 160.0,
       "compiled_height_mm": 44.0,
+      "expected_loop_count": 5,
+      "closed_loop_count": 5,
       "entity_count": 124,
       "description": "Mechanical crank linkage driving spring-closed rotary odor trapdoor"
     },
@@ -69,7 +75,9 @@
       "nominal_height_mm": 80.0,
       "compiled_width_mm": 140.0,
       "compiled_height_mm": 80.0,
-      "entity_count": 91,
+      "expected_loop_count": 3,
+      "closed_loop_count": 3,
+      "entity_count": 85,
       "description": "0 W deck-weight occupancy latch blocking pedal shaft whenever dog stands on deck"
     },
     {
@@ -83,6 +91,8 @@
       "nominal_height_mm": 300.0,
       "compiled_width_mm": 526.0,
       "compiled_height_mm": 300.0,
+      "expected_loop_count": 11,
+      "closed_loop_count": 11,
       "entity_count": 292,
       "description": "6-slot 304 stainless rear relief grate with corner alignment bores"
     },
@@ -97,6 +107,8 @@
       "nominal_height_mm": 590.0,
       "compiled_width_mm": 450.0,
       "compiled_height_mm": 590.0,
+      "expected_loop_count": 7,
+      "closed_loop_count": 7,
       "entity_count": 184,
       "description": "590 mm polycarbonate rear leg-lift splash panel with curb slots"
     }

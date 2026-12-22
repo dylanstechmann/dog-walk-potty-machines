@@ -79,6 +79,81 @@ class TestSafetyWiring(unittest.TestCase):
         parsed = ET.fromstring(svg_xml)
         self.assertTrue(parsed.tag.endswith("svg"))
 
+    def test_enforces_mcu_isolation_ungated_actuator_and_passive_links(self) -> None:
+        profiles = validate_all_profiles(REPO_ROOT)
+        base = build_safety_wiring("d02", profiles["d02"])
+
+        # Review Focus #3: MCU driving a hardware_cutoff must fail closed
+        bad_mcu = copy.deepcopy(base)
+        bad_mcu["nets"].append(
+            {
+                "net_id": "NET-BAD-MCU-STO",
+                "from_id": "MCU1",
+                "to_id": "KSAFE1",
+                "signal_type": "non_safety_cmd",
+                "label": "Illegal MCU Override",
+            }
+        )
+        with self.assertRaises(SchemaValidationError):
+            validate_safety_wiring(bad_mcu, "d02", profiles["d02"])
+
+        # Review Focus #3: Direct power_source bypass to DOM-ACT actuator must fail closed
+        bad_bypass = copy.deepcopy(base)
+        bad_bypass["nets"].append(
+            {
+                "net_id": "NET-BAD-BYPASS",
+                "from_id": "PSU1",
+                "to_id": "BELT_M",
+                "signal_type": "power_supply",
+                "label": "Ungated Bypass",
+            }
+        )
+        with self.assertRaises(SchemaValidationError):
+            validate_safety_wiring(bad_bypass, "d02", profiles["d02"])
+
+        # Review Focus #3: Removing STO switched_actuator feed to DOM-ACT actuator must fail
+        bad_ungated = copy.deepcopy(base)
+        bad_ungated["nets"] = [n for n in bad_ungated["nets"] if n["to_id"] != "SCRP_M"]
+        with self.assertRaises(SchemaValidationError):
+            validate_safety_wiring(bad_ungated, "d02", profiles["d02"])
+
+        # Semantically accurate passive mechanical links on D03, D04, D06
+        for mid, expected_from in (("d03", "STOW1"), ("d04", "FAN1"), ("d06", "UVC_H")):
+            nl = build_safety_wiring(mid, profiles[mid])
+            pass_nets = [n for n in nl["nets"] if n["net_id"].endswith("-PASS")]
+            self.assertEqual(len(pass_nets), 1)
+            self.assertEqual(pass_nets[0]["from_id"], expected_from)
+
+        # SVG visual hygiene: no component title overflows its 248px box & labels render cleanly
+        for mid in EXPECTED_MACHINE_IDS:
+            nl = build_safety_wiring(mid, profiles[mid])
+            svg_xml = render_safety_schematic_svg(nl)
+            root = ET.fromstring(svg_xml)
+            comp_texts = [
+                el.text or ""
+                for el in root.iter()
+                if el.tag.endswith("text") and el.attrib.get("data-role") == "comp-label"
+            ]
+            self.assertEqual(len(comp_texts), len(nl["components"]))
+            for txt in comp_texts:
+                self.assertLessEqual(len(txt), 36, f"{mid}: component label too wide: {txt!r}")
+            pills = [
+                (
+                    float(el.attrib["x"]),
+                    float(el.attrib["y"]),
+                    float(el.attrib["x"]) + float(el.attrib["width"]),
+                    float(el.attrib["y"]) + float(el.attrib["height"]),
+                )
+                for el in root.iter()
+                if el.tag.endswith("rect") and el.attrib.get("data-role") == "net-pill"
+            ]
+            self.assertEqual(len(pills), len(nl["nets"]))
+            for i in range(len(pills)):
+                for j in range(i + 1, len(pills)):
+                    a, b = pills[i], pills[j]
+                    overlaps = a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
+                    self.assertFalse(overlaps, f"{mid}: overlapping net label pills {a} vs {b}")
+
 
 if __name__ == "__main__":
     unittest.main()

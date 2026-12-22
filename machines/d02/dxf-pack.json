@@ -27,7 +27,9 @@
       "nominal_height_mm": 232.0,
       "compiled_width_mm": 1350.0,
       "compiled_height_mm": 232.0,
-      "entity_count": 367,
+      "expected_loop_count": 15,
+      "closed_loop_count": 15,
+      "entity_count": 372,
       "description": "Lower washdown chassis side plate with 6204-2RS drum bores and sump hatch"
     },
     {
@@ -41,6 +43,8 @@
       "nominal_height_mm": 648.0,
       "compiled_width_mm": 1260.0,
       "compiled_height_mm": 648.0,
+      "expected_loop_count": 11,
+      "closed_loop_count": 11,
       "entity_count": 272,
       "description": "Under-deck washdown sump pan blank with \u00d860 mm graywater drain port"
     },
@@ -55,6 +59,8 @@
       "nominal_height_mm": 35.0,
       "compiled_width_mm": 560.0,
       "compiled_height_mm": 35.0,
+      "expected_loop_count": 6,
+      "closed_loop_count": 6,
       "entity_count": 160,
       "description": "Drainage walking slat template with 3 longitudinal urine channels"
     },
@@ -69,6 +75,8 @@
       "nominal_height_mm": 120.0,
       "compiled_width_mm": 536.0,
       "compiled_height_mm": 120.0,
+      "expected_loop_count": 9,
+      "closed_loop_count": 9,
       "entity_count": 228,
       "description": "Solid-waste scraper bar with silicone wiper holes and pivot slots"
     },
@@ -83,6 +91,8 @@
       "nominal_height_mm": 260.0,
       "compiled_width_mm": 380.0,
       "compiled_height_mm": 260.0,
+      "expected_loop_count": 10,
+      "closed_loop_count": 10,
       "entity_count": 244,
       "description": "Rear carbon filter baffle with \u00d8188 mm 55 CFM impeller intake port"
     },
@@ -97,7 +107,9 @@
       "nominal_height_mm": 600.0,
       "compiled_width_mm": 1230.0,
       "compiled_height_mm": 600.0,
-      "entity_count": 268,
+      "expected_loop_count": 9,
+      "closed_loop_count": 9,
+      "entity_count": 248,
       "description": "Stepped 600 mm rear leg-lift / 260 mm forward pinch guard contour"
     }
   ]

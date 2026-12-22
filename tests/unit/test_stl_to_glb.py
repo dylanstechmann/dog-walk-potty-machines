@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import struct
 import tempfile
 import unittest
@@ -250,6 +251,28 @@ class TestStlToGlb(unittest.TestCase):
             trunc_stl.write_bytes(b"\x00" * 80 + struct.pack("<I", 2) + b"\x00" * 10)
             with self.assertRaises(ValueError):
                 parse_binary_stl(trunc_stl)
+
+    def test_tracked_glbs_have_zero_negative_zero_and_fresh_explode_metadata(self) -> None:
+        repo_root = Path(__file__).resolve().parents[2]
+        catalog = json.loads((repo_root / "godot" / "data" / "catalog.json").read_text(encoding="utf-8"))
+        catalog_by_id = {m["machine_id"]: m for m in catalog["machines"]}
+        for mid in ("d01", "d02", "d03", "d04", "d05", "d06"):
+            glb_bytes = (repo_root / "godot" / "assets" / "models" / f"{mid}.glb").read_bytes()
+            json_len, _ = struct.unpack_from("<II", glb_bytes, 12)
+            raw_json = glb_bytes[20 : 20 + json_len].decode("utf-8")
+            self.assertIsNone(
+                re.search(r"-0\.0(?![0-9])", raw_json),
+                f"{mid}.glb contains stale -0.0 in JSON chunk",
+            )
+            gltf = json.loads(raw_json)
+            expected_offsets = catalog_by_id[mid]["explode_offsets_m"]
+            for part_name, expected_vec in expected_offsets.items():
+                node = next(n for n in gltf["nodes"] if n.get("name") == part_name)
+                self.assertEqual(
+                    node["extras"]["explode_offset_m"],
+                    expected_vec,
+                    f"{mid}.glb node {part_name} explode_offset_m drifted from catalog.json",
+                )
 
 
 if __name__ == "__main__":
