@@ -1,0 +1,93 @@
+class_name CameraRig
+extends Node3D
+## Damped orbital studio camera with mouse drag orbit/pan, zoom, and preset focus points.
+
+@export var yaw: float = 0.68
+@export var pitch: float = 0.42
+@export var distance: float = 2.65
+@export var target: Vector3 = Vector3(0.0, 0.46, 0.0)
+
+var _target_yaw: float = 0.68
+var _target_pitch: float = 0.42
+var _target_distance: float = 2.65
+var _target_pos: Vector3 = Vector3(0.0, 0.46, 0.0)
+
+var _orbiting: bool = false
+var _panning: bool = false
+var _camera: Camera3D = null
+
+
+func _ready() -> void:
+	_camera = get_node_or_null("Camera3D") as Camera3D
+	_apply_transform()
+
+
+func focus_single(machine_height_m: float = 0.95, snap: bool = false) -> void:
+	_target_pos = Vector3(0.0, machine_height_m * 0.46, 0.0)
+	_target_yaw = 0.64
+	_target_pitch = 0.36
+	_target_distance = clampf(machine_height_m * 2.4 + 0.55, 2.35, 3.6)
+	if snap:
+		snap_to_target()
+
+
+func focus_showroom(snap: bool = false) -> void:
+	_target_pos = Vector3(0.0, 0.35, 0.05)
+	_target_yaw = 0.88
+	_target_pitch = 0.56
+	_target_distance = 9.4
+	if snap:
+		snap_to_target()
+
+
+func snap_to_target() -> void:
+	yaw = _target_yaw
+	pitch = _target_pitch
+	distance = _target_distance
+	target = _target_pos
+	_apply_transform()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			_orbiting = mb.pressed
+		elif mb.button_index == MOUSE_BUTTON_RIGHT or mb.button_index == MOUSE_BUTTON_MIDDLE:
+			_panning = mb.pressed
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
+			_target_distance = clampf(_target_distance * 0.90, 1.1, 14.0)
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
+			_target_distance = clampf(_target_distance * 1.11, 1.1, 14.0)
+	elif event is InputEventMouseMotion:
+		var mm := event as InputEventMouseMotion
+		if _orbiting:
+			_target_yaw -= mm.relative.x * 0.0075
+			_target_pitch = clampf(_target_pitch + mm.relative.y * 0.0065, 0.06, 1.42)
+		elif _panning and _camera != null:
+			var right := _camera.global_transform.basis.x
+			var up := _camera.global_transform.basis.y
+			var pan_scale := _target_distance * 0.0014
+			_target_pos -= right * (mm.relative.x * pan_scale)
+			_target_pos += up * (mm.relative.y * pan_scale)
+
+
+func _process(dt: float) -> void:
+	var k := clampf(dt * 8.0, 0.0, 1.0)
+	yaw = lerpf(yaw, _target_yaw, k)
+	pitch = lerpf(pitch, _target_pitch, k)
+	distance = lerpf(distance, _target_distance, k)
+	target = target.lerp(_target_pos, k)
+	_apply_transform()
+
+
+func _apply_transform() -> void:
+	if _camera == null:
+		return
+	var offset := Vector3(
+		cos(pitch) * cos(yaw) * distance,
+		sin(pitch) * distance,
+		cos(pitch) * sin(yaw) * distance
+	)
+	_camera.position = target + offset
+	_camera.look_at(target, Vector3.UP)

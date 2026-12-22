@@ -1,0 +1,215 @@
+class_name CycleController
+extends Node
+## Deterministic state machine for Walk -> Potty Pause -> Waste Capture -> Wash/Dry -> Odor Purge
+## with hardware-style safety interlocks and simulated negative-pressure odor telemetry.
+
+const PHASE_ORDER := [
+	"WALK",
+	"POTTY_PAUSE",
+	"WASTE_CAPTURE",
+	"WASH_AND_DRY",
+	"ODOR_PURGE",
+]
+
+const PHASE_DURATIONS := {
+	"WALK": 4.5,
+	"POTTY_PAUSE": 3.5,
+	"WASTE_CAPTURE": 3.0,
+	"WASH_AND_DRY": 4.0,
+	"ODOR_PURGE": 3.0,
+}
+
+var machine_data: Dictionary = {}
+var sim_tuning: Dictionary = {}
+
+var phase: String = "IDLE"
+var auto_cycle: bool = false
+var phase_timer: float = 0.0
+var sim_time: float = 0.0
+
+var target_walk_speed_mps: float = 1.1
+var belt_speed_mps: float = 0.0
+var dog_present: bool = true
+var wash_active: bool = false
+var scraper_active: bool = false
+var gate_open: bool = false
+var fan_running: bool = true
+var fan_cfm_active: float = 45.0
+
+var interlock_blocked: bool = false
+var interlock_reason: String = ""
+var odor_index_ppm: float = 1.2
+
+var faults := {
+	"occupancy_override": false,
+	"paw_guard_tripped": false,
+	"power_loss": false,
+	"odor_fan_off": false,
+}
+
+
+func configure_machine(data: Dictionary) -> void:
+	machine_data = data
+	sim_tuning = data.get("sim_tuning", {})
+	var max_spd: float = float(data.get("max_belt_speed_mps", 1.6))
+	target_walk_speed_mps = clampf(target_walk_speed_mps, 0.4, max_spd)
+	odor_index_ppm = 1.2
+	phase_timer = 0.0
+	interlock_blocked = false
+	interlock_reason = ""
+	if phase == "FAULT_STOP" and not _has_hard_stop_fault():
+		phase = "IDLE"
+	_recompute_outputs(0.0)
+
+
+func set_auto_cycle(enabled: bool) -> void:
+	auto_cycle = enabled
+	if auto_cycle and (phase == "IDLE" or phase == "FAULT_STOP"):
+		if not _has_hard_stop_fault():
+			request_phase("WALK")
+
+
+func set_target_walk_speed(speed_mps: float) -> void:
+	var max_spd: float = float(machine_data.get("max_belt_speed_mps", 1.6))
+	target_walk_speed_mps = clampf(speed_mps, 0.2, max_spd)
+
+
+func set_fault(fault_name: String, enabled: bool) -> void:
+	if not faults.has(fault_name):
+		return
+	faults[fault_name] = enabled
+	if _has_hard_stop_fault():
+		phase = "FAULT_STOP"
+		phase_timer = 0.0
+	elif phase == "FAULT_STOP":
+		phase = "IDLE"
+		phase_timer = 0.0
+	_recompute_outputs(0.0)
+
+
+func request_phase(target_phase: String) -> void:
+	if _has_hard_stop_fault():
+		phase = "FAULT_STOP"
+		_recompute_outputs(0.0)
+		return
+	phase = target_phase
+	phase_timer = 0.0
+	_recompute_outputs(0.0)
+
+
+func _has_hard_stop_fault() -> bool:
+	return bool(faults["paw_guard_tripped"]) or bool(faults["power_loss"])
+
+
+func step(dt: float) -> void:
+	var safe_dt: float = maxf(dt, 0.0)
+	sim_time += safe_dt
+	_recompute_outputs(safe_dt)
+
+	if auto_cycle and not _has_hard_stop_fault() and not interlock_blocked:
+		phase_timer += safe_dt
+		var dur: float = float(PHASE_DURATIONS.get(phase, 3.0))
+		if phase_timer >= dur:
+			var idx: int = PHASE_ORDER.find(phase)
+			var next_idx: int = (idx + 1) % PHASE_ORDER.size()
+			phase = PHASE_ORDER[next_idx]
+			phase_timer = 0.0
+			_recompute_outputs(0.0)
+
+
+func _recompute_outputs(dt: float) -> void:
+	var has_fan: bool = bool(sim_tuning.get("has_powered_fan", true))
+	var rated_cfm: float = float(machine_data.get("negative_pressure_fan_cfm", 0.0))
+	var purge_rate: float = float(sim_tuning.get("fan_purge_rate_ppm_s", 3.5))
+	var seal_leak: float = float(sim_tuning.get("seal_leak_rate_ppm_s", 0.4))
+	var unsealed_leak: float = float(sim_tuning.get("unsealed_leak_rate_ppm_s", 3.0))
+
+	interlock_blocked = false
+	interlock_reason = ""
+	wash_active = false
+	scraper_active = false
+	gate_open = false
+	belt_speed_mps = 0.0
+
+	var occupied_override: bool = bool(faults["occupancy_override"])
+	var power_lost: bool = bool(faults["power_loss"])
+	var paw_tripped: bool = bool(faults["paw_guard_tripped"])
+	var fan_fault: bool = bool(faults["odor_fan_off"])
+
+	fan_running = has_fan and (not power_lost) and (not fan_fault)
+	fan_cfm_active = rated_cfm if fan_running else 0.0
+
+	if paw_tripped or power_lost:
+		phase = "FAULT_STOP"
+		dog_present = true if occupied_override else (phase_timer < 0.01 or dog_present)
+		interlock_blocked = true
+		if power_lost:
+			interlock_reason = "POWER LOSS: Belt brake engaged, wash valves closed, damper safe-state"
+		else:
+			interlock_reason = "PAW / TAIL GUARD TRIP: Immediate zero-speed belt halt"
+		_update_odor(dt, seal_leak, unsealed_leak, purge_rate, false)
+		return
+
+	match phase:
+		"IDLE":
+			dog_present = true
+			belt_speed_mps = 0.0
+			_update_odor(dt, seal_leak * 0.2, 0.0, purge_rate, false)
+		"WALK":
+			dog_present = true
+			belt_speed_mps = target_walk_speed_mps
+			_update_odor(dt, seal_leak * 0.15, 0.0, purge_rate, false)
+		"POTTY_PAUSE":
+			# Belt strictly locked at 0 m/s during canine urination/defecation
+			dog_present = true
+			belt_speed_mps = 0.0
+			_update_odor(dt, seal_leak, unsealed_leak, purge_rate * 0.55, true)
+		"WASTE_CAPTURE":
+			dog_present = occupied_override
+			if dog_present:
+				interlock_blocked = true
+				interlock_reason = "OCCUPANCY INTERLOCK: Dog on deck — rotary gate & scraper locked"
+				_update_odor(dt, seal_leak, unsealed_leak * 0.7, purge_rate * 0.5, true)
+			else:
+				gate_open = true
+				scraper_active = true
+				belt_speed_mps = 0.35 if str(machine_data.get("machine_id", "")) in ["d02", "d06"] else 0.0
+				_update_odor(dt, seal_leak, unsealed_leak * 0.45, purge_rate * 0.9, true)
+		"WASH_AND_DRY":
+			dog_present = occupied_override
+			if dog_present:
+				interlock_blocked = true
+				interlock_reason = "OCCUPANCY INTERLOCK: Dog on deck — rinse manifold & belt wash blocked"
+				_update_odor(dt, seal_leak, unsealed_leak * 0.3, purge_rate * 0.6, false)
+			else:
+				wash_active = true
+				scraper_active = true
+				belt_speed_mps = 0.45 if str(machine_data.get("machine_id", "")) in ["d02", "d06"] else 0.0
+				_update_odor(dt, seal_leak * 0.5, 0.0, purge_rate, false)
+		"ODOR_PURGE":
+			dog_present = occupied_override
+			belt_speed_mps = 0.0
+			_update_odor(dt, seal_leak * 0.2, 0.0, purge_rate * 1.25, false)
+		_:
+			dog_present = true
+			belt_speed_mps = 0.0
+
+
+func _update_odor(
+	dt: float,
+	sealed_leak: float,
+	open_source: float,
+	purge_rate: float,
+	waste_exposed: bool,
+) -> void:
+	if dt <= 0.0:
+		return
+	var source: float = (open_source if waste_exposed else sealed_leak)
+	var delta: float = 0.0
+	if fan_running:
+		delta = (source * 0.25 - purge_rate) * dt
+	else:
+		# Without active fan, passive charcoal offers modest decay while exposed waste climbs
+		var passive_decay: float = 0.22 if not waste_exposed else 0.05
+		delta = (source - passive_decay) * dt
+	odor_index_ppm = clampf(odor_index_ppm + delta, 0.4, 40.0)

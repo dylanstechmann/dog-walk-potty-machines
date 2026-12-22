@@ -1,0 +1,25 @@
+; Engine configuration file.
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Dog Walk & Potty Machines — Interactive 3D Simulator"
+config/description="OpenSCAD-to-Godot 4.7.2 interactive cycle, odor-control, safety-interlock, and 6-machine showroom simulator (AI-assisted hobby concept study; simulation_only: true)."
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

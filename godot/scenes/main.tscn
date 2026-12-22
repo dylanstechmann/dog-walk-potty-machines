@@ -1,0 +1,36 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/cycle_controller.gd" id="2_cycle"]
+[ext_resource type="Script" path="res://scripts/airflow_visualizer.gd" id="3_air"]
+[ext_resource type="Script" path="res://scripts/camera_rig.gd" id="4_cam"]
+[ext_resource type="Script" path="res://scripts/hud_controller.gd" id="5_hud"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+
+[node name="FillLight" type="DirectionalLight3D" parent="."]
+
+[node name="Stage" type="Node3D" parent="."]
+
+[node name="CycleController" type="Node" parent="."]
+script = ExtResource("2_cycle")
+
+[node name="AirflowVisualizer" type="Node3D" parent="."]
+script = ExtResource("3_air")
+
+[node name="CameraRig" type="Node3D" parent="."]
+script = ExtResource("4_cam")
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+current = true
+fov = 48.0
+near = 0.05
+far = 120.0
+
+[node name="HUDController" type="CanvasLayer" parent="."]
+script = ExtResource("5_hud")
