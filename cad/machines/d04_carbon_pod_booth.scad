@@ -115,4 +115,6 @@ else if (part == "assembly") {
     color([0.88, 0.52, 0.18]) translate([0, 0, 240 * exploded]) d04_odor_fan();
     color([0.76, 0.56, 0.36]) translate([0, 0, 340 * exploded]) d04_dog_proxy();
     color([0.72, 0.88, 0.96, 0.28]) translate([0, 0, 260 * exploded]) d04_safety_guard();
+} else {
+    assert(false, str("Unknown part for D04: ", part));
 }

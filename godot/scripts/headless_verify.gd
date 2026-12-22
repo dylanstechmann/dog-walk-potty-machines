@@ -179,6 +179,38 @@ func _init() -> void:
 		ctrl.step(0.1)
 	_assert_true(ctrl.odor_index_ppm < ppm_faulted, "carbon fan purge must lower odor ppm")
 
+	# Review Focus #4 (Wave 2): D05 zero-electronics passive unit MUST stay running under power_loss
+	ctrl.configure_machine(by_id["d05"])
+	ctrl.request_phase("WALK")
+	ctrl.step(0.2)
+	ctrl.set_fault("power_loss", true)
+	ctrl.step(0.2)
+	_assert_true(
+		ctrl.phase == "WALK",
+		"D05 0W passive unit must stay in WALK under mains power_loss, got '%s'" % ctrl.phase
+	)
+	_assert_true(
+		ctrl.belt_speed_mps > 0.2,
+		"D05 dog-powered slat belt must remain active during power_loss"
+	)
+	_assert_true(
+		not ctrl.interlock_blocked,
+		"D05 0W passive unit must not enter electrical interlock halt on power_loss"
+	)
+	ctrl.set_fault("power_loss", false)
+
+	# Review Focus #4 (Wave 2): D03 wall-cabinet fan must explode outward (+X), not through wall
+	var d03_rig = rig_script.new()
+	d03_rig.load_machine(by_id["d03"], catalog["dog_envelopes"])
+	var fan_base_x: float = d03_rig._parts["odor_fan"].position.x
+	d03_rig.set_exploded(1.0)
+	var fan_exp_x: float = d03_rig._parts["odor_fan"].position.x
+	_assert_true(
+		fan_exp_x > fan_base_x + 0.05,
+		"D03 odor_fan must explode outward (+X): base=%.3f exploded=%.3f" % [fan_base_x, fan_exp_x]
+	)
+	d03_rig.free()
+
 	ctrl.free()
 
 	# Verify main.tscn boots cleanly, HUD reports splash deficit on D03+large_38kg,

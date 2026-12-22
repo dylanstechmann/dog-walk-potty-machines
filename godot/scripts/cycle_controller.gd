@@ -38,6 +38,7 @@ var fan_cfm_active: float = 45.0
 
 var interlock_blocked: bool = false
 var interlock_reason: String = ""
+var passive_notice: String = ""
 var odor_index_ppm: float = 1.2
 
 var faults := {
@@ -98,7 +99,8 @@ func request_phase(target_phase: String) -> void:
 
 
 func _has_hard_stop_fault() -> bool:
-	return bool(faults["paw_guard_tripped"]) or bool(faults["power_loss"])
+	var needs_power: bool = bool(machine_data.get("electronics_required", true))
+	return bool(faults["paw_guard_tripped"]) or (bool(faults["power_loss"]) and needs_power)
 
 
 func step(dt: float) -> void:
@@ -126,24 +128,29 @@ func _recompute_outputs(dt: float) -> void:
 
 	interlock_blocked = false
 	interlock_reason = ""
+	passive_notice = ""
 	wash_active = false
 	scraper_active = false
 	gate_open = false
 	belt_speed_mps = 0.0
 
+	var needs_power: bool = bool(machine_data.get("electronics_required", true))
 	var occupied_override: bool = bool(faults["occupancy_override"])
 	var power_lost: bool = bool(faults["power_loss"])
 	var paw_tripped: bool = bool(faults["paw_guard_tripped"])
 	var fan_fault: bool = bool(faults["odor_fan_off"])
 
+	if power_lost and not needs_power:
+		passive_notice = "0 W PASSIVE UNIT: Unaffected by mains power loss"
+
 	fan_running = has_fan and (not power_lost) and (not fan_fault)
 	fan_cfm_active = rated_cfm if fan_running else 0.0
 
-	if paw_tripped or power_lost:
+	if paw_tripped or (power_lost and needs_power):
 		phase = "FAULT_STOP"
 		dog_present = true if occupied_override else dog_present
 		interlock_blocked = true
-		if power_lost:
+		if power_lost and needs_power:
 			interlock_reason = "POWER LOSS: Belt brake engaged, wash valves closed, damper safe-state"
 		else:
 			interlock_reason = "PAW / TAIL GUARD TRIP: Immediate zero-speed belt halt"
@@ -209,7 +216,8 @@ func _update_odor(
 	if fan_running:
 		delta = (source * 0.25 - purge_rate) * dt
 	else:
-		# Without active fan, passive charcoal offers modest decay while exposed waste climbs
-		var passive_decay: float = 0.22 if not waste_exposed else 0.05
+		# For passive 0 W charcoal units (has_powered_fan=false), use configured passive decay rate
+		var has_fan: bool = bool(sim_tuning.get("has_powered_fan", true))
+		var passive_decay: float = (purge_rate if not has_fan else 0.22) if not waste_exposed else 0.05
 		delta = (source - passive_decay) * dt
 	odor_index_ppm = clampf(odor_index_ppm + delta, 0.4, 40.0)

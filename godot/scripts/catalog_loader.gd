@@ -1,7 +1,8 @@
 class_name CatalogLoader
 extends Object
 ## Runtime loader for res://data/catalog.json and OpenSCAD-built .glb models via GLTFDocument.
-## Loads directly from disk without requiring pre-baked .godot/ import cache.
+## Uses append_from_buffer(FileAccess.get_file_as_bytes) so models load both on clean clones
+## (no .godot/ import cache) and inside exported .pck builds.
 
 
 static func load_catalog(res_path: String = "res://data/catalog.json") -> Dictionary:
@@ -19,18 +20,21 @@ static func load_catalog(res_path: String = "res://data/catalog.json") -> Dictio
 
 
 static func load_glb_scene(res_path: String) -> Node3D:
-	var abs_path := ProjectSettings.globalize_path(res_path)
-	if not FileAccess.file_exists(res_path) and not FileAccess.file_exists(abs_path):
-		push_error("CatalogLoader: GLB missing at %s" % abs_path)
+	var bytes := FileAccess.get_file_as_bytes(res_path)
+	if bytes.is_empty():
+		var abs_path := ProjectSettings.globalize_path(res_path)
+		bytes = FileAccess.get_file_as_bytes(abs_path)
+	if bytes.is_empty():
+		push_error("CatalogLoader: GLB missing or unreadable at %s" % res_path)
 		return null
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
-	var err := doc.append_from_file(abs_path, state)
+	var err := doc.append_from_buffer(bytes, "", state)
 	if err != OK:
-		push_error("CatalogLoader: GLTFDocument.append_from_file failed for %s (err=%d)" % [abs_path, err])
+		push_error("CatalogLoader: GLTFDocument.append_from_buffer failed for %s (err=%d)" % [res_path, err])
 		return null
 	var root := doc.generate_scene(state)
 	if root == null or not (root is Node3D):
-		push_error("CatalogLoader: generate_scene returned invalid root for %s" % abs_path)
+		push_error("CatalogLoader: generate_scene returned invalid root for %s" % res_path)
 		return null
 	return root as Node3D

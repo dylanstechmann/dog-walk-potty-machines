@@ -118,7 +118,7 @@ func _build_tier_plaque() -> void:
 	var code: String = str(machine_data.get("code", "D00"))
 	var short_name: String = str(machine_data.get("short_name", ""))
 	var fp: Array = machine_data.get("deployed_footprint_mm", [1400.0, 700.0, 950.0])
-	var top_y: float = float(fp[2]) * 0.001 + 0.24
+	var top_y: float = float(fp[2]) * 0.001 + 0.40
 
 	_tier_plaque = Label3D.new()
 	_tier_plaque.text = "%s · %s\n%s" % [code, tier, short_name]
@@ -309,6 +309,15 @@ func apply_cycle_state(ctrl: CycleControllerScript, dt: float) -> void:
 	_apply_part_transforms(ctrl)
 
 
+func _get_explode_offset_m(part_name: String) -> Vector3:
+	var per_machine: Dictionary = machine_data.get("explode_offsets_m", {})
+	if per_machine.has(part_name):
+		var arr: Array = per_machine[part_name]
+		if arr.size() == 3:
+			return Vector3(float(arr[0]), float(arr[1]), float(arr[2]))
+	return PART_EXPLODE_OFFSETS_M.get(part_name, Vector3.ZERO)
+
+
 func _apply_part_transforms(ctrl: CycleControllerScript = null) -> void:
 	var mid: String = str(machine_data.get("machine_id", "d01"))
 	var exp_scale: float = _exploded_amount
@@ -317,7 +326,7 @@ func _apply_part_transforms(ctrl: CycleControllerScript = null) -> void:
 		var n3: Node3D = _parts[part_name]
 		var bp: Vector3 = _base_pos[part_name]
 		var br: Vector3 = _base_rot[part_name]
-		var eo: Vector3 = PART_EXPLODE_OFFSETS_M.get(part_name, Vector3.ZERO) * exp_scale
+		var eo: Vector3 = _get_explode_offset_m(part_name) * exp_scale
 
 		var dyn_pos := Vector3.ZERO
 		var dyn_rot := Vector3.ZERO

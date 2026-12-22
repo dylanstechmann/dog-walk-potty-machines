@@ -59,7 +59,7 @@ class GlbBuildReport:
 def scad_mm_to_godot_m(pt_mm: tuple[float, float, float]) -> tuple[float, float, float]:
     """Convert OpenSCAD Z-up millimeters to Godot Y-up meters (right-handed, det=+1)."""
     x, y, z = pt_mm
-    return (round(x * 0.001, 7), round(z * 0.001, 7), round(-y * 0.001, 7))
+    return (round(x * 0.001, 7) + 0.0, round(z * 0.001, 7) + 0.0, round(-y * 0.001, 7) + 0.0)
 
 
 def parse_binary_stl(path: Path) -> StlMesh:

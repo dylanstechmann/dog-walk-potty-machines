@@ -120,6 +120,12 @@ class TestStlToGlb(unittest.TestCase):
     def test_coord_transform_and_glb_winding_and_floor_contact(self) -> None:
         # Review Focus #1: (x, y, z)_mm -> (x/1000, z/1000, -y/1000)_m
         self.assertEqual(scad_mm_to_godot_m((100.0, 50.0, 200.0)), (0.1, 0.2, -0.05))
+        # Zero coordinate must never emit IEEE negative zero (-0.0)
+        import math
+        zero_pt = scad_mm_to_godot_m((0.0, 0.0, 0.0))
+        self.assertEqual(zero_pt, (0.0, 0.0, 0.0))
+        for axis_val in zero_pt:
+            self.assertFalse(math.copysign(1.0, axis_val) < 0.0, f"Negative zero emitted: {axis_val!r}")
 
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)

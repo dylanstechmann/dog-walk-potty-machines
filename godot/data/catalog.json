@@ -143,6 +143,48 @@
         "breakaway_side_guide_rails_15n_assumption",
         "occupancy_interlock_locks_rotary_gate_and_spray"
       ],
+      "explode_offsets_m": {
+        "frame": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "belt": [
+          0.0,
+          0.17,
+          0.0
+        ],
+        "potty_gate": [
+          -0.16,
+          0.09,
+          0.0
+        ],
+        "waste_drawer": [
+          0.0,
+          -0.06,
+          0.34
+        ],
+        "wash_bar": [
+          0.0,
+          -0.09,
+          -0.26
+        ],
+        "odor_fan": [
+          -0.22,
+          0.22,
+          0.0
+        ],
+        "safety_guard": [
+          0.0,
+          0.32,
+          0.0
+        ],
+        "dog_proxy": [
+          0.0,
+          0.42,
+          0.0
+        ]
+      },
       "sim_tuning": {
         "deck_surface_height_mm": 220.0,
         "walk_zone_x_mm": 180.0,
@@ -240,6 +282,48 @@
         "power_loss_spring_brake_and_damper_close",
         "dual_loadcell_occupancy_interlock_assumption"
       ],
+      "explode_offsets_m": {
+        "frame": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "belt": [
+          0.0,
+          0.17,
+          0.0
+        ],
+        "potty_gate": [
+          -0.16,
+          0.09,
+          0.0
+        ],
+        "waste_drawer": [
+          0.0,
+          -0.06,
+          0.34
+        ],
+        "wash_bar": [
+          0.0,
+          -0.09,
+          -0.26
+        ],
+        "odor_fan": [
+          -0.22,
+          0.22,
+          0.0
+        ],
+        "safety_guard": [
+          0.0,
+          0.32,
+          0.0
+        ],
+        "dog_proxy": [
+          0.0,
+          0.42,
+          0.0
+        ]
+      },
       "sim_tuning": {
         "deck_surface_height_mm": 260.0,
         "walk_zone_x_mm": 80.0,
@@ -340,6 +424,48 @@
         "dog_paced_slat_mill_with_covered_edges",
         "small_medium_weight_cap_26kg_explicit"
       ],
+      "explode_offsets_m": {
+        "frame": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "belt": [
+          0.0,
+          0.17,
+          0.0
+        ],
+        "potty_gate": [
+          -0.16,
+          0.09,
+          0.0
+        ],
+        "waste_drawer": [
+          0.0,
+          -0.06,
+          0.34
+        ],
+        "wash_bar": [
+          0.0,
+          -0.09,
+          -0.26
+        ],
+        "odor_fan": [
+          0.16,
+          0.12,
+          0.0
+        ],
+        "safety_guard": [
+          0.0,
+          0.32,
+          0.0
+        ],
+        "dog_proxy": [
+          0.0,
+          0.42,
+          0.0
+        ]
+      },
       "sim_tuning": {
         "deck_surface_height_mm": 190.0,
         "walk_zone_x_mm": 180.0,
@@ -439,6 +565,48 @@
         "overhead_louver_fail_open_on_power_loss",
         "occupancy_interlock_blocks_rinse_while_present"
       ],
+      "explode_offsets_m": {
+        "frame": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "belt": [
+          0.0,
+          0.17,
+          0.0
+        ],
+        "potty_gate": [
+          -0.16,
+          0.09,
+          0.0
+        ],
+        "waste_drawer": [
+          0.0,
+          -0.06,
+          0.34
+        ],
+        "wash_bar": [
+          0.0,
+          -0.09,
+          -0.26
+        ],
+        "odor_fan": [
+          0.0,
+          0.26,
+          0.0
+        ],
+        "safety_guard": [
+          0.0,
+          0.32,
+          0.0
+        ],
+        "dog_proxy": [
+          0.0,
+          0.42,
+          0.0
+        ]
+      },
       "sim_tuning": {
         "deck_surface_height_mm": 220.0,
         "walk_zone_x_mm": 170.0,
@@ -535,6 +703,48 @@
         "ultra_quiet_42dba_passive_slat_bearings",
         "spring_closed_airtight_gasket_trapdoor"
       ],
+      "explode_offsets_m": {
+        "frame": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "belt": [
+          0.0,
+          0.17,
+          0.0
+        ],
+        "potty_gate": [
+          -0.16,
+          0.09,
+          0.0
+        ],
+        "waste_drawer": [
+          0.0,
+          -0.06,
+          0.34
+        ],
+        "wash_bar": [
+          0.0,
+          -0.09,
+          -0.26
+        ],
+        "odor_fan": [
+          -0.22,
+          0.22,
+          0.0
+        ],
+        "safety_guard": [
+          0.0,
+          0.32,
+          0.0
+        ],
+        "dog_proxy": [
+          0.0,
+          0.42,
+          0.0
+        ]
+      },
       "sim_tuning": {
         "deck_surface_height_mm": 210.0,
         "walk_zone_x_mm": 180.0,
@@ -637,6 +847,48 @@
         "high_traction_stainless_drain_slats",
         "emergency_pull_cord_both_tunnel_ends"
       ],
+      "explode_offsets_m": {
+        "frame": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "belt": [
+          0.0,
+          0.17,
+          0.0
+        ],
+        "potty_gate": [
+          -0.16,
+          0.09,
+          0.0
+        ],
+        "waste_drawer": [
+          0.0,
+          -0.06,
+          0.34
+        ],
+        "wash_bar": [
+          0.0,
+          -0.09,
+          -0.26
+        ],
+        "odor_fan": [
+          0.0,
+          0.28,
+          0.0
+        ],
+        "safety_guard": [
+          0.0,
+          0.32,
+          0.0
+        ],
+        "dog_proxy": [
+          0.0,
+          0.42,
+          0.0
+        ]
+      },
       "sim_tuning": {
         "deck_surface_height_mm": 280.0,
         "walk_zone_x_mm": 220.0,

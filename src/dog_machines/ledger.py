@@ -18,7 +18,7 @@ from dog_machines.schemas import (
 EXPECTED_MACHINE_IDS: tuple[str, ...] = ("d01", "d02", "d03", "d04", "d05", "d06")
 
 FORBIDDEN_HOST_PATH_RE = re.compile(
-    r"(/workspace/|/home/[a-zA-Z0-9._-]+/|C:\\\\Users\\\\|/Users/[a-zA-Z0-9._-]+/)"
+    r"(/workspace/|/home/[a-zA-Z0-9._-]+/|C:\\Users\\|/Users/[a-zA-Z0-9._-]+/)"
 )
 FORBIDDEN_CURRENCY_RE = re.compile(
     r"(\$[0-9]|\bUSD\b|\bEUR\b|\bGBP\b)", re.IGNORECASE
@@ -84,7 +84,7 @@ def _validate_footprint(arr: Any, source: str) -> None:
     if not isinstance(arr, list) or len(arr) != 3:
         raise SchemaValidationError(f"{source}: footprint must be [L, W, H] in mm")
     for idx, val in enumerate(arr):
-        if not isinstance(val, (int, float)) or val <= 0:
+        if isinstance(val, bool) or not isinstance(val, (int, float)) or val <= 0:
             raise SchemaValidationError(f"{source}[{idx}]: must be > 0 mm")
 
 

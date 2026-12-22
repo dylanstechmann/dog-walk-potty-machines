@@ -391,6 +391,9 @@ func update_state(
 	if ctrl.interlock_blocked:
 		_interlock_banner.text = "SAFETY HALT: " + ctrl.interlock_reason
 		_interlock_banner.add_theme_color_override("font_color", Color(0.99, 0.32, 0.32))
+	elif not ctrl.passive_notice.is_empty():
+		_interlock_banner.text = ctrl.passive_notice
+		_interlock_banner.add_theme_color_override("font_color", Color(0.45, 0.85, 0.98))
 	else:
 		_interlock_banner.text = "Interlocks: NOMINAL (hardware ratings unmeasured)"
 		_interlock_banner.add_theme_color_override("font_color", Color(0.38, 0.90, 0.58))

@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from dog_machines.ledger import loads_strict_json
 from dog_machines.schemas import SchemaValidationError, validate_status_boundary
 
 
@@ -73,7 +73,7 @@ class DogFitResult:
 
 
 def load_dog_envelopes(path: Path) -> dict[str, DogEnvelope]:
-    data = json.loads(path.read_text(encoding="utf-8"))
+    data = loads_strict_json(path)
     if data.get("schema") != "dog-walk-potty-machines/dog-envelopes/1":
         raise SchemaValidationError(f"{path}: unexpected dog envelope schema")
     validate_status_boundary(data.get("status_boundary"), str(path))

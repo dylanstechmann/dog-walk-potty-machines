@@ -82,6 +82,32 @@ PART_VISUAL_STYLE: dict[str, dict[str, Any]] = {
     },
 }
 
+# Per-machine explode overrides in OpenSCAD Z-up mm (e.g. D03 fan explodes +X outward)
+MACHINE_EXPLODE_OVERRIDES_MM: dict[str, dict[str, tuple[float, float, float]]] = {
+    "d03": {
+        "odor_fan": (160.0, 0.0, 120.0),
+    },
+    "d04": {
+        "odor_fan": (0.0, 0.0, 260.0),
+    },
+    "d06": {
+        "odor_fan": (0.0, 0.0, 280.0),
+    },
+}
+
+
+def get_machine_explode_offsets_m(machine_id: str) -> dict[str, list[float]]:
+    """Return Godot-space (Y-up meters) per-part explode offset vectors for a machine."""
+    from dog_machines.stl_to_glb import scad_mm_to_godot_m
+
+    overrides = MACHINE_EXPLODE_OVERRIDES_MM.get(machine_id, {})
+    out: dict[str, list[float]] = {}
+    for pname in REQUIRED_PART_NAMES:
+        vec_mm = overrides.get(pname, PART_VISUAL_STYLE[pname]["explode_dir_mm"])
+        out[pname] = list(scad_mm_to_godot_m(vec_mm))
+    return out
+
+
 # Per-machine articulated pivots in OpenSCAD Z-up mm so Godot rotates/translates parts accurately
 MACHINE_PART_PIVOTS_MM: dict[str, dict[str, tuple[float, float, float]]] = {
     "d01": {
@@ -294,6 +320,7 @@ def compile_machine_scad(
             metallic = 0.15
             roughness = 0.42
 
+        explode_overrides = MACHINE_EXPLODE_OVERRIDES_MM.get(machine_id, {})
         part_specs.append(
             PartSpec(
                 name=part_name,
@@ -302,7 +329,7 @@ def compile_machine_scad(
                 metallic=metallic,
                 roughness=roughness,
                 pivot_mm=pivots[part_name],
-                explode_dir_mm=style["explode_dir_mm"],
+                explode_dir_mm=explode_overrides.get(part_name, style["explode_dir_mm"]),
                 double_sided=bool(style.get("double_sided", False)),
             )
         )

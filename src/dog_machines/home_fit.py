@@ -17,6 +17,7 @@ from dog_machines.ledger import (
     validate_no_host_paths,
     write_json_clean,
 )
+from dog_machines.scad_pipeline import get_machine_explode_offsets_m
 from dog_machines.schemas import (
     GODOT_CATALOG_SCHEMA,
     HOME_FIT_SCHEMA,
@@ -275,6 +276,7 @@ def build_godot_catalog(
                 "dog_fit": row["dog_fit"],
                 "supported_dog_sizes": row["supported_dog_sizes"],
                 "safety_features": p["safety_architecture"]["passive_safety_features"],
+                "explode_offsets_m": get_machine_explode_offsets_m(mid),
                 "sim_tuning": p["sim_tuning"],
             }
         )

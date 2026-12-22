@@ -52,9 +52,36 @@ class TestSchemasAndHomeFit(unittest.TestCase):
         with self.assertRaises(SchemaValidationError):
             validate_no_host_paths({"note": "/home/vscode/secret"}, "test")
         with self.assertRaises(SchemaValidationError):
+            validate_no_host_paths({"note": r"C:\Users\alice\project"}, "test")
+        with self.assertRaises(SchemaValidationError):
             validate_no_currency({"cost": "$499"}, "test")
         with self.assertRaises(SchemaValidationError):
             validate_no_currency({"cost": "approx 350 USD"}, "test")
+
+    def test_footprint_rejects_bool_and_envelopes_reject_nan(self) -> None:
+        import tempfile
+        from dog_machines.ledger import _validate_footprint
+
+        with self.assertRaises(SchemaValidationError):
+            _validate_footprint([True, 700.0, 900.0], "bool_footprint")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_env = Path(tmp) / "bad_envelopes.json"
+            bad_env.write_text(
+                '{"schema":"dog-walk-potty-machines/dog-envelopes/1","envelopes":{"x":{"mass_kg":NaN}}}',
+                encoding="utf-8",
+            )
+            with self.assertRaises(SchemaValidationError):
+                load_dog_envelopes(bad_env)
+
+    def test_godot_catalog_includes_per_machine_explode_offsets(self) -> None:
+        from dog_machines.ledger import loads_strict_json
+
+        cat = loads_strict_json(REPO_ROOT / "godot" / "data" / "catalog.json")
+        by_id = {m["machine_id"]: m for m in cat["machines"]}
+        self.assertIn("explode_offsets_m", by_id["d03"])
+        # D03 wall-cabinet fan must explode outward (+X), not backward through the wall
+        self.assertGreater(by_id["d03"]["explode_offsets_m"]["odor_fan"][0], 0.0)
 
     def test_all_six_profiles_valid_and_dog_envelopes_checked(self) -> None:
         profiles = validate_all_profiles(REPO_ROOT)
