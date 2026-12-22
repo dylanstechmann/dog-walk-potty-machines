@@ -1,0 +1,76 @@
+{
+  "schema": "dog-walk-potty-machines/machine-profile/1",
+  "schema_version": 1,
+  "machine_id": "d04",
+  "code": "D04",
+  "display_name": "D04 Enclosed Carbon-Pod Walk & Relief Booth",
+  "short_name": "Enclosed Carbon-Pod Booth",
+  "archetype": "enclosed_carbon_pod",
+  "summary": "Semi-enclosed negative-pressure acoustic and odor booth with clear side viewing window, full-height washable leg-lift splash walls, dog-paced slat deck, self-rinsing rear grate, and top dual-stage HEPA + 2.5 kg activated-carbon exhaust turret. Honestly rated Tier B Conditional Home due to 92 kg mass and 1.15 kg overhead louver/fan assembly.",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "provenance": {
+    "project_framing": "personal_hobby_and_learning_ai_assisted_concept_study",
+    "cad_source": "cad/machines/d04_carbon_pod_booth.scad",
+    "model_glb": "godot/assets/models/d04.glb",
+    "render_png": "renders/d04.png"
+  },
+  "dimensions": {
+    "stowed_footprint_mm": [1560.0, 750.0, 1280.0],
+    "deployed_footprint_mm": [1560.0, 750.0, 1280.0],
+    "estimated_mass_kg": 92.0,
+    "overhead_moving_mass_kg": 1.15
+  },
+  "canine_envelope": {
+    "usable_deck_length_mm": 1340.0,
+    "usable_deck_width_mm": 580.0,
+    "splash_wall_height_mm": 760.0,
+    "headroom_mm": 940.0,
+    "max_dog_mass_kg": 48.0
+  },
+  "mechanics": {
+    "walking_mode": "dog_paced_slat_mill",
+    "max_belt_speed_mps": 1.6,
+    "slat_gap_mm": 3.5,
+    "electronics_required": true,
+    "power_class": "120v_household",
+    "commercial_plumbing_required": false,
+    "estimated_noise_dba": 46.0
+  },
+  "odor_and_hygiene": {
+    "odor_control_tier": "high",
+    "waste_capture_mechanism": "recessed_self_rinsing_grate_and_airtight_rotary_seal",
+    "liquid_handling": "sloped_booth_basin_to_sealed_tank",
+    "paw_and_surface_cleaning": "wall_and_grate_wash_nozzles_plus_warm_breeze_dry",
+    "negative_pressure_fan_cfm": 80.0,
+    "carbon_bed_mass_kg": 2.5
+  },
+  "safety_architecture": {
+    "hardware_verification_status": "unmeasured",
+    "occupancy_interlock_required": true,
+    "anchoring_method": "heavy_gravity_base_with_lockable_transport_casters",
+    "passive_safety_features": [
+      "open_walkthrough_entry_never_locks_dog_inside",
+      "clear_side_viewing_panels_reduce_canine_stress",
+      "acoustic_lined_shell_46dba_estimate",
+      "overhead_louver_fail_open_on_power_loss",
+      "occupancy_interlock_blocks_rinse_while_present"
+    ]
+  },
+  "sim_tuning": {
+    "deck_surface_height_mm": 220.0,
+    "walk_zone_x_mm": 170.0,
+    "potty_zone_x_mm": -410.0,
+    "odor_plume_origin_mm": [-410.0, 0.0, 1180.0],
+    "fan_purge_rate_ppm_s": 7.5,
+    "seal_leak_rate_ppm_s": 0.18,
+    "unsealed_leak_rate_ppm_s": 2.2,
+    "has_powered_fan": true,
+    "foldable_deck": false
+  }
+}

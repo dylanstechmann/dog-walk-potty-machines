@@ -1,0 +1,16 @@
+[project]
+name = "dog-walk-potty-machines"
+version = "0.1.0"
+description = "Open-source parametric OpenSCAD CAD, Home-Fit & odor/safety scorecards, and Godot 4.7.2 interactive simulator for indoor dog walk-and-potty machine concepts (personal hobby & AI-assisted concept study)"
+readme = "README.md"
+requires-python = ">=3.11"
+# Strictly stock Python stdlib so schemas, ledgers, STL->GLB packing, and
+# Home-Fit validators run with zero third-party Python dependencies.
+dependencies = []
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

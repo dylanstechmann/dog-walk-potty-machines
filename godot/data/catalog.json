@@ -1,0 +1,657 @@
+{
+  "schema": "dog-walk-potty-machines/godot-catalog/1",
+  "schema_version": 1,
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "dog_envelopes": {
+    "small_8kg": {
+      "size_id": "small_8kg",
+      "short_key": "small",
+      "label": "Small (~8 kg)",
+      "example_breeds": "French Bulldog / Small Beagle",
+      "mass_kg": 8.0,
+      "body_length_mm": 460.0,
+      "shoulder_height_mm": 320.0,
+      "hip_width_mm": 190.0,
+      "tail_length_mm": 150.0,
+      "leg_lift_spray_height_mm": 240.0,
+      "stride_length_mm": 340.0,
+      "required_deck_length_mm": 720.0,
+      "required_deck_width_mm": 340.0,
+      "required_splash_wall_height_mm": 300.0,
+      "required_headroom_mm": 450.0
+    },
+    "medium_22kg": {
+      "size_id": "medium_22kg",
+      "short_key": "medium",
+      "label": "Medium (~22 kg)",
+      "example_breeds": "Border Collie / Medium Retriever",
+      "mass_kg": 22.0,
+      "body_length_mm": 660.0,
+      "shoulder_height_mm": 520.0,
+      "hip_width_mm": 260.0,
+      "tail_length_mm": 320.0,
+      "leg_lift_spray_height_mm": 410.0,
+      "stride_length_mm": 560.0,
+      "required_deck_length_mm": 980.0,
+      "required_deck_width_mm": 440.0,
+      "required_splash_wall_height_mm": 470.0,
+      "required_headroom_mm": 680.0
+    },
+    "large_38kg": {
+      "size_id": "large_38kg",
+      "short_key": "large",
+      "label": "Large (~38 kg)",
+      "example_breeds": "German Shepherd / Golden Retriever",
+      "mass_kg": 38.0,
+      "body_length_mm": 840.0,
+      "shoulder_height_mm": 650.0,
+      "hip_width_mm": 320.0,
+      "tail_length_mm": 420.0,
+      "leg_lift_spray_height_mm": 520.0,
+      "stride_length_mm": 740.0,
+      "required_deck_length_mm": 1180.0,
+      "required_deck_width_mm": 520.0,
+      "required_splash_wall_height_mm": 580.0,
+      "required_headroom_mm": 840.0
+    }
+  },
+  "machines": [
+    {
+      "machine_id": "d01",
+      "code": "D01",
+      "display_name": "D01 Rear Potty-Dock Slat-Mill",
+      "short_name": "Rear Potty-Dock Slat-Mill",
+      "summary": "Dog-paced curved slat treadmill feeding seamlessly onto a stationary rear odor-sealed perforated relief dock with removable side splash shields, under-dock gasketed rotary drop-gate into a twist-seal bagger cassette, sloped urine bottle, and exit paw-rinse grate.",
+      "model_res_path": "res://assets/models/d01.glb",
+      "home_fit_tier": "Tier A",
+      "track": "track_1_automated_home",
+      "tier_flags": [],
+      "doorway_pass": true,
+      "doorway_min_mm": 700.0,
+      "deployed_footprint_mm": [
+        1520.0,
+        700.0,
+        960.0
+      ],
+      "deployed_area_m2": 1.064,
+      "estimated_mass_kg": 68.5,
+      "overhead_moving_mass_kg": 0.0,
+      "estimated_noise_dba": 51.0,
+      "electronics_required": true,
+      "power_class": "120v_household",
+      "odor_control_tier": "high",
+      "negative_pressure_fan_cfm": 45.0,
+      "carbon_bed_mass_kg": 1.2,
+      "waste_mechanism": "gasketed_rotary_drop_gate_to_twist_bagger",
+      "walking_mode": "dog_paced_slat_mill",
+      "max_belt_speed_mps": 1.6,
+      "canine_envelope": {
+        "usable_deck_length_mm": 1320.0,
+        "usable_deck_width_mm": 560.0,
+        "splash_wall_height_mm": 600.0,
+        "headroom_mm": null,
+        "max_dog_mass_kg": 45.0
+      },
+      "dog_fit": {
+        "small_8kg": {
+          "size_id": "small_8kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        },
+        "medium_22kg": {
+          "size_id": "medium_22kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        },
+        "large_38kg": {
+          "size_id": "large_38kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        }
+      },
+      "supported_dog_sizes": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "safety_features": [
+        "zero_overhead_moving_mass",
+        "dog_paced_slat_mill_no_forced_drag",
+        "covered_roller_aprons_anti_paw_pinch",
+        "open_rear_tail_clearance_exit",
+        "breakaway_side_guide_rails_15n_assumption",
+        "occupancy_interlock_locks_rotary_gate_and_spray"
+      ],
+      "sim_tuning": {
+        "deck_surface_height_mm": 220.0,
+        "walk_zone_x_mm": 180.0,
+        "potty_zone_x_mm": -430.0,
+        "odor_plume_origin_mm": [
+          -450.0,
+          0.0,
+          260.0
+        ],
+        "fan_purge_rate_ppm_s": 4.2,
+        "seal_leak_rate_ppm_s": 0.45,
+        "unsealed_leak_rate_ppm_s": 3.2,
+        "has_powered_fan": true,
+        "foldable_deck": false
+      }
+    },
+    {
+      "machine_id": "d02",
+      "code": "D02",
+      "display_name": "D02 Under-Deck Washdown Belt (Home Flagship)",
+      "short_name": "Under-Deck Washdown Belt",
+      "summary": "Compact home flagship with zero overhead moving mass: a micro-perforated drainage slat-belt locks stationary during potty breaks, then (strictly after occupancy clears) indexes below deck past a stainless solid-waste scraper into a sealed bagger hopper, warm-water wash manifold, air-knife dryer, and continuous negative-pressure activated-carbon sump.",
+      "model_res_path": "res://assets/models/d02.glb",
+      "home_fit_tier": "Tier A",
+      "track": "track_1_automated_home",
+      "tier_flags": [],
+      "doorway_pass": true,
+      "doorway_min_mm": 720.0,
+      "deployed_footprint_mm": [
+        1380.0,
+        720.0,
+        920.0
+      ],
+      "deployed_area_m2": 0.994,
+      "estimated_mass_kg": 72.0,
+      "overhead_moving_mass_kg": 0.0,
+      "estimated_noise_dba": 53.0,
+      "electronics_required": true,
+      "power_class": "120v_household",
+      "odor_control_tier": "high",
+      "negative_pressure_fan_cfm": 55.0,
+      "carbon_bed_mass_kg": 1.8,
+      "waste_mechanism": "under_deck_stainless_scraper_and_sealed_bag_hopper",
+      "walking_mode": "soft_start_drain_belt",
+      "max_belt_speed_mps": 1.8,
+      "canine_envelope": {
+        "usable_deck_length_mm": 1220.0,
+        "usable_deck_width_mm": 560.0,
+        "splash_wall_height_mm": 600.0,
+        "headroom_mm": null,
+        "max_dog_mass_kg": 45.0
+      },
+      "dog_fit": {
+        "small_8kg": {
+          "size_id": "small_8kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        },
+        "medium_22kg": {
+          "size_id": "medium_22kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        },
+        "large_38kg": {
+          "size_id": "large_38kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        }
+      },
+      "supported_dog_sizes": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "safety_features": [
+        "zero_overhead_moving_mass",
+        "all_scraper_and_spray_mechanisms_strictly_under_deck",
+        "torque_limited_soft_start_belt_drive",
+        "covered_front_and_rear_roller_aprons",
+        "power_loss_spring_brake_and_damper_close",
+        "dual_loadcell_occupancy_interlock_assumption"
+      ],
+      "sim_tuning": {
+        "deck_surface_height_mm": 260.0,
+        "walk_zone_x_mm": 80.0,
+        "potty_zone_x_mm": -120.0,
+        "odor_plume_origin_mm": [
+          -220.0,
+          0.0,
+          290.0
+        ],
+        "fan_purge_rate_ppm_s": 5.4,
+        "seal_leak_rate_ppm_s": 0.3,
+        "unsealed_leak_rate_ppm_s": 3.4,
+        "has_powered_fan": true,
+        "foldable_deck": false
+      }
+    },
+    {
+      "machine_id": "d03",
+      "code": "D03",
+      "display_name": "D03 Wall-Mount Fold-Away Apartment Station",
+      "short_name": "Wall-Mount Fold-Away",
+      "summary": "Hallway and apartment space-saver anchored to wall studs on French cleats: folds to 280 mm stowed depth with damped gas struts, deploying a compact dog-paced slat deck for small and medium dogs (up to 26 kg), telescoping splash wings, slide-out gasketed potty drawer, and vertical wall-cabinet carbon scrubber.",
+      "model_res_path": "res://assets/models/d03.glb",
+      "home_fit_tier": "Tier A",
+      "track": "track_1_automated_home",
+      "tier_flags": [],
+      "doorway_pass": true,
+      "doorway_min_mm": 280.0,
+      "deployed_footprint_mm": [
+        1240.0,
+        660.0,
+        1280.0
+      ],
+      "deployed_area_m2": 0.818,
+      "estimated_mass_kg": 48.0,
+      "overhead_moving_mass_kg": 0.0,
+      "estimated_noise_dba": 49.0,
+      "electronics_required": true,
+      "power_class": "120v_household",
+      "odor_control_tier": "high",
+      "negative_pressure_fan_cfm": 40.0,
+      "carbon_bed_mass_kg": 1.4,
+      "waste_mechanism": "slide_out_gasketed_potty_drawer_with_liner_seal",
+      "walking_mode": "dog_paced_slat_mill",
+      "max_belt_speed_mps": 1.4,
+      "canine_envelope": {
+        "usable_deck_length_mm": 1040.0,
+        "usable_deck_width_mm": 480.0,
+        "splash_wall_height_mm": 500.0,
+        "headroom_mm": null,
+        "max_dog_mass_kg": 26.0
+      },
+      "dog_fit": {
+        "small_8kg": {
+          "size_id": "small_8kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        },
+        "medium_22kg": {
+          "size_id": "medium_22kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        },
+        "large_38kg": {
+          "size_id": "large_38kg",
+          "fits": false,
+          "length_overflow_mm": 140.0,
+          "width_overflow_mm": 40.0,
+          "splash_height_deficit_mm": 80.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 12.0,
+          "reasons": [
+            "deck_length_exceeded",
+            "deck_width_exceeded",
+            "splash_wall_height_insufficient",
+            "dog_mass_exceeded"
+          ]
+        }
+      },
+      "supported_dog_sizes": [
+        "small",
+        "medium"
+      ],
+      "safety_features": [
+        "zero_overhead_moving_mass",
+        "twin_damped_gas_struts_prevent_deck_drop",
+        "positive_mechanical_floor_latch_when_deployed",
+        "dog_paced_slat_mill_with_covered_edges",
+        "small_medium_weight_cap_26kg_explicit"
+      ],
+      "sim_tuning": {
+        "deck_surface_height_mm": 190.0,
+        "walk_zone_x_mm": 140.0,
+        "potty_zone_x_mm": -320.0,
+        "odor_plume_origin_mm": [
+          -460.0,
+          0.0,
+          260.0
+        ],
+        "fan_purge_rate_ppm_s": 3.8,
+        "seal_leak_rate_ppm_s": 0.4,
+        "unsealed_leak_rate_ppm_s": 3.1,
+        "has_powered_fan": true,
+        "foldable_deck": true
+      }
+    },
+    {
+      "machine_id": "d04",
+      "code": "D04",
+      "display_name": "D04 Enclosed Carbon-Pod Walk & Relief Booth",
+      "short_name": "Enclosed Carbon-Pod Booth",
+      "summary": "Semi-enclosed negative-pressure acoustic and odor booth with clear side viewing window, full-height washable leg-lift splash walls, dog-paced slat deck, self-rinsing rear grate, and top dual-stage HEPA + 2.5 kg activated-carbon exhaust turret. Honestly rated Tier B Conditional Home due to 92 kg mass and 1.15 kg overhead louver/fan assembly.",
+      "model_res_path": "res://assets/models/d04.glb",
+      "home_fit_tier": "Tier B",
+      "track": "track_1_automated_home",
+      "tier_flags": [
+        "mass_gt_80kg",
+        "overhead_moving_mass_gt_0.75kg"
+      ],
+      "doorway_pass": true,
+      "doorway_min_mm": 750.0,
+      "deployed_footprint_mm": [
+        1560.0,
+        750.0,
+        1280.0
+      ],
+      "deployed_area_m2": 1.17,
+      "estimated_mass_kg": 92.0,
+      "overhead_moving_mass_kg": 1.15,
+      "estimated_noise_dba": 46.0,
+      "electronics_required": true,
+      "power_class": "120v_household",
+      "odor_control_tier": "high",
+      "negative_pressure_fan_cfm": 80.0,
+      "carbon_bed_mass_kg": 2.5,
+      "waste_mechanism": "recessed_self_rinsing_grate_and_airtight_rotary_seal",
+      "walking_mode": "dog_paced_slat_mill",
+      "max_belt_speed_mps": 1.6,
+      "canine_envelope": {
+        "usable_deck_length_mm": 1340.0,
+        "usable_deck_width_mm": 580.0,
+        "splash_wall_height_mm": 760.0,
+        "headroom_mm": 940.0,
+        "max_dog_mass_kg": 48.0
+      },
+      "dog_fit": {
+        "small_8kg": {
+          "size_id": "small_8kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        },
+        "medium_22kg": {
+          "size_id": "medium_22kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        },
+        "large_38kg": {
+          "size_id": "large_38kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        }
+      },
+      "supported_dog_sizes": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "safety_features": [
+        "open_walkthrough_entry_never_locks_dog_inside",
+        "clear_side_viewing_panels_reduce_canine_stress",
+        "acoustic_lined_shell_46dba_estimate",
+        "overhead_louver_fail_open_on_power_loss",
+        "occupancy_interlock_blocks_rinse_while_present"
+      ],
+      "sim_tuning": {
+        "deck_surface_height_mm": 220.0,
+        "walk_zone_x_mm": 170.0,
+        "potty_zone_x_mm": -410.0,
+        "odor_plume_origin_mm": [
+          -410.0,
+          0.0,
+          1180.0
+        ],
+        "fan_purge_rate_ppm_s": 7.5,
+        "seal_leak_rate_ppm_s": 0.18,
+        "unsealed_leak_rate_ppm_s": 2.2,
+        "has_powered_fan": true,
+        "foldable_deck": false
+      }
+    },
+    {
+      "machine_id": "d05",
+      "code": "D05",
+      "display_name": "D05 Zero-Electronics Passive Gravity-Slat Unit",
+      "short_name": "Passive Gravity-Slat Unit",
+      "summary": "Purely mechanical 0 W home unit: dog-powered curved slat-mill with passive eddy-current drag adjustment, rear relief grate, foot-pedal airtight rotary trapdoor dropping solids into a charcoal-lined sealed bin, passive urine siphon bottle, and manual spring-return squeegee rinse cassette.",
+      "model_res_path": "res://assets/models/d05.glb",
+      "home_fit_tier": "Tier A",
+      "track": "track_2_zero_electronics",
+      "tier_flags": [],
+      "doorway_pass": true,
+      "doorway_min_mm": 680.0,
+      "deployed_footprint_mm": [
+        1480.0,
+        680.0,
+        900.0
+      ],
+      "deployed_area_m2": 1.006,
+      "estimated_mass_kg": 52.0,
+      "overhead_moving_mass_kg": 0.0,
+      "estimated_noise_dba": 42.0,
+      "electronics_required": false,
+      "power_class": "none_zero_electronics",
+      "odor_control_tier": "medium",
+      "negative_pressure_fan_cfm": 0.0,
+      "carbon_bed_mass_kg": 0.9,
+      "waste_mechanism": "foot_pedal_airtight_rotary_trapdoor_to_charcoal_bin",
+      "walking_mode": "dog_paced_slat_mill",
+      "max_belt_speed_mps": 1.6,
+      "canine_envelope": {
+        "usable_deck_length_mm": 1280.0,
+        "usable_deck_width_mm": 540.0,
+        "splash_wall_height_mm": 590.0,
+        "headroom_mm": null,
+        "max_dog_mass_kg": 45.0
+      },
+      "dog_fit": {
+        "small_8kg": {
+          "size_id": "small_8kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        },
+        "medium_22kg": {
+          "size_id": "medium_22kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        },
+        "large_38kg": {
+          "size_id": "large_38kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        }
+      },
+      "supported_dog_sizes": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "safety_features": [
+        "zero_electronics_zero_motors_0w",
+        "zero_overhead_moving_mass",
+        "mechanical_pedal_interlock_weight_latch",
+        "ultra_quiet_42dba_passive_slat_bearings",
+        "spring_closed_airtight_gasket_trapdoor"
+      ],
+      "sim_tuning": {
+        "deck_surface_height_mm": 210.0,
+        "walk_zone_x_mm": 180.0,
+        "potty_zone_x_mm": -410.0,
+        "odor_plume_origin_mm": [
+          -420.0,
+          0.0,
+          260.0
+        ],
+        "fan_purge_rate_ppm_s": 0.9,
+        "seal_leak_rate_ppm_s": 0.55,
+        "unsealed_leak_rate_ppm_s": 3.5,
+        "has_powered_fan": false,
+        "foldable_deck": false
+      }
+    },
+    {
+      "machine_id": "d06",
+      "code": "D06",
+      "display_name": "D06 Commercial Multi-Dog Washdown Tunnel",
+      "short_name": "Commercial Washdown Tunnel",
+      "summary": "Heavy-duty kennel and daycare stainless washdown tunnel serving as the honest non-home Tier C benchmark: wide 940 mm frame (exceeds 760 mm interior doorways), plumbed hot-water macerator floor-drain interface, heavy conveyor slat deck for giant breeds up to 65 kg, and empty-bay interlocked UV-C sanitize hood.",
+      "model_res_path": "res://assets/models/d06.glb",
+      "home_fit_tier": "Tier C",
+      "track": "commercial_benchmark",
+      "tier_flags": [
+        "doorway_width_gt_760mm",
+        "deployed_area_gt_1.60m2",
+        "mass_gt_80kg",
+        "overhead_moving_mass_gt_0.75kg",
+        "acoustic_gt_58dba",
+        "commercial_plumbing_required"
+      ],
+      "doorway_pass": false,
+      "doorway_min_mm": 940.0,
+      "deployed_footprint_mm": [
+        2100.0,
+        940.0,
+        1340.0
+      ],
+      "deployed_area_m2": 1.974,
+      "estimated_mass_kg": 165.0,
+      "overhead_moving_mass_kg": 4.2,
+      "estimated_noise_dba": 64.0,
+      "electronics_required": true,
+      "power_class": "commercial_plumbed_240v",
+      "odor_control_tier": "high",
+      "negative_pressure_fan_cfm": 120.0,
+      "carbon_bed_mass_kg": 3.2,
+      "waste_mechanism": "plumbed_stainless_washdown_trough_and_macerator_drain",
+      "walking_mode": "commercial_conveyor_slat",
+      "max_belt_speed_mps": 2.2,
+      "canine_envelope": {
+        "usable_deck_length_mm": 1800.0,
+        "usable_deck_width_mm": 720.0,
+        "splash_wall_height_mm": 780.0,
+        "headroom_mm": 980.0,
+        "max_dog_mass_kg": 65.0
+      },
+      "dog_fit": {
+        "small_8kg": {
+          "size_id": "small_8kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        },
+        "medium_22kg": {
+          "size_id": "medium_22kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        },
+        "large_38kg": {
+          "size_id": "large_38kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        }
+      },
+      "supported_dog_sizes": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "safety_features": [
+        "dual_light_curtain_and_weight_pad_uvc_cutoff_assumption",
+        "mechanical_uvc_shutter_fail_closed_on_power_loss",
+        "high_traction_stainless_drain_slats",
+        "emergency_pull_cord_both_tunnel_ends"
+      ],
+      "sim_tuning": {
+        "deck_surface_height_mm": 280.0,
+        "walk_zone_x_mm": 220.0,
+        "potty_zone_x_mm": -520.0,
+        "odor_plume_origin_mm": [
+          -520.0,
+          0.0,
+          1260.0
+        ],
+        "fan_purge_rate_ppm_s": 9.5,
+        "seal_leak_rate_ppm_s": 0.15,
+        "unsealed_leak_rate_ppm_s": 2.5,
+        "has_powered_fan": true,
+        "foldable_deck": false
+      }
+    }
+  ]
+}

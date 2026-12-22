@@ -1,0 +1,123 @@
+"""Unit tests for schemas, dog envelopes, machine ledgers, and Home-Fit scorecard."""
+
+from __future__ import annotations
+
+import copy
+import unittest
+from pathlib import Path
+
+from dog_machines.dog_envelopes import check_dog_fit, load_dog_envelopes
+from dog_machines.home_fit import (
+    evaluate_home_fit,
+    validate_home_fit_artifacts,
+)
+from dog_machines.ledger import (
+    EXPECTED_MACHINE_IDS,
+    validate_all_profiles,
+    validate_no_currency,
+    validate_no_host_paths,
+)
+from dog_machines.schemas import (
+    REQUIRED_STATUS_BOUNDARY,
+    SchemaValidationError,
+    validate_status_boundary,
+)
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+class TestSchemasAndHomeFit(unittest.TestCase):
+    def test_status_boundary_rejects_missing_or_flipped_flags(self) -> None:
+        valid = dict(REQUIRED_STATUS_BOUNDARY)
+        validate_status_boundary(valid, "unit_valid")
+
+        flipped_sim = dict(REQUIRED_STATUS_BOUNDARY)
+        flipped_sim["simulation_only"] = False
+        with self.assertRaises(SchemaValidationError):
+            validate_status_boundary(flipped_sim, "flipped_sim")
+
+        flipped_vet = dict(REQUIRED_STATUS_BOUNDARY)
+        flipped_vet["veterinary_or_animal_tested"] = True
+        with self.assertRaises(SchemaValidationError):
+            validate_status_boundary(flipped_vet, "flipped_vet")
+
+        missing_key = dict(REQUIRED_STATUS_BOUNDARY)
+        del missing_key["human_review_required"]
+        with self.assertRaises(SchemaValidationError):
+            validate_status_boundary(missing_key, "missing_key")
+
+    def test_host_paths_and_currency_rejected(self) -> None:
+        with self.assertRaises(SchemaValidationError):
+            validate_no_host_paths({"note": "/workspace/dog-walk-potty-machines"}, "test")
+        with self.assertRaises(SchemaValidationError):
+            validate_no_host_paths({"note": "/home/vscode/secret"}, "test")
+        with self.assertRaises(SchemaValidationError):
+            validate_no_currency({"cost": "$499"}, "test")
+        with self.assertRaises(SchemaValidationError):
+            validate_no_currency({"cost": "approx 350 USD"}, "test")
+
+    def test_all_six_profiles_valid_and_dog_envelopes_checked(self) -> None:
+        profiles = validate_all_profiles(REPO_ROOT)
+        self.assertEqual(tuple(sorted(profiles.keys())), EXPECTED_MACHINE_IDS)
+
+        envelopes = load_dog_envelopes(REPO_ROOT / "configs" / "dog_envelopes.json")
+        self.assertEqual(set(envelopes.keys()), {"small_8kg", "medium_22kg", "large_38kg"})
+
+        # D01, D02, D04, D05, D06 must fit all three dog sizes
+        for mid in ("d01", "d02", "d04", "d05", "d06"):
+            for size_id, env in envelopes.items():
+                res = check_dog_fit(profiles[mid], env)
+                self.assertTrue(
+                    res.fits,
+                    f"{mid} should fit {size_id}, got reasons={res.reasons}",
+                )
+
+        # D03 Wall-Mount Fold-Away fits small & medium, but must fail large_38kg
+        # with exact positive overflow metrics (Review Focus #3)
+        self.assertTrue(check_dog_fit(profiles["d03"], envelopes["small_8kg"]).fits)
+        self.assertTrue(check_dog_fit(profiles["d03"], envelopes["medium_22kg"]).fits)
+
+        d03_large = check_dog_fit(profiles["d03"], envelopes["large_38kg"])
+        self.assertFalse(d03_large.fits)
+        self.assertGreater(d03_large.length_overflow_mm, 0.0)
+        self.assertGreater(d03_large.weight_overflow_kg, 0.0)
+        self.assertIn("deck_length_exceeded", d03_large.reasons)
+        self.assertIn("dog_mass_exceeded", d03_large.reasons)
+
+    def test_home_fit_tier_classifications_and_parity(self) -> None:
+        profiles = validate_all_profiles(REPO_ROOT)
+        envelopes = load_dog_envelopes(REPO_ROOT / "configs" / "dog_envelopes.json")
+        summary = evaluate_home_fit(profiles, envelopes)
+        rows = {row["machine_id"]: row for row in summary["machines"]}
+
+        self.assertEqual(rows["d01"]["home_fit_tier"], "Tier A")
+        self.assertEqual(rows["d01"]["track"], "track_1_automated_home")
+        self.assertEqual(rows["d02"]["home_fit_tier"], "Tier A")
+        self.assertEqual(rows["d02"]["track"], "track_1_automated_home")
+        self.assertEqual(rows["d03"]["home_fit_tier"], "Tier A")
+        self.assertEqual(rows["d03"]["track"], "track_1_automated_home")
+
+        self.assertEqual(rows["d05"]["home_fit_tier"], "Tier A")
+        self.assertEqual(rows["d05"]["track"], "track_2_zero_electronics")
+
+        self.assertEqual(rows["d04"]["home_fit_tier"], "Tier B")
+        self.assertIn("mass_gt_80kg", rows["d04"]["tier_flags"])
+        self.assertIn("overhead_moving_mass_gt_0.75kg", rows["d04"]["tier_flags"])
+
+        self.assertEqual(rows["d06"]["home_fit_tier"], "Tier C")
+        self.assertIn("doorway_width_gt_760mm", rows["d06"]["tier_flags"])
+        self.assertIn("deployed_area_gt_1.60m2", rows["d06"]["tier_flags"])
+        self.assertIn("commercial_plumbing_required", rows["d06"]["tier_flags"])
+
+        # Committed home-fit-summary.json & docs/HOME_FIT.md stay strictly in sync
+        validate_home_fit_artifacts(REPO_ROOT)
+
+        # Ensure tampering with copy fails validation
+        bad = copy.deepcopy(profiles["d02"])
+        bad["status_boundary"]["physical_operation_authorized"] = True
+        with self.assertRaises(SchemaValidationError):
+            validate_status_boundary(bad["status_boundary"], "tampered_d02")
+
+
+if __name__ == "__main__":
+    unittest.main()

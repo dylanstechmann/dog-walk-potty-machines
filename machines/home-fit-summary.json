@@ -1,0 +1,463 @@
+{
+  "schema": "dog-walk-potty-machines/home-fit/1",
+  "schema_version": 1,
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "gate_thresholds": {
+    "doorway_min_dim_limit_mm": 760.0,
+    "doorway_mid_dim_limit_mm": 1980.0,
+    "home_deployed_area_cap_m2": 1.6,
+    "home_rollable_mass_cap_kg": 80.0,
+    "overhead_moving_mass_cap_kg": 0.75,
+    "home_acoustic_cap_dba": 58.0
+  },
+  "tier_summary": {
+    "Tier A": [
+      "D01",
+      "D02",
+      "D03",
+      "D05"
+    ],
+    "Tier B": [
+      "D04"
+    ],
+    "Tier C": [
+      "D06"
+    ]
+  },
+  "machines": [
+    {
+      "machine_id": "d01",
+      "code": "D01",
+      "display_name": "D01 Rear Potty-Dock Slat-Mill",
+      "short_name": "Rear Potty-Dock Slat-Mill",
+      "track": "track_1_automated_home",
+      "home_fit_tier": "Tier A",
+      "doorway_pass": true,
+      "doorway_min_mm": 700.0,
+      "doorway_mid_mm": 960.0,
+      "stowed_footprint_mm": [
+        1520.0,
+        700.0,
+        960.0
+      ],
+      "deployed_footprint_mm": [
+        1520.0,
+        700.0,
+        960.0
+      ],
+      "deployed_area_m2": 1.064,
+      "estimated_mass_kg": 68.5,
+      "overhead_moving_mass_kg": 0.0,
+      "estimated_noise_dba": 51.0,
+      "power_class": "120v_household",
+      "electronics_required": true,
+      "odor_control_tier": "high",
+      "negative_pressure_fan_cfm": 45.0,
+      "carbon_bed_mass_kg": 1.2,
+      "supported_dog_sizes": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "dog_fit": {
+        "small_8kg": {
+          "size_id": "small_8kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        },
+        "medium_22kg": {
+          "size_id": "medium_22kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        },
+        "large_38kg": {
+          "size_id": "large_38kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        }
+      },
+      "tier_flags": [],
+      "anchoring_note": "wide_rubber_leveling_feet_and_rear_wall_tether"
+    },
+    {
+      "machine_id": "d02",
+      "code": "D02",
+      "display_name": "D02 Under-Deck Washdown Belt (Home Flagship)",
+      "short_name": "Under-Deck Washdown Belt",
+      "track": "track_1_automated_home",
+      "home_fit_tier": "Tier A",
+      "doorway_pass": true,
+      "doorway_min_mm": 720.0,
+      "doorway_mid_mm": 920.0,
+      "stowed_footprint_mm": [
+        1380.0,
+        720.0,
+        920.0
+      ],
+      "deployed_footprint_mm": [
+        1380.0,
+        720.0,
+        920.0
+      ],
+      "deployed_area_m2": 0.994,
+      "estimated_mass_kg": 72.0,
+      "overhead_moving_mass_kg": 0.0,
+      "estimated_noise_dba": 53.0,
+      "power_class": "120v_household",
+      "electronics_required": true,
+      "odor_control_tier": "high",
+      "negative_pressure_fan_cfm": 55.0,
+      "carbon_bed_mass_kg": 1.8,
+      "supported_dog_sizes": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "dog_fit": {
+        "small_8kg": {
+          "size_id": "small_8kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        },
+        "medium_22kg": {
+          "size_id": "medium_22kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        },
+        "large_38kg": {
+          "size_id": "large_38kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        }
+      },
+      "tier_flags": [],
+      "anchoring_note": "antislip_leveling_feet_and_rear_wall_antitip_brackets"
+    },
+    {
+      "machine_id": "d03",
+      "code": "D03",
+      "display_name": "D03 Wall-Mount Fold-Away Apartment Station",
+      "short_name": "Wall-Mount Fold-Away",
+      "track": "track_1_automated_home",
+      "home_fit_tier": "Tier A",
+      "doorway_pass": true,
+      "doorway_min_mm": 280.0,
+      "doorway_mid_mm": 660.0,
+      "stowed_footprint_mm": [
+        280.0,
+        660.0,
+        1280.0
+      ],
+      "deployed_footprint_mm": [
+        1240.0,
+        660.0,
+        1280.0
+      ],
+      "deployed_area_m2": 0.818,
+      "estimated_mass_kg": 48.0,
+      "overhead_moving_mass_kg": 0.0,
+      "estimated_noise_dba": 49.0,
+      "power_class": "120v_household",
+      "electronics_required": true,
+      "odor_control_tier": "high",
+      "negative_pressure_fan_cfm": 40.0,
+      "carbon_bed_mass_kg": 1.4,
+      "supported_dog_sizes": [
+        "small",
+        "medium"
+      ],
+      "dog_fit": {
+        "small_8kg": {
+          "size_id": "small_8kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        },
+        "medium_22kg": {
+          "size_id": "medium_22kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        },
+        "large_38kg": {
+          "size_id": "large_38kg",
+          "fits": false,
+          "length_overflow_mm": 140.0,
+          "width_overflow_mm": 40.0,
+          "splash_height_deficit_mm": 80.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 12.0,
+          "reasons": [
+            "deck_length_exceeded",
+            "deck_width_exceeded",
+            "splash_wall_height_insufficient",
+            "dog_mass_exceeded"
+          ]
+        }
+      },
+      "tier_flags": [],
+      "anchoring_note": "wall_stud_french_cleat_rails_with_damped_gas_struts"
+    },
+    {
+      "machine_id": "d04",
+      "code": "D04",
+      "display_name": "D04 Enclosed Carbon-Pod Walk & Relief Booth",
+      "short_name": "Enclosed Carbon-Pod Booth",
+      "track": "track_1_automated_home",
+      "home_fit_tier": "Tier B",
+      "doorway_pass": true,
+      "doorway_min_mm": 750.0,
+      "doorway_mid_mm": 1280.0,
+      "stowed_footprint_mm": [
+        1560.0,
+        750.0,
+        1280.0
+      ],
+      "deployed_footprint_mm": [
+        1560.0,
+        750.0,
+        1280.0
+      ],
+      "deployed_area_m2": 1.17,
+      "estimated_mass_kg": 92.0,
+      "overhead_moving_mass_kg": 1.15,
+      "estimated_noise_dba": 46.0,
+      "power_class": "120v_household",
+      "electronics_required": true,
+      "odor_control_tier": "high",
+      "negative_pressure_fan_cfm": 80.0,
+      "carbon_bed_mass_kg": 2.5,
+      "supported_dog_sizes": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "dog_fit": {
+        "small_8kg": {
+          "size_id": "small_8kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        },
+        "medium_22kg": {
+          "size_id": "medium_22kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        },
+        "large_38kg": {
+          "size_id": "large_38kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        }
+      },
+      "tier_flags": [
+        "mass_gt_80kg",
+        "overhead_moving_mass_gt_0.75kg"
+      ],
+      "anchoring_note": "heavy_gravity_base_with_lockable_transport_casters"
+    },
+    {
+      "machine_id": "d05",
+      "code": "D05",
+      "display_name": "D05 Zero-Electronics Passive Gravity-Slat Unit",
+      "short_name": "Passive Gravity-Slat Unit",
+      "track": "track_2_zero_electronics",
+      "home_fit_tier": "Tier A",
+      "doorway_pass": true,
+      "doorway_min_mm": 680.0,
+      "doorway_mid_mm": 900.0,
+      "stowed_footprint_mm": [
+        1480.0,
+        680.0,
+        900.0
+      ],
+      "deployed_footprint_mm": [
+        1480.0,
+        680.0,
+        900.0
+      ],
+      "deployed_area_m2": 1.006,
+      "estimated_mass_kg": 52.0,
+      "overhead_moving_mass_kg": 0.0,
+      "estimated_noise_dba": 42.0,
+      "power_class": "none_zero_electronics",
+      "electronics_required": false,
+      "odor_control_tier": "medium",
+      "negative_pressure_fan_cfm": 0.0,
+      "carbon_bed_mass_kg": 0.9,
+      "supported_dog_sizes": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "dog_fit": {
+        "small_8kg": {
+          "size_id": "small_8kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        },
+        "medium_22kg": {
+          "size_id": "medium_22kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        },
+        "large_38kg": {
+          "size_id": "large_38kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        }
+      },
+      "tier_flags": [],
+      "anchoring_note": "gravity_antislip_feet_and_floor_levelers"
+    },
+    {
+      "machine_id": "d06",
+      "code": "D06",
+      "display_name": "D06 Commercial Multi-Dog Washdown Tunnel",
+      "short_name": "Commercial Washdown Tunnel",
+      "track": "commercial_benchmark",
+      "home_fit_tier": "Tier C",
+      "doorway_pass": false,
+      "doorway_min_mm": 940.0,
+      "doorway_mid_mm": 1340.0,
+      "stowed_footprint_mm": [
+        2100.0,
+        940.0,
+        1340.0
+      ],
+      "deployed_footprint_mm": [
+        2100.0,
+        940.0,
+        1340.0
+      ],
+      "deployed_area_m2": 1.974,
+      "estimated_mass_kg": 165.0,
+      "overhead_moving_mass_kg": 4.2,
+      "estimated_noise_dba": 64.0,
+      "power_class": "commercial_plumbed_240v",
+      "electronics_required": true,
+      "odor_control_tier": "high",
+      "negative_pressure_fan_cfm": 120.0,
+      "carbon_bed_mass_kg": 3.2,
+      "supported_dog_sizes": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "dog_fit": {
+        "small_8kg": {
+          "size_id": "small_8kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        },
+        "medium_22kg": {
+          "size_id": "medium_22kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        },
+        "large_38kg": {
+          "size_id": "large_38kg",
+          "fits": true,
+          "length_overflow_mm": 0.0,
+          "width_overflow_mm": 0.0,
+          "splash_height_deficit_mm": 0.0,
+          "headroom_deficit_mm": 0.0,
+          "weight_overflow_kg": 0.0,
+          "reasons": []
+        }
+      },
+      "tier_flags": [
+        "doorway_width_gt_760mm",
+        "deployed_area_gt_1.60m2",
+        "mass_gt_80kg",
+        "overhead_moving_mass_gt_0.75kg",
+        "acoustic_gt_58dba",
+        "commercial_plumbing_required"
+      ],
+      "anchoring_note": "bolted_commercial_floor_flanges"
+    }
+  ]
+}

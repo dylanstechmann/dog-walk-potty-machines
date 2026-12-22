@@ -1,0 +1,64 @@
+{
+  "schema": "dog-walk-potty-machines/dog-envelopes/1",
+  "schema_version": 1,
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "envelopes": {
+    "small_8kg": {
+      "size_id": "small_8kg",
+      "short_key": "small",
+      "label": "Small (~8 kg)",
+      "example_breeds": "French Bulldog / Small Beagle",
+      "mass_kg": 8.0,
+      "body_length_mm": 460.0,
+      "shoulder_height_mm": 320.0,
+      "hip_width_mm": 190.0,
+      "tail_length_mm": 150.0,
+      "leg_lift_spray_height_mm": 240.0,
+      "stride_length_mm": 340.0,
+      "required_deck_length_mm": 720.0,
+      "required_deck_width_mm": 340.0,
+      "required_splash_wall_height_mm": 300.0,
+      "required_headroom_mm": 450.0
+    },
+    "medium_22kg": {
+      "size_id": "medium_22kg",
+      "short_key": "medium",
+      "label": "Medium (~22 kg)",
+      "example_breeds": "Border Collie / Medium Retriever",
+      "mass_kg": 22.0,
+      "body_length_mm": 660.0,
+      "shoulder_height_mm": 520.0,
+      "hip_width_mm": 260.0,
+      "tail_length_mm": 320.0,
+      "leg_lift_spray_height_mm": 410.0,
+      "stride_length_mm": 560.0,
+      "required_deck_length_mm": 980.0,
+      "required_deck_width_mm": 440.0,
+      "required_splash_wall_height_mm": 470.0,
+      "required_headroom_mm": 680.0
+    },
+    "large_38kg": {
+      "size_id": "large_38kg",
+      "short_key": "large",
+      "label": "Large (~38 kg)",
+      "example_breeds": "German Shepherd / Golden Retriever",
+      "mass_kg": 38.0,
+      "body_length_mm": 840.0,
+      "shoulder_height_mm": 650.0,
+      "hip_width_mm": 320.0,
+      "tail_length_mm": 420.0,
+      "leg_lift_spray_height_mm": 520.0,
+      "stride_length_mm": 740.0,
+      "required_deck_length_mm": 1180.0,
+      "required_deck_width_mm": 520.0,
+      "required_splash_wall_height_mm": 580.0,
+      "required_headroom_mm": 840.0
+    }
+  }
+}

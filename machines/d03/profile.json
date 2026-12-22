@@ -1,0 +1,76 @@
+{
+  "schema": "dog-walk-potty-machines/machine-profile/1",
+  "schema_version": 1,
+  "machine_id": "d03",
+  "code": "D03",
+  "display_name": "D03 Wall-Mount Fold-Away Apartment Station",
+  "short_name": "Wall-Mount Fold-Away",
+  "archetype": "wall_mount_foldaway",
+  "summary": "Hallway and apartment space-saver anchored to wall studs on French cleats: folds to 280 mm stowed depth with damped gas struts, deploying a compact dog-paced slat deck for small and medium dogs (up to 26 kg), telescoping splash wings, slide-out gasketed potty drawer, and vertical wall-cabinet carbon scrubber.",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "provenance": {
+    "project_framing": "personal_hobby_and_learning_ai_assisted_concept_study",
+    "cad_source": "cad/machines/d03_wallmount_foldaway.scad",
+    "model_glb": "godot/assets/models/d03.glb",
+    "render_png": "renders/d03.png"
+  },
+  "dimensions": {
+    "stowed_footprint_mm": [280.0, 660.0, 1280.0],
+    "deployed_footprint_mm": [1240.0, 660.0, 1280.0],
+    "estimated_mass_kg": 48.0,
+    "overhead_moving_mass_kg": 0.0
+  },
+  "canine_envelope": {
+    "usable_deck_length_mm": 1040.0,
+    "usable_deck_width_mm": 480.0,
+    "splash_wall_height_mm": 500.0,
+    "headroom_mm": null,
+    "max_dog_mass_kg": 26.0
+  },
+  "mechanics": {
+    "walking_mode": "dog_paced_slat_mill",
+    "max_belt_speed_mps": 1.4,
+    "slat_gap_mm": 3.5,
+    "electronics_required": true,
+    "power_class": "120v_household",
+    "commercial_plumbing_required": false,
+    "estimated_noise_dba": 49.0
+  },
+  "odor_and_hygiene": {
+    "odor_control_tier": "high",
+    "waste_capture_mechanism": "slide_out_gasketed_potty_drawer_with_liner_seal",
+    "liquid_handling": "removable_sealed_urine_cartridge",
+    "paw_and_surface_cleaning": "compact_mist_rinse_bar_and_wipe_pad",
+    "negative_pressure_fan_cfm": 40.0,
+    "carbon_bed_mass_kg": 1.4
+  },
+  "safety_architecture": {
+    "hardware_verification_status": "unmeasured",
+    "occupancy_interlock_required": true,
+    "anchoring_method": "wall_stud_french_cleat_rails_with_damped_gas_struts",
+    "passive_safety_features": [
+      "zero_overhead_moving_mass",
+      "twin_damped_gas_struts_prevent_deck_drop",
+      "positive_mechanical_floor_latch_when_deployed",
+      "dog_paced_slat_mill_with_covered_edges",
+      "small_medium_weight_cap_26kg_explicit"
+    ]
+  },
+  "sim_tuning": {
+    "deck_surface_height_mm": 190.0,
+    "walk_zone_x_mm": 140.0,
+    "potty_zone_x_mm": -320.0,
+    "odor_plume_origin_mm": [-460.0, 0.0, 260.0],
+    "fan_purge_rate_ppm_s": 3.8,
+    "seal_leak_rate_ppm_s": 0.40,
+    "unsealed_leak_rate_ppm_s": 3.1,
+    "has_powered_fan": true,
+    "foldable_deck": true
+  }
+}

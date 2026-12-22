@@ -1,0 +1,75 @@
+{
+  "schema": "dog-walk-potty-machines/machine-profile/1",
+  "schema_version": 1,
+  "machine_id": "d06",
+  "code": "D06",
+  "display_name": "D06 Commercial Multi-Dog Washdown Tunnel",
+  "short_name": "Commercial Washdown Tunnel",
+  "archetype": "commercial_washdown_tunnel",
+  "summary": "Heavy-duty kennel and daycare stainless washdown tunnel serving as the honest non-home Tier C benchmark: wide 940 mm frame (exceeds 760 mm interior doorways), plumbed hot-water macerator floor-drain interface, heavy conveyor slat deck for giant breeds up to 65 kg, and empty-bay interlocked UV-C sanitize hood.",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "provenance": {
+    "project_framing": "personal_hobby_and_learning_ai_assisted_concept_study",
+    "cad_source": "cad/machines/d06_commercial_tunnel.scad",
+    "model_glb": "godot/assets/models/d06.glb",
+    "render_png": "renders/d06.png"
+  },
+  "dimensions": {
+    "stowed_footprint_mm": [2100.0, 940.0, 1340.0],
+    "deployed_footprint_mm": [2100.0, 940.0, 1340.0],
+    "estimated_mass_kg": 165.0,
+    "overhead_moving_mass_kg": 4.2
+  },
+  "canine_envelope": {
+    "usable_deck_length_mm": 1800.0,
+    "usable_deck_width_mm": 720.0,
+    "splash_wall_height_mm": 780.0,
+    "headroom_mm": 980.0,
+    "max_dog_mass_kg": 65.0
+  },
+  "mechanics": {
+    "walking_mode": "commercial_conveyor_slat",
+    "max_belt_speed_mps": 2.2,
+    "slat_gap_mm": 3.0,
+    "electronics_required": true,
+    "power_class": "commercial_plumbed_240v",
+    "commercial_plumbing_required": true,
+    "estimated_noise_dba": 64.0
+  },
+  "odor_and_hygiene": {
+    "odor_control_tier": "high",
+    "waste_capture_mechanism": "plumbed_stainless_washdown_trough_and_macerator_drain",
+    "liquid_handling": "direct_p_trap_sanitary_sewer_drain",
+    "paw_and_surface_cleaning": "high_flow_hot_rinse_manifold_and_interlocked_uvc_hood",
+    "negative_pressure_fan_cfm": 120.0,
+    "carbon_bed_mass_kg": 3.2
+  },
+  "safety_architecture": {
+    "hardware_verification_status": "unmeasured",
+    "occupancy_interlock_required": true,
+    "anchoring_method": "bolted_commercial_floor_flanges",
+    "passive_safety_features": [
+      "dual_light_curtain_and_weight_pad_uvc_cutoff_assumption",
+      "mechanical_uvc_shutter_fail_closed_on_power_loss",
+      "high_traction_stainless_drain_slats",
+      "emergency_pull_cord_both_tunnel_ends"
+    ]
+  },
+  "sim_tuning": {
+    "deck_surface_height_mm": 280.0,
+    "walk_zone_x_mm": 220.0,
+    "potty_zone_x_mm": -520.0,
+    "odor_plume_origin_mm": [-520.0, 0.0, 1260.0],
+    "fan_purge_rate_ppm_s": 9.5,
+    "seal_leak_rate_ppm_s": 0.15,
+    "unsealed_leak_rate_ppm_s": 2.5,
+    "has_powered_fan": true,
+    "foldable_deck": false
+  }
+}

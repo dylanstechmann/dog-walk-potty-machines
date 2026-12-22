@@ -1,0 +1,76 @@
+{
+  "schema": "dog-walk-potty-machines/machine-profile/1",
+  "schema_version": 1,
+  "machine_id": "d05",
+  "code": "D05",
+  "display_name": "D05 Zero-Electronics Passive Gravity-Slat Unit",
+  "short_name": "Passive Gravity-Slat Unit",
+  "archetype": "zero_electronics_passive_slat",
+  "summary": "Purely mechanical 0 W home unit: dog-powered curved slat-mill with passive eddy-current drag adjustment, rear relief grate, foot-pedal airtight rotary trapdoor dropping solids into a charcoal-lined sealed bin, passive urine siphon bottle, and manual spring-return squeegee rinse cassette.",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "provenance": {
+    "project_framing": "personal_hobby_and_learning_ai_assisted_concept_study",
+    "cad_source": "cad/machines/d05_passive_gravity_slat.scad",
+    "model_glb": "godot/assets/models/d05.glb",
+    "render_png": "renders/d05.png"
+  },
+  "dimensions": {
+    "stowed_footprint_mm": [1480.0, 680.0, 900.0],
+    "deployed_footprint_mm": [1480.0, 680.0, 900.0],
+    "estimated_mass_kg": 52.0,
+    "overhead_moving_mass_kg": 0.0
+  },
+  "canine_envelope": {
+    "usable_deck_length_mm": 1280.0,
+    "usable_deck_width_mm": 540.0,
+    "splash_wall_height_mm": 590.0,
+    "headroom_mm": null,
+    "max_dog_mass_kg": 45.0
+  },
+  "mechanics": {
+    "walking_mode": "dog_paced_slat_mill",
+    "max_belt_speed_mps": 1.6,
+    "slat_gap_mm": 3.5,
+    "electronics_required": false,
+    "power_class": "none_zero_electronics",
+    "commercial_plumbing_required": false,
+    "estimated_noise_dba": 42.0
+  },
+  "odor_and_hygiene": {
+    "odor_control_tier": "medium",
+    "waste_capture_mechanism": "foot_pedal_airtight_rotary_trapdoor_to_charcoal_bin",
+    "liquid_handling": "passive_gravity_siphon_seal_bottle",
+    "paw_and_surface_cleaning": "manual_pull_squeegee_and_removable_rinse_tray",
+    "negative_pressure_fan_cfm": 0.0,
+    "carbon_bed_mass_kg": 0.9
+  },
+  "safety_architecture": {
+    "hardware_verification_status": "unmeasured",
+    "occupancy_interlock_required": true,
+    "anchoring_method": "gravity_antislip_feet_and_floor_levelers",
+    "passive_safety_features": [
+      "zero_electronics_zero_motors_0w",
+      "zero_overhead_moving_mass",
+      "mechanical_pedal_interlock_weight_latch",
+      "ultra_quiet_42dba_passive_slat_bearings",
+      "spring_closed_airtight_gasket_trapdoor"
+    ]
+  },
+  "sim_tuning": {
+    "deck_surface_height_mm": 210.0,
+    "walk_zone_x_mm": 180.0,
+    "potty_zone_x_mm": -410.0,
+    "odor_plume_origin_mm": [-420.0, 0.0, 260.0],
+    "fan_purge_rate_ppm_s": 0.9,
+    "seal_leak_rate_ppm_s": 0.55,
+    "unsealed_leak_rate_ppm_s": 3.5,
+    "has_powered_fan": false,
+    "foldable_deck": false
+  }
+}

@@ -1,0 +1,8 @@
+"""Open-source parametric OpenSCAD CAD & Godot study package for dog walk-and-potty machines."""
+
+__all__ = [
+    "dog_envelopes",
+    "home_fit",
+    "ledger",
+    "schemas",
+]

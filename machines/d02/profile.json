@@ -1,0 +1,77 @@
+{
+  "schema": "dog-walk-potty-machines/machine-profile/1",
+  "schema_version": 1,
+  "machine_id": "d02",
+  "code": "D02",
+  "display_name": "D02 Under-Deck Washdown Belt (Home Flagship)",
+  "short_name": "Under-Deck Washdown Belt",
+  "archetype": "under_deck_washdown_belt",
+  "summary": "Compact home flagship with zero overhead moving mass: a micro-perforated drainage slat-belt locks stationary during potty breaks, then (strictly after occupancy clears) indexes below deck past a stainless solid-waste scraper into a sealed bagger hopper, warm-water wash manifold, air-knife dryer, and continuous negative-pressure activated-carbon sump.",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "provenance": {
+    "project_framing": "personal_hobby_and_learning_ai_assisted_concept_study",
+    "cad_source": "cad/machines/d02_underdeck_washdown.scad",
+    "model_glb": "godot/assets/models/d02.glb",
+    "render_png": "renders/d02.png"
+  },
+  "dimensions": {
+    "stowed_footprint_mm": [1380.0, 720.0, 920.0],
+    "deployed_footprint_mm": [1380.0, 720.0, 920.0],
+    "estimated_mass_kg": 72.0,
+    "overhead_moving_mass_kg": 0.0
+  },
+  "canine_envelope": {
+    "usable_deck_length_mm": 1220.0,
+    "usable_deck_width_mm": 560.0,
+    "splash_wall_height_mm": 600.0,
+    "headroom_mm": null,
+    "max_dog_mass_kg": 45.0
+  },
+  "mechanics": {
+    "walking_mode": "soft_start_drain_belt",
+    "max_belt_speed_mps": 1.8,
+    "slat_gap_mm": 3.0,
+    "electronics_required": true,
+    "power_class": "120v_household",
+    "commercial_plumbing_required": false,
+    "estimated_noise_dba": 53.0
+  },
+  "odor_and_hygiene": {
+    "odor_control_tier": "high",
+    "waste_capture_mechanism": "under_deck_stainless_scraper_and_sealed_bag_hopper",
+    "liquid_handling": "continuous_sloped_washdown_sump_to_sealed_graywater_cassette",
+    "paw_and_surface_cleaning": "under_deck_warm_rinse_manifold_and_air_knife_dryer",
+    "negative_pressure_fan_cfm": 55.0,
+    "carbon_bed_mass_kg": 1.8
+  },
+  "safety_architecture": {
+    "hardware_verification_status": "unmeasured",
+    "occupancy_interlock_required": true,
+    "anchoring_method": "antislip_leveling_feet_and_rear_wall_antitip_brackets",
+    "passive_safety_features": [
+      "zero_overhead_moving_mass",
+      "all_scraper_and_spray_mechanisms_strictly_under_deck",
+      "torque_limited_soft_start_belt_drive",
+      "covered_front_and_rear_roller_aprons",
+      "power_loss_spring_brake_and_damper_close",
+      "dual_loadcell_occupancy_interlock_assumption"
+    ]
+  },
+  "sim_tuning": {
+    "deck_surface_height_mm": 260.0,
+    "walk_zone_x_mm": 80.0,
+    "potty_zone_x_mm": -120.0,
+    "odor_plume_origin_mm": [-220.0, 0.0, 290.0],
+    "fan_purge_rate_ppm_s": 5.4,
+    "seal_leak_rate_ppm_s": 0.30,
+    "unsealed_leak_rate_ppm_s": 3.4,
+    "has_powered_fan": true,
+    "foldable_deck": false
+  }
+}

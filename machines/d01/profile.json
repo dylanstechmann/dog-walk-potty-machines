@@ -1,0 +1,77 @@
+{
+  "schema": "dog-walk-potty-machines/machine-profile/1",
+  "schema_version": 1,
+  "machine_id": "d01",
+  "code": "D01",
+  "display_name": "D01 Rear Potty-Dock Slat-Mill",
+  "short_name": "Rear Potty-Dock Slat-Mill",
+  "archetype": "rear_potty_dock_slat_mill",
+  "summary": "Dog-paced curved slat treadmill feeding seamlessly onto a stationary rear odor-sealed perforated relief dock with removable side splash shields, under-dock gasketed rotary drop-gate into a twist-seal bagger cassette, sloped urine bottle, and exit paw-rinse grate.",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "provenance": {
+    "project_framing": "personal_hobby_and_learning_ai_assisted_concept_study",
+    "cad_source": "cad/machines/d01_rear_dock_mill.scad",
+    "model_glb": "godot/assets/models/d01.glb",
+    "render_png": "renders/d01.png"
+  },
+  "dimensions": {
+    "stowed_footprint_mm": [1520.0, 700.0, 960.0],
+    "deployed_footprint_mm": [1520.0, 700.0, 960.0],
+    "estimated_mass_kg": 68.5,
+    "overhead_moving_mass_kg": 0.0
+  },
+  "canine_envelope": {
+    "usable_deck_length_mm": 1320.0,
+    "usable_deck_width_mm": 560.0,
+    "splash_wall_height_mm": 600.0,
+    "headroom_mm": null,
+    "max_dog_mass_kg": 45.0
+  },
+  "mechanics": {
+    "walking_mode": "dog_paced_slat_mill",
+    "max_belt_speed_mps": 1.6,
+    "slat_gap_mm": 3.5,
+    "electronics_required": true,
+    "power_class": "120v_household",
+    "commercial_plumbing_required": false,
+    "estimated_noise_dba": 51.0
+  },
+  "odor_and_hygiene": {
+    "odor_control_tier": "high",
+    "waste_capture_mechanism": "gasketed_rotary_drop_gate_to_twist_bagger",
+    "liquid_handling": "sloped_hydrophobic_pan_to_sealed_bottle",
+    "paw_and_surface_cleaning": "under_dock_rinse_spray_and_exit_paw_grate",
+    "negative_pressure_fan_cfm": 45.0,
+    "carbon_bed_mass_kg": 1.2
+  },
+  "safety_architecture": {
+    "hardware_verification_status": "unmeasured",
+    "occupancy_interlock_required": true,
+    "anchoring_method": "wide_rubber_leveling_feet_and_rear_wall_tether",
+    "passive_safety_features": [
+      "zero_overhead_moving_mass",
+      "dog_paced_slat_mill_no_forced_drag",
+      "covered_roller_aprons_anti_paw_pinch",
+      "open_rear_tail_clearance_exit",
+      "breakaway_side_guide_rails_15n_assumption",
+      "occupancy_interlock_locks_rotary_gate_and_spray"
+    ]
+  },
+  "sim_tuning": {
+    "deck_surface_height_mm": 220.0,
+    "walk_zone_x_mm": 180.0,
+    "potty_zone_x_mm": -430.0,
+    "odor_plume_origin_mm": [-450.0, 0.0, 260.0],
+    "fan_purge_rate_ppm_s": 4.2,
+    "seal_leak_rate_ppm_s": 0.45,
+    "unsealed_leak_rate_ppm_s": 3.2,
+    "has_powered_fan": true,
+    "foldable_deck": false
+  }
+}
