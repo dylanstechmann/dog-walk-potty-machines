@@ -1,0 +1,64 @@
+# Dog Walk & Potty Machines (`D01`–`D06`)
+
+Six parametric indoor dog walk, odor-controlled potty, and washdown machine concept studies modeled in **OpenSCAD** and explored interactively in **Godot 4.7.2**—inspired by the multi-concept engineering comparison structure of [`diaper-changing-machines`](https://github.com/dylanstechmann/diaper-changing-machines).
+
+> **Honest Status Boundary:** This is a personal hobby and learning project developed with assistance from AI tools. All OpenSCAD assemblies, Home-Fit/odor scorecards, and Godot 4.7.2 simulations are **agent-run concept studies pending owner review** (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`). None of these machines have been fabricated, physically safety-tested, or evaluated with live dogs.
+
+![Godot 4.7.2 Interactive 6-Machine Showroom](renders/godot_showroom.png)
+
+## Six Machine Concepts (`D01`–`D06`)
+
+| ID | Concept | Track / Tier | Doorway (`<= 760 mm`) | Footprint (`L × W × H`) | Overhead Moving Mass | Odor Control | Dog Sizes | OpenSCAD Source | Preview |
+|---|---|---|---|---|---:|---|---|---|---|
+| **D01** | Rear Potty-Dock Slat-Mill | Track 1 / **Tier A** | PASS (`700 mm`) | `1520 × 700 × 960 mm` (`1.06 m²`) | `0.00 kg` | High (`45 CFM`, rotary seal + twist bagger) | Small, Medium, Large | [`d01_rear_dock_mill.scad`](cad/machines/d01_rear_dock_mill.scad) | [PNG](renders/d01.png) |
+| **D02** | Under-Deck Washdown Belt *(Home Flagship)* | Track 1 / **Tier A** | PASS (`720 mm`) | `1380 × 720 × 920 mm` (`0.99 m²`) | `0.00 kg` | High (`55 CFM`, under-deck scraper + carbon sump) | Small, Medium, Large | [`d02_underdeck_washdown.scad`](cad/machines/d02_underdeck_washdown.scad) | [PNG](renders/d02.png) |
+| **D03** | Wall-Mount Fold-Away Station | Track 1 / **Tier A** | PASS (`280 mm` stowed) | `1240 × 660 × 1280 mm` (`0.82 m²`) | `0.00 kg` | High (`40 CFM`, wall-cabinet scrubber + drawer) | Small, Medium *(Large out of envelope)* | [`d03_wallmount_foldaway.scad`](cad/machines/d03_wallmount_foldaway.scad) | [PNG](renders/d03.png) |
+| **D04** | Enclosed Carbon-Pod Booth | Track 1 / **Tier B** | PASS (`750 mm`) | `1560 × 750 × 1280 mm` (`1.17 m²`) | `1.15 kg` | High (`80 CFM`, HEPA + `2.5 kg` carbon turret) | Small, Medium, Large | [`d04_carbon_pod_booth.scad`](cad/machines/d04_carbon_pod_booth.scad) | [PNG](renders/d04.png) |
+| **D05** | Zero-Electronics Passive Gravity-Slat Unit | Track 2 (`0 W`) / **Tier A** | PASS (`680 mm`) | `1480 × 680 × 900 mm` (`1.01 m²`) | `0.00 kg` | Medium (`0 CFM`, foot-pedal rotary trapdoor + charcoal bin) | Small, Medium, Large | [`d05_passive_gravity_slat.scad`](cad/machines/d05_passive_gravity_slat.scad) | [PNG](renders/d05.png) |
+| **D06** | Commercial Multi-Dog Washdown Tunnel | Commercial / **Tier C** | FAIL (`940 mm`) | `2100 × 940 × 1340 mm` (`1.97 m²`) | `4.20 kg` | High (`120 CFM`, plumbed hot flush + macerator) | Small, Medium, Large (`<= 65 kg`) | [`d06_commercial_tunnel.scad`](cad/machines/d06_commercial_tunnel.scad) | [PNG](renders/d06.png) |
+
+See the full published gate rules and side-by-side comparison in [`docs/HOME_FIT.md`](docs/HOME_FIT.md), technical pipeline details in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), and canine mechanical safety & odor-control engineering notes in [`docs/SAFETY_AND_ODOR_DESIGN.md`](docs/SAFETY_AND_ODOR_DESIGN.md).
+
+## Interactive Godot 4.7.2 Simulator
+
+Open [`godot/project.godot`](godot/project.godot) in **Godot 4.7+** and press **F5** (compiled `.glb` models from OpenSCAD are tracked in `godot/assets/models/` and loaded directly at runtime via `GLTFDocument`, so the project works immediately after `git clone`).
+
+| Flagship `D02` Active Walk & Airflow | `D02` Exploded + X-Ray Cutaway Wash | `D03` Large-Dog Out-of-Envelope & Odor Fault |
+|---|---|---|
+| ![D02 Walk](renders/godot_d02_walk.png) | ![D02 Exploded](renders/godot_d02_exploded.png) | ![D03 Warning](renders/godot_d03_large_warning.png) |
+
+**Interactive Controls:**
+- **Keys `1`–`6` / Left Panel:** Switch between `D01`–`D06`; press **`Tab`** (or click **Showroom (All 6)**) to compare all six OpenSCAD assemblies side by side.
+- **Dog Size Envelopes:** Switch between `Small (~8 kg)`, `Medium (~22 kg)`, and `Large (~38 kg)`—updates the articulated dog proxy and color-coded clearance wireframe (green = pass, red = explicit overflow alert such as `Large` on compact `D03`).
+- **Walk → Potty → Clean Cycle:** Toggle **Auto Cycle (`Space`)** or jump directly to `Idle`, `Walk`, `Potty Pause`, `Waste Capture`, `Wash & Dry`, or `Odor Purge` and adjust walk speed.
+- **CAD Inspection:** Scrub **Exploded View (`E`)**, toggle **X-Ray Frame Cutaway (`X`)**, dog clearance wireframe, and negative-pressure airflow/odor particles.
+- **Safety Fault Injection:** Test `Occupancy Override` (locks waste gate/scraper/wash immediately if a dog is detected), `Paw / Tail Guard Trip`, `Power Loss` (zero-speed brake), and `Odor Fan Off` (watch simulated odor ppm climb and amber plume escape).
+- **Camera:** Left-drag to orbit, right/middle-drag to pan, scroll to zoom, `R` to reset.
+
+## Quick Verification & Rebuild Commands
+
+All Python scripts use strictly **stock Python 3.11+ stdlib** (zero third-party pip dependencies):
+
+```bash
+# 1. Zero-dependency Python unit tests (schemas, dog envelopes, Home-Fit, STL->GLB math & fail-closed checks)
+PYTHONPATH=src python3 -m unittest discover -s tests/unit -v
+
+# 2. Validate machine profiles, Home-Fit scorecard, and Godot catalog parity
+PYTHONPATH=src python3 -m dog_machines.ledger --check
+PYTHONPATH=src python3 -m dog_machines.home_fit --check
+
+# 3. Recompile all 6 OpenSCAD models -> articulated .glb + isometric PNGs and verify CAD bounds/doorways
+PYTHONPATH=src python3 -m dog_machines.scad_pipeline --machine all --render-png
+PYTHONPATH=src python3 -m unittest discover -s tests/cad -v
+
+# 4. Godot 4.7+ headless verification suite (works on a clean clone with no .godot/ cache)
+godot --headless --audio-driver Dummy --path godot --script res://scripts/headless_verify.gd
+```
+
+## Open-Source Software Credits
+
+This personal hobby study builds on open-source software and standards:
+- [OpenSCAD](https://openscad.org/) — parametric CSG 3D modeling (`cad/lib/` and `cad/machines/`)
+- [Godot Engine](https://godotengine.org/) (`4.7.2`, `GL Compatibility`) — interactive 3D simulator, runtime `GLTFDocument` loader, and headless verification
+- [Python 3](https://www.python.org/) — zero-dependency stdlib validation, binary STL parsing, and glTF 2.0 `.glb` assembly
+- [glTF 2.0 Specification](https://registry.khronos.org/glTF/) — portable multi-node PBR binary 3D mesh container

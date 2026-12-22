@@ -1,0 +1,61 @@
+name: OpenSCAD CAD, Ledger & Godot 4.7 CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-unit-and-scorecards:
+    name: Stock Python Unit Tests, Profiles & Home-Fit Parity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run zero-dependency stdlib unit tests
+        run: PYTHONPATH=src python3 -m unittest discover -s tests/unit -v
+      - name: Verify machine profiles, Home-Fit scorecard, and Godot catalog parity
+        run: |
+          PYTHONPATH=src python3 -m dog_machines.ledger --check
+          PYTHONPATH=src python3 -m dog_machines.home_fit --check
+
+  openscad-cad-validation:
+    name: OpenSCAD Compilation, Bounds & Fail-Closed Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install OpenSCAD and Xvfb
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends openscad xvfb libgl1-mesa-dri
+      - name: Run OpenSCAD D01-D06 build, bounds parity, and fail-closed tests
+        run: PYTHONPATH=src python3 -m unittest discover -s tests/cad -v
+
+  godot-headless-verification:
+    name: Godot 4.7 Headless GLB Load & Safety Interlock Verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download Godot 4.7.2 Linux x86_64 binary
+        run: |
+          curl -fsSL -o godot.zip \
+            https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          unzip -q godot.zip -d /tmp/godot_bin
+          chmod +x /tmp/godot_bin/Godot_v4.7.2-stable_linux.x86_64
+      - name: Run clean-cache Godot headless verification suite
+        run: |
+          rm -rf godot/.godot
+          /tmp/godot_bin/Godot_v4.7.2-stable_linux.x86_64 \
+            --headless --audio-driver Dummy --path godot --script res://scripts/headless_verify.gd
