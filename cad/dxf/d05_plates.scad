@@ -1,0 +1,111 @@
+// D05 Zero-Electronics Passive Gravity-Slat Unit — 6 Parametric 2D CNC/Laser Plates (mm)
+// Status boundary: simulation_only=true, manufacturing_release=false (concept study)
+$fn = 24;
+
+plate = "d05_birch_side_cheek";
+
+module rounded_rect(w, h, r = 8) {
+    offset(r = r) offset(delta = -r) square([w, h], center = true);
+}
+
+module d05_birch_side_cheek() {
+    // 1460 x 196 mm, 18 mm marine-sealed Baltic birch side frame cheek (qty 2)
+    difference() {
+        rounded_rect(1460, 196, 12);
+        // Sculptural weight-saving central cutout
+        translate([190, -10]) rounded_rect(540, 88, 14);
+        // Front & rear 6202-2RS slat-mill drum bores (Ø35 mm)
+        translate([580, 20]) circle(d = 35);
+        translate([-180, 20]) circle(d = 35);
+        // Rear rotary odor trapdoor shaft bore (Ø28 mm)
+        translate([-440, 16]) circle(d = 28);
+        // Crossbar barrel-bolt holes
+        for (px = [-690, -210, 240, 690], py = [-68, 68]) {
+            translate([px, py]) circle(d = 6.5);
+        }
+    }
+}
+
+module d05_eddy_flywheel_disc() {
+    // 190 x 190 mm, 6 mm C110 copper passive magnetic eddy-current brake flywheel
+    difference() {
+        circle(d = 190);
+        // Central Ø20 mm roller shaft bore
+        circle(d = 20);
+        // 4 hub mounting bolt holes
+        for (a = [0, 90, 180, 270]) {
+            translate([24 * cos(a), 24 * sin(a)]) circle(d = 5.5);
+        }
+        // 6 radial convective cooling cutouts (inside magnet sweep radius)
+        for (a = [0 : 60 : 300]) {
+            rotate([0, 0, a]) translate([52, 0]) rounded_rect(26, 12, 4);
+        }
+    }
+}
+
+module d05_pedal_crank_arm() {
+    // 160 x 44 mm, 8 mm 6061-T6 mechanical foot-pedal crank arm
+    difference() {
+        rounded_rect(160, 44, 14);
+        // Rotary trapdoor shaft bore on left end
+        translate([-58, 0]) circle(d = 18);
+        // Torsion return spring anchor pin hole
+        translate([-12, 10]) circle(d = 5.5);
+        // Foot-treadle clevis pivot bores on right end
+        translate([56, 0]) circle(d = 10);
+        translate([34, -8]) circle(d = 6.2);
+    }
+}
+
+module d05_weight_interlock_latch() {
+    // 140 x 80 mm, 10 mm CNC POM-C zero-electronics deck-weight occupancy latch cam
+    difference() {
+        rounded_rect(140, 80, 10);
+        // Hooked locking notch engaging pedal shaft under dog weight
+        translate([54, -22]) rounded_rect(36, 36, 6);
+        // Main pivot bushing bore
+        translate([-44, 0]) circle(d = 14);
+        // Deck-weight plunger guide slot
+        translate([0, 16]) rounded_rect(48, 12, 5);
+    }
+}
+
+module d05_grate_support_frame() {
+    // 526 x 300 mm, 3 mm 304 stainless rear slotted relief grate
+    difference() {
+        rounded_rect(526, 300, 6);
+        // 6 parallel drainage & waste-drop slots
+        for (py = [-105, -63, -21, 21, 63, 105]) {
+            translate([0, py]) rounded_rect(470, 24, 6);
+        }
+        // 4 corner alignment dowel holes
+        for (sx = [-1, 1], sy = [-1, 1]) {
+            translate([sx * 248, sy * 135]) circle(d = 6.2);
+        }
+    }
+}
+
+module d05_splash_guard_panel() {
+    // 450 x 590 mm, 6 mm clear polycarbonate rear leg-lift splash panel
+    difference() {
+        rounded_rect(450, 590, 14);
+        // Bottom drip-curb mounting slots
+        for (px = [-165, 0, 165]) {
+            translate([px, -270]) rounded_rect(24, 8, 3);
+        }
+        // Side timber post fastener holes
+        for (py = [-120, 80, 240]) {
+            translate([-204, py]) circle(d = 6.5);
+        }
+    }
+}
+
+if (plate == "d05_birch_side_cheek") d05_birch_side_cheek();
+else if (plate == "d05_eddy_flywheel_disc") d05_eddy_flywheel_disc();
+else if (plate == "d05_pedal_crank_arm") d05_pedal_crank_arm();
+else if (plate == "d05_weight_interlock_latch") d05_weight_interlock_latch();
+else if (plate == "d05_grate_support_frame") d05_grate_support_frame();
+else if (plate == "d05_splash_guard_panel") d05_splash_guard_panel();
+else {
+    assert(false, str("Unknown D05 DXF plate: ", plate));
+}
