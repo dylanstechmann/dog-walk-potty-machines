@@ -1,0 +1,262 @@
+{
+  "schema": "dog-walk-potty-machines/machine-sub-bom/1",
+  "schema_version": 1,
+  "machine_id": "d01",
+  "code": "D01",
+  "display_name": "D01 Rear Potty-Dock Slat-Mill",
+  "short_name": "Rear Potty-Dock Slat-Mill",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "hardware_status": "unmeasured",
+  "cad_bom_totals": {
+    "part_count": 39,
+    "fabricated_part_count": 4,
+    "printable_part_count": 5,
+    "cots_modeled_part_count": 5,
+    "soft_consumable_part_count": 25,
+    "total_estimated_mass_kg": 68.5,
+    "profile_estimated_mass_kg": 68.5,
+    "mass_delta_kg": 0.0
+  },
+  "groups": {
+    "fabricated_structural": {
+      "part_count": 4,
+      "est_mass_kg": 30.4,
+      "parts": [
+        {
+          "name": "chassis_aluminum_extrusion_frame",
+          "scad_part": "frame",
+          "material": "aluminum_6061_t6",
+          "qty": 1,
+          "unit_mass_kg": 19.0,
+          "est_mass_kg": 19.0,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "3030 aluminum base rails, vertical stanchions, front entry ramp, and stationary front harness-tether arch"
+        },
+        {
+          "name": "rear_slotted_potty_relief_grate",
+          "scad_part": "frame",
+          "material": "stainless_304",
+          "qty": 1,
+          "unit_mass_kg": 4.4,
+          "est_mass_kg": 4.4,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Removable 304 stainless slotted relief grate above rear rotary trapdoor"
+        },
+        {
+          "name": "carbon_plenum_housing_shell",
+          "scad_part": "frame",
+          "material": "aluminum_5052",
+          "qty": 1,
+          "unit_mass_kg": 3.8,
+          "est_mass_kg": 3.8,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Rear sheet-aluminum negative-pressure carbon filter bulkhead enclosure"
+        },
+        {
+          "name": "sloped_rear_sump_funnel_pan",
+          "scad_part": "frame",
+          "material": "stainless_304",
+          "qty": 1,
+          "unit_mass_kg": 3.2,
+          "est_mass_kg": 3.2,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Hydrophobic sloped under-dock funnel feeding urine bottle and waste chute"
+        }
+      ]
+    },
+    "printable_petg_pom": {
+      "part_count": 5,
+      "est_mass_kg": 10.1,
+      "parts": [
+        {
+          "name": "slat_belt_edge_shroud_tracks",
+          "scad_part": "belt",
+          "material": "pom_c_acetal",
+          "qty": 2,
+          "unit_mass_kg": 1.6,
+          "est_mass_kg": 3.2,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Low-friction POM-C anti-pinch side shroud tracks enclosing slat ends"
+        },
+        {
+          "name": "rotary_odor_drum_end_flanges",
+          "scad_part": "potty_gate",
+          "material": "petg_cf",
+          "qty": 1,
+          "unit_mass_kg": 2.9,
+          "est_mass_kg": 2.9,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Cylindrical gasketed rotary odor trapdoor drum and sealing flanges"
+        },
+        {
+          "name": "radial_blower_impeller_rotor",
+          "scad_part": "odor_fan",
+          "material": "petg_cf",
+          "qty": 1,
+          "unit_mass_kg": 0.6,
+          "est_mass_kg": 0.6,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Balanced 6-blade radial centrifugal impeller rotor (45 CFM target)"
+        },
+        {
+          "name": "sealed_waste_drawer_tub",
+          "scad_part": "waste_drawer",
+          "material": "hdpe_food_grade",
+          "qty": 1,
+          "unit_mass_kg": 3.4,
+          "est_mass_kg": 3.4,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Slide-out sealed twist-bagger tub with perimeter silicone gasket groove"
+        }
+      ]
+    },
+    "cots_hardware_and_drive": {
+      "part_count": 5,
+      "est_mass_kg": 14.5,
+      "parts": [
+        {
+          "name": "curved_slat_mill_drum_rollers",
+          "scad_part": "belt",
+          "material": "aluminum_6061_t6",
+          "qty": 2,
+          "unit_mass_kg": 3.2,
+          "est_mass_kg": 6.4,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Machined front and rear aluminum slat-mill drum rollers with magnetic brake"
+        },
+        {
+          "name": "rotary_gate_24v_gearmotor_and_brake",
+          "scad_part": "potty_gate",
+          "material": "steel_copper_assembly",
+          "qty": 1,
+          "unit_mass_kg": 2.2,
+          "est_mass_kg": 2.2,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "24 V DC planetary gearmotor with spring-closed fail-safe position hold"
+        },
+        {
+          "name": "wash_rinse_and_airknife_manifold",
+          "scad_part": "wash_bar",
+          "material": "stainless_304",
+          "qty": 1,
+          "unit_mass_kg": 3.1,
+          "est_mass_kg": 3.1,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Under-dock warm rinse nozzle rail, exit paw-rinse bar, and air-knife plenum"
+        },
+        {
+          "name": "brushless_45cfm_blower_motor_and_psu",
+          "scad_part": "odor_fan",
+          "material": "steel_copper_assembly",
+          "qty": 1,
+          "unit_mass_kg": 2.8,
+          "est_mass_kg": 2.8,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "24 V DC brushless blower drive, Class-II isolated PSU, and dual-channel safety relay"
+        }
+      ]
+    },
+    "soft_contact_and_consumables": {
+      "part_count": 25,
+      "est_mass_kg": 13.5,
+      "parts": [
+        {
+          "name": "elastomer_traction_walking_slats",
+          "scad_part": "belt",
+          "material": "tpe_over_birch_slats",
+          "qty": 20,
+          "unit_mass_kg": 0.36,
+          "est_mass_kg": 7.2,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Beveled vulcanized-rubber walking slats with <= 3.5 mm anti-claw gap"
+        },
+        {
+          "name": "polycarbonate_rear_splash_shields",
+          "scad_part": "safety_guard",
+          "material": "polycarbonate_6mm",
+          "qty": 3,
+          "unit_mass_kg": 1.3,
+          "est_mass_kg": 3.9,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Removable 600 mm side and rear leg-lift splash guards with drip curb"
+        },
+        {
+          "name": "activated_carbon_filter_cartridge",
+          "scad_part": "odor_fan",
+          "material": "pelletized_carbon_hepa",
+          "qty": 1,
+          "unit_mass_kg": 1.2,
+          "est_mass_kg": 1.2,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Replaceable 1.2 kg activated-carbon + pre-filter odor cartridge"
+        },
+        {
+          "name": "twist_bag_cassette_and_urine_bottle",
+          "scad_part": "waste_drawer",
+          "material": "hdpe_ldpe",
+          "qty": 1,
+          "unit_mass_kg": 1.2,
+          "est_mass_kg": 1.2,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Multi-layer odor-barrier twist-bag refill ring and quick-disconnect urine bottle"
+        }
+      ]
+    }
+  },
+  "cots_fastener_schedule": [
+    {
+      "item": "M6x16 A4 stainless SHCS + 3030 T-nuts (chassis & stanchions)",
+      "qty_est": 52,
+      "cad_modeled": false
+    },
+    {
+      "item": "6202-2RS sealed deep-groove ball bearings (slat rollers & rotary drum)",
+      "qty_est": 6,
+      "cad_modeled": false
+    },
+    {
+      "item": "EPDM closed-cell silicone gasket cord (6 mm, rotary gate & drawer rim)",
+      "qty_est": 2,
+      "cad_modeled": false
+    },
+    {
+      "item": "Dual-NC floor load-cell / reed occupancy interlock switches (hardwired STO)",
+      "qty_est": 4,
+      "cad_modeled": false
+    },
+    {
+      "item": "15 N calibrated magnetic breakaway clips (side guide tether rails)",
+      "qty_est": 2,
+      "cad_modeled": false
+    }
+  ],
+  "assembly_sequence": [
+    "1. Level the 3030 aluminum base rails on 4 rubber leveling pads and bolt crossbars, front entry ramp, and stationary front harness arch.",
+    "2. Seat front/rear slat-mill drum rollers in 6202-2RS pillow blocks, fit POM-C anti-pinch side tracks, and tension the 20 elastomer walking slats.",
+    "3. Mount the sloped rear sump funnel, rotary odor drum + 24 V gearmotor, under-dock rinse/air-knife bar, and slide-out twist-bagger + urine bottle drawer.",
+    "4. Install the rear carbon filter housing, 45 CFM brushless impeller, replaceable 1.2 kg carbon cartridge, removable slotted grate, and 600 mm splash shields."
+  ],
+  "serviceability_notes": "All washdown components lift out tool-free from the rear relief dock; twist-bagger drawer and sealed urine bottle slide out from the -Y side without touching the walking slats."
+}

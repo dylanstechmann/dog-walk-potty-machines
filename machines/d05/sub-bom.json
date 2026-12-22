@@ -1,0 +1,251 @@
+{
+  "schema": "dog-walk-potty-machines/machine-sub-bom/1",
+  "schema_version": 1,
+  "machine_id": "d05",
+  "code": "D05",
+  "display_name": "D05 Zero-Electronics Passive Gravity-Slat Unit",
+  "short_name": "Passive Gravity-Slat Unit",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "hardware_status": "unmeasured",
+  "cad_bom_totals": {
+    "part_count": 38,
+    "fabricated_part_count": 5,
+    "printable_part_count": 4,
+    "cots_modeled_part_count": 4,
+    "soft_consumable_part_count": 25,
+    "total_estimated_mass_kg": 52.0,
+    "profile_estimated_mass_kg": 52.0,
+    "mass_delta_kg": 0.0
+  },
+  "groups": {
+    "fabricated_structural": {
+      "part_count": 5,
+      "est_mass_kg": 21.9,
+      "parts": [
+        {
+          "name": "baltic_birch_sculpted_side_cheeks",
+          "scad_part": "frame",
+          "material": "baltic_birch_18mm_sealed",
+          "qty": 2,
+          "unit_mass_kg": 4.7,
+          "est_mass_kg": 9.4,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "CNC 18 mm marine-sealed Baltic birch side frames with weight-saving cutouts and timber guide arches"
+        },
+        {
+          "name": "birch_crossbars_and_rear_backboard",
+          "scad_part": "frame",
+          "material": "baltic_birch_18mm_sealed",
+          "qty": 1,
+          "unit_mass_kg": 5.8,
+          "est_mass_kg": 5.8,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Floor cross-ties, top front timber arch bar, and rear charcoal chimney backboard"
+        },
+        {
+          "name": "passive_eddy_current_flywheel_disc",
+          "scad_part": "frame",
+          "material": "copper_c110_6mm",
+          "qty": 1,
+          "unit_mass_kg": 2.9,
+          "est_mass_kg": 2.9,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "6 mm C110 copper/aluminum passive magnetic eddy-current drag flywheel disc"
+        },
+        {
+          "name": "stainless_slotted_relief_grate",
+          "scad_part": "frame",
+          "material": "stainless_304",
+          "qty": 1,
+          "unit_mass_kg": 3.8,
+          "est_mass_kg": 3.8,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "3 mm 304 stainless CNC slotted rear potty grate"
+        }
+      ]
+    },
+    "printable_petg_pom": {
+      "part_count": 4,
+      "est_mass_kg": 8.7,
+      "parts": [
+        {
+          "name": "mechanical_weight_interlock_latch",
+          "scad_part": "potty_gate",
+          "material": "pom_c_acetal",
+          "qty": 1,
+          "unit_mass_kg": 0.9,
+          "est_mass_kg": 0.9,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "10 mm CNC POM-C zero-electronics deck-weight latch cam blocking pedal when occupied"
+        },
+        {
+          "name": "pedal_driven_rotary_odor_drum",
+          "scad_part": "potty_gate",
+          "material": "petg_cf",
+          "qty": 1,
+          "unit_mass_kg": 2.6,
+          "est_mass_kg": 2.6,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Spring-closed silicone-gasketed rotary waste trapdoor drum + CNC 6061 foot-pedal crank arm"
+        },
+        {
+          "name": "charcoal_lined_sealed_drop_bin",
+          "scad_part": "waste_drawer",
+          "material": "hdpe_food_grade",
+          "qty": 1,
+          "unit_mass_kg": 3.4,
+          "est_mass_kg": 3.4,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Slide-out gasketed drop bin + passive gravity urine siphon bottle"
+        },
+        {
+          "name": "passive_charcoal_chimney_cartridge",
+          "scad_part": "odor_fan",
+          "material": "petg_cf",
+          "qty": 1,
+          "unit_mass_kg": 1.8,
+          "est_mass_kg": 1.8,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "0 W removable passive activated-carbon chimney housing (zero motor, zero impeller)"
+        }
+      ]
+    },
+    "cots_hardware_and_drive": {
+      "part_count": 4,
+      "est_mass_kg": 9.8,
+      "parts": [
+        {
+          "name": "passive_slat_mill_drum_rollers",
+          "scad_part": "belt",
+          "material": "aluminum_6061_t6",
+          "qty": 2,
+          "unit_mass_kg": 3.0,
+          "est_mass_kg": 6.0,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Free-spinning low-friction front/rear aluminum drum rollers with 42 dBA sealed bearings"
+        },
+        {
+          "name": "manual_pull_squeegee_wash_cassette",
+          "scad_part": "wash_bar",
+          "material": "stainless_304",
+          "qty": 1,
+          "unit_mass_kg": 2.5,
+          "est_mass_kg": 2.5,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "0 W hand-pull T-handle squeegee and spring-return manual rinse wiper bar"
+        },
+        {
+          "name": "eddy_drag_magnet_caliper_bracket",
+          "scad_part": "frame",
+          "material": "aluminum_neodymium",
+          "qty": 1,
+          "unit_mass_kg": 1.3,
+          "est_mass_kg": 1.3,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Thumb-screw adjustable permanent-magnet caliper creating smooth zero-wear eddy drag"
+        }
+      ]
+    },
+    "soft_contact_and_consumables": {
+      "part_count": 25,
+      "est_mass_kg": 11.6,
+      "parts": [
+        {
+          "name": "curved_elastomer_walking_slats",
+          "scad_part": "belt",
+          "material": "tpe_over_birch_slats",
+          "qty": 20,
+          "unit_mass_kg": 0.34,
+          "est_mass_kg": 6.8,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "20 curved dog-powered traction slats with <= 3.5 mm anti-pinch gap"
+        },
+        {
+          "name": "rear_590mm_polycarbonate_splash",
+          "scad_part": "safety_guard",
+          "material": "polycarbonate_6mm",
+          "qty": 3,
+          "unit_mass_kg": 1.1,
+          "est_mass_kg": 3.3,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "6 mm polycarbonate side and rear splash shields around passive relief deck"
+        },
+        {
+          "name": "passive_charcoal_media_pack",
+          "scad_part": "odor_fan",
+          "material": "pelletized_carbon",
+          "qty": 1,
+          "unit_mass_kg": 0.9,
+          "est_mass_kg": 0.9,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "0.9 kg passive granular activated-carbon odor absorber media"
+        },
+        {
+          "name": "urine_siphon_bottle_and_gaskets",
+          "scad_part": "waste_drawer",
+          "material": "hdpe_silicone",
+          "qty": 1,
+          "unit_mass_kg": 0.6,
+          "est_mass_kg": 0.6,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Gravity siphon trap urine bottle and silicone trapdoor return gaskets"
+        }
+      ]
+    }
+  },
+  "cots_fastener_schedule": [
+    {
+      "item": "M6x40 stainless barrel bolts + threaded wood inserts (18 mm Baltic birch joints)",
+      "qty_est": 44,
+      "cad_modeled": false
+    },
+    {
+      "item": "6202-2RS low-noise ABEC-5 ball bearings (42 dBA passive slat rollers & flywheel)",
+      "qty_est": 6,
+      "cad_modeled": false
+    },
+    {
+      "item": "Stainless torsion return spring (keeps rotary odor drum spring-closed when pedal released)",
+      "qty_est": 2,
+      "cad_modeled": false
+    },
+    {
+      "item": "Compression deck-weight springs (25 N preload driving POM-C mechanical occupancy latch)",
+      "qty_est": 4,
+      "cad_modeled": false
+    },
+    {
+      "item": "EPDM lip-seal strip (airtight mechanical trapdoor perimeter)",
+      "qty_est": 2,
+      "cad_modeled": false
+    }
+  ],
+  "assembly_sequence": [
+    "1. Join CNC 18 mm marine-sealed Baltic birch side cheeks with floor crossbars, leveling feet, timber guide arch, and rear backboard.",
+    "2. Mount low-noise drum rollers, curved elastomer walking slats, and the C110 copper eddy-current flywheel with manual thumb-screw drag caliper.",
+    "3. Install the 25 N deck-weight springs and POM-C mechanical occupancy latch cam linking deck deflection to the foot-pedal rotary trapdoor shaft.",
+    "4. Seat the spring-closed rotary odor drum, stainless relief grate, manual T-pull squeegee bar, slide-out charcoal bin + siphon bottle, passive charcoal chimney, and 590 mm splash shields."
+  ],
+  "serviceability_notes": "Zero motors, zero firmware, 0 W power draw: immune to electrical outages and ultra-quiet (~42 dBA). Owner steps on mechanical foot pedal (physically blocked while dog stands on deck) to cycle waste into sealed bin."
+}

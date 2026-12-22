@@ -7,4 +7,5 @@ __all__ = [
     "scad_pipeline",
     "schemas",
     "stl_to_glb",
+    "sub_bom",
 ]

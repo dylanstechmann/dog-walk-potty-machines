@@ -1,0 +1,246 @@
+{
+  "schema": "dog-walk-potty-machines/machine-sub-bom/1",
+  "schema_version": 1,
+  "machine_id": "d04",
+  "code": "D04",
+  "display_name": "D04 Enclosed Carbon-Pod Walk & Relief Booth",
+  "short_name": "Enclosed Carbon-Pod Booth",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "hardware_status": "unmeasured",
+  "cad_bom_totals": {
+    "part_count": 39,
+    "fabricated_part_count": 4,
+    "printable_part_count": 5,
+    "cots_modeled_part_count": 4,
+    "soft_consumable_part_count": 26,
+    "total_estimated_mass_kg": 92.0,
+    "profile_estimated_mass_kg": 92.0,
+    "mass_delta_kg": 0.0
+  },
+  "groups": {
+    "fabricated_structural": {
+      "part_count": 4,
+      "est_mass_kg": 52.0,
+      "parts": [
+        {
+          "name": "acoustic_walkthrough_pod_shell",
+          "scad_part": "frame",
+          "material": "hdpe_aluminum_sandwich",
+          "qty": 1,
+          "unit_mass_kg": 24.9,
+          "est_mass_kg": 24.9,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Semi-enclosed acoustic walk-through booth shell with 940 mm clear headroom and open +X entry portal"
+        },
+        {
+          "name": "heavy_gravity_base_and_basin",
+          "scad_part": "frame",
+          "material": "aluminum_6061_t6",
+          "qty": 1,
+          "unit_mass_kg": 17.5,
+          "est_mass_kg": 17.5,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Weighted base plinth with sloped washdown basin and lockable transport casters"
+        },
+        {
+          "name": "roof_hepa_carbon_turret_housing",
+          "scad_part": "frame",
+          "material": "aluminum_5052",
+          "qty": 1,
+          "unit_mass_kg": 5.4,
+          "est_mass_kg": 5.4,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Top-mounted stationary dual-stage HEPA + 2.5 kg activated-carbon turret enclosure"
+        },
+        {
+          "name": "booth_slotted_relief_grate",
+          "scad_part": "frame",
+          "material": "stainless_304",
+          "qty": 1,
+          "unit_mass_kg": 4.2,
+          "est_mass_kg": 4.2,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Self-rinsing 304 stainless rear relief grate"
+        }
+      ]
+    },
+    "printable_petg_pom": {
+      "part_count": 5,
+      "est_mass_kg": 10.65,
+      "parts": [
+        {
+          "name": "booth_rotary_odor_drum",
+          "scad_part": "potty_gate",
+          "material": "petg_cf",
+          "qty": 1,
+          "unit_mass_kg": 2.9,
+          "est_mass_kg": 2.9,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Silicone-gasketed rotary waste seal drum below booth grate"
+        },
+        {
+          "name": "booth_sealed_waste_drawer",
+          "scad_part": "waste_drawer",
+          "material": "hdpe_food_grade",
+          "qty": 1,
+          "unit_mass_kg": 3.6,
+          "est_mass_kg": 3.6,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Slide-out sealed waste cassette and graywater tank drawer"
+        },
+        {
+          "name": "rooftop_80cfm_impeller_and_louver",
+          "scad_part": "odor_fan",
+          "material": "petg_cf",
+          "qty": 1,
+          "unit_mass_kg": 1.15,
+          "est_mass_kg": 1.15,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Overhead 80 CFM radial impeller and fail-open exhaust louver (1.15 kg overhead moving mass -> Tier B flag)"
+        },
+        {
+          "name": "booth_belt_edge_shrouds",
+          "scad_part": "belt",
+          "material": "pom_c_acetal",
+          "qty": 2,
+          "unit_mass_kg": 1.5,
+          "est_mass_kg": 3.0,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Anti-pinch POM-C belt side tracks"
+        }
+      ]
+    },
+    "cots_hardware_and_drive": {
+      "part_count": 4,
+      "est_mass_kg": 13.95,
+      "parts": [
+        {
+          "name": "booth_slat_mill_drum_rollers",
+          "scad_part": "belt",
+          "material": "aluminum_6061_t6",
+          "qty": 2,
+          "unit_mass_kg": 3.4,
+          "est_mass_kg": 6.8,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Front/rear dog-paced drum rollers with quiet bearing blocks"
+        },
+        {
+          "name": "booth_wash_and_warm_breeze_bar",
+          "scad_part": "wash_bar",
+          "material": "stainless_304",
+          "qty": 1,
+          "unit_mass_kg": 3.6,
+          "est_mass_kg": 3.6,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Wall-and-grate wash nozzle manifold plus low-noise warm breeze plenum"
+        },
+        {
+          "name": "high_flow_80cfm_drive_and_sto_psu",
+          "scad_part": "odor_fan",
+          "material": "steel_copper_assembly",
+          "qty": 1,
+          "unit_mass_kg": 3.55,
+          "est_mass_kg": 3.55,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "24 V isolated PSU, hardware STO safety relay, and 80 CFM brushless turret blower"
+        }
+      ]
+    },
+    "soft_contact_and_consumables": {
+      "part_count": 26,
+      "est_mass_kg": 15.4,
+      "parts": [
+        {
+          "name": "booth_elastomer_walking_slats",
+          "scad_part": "belt",
+          "material": "tpe_over_birch_slats",
+          "qty": 20,
+          "unit_mass_kg": 0.34,
+          "est_mass_kg": 6.8,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "20 quiet rubberized walking slats with <= 3.5 mm spacing"
+        },
+        {
+          "name": "panoramic_windows_and_760mm_splash",
+          "scad_part": "safety_guard",
+          "material": "polycarbonate_6mm",
+          "qty": 4,
+          "unit_mass_kg": 1.25,
+          "est_mass_kg": 5.0,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Clear side viewing panes and 760 mm washable interior splash liners"
+        },
+        {
+          "name": "dual_stage_hepa_2p5kg_carbon_bank",
+          "scad_part": "odor_fan",
+          "material": "pelletized_carbon_hepa",
+          "qty": 1,
+          "unit_mass_kg": 2.5,
+          "est_mass_kg": 2.5,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Heavy 2.5 kg activated-carbon + HEPA turret filter pack"
+        },
+        {
+          "name": "sealed_tank_and_gasket_kit",
+          "scad_part": "waste_drawer",
+          "material": "hdpe_silicone",
+          "qty": 1,
+          "unit_mass_kg": 1.1,
+          "est_mass_kg": 1.1,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Sealed waste liner cartridge and acoustic door-trim gaskets"
+        }
+      ]
+    }
+  },
+  "cots_fastener_schedule": [
+    {
+      "item": "M6x25 stainless flange bolts + rivnuts (split-shell booth assembly)",
+      "qty_est": 58,
+      "cad_modeled": false
+    },
+    {
+      "item": "Lockable polyurethane swivel transport casters (100 kg rating each)",
+      "qty_est": 4,
+      "cad_modeled": false
+    },
+    {
+      "item": "Closed-cell acoustic foam lining tiles (washable sealed skin)",
+      "qty_est": 8,
+      "cad_modeled": false
+    },
+    {
+      "item": "Fail-open spring return louver damper + dual-NC occupancy STO relay",
+      "qty_est": 1,
+      "cad_modeled": false
+    }
+  ],
+  "assembly_sequence": [
+    "1. Level weighted base plinth on 4 lockable casters and mount the sloped washdown basin, rotary trapdoor, waste drawer, and wash bar.",
+    "2. Install slat-mill rollers, POM-C anti-pinch side tracks, and 20 quiet elastomer slats flush with the rear relief grate.",
+    "3. Bolt the semi-enclosed acoustic arch shell over the base, sealing panoramic side windows and 760 mm interior splash liners.",
+    "4. Seat the rooftop HEPA + 2.5 kg carbon turret housing, 80 CFM impeller, fail-open exhaust louver, and isolated 24 V STO controller."
+  ],
+  "serviceability_notes": "Retains Tier B Conditional Home status honestly due to 92.0 kg total mass (> 80 kg) and 1.15 kg overhead impeller/louver mass (> 0.75 kg). Top filter turret lifts open without tools."
+}

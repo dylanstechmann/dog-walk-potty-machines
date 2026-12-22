@@ -1,0 +1,213 @@
+{
+  "schema": "dog-walk-potty-machines/machine-sub-bom/1",
+  "schema_version": 1,
+  "machine_id": "d06",
+  "code": "D06",
+  "display_name": "D06 Commercial Multi-Dog Washdown Tunnel",
+  "short_name": "Commercial Washdown Tunnel",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "hardware_status": "unmeasured",
+  "cad_bom_totals": {
+    "part_count": 44,
+    "fabricated_part_count": 4,
+    "printable_part_count": 34,
+    "cots_modeled_part_count": 3,
+    "soft_consumable_part_count": 3,
+    "total_estimated_mass_kg": 165.0,
+    "profile_estimated_mass_kg": 165.0,
+    "mass_delta_kg": 0.0
+  },
+  "groups": {
+    "fabricated_structural": {
+      "part_count": 4,
+      "est_mass_kg": 114.5,
+      "parts": [
+        {
+          "name": "stainless_washdown_trough_chassis",
+          "scad_part": "frame",
+          "material": "stainless_304",
+          "qty": 1,
+          "unit_mass_kg": 62.0,
+          "est_mass_kg": 62.0,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Heavy-duty welded 304 stainless commercial trough (2100 x 940 mm) with bolted floor flanges and sanitary drain stub"
+        },
+        {
+          "name": "stainless_tunnel_arch_ribs_canopy",
+          "scad_part": "frame",
+          "material": "stainless_304",
+          "qty": 1,
+          "unit_mass_kg": 34.5,
+          "est_mass_kg": 34.5,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Five structural stainless tunnel gantry arches, roof rails, and rear sanitize canopy"
+        },
+        {
+          "name": "commercial_roof_exhaust_bank_shell",
+          "scad_part": "frame",
+          "material": "stainless_304",
+          "qty": 1,
+          "unit_mass_kg": 10.5,
+          "est_mass_kg": 10.5,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Rooftop 120 CFM commercial exhaust plenum and carbon bank enclosure"
+        },
+        {
+          "name": "commercial_heavy_relief_grate",
+          "scad_part": "frame",
+          "material": "stainless_316",
+          "qty": 1,
+          "unit_mass_kg": 7.5,
+          "est_mass_kg": 7.5,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "316 stainless heavy-breed slotted flush grate"
+        }
+      ]
+    },
+    "printable_petg_pom": {
+      "part_count": 34,
+      "est_mass_kg": 20.8,
+      "parts": [
+        {
+          "name": "heavy_perforated_conveyor_slats",
+          "scad_part": "belt",
+          "material": "pom_c_acetal",
+          "qty": 32,
+          "unit_mass_kg": 0.45,
+          "est_mass_kg": 14.4,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "32 heavy-duty perforated POM-C drainage conveyor slats rated for <= 65 kg giant breeds"
+        },
+        {
+          "name": "commercial_rotary_flush_baffle",
+          "scad_part": "potty_gate",
+          "material": "stainless_pom_hybrid",
+          "qty": 1,
+          "unit_mass_kg": 4.8,
+          "est_mass_kg": 4.8,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "38 mm radius flush-trough diversion drum and seal flanges"
+        },
+        {
+          "name": "rooftop_120cfm_impeller_rotor",
+          "scad_part": "odor_fan",
+          "material": "glass_filled_nylon",
+          "qty": 1,
+          "unit_mass_kg": 1.6,
+          "est_mass_kg": 1.6,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "135 mm radius centrifugal commercial exhaust rotor"
+        }
+      ]
+    },
+    "cots_hardware_and_drive": {
+      "part_count": 3,
+      "est_mass_kg": 21.5,
+      "parts": [
+        {
+          "name": "commercial_conveyor_rollers_motor",
+          "scad_part": "belt",
+          "material": "stainless_copper_assembly",
+          "qty": 1,
+          "unit_mass_kg": 9.8,
+          "est_mass_kg": 9.8,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "240 V / 48 V industrial washdown gearmotor and stainless drum rollers"
+        },
+        {
+          "name": "plumbed_macerator_sump_cassette",
+          "scad_part": "waste_drawer",
+          "material": "stainless_316",
+          "qty": 1,
+          "unit_mass_kg": 7.5,
+          "est_mass_kg": 7.5,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Plumbed macerator hopper and sanitary P-trap drain coupling"
+        },
+        {
+          "name": "hot_rinse_and_interlocked_uvc_hood",
+          "scad_part": "wash_bar",
+          "material": "stainless_quartz_uvc",
+          "qty": 1,
+          "unit_mass_kg": 4.2,
+          "est_mass_kg": 4.2,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "High-flow hot-rinse rail + overhead fail-closed shuttered UV-C sanitizer bar (4.20 kg overhead moving mass -> Tier C)"
+        }
+      ]
+    },
+    "soft_contact_and_consumables": {
+      "part_count": 3,
+      "est_mass_kg": 8.2,
+      "parts": [
+        {
+          "name": "industrial_tunnel_viewing_panels",
+          "scad_part": "safety_guard",
+          "material": "polycarbonate_10mm",
+          "qty": 2,
+          "unit_mass_kg": 2.5,
+          "est_mass_kg": 5.0,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "10 mm impact-resistant full-length inspection and splash flank panels"
+        },
+        {
+          "name": "commercial_3p2kg_carbon_bank",
+          "scad_part": "odor_fan",
+          "material": "pelletized_carbon_hepa",
+          "qty": 1,
+          "unit_mass_kg": 3.2,
+          "est_mass_kg": 3.2,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "3.2 kg commercial activated-carbon + HEPA exhaust filter bank"
+        }
+      ]
+    }
+  },
+  "cots_fastener_schedule": [
+    {
+      "item": "M12x100 stainless concrete expansion anchor bolts (6 bolted commercial floor flanges)",
+      "qty_est": 24,
+      "cad_modeled": false
+    },
+    {
+      "item": "2-inch sanitary P-trap flange & backflow preventer (facility sewer connection)",
+      "qty_est": 1,
+      "cad_modeled": false
+    },
+    {
+      "item": "IP67 industrial light curtains + dual floor weight pads (hardwired UV-C & conveyor STO)",
+      "qty_est": 2,
+      "cad_modeled": false
+    },
+    {
+      "item": "Emergency pull-cord safety switches (entry and exit ends of tunnel)",
+      "qty_est": 2,
+      "cad_modeled": false
+    }
+  ],
+  "assembly_sequence": [
+    "1. Anchor the 2100 x 940 mm welded stainless trough to commercial floor concrete and couple the sanitary P-trap drain and macerator sump.",
+    "2. Install industrial washdown conveyor rollers, 32 heavy POM-C perforated slats, flush diversion drum, and rear 316 stainless grate.",
+    "3. Erect the five tunnel gantry arches, 10 mm polycarbonate inspection flank panels, hot-rinse rail, and fail-closed shuttered UV-C hood.",
+    "4. Bolt the 120 CFM exhaust plenum bank, 3.2 kg carbon filter, dual light curtains, and emergency pull-cord safety stops."
+  ],
+  "serviceability_notes": "Honest Tier C commercial kennel/daycare baseline: fails 760 mm interior doorway (940 mm wide) and requires dedicated sanitary plumbing + 240 V washdown electrical feed."
+}

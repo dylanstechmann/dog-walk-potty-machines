@@ -1,0 +1,245 @@
+{
+  "schema": "dog-walk-potty-machines/machine-sub-bom/1",
+  "schema_version": 1,
+  "machine_id": "d02",
+  "code": "D02",
+  "display_name": "D02 Under-Deck Washdown Belt (Home Flagship)",
+  "short_name": "Under-Deck Washdown Belt",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "hardware_status": "unmeasured",
+  "cad_bom_totals": {
+    "part_count": 48,
+    "fabricated_part_count": 4,
+    "printable_part_count": 33,
+    "cots_modeled_part_count": 4,
+    "soft_consumable_part_count": 7,
+    "total_estimated_mass_kg": 72.0,
+    "profile_estimated_mass_kg": 72.0,
+    "mass_delta_kg": 0.0
+  },
+  "groups": {
+    "fabricated_structural": {
+      "part_count": 4,
+      "est_mass_kg": 34.2,
+      "parts": [
+        {
+          "name": "enclosed_lower_sump_chassis_frame",
+          "scad_part": "frame",
+          "material": "aluminum_6061_t6",
+          "qty": 1,
+          "unit_mass_kg": 21.2,
+          "est_mass_kg": 21.2,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "CNC 6 mm 6061-T6 side chassis skirts, front roller apron, rear anti-tip bracket tabs, and perimeter upper stanchions (0.00 kg overhead moving mass)"
+        },
+        {
+          "name": "sloped_stainless_washdown_sump_pan",
+          "scad_part": "frame",
+          "material": "stainless_304",
+          "qty": 1,
+          "unit_mass_kg": 6.4,
+          "est_mass_kg": 6.4,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "2 mm 304 stainless sloped under-deck washdown basin routing liquids to sealed graywater cassette"
+        },
+        {
+          "name": "rear_carbon_plenum_baffle_box",
+          "scad_part": "frame",
+          "material": "aluminum_5052",
+          "qty": 1,
+          "unit_mass_kg": 4.2,
+          "est_mass_kg": 4.2,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Rear sheet-aluminum negative-pressure carbon filter plenum enclosure and mounting baffle"
+        },
+        {
+          "name": "stainless_solid_waste_scraper_bar",
+          "scad_part": "potty_gate",
+          "material": "stainless_304",
+          "qty": 1,
+          "unit_mass_kg": 2.4,
+          "est_mass_kg": 2.4,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Under-deck 3 mm 304 stainless scraper blade and diversion pivot shaft"
+        }
+      ]
+    },
+    "printable_petg_pom": {
+      "part_count": 33,
+      "est_mass_kg": 16.5,
+      "parts": [
+        {
+          "name": "perforated_drainage_belt_slats",
+          "scad_part": "belt",
+          "material": "pom_c_acetal",
+          "qty": 29,
+          "unit_mass_kg": 0.3,
+          "est_mass_kg": 8.7,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "29 micro-perforated drainage slats (3.0 mm gap) with 3 longitudinal urine channels each"
+        },
+        {
+          "name": "belt_drive_chain_guide_rails",
+          "scad_part": "belt",
+          "material": "pom_c_acetal",
+          "qty": 2,
+          "unit_mass_kg": 1.6,
+          "est_mass_kg": 3.2,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Side POM-C belt-edge wear strips and anti-pinch side rails"
+        },
+        {
+          "name": "sealed_bagger_and_graywater_drawer",
+          "scad_part": "waste_drawer",
+          "material": "hdpe_food_grade",
+          "qty": 1,
+          "unit_mass_kg": 3.9,
+          "est_mass_kg": 3.9,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Slide-out dual-compartment sealed bagger hopper and graywater cassette"
+        },
+        {
+          "name": "radial_55cfm_blower_impeller",
+          "scad_part": "odor_fan",
+          "material": "petg_cf",
+          "qty": 1,
+          "unit_mass_kg": 0.7,
+          "est_mass_kg": 0.7,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Balanced 6-blade radial impeller rotor for continuous 55 CFM negative-pressure sump draw"
+        }
+      ]
+    },
+    "cots_hardware_and_drive": {
+      "part_count": 4,
+      "est_mass_kg": 14.6,
+      "parts": [
+        {
+          "name": "soft_start_belt_rollers_and_drive",
+          "scad_part": "belt",
+          "material": "steel_aluminum_assembly",
+          "qty": 2,
+          "unit_mass_kg": 3.8,
+          "est_mass_kg": 7.6,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Front/rear drive rollers with torque-limited soft-start 24 V brushless belt motor and spring brake"
+        },
+        {
+          "name": "underdeck_warm_rinse_airknife_bar",
+          "scad_part": "wash_bar",
+          "material": "stainless_304",
+          "qty": 1,
+          "unit_mass_kg": 3.6,
+          "est_mass_kg": 3.6,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Under-deck warm rinse spray manifold, 40 C bimetallic cutoff heater block, and low-noise air-knife"
+        },
+        {
+          "name": "safety_sto_psu_and_blower_drive",
+          "scad_part": "odor_fan",
+          "material": "steel_copper_assembly",
+          "qty": 1,
+          "unit_mass_kg": 3.4,
+          "est_mass_kg": 3.4,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "24 V Class-II isolated PSU, dual-channel force-guided STO relay, and 55 CFM blower motor"
+        }
+      ]
+    },
+    "soft_contact_and_consumables": {
+      "part_count": 7,
+      "est_mass_kg": 6.7,
+      "parts": [
+        {
+          "name": "stepped_polycarbonate_splash_guards",
+          "scad_part": "safety_guard",
+          "material": "polycarbonate_6mm",
+          "qty": 5,
+          "unit_mass_kg": 0.76,
+          "est_mass_kg": 3.8,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Stepped 600 mm rear / 260 mm front side splash & pinch guard panels + rear shield"
+        },
+        {
+          "name": "activated_carbon_sump_cartridge",
+          "scad_part": "odor_fan",
+          "material": "pelletized_carbon_hepa",
+          "qty": 1,
+          "unit_mass_kg": 1.8,
+          "est_mass_kg": 1.8,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "1.8 kg activated-carbon bed + washable mesh pre-filter cartridge"
+        },
+        {
+          "name": "silicone_scraper_lip_and_bag_ring",
+          "scad_part": "waste_drawer",
+          "material": "silicone_ldpe",
+          "qty": 1,
+          "unit_mass_kg": 1.1,
+          "est_mass_kg": 1.1,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Food-grade silicone scraper wiper edge, twist-bag liner cassette, and quick-seal sump gasket"
+        }
+      ]
+    }
+  },
+  "cots_fastener_schedule": [
+    {
+      "item": "M6x20 A4 stainless button-head screws + flanged locknuts (side skirts & stanchions)",
+      "qty_est": 64,
+      "cad_modeled": false
+    },
+    {
+      "item": "6204-2RS waterproof stainless ball bearings (perforated belt drum rollers)",
+      "qty_est": 4,
+      "cad_modeled": false
+    },
+    {
+      "item": "Dual-channel PNOZ-class force-guided safety relay + 4x NC deck load-cell interlocks",
+      "qty_est": 1,
+      "cad_modeled": false
+    },
+    {
+      "item": "40 C series mechanical bimetallic snap-action thermal cutoff fuse (warm rinse heater)",
+      "qty_est": 1,
+      "cad_modeled": false
+    },
+    {
+      "item": "ASTM-F2057 rear wall anti-tip stainless brackets + M8 masonry/stud lag anchors",
+      "qty_est": 2,
+      "cad_modeled": false
+    },
+    {
+      "item": "Silicone O-ring & lip seals (wash manifold quick-disconnects & sump drawer perimeter)",
+      "qty_est": 6,
+      "cad_modeled": false
+    }
+  ],
+  "assembly_sequence": [
+    "1. Bolt the CNC 6061-T6 lower side chassis plates onto the sloped 304 stainless sump pan, leveling feet, front anti-pinch roller apron, and rear ASTM anti-tip brackets.",
+    "2. Install the under-deck stainless scraper bar, slide-out dual-compartment bagger/graywater drawer, and under-deck warm-rinse + air-knife manifold below the belt return path.",
+    "3. Fit front/rear 6204-2RS drum rollers, POM-C guide rails, soft-start 24 V belt drive with spring brake, and the 29 micro-perforated drainage slats.",
+    "4. Bolt on the rear carbon plenum baffle, 55 CFM impeller, 1.8 kg carbon cartridge, perimeter corner stanchions, and stepped 600 mm polycarbonate splash guards."
+  ],
+  "serviceability_notes": "All scraping, rinsing, and air-knife drying stays strictly beneath the walking deck (0.00 kg overhead moving mass). Drawer slides out laterally for tool-free bag/graywater swap; side inspection hatches expose the rinse bar."
+}

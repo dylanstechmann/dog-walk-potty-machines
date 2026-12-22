@@ -1,0 +1,257 @@
+{
+  "schema": "dog-walk-potty-machines/machine-sub-bom/1",
+  "schema_version": 1,
+  "machine_id": "d03",
+  "code": "D03",
+  "display_name": "D03 Wall-Mount Fold-Away Apartment Station",
+  "short_name": "Wall-Mount Fold-Away",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "hardware_status": "unmeasured",
+  "cad_bom_totals": {
+    "part_count": 34,
+    "fabricated_part_count": 4,
+    "printable_part_count": 5,
+    "cots_modeled_part_count": 6,
+    "soft_consumable_part_count": 19,
+    "total_estimated_mass_kg": 48.0,
+    "profile_estimated_mass_kg": 48.0,
+    "mass_delta_kg": 0.0
+  },
+  "groups": {
+    "fabricated_structural": {
+      "part_count": 4,
+      "est_mass_kg": 24.3,
+      "parts": [
+        {
+          "name": "wall_mount_french_cleat_cabinet",
+          "scad_part": "frame",
+          "material": "aluminum_birch_composite",
+          "qty": 1,
+          "unit_mass_kg": 11.7,
+          "est_mass_kg": 11.7,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "280 mm deep wall-stud French-cleat vertical cabinet with upper carbon scrubber bay"
+        },
+        {
+          "name": "fold_down_deck_side_rails_and_legs",
+          "scad_part": "frame",
+          "material": "aluminum_6061_t6",
+          "qty": 1,
+          "unit_mass_kg": 7.6,
+          "est_mass_kg": 7.6,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Hinged fold-down slat-deck side rails and flip-down front leveling legs"
+        },
+        {
+          "name": "rear_slotted_potty_grate_compact",
+          "scad_part": "frame",
+          "material": "stainless_304",
+          "qty": 1,
+          "unit_mass_kg": 2.6,
+          "est_mass_kg": 2.6,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Compact 200 mm stainless relief grate positioned cleanly ahead of cabinet face"
+        },
+        {
+          "name": "upper_cabinet_carbon_housing",
+          "scad_part": "frame",
+          "material": "aluminum_5052",
+          "qty": 1,
+          "unit_mass_kg": 2.4,
+          "est_mass_kg": 2.4,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Recessed vertical carbon scrubber housing inside upper wall cabinet"
+        }
+      ]
+    },
+    "printable_petg_pom": {
+      "part_count": 5,
+      "est_mass_kg": 6.8,
+      "parts": [
+        {
+          "name": "compact_rotary_odor_drum",
+          "scad_part": "potty_gate",
+          "material": "petg_cf",
+          "qty": 1,
+          "unit_mass_kg": 2.0,
+          "est_mass_kg": 2.0,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Compact 28 mm radius silicone-gasketed rotary waste trapdoor drum"
+        },
+        {
+          "name": "slide_out_gasketed_potty_drawer",
+          "scad_part": "waste_drawer",
+          "material": "hdpe_food_grade",
+          "qty": 1,
+          "unit_mass_kg": 2.5,
+          "est_mass_kg": 2.5,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Compact slide-out liner-sealed waste drawer and urine cartridge"
+        },
+        {
+          "name": "cabinet_40cfm_radial_impeller",
+          "scad_part": "odor_fan",
+          "material": "petg_cf",
+          "qty": 1,
+          "unit_mass_kg": 0.5,
+          "est_mass_kg": 0.5,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Flush-mounted 40 CFM carbon scrubber impeller rotor"
+        },
+        {
+          "name": "pom_deck_edge_guides",
+          "scad_part": "belt",
+          "material": "pom_c_acetal",
+          "qty": 2,
+          "unit_mass_kg": 0.9,
+          "est_mass_kg": 1.8,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Compact POM-C slat end tracks preventing paw pinch"
+        }
+      ]
+    },
+    "cots_hardware_and_drive": {
+      "part_count": 6,
+      "est_mass_kg": 10.0,
+      "parts": [
+        {
+          "name": "twin_damped_gas_struts_and_hinge",
+          "scad_part": "frame",
+          "material": "steel_nitride",
+          "qty": 2,
+          "unit_mass_kg": 1.1,
+          "est_mass_kg": 2.2,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Twin hydraulic-damped gas struts preventing deck drop on unlatch"
+        },
+        {
+          "name": "compact_slat_mill_rollers",
+          "scad_part": "belt",
+          "material": "aluminum_6061_t6",
+          "qty": 2,
+          "unit_mass_kg": 1.8,
+          "est_mass_kg": 3.6,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Lightweight front/rear dog-paced drum rollers for <= 26 kg dogs"
+        },
+        {
+          "name": "compact_mist_rinse_bar",
+          "scad_part": "wash_bar",
+          "material": "stainless_304",
+          "qty": 1,
+          "unit_mass_kg": 1.8,
+          "est_mass_kg": 1.8,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Compact mist-rinse manifold and wipe-pad rail"
+        },
+        {
+          "name": "wall_cabinet_psu_sto_and_blower",
+          "scad_part": "odor_fan",
+          "material": "steel_copper_assembly",
+          "qty": 1,
+          "unit_mass_kg": 2.4,
+          "est_mass_kg": 2.4,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "24 V isolated wall PSU, hardware STO occupancy relay, and 40 CFM blower drive"
+        }
+      ]
+    },
+    "soft_contact_and_consumables": {
+      "part_count": 19,
+      "est_mass_kg": 6.9,
+      "parts": [
+        {
+          "name": "compact_elastomer_walking_slats",
+          "scad_part": "belt",
+          "material": "tpe_over_birch_slats",
+          "qty": 15,
+          "unit_mass_kg": 0.2,
+          "est_mass_kg": 3.0,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "15 beveled walking slats (480 mm inner width, small/medium dogs <= 26 kg)"
+        },
+        {
+          "name": "telescoping_500mm_splash_wings",
+          "scad_part": "safety_guard",
+          "material": "polycarbonate_6mm",
+          "qty": 2,
+          "unit_mass_kg": 0.8,
+          "est_mass_kg": 1.6,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Removable 500 mm side splash wings stowing flat inside folded deck"
+        },
+        {
+          "name": "wall_tower_carbon_cartridge",
+          "scad_part": "odor_fan",
+          "material": "pelletized_carbon_hepa",
+          "qty": 1,
+          "unit_mass_kg": 1.4,
+          "est_mass_kg": 1.4,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "1.4 kg vertical activated-carbon + pre-filter tower cartridge"
+        },
+        {
+          "name": "sealed_urine_cartridge_and_liners",
+          "scad_part": "waste_drawer",
+          "material": "hdpe_ldpe",
+          "qty": 1,
+          "unit_mass_kg": 0.9,
+          "est_mass_kg": 0.9,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Quick-swap sealed urine cartridge and gasketed waste drawer liners"
+        }
+      ]
+    }
+  },
+  "cots_fastener_schedule": [
+    {
+      "item": "M8x75 structural wood-stud lag bolts + washers (French-cleat wall anchors)",
+      "qty_est": 8,
+      "cad_modeled": false
+    },
+    {
+      "item": "10 mm gas-strut ball-stud pins + retaining clips",
+      "qty_est": 4,
+      "cad_modeled": false
+    },
+    {
+      "item": "12 mm hardened deck pivot shaft + flanged bronze sleeve bushings",
+      "qty_est": 2,
+      "cad_modeled": false
+    },
+    {
+      "item": "Positive mechanical floor-latch detent + stow-interlock NC limit switch",
+      "qty_est": 2,
+      "cad_modeled": false
+    }
+  ],
+  "assembly_sequence": [
+    "1. Anchor top and bottom French-cleat rails into verified wall studs and hang the 280 mm wall cabinet.",
+    "2. Install the upper carbon filter housing, 40 CFM blower, 24 V STO controller, and 1.4 kg vertical carbon cartridge.",
+    "3. Pin the hinged fold-down slat-deck frame, twin damped gas struts, mechanical floor latch, and compact slat-mill rollers.",
+    "4. Seat the forward relief grate, rotary trapdoor drum, mist-rinse bar, slide-out potty drawer, and telescoping 500 mm splash wings."
+  ],
+  "serviceability_notes": "Folds vertical to 280 mm hallway depth; stow-interlock NC switch cuts wash/gate power whenever deck is lifted. Strictly sized for small/medium dogs <= 26 kg."
+}
