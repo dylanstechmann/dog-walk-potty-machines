@@ -36,6 +36,42 @@ class TestPrintableStlPack(unittest.TestCase):
             self.assertTrue(stl_path.exists(), f"Missing tracked STL {stl_path}")
             self.assertGreater(stl_path.stat().st_size, 84)
 
+        # Critical #2 & Important #5: verify symmetry & zero massive flat mid-air overhangs on support-free parts
+        from dog_machines.stl_to_glb import parse_binary_stl
+
+        parts_by_name = {p["part_name"]: p for p in manifest["parts"]}
+        rail_b = parts_by_name["d05_curved_glide_rail_segment"]["bounds_mm"]
+        self.assertAlmostEqual(
+            rail_b["min_y"],
+            -(rail_b["min_y"] + rail_b["size_y"]),
+            delta=0.1,
+            msg=f"d05_curved_glide_rail_segment must be Y-symmetric, got {rail_b}",
+        )
+        for pname in (
+            "d02_underbelt_glide_rail_clip",
+            "d05_curved_glide_rail_segment",
+            "d05_eddy_caliper_magnet_carrier",
+            "d05_charcoal_chimney_cartridge",
+        ):
+            mesh = parse_binary_stl(REPO_ROOT / parts_by_name[pname]["stl_path"])
+            flat_overhang_mm2 = 0.0
+            for (v0, v1, v2) in mesh.triangles:
+                if min(v0[2], v1[2], v2[2]) <= 0.5:
+                    continue
+                ux, uy, uz = v1[0] - v0[0], v1[1] - v0[1], v1[2] - v0[2]
+                wx, wy, wz = v2[0] - v0[0], v2[1] - v0[1], v2[2] - v0[2]
+                cx = uy * wz - uz * wy
+                cy = uz * wx - ux * wz
+                cz = ux * wy - uy * wx
+                mag = (cx * cx + cy * cy + cz * cz) ** 0.5
+                if mag > 1e-9 and (cz / mag) < -0.95:
+                    flat_overhang_mm2 += 0.5 * mag
+            self.assertLess(
+                flat_overhang_mm2,
+                30.0,
+                f"{pname} has {flat_overhang_mm2:.1f} mm^2 flat mid-air overhangs (blind ceilings/unsupported bridge)",
+            )
+
     def test_printable_stl_validator_fails_closed_on_tamper(self) -> None:
         base = validate_tracked_printable_pack(REPO_ROOT)
 
@@ -44,6 +80,11 @@ class TestPrintableStlPack(unittest.TestCase):
             lambda d: d["status_boundary"].__setitem__("manufacturing_release", True),
             lambda d: d["parts"][0].__setitem__("connected_components", 2),
             lambda d: d["parts"][0]["bounds_mm"].__setitem__("size_x", 999.0),
+            lambda d: d["parts"][0]["bounds_mm"].__setitem__("size_x", 200.0),
+            lambda d: d["parts"][0].__setitem__("file_size_bytes", 999999),
+            lambda d: d.__setitem__("fdm_build_volume_mm", [999.0, 999.0, 999.0]),
+            lambda d: d["parts"][0]["print_profile"].__setitem__("supports_required", False),
+            lambda d: d["parts"][0].__setitem__("qty_per_unit", True),
             lambda d: d["parts"][0].__setitem__("triangle_count", True),
             lambda d: d["parts"][0].__setitem__("material", "PETG ($25 spool)"),
         ):

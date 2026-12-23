@@ -150,6 +150,25 @@ class TestBenchIntake(unittest.TestCase):
         with self.assertRaises(SchemaValidationError):
             grade_bench_record(no_inst, REPO_ROOT)
 
+        # Critical #3: negative physical values, tampered header/criteria, and bad metadata must fail closed
+        for mutate in (
+            lambda d: d["protocols"][0]["metrics"][0].__setitem__("measured_value", -5.0),
+            lambda d: d["protocols"][1]["metrics"][0].__setitem__("measured_value", -1.0),
+            lambda d: d["protocols"][5]["metrics"][1].__setitem__("measured_value", -2.0),
+            lambda d: d.__setitem__("cad_revision", "rev_a"),
+            lambda d: d.__setitem__("hardware_status", "banana"),
+            lambda d: d.__setitem__("schema_version", 99),
+            lambda d: d["protocols"][0].__setitem__("target_criteria", "loosened"),
+            lambda d: d["run_metadata"].__setitem__("operator_id", None),
+            lambda d: d["run_metadata"].__setitem__("operator_id", 123),
+            lambda d: d["run_metadata"].__setitem__("date_utc", "not-a-date"),
+            lambda d: d["run_metadata"].__setitem__("serial_or_build_id", ""),
+        ):
+            bad = copy.deepcopy(base)
+            mutate(bad)
+            with self.assertRaises(SchemaValidationError):
+                grade_bench_record(bad, REPO_ROOT)
+
 
 if __name__ == "__main__":
     unittest.main()

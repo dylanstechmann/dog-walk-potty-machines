@@ -193,7 +193,7 @@ class TestDxfPacks(unittest.TestCase):
         d02_spacing = abs(d02_47[0][0] - d02_47[1][0])
         self.assertAlmostEqual(d02_spacing, 1118.0, delta=1.0)
 
-        # D05 birch side cheek bearing sleeve bores must be Ø42 mm (enlarged from Ø35 mm)
+        # D05 birch side cheek bearing sleeve bores must be Ø42 mm & match 3D d05_belt (772 mm spacing, Y=+49 -> Z=169)
         d05_boxes = _loop_boxes(REPO_ROOT / "fabrication" / "d05" / "d05_birch_side_cheek.dxf")
         d05_42 = [
             ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
@@ -201,6 +201,9 @@ class TestDxfPacks(unittest.TestCase):
             if 40.5 <= (b[2] - b[0]) <= 43.5 and 40.5 <= (b[3] - b[1]) <= 43.5
         ]
         self.assertEqual(len(d05_42), 2, f"Expected 2 Ø42 mm flanged-sleeve bores on D05 cheek, got {d05_42}")
+        self.assertAlmostEqual(abs(d05_42[0][0] - d05_42[1][0]), 772.0, delta=1.0)
+        for bx, by in d05_42:
+            self.assertAlmostEqual(by, 49.0, delta=1.0)
         # D05 rotary shaft Ø28 mm bore centered at Y = +32 mm (Z = 152 mm)
         d05_28 = [
             ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)

@@ -11,6 +11,7 @@ var interlock_samples: Array[bool] = []
 var psu_max_w: float = 288.0
 var is_passive_0w: bool = false
 var fan_running: bool = true
+var redraw_count: int = 0
 
 var _last_sig: String = ""
 
@@ -28,19 +29,37 @@ func set_series(
 	passive_0w: bool,
 	fan_on: bool,
 ) -> void:
-	odor_samples = odor
-	power_samples = power
-	interlock_samples = interlocks
+	odor_samples = odor.duplicate()
+	power_samples = power.duplicate()
+	interlock_samples = interlocks.duplicate()
 	psu_max_w = maxf(rated_w, 0.0)
 	is_passive_0w = passive_0w
 	fan_running = fan_on
-	var n: int = odor.size()
-	var tail_o: float = odor[n - 1] if n > 0 else -1.0
-	var tail_p: float = power[n - 1] if (n > 0 and power.size() == n) else -1.0
-	var tail_i: bool = interlocks[n - 1] if (n > 0 and interlocks.size() == n) else false
-	var sig := "%d|%.2f|%.1f|%s|%.1f|%s|%s" % [n, tail_o, tail_p, str(tail_i), psu_max_w, str(passive_0w), str(fan_on)]
+	# Hash full rolling window so scrolling bands or interior mutations at n==120 always trigger redraw
+	var h_o: float = 0.0
+	var h_p: float = 0.0
+	var h_i: int = 0
+	for idx in range(odor_samples.size()):
+		h_o += odor_samples[idx] * float(idx + 1)
+	for idx in range(power_samples.size()):
+		h_p += power_samples[idx] * float(idx + 1)
+	for idx in range(interlock_samples.size()):
+		if interlock_samples[idx]:
+			h_i += (idx + 1) * (idx + 3)
+	var sig := "%d|%d|%d|%.3f|%.2f|%d|%.1f|%s|%s" % [
+		odor_samples.size(),
+		power_samples.size(),
+		interlock_samples.size(),
+		h_o,
+		h_p,
+		h_i,
+		psu_max_w,
+		str(passive_0w),
+		str(fan_on),
+	]
 	if sig != _last_sig:
 		_last_sig = sig
+		redraw_count += 1
 		queue_redraw()
 
 

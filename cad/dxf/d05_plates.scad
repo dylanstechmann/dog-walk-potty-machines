@@ -15,12 +15,13 @@ module d05_birch_side_cheek() {
         // Sculptural weight-saving central cutout
         translate([190, -10]) rounded_rect(540, 88, 14);
         // Rev B: Ø42 mm bores accepting flanged steel ISO 286 H7 sleeves for 6202-2RS bearings
-        translate([580, 20]) circle(d = 42);
-        translate([-180, 20]) circle(d = 42);
+        // Reconciled to exact 3D d05_belt() roller centers (X = -176, +596 -> 772 mm spacing; Y = +49 -> Z = 169 mm)
+        translate([596, 49]) circle(d = 42);
+        translate([-176, 49]) circle(d = 42);
         // Rev B: rear rotary odor trapdoor shaft bore (Ø28 mm at Y = +32 -> Z = 152 mm)
         translate([-440, 32]) circle(d = 28);
-        // Crossbar barrel-bolt holes
-        for (px = [-690, -210, 240, 690], py = [-68, 68]) {
+        // Crossbar barrel-bolt holes (clean >= 44 mm birch web from rear Ø42 bore)
+        for (px = [-690, -240, 240, 690], py = [-68, 68]) {
             translate([px, py]) circle(d = 6.5);
         }
     }

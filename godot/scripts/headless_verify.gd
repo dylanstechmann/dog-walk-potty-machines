@@ -468,6 +468,23 @@ func _process(_dt: float) -> bool:
 		full_i.append(k == 0 or k == 119)
 	tg.set_series(full_o, full_p, full_i, 288.0, false, true)
 	_assert_true(tg.odor_samples.size() == 120, "TelemetryGraph retains 120-sample rolling series")
+	# Important #7: shifting an interior STO band while n==120 & tail holds steady must trigger redraw
+	var steady_o: Array[float] = []
+	var steady_p: Array[float] = []
+	var steady_i: Array[bool] = []
+	for k in range(120):
+		steady_o.append(1.2)
+		steady_p.append(34.0)
+		steady_i.append(k == 10)
+	tg.set_series(steady_o, steady_p, steady_i, 288.0, false, true)
+	var before_rc: int = tg.redraw_count
+	steady_i[10] = false
+	steady_i[9] = true
+	tg.set_series(steady_o, steady_p, steady_i, 288.0, false, true)
+	_assert_true(
+		tg.redraw_count > before_rc,
+		"TelemetryGraph must redraw when interior STO band scrolls at steady tail (n==120)"
+	)
 
 	_main_node.queue_free()
 	_finish()

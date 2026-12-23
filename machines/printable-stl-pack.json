@@ -16,7 +16,7 @@
   },
   "hardware_status": "unmeasured",
   "part_count": 8,
-  "total_triangles": 9074,
+  "total_triangles": 8860,
   "parts": [
     {
       "part_name": "d02_radial_impeller_176mm",
@@ -52,15 +52,15 @@
       "material": "pom_c_or_petg_cf",
       "qty_per_unit": 6,
       "stl_path": "fabrication/printables/d02_underbelt_glide_rail_clip.stl",
-      "file_size_bytes": 49684,
-      "triangle_count": 992,
+      "file_size_bytes": 46684,
+      "triangle_count": 932,
       "connected_components": 1,
       "bounds_mm": {
         "min_x": -80.0,
-        "min_y": -18.0,
+        "min_y": -23.0,
         "min_z": 0.0,
         "size_x": 160.0,
-        "size_y": 36.0,
+        "size_y": 46.0,
         "size_z": 28.0
       },
       "print_profile": {
@@ -160,15 +160,15 @@
       "material": "pom_c_or_petg_cf",
       "qty_per_unit": 6,
       "stl_path": "fabrication/printables/d05_curved_glide_rail_segment.stl",
-      "file_size_bytes": 63784,
-      "triangle_count": 1274,
+      "file_size_bytes": 62284,
+      "triangle_count": 1244,
       "connected_components": 1,
       "bounds_mm": {
         "min_x": -95.0,
-        "min_y": -17.0,
+        "min_y": -19.0,
         "min_z": 0.0,
         "size_x": 190.0,
-        "size_y": 35.0,
+        "size_y": 38.0,
         "size_z": 32.0
       },
       "print_profile": {
@@ -187,14 +187,14 @@
       "material": "petg_cf",
       "qty_per_unit": 1,
       "stl_path": "fabrication/printables/d05_eddy_caliper_magnet_carrier.stl",
-      "file_size_bytes": 47084,
-      "triangle_count": 940,
+      "file_size_bytes": 48684,
+      "triangle_count": 972,
       "connected_components": 1,
       "bounds_mm": {
-        "min_x": -56.0,
+        "min_x": -62.0,
         "min_y": -34.0,
         "min_z": 0.0,
-        "size_x": 112.0,
+        "size_x": 124.0,
         "size_y": 68.0,
         "size_z": 46.0
       },
@@ -214,16 +214,16 @@
       "material": "petg_cf",
       "qty_per_unit": 1,
       "stl_path": "fabrication/printables/d05_charcoal_chimney_cartridge.stl",
-      "file_size_bytes": 72484,
-      "triangle_count": 1448,
+      "file_size_bytes": 64684,
+      "triangle_count": 1292,
       "connected_components": 1,
       "bounds_mm": {
-        "min_x": -60.0,
-        "min_y": -90.0,
+        "min_x": -64.0,
+        "min_y": -96.0,
         "min_z": 0.0,
-        "size_x": 120.0,
-        "size_y": 180.0,
-        "size_z": 140.0
+        "size_x": 128.0,
+        "size_y": 192.0,
+        "size_z": 134.0
       },
       "print_profile": {
         "layer_height_mm": 0.24,

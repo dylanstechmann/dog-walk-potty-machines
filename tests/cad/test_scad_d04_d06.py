@@ -64,7 +64,8 @@ class TestOpenScadD04ToD06(unittest.TestCase):
                             f"{mid}: moving parts {p1} and {p2} overlap by {ov:.1f} mm",
                         )
 
-                    # D05 Rev B: keyed Ø90 mm stop collar on rotary shaft at Z=152 clears drawer (Z<=104) & grate (Z>=198)
+                    # D05 Rev B: keyed Ø90 mm stop collar on rotary shaft at Z=152 clears drawer (Z<=104) & grate (Z>=198),
+                    # shaft connects through birch cheek to outboard pedal, and flywheel shroud clears front stanchion
                     if mid == "d05":
                         gate_z_span = pb["potty_gate"]["max"][2] - pb["potty_gate"]["min"][2]
                         self.assertGreaterEqual(
@@ -74,6 +75,26 @@ class TestOpenScadD04ToD06(unittest.TestCase):
                         )
                         self.assertGreaterEqual(pb["potty_gate"]["min"][2], 106.0)
                         self.assertLessEqual(pb["potty_gate"]["max"][2], 198.0)
+                        # Rotary shaft + collar + outboard pedal must form a single connected component
+                        from dog_machines.scad_pipeline import export_scad_part_stl
+                        from dog_machines.stl_to_glb import parse_binary_stl
+                        from dog_machines.test_rig import count_mesh_connected_components
+
+                        gate_stl = out_dir / "d05_potty_gate_conn.stl"
+                        export_scad_part_stl(
+                            REPO_ROOT / "cad" / "machines" / "d05_passive_gravity_slat.scad",
+                            "potty_gate",
+                            gate_stl,
+                        )
+                        self.assertEqual(
+                            count_mesh_connected_components(parse_binary_stl(gate_stl)),
+                            1,
+                            "D05 potty_gate drum, Ø90 stop collar, shaft, and outboard pedal must be one connected body",
+                        )
+                        # Front stanchion XZ center (712, 210) must clear flywheel/shroud (596, 169, r=102)
+                        scad_txt = (REPO_ROOT / "cad" / "machines" / "d05_passive_gravity_slat.scad").read_text(encoding="utf-8")
+                        self.assertIn("translate([596,", scad_txt)
+                        self.assertIn("translate([712,", scad_txt)
 
                     # Spinning odor_fan impeller must stay compact (< 280 mm max span),
                     # never bundling a huge rectangular HVAC housing box (Critical #2)

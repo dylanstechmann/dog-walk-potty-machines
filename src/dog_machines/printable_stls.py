@@ -295,6 +295,8 @@ def validate_printable_stl_pack(payload: dict[str, Any], repo_root: Path) -> dic
 
     if payload.get("hardware_status") != "unmeasured":
         raise SchemaValidationError(f"{src}: hardware_status must remain 'unmeasured'")
+    if payload.get("fdm_build_volume_mm") != list(FDM_BUILD_VOLUME_MM):
+        raise SchemaValidationError(f"{src}: fdm_build_volume_mm mismatch")
     scad_path = repo_root / str(payload.get("scad_source", ""))
     if not scad_path.exists():
         raise SchemaValidationError(f"{src}: missing scad_source {payload.get('scad_source')!r}")
@@ -313,6 +315,23 @@ def validate_printable_stl_pack(payload: dict[str, Any], repo_root: Path) -> dic
         pname = spec.part_name
         if part.get("hardware_status") != "unmeasured":
             raise SchemaValidationError(f"{src}.{pname}: hardware_status must remain 'unmeasured'")
+        if part.get("machine_id") != spec.machine_id:
+            raise SchemaValidationError(f"{src}.{pname}: machine_id mismatch")
+        if part.get("material") != spec.material:
+            raise SchemaValidationError(f"{src}.{pname}: material mismatch")
+        if require_strict_int(part.get("qty_per_unit"), f"{src}.{pname}.qty_per_unit") != spec.qty_per_unit:
+            raise SchemaValidationError(f"{src}.{pname}: qty_per_unit mismatch")
+        expected_rel = f"fabrication/printables/{pname}.stl"
+        if part.get("stl_path") != expected_rel:
+            raise SchemaValidationError(f"{src}.{pname}: unexpected stl_path {part.get('stl_path')!r}")
+        expected_prof = {
+            "layer_height_mm": spec.layer_height_mm,
+            "perimeters": spec.perimeters,
+            "infill_pct": spec.infill_pct,
+            "supports_required": spec.supports_required,
+        }
+        if part.get("print_profile") != expected_prof:
+            raise SchemaValidationError(f"{src}.{pname}: print_profile mismatch")
         comps = require_strict_int(part.get("connected_components"), f"{src}.{pname}.connected_components")
         if comps != 1:
             raise SchemaValidationError(f"{src}.{pname}: expected single connected body (1), got {comps}")
@@ -322,6 +341,8 @@ def validate_printable_stl_pack(payload: dict[str, Any], repo_root: Path) -> dic
         tri_sum += tris
 
         b = part.get("bounds_mm", {})
+        min_x = require_finite_num(b.get("min_x"), f"{src}.{pname}.min_x")
+        min_y = require_finite_num(b.get("min_y"), f"{src}.{pname}.min_y")
         min_z = require_finite_num(b.get("min_z"), f"{src}.{pname}.min_z")
         sx = require_finite_num(b.get("size_x"), f"{src}.{pname}.size_x")
         sy = require_finite_num(b.get("size_y"), f"{src}.{pname}.size_y")
@@ -333,13 +354,32 @@ def validate_printable_stl_pack(payload: dict[str, Any], repo_root: Path) -> dic
                 f"{src}.{pname}: exceeds desktop FDM volume {FDM_BUILD_VOLUME_MM} mm: ({sx}, {sy}, {sz})"
             )
 
-        stl_path = repo_root / str(part.get("stl_path", ""))
+        stl_path = repo_root / expected_rel
         if not stl_path.exists():
             raise SchemaValidationError(f"{src}.{pname}: missing tracked STL {stl_path.name}")
+        fsize = require_strict_int(part.get("file_size_bytes"), f"{src}.{pname}.file_size_bytes")
+        if stl_path.stat().st_size != fsize:
+            raise SchemaValidationError(
+                f"{src}.{pname}: tracked STL size {stl_path.stat().st_size} != manifest {fsize}"
+            )
         mesh = parse_binary_stl(stl_path)
         if len(mesh.triangles) != tris:
             raise SchemaValidationError(
                 f"{src}.{pname}: tracked STL triangle count {len(mesh.triangles)} != manifest {tris}"
+            )
+        live_min, live_max = mesh.bounds_min_mm, mesh.bounds_max_mm
+        live_vals = (
+            round(live_min[0], 2),
+            round(live_min[1], 2),
+            round(live_min[2], 2),
+            round(live_max[0] - live_min[0], 2),
+            round(live_max[1] - live_min[1], 2),
+            round(live_max[2] - live_min[2], 2),
+        )
+        man_vals = (min_x, min_y, min_z, sx, sy, sz)
+        if any(abs(a - c) > 0.02 for a, c in zip(live_vals, man_vals)):
+            raise SchemaValidationError(
+                f"{src}.{pname}: live STL bounds {live_vals} != manifest {man_vals}"
             )
         live_comps = count_mesh_connected_components(mesh)
         if live_comps != 1:

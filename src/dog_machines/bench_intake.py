@@ -12,6 +12,7 @@ and ``human_review_required: true`` — bench qualification never authorizes liv
 from __future__ import annotations
 
 import argparse
+from datetime import datetime
 import json
 import sys
 from pathlib import Path
@@ -31,6 +32,7 @@ from dog_machines.schemas import (
     REQUIRED_STATUS_BOUNDARY,
     SchemaValidationError,
     require_finite_num,
+    require_strict_int,
     validate_status_boundary,
 )
 
@@ -202,6 +204,18 @@ def grade_bench_record(record: dict[str, Any], repo_root: Path | None = None) ->
         )
 
     canonical = build_blank_intake_template(mid, root)
+    if require_strict_int(record.get("schema_version"), f"{src}.schema_version") != 1:
+        raise SchemaValidationError(f"{src}: schema_version must be 1")
+    if record.get("code") != canonical["code"]:
+        raise SchemaValidationError(f"{src}: code mismatch (expected {canonical['code']!r})")
+    if record.get("cad_revision") != canonical["cad_revision"]:
+        raise SchemaValidationError(
+            f"{src}: cad_revision mismatch (expected {canonical['cad_revision']!r}, got {record.get('cad_revision')!r})"
+        )
+    hw_status = record.get("hardware_status")
+    if hw_status not in ("unmeasured", "measured"):
+        raise SchemaValidationError(f"{src}: invalid hardware_status {hw_status!r}")
+
     canon_by_tid = {p["test_id"]: p for p in canonical["protocols"]}
     rec_protos = record.get("protocols")
     if not isinstance(rec_protos, list) or len(rec_protos) != len(canonical["protocols"]):
@@ -223,6 +237,8 @@ def grade_bench_record(record: dict[str, Any], repo_root: Path | None = None) ->
         seen_tids.append(tid)
 
         cproto = canon_by_tid[tid]
+        if proto.get("target_criteria") != cproto["target_criteria"]:
+            raise SchemaValidationError(f"{src}.{tid}: target_criteria tamper detected")
         cmetrics = {m["metric_id"]: m for m in cproto["metrics"]}
         rmetrics = proto.get("metrics")
         if not isinstance(rmetrics, list) or len(rmetrics) != len(cmetrics):
@@ -262,12 +278,24 @@ def grade_bench_record(record: dict[str, Any], repo_root: Path | None = None) ->
                     m_verdict = "PASS" if val is True else "FAIL"
                 elif kind == "max":
                     fv = require_finite_num(val, f"{src}.{tid}.{m_id}")
+                    if fv < 0.0:
+                        raise SchemaValidationError(
+                            f"{src}.{tid}.{m_id}: physically invalid negative measurement {fv}"
+                        )
                     m_verdict = "PASS" if fv <= float(cm["limit"]) else "FAIL"
                 elif kind == "min":
                     fv = require_finite_num(val, f"{src}.{tid}.{m_id}")
+                    if fv < 0.0:
+                        raise SchemaValidationError(
+                            f"{src}.{tid}.{m_id}: physically invalid negative measurement {fv}"
+                        )
                     m_verdict = "PASS" if fv >= float(cm["limit"]) else "FAIL"
                 elif kind == "range":
                     fv = require_finite_num(val, f"{src}.{tid}.{m_id}")
+                    if fv < 0.0:
+                        raise SchemaValidationError(
+                            f"{src}.{tid}.{m_id}: physically invalid negative measurement {fv}"
+                        )
                     lo, hi = float(cm["limit"][0]), float(cm["limit"][1])
                     m_verdict = "PASS" if (lo <= fv <= hi) else "FAIL"
                 else:
@@ -305,15 +333,28 @@ def grade_bench_record(record: dict[str, Any], repo_root: Path | None = None) ->
             }
         )
 
-    # Any non-empty bench record claiming measurements MUST supply operator, date, and instrument IDs
+    # Any non-empty bench record claiming measurements MUST supply strict string operator, build ID, ISO-8601 UTC date, and instrument IDs
     if any_measured:
-        if not str(meta.get("operator_id", "")).strip():
-            raise SchemaValidationError(f"{src}: run_metadata.operator_id required for measured records")
-        if not str(meta.get("date_utc", "")).strip():
-            raise SchemaValidationError(f"{src}: run_metadata.date_utc required for measured records")
+        op_id = meta.get("operator_id")
+        if not isinstance(op_id, str) or not op_id.strip():
+            raise SchemaValidationError(f"{src}: run_metadata.operator_id must be a non-empty string")
+        build_id = meta.get("serial_or_build_id")
+        if not isinstance(build_id, str) or not build_id.strip():
+            raise SchemaValidationError(f"{src}: run_metadata.serial_or_build_id must be a non-empty string")
+        date_utc = meta.get("date_utc")
+        if not isinstance(date_utc, str) or not date_utc.strip():
+            raise SchemaValidationError(f"{src}: run_metadata.date_utc must be an ISO-8601 UTC string")
+        try:
+            parsed_dt = datetime.fromisoformat(date_utc.strip().replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise SchemaValidationError(f"{src}: invalid run_metadata.date_utc {date_utc!r}") from exc
+        if parsed_dt.tzinfo is None:
+            raise SchemaValidationError(f"{src}: run_metadata.date_utc must include timezone/UTC offset")
         insts = meta.get("instrument_ids")
         if not isinstance(insts, list) or not insts or not all(isinstance(x, str) and x.strip() for x in insts):
             raise SchemaValidationError(f"{src}: non-empty run_metadata.instrument_ids required for measured records")
+    elif hw_status != "unmeasured":
+        raise SchemaValidationError(f"{src}: blank record must keep hardware_status='unmeasured'")
 
     if failed_tids:
         overall = "FAIL"

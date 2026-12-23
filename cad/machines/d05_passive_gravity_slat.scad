@@ -25,16 +25,16 @@ module d05_frame() {
                 translate([190, 0, -10])
                     cube([540, 30, 88], center = true);
             }
-        translate([660, sy * 308, DECK_Z])
+        translate([712, sy * 298, DECK_Z])
             extrusion_beam_z(900 - DECK_Z - 18, 32);
-        translate([-220, sy * 308, DECK_Z])
+        translate([-220, sy * 298, DECK_Z])
             extrusion_beam_z(520, 32);
-        translate([220, sy * 308, 720])
-            cube([910, 30, 28], center = true);
+        translate([246, sy * 298, 720])
+            cube([964, 30, 28], center = true);
     }
-    translate([660, 0, 884])
-        cube([32, W - 32, 32], center = true);
-    for (px = [-710, -210, 240, 710]) {
+    translate([712, 0, 884])
+        cube([32, W - 52, 32], center = true);
+    for (px = [-710, -240, 240, 710]) {
         translate([px, 0, 40])
             cube([34, W - 64, 34], center = true);
     }
@@ -54,14 +54,16 @@ module d05_frame() {
         }
     }
     // Rev B: stepped front hub (Ø15 -> Ø20), C110 copper eddy flywheel & ventilated mesh guard shroud
-    translate([580, -315, 165])
+    // Centered on exact 3D front roller & DXF Ø42 mm sleeve bore axis (X = 596, Z = 169 mm),
+    // clearing front stanchion at (712, -298) by +6.1 mm radially and +2.0 mm axially.
+    translate([596, -315, 169])
         rotate([90, 0, 0])
             cylinder(h = 12, d = 32, center = true);
-    translate([580, -323, 165])
+    translate([596, -323, 169])
         rotate([90, 0, 0])
             cylinder(h = 8, r = 95, center = true);
     // Ventilated outer protective flywheel shroud ring + slotted front face (stays inside Y >= -339 mm)
-    translate([580, -327, 165])
+    translate([596, -327, 169])
         rotate([90, 0, 0])
             difference() {
                 cylinder(h = 22, r = 102, center = true);
@@ -70,7 +72,7 @@ module d05_frame() {
                     rotate([0, 0, a]) translate([99, 0, 0]) cube([14, 10, 14], center = true);
                 }
             }
-    translate([580, -337, 165])
+    translate([596, -337, 169])
         rotate([90, 0, 0])
             difference() {
                 cylinder(h = 3, r = 102, center = true);
@@ -91,9 +93,13 @@ module d05_belt() {
 }
 
 module d05_potty_gate() {
-    // Rev B: rotary odor trapdoor drum at Z = 152 mm + keyed Ø90 mm steel stop collar + outboard foot treadle
+    // Rev B: rotary odor trapdoor drum at Z = 152 mm + continuous Ø18 mm shaft through cheek + keyed Ø90 mm stop collar + outboard foot treadle
     translate([-440, 0, 0])
         rotary_odor_drum(wid_y = INNER_W - 14, z_center = 152, drum_r = 30);
+    // Extended continuous Ø18 mm rotary drive shaft linking drum (Y=-278), Ø90 stop collar (Y=-280), through cheek (Y=-302) to outboard crank (Y=-320)
+    translate([-440, -298, 152])
+        rotate([90, 0, 0])
+            cylinder(h = 56, r = 9, center = true);
     // Keyed Ø90 mm (r = 45 mm) steel stop collar for 14 mm POM-C deck-weight latch engagement (Z = 107..197)
     translate([-440, -280, 152])
         rotate([90, 0, 0])

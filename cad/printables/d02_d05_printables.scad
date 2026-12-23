@@ -40,26 +40,30 @@ module d02_radial_impeller_176mm() {
     }
 }
 
-// 2. D02 Under-Belt Glide Rail Saddle Clip (160 x 36 x 28 mm, POM-C / PETG-CF)
+// 2. D02 Under-Belt Glide Rail Saddle Clip (160 x 46 x 28 mm, POM-C / PETG-CF)
 module d02_underbelt_glide_rail_clip() {
     difference() {
         union() {
-            rounded_box_z0(160, 36, 8, 4);
-            // Central slide-rail spine (Z = 7..28) supporting 186.7 mm span UHMW wear strip
+            rounded_box_z0(160, 46, 8, 4);
+            // Central slide-rail spine (Z = 7..28, Y = -11..+11) supporting 186.7 mm span UHMW wear strip
             translate([0, 0, 7])
                 rounded_box_z0(136, 22, 21, 3);
         }
         // Top longitudinal UHMW insert channel (12 mm wide x 6 mm deep, breaking cleanly through Z = 28)
         translate([0, 0, 25])
             cube([142, 12, 8], center = true);
-        // 4 flanged M5 mounting bores
-        for (sx = [-64, 64], sy = [-10, 10]) {
+        // 4 flanged M5 mounting bores cleanly outboard of central spine (|Y| = 14.3..19.7 > 11 mm)
+        for (sx = [-64, 64], sy = [-17, 17]) {
             translate([sx, sy, -1]) cylinder(h = 12, d = 5.4);
         }
-        // Central drainage lightening pass-through
+        // Central 45-deg self-supporting teardrop drainage pass-through (zero flat overhang)
         translate([0, 0, 14])
             rotate([90, 0, 0])
-                cylinder(h = 40, d = 10, center = true);
+                linear_extrude(height = 40, center = true)
+                    hull() {
+                        circle(d = 9);
+                        translate([0, 6.2]) square([0.8, 0.8], center = true);
+                    }
     }
 }
 
@@ -136,94 +140,101 @@ module d05_weight_interlock_latch_14mm() {
         }
 }
 
-// 6. D05 Curved Under-Slat Glide Rail Segment (190 x 34 x 32 mm, POM-C / PETG-CF)
+// 6. D05 Curved Under-Slat Glide Rail Segment (190 x 38 x 32 mm, POM-C / PETG-CF)
 module d05_curved_glide_rail_segment() {
     difference() {
         union() {
-            rounded_box_z0(190, 34, 8, 4);
-            // Parabolic contoured support rib matching D05 curved slat deck (180 mm clear span)
+            rounded_box_z0(190, 38, 8, 4);
+            // Symmetric parabolic contoured support rib (Y = -7..+7) matching D05 curved slat deck (180 mm span)
             for (i = [0 : 7]) {
                 x0 = -82 + i * 20;
                 x1 = x0 + 20;
                 z0 = 18 + 14 * pow(i / 8.0, 2);
                 z1 = 18 + 14 * pow((i + 1) / 8.0, 2);
                 hull() {
-                    translate([x0, 0, 7]) cube([8, 18, z0 - 7], center = false);
-                    translate([x1, 0, 7]) cube([8, 18, z1 - 7], center = false);
+                    translate([x0, -7, 7]) cube([8, 14, z0 - 7], center = false);
+                    translate([x1, -7, 7]) cube([8, 14, z1 - 7], center = false);
                 }
             }
-            // Centered spine reinforcement rib
-            translate([-82, -9, 7]) cube([168, 18, 11]);
+            // Centered spine reinforcement rib (Y = -7..+7)
+            translate([-82, -7, 7]) cube([168, 14, 11]);
         }
-        // Center alignment weight-saving slots & 4 M5 base bores
+        // 8 flanged M5 base bores cleanly outboard of central rib (|Y| = 10.8..16.2 > 7 mm)
         for (px = [-78, -26, 26, 78]) {
-            translate([px, -11, -1]) cylinder(h = 12, d = 5.4);
-            translate([px,  11, -1]) cylinder(h = 12, d = 5.4);
+            translate([px, -13.5, -1]) cylinder(h = 12, d = 5.4);
+            translate([px,  13.5, -1]) cylinder(h = 12, d = 5.4);
         }
     }
 }
 
-// 7. D05 Eddy-Brake Dual-Halbach Magnet Caliper Carrier (112 x 68 x 46 mm, PETG-CF)
+// 7. D05 Eddy-Brake Dual-Halbach Magnet Caliper Carrier (124 x 68 x 46 mm, PETG-CF)
 module d05_eddy_caliper_magnet_carrier() {
     difference() {
         union() {
-            // Slotted adjustment base (Z = 0..10)
-            rounded_box_z0(112, 68, 10, 5);
-            // Twin vertical U-caliper jaws straddling 6 mm C110 copper flywheel (14 mm air-gap channel)
+            // Slotted adjustment base (Z = 0..10, X = -62..+62)
+            rounded_box_z0(124, 68, 10, 5);
+            // Twin vertical U-caliper jaws (X = -32..+32) straddling 6 mm C110 copper flywheel (14 mm channel)
             for (sy = [-16, 16]) {
                 translate([0, sy, 9])
                     rounded_box_z0(64, 18, 37, 3);
             }
-            // Top bridge linking both jaws cleanly into one rigid single-body U-yoke (Z = 38..46)
-            translate([0, 0, 38])
-                rounded_box_z0(64, 50, 8, 3);
         }
-        // 14 mm central copper-disc air-gap pass-through channel (Z = 10..38)
-        translate([0, 0, 24])
-            cube([70, 14, 28], center = true);
-        // Twin opposing 25 x 12 x 6 mm neodymium magnet pockets opening into central disc channel
+        // 14 mm central copper-disc air-gap pass-through channel (open top, Z = 10..48)
+        translate([0, 0, 29])
+            cube([70, 14, 38], center = true);
+        // Twin opposing open-top vertical drop-in neodymium magnet pockets (Z = 14..48, zero flat roof overhang)
         for (sy = [-9.5, 9.5]) {
-            translate([0, sy, 24])
-                cube([26, 7, 14], center = true);
+            translate([0, sy, 31])
+                cube([26, 7, 36], center = true);
         }
-        // Top M8 adjustment thumb-screw bore
-        translate([0, 0, 36]) cylinder(h = 14, d = 8.4);
-        // 2 base radial adjustment slots
-        for (sx = [-38, 38]) {
+        // Lateral 45-deg teardrop M4 magnet-retention clamp screw bores through outer jaw walls (zero flat overhang)
+        translate([0, 0, 26])
+            rotate([90, 0, 0])
+                linear_extrude(height = 60, center = true)
+                    hull() {
+                        circle(d = 4.2);
+                        translate([0, 3.0]) square([0.6, 0.6], center = true);
+                    }
+        // 2 base radial adjustment slots cleanly outboard of caliper jaws (|X| = 42..54 > 32 mm)
+        for (sx = [-48, 48]) {
             translate([sx, 0, -1])
                 linear_extrude(height = 14)
-                    offset(r = 3) offset(delta = -3) square([16, 36], center = true);
+                    offset(r = 3) offset(delta = -3) square([12, 36], center = true);
         }
     }
 }
 
-// 8. D05 Tool-Free Passive 0.9 kg Charcoal Chimney Cassette (120 x 180 x 140 mm, PETG-CF)
+// 8. D05 Tool-Free Passive 0.9 kg Charcoal Chimney Cassette (128 x 192 x 134 mm, PETG-CF, zero overhangs)
 module d05_charcoal_chimney_cartridge() {
     difference() {
         union() {
-            // Perimeter gasket flange seated flat at Z = 0..8
-            rounded_box_z0(120, 180, 8, 6);
-            // Main charcoal cassette walls (Z = 6..126, 7 mm perimeter rim at Y = +/-77..+/-84)
+            // Perimeter gasket flange seated flat at Z = 0..8 (128 x 188 mm so corner M5 bores clear walls)
+            rounded_box_z0(128, 188, 8, 6);
+            // Main charcoal cassette walls (Z = 6..126)
             translate([0, 0, 6])
                 rounded_box_z0(108, 168, 120, 5);
-            // Integrated top pull-handle arch anchored cleanly onto the solid Y = +/-80.5 rim walls (Z = 122..140)
-            for (sy = [-80.5, 80.5]) {
-                translate([0, sy, 122])
-                    rounded_box_z0(24, 7, 18, 2);
+            // Twin 45-deg self-supporting flared top finger-grip tabs anchored inside Y=77..84 wall (zero overhang)
+            for (sy = [-1, 1]) {
+                hull() {
+                    translate([0, sy * 80.5, 114]) cube([64, 7, 2], center = true);
+                    translate([0, sy * 91, 126]) cube([64, 10, 8], center = true);
+                }
+                translate([0, sy * 91, 130]) cube([64, 10, 8], center = true);
             }
-            translate([0, 0, 132])
-                rounded_box_z0(24, 168, 8, 3);
         }
-        // Hollow interior media chamber (5 mm X walls, 7 mm Y walls: stays strictly inside Y = +/-77)
+        // Hollow interior media chamber (5 mm X walls, 7 mm Y walls)
         translate([0, 0, 8])
-            rounded_box_z0(98, 154, 122, 4);
-        // Passive louvered airflow slots on front & rear faces (retains 4 mm charcoal pellets via mesh screen)
-        for (pz = [24, 48, 72, 96]) {
-            translate([0, 0, pz])
-                cube([122, 124, 10], center = true);
+            rounded_box_z0(98, 154, 128, 4);
+        // Vertical passive airflow louver slots with true sharp 45-deg teardrop crowns (zero flat ceilings)
+        for (py = [-52, -26, 0, 26, 52]) {
+            hull() {
+                translate([0, py, 22]) cube([122, 10, 4], center = true);
+                translate([0, py, 94]) cube([122, 10, 4], center = true);
+                translate([0, py, 101]) cube([122, 0.1, 0.1], center = true);
+            }
         }
-        // 4 corner flange alignment bores
-        for (sx = [-52, 52], sy = [-82, 82]) {
+        // 4 corner flange alignment bores cleanly outboard of 108 x 168 mm cassette walls (|X| > 54, |Y| > 84)
+        for (sx = [-58, 58], sy = [-88, 88]) {
             translate([sx, sy, -1]) cylinder(h = 12, d = 5.4);
         }
     }
