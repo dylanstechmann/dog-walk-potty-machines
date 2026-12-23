@@ -65,7 +65,8 @@ class TestOpenScadD01ToD03(unittest.TestCase):
                             f"{mid}: moving parts {p1} and {p2} overlap by {ov:.1f} mm",
                         )
 
-                    # D02 Rev B/C: production HDPE waste drawer is 80 mm tall at Z=36..116 mm (aligned to DXF bay Z=34..118)
+                    # D02 Rev B/C: production HDPE waste drawer is 80 mm tall at Z=36..116 mm (aligned to DXF bay Z=34..118),
+                    # clears d02_frame sump pan (Z<=34 mm), and rail crossbars clear d02_belt side rails (|Y|>=282 mm)
                     if mid == "d02":
                         drawer_h = pb["waste_drawer"]["max"][2] - pb["waste_drawer"]["min"][2]
                         self.assertAlmostEqual(
@@ -80,6 +81,30 @@ class TestOpenScadD01ToD03(unittest.TestCase):
                             delta=1.0,
                             msg=f"D02 Rev C waste_drawer min_z expected 36 mm (DXF bay datum), got {pb['waste_drawer']['min'][2]:.1f}",
                         )
+                        from dog_machines.stl_to_glb import parse_binary_stl
+
+                        frame_stl = out_dir / "d02_frame_chk.stl"
+                        export_scad_part_stl(
+                            REPO_ROOT / "cad" / "machines" / "d02_underdeck_washdown.scad",
+                            "frame",
+                            frame_stl,
+                        )
+                        fmesh = parse_binary_stl(frame_stl)
+                        # Check no frame geometry AABB overlaps the drawer bay (X in [-495,-185], |Y|<260, Z in [34.5,117.5])
+                        # or pierces d02_belt side rails (X in [-510,640], |Y| in [282.5,297.5], Z in [185,251])
+                        for (v0, v1, v2) in fmesh.triangles:
+                            tx0, tx1 = min(v0[0], v1[0], v2[0]), max(v0[0], v1[0], v2[0])
+                            ty0, ty1 = min(v0[1], v1[1], v2[1]), max(v0[1], v1[1], v2[1])
+                            tz0, tz1 = min(v0[2], v1[2], v2[2]), max(v0[2], v1[2], v2[2])
+                            if tx1 > -495.0 and tx0 < -185.0 and ty1 > -260.0 and ty0 < 260.0 and tz1 > 34.5 and tz0 < 117.5:
+                                self.fail(
+                                    f"D02 frame sump/structure intrudes into waste_drawer bay: tri Z=[{tz0:.1f},{tz1:.1f}]"
+                                )
+                            if tx1 > -510.0 and tx0 < 640.0 and tz1 > 185.0 and tz0 < 251.0:
+                                if (ty1 > 282.5 and ty0 < 297.5) or (ty1 > -297.5 and ty0 < -282.5):
+                                    self.fail(
+                                        f"D02 frame rail crossbar pierces d02_belt side rail: tri X=[{tx0:.1f},{tx1:.1f}] Y=[{ty0:.1f},{ty1:.1f}] Z=[{tz0:.1f},{tz1:.1f}]"
+                                    )
 
                     # D03 potty_gate and belt must clear the rear wall cabinet (X >= -360 mm)
                     if mid == "d03":

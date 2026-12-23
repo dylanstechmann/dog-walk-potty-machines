@@ -96,6 +96,33 @@ class TestOpenScadD04ToD06(unittest.TestCase):
                         self.assertIn("translate([596,", scad_txt)
                         self.assertIn("translate([712,", scad_txt)
 
+                        # Rev C: D05 frame tie-bars must NOT pierce d05_belt side rails (|Y| in [273,287], Z in [166,182])
+                        # AND front tie-bar riser at X=545, Y=+/-90 must bridge up to seat curved glide rail (Z>=196)
+                        d05_frame_stl = out_dir / "d05_frame_chk.stl"
+                        export_scad_part_stl(
+                            REPO_ROOT / "cad" / "machines" / "d05_passive_gravity_slat.scad",
+                            "frame",
+                            d05_frame_stl,
+                        )
+                        d05_fmesh = parse_binary_stl(d05_frame_stl)
+                        front_riser_found = False
+                        for (v0, v1, v2) in d05_fmesh.triangles:
+                            tx0, tx1 = min(v0[0], v1[0], v2[0]), max(v0[0], v1[0], v2[0])
+                            ty0, ty1 = min(v0[1], v1[1], v2[1]), max(v0[1], v1[1], v2[1])
+                            tz0, tz1 = min(v0[2], v1[2], v2[2]), max(v0[2], v1[2], v2[2])
+                            if tx1 > -195.0 and tx0 < 615.0 and tz1 > 137.0 and tz0 < 203.0:
+                                if (ty1 > 273.5 and ty0 < 286.5) or (ty1 > -286.5 and ty0 < -273.5):
+                                    self.fail(
+                                        f"D05 frame tie-bar pierces d05_belt side rail: tri X=[{tx0:.1f},{tx1:.1f}] Y=[{ty0:.1f},{ty1:.1f}] Z=[{tz0:.1f},{tz1:.1f}]"
+                                    )
+                            if tx1 >= 534.5 and tx0 <= 555.5 and tz0 <= 182.5 and tz1 >= 196.5:
+                                if (ty1 >= 79.5 and ty0 <= 100.5) or (ty1 >= -100.5 and ty0 <= -79.5):
+                                    front_riser_found = True
+                        self.assertTrue(
+                            front_riser_found,
+                            "D05 front tie-bar at X=545 must include Z=182..197 riser pedestal seating curved glide rail",
+                        )
+
                     # Spinning odor_fan impeller must stay compact (< 280 mm max span),
                     # never bundling a huge rectangular HVAC housing box (Critical #2)
                     fan_span = [

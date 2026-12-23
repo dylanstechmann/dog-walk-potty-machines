@@ -53,6 +53,21 @@ class TestPrintableStlPack(unittest.TestCase):
             delta=0.1,
             msg=f"d05_curved_glide_rail_segment must be Y-symmetric, got {rail_b}",
         )
+        # Rev C: d05_weight_interlock_latch_14mm uses r=4 outer corner matching CNC DXF (bottom hook lip >= X=+64.5 at Y=-40)
+        latch_mesh = parse_binary_stl(REPO_ROOT / parts_by_name["d05_weight_interlock_latch_14mm"]["stl_path"])
+        bottom_lip_xs = [
+            v[0]
+            for tri in latch_mesh.triangles
+            for v in tri
+            if v[1] <= -39.5 and v[0] >= 54.0
+        ]
+        self.assertTrue(bottom_lip_xs, "Missing bottom hook lip vertices on d05_weight_interlock_latch_14mm")
+        self.assertGreaterEqual(
+            max(bottom_lip_xs),
+            64.5,
+            f"d05_weight_interlock_latch_14mm must use r=4 corner (>=65.5 mm lip), got max X={max(bottom_lip_xs):.2f}",
+        )
+
         for pname in (
             "d02_underbelt_glide_rail_clip",
             "d05_curved_glide_rail_segment",

@@ -260,54 +260,60 @@ def _build_d02_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "block_id": "TB1",
             "title": "Isolated Mains AC Input Strip (IP54 Barriered, Qualified Review Required)",
             "domain_id": "DOM-SUPPLY",
-            "voltage_rating": "120 V AC GFCI-protected upstream only -> F1 5 A fuse -> IEC Class II PSU",
+            "voltage_rating": "120 V AC GFCI-protected upstream only -> F1 5 A DIN fuse holder -> IEC Class II PSU",
             "color_code": "Gray / Barriered AC Cover",
             "terminals": [
-                {"terminal": "TB1:1", "signal": "AC-L (via F1 5 A slow-blow)", "connected_wires": ["W-D02-01"]},
+                {"terminal": "TB1:1", "signal": "AC-L (via F1 5 A DIN fuse holder)", "connected_wires": ["W-D02-01"]},
                 {"terminal": "TB1:2", "signal": "AC-N (return to GFCI cord)", "connected_wires": ["W-D02-02"]},
             ],
         },
         {
             "block_id": "TB2",
-            "title": "Unswitched 24 V DC SELV Main Bus, Continuous Odor Rail & LPS Logic Feed",
+            "title": "Unswitched 24 V DC SELV Bus, Odor Rail, KSAFE1 Coil Supply & Isolated 5 V LPS Logic",
             "domain_id": "DOM-SUPPLY",
-            "voltage_rating": "24 V DC SELV (UL 62368-1 ES1, 12 A max) + < 100 VA UL Class 2 / LPS 5 V logic tap",
-            "color_code": "Amber (+24 V) / Blue (0 V)",
+            "voltage_rating": "24 V DC SELV (UL 62368-1 ES1, 12 A max) + isolated < 100 VA UL Class 2 / LPS 5 V buck feed",
+            "color_code": "Amber (+24 V) / Blue (0 V Star-Point) / Slate (5 V LPS)",
             "terminals": [
-                {"terminal": "TB2:1", "signal": "+24 V Main Bus (via F2 15 A)", "connected_wires": ["W-D02-03"]},
-                {"terminal": "TB2:2", "signal": "0 V SELV Common", "connected_wires": ["W-D02-04"]},
-                {"terminal": "TB2:3", "signal": "+24 V Continuous Odor Fan (via F3 3 A)", "connected_wires": ["W-D02-05"]},
-                {"terminal": "TB2:4", "signal": "0 V Odor Fan Return", "connected_wires": ["W-D02-06"]},
-                {"terminal": "TB2:5", "signal": "+24 V Hardware-STO Chain Supply (via F5 1 A)", "connected_wires": ["W-D02-07"]},
-                {"terminal": "TB2:6", "signal": "Isolated 5 V LPS Command Bus (via F4 0.5 A)", "connected_wires": ["W-D02-18"]},
+                {"terminal": "TB2:1", "signal": "+24 V Main Power Bus (via F2 15 A DIN fuse)", "connected_wires": ["W-D02-03"]},
+                {"terminal": "TB2:2", "signal": "0 V SELV Star-Point Bus (14 AWG trunk from TB4:0V bar)", "connected_wires": ["W-D02-04"]},
+                {"terminal": "TB2:3", "signal": "+24 V Continuous Odor Fan (via F3 3 A DIN fuse)", "connected_wires": ["W-D02-07"]},
+                {"terminal": "TB2:4", "signal": "0 V Odor Fan Return", "connected_wires": ["W-D02-08"]},
+                {"terminal": "TB2:5", "signal": "+24 V KSAFE1 Relay Coil Supply A1 (via F5 1 A DIN fuse)", "connected_wires": ["W-D02-05"]},
+                {"terminal": "TB2:6", "signal": "0 V KSAFE1 Relay Coil Return A2", "connected_wires": ["W-D02-06"]},
+                {"terminal": "TB2:7", "signal": "+24 V -> 5 V UL Class 2 / LPS Buck Supply In (via F4 0.5 A)", "connected_wires": ["W-D02-22"]},
+                {"terminal": "TB2:8", "signal": "0 V Isolated 5 V LPS Buck Return", "connected_wires": ["W-D02-23"]},
+                {"terminal": "TB2:9", "signal": "Isolated Optocoupled MCU1 -> BELT_M EN_PWM Signal Pair (non-safety)", "connected_wires": ["W-D02-24"]},
             ],
         },
         {
             "block_id": "TB3",
-            "title": "Zero-Software Hardware-STO Dual-Channel Interlock Strip (OCC1 + PAW1 -> KSAFE1)",
+            "title": "Zero-Software Dual-Channel Series STO Strip (S11->OCC1->PAW1->S12 & S21->OCC1->PAW1->S22)",
             "domain_id": "DOM-STO",
-            "voltage_rating": "24 V DC 1 A fused dual-channel NC safety loop (strictly isolated from MCU1)",
+            "voltage_rating": "24 V DC cross-fault monitored dual-channel NC safety loop (strictly isolated from MCU1)",
             "color_code": "Crimson / Safety Red",
             "terminals": [
-                {"terminal": "TB3:1", "signal": "STO +24 V Feed -> OCC1 Ch1/Ch2 NC In", "connected_wires": ["W-D02-07"]},
-                {"terminal": "TB3:2", "signal": "OCC1 Ch1 NC Return -> KSAFE1 S11/S12", "connected_wires": ["W-D02-08"]},
-                {"terminal": "TB3:3", "signal": "OCC1 Ch2 NC Return -> KSAFE1 S21", "connected_wires": ["W-D02-09"]},
-                {"terminal": "TB3:4", "signal": "PAW1 Apron/E-Stop NC Series -> KSAFE1 S22/A1", "connected_wires": ["W-D02-10"]},
+                {"terminal": "TB3:1", "signal": "STO Ch1 Pulse Out (KSAFE1:S11 -> OCC1:CH1_NC_IN)", "connected_wires": ["W-D02-09"]},
+                {"terminal": "TB3:2", "signal": "STO Ch1 Mid-Series (OCC1:CH1_NC_OUT -> PAW1:CH1_NC_IN)", "connected_wires": ["W-D02-10"]},
+                {"terminal": "TB3:3", "signal": "STO Ch1 Monitor Return (PAW1:CH1_NC_OUT -> KSAFE1:S12)", "connected_wires": ["W-D02-11"]},
+                {"terminal": "TB3:4", "signal": "STO Ch2 Pulse Out (KSAFE1:S21 -> OCC1:CH2_NC_IN)", "connected_wires": ["W-D02-12"]},
+                {"terminal": "TB3:5", "signal": "STO Ch2 Mid-Series (OCC1:CH2_NC_OUT -> PAW1:CH2_NC_IN)", "connected_wires": ["W-D02-13"]},
+                {"terminal": "TB3:6", "signal": "STO Ch2 Monitor Return (PAW1:CH2_NC_OUT -> KSAFE1:S22)", "connected_wires": ["W-D02-14"]},
             ],
         },
         {
             "block_id": "TB4",
-            "title": "KSAFE1-Switched Actuator & TFUSE1-Protected Washdown Bus (DOM-ACT)",
+            "title": "KSAFE1-Switched Actuator & Separate TFUSE1-Protected Washdown Bus (DOM-ACT)",
             "domain_id": "DOM-ACT",
-            "voltage_rating": "24 V DC SELV switched upstream by KSAFE1 NO contacts (0 V when OCC1/PAW1 open)",
-            "color_code": "Sky Blue (+24 V Switched) / Dark Blue (0 V)",
+            "voltage_rating": "24 V DC SELV switched upstream by KSAFE1 NO contacts (0 V when OCC1 or PAW1 opens)",
+            "color_code": "Sky Blue (+24 V Switched) / Crimson (TFUSE1) / Dark Blue (0 V Bridged)",
             "terminals": [
-                {"terminal": "TB4:1", "signal": "Switched Belt +24 V (via F6 10 A)", "connected_wires": ["W-D02-11"]},
-                {"terminal": "TB4:2", "signal": "Belt 0 V Return", "connected_wires": ["W-D02-12"]},
-                {"terminal": "TB4:3", "signal": "Switched Scraper +24 V (via F7 5 A)", "connected_wires": ["W-D02-13"]},
-                {"terminal": "TB4:4", "signal": "Scraper 0 V Return", "connected_wires": ["W-D02-14"]},
-                {"terminal": "TB4:5", "signal": "Switched Wash Feed -> TFUSE1 40 C Cutoff (via F8 10 A)", "connected_wires": ["W-D02-15"]},
-                {"terminal": "TB4:6", "signal": "Wash Heater/Solenoid 0 V Return", "connected_wires": ["W-D02-17"]},
+                {"terminal": "TB4:1", "signal": "Switched Belt +24 V (via F6 10 A DIN fuse)", "connected_wires": ["W-D02-15"]},
+                {"terminal": "TB4:2", "signal": "Belt 0 V Return (bridged to TB4 0 V comb bar)", "connected_wires": ["W-D02-16"]},
+                {"terminal": "TB4:3", "signal": "Switched Scraper +24 V (via F7 5 A DIN fuse)", "connected_wires": ["W-D02-17"]},
+                {"terminal": "TB4:4", "signal": "Scraper 0 V Return (bridged to TB4 0 V comb bar)", "connected_wires": ["W-D02-18"]},
+                {"terminal": "TB4:5", "signal": "Switched Wash Feed Upstream of TFUSE1 ONLY (via F8 10 A DIN fuse)", "connected_wires": ["W-D02-19"]},
+                {"terminal": "TB4:6", "signal": "Thermal-Gated Wash Supply Strictly Downstream of TFUSE1:OUT", "connected_wires": ["W-D02-20"]},
+                {"terminal": "TB4:7", "signal": "Wash Heater/Solenoid 0 V Return (bridged to TB4 0 V comb bar)", "connected_wires": ["W-D02-21"]},
             ],
         },
     ]
@@ -325,7 +331,7 @@ def _build_d02_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             circuit_max_current_a=2.5,
             fuse_id="F1",
             fuse_rating_a=5.0,
-            insulation_color="Black (UL 1015 600V)",
+            insulation_color="Black (UL 1015 105 C 600 V)",
             termination="1.5 mm^2 insulated bootlace ferrule",
             routing_note="Keep strictly inside IP54 barriered mains compartment; >= 8 mm creepage from SELV.",
         ),
@@ -341,7 +347,7 @@ def _build_d02_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             circuit_max_current_a=2.5,
             fuse_id="F1",
             fuse_rating_a=5.0,
-            insulation_color="White (UL 1015 600V)",
+            insulation_color="White (UL 1015 105 C 600 V)",
             termination="1.5 mm^2 insulated bootlace ferrule",
             routing_note="Route paired with W-D02-01 inside strain-relieved mains gland.",
         ),
@@ -358,27 +364,59 @@ def _build_d02_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             fuse_id="F2",
             fuse_rating_a=15.0,
             insulation_color="Brown/Red (SELV +24V)",
-            termination="2.5 mm^2 insulated bootlace ferrule + bridge bar",
-            routing_note="Main SELV feeder sized >= 1.25x 12 A PSU rating (20 A ampacity) and >= 15 A F2 fuse.",
+            termination="2.5 mm^2 insulated bootlace ferrule + DIN bridge bar",
+            routing_note="Main SELV feeder sized >= 1.25x 12 A PSU rating (20 A UL 1015 105 C) and >= 15 A F2 DIN fuse.",
         ),
         _wire(
             wire_id="W-D02-04",
             net_id="NET-D02-PWR",
-            from_component="PSU1",
-            from_terminal="0V",
+            from_component="TB4",
+            from_terminal="0V_COMB_BAR",
             via_terminal_block="TB2:2",
-            to_component="KSAFE1",
-            to_terminal="A2",
+            to_component="PSU1",
+            to_terminal="0V",
             awg=14,
             circuit_max_current_a=12.0,
             fuse_id="F2",
             fuse_rating_a=15.0,
-            insulation_color="Blue (SELV 0V)",
-            termination="2.5 mm^2 insulated bootlace ferrule",
-            routing_note="Star-point 0 V common return tying PSU1 to TB2 distribution rail and KSAFE1 A2.",
+            insulation_color="Blue (SELV 0V Star Trunk)",
+            termination="2.5 mm^2 insulated bootlace ferrule + DIN bridge bar",
+            routing_note="Dedicated 14 AWG 12 A star-point 0 V trunk linking bridged TB4:2/4/7 actuator returns back to PSU1:0V.",
         ),
         _wire(
             wire_id="W-D02-05",
+            net_id="NET-D02-PWR",
+            from_component="PSU1",
+            from_terminal="+24V_BUS",
+            via_terminal_block="TB2:5",
+            to_component="KSAFE1",
+            to_terminal="A1",
+            awg=20,
+            circuit_max_current_a=0.2,
+            fuse_id="F5",
+            fuse_rating_a=1.0,
+            insulation_color="Red/Orange (KSAFE1 Coil +24V)",
+            termination="0.5 mm^2 insulated ferrule",
+            routing_note="Dedicated 1 A F5-fused supply feeding force-guided safety relay coil A1 (independent of MCU1).",
+        ),
+        _wire(
+            wire_id="W-D02-06",
+            net_id="NET-D02-PWR",
+            from_component="KSAFE1",
+            from_terminal="A2",
+            via_terminal_block="TB2:6",
+            to_component="PSU1",
+            to_terminal="0V_BUS",
+            awg=20,
+            circuit_max_current_a=0.2,
+            fuse_id="F5",
+            fuse_rating_a=1.0,
+            insulation_color="Blue/Red (KSAFE1 Coil 0V)",
+            termination="0.5 mm^2 insulated ferrule",
+            routing_note="Dedicated KSAFE1 coil A2 return to TB2 0 V star bus (separated from 12 A actuator return trunk).",
+        ),
+        _wire(
+            wire_id="W-D02-07",
             net_id="NET-D02-FAN",
             from_component="PSU1",
             from_terminal="+24V_BUS",
@@ -394,7 +432,7 @@ def _build_d02_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             routing_note="Unswitched continuous 28 W odor rail; remains active when KSAFE1 opens on occupancy.",
         ),
         _wire(
-            wire_id="W-D02-06",
+            wire_id="W-D02-08",
             net_id="NET-D02-FAN",
             from_component="FAN1",
             from_terminal="0V",
@@ -410,71 +448,103 @@ def _build_d02_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             routing_note="Route along rear dry cable duct clear of washdown spray zone.",
         ),
         _wire(
-            wire_id="W-D02-07",
+            wire_id="W-D02-09",
             net_id="NET-D02-OCC",
-            from_component="PSU1",
-            from_terminal="+24V_STO",
+            from_component="KSAFE1",
+            from_terminal="S11",
             via_terminal_block="TB3:1",
             to_component="OCC1",
-            to_terminal="CH1_CH2_NC_IN",
+            to_terminal="CH1_NC_IN",
             awg=20,
-            circuit_max_current_a=0.2,
+            circuit_max_current_a=0.1,
             fuse_id="F5",
             fuse_rating_a=1.0,
-            insulation_color="Red/Yellow (STO Feed)",
+            insulation_color="Red/Yellow (STO Ch1 Pulse)",
             termination="0.5 mm^2 insulated ferrule + splash-sealed 4-pin M12",
-            routing_note="Feeds all 4 corner load-cell NC safety relays inside d02_load_cell_isolation_mount.",
+            routing_note="KSAFE1 Ch1 test-pulse output feeding OCC1 dual-NC corner load-cell safety channel 1.",
         ),
         _wire(
-            wire_id="W-D02-08",
+            wire_id="W-D02-10",
             net_id="NET-D02-OCC",
             from_component="OCC1",
             from_terminal="CH1_NC_OUT",
             via_terminal_block="TB3:2",
-            to_component="KSAFE1",
-            to_terminal="S11/S12",
+            to_component="PAW1",
+            to_terminal="CH1_NC_IN",
             awg=20,
-            circuit_max_current_a=0.2,
+            circuit_max_current_a=0.1,
             fuse_id="F5",
             fuse_rating_a=1.0,
-            insulation_color="Red/Yellow (STO Ch1)",
+            insulation_color="Red/Yellow (STO Ch1 Series)",
             termination="0.5 mm^2 insulated ferrule",
-            routing_note="Redundant STO channel 1; opens passively whenever >= 5 kg dog stands on deck.",
-        ),
-        _wire(
-            wire_id="W-D02-09",
-            net_id="NET-D02-OCC",
-            from_component="OCC1",
-            from_terminal="CH2_NC_OUT",
-            via_terminal_block="TB3:3",
-            to_component="KSAFE1",
-            to_terminal="S21",
-            awg=20,
-            circuit_max_current_a=0.2,
-            fuse_id="F5",
-            fuse_rating_a=1.0,
-            insulation_color="Red/Violet (STO Ch2)",
-            termination="0.5 mm^2 insulated ferrule",
-            routing_note="Cross-fault monitored second NC channel; physically separated from Ch1 sleeve.",
-        ),
-        _wire(
-            wire_id="W-D02-10",
-            net_id="NET-D02-INT2",
-            from_component="PAW1",
-            from_terminal="ESTOP_APRON_NC",
-            via_terminal_block="TB3:4",
-            to_component="KSAFE1",
-            to_terminal="S22/A1",
-            awg=20,
-            circuit_max_current_a=0.2,
-            fuse_id="F5",
-            fuse_rating_a=1.0,
-            insulation_color="Red/Black (E-Stop/Apron)",
-            termination="0.5 mm^2 insulated ferrule",
-            routing_note="Series front/rear roller apron NC + latching E-stop mushroom dropping KSAFE1 coil.",
+            routing_note="Series STO Ch1 link from OCC1 into PAW1 roller-apron & E-stop Ch1 NC contacts.",
         ),
         _wire(
             wire_id="W-D02-11",
+            net_id="NET-D02-INT2",
+            from_component="PAW1",
+            from_terminal="CH1_NC_OUT",
+            via_terminal_block="TB3:3",
+            to_component="KSAFE1",
+            to_terminal="S12",
+            awg=20,
+            circuit_max_current_a=0.1,
+            fuse_id="F5",
+            fuse_rating_a=1.0,
+            insulation_color="Red/Black (STO Ch1 Return)",
+            termination="0.5 mm^2 insulated ferrule",
+            routing_note="Completes Ch1 NC loop to KSAFE1:S12; either >= 5 kg occupancy OR PAW1/E-stop opens Ch1.",
+        ),
+        _wire(
+            wire_id="W-D02-12",
+            net_id="NET-D02-OCC",
+            from_component="KSAFE1",
+            from_terminal="S21",
+            via_terminal_block="TB3:4",
+            to_component="OCC1",
+            to_terminal="CH2_NC_IN",
+            awg=20,
+            circuit_max_current_a=0.1,
+            fuse_id="F5",
+            fuse_rating_a=1.0,
+            insulation_color="Red/Violet (STO Ch2 Pulse)",
+            termination="0.5 mm^2 insulated ferrule + splash-sealed 4-pin M12",
+            routing_note="Cross-fault monitored Ch2 test-pulse output routed in separate sleeve from Ch1.",
+        ),
+        _wire(
+            wire_id="W-D02-13",
+            net_id="NET-D02-OCC",
+            from_component="OCC1",
+            from_terminal="CH2_NC_OUT",
+            via_terminal_block="TB3:5",
+            to_component="PAW1",
+            to_terminal="CH2_NC_IN",
+            awg=20,
+            circuit_max_current_a=0.1,
+            fuse_id="F5",
+            fuse_rating_a=1.0,
+            insulation_color="Red/Violet (STO Ch2 Series)",
+            termination="0.5 mm^2 insulated ferrule",
+            routing_note="Series STO Ch2 link from OCC1 into PAW1 redundant second NC pole.",
+        ),
+        _wire(
+            wire_id="W-D02-14",
+            net_id="NET-D02-INT2",
+            from_component="PAW1",
+            from_terminal="CH2_NC_OUT",
+            via_terminal_block="TB3:6",
+            to_component="KSAFE1",
+            to_terminal="S22",
+            awg=20,
+            circuit_max_current_a=0.1,
+            fuse_id="F5",
+            fuse_rating_a=1.0,
+            insulation_color="Red/White (STO Ch2 Return)",
+            termination="0.5 mm^2 insulated ferrule",
+            routing_note="Completes Ch2 NC loop to KSAFE1:S22; either OCC1 OR PAW1 opens BOTH Ch1 and Ch2.",
+        ),
+        _wire(
+            wire_id="W-D02-15",
             net_id="NET-D02-ACT1",
             from_component="KSAFE1",
             from_terminal="14",
@@ -490,23 +560,23 @@ def _build_d02_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             routing_note="STO-gated belt motor & spring-brake release supply; reads 0 V when KSAFE1 drops.",
         ),
         _wire(
-            wire_id="W-D02-12",
+            wire_id="W-D02-16",
             net_id="NET-D02-ACT1",
             from_component="BELT_M",
             from_terminal="0V",
             via_terminal_block="TB4:2",
-            to_component="PSU1",
-            to_terminal="0V_BUS",
+            to_component="TB4",
+            to_terminal="0V_COMB_BAR",
             awg=16,
             circuit_max_current_a=6.0,
             fuse_id="F6",
             fuse_rating_a=10.0,
             insulation_color="Dark Blue (Actuator 0V)",
             termination="1.5 mm^2 insulated ferrule",
-            routing_note="Twisted with W-D02-11 to minimize brushless EMI.",
+            routing_note="Twisted with W-D02-15 to minimize brushless EMI; bridged to TB2:2 via W-D02-04.",
         ),
         _wire(
-            wire_id="W-D02-13",
+            wire_id="W-D02-17",
             net_id="NET-D02-ACT2",
             from_component="KSAFE1",
             from_terminal="24",
@@ -522,23 +592,23 @@ def _build_d02_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             routing_note="STO-gated under-deck solid-waste scraper supply; 0 V whenever deck occupied.",
         ),
         _wire(
-            wire_id="W-D02-14",
+            wire_id="W-D02-18",
             net_id="NET-D02-ACT2",
             from_component="SCRP_M",
             from_terminal="0V",
             via_terminal_block="TB4:4",
-            to_component="PSU1",
-            to_terminal="0V_BUS",
+            to_component="TB4",
+            to_terminal="0V_COMB_BAR",
             awg=18,
             circuit_max_current_a=2.5,
             fuse_id="F7",
             fuse_rating_a=5.0,
             insulation_color="Dark Blue (Actuator 0V)",
             termination="1.0 mm^2 insulated ferrule",
-            routing_note="Drip-loop before entering dry side wiring channel.",
+            routing_note="Drip-loop before entering dry side wiring channel; bridged to TB2:2 via W-D02-04.",
         ),
         _wire(
-            wire_id="W-D02-15",
+            wire_id="W-D02-19",
             net_id="NET-D02-THERM",
             from_component="KSAFE1",
             from_terminal="34",
@@ -549,16 +619,16 @@ def _build_d02_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             circuit_max_current_a=6.5,
             fuse_id="F8",
             fuse_rating_a=10.0,
-            insulation_color="Crimson (Heater Feed)",
+            insulation_color="Crimson (Heater Feed Upstream)",
             termination="1.5 mm^2 high-temp PTFE ferrule + ceramic crimp",
-            routing_note="Feeds series 40 C mechanical bimetallic cutoff clamped directly to wash manifold.",
+            routing_note="Terminates strictly on TB4:5 (isolated from TB4:6) feeding series 40 C bimetallic cutoff TFUSE1:IN.",
         ),
         _wire(
-            wire_id="W-D02-16",
+            wire_id="W-D02-20",
             net_id="NET-D02-ACT3",
             from_component="TFUSE1",
             from_terminal="OUT",
-            via_terminal_block="TB4:5",
+            via_terminal_block="TB4:6",
             to_component="WASH_V",
             to_terminal="+24V_HEATER_SOL",
             awg=16,
@@ -567,30 +637,62 @@ def _build_d02_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             fuse_rating_a=10.0,
             insulation_color="Crimson/White (Thermal-Gated)",
             termination="1.5 mm^2 high-temp PTFE ferrule + IP67 2-pin",
-            routing_note="Strictly downstream of TFUSE1; mechanical bimetallic open kills 140 W heater <= 40 C.",
+            routing_note="Dedicated downstream terminal TB4:6 (zero jumper to TB4:5); TFUSE1 open cuts 140 W heater <= 40 C.",
         ),
         _wire(
-            wire_id="W-D02-17",
+            wire_id="W-D02-21",
             net_id="NET-D02-ACT3",
             from_component="WASH_V",
             from_terminal="0V",
-            via_terminal_block="TB4:6",
-            to_component="PSU1",
-            to_terminal="0V_BUS",
+            via_terminal_block="TB4:7",
+            to_component="TB4",
+            to_terminal="0V_COMB_BAR",
             awg=16,
             circuit_max_current_a=6.5,
             fuse_id="F8",
             fuse_rating_a=10.0,
             insulation_color="Dark Blue (Actuator 0V)",
             termination="1.5 mm^2 high-temp PTFE ferrule",
-            routing_note="Route inside silicone sleeve above sloped sump pan rim.",
+            routing_note="Route inside silicone sleeve above sloped sump pan rim; bridged to TB2:2 via W-D02-04.",
         ),
         _wire(
-            wire_id="W-D02-18",
+            wire_id="W-D02-22",
+            net_id="NET-D02-CMD",
+            from_component="PSU1",
+            from_terminal="+24V_LPS",
+            via_terminal_block="TB2:7",
+            to_component="MCU1",
+            to_terminal="5V_BUCK_IN",
+            awg=22,
+            circuit_max_current_a=0.25,
+            fuse_id="F4",
+            fuse_rating_a=0.5,
+            insulation_color="Violet (LPS Logic Feed)",
+            termination="0.34 mm^2 insulated ferrule",
+            routing_note="Feeds isolated 24 V -> 5 V UL Class 2 / LPS buck module powering non-safety MCU1 only.",
+        ),
+        _wire(
+            wire_id="W-D02-23",
             net_id="NET-D02-CMD",
             from_component="MCU1",
-            from_terminal="OPTO_TX",
-            via_terminal_block="TB2:6",
+            from_terminal="5V_BUCK_0V",
+            via_terminal_block="TB2:8",
+            to_component="PSU1",
+            to_terminal="0V_BUS",
+            awg=22,
+            circuit_max_current_a=0.25,
+            fuse_id="F4",
+            fuse_rating_a=0.5,
+            insulation_color="Gray/Blue (LPS 0V)",
+            termination="0.34 mm^2 insulated ferrule",
+            routing_note="Dedicated 0 V return for isolated 5 V LPS buck supply.",
+        ),
+        _wire(
+            wire_id="W-D02-24",
+            net_id="NET-D02-CMD",
+            from_component="MCU1",
+            from_terminal="OPTO_TX_PAIR",
+            via_terminal_block="TB2:9",
             to_component="BELT_M",
             to_terminal="EN_PWM_IN",
             awg=22,
@@ -598,8 +700,8 @@ def _build_d02_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             fuse_id="F4",
             fuse_rating_a=0.5,
             insulation_color="Slate Gray (Shielded Twisted Pair)",
-            termination="0.34 mm^2 insulated ferrule + JST-XH",
-            routing_note="Non-safety 5 V LPS command only; zero connection to KSAFE1 or TB3 STO channels.",
+            termination="0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref)",
+            routing_note="Separate non-safety optocoupled command pair (dedicated TB2:9); zero connection to KSAFE1 or TB3.",
         ),
     ]
 
@@ -629,22 +731,22 @@ def _build_d02_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "gate_id": "PPG-D02-02",
             "title": "Zero MCU1-to-KSAFE1 Wiring Isolation Proof",
             "instrument": "Multimeter continuity + visual wire-tag trace",
-            "check_procedure": "Verify zero continuity between MCU1 outputs (TB2:6 / W-D02-18) and KSAFE1 terminals A1, A2, S11, S12, S21, S22.",
+            "check_procedure": "Verify zero continuity between MCU1 signal/supply terminals (TB2:7/TB2:9, W-D02-22..24) and KSAFE1 terminals A1, A2, S11, S12, S21, S22.",
             "pass_criterion": "Open circuit (> 1 MOhm); MCU1 has zero electrical path to energize or bypass KSAFE1.",
         },
         {
             "gate_id": "PPG-D02-03",
-            "title": "Dual-Channel OCC1 & PAW1 NC Interlock Open-on-Trip Check",
-            "instrument": "Multimeter continuity across TB3:1-TB3:2 (Ch1) and TB3:1-TB3:4 (Ch2)",
-            "check_procedure": "Confirm < 1.0 Ohm closed when unloaded; place 5.0 kg ballast on deck (OCC1) and press E-stop/apron (PAW1) individually.",
-            "pass_criterion": "Both Ch1 and Ch2 open cleanly (> 1 MOhm) under 5.0 kg deck ballast or E-stop/apron trip.",
+            "title": "Dual-Channel Series OCC1 + PAW1 NC Interlock Open-on-Trip Check",
+            "instrument": "Multimeter continuity across TB3:1-TB3:3 (Ch1: S11-S12) and TB3:4-TB3:6 (Ch2: S21-S22)",
+            "check_procedure": "Confirm < 1.0 Ohm closed across BOTH Ch1 and Ch2 when unloaded; then place 5.0 kg ballast on deck (OCC1) and press E-stop/apron (PAW1) individually.",
+            "pass_criterion": "BOTH Ch1 (TB3:1-TB3:3) and Ch2 (TB3:4-TB3:6) open cleanly (> 1 MOhm) under EITHER 5.0 kg ballast OR PAW1/E-stop trip.",
         },
         {
             "gate_id": "PPG-D02-04",
             "title": "Series 40 C Mechanical TFUSE1 Continuity & Non-Bypass Audit",
-            "instrument": "Multimeter continuity + physical trace of W-D02-15/W-D02-16",
-            "check_procedure": "Unplug TFUSE1 quick-disconnect and check continuity from TB4:5 (KSAFE1:34) to WASH_V:+24V.",
-            "pass_criterion": "Open circuit when TFUSE1 is lifted; confirms rinse heater cannot bypass mechanical thermal cutoff.",
+            "instrument": "Multimeter continuity + physical trace of TB4:5 (W-D02-19) vs TB4:6 (W-D02-20)",
+            "check_procedure": "Unplug TFUSE1 quick-disconnect and check continuity from TB4:5 (KSAFE1:34) to TB4:6 / WASH_V:+24V_HEATER_SOL.",
+            "pass_criterion": "Open circuit (> 1 MOhm) between TB4:5 and TB4:6 when TFUSE1 is lifted; confirms zero bypass of mechanical thermal cutoff.",
         },
         {
             "gate_id": "PPG-D02-05",
@@ -666,7 +768,7 @@ def _build_d02_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D02-06")],
             "instructions": [
                 "Inspect both 6 mm 6061-T6 side chassis skirts (d02_side_chassis_plate.dxf) for clean 1118.0 mm-spaced Ø47 mm H7 drum bores and Y=-64 (Z=34..118 mm) drawer cutout.",
-                "Bolt skirts to the 2 mm 304 SS sloped sump pan (d02_sump_drip_pan.dxf) and Rev C full-width rail crossbars (648 mm span at X=-420, +550) using FJ-D02-01 M6x20 A4 hardware torqued to 6.5 N*m.",
+                "Bolt skirts to the 2 mm 304 SS sloped sump pan (d02_sump_drip_pan.dxf, Z=24..34 mm leaving +2.0 mm below drawer) and Rev C rail crossbars (560 mm INNER_W span at X=-420, +550 clearing belt side rails) using FJ-D02-01 M6x20 A4 hardware torqued to 6.5 N*m.",
                 "Mount the 6x d02_underbelt_glide_rail_clip saddles along twin longitudinal rails (Y=+/-93.35 mm, 186.7 mm clear span) and verify overall width <= 720 mm (+9 mm hardware) clears a 760 mm doorway (TS-D02-06).",
             ],
         },
@@ -748,15 +850,15 @@ def _build_d02_manual(ctx: dict[str, Any]) -> dict[str, Any]:
         {
             "stage_num": 7,
             "stage_id": "STG-D02-07",
-            "title": "Point-to-Point Harness Termination (W-D02-01..W-D02-18) & Ferrule Tug Test",
+            "title": "Point-to-Point Harness Termination (W-D02-01..W-D02-24) & Ferrule Tug Test",
             "dxf_plates": [],
             "printable_parts": [],
             "fastener_joints": [],
             "tolerance_checks": [],
             "instructions": [
-                "Crimp color-coded UL 1015/2464 wires W-D02-01 through W-D02-18 with properly sized bootlace ferrules (high-temp PTFE ferrules on W-D02-15..17) and perform a firm 20 N tug check on every terminal.",
-                "Keep red STO harness (W-D02-07..10) routed in dedicated conduit separated from 120 V AC mains (TB1) and 5 V non-safety logic (W-D02-18).",
-                "Verify W-D02-16 feeds WASH_V strictly from TFUSE1:OUT and confirm MCU1 connects exclusively to TB2:6 -> BELT_M:EN_PWM_IN (zero KSAFE1 access).",
+                "Crimp color-coded UL 1015/2464 wires W-D02-01 through W-D02-24 with properly sized bootlace ferrules (high-temp PTFE ferrules on W-D02-19..21) and perform a firm 20 N tug check on every terminal.",
+                "Wire red dual-channel series STO loops cleanly through TB3:1..6 (S11->OCC1:CH1->PAW1:CH1->S12 and S21->OCC1:CH2->PAW1:CH2->S22) separated from 120 V AC mains (TB1) and 5 V LPS logic (TB2:7..9).",
+                "Verify TB4:5 (W-D02-19 -> TFUSE1:IN) and TB4:6 (TFUSE1:OUT -> W-D02-20 -> WASH_V) have ZERO bridge jumper, and confirm MCU1 connects exclusively via TB2:7..9 (zero KSAFE1/TB3 access).",
             ],
         },
         {
@@ -956,7 +1058,7 @@ def _build_d05_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D05-06")],
             "instructions": [
                 "Inspect both CNC 18 mm marine-sealed Baltic birch side cheeks (d05_birch_side_cheek.dxf) for Ø42 mm flanged-sleeve bores at 772.0 mm spacing (Y=+49 / Z=169) and Ø28 mm rotary bore (Y=+32 / Z=152).",
-                "Install brass M6 threaded wood inserts and bolt cheeks to floor crossbars, timber guide arch, and Rev C transverse rail tie-bars (X=-125, +545; Z=174 mm between belt runs) via FJ-D05-01 at 4.5 N*m.",
+                "Install brass M6 threaded wood inserts and bolt cheeks to floor crossbars, timber guide arch, and Rev C transverse rail tie-bars (544 mm span at X=-125, +545, Z=174 mm with front Z=180..198 mm riser pedestals seating rising rails) via FJ-D05-01 at 4.5 N*m.",
                 "Verify total assembled chassis width <= 680 mm (68 mm doorway pass-through margin, TS-D05-06).",
             ],
         },
@@ -1151,7 +1253,26 @@ def validate_build_manual(
         raise SchemaValidationError(f"{src}: electrical_wire_count ({wire_count}) != len(wiring_harness) ({len(wires)})")
 
     safety_nets = {n["net_id"]: n for n in safety["nets"]}
+    pack_joints = {j["joint_id"]: j for j in pack["fastener_joints"]}
+    pack_stacks = {s["stack_id"]: s for s in pack["tolerance_stackups"]}
     covered_nets: set[str] = set()
+    net_endpoints_seen: dict[str, set[str]] = {nid: set() for nid in safety_nets}
+
+    # Validate pre_power_safety_gates non-empty & well-formed (prevents checklist IndexError)
+    gates = payload.get("pre_power_safety_gates")
+    if not isinstance(gates, list) or len(gates) < 4:
+        raise SchemaValidationError(f"{src}: pre_power_safety_gates must contain >= 4 gates")
+    seen_gate_ids: set[str] = set()
+    for g in gates:
+        if not isinstance(g, dict):
+            raise SchemaValidationError(f"{src}: gate entry must be an object")
+        gid = str(g.get("gate_id", "")).strip()
+        if not gid or gid in seen_gate_ids:
+            raise SchemaValidationError(f"{src}: missing or duplicate gate_id {gid!r}")
+        seen_gate_ids.add(gid)
+        for req_k in ("title", "instrument", "check_procedure", "pass_criterion"):
+            if not str(g.get(req_k, "")).strip():
+                raise SchemaValidationError(f"{src}.{gid}: missing required field {req_k!r}")
 
     if expected_machine_id == "d05":
         if wire_count != 0 or len(wires) != 0 or len(tbs) != 0:
@@ -1161,8 +1282,29 @@ def validate_build_manual(
     else:
         if wire_count < 1 or len(tbs) != 4:
             raise SchemaValidationError(f"{src}: D02 requires 4 DIN terminal blocks (TB1-TB4) and >= 1 wire")
+        tb_wire_map: dict[str, list[str]] = {}
+        for tb in tbs:
+            if not isinstance(tb, dict) or not isinstance(tb.get("terminals"), list):
+                raise SchemaValidationError(f"{src}: malformed terminal_blocks entry")
+            for term in tb["terminals"]:
+                tname = str(term.get("terminal", "")).strip()
+                cw = term.get("connected_wires")
+                if not tname or tname in tb_wire_map or not isinstance(cw, list):
+                    raise SchemaValidationError(f"{src}: invalid or duplicate terminal {tname!r}")
+                tb_wire_map[tname] = [str(x) for x in cw]
+
         seen_wire_ids: set[str] = set()
+        wire_tb_map: dict[str, list[str]] = {}
+        tfuse_in_tbs: set[str] = set()
+        tfuse_out_tbs: set[str] = set()
+        safety_comp_set = {"KSAFE1", "OCC1", "PAW1", "TFUSE1"}
+        safety_tbs: set[str] = set()
+        mcu_wires: list[dict[str, Any]] = []
+        paw_in_count = 0
+        paw_out_terms: set[str] = set()
+        occ_in_terms: set[str] = set()
         wash_v_supply_seen = False
+
         for w in wires:
             if not isinstance(w, dict):
                 raise SchemaValidationError(f"{src}: wire entry must be an object")
@@ -1177,26 +1319,60 @@ def validate_build_manual(
             covered_nets.add(nid)
 
             fcomp = str(w.get("from_component", ""))
+            fterm = str(w.get("from_terminal", ""))
             tcomp = str(w.get("to_component", ""))
+            tterm = str(w.get("to_terminal", ""))
             via_tb = str(w.get("via_terminal_block", ""))
+            net_endpoints_seen[nid].update((fcomp, tcomp))
 
-            # Strict MCU1 coil / STO isolation
+            if via_tb not in tb_wire_map:
+                raise SchemaValidationError(
+                    f"{src}.{wid}: via_terminal_block {via_tb!r} not declared in terminal_blocks"
+                )
+            wire_tb_map.setdefault(via_tb, []).append(wid)
+
+            for merged_bad in ("S11/S12", "S21/S22", "S22/A1", "S12/A1"):
+                if merged_bad in fterm or merged_bad in tterm:
+                    raise SchemaValidationError(
+                        f"{src}.{wid}: incompatible merged KSAFE1 terminal {merged_bad!r}"
+                    )
+
+            if fcomp in safety_comp_set or tcomp in safety_comp_set:
+                safety_tbs.add(via_tb)
+            if tcomp == "TFUSE1":
+                tfuse_in_tbs.add(via_tb)
+            if fcomp == "TFUSE1":
+                tfuse_out_tbs.add(via_tb)
+            if tcomp == "PAW1":
+                paw_in_count += 1
+            if fcomp == "PAW1" and tcomp == "KSAFE1":
+                paw_out_terms.add(tterm)
+            if fcomp == "KSAFE1" and tcomp == "OCC1":
+                occ_in_terms.add(fterm)
+
+            # Strict MCU1 direct isolation
             if "MCU1" in (fcomp, tcomp):
-                forbidden = {"KSAFE1", "OCC1", "PAW1", "TFUSE1"}
-                if fcomp in forbidden or tcomp in forbidden or via_tb.startswith("TB3"):
+                mcu_wires.append(w)
+                if fcomp in safety_comp_set or tcomp in safety_comp_set or via_tb.startswith("TB3"):
                     raise SchemaValidationError(
                         f"{src}.{wid}: MCU1 wire MUST NOT connect to KSAFE1/STO components or TB3"
                     )
 
-            # Strict WASH_V thermal cutoff enforcement
-            if tcomp == "WASH_V":
-                wash_v_supply_seen = True
-                if fcomp != "TFUSE1":
-                    raise SchemaValidationError(
-                        f"{src}.{wid}: WASH_V power feed MUST originate strictly downstream of TFUSE1 (got {fcomp!r})"
-                    )
+            # Strict bidirectional WASH_V thermal cutoff enforcement
+            if "WASH_V" in (fcomp, tcomp):
+                is_zero_v_return = (
+                    fcomp == "WASH_V"
+                    and "0V" in fterm
+                    and tcomp in ("PSU1", "TB4")
+                )
+                if not is_zero_v_return:
+                    if not (fcomp == "TFUSE1" and tcomp == "WASH_V"):
+                        raise SchemaValidationError(
+                            f"{src}.{wid}: WASH_V power feed MUST originate strictly downstream of TFUSE1 (got {fcomp}->{tcomp})"
+                        )
+                    wash_v_supply_seen = True
 
-            # Strict AWG ampacity margin (>= 1.25x circuit load AND >= upstream branch fuse)
+            # Strict AWG ampacity & branch-fuse coordination
             awg = require_strict_int(w.get("awg"), f"{src}.{wid}.awg")
             if awg not in AWG_AMPACITY_A:
                 raise SchemaValidationError(f"{src}.{wid}: unsupported AWG {awg}")
@@ -1209,6 +1385,10 @@ def validate_build_manual(
             fuse_a = require_finite_num(w.get("fuse_rating_a"), f"{src}.{wid}.fuse_rating_a")
             if imax <= 0.0 or fuse_a <= 0.0:
                 raise SchemaValidationError(f"{src}.{wid}: current and fuse ratings must be > 0")
+            if imax > fuse_a + 1e-6:
+                raise SchemaValidationError(
+                    f"{src}.{wid}: circuit_max_current_a ({imax} A) exceeds branch fuse ({fuse_a} A)"
+                )
             if amp + 1e-6 < 1.25 * imax:
                 raise SchemaValidationError(
                     f"{src}.{wid}: AWG {awg} ampacity ({amp} A) < 1.25x load ({1.25 * imax:.2f} A)"
@@ -1217,6 +1397,45 @@ def validate_build_manual(
                 raise SchemaValidationError(
                     f"{src}.{wid}: AWG {awg} ampacity ({amp} A) < branch fuse rating ({fuse_a} A)"
                 )
+
+        # 1:1 terminal_blocks <-> wiring_harness parity
+        for tname, declared_wires in tb_wire_map.items():
+            actual_wires = wire_tb_map.get(tname, [])
+            if sorted(declared_wires) != sorted(actual_wires):
+                raise SchemaValidationError(
+                    f"{src}: terminal {tname} connected_wires {declared_wires} != harness wires {actual_wires}"
+                )
+
+        # TFUSE1 upstream & downstream wires must never share a terminal block position
+        if not tfuse_in_tbs or not tfuse_out_tbs or (tfuse_in_tbs & tfuse_out_tbs):
+            raise SchemaValidationError(
+                f"{src}: TFUSE1 upstream ({sorted(tfuse_in_tbs)}) and downstream ({sorted(tfuse_out_tbs)}) terminals must be non-empty and disjoint"
+            )
+
+        # Dual-channel STO proof: BOTH S11->OCC1->PAW1->S12 and S21->OCC1->PAW1->S22
+        if occ_in_terms != {"S11", "S21"} or paw_in_count < 2 or paw_out_terms != {"S12", "S22"}:
+            raise SchemaValidationError(
+                f"{src}: D02 must implement dual-channel series STO (S11/S21 -> OCC1 -> PAW1 -> S12/S22)"
+            )
+
+        # MCU1 must not share any terminal block position with safety components or mix power + OPTO_TX signal
+        mcu_pwr_tbs: set[str] = set()
+        mcu_sig_tbs: set[str] = set()
+        for mw in mcu_wires:
+            mtb = str(mw.get("via_terminal_block", ""))
+            if mtb in safety_tbs:
+                raise SchemaValidationError(
+                    f"{src}.{mw['wire_id']}: MCU1 wire shares terminal {mtb!r} with a safety component"
+                )
+            if mw.get("to_component") == "BELT_M":
+                mcu_sig_tbs.add(mtb)
+            else:
+                mcu_pwr_tbs.add(mtb)
+        if not mcu_pwr_tbs or not mcu_sig_tbs or (mcu_pwr_tbs & mcu_sig_tbs):
+            raise SchemaValidationError(
+                f"{src}: MCU1 5 V LPS power rail ({sorted(mcu_pwr_tbs)}) and OPTO_TX signal ({sorted(mcu_sig_tbs)}) must use separate terminals"
+            )
+
         if not wash_v_supply_seen:
             raise SchemaValidationError(f"{src}: missing WASH_V thermal-protected supply wire")
 
@@ -1231,25 +1450,42 @@ def validate_build_manual(
         nid = str(lk.get("net_id", ""))
         if nid not in safety_nets:
             raise SchemaValidationError(f"{src}.{lid}: unknown net_id {nid!r} not in safety-wiring.json")
+        fcomp = str(lk.get("from_component", "")).strip()
+        tcomp = str(lk.get("to_component", "")).strip()
+        if not fcomp or not tcomp:
+            raise SchemaValidationError(f"{src}.{lid}: mechanical_linkages requires non-empty from/to components")
+        if str(lk.get("tolerance_ref", "")) not in pack_stacks:
+            raise SchemaValidationError(f"{src}.{lid}: unknown tolerance_ref {lk.get('tolerance_ref')!r}")
+        if str(lk.get("fastener_ref", "")) not in pack_joints:
+            raise SchemaValidationError(f"{src}.{lid}: unknown fastener_ref {lk.get('fastener_ref')!r}")
+        net_endpoints_seen[nid].update((fcomp, tcomp))
         covered_nets.add(nid)
 
-    # 1:1 net coverage against safety-wiring.json
+    # 1:1 net coverage & endpoint alignment against safety-wiring.json
     missing_nets = sorted(set(safety_nets.keys()) - covered_nets)
     if missing_nets:
         raise SchemaValidationError(
             f"{src}: safety-wiring.json nets uncovered in build manual: {missing_nets}"
         )
+    for nid, net in safety_nets.items():
+        ep = net_endpoints_seen[nid]
+        if net["from_id"] not in ep or net["to_id"] not in ep:
+            raise SchemaValidationError(
+                f"{src}: net {nid} endpoints ({net['from_id']}->{net['to_id']}) not matched by covering wires/linkages ({sorted(ep)})"
+            )
 
-    # Exact fastener torque & tolerance stack-up coverage across assembly stages
-    pack_joints = {j["joint_id"]: j for j in pack["fastener_joints"]}
-    pack_stacks = {s["stack_id"]: s for s in pack["tolerance_stackups"]}
+    # Exact fastener torque, tolerance numeric parity & DXF/STL coverage across assembly stages
     seen_joints: set[str] = set()
     seen_stacks: set[str] = set()
+    seen_dxfs: set[str] = set()
+    seen_stls: set[str] = set()
     stages = payload.get("assembly_stages", [])
     if not isinstance(stages, list) or len(stages) < 6:
         raise SchemaValidationError(f"{src}: assembly_stages must contain >= 6 stages")
 
     for stg in stages:
+        seen_dxfs.update(str(x) for x in stg.get("dxf_plates", []))
+        seen_stls.update(str(x) for x in stg.get("printable_parts", []))
         for jr in stg.get("fastener_joints", []):
             jid = str(jr.get("joint_id", ""))
             if jid not in pack_joints:
@@ -1270,6 +1506,16 @@ def validate_build_manual(
             sid = str(sr.get("stack_id", ""))
             if sid not in pack_stacks:
                 raise SchemaValidationError(f"{src}: unknown tolerance stack {sid!r}")
+            ps = pack_stacks[sid]
+            act_nom = require_finite_num(sr.get("nominal_mm"), f"{src}.{sid}.nominal_mm")
+            if abs(act_nom - float(ps["nominal_mm"])) > 1e-6:
+                raise SchemaValidationError(
+                    f"{src}.{sid}: nominal_mm {act_nom} drifted from bench-prototype-pack.json ({ps['nominal_mm']})"
+                )
+            if sr.get("wc_range_mm") != list(ps["wc_range_mm"]) or sr.get("allowed_range_mm") != list(ps["allowed_range_mm"]):
+                raise SchemaValidationError(
+                    f"{src}.{sid}: wc_range_mm/allowed_range_mm drifted from bench-prototype-pack.json"
+                )
             seen_stacks.add(sid)
 
     if seen_joints != set(pack_joints.keys()):
@@ -1279,6 +1525,16 @@ def validate_build_manual(
     if seen_stacks != set(pack_stacks.keys()):
         raise SchemaValidationError(
             f"{src}: assembly stages missing tolerance checks {sorted(set(pack_stacks) - seen_stacks)}"
+        )
+    expected_dxfs = {p["plate_id"] for p in shared["dxf_all"][expected_machine_id]["plates"]}
+    expected_stls = {p["part_name"] for p in shared["printables"]["parts"] if p["machine_id"] == expected_machine_id}
+    if seen_dxfs != expected_dxfs:
+        raise SchemaValidationError(
+            f"{src}: assembly stages DXF plate coverage {sorted(seen_dxfs)} != {sorted(expected_dxfs)}"
+        )
+    if seen_stls != expected_stls:
+        raise SchemaValidationError(
+            f"{src}: assembly stages printable STL coverage {sorted(seen_stls)} != {sorted(expected_stls)}"
         )
 
     # Shop checklist parity against bench_logs/{d02,d05}_ctp_template.json
@@ -1362,10 +1618,10 @@ def render_harness_or_linkage_svg(manual: dict[str, Any]) -> str:
 
     if mid == "d02":
         svg.append(
-            '<text x="32" y="40" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="18" font-weight="700">D02 Point-to-Point Wiring Harness &amp; DIN Terminal Strip Map (W-D02-01..18 | TB1-TB4)</text>'
+            '<text x="32" y="40" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="18" font-weight="700">D02 Point-to-Point Wiring Harness &amp; DIN Terminal Strip Map (W-D02-01..24 | TB1-TB4)</text>'
         )
         svg.append(
-            '<text x="32" y="62" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">120V GFCI -&gt; IEC Class II 24V 12A SELV PSU | Zero-Software Dual-Ch KSAFE1 STO | Series 40 C Mechanical TFUSE1 | Rev C</text>'
+            '<text x="32" y="62" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">120V GFCI -&gt; IEC Class II 24V 12A SELV PSU | Dual-Ch Series STO (S11/S21-&gt;OCC1-&gt;PAW1-&gt;S12/S22) | Separate TB4:5/6 TFUSE1 | Rev C</text>'
         )
         # 4 Zone columns
         zones = [
@@ -1424,22 +1680,22 @@ def render_harness_or_linkage_svg(manual: dict[str, Any]) -> str:
             # Zone 1
             ("AC_GFCI", 36, 126, 264, 88, "120 V AC GFCI + TB1 (F1 5A)", "W-D02-01/02 | 16 AWG (16A)", "Barriered AC Mains Input", "#1e293b", "#f59e0b", False),
             ("PSU1", 36, 252, 264, 88, "IEC Class II 24 V 12 A PSU", "288 W SELV (UL 62368-1 ES1)", "Peak Load <= 225 W (78%)", "#1e293b", "#f59e0b", False),
-            ("TB2", 36, 378, 264, 88, "DIN Strip TB2 (Unswitched 24V)", "F2 15A | F3 3A | F4 0.5A | F5 1A", "W-D02-03/04 (14 AWG 20A)", "#1e293b", "#f59e0b", False),
-            ("FAN1", 36, 504, 264, 88, "55 CFM Carbon Sump Blower", "W-D02-05/06 | 18 AWG (12A)", "Continuous 28 W Odor Rail", "#132920", "#22c55e", False),
+            ("TB2", 36, 378, 264, 88, "DIN Strip TB2 (Unswitched 24V)", "TB2:1-6 SELV/Coil | TB2:7-9 LPS", "W-D02-03/04 (14 AWG 20A)", "#1e293b", "#f59e0b", False),
+            ("FAN1", 36, 504, 264, 88, "55 CFM Carbon Sump Blower", "W-D02-07/08 | 18 AWG (12A)", "Continuous 28 W Odor Rail", "#132920", "#22c55e", False),
             # Zone 2
-            ("OCC1", 364, 126, 264, 88, "4x NC Deck Load-Cell Relays", "W-D02-07/08/09 | 20 AWG", "Dual-Ch Open on >= 5 kg Dog", "#2c161b", "#ef4444", False),
-            ("PAW1", 364, 252, 264, 88, "Roller Apron NC + E-Stop", "W-D02-10 | 20 AWG (7.5A)", "Series Hardware Trip Chain", "#2c161b", "#ef4444", False),
-            ("TB3", 364, 378, 264, 88, "DIN Strip TB3 (Safety STO)", "Ch1 S11/S12 | Ch2 S21/S22", "Zero MCU1 Connections", "#2c161b", "#ef4444", False),
-            ("MCU1", 364, 514, 264, 88, "Non-Safety 5 V Cycle MCU", "W-D02-18 | 22 AWG Opto PWM", "ISOLATED: NO KSAFE1 ACCESS", "#1e2430", "#94a3b8", True),
+            ("OCC1", 364, 126, 264, 88, "4x NC Deck Load-Cell Relays", "Ch1 W-D02-09/10 | Ch2 W-D02-12/13", "Dual-Ch Open on >= 5 kg Dog", "#2c161b", "#ef4444", False),
+            ("PAW1", 364, 252, 264, 88, "Roller Apron NC + E-Stop", "Ch1 W-D02-11 | Ch2 W-D02-14", "Dual-Ch Series Hardware Trip", "#2c161b", "#ef4444", False),
+            ("TB3", 364, 378, 264, 88, "DIN Strip TB3 (Safety STO)", "TB3:1-3 Ch1 | TB3:4-6 Ch2", "Zero MCU1 Connections", "#2c161b", "#ef4444", False),
+            ("MCU1", 364, 514, 264, 88, "Non-Safety 5 V LPS Cycle MCU", "TB2:7-8 Buck | TB2:9 W-D02-24", "ISOLATED: NO KSAFE1 ACCESS", "#1e2430", "#94a3b8", True),
             # Zone 3
-            ("KSAFE1", 692, 194, 264, 100, "Force-Guided STO Relay", "13/14, 23/24, 33/34 NO Cut", "Drop <= 25 ms | 0 V on Trip", "#2c161b", "#ef4444", False),
-            ("TB4", 692, 366, 264, 100, "DIN Strip TB4 (Switched 24V)", "F6 10A | F7 5A | F8 10A", "De-Energized by KSAFE1", "#132638", "#38bdf8", False),
-            ("TFUSE1", 692, 514, 264, 88, "40 C Mechanical Thermal Fuse", "W-D02-15/16 | 16 AWG PTFE", "Series Bimetallic Heater Cut", "#2c161b", "#ef4444", False),
+            ("KSAFE1", 692, 194, 264, 100, "Force-Guided STO Relay", "A1/A2 Coil | S11-S12 & S21-S22", "13/14, 23/24, 33/34 <= 25 ms", "#2c161b", "#ef4444", False),
+            ("TB4", 692, 366, 264, 100, "DIN Strip TB4 (Switched 24V)", "TB4:1-4 Act | TB4:5 IN / TB4:6 OUT", "0 V Comb Bar -> TB2:2 (14AWG)", "#132638", "#38bdf8", False),
+            ("TFUSE1", 692, 514, 264, 88, "40 C Mechanical Thermal Fuse", "TB4:5 W-D02-19 -> TB4:6 W-D02-20", "Isolated Terminals (No Bridge)", "#2c161b", "#ef4444", False),
             # Zone 4
-            ("BELT_M", 1020, 126, 264, 88, "24 V Soft-Start Belt Motor", "W-D02-11/12 | 16 AWG (16A)", "Max 6.0 A Walk / 2.0 A Wash", "#132638", "#38bdf8", False),
+            ("BELT_M", 1020, 126, 264, 88, "24 V Soft-Start Belt Motor", "W-D02-15/16 | 16 AWG (16A)", "Max 6.0 A Walk / 2.0 A Wash", "#132638", "#38bdf8", False),
             ("SPR_BRK", 1020, 252, 264, 88, "8.0 N*m Spring-Applied Brake", "LK-D02-01 (Mechanical Shaft)", "Locks 0.0 m/s on Power Loss", "#132920", "#22c55e", False),
-            ("SCRP_M", 1020, 378, 264, 88, "Under-Deck Scraper Actuator", "W-D02-13/14 | 18 AWG (12A)", "Max 2.5 A | 0 kg Overhead", "#132638", "#38bdf8", False),
-            ("WASH_V", 1020, 514, 264, 88, "Warm Rinse Heater + Solenoid", "W-D02-16/17 | 16 AWG PTFE", "Strictly Downstream TFUSE1", "#132638", "#38bdf8", False),
+            ("SCRP_M", 1020, 378, 264, 88, "Under-Deck Scraper Actuator", "W-D02-17/18 | 18 AWG (12A)", "Max 2.5 A | 0 kg Overhead", "#132638", "#38bdf8", False),
+            ("WASH_V", 1020, 514, 264, 88, "Warm Rinse Heater + Solenoid", "W-D02-20/21 | 16 AWG PTFE", "Strictly Downstream TB4:6", "#132638", "#38bdf8", False),
         ]
         for nid, x, y, w, h, title, s1, s2, fill, stroke, dashed in nodes:
             svg.extend(_svg_node_box(node_id=nid, x=x, y=y, w=w, h=h, title=title, sub1=s1, sub2=s2, fill=fill, stroke=stroke, dashed=dashed))
@@ -1448,13 +1704,13 @@ def render_harness_or_linkage_svg(manual: dict[str, Any]) -> str:
         tags = [
             ("TAG-W01", 168, 233, "W-D02-01/02 (16AWG)", "#f59e0b"),
             ("TAG-W03", 168, 359, "W-D02-03/04 (14AWG)", "#f59e0b"),
-            ("TAG-W05", 168, 485, "W-D02-05/06 (18AWG)", "#22c55e"),
-            ("TAG-W08", 496, 233, "W-D02-08/09 (20AWG)", "#ef4444"),
-            ("TAG-W10", 496, 359, "W-D02-10 STO Coil", "#ef4444"),
-            ("TAG-W11", 824, 330, "KSAFE1 -> TB4 Bus", "#38bdf8"),
-            ("TAG-W15", 824, 490, "W-D02-15 (16AWG)", "#ef4444"),
+            ("TAG-W07", 168, 485, "W-D02-07/08 (18AWG)", "#22c55e"),
+            ("TAG-W10", 496, 233, "W-D02-10/13 Series STO", "#ef4444"),
+            ("TAG-W11", 496, 359, "W-D02-11/14 -> S12/S22", "#ef4444"),
+            ("TAG-W15", 824, 330, "KSAFE1 -> TB4 Bus", "#38bdf8"),
+            ("TAG-W19", 824, 490, "TB4:5 W-D02-19 (16AWG)", "#ef4444"),
             ("TAG-LK01", 1152, 233, "LK-D02-01 Fail-Safe", "#22c55e"),
-            ("TAG-W18", 824, 618, "W-D02-18 (22AWG Non-Safety)", "#94a3b8"),
+            ("TAG-W24", 824, 618, "W-D02-24 (22AWG Opto Non-Safety)", "#94a3b8"),
         ]
         for tid, cx, cy, txt, col in tags:
             svg.extend(_svg_wire_tag(tag_id=tid, cx=cx, cy=cy, text=txt, stroke=col))
@@ -1590,7 +1846,7 @@ def render_build_manual_markdown(manual: dict[str, Any]) -> str:
         lines.extend(
             [
                 "",
-                "## 2. Point-to-Point Wiring Harness Schedule (`W-D02-01`–`W-D02-18`)",
+                "## 2. Point-to-Point Wiring Harness Schedule (`W-D02-01`–`W-D02-24`)",
                 "",
                 "Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity >=` upstream branch fuse**, zero `MCU1` contact with `KSAFE1`/`TB3`, and `WASH_V` strictly downstream of `TFUSE1`.",
                 "",

@@ -21,8 +21,9 @@ module d02_frame() {
         translate([0, sy * (W / 2 - 24), 140])
             cube([L - 30, 48, 232], center = true);
     }
-    translate([30, 0, 32])
-        cube([L - 120, W - 72, 18], center = true);
+    // Rev C: bottom sump pan Z = 24..34 mm (matches 10 mm DXF sill, leaving +2.0 mm clearance below Z = 36..116 drawer)
+    translate([30, 0, 29])
+        cube([L - 120, W - 72, 10], center = true);
     // Front anti-pinch roller apron
     translate([L / 2 - 18, 0, 148])
         cube([36, W - 16, 224], center = true);
@@ -52,9 +53,9 @@ module d02_frame() {
             cube([990, 20, 19], center = true);
     }
     for (px = [-420, 550]) {
-        // Rev C: tie rail crossbars cleanly out to inner faces of 6 mm aluminum side skirts (Y = +/-324 mm)
+        // Rev C: tie rail crossbars cleanly across INNER_W (Y = +/-280 mm), clearing d02_belt side rails (|Y| = 282..298 mm)
         translate([px, 0, 234])
-            cube([18, W - 72, 16], center = true);
+            cube([18, INNER_W, 16], center = true);
     }
     // Rev B: under-deck stainless suction baffle masking forward walking slats (X > -120 mm)
     translate([217.5, 0, 224])

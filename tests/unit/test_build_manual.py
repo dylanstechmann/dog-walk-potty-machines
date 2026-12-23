@@ -59,11 +59,32 @@ class TestBuildManual(unittest.TestCase):
         self.assertEqual(d02["schema"], BUILD_MANUAL_SCHEMA)
         self.assertEqual(d02["hardware_status"], "unmeasured")
         self.assertEqual(d02["bench_measurements"], [])
-        self.assertEqual(d02["electrical_wire_count"], 18)
-        self.assertEqual(len(d02["wiring_harness"]), 18)
+        self.assertEqual(d02["electrical_wire_count"], 24)
+        self.assertEqual(len(d02["wiring_harness"]), 24)
         self.assertEqual(len(d02["terminal_blocks"]), 4)
         self.assertEqual(len(d02["assembly_stages"]), 8)
         self.assertGreaterEqual(len(d02["pre_power_safety_gates"]), 5)
+
+        # Critical #1 & #2 & Important #6: verify non-shared TFUSE1 terminals, dual-channel OCC1->PAW1->KSAFE1 STO,
+        # separate 5 V LPS buck feed vs OPTO_TX signal, and 1:1 terminal_blocks parity
+        wires_by_id = {w["wire_id"]: w for w in d02["wiring_harness"]}
+        tfuse_in_tbs = {w["via_terminal_block"] for w in d02["wiring_harness"] if w["to_component"] == "TFUSE1"}
+        tfuse_out_tbs = {w["via_terminal_block"] for w in d02["wiring_harness"] if w["from_component"] == "TFUSE1"}
+        self.assertTrue(tfuse_in_tbs and tfuse_out_tbs)
+        self.assertEqual(tfuse_in_tbs & tfuse_out_tbs, set(), "TFUSE1 IN and OUT must never share a DIN terminal")
+        paw_in = [w for w in d02["wiring_harness"] if w["to_component"] == "PAW1"]
+        paw_out = [w for w in d02["wiring_harness"] if w["from_component"] == "PAW1"]
+        self.assertEqual(len(paw_in), 2, "PAW1 must be fed on BOTH STO channels (Ch1 & Ch2)")
+        self.assertEqual(len(paw_out), 2, "PAW1 must return on BOTH STO channels (S12 & S22)")
+        self.assertEqual({w["to_terminal"] for w in paw_out}, {"S12", "S22"})
+        for w in d02["wiring_harness"]:
+            self.assertNotIn("S11/S12", w["to_terminal"])
+            self.assertNotIn("S22/A1", w["to_terminal"])
+        mcu_opto_tbs = {w["via_terminal_block"] for w in d02["wiring_harness"] if w["to_component"] == "BELT_M" and w["from_component"] == "MCU1"}
+        mcu_pwr_tbs = {w["via_terminal_block"] for w in d02["wiring_harness"] if w["to_component"] == "MCU1"}
+        self.assertTrue(mcu_opto_tbs and mcu_pwr_tbs)
+        self.assertEqual(mcu_opto_tbs & mcu_pwr_tbs, set(), "MCU1 power rail and OPTO_TX signal must not share a terminal")
+        self.assertIn("W-D02-24", wires_by_id)
 
         d05 = manuals["d05"]
         self.assertEqual(d05["schema"], BUILD_MANUAL_SCHEMA)
@@ -140,6 +161,31 @@ class TestBuildManual(unittest.TestCase):
             lambda d: d["assembly_stages"][0].__setitem__("title", "Chassis ($250 kit)"),
             lambda d: d["assembly_stages"][0].__setitem__("title", "Load /home/vscode/d02.json"),
             lambda d: d.__setitem__("electrical_wire_count", True),
+            # Critical #1 & Important #5 negative checks:
+            # 7a. Shared TFUSE1 IN/OUT terminal (shorting across thermal cutoff)
+            lambda d: [w.__setitem__("via_terminal_block", "TB4:5") for w in d["wiring_harness"] if w["from_component"] == "TFUSE1"],
+            # 7b. Empty pre_power_safety_gates (would crash render_shop_checklist_markdown)
+            lambda d: d.__setitem__("pre_power_safety_gates", []),
+            # 7c. Load current exceeds upstream branch fuse rating
+            lambda d: d["wiring_harness"][0].__setitem__("circuit_max_current_a", 6.0),
+            # 7d. Reverse-direction WASH_V bypass (from WASH_V directly to KSAFE1)
+            lambda d: [
+                (w.__setitem__("from_component", "WASH_V"), w.__setitem__("to_component", "KSAFE1"))
+                for w in d["wiring_harness"]
+                if w["from_component"] == "TFUSE1"
+            ],
+            # 7e. MCU1 wire sharing a terminal block position with KSAFE1/TB3
+            lambda d: [
+                w.__setitem__("via_terminal_block", "TB3:1")
+                for w in d["wiring_harness"]
+                if w["from_component"] == "MCU1" and w["to_component"] == "BELT_M"
+            ],
+            # 7f. Drifted tolerance_checks nominal_mm in assembly_stages
+            lambda d: d["assembly_stages"][0]["tolerance_checks"][0].__setitem__("nominal_mm", 99.0),
+            # 7g. Unknown mechanical_linkages fastener_ref
+            lambda d: d["mechanical_linkages"][0].__setitem__("fastener_ref", "FJ-BAD-99"),
+            # 7h. Terminal block connected_wires drift
+            lambda d: d["terminal_blocks"][0]["terminals"][0]["connected_wires"].clear(),
         ):
             bad = copy.deepcopy(base)
             mutate(bad)

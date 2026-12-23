@@ -47,7 +47,7 @@
 - **Tolerance Checks:** **TS-D05-06** (nom `68.000 mm`, WC `[61.000, 75.000] mm`)
 
 1. Inspect both CNC 18 mm marine-sealed Baltic birch side cheeks (d05_birch_side_cheek.dxf) for Ø42 mm flanged-sleeve bores at 772.0 mm spacing (Y=+49 / Z=169) and Ø28 mm rotary bore (Y=+32 / Z=152).
-2. Install brass M6 threaded wood inserts and bolt cheeks to floor crossbars, timber guide arch, and Rev C transverse rail tie-bars (X=-125, +545; Z=174 mm between belt runs) via FJ-D05-01 at 4.5 N*m.
+2. Install brass M6 threaded wood inserts and bolt cheeks to floor crossbars, timber guide arch, and Rev C transverse rail tie-bars (544 mm span at X=-125, +545, Z=174 mm with front Z=180..198 mm riser pedestals seating rising rails) via FJ-D05-01 at 4.5 N*m.
 3. Verify total assembled chassis width <= 680 mm (68 mm doorway pass-through margin, TS-D05-06).
 
 ### Stage 2 (`STG-D05-02`): Flanged Steel H7 Bearing Sleeves (6202-2RS) & Curved Under-Slat POM-C Glide Rails

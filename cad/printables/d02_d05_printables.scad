@@ -124,11 +124,11 @@ module d02_load_cell_isolation_mount() {
     }
 }
 
-// 5. D05 Rev B Reinforced 14 mm POM-C / PETG-CF Deck-Weight Interlock Latch Cam (140 x 80 x 14 mm)
+// 5. D05 Rev B/C Reinforced 14 mm POM-C / PETG-CF Deck-Weight Interlock Latch Cam (140 x 80 x 14 mm, r=4 outer corner)
 module d05_weight_interlock_latch_14mm() {
     linear_extrude(height = 14)
         difference() {
-            offset(r = 10) offset(delta = -10) square([140, 80], center = true);
+            offset(r = 4) offset(delta = -4) square([140, 80], center = true);
             // Hooked locking notch leaving 16 mm reinforced outer neck (>= 14 mm spec) for keyed Ø90 mm stop collar
             translate([42, -26])
                 offset(r = 5) offset(delta = -5) square([24, 44], center = true);

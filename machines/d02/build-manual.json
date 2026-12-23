@@ -43,18 +43,18 @@
     "cad_part_count": 48,
     "safety_net_count": 10
   },
-  "electrical_wire_count": 18,
+  "electrical_wire_count": 24,
   "terminal_blocks": [
     {
       "block_id": "TB1",
       "title": "Isolated Mains AC Input Strip (IP54 Barriered, Qualified Review Required)",
       "domain_id": "DOM-SUPPLY",
-      "voltage_rating": "120 V AC GFCI-protected upstream only -> F1 5 A fuse -> IEC Class II PSU",
+      "voltage_rating": "120 V AC GFCI-protected upstream only -> F1 5 A DIN fuse holder -> IEC Class II PSU",
       "color_code": "Gray / Barriered AC Cover",
       "terminals": [
         {
           "terminal": "TB1:1",
-          "signal": "AC-L (via F1 5 A slow-blow)",
+          "signal": "AC-L (via F1 5 A DIN fuse holder)",
           "connected_wires": [
             "W-D02-01"
           ]
@@ -70,139 +70,181 @@
     },
     {
       "block_id": "TB2",
-      "title": "Unswitched 24 V DC SELV Main Bus, Continuous Odor Rail & LPS Logic Feed",
+      "title": "Unswitched 24 V DC SELV Bus, Odor Rail, KSAFE1 Coil Supply & Isolated 5 V LPS Logic",
       "domain_id": "DOM-SUPPLY",
-      "voltage_rating": "24 V DC SELV (UL 62368-1 ES1, 12 A max) + < 100 VA UL Class 2 / LPS 5 V logic tap",
-      "color_code": "Amber (+24 V) / Blue (0 V)",
+      "voltage_rating": "24 V DC SELV (UL 62368-1 ES1, 12 A max) + isolated < 100 VA UL Class 2 / LPS 5 V buck feed",
+      "color_code": "Amber (+24 V) / Blue (0 V Star-Point) / Slate (5 V LPS)",
       "terminals": [
         {
           "terminal": "TB2:1",
-          "signal": "+24 V Main Bus (via F2 15 A)",
+          "signal": "+24 V Main Power Bus (via F2 15 A DIN fuse)",
           "connected_wires": [
             "W-D02-03"
           ]
         },
         {
           "terminal": "TB2:2",
-          "signal": "0 V SELV Common",
+          "signal": "0 V SELV Star-Point Bus (14 AWG trunk from TB4:0V bar)",
           "connected_wires": [
             "W-D02-04"
           ]
         },
         {
           "terminal": "TB2:3",
-          "signal": "+24 V Continuous Odor Fan (via F3 3 A)",
+          "signal": "+24 V Continuous Odor Fan (via F3 3 A DIN fuse)",
           "connected_wires": [
-            "W-D02-05"
+            "W-D02-07"
           ]
         },
         {
           "terminal": "TB2:4",
           "signal": "0 V Odor Fan Return",
           "connected_wires": [
-            "W-D02-06"
+            "W-D02-08"
           ]
         },
         {
           "terminal": "TB2:5",
-          "signal": "+24 V Hardware-STO Chain Supply (via F5 1 A)",
+          "signal": "+24 V KSAFE1 Relay Coil Supply A1 (via F5 1 A DIN fuse)",
           "connected_wires": [
-            "W-D02-07"
+            "W-D02-05"
           ]
         },
         {
           "terminal": "TB2:6",
-          "signal": "Isolated 5 V LPS Command Bus (via F4 0.5 A)",
+          "signal": "0 V KSAFE1 Relay Coil Return A2",
           "connected_wires": [
-            "W-D02-18"
+            "W-D02-06"
+          ]
+        },
+        {
+          "terminal": "TB2:7",
+          "signal": "+24 V -> 5 V UL Class 2 / LPS Buck Supply In (via F4 0.5 A)",
+          "connected_wires": [
+            "W-D02-22"
+          ]
+        },
+        {
+          "terminal": "TB2:8",
+          "signal": "0 V Isolated 5 V LPS Buck Return",
+          "connected_wires": [
+            "W-D02-23"
+          ]
+        },
+        {
+          "terminal": "TB2:9",
+          "signal": "Isolated Optocoupled MCU1 -> BELT_M EN_PWM Signal Pair (non-safety)",
+          "connected_wires": [
+            "W-D02-24"
           ]
         }
       ]
     },
     {
       "block_id": "TB3",
-      "title": "Zero-Software Hardware-STO Dual-Channel Interlock Strip (OCC1 + PAW1 -> KSAFE1)",
+      "title": "Zero-Software Dual-Channel Series STO Strip (S11->OCC1->PAW1->S12 & S21->OCC1->PAW1->S22)",
       "domain_id": "DOM-STO",
-      "voltage_rating": "24 V DC 1 A fused dual-channel NC safety loop (strictly isolated from MCU1)",
+      "voltage_rating": "24 V DC cross-fault monitored dual-channel NC safety loop (strictly isolated from MCU1)",
       "color_code": "Crimson / Safety Red",
       "terminals": [
         {
           "terminal": "TB3:1",
-          "signal": "STO +24 V Feed -> OCC1 Ch1/Ch2 NC In",
-          "connected_wires": [
-            "W-D02-07"
-          ]
-        },
-        {
-          "terminal": "TB3:2",
-          "signal": "OCC1 Ch1 NC Return -> KSAFE1 S11/S12",
-          "connected_wires": [
-            "W-D02-08"
-          ]
-        },
-        {
-          "terminal": "TB3:3",
-          "signal": "OCC1 Ch2 NC Return -> KSAFE1 S21",
+          "signal": "STO Ch1 Pulse Out (KSAFE1:S11 -> OCC1:CH1_NC_IN)",
           "connected_wires": [
             "W-D02-09"
           ]
         },
         {
-          "terminal": "TB3:4",
-          "signal": "PAW1 Apron/E-Stop NC Series -> KSAFE1 S22/A1",
+          "terminal": "TB3:2",
+          "signal": "STO Ch1 Mid-Series (OCC1:CH1_NC_OUT -> PAW1:CH1_NC_IN)",
           "connected_wires": [
             "W-D02-10"
+          ]
+        },
+        {
+          "terminal": "TB3:3",
+          "signal": "STO Ch1 Monitor Return (PAW1:CH1_NC_OUT -> KSAFE1:S12)",
+          "connected_wires": [
+            "W-D02-11"
+          ]
+        },
+        {
+          "terminal": "TB3:4",
+          "signal": "STO Ch2 Pulse Out (KSAFE1:S21 -> OCC1:CH2_NC_IN)",
+          "connected_wires": [
+            "W-D02-12"
+          ]
+        },
+        {
+          "terminal": "TB3:5",
+          "signal": "STO Ch2 Mid-Series (OCC1:CH2_NC_OUT -> PAW1:CH2_NC_IN)",
+          "connected_wires": [
+            "W-D02-13"
+          ]
+        },
+        {
+          "terminal": "TB3:6",
+          "signal": "STO Ch2 Monitor Return (PAW1:CH2_NC_OUT -> KSAFE1:S22)",
+          "connected_wires": [
+            "W-D02-14"
           ]
         }
       ]
     },
     {
       "block_id": "TB4",
-      "title": "KSAFE1-Switched Actuator & TFUSE1-Protected Washdown Bus (DOM-ACT)",
+      "title": "KSAFE1-Switched Actuator & Separate TFUSE1-Protected Washdown Bus (DOM-ACT)",
       "domain_id": "DOM-ACT",
-      "voltage_rating": "24 V DC SELV switched upstream by KSAFE1 NO contacts (0 V when OCC1/PAW1 open)",
-      "color_code": "Sky Blue (+24 V Switched) / Dark Blue (0 V)",
+      "voltage_rating": "24 V DC SELV switched upstream by KSAFE1 NO contacts (0 V when OCC1 or PAW1 opens)",
+      "color_code": "Sky Blue (+24 V Switched) / Crimson (TFUSE1) / Dark Blue (0 V Bridged)",
       "terminals": [
         {
           "terminal": "TB4:1",
-          "signal": "Switched Belt +24 V (via F6 10 A)",
-          "connected_wires": [
-            "W-D02-11"
-          ]
-        },
-        {
-          "terminal": "TB4:2",
-          "signal": "Belt 0 V Return",
-          "connected_wires": [
-            "W-D02-12"
-          ]
-        },
-        {
-          "terminal": "TB4:3",
-          "signal": "Switched Scraper +24 V (via F7 5 A)",
-          "connected_wires": [
-            "W-D02-13"
-          ]
-        },
-        {
-          "terminal": "TB4:4",
-          "signal": "Scraper 0 V Return",
-          "connected_wires": [
-            "W-D02-14"
-          ]
-        },
-        {
-          "terminal": "TB4:5",
-          "signal": "Switched Wash Feed -> TFUSE1 40 C Cutoff (via F8 10 A)",
+          "signal": "Switched Belt +24 V (via F6 10 A DIN fuse)",
           "connected_wires": [
             "W-D02-15"
           ]
         },
         {
-          "terminal": "TB4:6",
-          "signal": "Wash Heater/Solenoid 0 V Return",
+          "terminal": "TB4:2",
+          "signal": "Belt 0 V Return (bridged to TB4 0 V comb bar)",
+          "connected_wires": [
+            "W-D02-16"
+          ]
+        },
+        {
+          "terminal": "TB4:3",
+          "signal": "Switched Scraper +24 V (via F7 5 A DIN fuse)",
           "connected_wires": [
             "W-D02-17"
+          ]
+        },
+        {
+          "terminal": "TB4:4",
+          "signal": "Scraper 0 V Return (bridged to TB4 0 V comb bar)",
+          "connected_wires": [
+            "W-D02-18"
+          ]
+        },
+        {
+          "terminal": "TB4:5",
+          "signal": "Switched Wash Feed Upstream of TFUSE1 ONLY (via F8 10 A DIN fuse)",
+          "connected_wires": [
+            "W-D02-19"
+          ]
+        },
+        {
+          "terminal": "TB4:6",
+          "signal": "Thermal-Gated Wash Supply Strictly Downstream of TFUSE1:OUT",
+          "connected_wires": [
+            "W-D02-20"
+          ]
+        },
+        {
+          "terminal": "TB4:7",
+          "signal": "Wash Heater/Solenoid 0 V Return (bridged to TB4 0 V comb bar)",
+          "connected_wires": [
+            "W-D02-21"
           ]
         }
       ]
@@ -222,7 +264,7 @@
       "circuit_max_current_a": 2.5,
       "fuse_id": "F1",
       "fuse_rating_a": 5.0,
-      "insulation_color": "Black (UL 1015 600V)",
+      "insulation_color": "Black (UL 1015 105 C 600 V)",
       "termination": "1.5 mm^2 insulated bootlace ferrule",
       "routing_note": "Keep strictly inside IP54 barriered mains compartment; >= 8 mm creepage from SELV."
     },
@@ -239,7 +281,7 @@
       "circuit_max_current_a": 2.5,
       "fuse_id": "F1",
       "fuse_rating_a": 5.0,
-      "insulation_color": "White (UL 1015 600V)",
+      "insulation_color": "White (UL 1015 105 C 600 V)",
       "termination": "1.5 mm^2 insulated bootlace ferrule",
       "routing_note": "Route paired with W-D02-01 inside strain-relieved mains gland."
     },
@@ -257,28 +299,62 @@
       "fuse_id": "F2",
       "fuse_rating_a": 15.0,
       "insulation_color": "Brown/Red (SELV +24V)",
-      "termination": "2.5 mm^2 insulated bootlace ferrule + bridge bar",
-      "routing_note": "Main SELV feeder sized >= 1.25x 12 A PSU rating (20 A ampacity) and >= 15 A F2 fuse."
+      "termination": "2.5 mm^2 insulated bootlace ferrule + DIN bridge bar",
+      "routing_note": "Main SELV feeder sized >= 1.25x 12 A PSU rating (20 A UL 1015 105 C) and >= 15 A F2 DIN fuse."
     },
     {
       "wire_id": "W-D02-04",
       "net_id": "NET-D02-PWR",
-      "from_component": "PSU1",
-      "from_terminal": "0V",
+      "from_component": "TB4",
+      "from_terminal": "0V_COMB_BAR",
       "via_terminal_block": "TB2:2",
-      "to_component": "KSAFE1",
-      "to_terminal": "A2",
+      "to_component": "PSU1",
+      "to_terminal": "0V",
       "awg": 14,
       "ampacity_a": 20.0,
       "circuit_max_current_a": 12.0,
       "fuse_id": "F2",
       "fuse_rating_a": 15.0,
-      "insulation_color": "Blue (SELV 0V)",
-      "termination": "2.5 mm^2 insulated bootlace ferrule",
-      "routing_note": "Star-point 0 V common return tying PSU1 to TB2 distribution rail and KSAFE1 A2."
+      "insulation_color": "Blue (SELV 0V Star Trunk)",
+      "termination": "2.5 mm^2 insulated bootlace ferrule + DIN bridge bar",
+      "routing_note": "Dedicated 14 AWG 12 A star-point 0 V trunk linking bridged TB4:2/4/7 actuator returns back to PSU1:0V."
     },
     {
       "wire_id": "W-D02-05",
+      "net_id": "NET-D02-PWR",
+      "from_component": "PSU1",
+      "from_terminal": "+24V_BUS",
+      "via_terminal_block": "TB2:5",
+      "to_component": "KSAFE1",
+      "to_terminal": "A1",
+      "awg": 20,
+      "ampacity_a": 7.5,
+      "circuit_max_current_a": 0.2,
+      "fuse_id": "F5",
+      "fuse_rating_a": 1.0,
+      "insulation_color": "Red/Orange (KSAFE1 Coil +24V)",
+      "termination": "0.5 mm^2 insulated ferrule",
+      "routing_note": "Dedicated 1 A F5-fused supply feeding force-guided safety relay coil A1 (independent of MCU1)."
+    },
+    {
+      "wire_id": "W-D02-06",
+      "net_id": "NET-D02-PWR",
+      "from_component": "KSAFE1",
+      "from_terminal": "A2",
+      "via_terminal_block": "TB2:6",
+      "to_component": "PSU1",
+      "to_terminal": "0V_BUS",
+      "awg": 20,
+      "ampacity_a": 7.5,
+      "circuit_max_current_a": 0.2,
+      "fuse_id": "F5",
+      "fuse_rating_a": 1.0,
+      "insulation_color": "Blue/Red (KSAFE1 Coil 0V)",
+      "termination": "0.5 mm^2 insulated ferrule",
+      "routing_note": "Dedicated KSAFE1 coil A2 return to TB2 0 V star bus (separated from 12 A actuator return trunk)."
+    },
+    {
+      "wire_id": "W-D02-07",
       "net_id": "NET-D02-FAN",
       "from_component": "PSU1",
       "from_terminal": "+24V_BUS",
@@ -295,7 +371,7 @@
       "routing_note": "Unswitched continuous 28 W odor rail; remains active when KSAFE1 opens on occupancy."
     },
     {
-      "wire_id": "W-D02-06",
+      "wire_id": "W-D02-08",
       "net_id": "NET-D02-FAN",
       "from_component": "FAN1",
       "from_terminal": "0V",
@@ -312,75 +388,109 @@
       "routing_note": "Route along rear dry cable duct clear of washdown spray zone."
     },
     {
-      "wire_id": "W-D02-07",
+      "wire_id": "W-D02-09",
       "net_id": "NET-D02-OCC",
-      "from_component": "PSU1",
-      "from_terminal": "+24V_STO",
+      "from_component": "KSAFE1",
+      "from_terminal": "S11",
       "via_terminal_block": "TB3:1",
       "to_component": "OCC1",
-      "to_terminal": "CH1_CH2_NC_IN",
+      "to_terminal": "CH1_NC_IN",
       "awg": 20,
       "ampacity_a": 7.5,
-      "circuit_max_current_a": 0.2,
+      "circuit_max_current_a": 0.1,
       "fuse_id": "F5",
       "fuse_rating_a": 1.0,
-      "insulation_color": "Red/Yellow (STO Feed)",
+      "insulation_color": "Red/Yellow (STO Ch1 Pulse)",
       "termination": "0.5 mm^2 insulated ferrule + splash-sealed 4-pin M12",
-      "routing_note": "Feeds all 4 corner load-cell NC safety relays inside d02_load_cell_isolation_mount."
+      "routing_note": "KSAFE1 Ch1 test-pulse output feeding OCC1 dual-NC corner load-cell safety channel 1."
     },
     {
-      "wire_id": "W-D02-08",
+      "wire_id": "W-D02-10",
       "net_id": "NET-D02-OCC",
       "from_component": "OCC1",
       "from_terminal": "CH1_NC_OUT",
       "via_terminal_block": "TB3:2",
-      "to_component": "KSAFE1",
-      "to_terminal": "S11/S12",
+      "to_component": "PAW1",
+      "to_terminal": "CH1_NC_IN",
       "awg": 20,
       "ampacity_a": 7.5,
-      "circuit_max_current_a": 0.2,
+      "circuit_max_current_a": 0.1,
       "fuse_id": "F5",
       "fuse_rating_a": 1.0,
-      "insulation_color": "Red/Yellow (STO Ch1)",
+      "insulation_color": "Red/Yellow (STO Ch1 Series)",
       "termination": "0.5 mm^2 insulated ferrule",
-      "routing_note": "Redundant STO channel 1; opens passively whenever >= 5 kg dog stands on deck."
-    },
-    {
-      "wire_id": "W-D02-09",
-      "net_id": "NET-D02-OCC",
-      "from_component": "OCC1",
-      "from_terminal": "CH2_NC_OUT",
-      "via_terminal_block": "TB3:3",
-      "to_component": "KSAFE1",
-      "to_terminal": "S21",
-      "awg": 20,
-      "ampacity_a": 7.5,
-      "circuit_max_current_a": 0.2,
-      "fuse_id": "F5",
-      "fuse_rating_a": 1.0,
-      "insulation_color": "Red/Violet (STO Ch2)",
-      "termination": "0.5 mm^2 insulated ferrule",
-      "routing_note": "Cross-fault monitored second NC channel; physically separated from Ch1 sleeve."
-    },
-    {
-      "wire_id": "W-D02-10",
-      "net_id": "NET-D02-INT2",
-      "from_component": "PAW1",
-      "from_terminal": "ESTOP_APRON_NC",
-      "via_terminal_block": "TB3:4",
-      "to_component": "KSAFE1",
-      "to_terminal": "S22/A1",
-      "awg": 20,
-      "ampacity_a": 7.5,
-      "circuit_max_current_a": 0.2,
-      "fuse_id": "F5",
-      "fuse_rating_a": 1.0,
-      "insulation_color": "Red/Black (E-Stop/Apron)",
-      "termination": "0.5 mm^2 insulated ferrule",
-      "routing_note": "Series front/rear roller apron NC + latching E-stop mushroom dropping KSAFE1 coil."
+      "routing_note": "Series STO Ch1 link from OCC1 into PAW1 roller-apron & E-stop Ch1 NC contacts."
     },
     {
       "wire_id": "W-D02-11",
+      "net_id": "NET-D02-INT2",
+      "from_component": "PAW1",
+      "from_terminal": "CH1_NC_OUT",
+      "via_terminal_block": "TB3:3",
+      "to_component": "KSAFE1",
+      "to_terminal": "S12",
+      "awg": 20,
+      "ampacity_a": 7.5,
+      "circuit_max_current_a": 0.1,
+      "fuse_id": "F5",
+      "fuse_rating_a": 1.0,
+      "insulation_color": "Red/Black (STO Ch1 Return)",
+      "termination": "0.5 mm^2 insulated ferrule",
+      "routing_note": "Completes Ch1 NC loop to KSAFE1:S12; either >= 5 kg occupancy OR PAW1/E-stop opens Ch1."
+    },
+    {
+      "wire_id": "W-D02-12",
+      "net_id": "NET-D02-OCC",
+      "from_component": "KSAFE1",
+      "from_terminal": "S21",
+      "via_terminal_block": "TB3:4",
+      "to_component": "OCC1",
+      "to_terminal": "CH2_NC_IN",
+      "awg": 20,
+      "ampacity_a": 7.5,
+      "circuit_max_current_a": 0.1,
+      "fuse_id": "F5",
+      "fuse_rating_a": 1.0,
+      "insulation_color": "Red/Violet (STO Ch2 Pulse)",
+      "termination": "0.5 mm^2 insulated ferrule + splash-sealed 4-pin M12",
+      "routing_note": "Cross-fault monitored Ch2 test-pulse output routed in separate sleeve from Ch1."
+    },
+    {
+      "wire_id": "W-D02-13",
+      "net_id": "NET-D02-OCC",
+      "from_component": "OCC1",
+      "from_terminal": "CH2_NC_OUT",
+      "via_terminal_block": "TB3:5",
+      "to_component": "PAW1",
+      "to_terminal": "CH2_NC_IN",
+      "awg": 20,
+      "ampacity_a": 7.5,
+      "circuit_max_current_a": 0.1,
+      "fuse_id": "F5",
+      "fuse_rating_a": 1.0,
+      "insulation_color": "Red/Violet (STO Ch2 Series)",
+      "termination": "0.5 mm^2 insulated ferrule",
+      "routing_note": "Series STO Ch2 link from OCC1 into PAW1 redundant second NC pole."
+    },
+    {
+      "wire_id": "W-D02-14",
+      "net_id": "NET-D02-INT2",
+      "from_component": "PAW1",
+      "from_terminal": "CH2_NC_OUT",
+      "via_terminal_block": "TB3:6",
+      "to_component": "KSAFE1",
+      "to_terminal": "S22",
+      "awg": 20,
+      "ampacity_a": 7.5,
+      "circuit_max_current_a": 0.1,
+      "fuse_id": "F5",
+      "fuse_rating_a": 1.0,
+      "insulation_color": "Red/White (STO Ch2 Return)",
+      "termination": "0.5 mm^2 insulated ferrule",
+      "routing_note": "Completes Ch2 NC loop to KSAFE1:S22; either OCC1 OR PAW1 opens BOTH Ch1 and Ch2."
+    },
+    {
+      "wire_id": "W-D02-15",
       "net_id": "NET-D02-ACT1",
       "from_component": "KSAFE1",
       "from_terminal": "14",
@@ -397,13 +507,13 @@
       "routing_note": "STO-gated belt motor & spring-brake release supply; reads 0 V when KSAFE1 drops."
     },
     {
-      "wire_id": "W-D02-12",
+      "wire_id": "W-D02-16",
       "net_id": "NET-D02-ACT1",
       "from_component": "BELT_M",
       "from_terminal": "0V",
       "via_terminal_block": "TB4:2",
-      "to_component": "PSU1",
-      "to_terminal": "0V_BUS",
+      "to_component": "TB4",
+      "to_terminal": "0V_COMB_BAR",
       "awg": 16,
       "ampacity_a": 16.0,
       "circuit_max_current_a": 6.0,
@@ -411,10 +521,10 @@
       "fuse_rating_a": 10.0,
       "insulation_color": "Dark Blue (Actuator 0V)",
       "termination": "1.5 mm^2 insulated ferrule",
-      "routing_note": "Twisted with W-D02-11 to minimize brushless EMI."
+      "routing_note": "Twisted with W-D02-15 to minimize brushless EMI; bridged to TB2:2 via W-D02-04."
     },
     {
-      "wire_id": "W-D02-13",
+      "wire_id": "W-D02-17",
       "net_id": "NET-D02-ACT2",
       "from_component": "KSAFE1",
       "from_terminal": "24",
@@ -431,13 +541,13 @@
       "routing_note": "STO-gated under-deck solid-waste scraper supply; 0 V whenever deck occupied."
     },
     {
-      "wire_id": "W-D02-14",
+      "wire_id": "W-D02-18",
       "net_id": "NET-D02-ACT2",
       "from_component": "SCRP_M",
       "from_terminal": "0V",
       "via_terminal_block": "TB4:4",
-      "to_component": "PSU1",
-      "to_terminal": "0V_BUS",
+      "to_component": "TB4",
+      "to_terminal": "0V_COMB_BAR",
       "awg": 18,
       "ampacity_a": 12.0,
       "circuit_max_current_a": 2.5,
@@ -445,10 +555,10 @@
       "fuse_rating_a": 5.0,
       "insulation_color": "Dark Blue (Actuator 0V)",
       "termination": "1.0 mm^2 insulated ferrule",
-      "routing_note": "Drip-loop before entering dry side wiring channel."
+      "routing_note": "Drip-loop before entering dry side wiring channel; bridged to TB2:2 via W-D02-04."
     },
     {
-      "wire_id": "W-D02-15",
+      "wire_id": "W-D02-19",
       "net_id": "NET-D02-THERM",
       "from_component": "KSAFE1",
       "from_terminal": "34",
@@ -460,16 +570,16 @@
       "circuit_max_current_a": 6.5,
       "fuse_id": "F8",
       "fuse_rating_a": 10.0,
-      "insulation_color": "Crimson (Heater Feed)",
+      "insulation_color": "Crimson (Heater Feed Upstream)",
       "termination": "1.5 mm^2 high-temp PTFE ferrule + ceramic crimp",
-      "routing_note": "Feeds series 40 C mechanical bimetallic cutoff clamped directly to wash manifold."
+      "routing_note": "Terminates strictly on TB4:5 (isolated from TB4:6) feeding series 40 C bimetallic cutoff TFUSE1:IN."
     },
     {
-      "wire_id": "W-D02-16",
+      "wire_id": "W-D02-20",
       "net_id": "NET-D02-ACT3",
       "from_component": "TFUSE1",
       "from_terminal": "OUT",
-      "via_terminal_block": "TB4:5",
+      "via_terminal_block": "TB4:6",
       "to_component": "WASH_V",
       "to_terminal": "+24V_HEATER_SOL",
       "awg": 16,
@@ -479,16 +589,16 @@
       "fuse_rating_a": 10.0,
       "insulation_color": "Crimson/White (Thermal-Gated)",
       "termination": "1.5 mm^2 high-temp PTFE ferrule + IP67 2-pin",
-      "routing_note": "Strictly downstream of TFUSE1; mechanical bimetallic open kills 140 W heater <= 40 C."
+      "routing_note": "Dedicated downstream terminal TB4:6 (zero jumper to TB4:5); TFUSE1 open cuts 140 W heater <= 40 C."
     },
     {
-      "wire_id": "W-D02-17",
+      "wire_id": "W-D02-21",
       "net_id": "NET-D02-ACT3",
       "from_component": "WASH_V",
       "from_terminal": "0V",
-      "via_terminal_block": "TB4:6",
-      "to_component": "PSU1",
-      "to_terminal": "0V_BUS",
+      "via_terminal_block": "TB4:7",
+      "to_component": "TB4",
+      "to_terminal": "0V_COMB_BAR",
       "awg": 16,
       "ampacity_a": 16.0,
       "circuit_max_current_a": 6.5,
@@ -496,14 +606,48 @@
       "fuse_rating_a": 10.0,
       "insulation_color": "Dark Blue (Actuator 0V)",
       "termination": "1.5 mm^2 high-temp PTFE ferrule",
-      "routing_note": "Route inside silicone sleeve above sloped sump pan rim."
+      "routing_note": "Route inside silicone sleeve above sloped sump pan rim; bridged to TB2:2 via W-D02-04."
     },
     {
-      "wire_id": "W-D02-18",
+      "wire_id": "W-D02-22",
+      "net_id": "NET-D02-CMD",
+      "from_component": "PSU1",
+      "from_terminal": "+24V_LPS",
+      "via_terminal_block": "TB2:7",
+      "to_component": "MCU1",
+      "to_terminal": "5V_BUCK_IN",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.25,
+      "fuse_id": "F4",
+      "fuse_rating_a": 0.5,
+      "insulation_color": "Violet (LPS Logic Feed)",
+      "termination": "0.34 mm^2 insulated ferrule",
+      "routing_note": "Feeds isolated 24 V -> 5 V UL Class 2 / LPS buck module powering non-safety MCU1 only."
+    },
+    {
+      "wire_id": "W-D02-23",
       "net_id": "NET-D02-CMD",
       "from_component": "MCU1",
-      "from_terminal": "OPTO_TX",
-      "via_terminal_block": "TB2:6",
+      "from_terminal": "5V_BUCK_0V",
+      "via_terminal_block": "TB2:8",
+      "to_component": "PSU1",
+      "to_terminal": "0V_BUS",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.25,
+      "fuse_id": "F4",
+      "fuse_rating_a": 0.5,
+      "insulation_color": "Gray/Blue (LPS 0V)",
+      "termination": "0.34 mm^2 insulated ferrule",
+      "routing_note": "Dedicated 0 V return for isolated 5 V LPS buck supply."
+    },
+    {
+      "wire_id": "W-D02-24",
+      "net_id": "NET-D02-CMD",
+      "from_component": "MCU1",
+      "from_terminal": "OPTO_TX_PAIR",
+      "via_terminal_block": "TB2:9",
       "to_component": "BELT_M",
       "to_terminal": "EN_PWM_IN",
       "awg": 22,
@@ -512,8 +656,8 @@
       "fuse_id": "F4",
       "fuse_rating_a": 0.5,
       "insulation_color": "Slate Gray (Shielded Twisted Pair)",
-      "termination": "0.34 mm^2 insulated ferrule + JST-XH",
-      "routing_note": "Non-safety 5 V LPS command only; zero connection to KSAFE1 or TB3 STO channels."
+      "termination": "0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref)",
+      "routing_note": "Separate non-safety optocoupled command pair (dedicated TB2:9); zero connection to KSAFE1 or TB3."
     }
   ],
   "mechanical_linkages": [
@@ -541,22 +685,22 @@
       "gate_id": "PPG-D02-02",
       "title": "Zero MCU1-to-KSAFE1 Wiring Isolation Proof",
       "instrument": "Multimeter continuity + visual wire-tag trace",
-      "check_procedure": "Verify zero continuity between MCU1 outputs (TB2:6 / W-D02-18) and KSAFE1 terminals A1, A2, S11, S12, S21, S22.",
+      "check_procedure": "Verify zero continuity between MCU1 signal/supply terminals (TB2:7/TB2:9, W-D02-22..24) and KSAFE1 terminals A1, A2, S11, S12, S21, S22.",
       "pass_criterion": "Open circuit (> 1 MOhm); MCU1 has zero electrical path to energize or bypass KSAFE1."
     },
     {
       "gate_id": "PPG-D02-03",
-      "title": "Dual-Channel OCC1 & PAW1 NC Interlock Open-on-Trip Check",
-      "instrument": "Multimeter continuity across TB3:1-TB3:2 (Ch1) and TB3:1-TB3:4 (Ch2)",
-      "check_procedure": "Confirm < 1.0 Ohm closed when unloaded; place 5.0 kg ballast on deck (OCC1) and press E-stop/apron (PAW1) individually.",
-      "pass_criterion": "Both Ch1 and Ch2 open cleanly (> 1 MOhm) under 5.0 kg deck ballast or E-stop/apron trip."
+      "title": "Dual-Channel Series OCC1 + PAW1 NC Interlock Open-on-Trip Check",
+      "instrument": "Multimeter continuity across TB3:1-TB3:3 (Ch1: S11-S12) and TB3:4-TB3:6 (Ch2: S21-S22)",
+      "check_procedure": "Confirm < 1.0 Ohm closed across BOTH Ch1 and Ch2 when unloaded; then place 5.0 kg ballast on deck (OCC1) and press E-stop/apron (PAW1) individually.",
+      "pass_criterion": "BOTH Ch1 (TB3:1-TB3:3) and Ch2 (TB3:4-TB3:6) open cleanly (> 1 MOhm) under EITHER 5.0 kg ballast OR PAW1/E-stop trip."
     },
     {
       "gate_id": "PPG-D02-04",
       "title": "Series 40 C Mechanical TFUSE1 Continuity & Non-Bypass Audit",
-      "instrument": "Multimeter continuity + physical trace of W-D02-15/W-D02-16",
-      "check_procedure": "Unplug TFUSE1 quick-disconnect and check continuity from TB4:5 (KSAFE1:34) to WASH_V:+24V.",
-      "pass_criterion": "Open circuit when TFUSE1 is lifted; confirms rinse heater cannot bypass mechanical thermal cutoff."
+      "instrument": "Multimeter continuity + physical trace of TB4:5 (W-D02-19) vs TB4:6 (W-D02-20)",
+      "check_procedure": "Unplug TFUSE1 quick-disconnect and check continuity from TB4:5 (KSAFE1:34) to TB4:6 / WASH_V:+24V_HEATER_SOL.",
+      "pass_criterion": "Open circuit (> 1 MOhm) between TB4:5 and TB4:6 when TFUSE1 is lifted; confirms zero bypass of mechanical thermal cutoff."
     },
     {
       "gate_id": "PPG-D02-05",
@@ -604,7 +748,7 @@
       ],
       "instructions": [
         "Inspect both 6 mm 6061-T6 side chassis skirts (d02_side_chassis_plate.dxf) for clean 1118.0 mm-spaced \u00d847 mm H7 drum bores and Y=-64 (Z=34..118 mm) drawer cutout.",
-        "Bolt skirts to the 2 mm 304 SS sloped sump pan (d02_sump_drip_pan.dxf) and Rev C full-width rail crossbars (648 mm span at X=-420, +550) using FJ-D02-01 M6x20 A4 hardware torqued to 6.5 N*m.",
+        "Bolt skirts to the 2 mm 304 SS sloped sump pan (d02_sump_drip_pan.dxf, Z=24..34 mm leaving +2.0 mm below drawer) and Rev C rail crossbars (560 mm INNER_W span at X=-420, +550 clearing belt side rails) using FJ-D02-01 M6x20 A4 hardware torqued to 6.5 N*m.",
         "Mount the 6x d02_underbelt_glide_rail_clip saddles along twin longitudinal rails (Y=+/-93.35 mm, 186.7 mm clear span) and verify overall width <= 720 mm (+9 mm hardware) clears a 760 mm doorway (TS-D02-06)."
       ]
     },
@@ -794,15 +938,15 @@
     {
       "stage_num": 7,
       "stage_id": "STG-D02-07",
-      "title": "Point-to-Point Harness Termination (W-D02-01..W-D02-18) & Ferrule Tug Test",
+      "title": "Point-to-Point Harness Termination (W-D02-01..W-D02-24) & Ferrule Tug Test",
       "dxf_plates": [],
       "printable_parts": [],
       "fastener_joints": [],
       "tolerance_checks": [],
       "instructions": [
-        "Crimp color-coded UL 1015/2464 wires W-D02-01 through W-D02-18 with properly sized bootlace ferrules (high-temp PTFE ferrules on W-D02-15..17) and perform a firm 20 N tug check on every terminal.",
-        "Keep red STO harness (W-D02-07..10) routed in dedicated conduit separated from 120 V AC mains (TB1) and 5 V non-safety logic (W-D02-18).",
-        "Verify W-D02-16 feeds WASH_V strictly from TFUSE1:OUT and confirm MCU1 connects exclusively to TB2:6 -> BELT_M:EN_PWM_IN (zero KSAFE1 access)."
+        "Crimp color-coded UL 1015/2464 wires W-D02-01 through W-D02-24 with properly sized bootlace ferrules (high-temp PTFE ferrules on W-D02-19..21) and perform a firm 20 N tug check on every terminal.",
+        "Wire red dual-channel series STO loops cleanly through TB3:1..6 (S11->OCC1:CH1->PAW1:CH1->S12 and S21->OCC1:CH2->PAW1:CH2->S22) separated from 120 V AC mains (TB1) and 5 V LPS logic (TB2:7..9).",
+        "Verify TB4:5 (W-D02-19 -> TFUSE1:IN) and TB4:6 (TFUSE1:OUT -> W-D02-20 -> WASH_V) have ZERO bridge jumper, and confirm MCU1 connects exclusively via TB2:7..9 (zero KSAFE1/TB3 access)."
       ]
     },
     {

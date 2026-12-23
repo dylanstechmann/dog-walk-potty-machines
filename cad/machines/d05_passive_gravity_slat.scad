@@ -39,10 +39,16 @@ module d05_frame() {
             cube([34, W - 64, 34], center = true);
     }
     // Rev B/C: twin curved under-slat POM-C glide rails (180 mm clear span at Y = +/-90 mm)
-    // supported by two transverse tie-bars spanning between birch cheeks strictly above lower return slats (Z=166..182)
+    // supported by two transverse tie-bars (Y = +/-272 mm, clearing d05_belt side rails at |Y| = 273..287 mm)
+    // strictly between lower return slats (Z <= 134) and upper slats (Z >= 196), plus front riser pedestals at X = 545
     for (px = [-125, 545]) {
         translate([px, 0, 174])
-            cube([20, 588, 16], center = true);
+            cube([20, 544, 16], center = true);
+    }
+    for (sy = [-1, 1]) {
+        // Front tie-bar riser pedestals bridging Z = 180..198 mm to seat rising curved rail (Z_bot = 196.6 mm at X = 545)
+        translate([545, sy * 90, 189])
+            cube([20, 20, 18], center = true);
     }
     for (sy = [-1, 1]) {
         for (i = [0 : 12]) {
