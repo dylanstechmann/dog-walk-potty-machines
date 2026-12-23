@@ -1,0 +1,17 @@
+machine_id,record_type,item_id,description,material_or_spec,thickness_mm,qty,cad_modeled,source_or_torque_nm,hardware_status
+D05,cnc_dxf_plate,d05_birch_side_cheek,Sculpted birch side frame with lightening cutout and bearing bores,baltic_birch_18mm_sealed,18.0,2,true,fabrication/d05/d05_birch_side_cheek.dxf,unmeasured
+D05,cnc_dxf_plate,d05_eddy_flywheel_disc,Ø190 mm passive magnetic eddy-current drag disc with radial vent slots,copper_c110_6mm,6.0,1,true,fabrication/d05/d05_eddy_flywheel_disc.dxf,unmeasured
+D05,cnc_dxf_plate,d05_pedal_crank_arm,Mechanical crank linkage driving spring-closed rotary odor trapdoor,aluminum_6061_t6,8.0,1,true,fabrication/d05/d05_pedal_crank_arm.dxf,unmeasured
+D05,cnc_dxf_plate,d05_weight_interlock_latch,0 W deck-weight occupancy latch blocking pedal shaft whenever dog stands on deck,pom_c_acetal,10.0,1,true,fabrication/d05/d05_weight_interlock_latch.dxf,unmeasured
+D05,cnc_dxf_plate,d05_grate_support_frame,6-slot 304 stainless rear relief grate with corner alignment bores,stainless_304,3.0,1,true,fabrication/d05/d05_grate_support_frame.dxf,unmeasured
+D05,cnc_dxf_plate,d05_splash_guard_panel,590 mm polycarbonate rear leg-lift splash panel with curb slots,polycarbonate_6mm,6.0,2,true,fabrication/d05/d05_splash_guard_panel.dxf,unmeasured
+D05,cots_fastener,COTS-D05-01,M6x40 stainless barrel bolts + threaded wood inserts (18 mm Baltic birch joints),cots_unmodeled,,44,false,sub-bom.json,unmeasured
+D05,cots_fastener,COTS-D05-02,6202-2RS low-noise ABEC-5 ball bearings (42 dBA passive slat rollers & flywheel),cots_unmodeled,,6,false,sub-bom.json,unmeasured
+D05,cots_fastener,COTS-D05-03,Stainless torsion return spring (keeps rotary odor drum spring-closed when pedal released),cots_unmodeled,,2,false,sub-bom.json,unmeasured
+D05,cots_fastener,COTS-D05-04,Compression deck-weight springs (25 N preload driving POM-C mechanical occupancy latch),cots_unmodeled,,4,false,sub-bom.json,unmeasured
+D05,cots_fastener,COTS-D05-05,EPDM lip-seal strip (airtight mechanical trapdoor perimeter),cots_unmodeled,,2,false,sub-bom.json,unmeasured
+D05,joint_torque_spec,FJ-D05-01,18 mm sealed Baltic birch side cheeks to floor crossbars & timber guide arch,M6x40 A4 stainless barrel bolts + brass M6 threaded wood inserts,,16,false,4.5,unmeasured
+D05,joint_torque_spec,FJ-D05-02,Flanged 6202-2RS steel bearing housings to 18 mm birch side cheeks,M5x25 A4 stainless bolts + oversized backing washers + nyloc nuts,,12,false,3.5,unmeasured
+D05,joint_torque_spec,FJ-D05-03,C110 copper eddy-current flywheel disc to front roller hub flange,M5x16 ISO 4762 A4-70 socket cap screws + medium threadlocker,,4,false,4.0,unmeasured
+D05,joint_torque_spec,FJ-D05-04,POM-C weight-interlock latch pivot & 6061 foot-pedal crank clevis,M6 hardened stainless shoulder bolt + flanged bronze sleeve bushing,,4,false,4.2,unmeasured
+D05,joint_torque_spec,FJ-D05-05,Rear 590 mm polycarbonate splash guards & stainless grate alignment dowels,M6x25 A4 button-head screws + EPDM sealing washers + birch inserts,,12,false,2.8,unmeasured

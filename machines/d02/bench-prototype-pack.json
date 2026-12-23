@@ -1,0 +1,480 @@
+{
+  "schema": "dog-walk-potty-machines/bench-prototype-pack/1",
+  "schema_version": 1,
+  "machine_id": "d02",
+  "code": "D02",
+  "display_name": "D02 Under-Deck Washdown Belt (Home Flagship)",
+  "track_role": "Track 1 Automated Home Flagship (Tier A)",
+  "markdown_doc_path": "docs/D02_BENCH_PROTOTYPE.md",
+  "cut_fastener_csv_path": "fabrication/d02/d02_cut_and_fastener_schedule.csv",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "hardware_status": "unmeasured",
+  "bench_measurements": [],
+  "reconciled_summary": {
+    "estimated_mass_kg": 72.0,
+    "overhead_moving_mass_kg": 0.0,
+    "deployed_footprint_mm": [
+      1380.0,
+      720.0,
+      920.0
+    ],
+    "cad_part_count": 48,
+    "dxf_plate_count": 6,
+    "fmea_scenario_count": 5,
+    "ctp_protocol_count": 6
+  },
+  "tolerance_stackups": [
+    {
+      "stack_id": "TS-D02-01",
+      "title": "Perforated Walking Slat Paw-Pinch Gap (vs 4.0 mm Max Claw Limit)",
+      "nominal_mm": 3.0,
+      "wc_half_band_mm": 0.45,
+      "rss_half_band_mm": 0.26,
+      "wc_range_mm": [
+        2.55,
+        3.45
+      ],
+      "rss_range_mm": [
+        2.74,
+        3.26
+      ],
+      "allowed_range_mm": [
+        1.5,
+        4.0
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "chain_link_pitch",
+          "sign": 1,
+          "nominal_mm": 38.0,
+          "tol_mm": 0.15,
+          "source": "COTS roller-chain link pitch"
+        },
+        {
+          "name": "pom_slat_width",
+          "sign": -1,
+          "nominal_mm": 35.0,
+          "tol_mm": 0.15,
+          "source": "d02_perforated_slat_profile.dxf CNC"
+        },
+        {
+          "name": "thermal_moisture_drift",
+          "sign": 1,
+          "nominal_mm": 0.0,
+          "tol_mm": 0.15,
+          "source": "POM-C warm washdown expansion"
+        }
+      ],
+      "mitigation": "WC max 3.45 mm stays 0.55 mm below the 4.0 mm canine toe/claw pinch limit while maintaining urine drainage.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "stack_id": "TS-D02-02",
+      "title": "6204-2RS Bearing OD in 6 mm 6061-T6 Side Chassis Reamed Bore (Diametral Fit)",
+      "nominal_mm": 0.006,
+      "wc_half_band_mm": 0.031,
+      "rss_half_band_mm": 0.026,
+      "wc_range_mm": [
+        -0.025,
+        0.037
+      ],
+      "rss_range_mm": [
+        -0.02,
+        0.032
+      ],
+      "allowed_range_mm": [
+        -0.04,
+        0.06
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "chassis_bore_dia",
+          "sign": 1,
+          "nominal_mm": 47.0,
+          "tol_mm": 0.025,
+          "source": "d02_side_chassis_plate.dxf H7 ream"
+        },
+        {
+          "name": "bearing_6204_od",
+          "sign": -1,
+          "nominal_mm": 46.994,
+          "tol_mm": 0.006,
+          "source": "ISO 492 6204-2RS OD (47.000 +0/-0.011)"
+        }
+      ],
+      "mitigation": "Light transition/slip fit (-0.025..+0.037 mm WC) secured axially with external stainless circlips for field replacement.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "stack_id": "TS-D02-03",
+      "title": "Under-Deck Silicone Scraper Lip Preload Against Belt Return Slats",
+      "nominal_mm": 1.2,
+      "wc_half_band_mm": 0.65,
+      "rss_half_band_mm": 0.403,
+      "wc_range_mm": [
+        0.55,
+        1.85
+      ],
+      "rss_range_mm": [
+        0.797,
+        1.603
+      ],
+      "allowed_range_mm": [
+        0.3,
+        2.5
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "scraper_mount_height",
+          "sign": 1,
+          "nominal_mm": 160.2,
+          "tol_mm": 0.25,
+          "source": "d02_scraper_blade_bar.dxf slotted pivot"
+        },
+        {
+          "name": "belt_return_underside_z",
+          "sign": -1,
+          "nominal_mm": 159.0,
+          "tol_mm": 0.3,
+          "source": "6204-2RS bore + roller OD + 14 mm slat"
+        },
+        {
+          "name": "silicone_wiper_lip_tol",
+          "sign": 1,
+          "nominal_mm": 0.0,
+          "tol_mm": 0.1,
+          "source": "Extruded Shore-60A silicone blade"
+        }
+      ],
+      "mitigation": "1.20 mm nominal wiper interference (0.55..1.85 mm WC) wipes solid waste cleanly into hopper without stalling 24 V drive.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "stack_id": "TS-D02-04",
+      "title": "Slide-Out Waste Drawer Single-Side Vertical Clearance in Side Chassis Bay",
+      "nominal_mm": 2.0,
+      "wc_half_band_mm": 0.7,
+      "rss_half_band_mm": 0.442,
+      "wc_range_mm": [
+        1.3,
+        2.7
+      ],
+      "rss_range_mm": [
+        1.558,
+        2.442
+      ],
+      "allowed_range_mm": [
+        0.8,
+        4.0
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "chassis_drawer_aperture_half",
+          "sign": 1,
+          "nominal_mm": 42.0,
+          "tol_mm": 0.25,
+          "source": "d02_side_chassis_plate.dxf 84 mm bay"
+        },
+        {
+          "name": "hdpe_drawer_body_half",
+          "sign": -1,
+          "nominal_mm": 40.0,
+          "tol_mm": 0.35,
+          "source": "Thermoformed/welded HDPE cassette"
+        },
+        {
+          "name": "slide_rail_play",
+          "sign": 1,
+          "nominal_mm": 0.0,
+          "tol_mm": 0.1,
+          "source": "Stainless drawer slide vertical lash"
+        }
+      ],
+      "mitigation": "2.00 mm nominal top/bottom clearance (1.30..2.70 mm WC) prevents binding while perimeter EPDM lip gasket seals sump negative pressure.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "stack_id": "TS-D02-05",
+      "title": "Rear Carbon Baffle \u00d8188 mm Port to \u00d8176 mm Radial Impeller Tip Clearance",
+      "nominal_mm": 6.0,
+      "wc_half_band_mm": 0.9,
+      "rss_half_band_mm": 0.524,
+      "wc_range_mm": [
+        5.1,
+        6.9
+      ],
+      "rss_range_mm": [
+        5.476,
+        6.524
+      ],
+      "allowed_range_mm": [
+        3.0,
+        9.0
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "baffle_port_radius",
+          "sign": 1,
+          "nominal_mm": 94.0,
+          "tol_mm": 0.3,
+          "source": "d02_carbon_baffle_plate.dxf laser cut"
+        },
+        {
+          "name": "impeller_outer_radius",
+          "sign": -1,
+          "nominal_mm": 88.0,
+          "tol_mm": 0.35,
+          "source": "PETG-CF 6-blade radial rotor"
+        },
+        {
+          "name": "motor_mount_concentricity",
+          "sign": 1,
+          "nominal_mm": 0.0,
+          "tol_mm": 0.25,
+          "source": "4x M5 fastener clearance on 224 mm BCD"
+        }
+      ],
+      "mitigation": "6.00 mm nominal radial clearance (5.10..6.90 mm WC) eliminates impeller rub while preserving 55 CFM shroud efficiency.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "stack_id": "TS-D02-06",
+      "title": "Residential 760 mm Doorway Pass-Through Width Margin",
+      "nominal_mm": 31.0,
+      "wc_half_band_mm": 6.0,
+      "rss_half_band_mm": 3.742,
+      "wc_range_mm": [
+        25.0,
+        37.0
+      ],
+      "rss_range_mm": [
+        27.258,
+        34.742
+      ],
+      "allowed_range_mm": [
+        15.0,
+        null
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "residential_door_opening",
+          "sign": 1,
+          "nominal_mm": 760.0,
+          "tol_mm": 3.0,
+          "source": "Standard 760 mm interior door frame"
+        },
+        {
+          "name": "chassis_frame_width",
+          "sign": -1,
+          "nominal_mm": 720.0,
+          "tol_mm": 2.0,
+          "source": "d02_underdeck_washdown.scad W=720 mm"
+        },
+        {
+          "name": "external_button_head_stack",
+          "sign": -1,
+          "nominal_mm": 9.0,
+          "tol_mm": 1.0,
+          "source": "2x M6 button heads on splash stanchions"
+        }
+      ],
+      "mitigation": "31.0 mm nominal (25.0 mm WC min) margin confirms unobstructed single-unit roll-through without frame disassembly.",
+      "hardware_status": "unmeasured"
+    }
+  ],
+  "structural_analysis": {
+    "max_dog_mass_kg": 45.0,
+    "static_dog_load_n": 441.3,
+    "dynamic_2g_trot_load_n": 882.6,
+    "proof_2_5x_load_n": 1103.25,
+    "slat_bending_screening": [
+      {
+        "option_id": "unsupported_560mm_pom_slat",
+        "label": "Unsupported 560 mm span, 14 mm POM-C perforated slat (no center rails)",
+        "clear_span_mm": 560.0,
+        "governing_load_n": 353.0,
+        "bending_stress_mpa": 72.04,
+        "material_yield_mpa": 65.0,
+        "analytical_sf": 0.9,
+        "midspan_deflection_mm": 96.054,
+        "verdict": "REJECTED",
+        "rationale": "Bending stress (72.0 MPa) exceeds POM-C yield (65.0 MPa, SF=0.90x) with 96.1 mm elastic midspan sag; unsafe without under-belt support.",
+        "hardware_status": "unmeasured"
+      },
+      {
+        "option_id": "twin_stainless_underbelt_rails_186mm",
+        "label": "Twin longitudinal 304 SS / UHMW under-belt slide rails (186.7 mm clear span)",
+        "clear_span_mm": 186.7,
+        "governing_load_n": 264.8,
+        "bending_stress_mpa": 18.02,
+        "material_yield_mpa": 65.0,
+        "analytical_sf": 3.61,
+        "midspan_deflection_mm": 2.67,
+        "verdict": "RECOMMENDED",
+        "rationale": "Splits deck into 3 short spans; reduces POM-C stress to 18.0 MPa (SF=3.61x) and midspan deflection to 2.67 mm while keeping sump open underneath.",
+        "hardware_status": "unmeasured"
+      }
+    ],
+    "shaft_and_bearing": {
+      "shaft_material": "304 stainless steel",
+      "shaft_diameter_mm": 20.0,
+      "overhang_mm": 55.0,
+      "per_bearing_radial_load_n": 380.65,
+      "shaft_bending_stress_mpa": 26.66,
+      "shaft_bending_sf": 8.07,
+      "bearing_callout": "6204-2RS waterproof stainless",
+      "bearing_dynamic_rating_c_n": 12800.0,
+      "drum_rpm_at_max_speed": 343.8,
+      "bearing_equiv_load_n": 570.97,
+      "bearing_l10h_hours": 546203.9,
+      "hardware_status": "unmeasured"
+    },
+    "tip_stability": {
+      "stance_width_mm": 636.0,
+      "push_height_mm": 840.0,
+      "restoring_moment_nm": 364.87,
+      "freestanding_tip_threshold_n": 434.36,
+      "design_lateral_lean_n": 132.39,
+      "lateral_tip_sf": 3.28,
+      "ctp06_static_proof_mass_kg": 67.5,
+      "anchoring_method": "antislip_leveling_feet_and_rear_wall_antitip_brackets",
+      "hardware_status": "unmeasured"
+    }
+  },
+  "drive_and_safety_screening": {
+    "belt_drive_rating": "24 V DC 250 W torque-limited brushless gearmotor + 8.0 N\u00b7m fail-safe spring brake",
+    "steady_walk_power_w": 139.2,
+    "sto_relay_drop_target_ms": 25.0,
+    "sto_stopping_distance_mm": 21.6,
+    "sto_stopping_regime": "Unoccupied belt wash-index intrusion at 0.45 m/s (25 ms KSAFE1 drop + 8.0 N\u00b7m spring brake)",
+    "sto_max_trot_stopping_distance_mm": 251.4,
+    "sto_max_trot_regime": "Max trot speed 1.8 m/s with dog-safe ~0.8g controlled spring-brake deceleration",
+    "thermal_cutoff_c": 40.0,
+    "psu_screening": [
+      {
+        "option_id": "unisolated_120v_mains_direct_actuators",
+        "verdict": "REJECTED",
+        "rationale": "Direct 120 V AC motor/heater wiring near wet canine washdown sump introduces lethal shock risk if a splash seal degrades."
+      },
+      {
+        "option_id": "gfci_plus_ul_class2_24v_12a_isolated_psu",
+        "verdict": "RECOMMENDED",
+        "rationale": "Upstream residential GFCI + 5 A fuse + UL Class-II 24 V DC 12 A SELV supply isolates all deck/sump wiring below 25 V DC."
+      }
+    ],
+    "hardware_status": "unmeasured"
+  },
+  "odor_and_airflow_screening": {
+    "active_fan_cfm": 55.0,
+    "volumetric_flow_m3s": 0.02596,
+    "sump_internal_volume_m3": 0.1633,
+    "sump_ach": 572.2,
+    "inward_face_velocity_mps": 0.464,
+    "carbon_bed_mass_kg": 1.8,
+    "carbon_bed_dimensions_mm": [
+      340.0,
+      220.0,
+      48.0
+    ],
+    "carbon_ebct_s": 0.138,
+    "analytical_media_swap_days": "30-45 days (analytical VOC capacity estimate, unmeasured)",
+    "blower_and_media_screening": [
+      {
+        "option_id": "15_cfm_axial_fan_low_static",
+        "face_velocity_mps": 0.126,
+        "ebct_s": 0.507,
+        "verdict": "REJECTED",
+        "rationale": "Inward slot face velocity (0.126 m/s) falls below 0.25 m/s capture threshold and axial fan stalls against pelletized carbon pressure drop."
+      },
+      {
+        "option_id": "5mm_carbon_foam_sheet_at_55_cfm",
+        "face_velocity_mps": 0.464,
+        "ebct_s": 0.014,
+        "verdict": "REJECTED",
+        "rationale": "Empty-bed contact time (0.014 s) is 7x below the 0.10 s VOC canister minimum, causing immediate ammonia/mercaptan breakthrough."
+      },
+      {
+        "option_id": "55_cfm_radial_blower_and_48mm_pellet_bed",
+        "face_velocity_mps": 0.464,
+        "ebct_s": 0.138,
+        "verdict": "RECOMMENDED",
+        "rationale": "Radial impeller sustains 0.464 m/s inward slot draw (572 ACH sump purge) with 0.138 s EBCT across 1.8 kg pelletized carbon."
+      }
+    ],
+    "hardware_status": "unmeasured"
+  },
+  "fastener_joints": [
+    {
+      "joint_id": "FJ-D02-01",
+      "location": "6 mm 6061-T6 side chassis skirts to sloped 304 SS sump pan & cross-ties",
+      "fastener_callout": "M6x20 ISO 7380 A4-70 stainless + serrated flanged locknuts",
+      "qty": 20,
+      "governing_load_n": 1103.2,
+      "per_bolt_load_n": 55.2,
+      "per_bolt_limiting_capacity_n": 4200.0,
+      "analytical_proof_sf": 76.1,
+      "recommended_torque_nm": 6.5,
+      "hardware_status": "unmeasured"
+    },
+    {
+      "joint_id": "FJ-D02-02",
+      "location": "Perimeter 28 mm vertical stanchions & upper guard rails to side chassis",
+      "fastener_callout": "M6x20 ISO 7380 A4-70 stainless + A4 fender washers",
+      "qty": 16,
+      "governing_load_n": 500.0,
+      "per_bolt_load_n": 31.2,
+      "per_bolt_limiting_capacity_n": 4800.0,
+      "analytical_proof_sf": 153.6,
+      "recommended_torque_nm": 6.0,
+      "hardware_status": "unmeasured"
+    },
+    {
+      "joint_id": "FJ-D02-03",
+      "location": "Stepped 6 mm polycarbonate splash guards to stanchions & drip curb",
+      "fastener_callout": "M6x20 ISO 7380 A4-70 + EPDM bonded sealing washers",
+      "qty": 16,
+      "governing_load_n": 350.0,
+      "per_bolt_load_n": 21.9,
+      "per_bolt_limiting_capacity_n": 1400.0,
+      "analytical_proof_sf": 64.0,
+      "recommended_torque_nm": 2.8,
+      "hardware_status": "unmeasured"
+    },
+    {
+      "joint_id": "FJ-D02-04",
+      "location": "Under-deck stainless scraper bar & silicone lip clamping strip",
+      "fastener_callout": "M5x14 ISO 7380 A4-70 stainless + nyloc nuts",
+      "qty": 8,
+      "governing_load_n": 280.0,
+      "per_bolt_load_n": 35.0,
+      "per_bolt_limiting_capacity_n": 3100.0,
+      "analytical_proof_sf": 88.6,
+      "recommended_torque_nm": 3.5,
+      "hardware_status": "unmeasured"
+    },
+    {
+      "joint_id": "FJ-D02-05",
+      "location": "ASTM-F2057 rear wall anti-tip stainless brackets to chassis & wall studs",
+      "fastener_callout": "M8x60 A4-70 structural stud/masonry anchors + M6 chassis bolts",
+      "qty": 4,
+      "governing_load_n": 662.0,
+      "per_bolt_load_n": 165.5,
+      "per_bolt_limiting_capacity_n": 2600.0,
+      "analytical_proof_sf": 15.7,
+      "recommended_torque_nm": 12.0,
+      "hardware_status": "unmeasured"
+    }
+  ]
+}

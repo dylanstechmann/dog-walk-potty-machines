@@ -1,0 +1,450 @@
+{
+  "schema": "dog-walk-potty-machines/bench-prototype-pack/1",
+  "schema_version": 1,
+  "machine_id": "d05",
+  "code": "D05",
+  "display_name": "D05 Zero-Electronics Passive Gravity-Slat Unit",
+  "track_role": "Track 2 Zero-Electronics Passive Champion (Tier A, 0 W)",
+  "markdown_doc_path": "docs/D05_BENCH_PROTOTYPE.md",
+  "cut_fastener_csv_path": "fabrication/d05/d05_cut_and_fastener_schedule.csv",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "hardware_status": "unmeasured",
+  "bench_measurements": [],
+  "reconciled_summary": {
+    "estimated_mass_kg": 52.0,
+    "overhead_moving_mass_kg": 0.0,
+    "deployed_footprint_mm": [
+      1480.0,
+      680.0,
+      900.0
+    ],
+    "cad_part_count": 38,
+    "dxf_plate_count": 6,
+    "fmea_scenario_count": 5,
+    "ctp_protocol_count": 6
+  },
+  "tolerance_stackups": [
+    {
+      "stack_id": "TS-D05-01",
+      "title": "Curved Elastomer Walking Slat Paw-Pinch Gap (vs 4.0 mm Max Claw Limit)",
+      "nominal_mm": 3.5,
+      "wc_half_band_mm": 0.4,
+      "rss_half_band_mm": 0.235,
+      "wc_range_mm": [
+        3.1,
+        3.9
+      ],
+      "rss_range_mm": [
+        3.265,
+        3.735
+      ],
+      "allowed_range_mm": [
+        1.5,
+        4.0
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "slat_belt_pitch",
+          "sign": 1,
+          "nominal_mm": 37.5,
+          "tol_mm": 0.15,
+          "source": "CNC fixture pitch on timing belt"
+        },
+        {
+          "name": "tpe_birch_slat_width",
+          "sign": -1,
+          "nominal_mm": 34.0,
+          "tol_mm": 0.15,
+          "source": "CNC sealed birch + molded TPE cap"
+        },
+        {
+          "name": "humidity_swell_margin",
+          "sign": 1,
+          "nominal_mm": 0.0,
+          "tol_mm": 0.1,
+          "source": "Marine-varnished birch humidity shift"
+        }
+      ],
+      "mitigation": "WC max 3.90 mm keeps curved walking deck strictly below the 4.0 mm canine claw-pinch ceiling.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "stack_id": "TS-D05-02",
+      "title": "6202-2RS Bearing OD in Flanged Steel Bearing Sleeve (18 mm Birch Cheek)",
+      "nominal_mm": 0.006,
+      "wc_half_band_mm": 0.036,
+      "rss_half_band_mm": 0.031,
+      "wc_range_mm": [
+        -0.03,
+        0.042
+      ],
+      "rss_range_mm": [
+        -0.025,
+        0.037
+      ],
+      "allowed_range_mm": [
+        -0.045,
+        0.065
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "flanged_steel_sleeve_bore",
+          "sign": 1,
+          "nominal_mm": 35.0,
+          "tol_mm": 0.03,
+          "source": "Press-fit steel insert in d05_birch_side_cheek.dxf"
+        },
+        {
+          "name": "bearing_6202_od",
+          "sign": -1,
+          "nominal_mm": 34.994,
+          "tol_mm": 0.006,
+          "source": "ISO 492 6202-2RS OD (35.000 +0/-0.011)"
+        }
+      ],
+      "mitigation": "Steel flanged bearing sleeve isolates 6202-2RS ABEC-5 outer race from wood seasonal movement (-0.030..+0.042 mm WC).",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "stack_id": "TS-D05-03",
+      "title": "C110 Copper Eddy-Current Flywheel Per-Side Air Gap in Dual Magnet Caliper",
+      "nominal_mm": 2.0,
+      "wc_half_band_mm": 0.4,
+      "rss_half_band_mm": 0.235,
+      "wc_range_mm": [
+        1.6,
+        2.4
+      ],
+      "rss_range_mm": [
+        1.765,
+        2.235
+      ],
+      "allowed_range_mm": [
+        0.8,
+        3.5
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "magnet_yoke_half_gap",
+          "sign": 1,
+          "nominal_mm": 5.0,
+          "tol_mm": 0.15,
+          "source": "Machined aluminum caliper yoke (10.0 mm gap)"
+        },
+        {
+          "name": "copper_disc_half_thick",
+          "sign": -1,
+          "nominal_mm": 3.0,
+          "tol_mm": 0.1,
+          "source": "d05_eddy_flywheel_disc.dxf 6 mm C110 plate"
+        },
+        {
+          "name": "axial_runout_allowance",
+          "sign": -1,
+          "nominal_mm": 0.0,
+          "tol_mm": 0.15,
+          "source": "Shaft endplay + flywheel flatness"
+        }
+      ],
+      "mitigation": "2.00 mm nominal per-side air gap (1.60..2.40 mm WC) prevents magnet scrape while preserving smooth velocity-proportional drag.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "stack_id": "TS-D05-04",
+      "title": "0 W POM-C Deck-Weight Latch Cam Radial Overlap on \u00d818 mm Pedal Shaft",
+      "nominal_mm": 9.0,
+      "wc_half_band_mm": 1.4,
+      "rss_half_band_mm": 0.815,
+      "wc_range_mm": [
+        7.6,
+        10.4
+      ],
+      "rss_range_mm": [
+        8.185,
+        9.815
+      ],
+      "allowed_range_mm": [
+        5.0,
+        14.0
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "latch_hook_engagement_nom",
+          "sign": 1,
+          "nominal_mm": 9.0,
+          "tol_mm": 0.45,
+          "source": "d05_weight_interlock_latch.dxf 36 mm notch"
+        },
+        {
+          "name": "deck_spring_travel_var",
+          "sign": 1,
+          "nominal_mm": 0.0,
+          "tol_mm": 0.55,
+          "source": "4x 25 N preload springs under >= 4 kg dog"
+        },
+        {
+          "name": "birch_cheek_pivot_center",
+          "sign": 1,
+          "nominal_mm": 0.0,
+          "tol_mm": 0.4,
+          "source": "CNC pivot-to-shaft center distance"
+        }
+      ],
+      "mitigation": "7.60 mm WC minimum positive cam overlap guarantees physical foot-pedal lockout whenever any small/medium/large dog stands on deck.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "stack_id": "TS-D05-05",
+      "title": "Spring-Closed Rotary Odor Drum 6 mm Shore-50A EPDM Lip-Seal Compression",
+      "nominal_mm": 2.2,
+      "wc_half_band_mm": 0.75,
+      "rss_half_band_mm": 0.541,
+      "wc_range_mm": [
+        1.45,
+        2.95
+      ],
+      "rss_range_mm": [
+        1.659,
+        2.741
+      ],
+      "allowed_range_mm": [
+        0.8,
+        3.6
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "uncompressed_epdm_bulb",
+          "sign": 1,
+          "nominal_mm": 6.0,
+          "tol_mm": 0.3,
+          "source": "COTS 6 mm EPDM D-profile perimeter gasket"
+        },
+        {
+          "name": "closed_drum_seat_gap",
+          "sign": -1,
+          "nominal_mm": 3.8,
+          "tol_mm": 0.45,
+          "source": "Drum stop cam + torsion-spring closure seat"
+        }
+      ],
+      "mitigation": "2.20 mm nominal compression (36.7%; 24%..49% WC) seals odor chamber reliably without preventing <= 0.5 s torsion-spring closure.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "stack_id": "TS-D05-06",
+      "title": "Residential 760 mm Doorway Pass-Through Width Margin",
+      "nominal_mm": 68.0,
+      "wc_half_band_mm": 7.0,
+      "rss_half_band_mm": 4.183,
+      "wc_range_mm": [
+        61.0,
+        75.0
+      ],
+      "rss_range_mm": [
+        63.817,
+        72.183
+      ],
+      "allowed_range_mm": [
+        15.0,
+        null
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "residential_door_opening",
+          "sign": 1,
+          "nominal_mm": 760.0,
+          "tol_mm": 3.0,
+          "source": "Standard 760 mm interior door frame"
+        },
+        {
+          "name": "birch_frame_width",
+          "sign": -1,
+          "nominal_mm": 680.0,
+          "tol_mm": 2.5,
+          "source": "d05_passive_gravity_slat.scad W=680 mm"
+        },
+        {
+          "name": "recessed_pedal_flywheel_proj",
+          "sign": -1,
+          "nominal_mm": 12.0,
+          "tol_mm": 1.5,
+          "source": "Flush flywheel guard & side treadle"
+        }
+      ],
+      "mitigation": "68.0 mm nominal (61.0 mm WC min) doorway clearance makes D05 the easiest full-dog unit to move between rooms.",
+      "hardware_status": "unmeasured"
+    }
+  ],
+  "structural_analysis": {
+    "max_dog_mass_kg": 45.0,
+    "static_dog_load_n": 441.3,
+    "dynamic_2g_trot_load_n": 882.6,
+    "proof_2_5x_load_n": 1103.25,
+    "slat_bending_screening": [
+      {
+        "option_id": "unsupported_540mm_birch_slat",
+        "label": "Unsupported 540 mm span, 12 mm birch core walking slat (no center glide rails)",
+        "clear_span_mm": 540.0,
+        "governing_load_n": 441.3,
+        "bending_stress_mpa": 73.01,
+        "material_yield_mpa": 55.0,
+        "analytical_sf": 0.75,
+        "midspan_deflection_mm": 26.881,
+        "verdict": "REJECTED",
+        "rationale": "Birch ply bending stress (73.0 MPa) exceeds 55.0 MPa allowable bending strength (SF=0.75x); risks slat delamination.",
+        "hardware_status": "unmeasured"
+      },
+      {
+        "option_id": "twin_pom_curved_glide_rails_180mm",
+        "label": "Twin curved under-slat POM-C low-friction glide rails (180.0 mm clear span)",
+        "clear_span_mm": 180.0,
+        "governing_load_n": 264.8,
+        "bending_stress_mpa": 14.6,
+        "material_yield_mpa": 55.0,
+        "analytical_sf": 3.77,
+        "midspan_deflection_mm": 0.597,
+        "verdict": "RECOMMENDED",
+        "rationale": "Cuts birch bending stress to 14.6 MPa (SF=3.77x) and midspan deflection to 0.60 mm while keeping slat rolling resistance quiet (~42 dBA).",
+        "hardware_status": "unmeasured"
+      }
+    ],
+    "shaft_and_bearing": {
+      "shaft_material": "304 stainless steel",
+      "shaft_diameter_mm": 15.0,
+      "overhang_mm": 48.0,
+      "per_bearing_radial_load_n": 340.65,
+      "shaft_bending_stress_mpa": 49.35,
+      "shaft_bending_sf": 4.36,
+      "bearing_callout": "6202-2RS low-noise ABEC-5",
+      "bearing_dynamic_rating_c_n": 7650.0,
+      "drum_rpm_at_max_speed": 305.6,
+      "bearing_equiv_load_n": 510.97,
+      "bearing_l10h_hours": 183026.6,
+      "hardware_status": "unmeasured"
+    },
+    "tip_stability": {
+      "stance_width_mm": 600.0,
+      "push_height_mm": 790.0,
+      "restoring_moment_nm": 285.37,
+      "freestanding_tip_threshold_n": 361.23,
+      "design_lateral_lean_n": 132.39,
+      "lateral_tip_sf": 2.73,
+      "ctp06_static_proof_mass_kg": 67.5,
+      "anchoring_method": "gravity_antislip_feet_and_floor_levelers",
+      "hardware_status": "unmeasured"
+    }
+  },
+  "drive_and_safety_screening": {
+    "electrical_power_w": 0.0,
+    "drive_architecture": "0 W dog-powered curved slat-mill + C110 copper eddy-current drag + POM-C mechanical occupancy latch",
+    "eddy_disc_area_m2": 0.0597,
+    "eddy_sustained_drag_w": 45.0,
+    "eddy_temp_rise_c": 19.8,
+    "eddy_steady_temp_c": 41.8,
+    "ctp06_thermal_limit_c": 45.0,
+    "ctp01_pedal_abuse_load_n": 150.0,
+    "latch_contact_force_n": 380.0,
+    "latch_shear_mpa": 2.11,
+    "latch_shear_sf": 17.8,
+    "latch_bearing_mpa": 4.22,
+    "latch_bearing_sf": 21.3,
+    "drag_screening": [
+      {
+        "option_id": "friction_felt_brake_pad",
+        "verdict": "REJECTED",
+        "rationale": "Dry friction pads exhibit stick-slip jerky start-up that spooks dogs, generate wear dust, and drift with indoor humidity."
+      },
+      {
+        "option_id": "c110_copper_6mm_eddy_current_flywheel",
+        "verdict": "RECOMMENDED",
+        "rationale": "Zero-contact magnetic eddy drag produces smooth velocity-proportional resistance (~42 dBA), zero wear, and stays ~41.8 C (<= 45 C)."
+      }
+    ],
+    "hardware_status": "unmeasured"
+  },
+  "odor_and_airflow_screening": {
+    "active_fan_cfm": 0.0,
+    "carbon_bed_mass_kg": 0.9,
+    "siphon_water_seal_mm": 35.0,
+    "siphon_backpressure_pa": 343.2,
+    "drum_epdm_compression_pct": 36.7,
+    "manual_dump_open_window_s": 1.5,
+    "analytical_media_swap_days": "21-30 days (passive diffusion charcoal chimney estimate, unmeasured)",
+    "containment_notes": "Zero electrical draw means no active suction during the brief < 1.5 s manual foot-pedal dump; steady odor isolation relies on the spring-closed EPDM rotary trapdoor, 35 mm water-head urine U-trap siphon, and 0.9 kg passive charcoal chimney.",
+    "hardware_status": "unmeasured"
+  },
+  "fastener_joints": [
+    {
+      "joint_id": "FJ-D05-01",
+      "location": "18 mm sealed Baltic birch side cheeks to floor crossbars & timber guide arch",
+      "fastener_callout": "M6x40 A4 stainless barrel bolts + brass M6 threaded wood inserts",
+      "qty": 16,
+      "governing_load_n": 1103.2,
+      "per_bolt_load_n": 69.0,
+      "per_bolt_limiting_capacity_n": 1800.0,
+      "analytical_proof_sf": 26.1,
+      "recommended_torque_nm": 4.5,
+      "hardware_status": "unmeasured"
+    },
+    {
+      "joint_id": "FJ-D05-02",
+      "location": "Flanged 6202-2RS steel bearing housings to 18 mm birch side cheeks",
+      "fastener_callout": "M5x25 A4 stainless bolts + oversized backing washers + nyloc nuts",
+      "qty": 12,
+      "governing_load_n": 882.6,
+      "per_bolt_load_n": 73.5,
+      "per_bolt_limiting_capacity_n": 1600.0,
+      "analytical_proof_sf": 21.8,
+      "recommended_torque_nm": 3.5,
+      "hardware_status": "unmeasured"
+    },
+    {
+      "joint_id": "FJ-D05-03",
+      "location": "C110 copper eddy-current flywheel disc to front roller hub flange",
+      "fastener_callout": "M5x16 ISO 4762 A4-70 socket cap screws + medium threadlocker",
+      "qty": 4,
+      "governing_load_n": 400.0,
+      "per_bolt_load_n": 100.0,
+      "per_bolt_limiting_capacity_n": 2800.0,
+      "analytical_proof_sf": 28.0,
+      "recommended_torque_nm": 4.0,
+      "hardware_status": "unmeasured"
+    },
+    {
+      "joint_id": "FJ-D05-04",
+      "location": "POM-C weight-interlock latch pivot & 6061 foot-pedal crank clevis",
+      "fastener_callout": "M6 hardened stainless shoulder bolt + flanged bronze sleeve bushing",
+      "qty": 4,
+      "governing_load_n": 380.0,
+      "per_bolt_load_n": 95.0,
+      "per_bolt_limiting_capacity_n": 1500.0,
+      "analytical_proof_sf": 15.8,
+      "recommended_torque_nm": 4.2,
+      "hardware_status": "unmeasured"
+    },
+    {
+      "joint_id": "FJ-D05-05",
+      "location": "Rear 590 mm polycarbonate splash guards & stainless grate alignment dowels",
+      "fastener_callout": "M6x25 A4 button-head screws + EPDM sealing washers + birch inserts",
+      "qty": 12,
+      "governing_load_n": 320.0,
+      "per_bolt_load_n": 26.7,
+      "per_bolt_limiting_capacity_n": 1400.0,
+      "analytical_proof_sf": 52.5,
+      "recommended_torque_nm": 2.8,
+      "hardware_status": "unmeasured"
+    }
+  ]
+}

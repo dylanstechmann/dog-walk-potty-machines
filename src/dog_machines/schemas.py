@@ -20,6 +20,8 @@ REQUIRED_STATUS_BOUNDARY: dict[str, bool] = {
 MACHINE_PROFILE_SCHEMA = "dog-walk-potty-machines/machine-profile/1"
 HOME_FIT_SCHEMA = "dog-walk-potty-machines/home-fit/1"
 GODOT_CATALOG_SCHEMA = "dog-walk-potty-machines/godot-catalog/1"
+BENCH_PROTOTYPE_PACK_SCHEMA = "dog-walk-potty-machines/bench-prototype-pack/1"
+CTP_TEST_RIG_SCHEMA = "dog-walk-potty-machines/ctp-test-rig/1"
 
 
 def validate_status_boundary(obj: Any, source: str) -> None:

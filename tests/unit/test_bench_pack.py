@@ -1,0 +1,161 @@
+"""Unit tests for D02 & D05 closed-form bench-prototype engineering packs."""
+
+from __future__ import annotations
+
+import copy
+import csv
+import unittest
+from pathlib import Path
+
+from dog_machines.bench_pack import (
+    BENCH_PACK_MACHINES,
+    StackContributor,
+    build_bench_pack,
+    compute_tolerance_stackup,
+    validate_all_bench_packs,
+    validate_bench_pack,
+)
+from dog_machines.dxf_packs import validate_all_dxf_packs
+from dog_machines.ledger import validate_all_profiles
+from dog_machines.safety_wiring import validate_all_safety_wiring
+from dog_machines.schemas import BENCH_PROTOTYPE_PACK_SCHEMA, SchemaValidationError
+from dog_machines.sub_bom import validate_all_sub_boms
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+class TestBenchPack(unittest.TestCase):
+    def test_tolerance_stackup_exact_wc_rss_and_fail_bounds(self) -> None:
+        contribs = [
+            StackContributor("pitch", +1, 38.0, 0.15, "CNC jig"),
+            StackContributor("slat_width", -1, 35.0, 0.15, "POM-C mill"),
+            StackContributor("thermal_swell", +1, 0.0, 0.15, "Humidity/temp"),
+        ]
+        res = compute_tolerance_stackup(
+            stack_id="TS-TEST-01",
+            title="Synthetic slat gap",
+            contributors=contribs,
+            allowed_min_mm=1.50,
+            allowed_max_mm=4.00,
+            mitigation="Keep gap < 4 mm",
+        )
+        self.assertAlmostEqual(res["nominal_mm"], 3.000, places=3)
+        self.assertAlmostEqual(res["wc_range_mm"][0], 2.550, places=3)
+        self.assertAlmostEqual(res["wc_range_mm"][1], 3.450, places=3)
+        self.assertAlmostEqual(res["rss_range_mm"][0], 3.000 - (3 * 0.15**2) ** 0.5, places=3)
+        self.assertAlmostEqual(res["rss_range_mm"][1], 3.000 + (3 * 0.15**2) ** 0.5, places=3)
+        self.assertEqual(res["status"], "pass")
+
+        failing = compute_tolerance_stackup(
+            stack_id="TS-TEST-FAIL",
+            title="Too tight window",
+            contributors=contribs,
+            allowed_min_mm=2.80,
+            allowed_max_mm=3.20,
+            mitigation="Fails WC",
+        )
+        self.assertEqual(failing["status"], "fail")
+
+    def test_build_and_validate_d02_and_d05_bench_packs(self) -> None:
+        packs = validate_all_bench_packs(REPO_ROOT)
+        self.assertEqual(tuple(sorted(packs.keys())), BENCH_PACK_MACHINES)
+
+        for mid in BENCH_PACK_MACHINES:
+            pack = packs[mid]
+            self.assertEqual(pack["schema"], BENCH_PROTOTYPE_PACK_SCHEMA)
+            self.assertEqual(pack["hardware_status"], "unmeasured")
+            self.assertEqual(pack["bench_measurements"], [])
+
+            # 6 passing 1D WC/RSS tolerance stack-ups per champion
+            stacks = pack["tolerance_stackups"]
+            self.assertEqual(len(stacks), 6)
+            for s in stacks:
+                self.assertEqual(s["status"], "pass", f"{mid}.{s['stack_id']} failed tolerance bounds")
+            # Paw-pinch slat gap loop must stay <= 4.0 mm worst-case max
+            self.assertLessEqual(stacks[0]["wc_range_mm"][1], 4.0)
+
+            # Slat bending screening must explicitly reject unsupported span and recommend twin rails
+            slat_opts = pack["structural_analysis"]["slat_bending_screening"]
+            verdicts = {o["verdict"]: o for o in slat_opts}
+            self.assertIn("REJECTED", verdicts)
+            self.assertIn("RECOMMENDED", verdicts)
+            self.assertLess(verdicts["REJECTED"]["analytical_sf"], 1.0)
+            self.assertGreaterEqual(verdicts["RECOMMENDED"]["analytical_sf"], 3.0)
+
+            # Shaft bending, ISO 281 bearing L10h life, and lateral tip stability
+            drive = pack["structural_analysis"]["shaft_and_bearing"]
+            self.assertGreaterEqual(drive["shaft_bending_sf"], 3.0)
+            self.assertGreaterEqual(drive["bearing_l10h_hours"], 15000.0)
+            self.assertGreaterEqual(pack["structural_analysis"]["tip_stability"]["lateral_tip_sf"], 2.5)
+
+            # Fastener joint schedule
+            joints = pack["fastener_joints"]
+            self.assertGreaterEqual(len(joints), 5)
+            for fj in joints:
+                self.assertGreaterEqual(fj["analytical_proof_sf"], 5.0)
+                self.assertEqual(fj["hardware_status"], "unmeasured")
+
+            # Tracked CSV cut & fastener schedule exists and has zero currency symbols
+            csv_path = REPO_ROOT / pack["cut_fastener_csv_path"]
+            self.assertTrue(csv_path.exists(), f"Missing {csv_path}")
+            csv_text = csv_path.read_text(encoding="utf-8")
+            self.assertNotIn("$", csv_text)
+            rows = list(csv.DictReader(csv_text.splitlines()))
+            plate_rows = [r for r in rows if r["record_type"] == "cnc_dxf_plate"]
+            fastener_rows = [r for r in rows if r["record_type"] == "cots_fastener"]
+            self.assertEqual(len(plate_rows), 6)
+            self.assertGreaterEqual(len(fastener_rows), 4)
+
+        # D02 active STO + negative-pressure carbon breakthrough checks
+        d02 = packs["d02"]
+        self.assertLess(d02["drive_and_safety_screening"]["sto_stopping_distance_mm"], 40.0)
+        psu_verdicts = {o["verdict"] for o in d02["drive_and_safety_screening"]["psu_screening"]}
+        self.assertEqual(psu_verdicts, {"REJECTED", "RECOMMENDED"})
+        odor2 = d02["odor_and_airflow_screening"]
+        self.assertGreaterEqual(odor2["sump_ach"], 400.0)
+        self.assertGreaterEqual(odor2["inward_face_velocity_mps"], 0.25)
+        self.assertGreaterEqual(odor2["carbon_ebct_s"], 0.10)
+        odor_verdicts = {o["verdict"] for o in odor2["blower_and_media_screening"]}
+        self.assertIn("REJECTED", odor_verdicts)
+        self.assertIn("RECOMMENDED", odor_verdicts)
+
+        # D05 0 W copper eddy-current thermal + POM-C pedal-latch mechanical lockout checks
+        d05 = packs["d05"]
+        self.assertLessEqual(d05["drive_and_safety_screening"]["eddy_steady_temp_c"], 45.0)
+        self.assertGreaterEqual(d05["drive_and_safety_screening"]["latch_shear_sf"], 5.0)
+        self.assertGreaterEqual(d05["drive_and_safety_screening"]["latch_bearing_sf"], 5.0)
+        self.assertEqual(d05["odor_and_airflow_screening"]["active_fan_cfm"], 0.0)
+        self.assertGreaterEqual(d05["odor_and_airflow_screening"]["siphon_water_seal_mm"], 30.0)
+
+    def test_bench_pack_validator_fails_closed_on_tamper(self) -> None:
+        profiles = validate_all_profiles(REPO_ROOT)
+        boms = validate_all_sub_boms(REPO_ROOT)
+        safety = validate_all_safety_wiring(REPO_ROOT)
+        dxfs = validate_all_dxf_packs(REPO_ROOT)
+
+        base = build_bench_pack("d02", profiles["d02"], boms["d02"], safety["d02"], dxfs["d02"])
+        validate_bench_pack(base, "d02", profiles["d02"], boms["d02"], safety["d02"], dxfs["d02"])
+
+        bad_measured = copy.deepcopy(base)
+        bad_measured["hardware_status"] = "measured"
+        with self.assertRaises(SchemaValidationError):
+            validate_bench_pack(bad_measured, "d02", profiles["d02"], boms["d02"], safety["d02"], dxfs["d02"])
+
+        bad_tol = copy.deepcopy(base)
+        bad_tol["tolerance_stackups"][0]["status"] = "fail"
+        with self.assertRaises(SchemaValidationError):
+            validate_bench_pack(bad_tol, "d02", profiles["d02"], boms["d02"], safety["d02"], dxfs["d02"])
+
+        bad_curr = copy.deepcopy(base)
+        bad_curr["fastener_joints"][0]["fastener_callout"] = "M6 bolt ($12 pack)"
+        with self.assertRaises(SchemaValidationError):
+            validate_bench_pack(bad_curr, "d02", profiles["d02"], boms["d02"], safety["d02"], dxfs["d02"])
+
+        bad_mass = copy.deepcopy(base)
+        bad_mass["reconciled_summary"]["estimated_mass_kg"] = 999.0
+        with self.assertRaises(SchemaValidationError):
+            validate_bench_pack(bad_mass, "d02", profiles["d02"], boms["d02"], safety["d02"], dxfs["d02"])
+
+
+if __name__ == "__main__":
+    unittest.main()

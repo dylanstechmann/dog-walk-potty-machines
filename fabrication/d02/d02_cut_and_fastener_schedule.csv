@@ -1,0 +1,18 @@
+machine_id,record_type,item_id,description,material_or_spec,thickness_mm,qty,cad_modeled,source_or_torque_nm,hardware_status
+D02,cnc_dxf_plate,d02_side_chassis_plate,Lower washdown chassis side plate with 6204-2RS drum bores and sump hatch,aluminum_6061_t6,6.0,2,true,fabrication/d02/d02_side_chassis_plate.dxf,unmeasured
+D02,cnc_dxf_plate,d02_sump_drip_pan,Under-deck washdown sump pan blank with Ø60 mm graywater drain port,stainless_304,2.0,1,true,fabrication/d02/d02_sump_drip_pan.dxf,unmeasured
+D02,cnc_dxf_plate,d02_perforated_slat_profile,Drainage walking slat template with 3 longitudinal urine channels,pom_c_acetal,14.0,29,true,fabrication/d02/d02_perforated_slat_profile.dxf,unmeasured
+D02,cnc_dxf_plate,d02_scraper_blade_bar,Solid-waste scraper bar with silicone wiper holes and pivot slots,stainless_304,3.0,1,true,fabrication/d02/d02_scraper_blade_bar.dxf,unmeasured
+D02,cnc_dxf_plate,d02_carbon_baffle_plate,Rear carbon filter baffle with Ø188 mm 55 CFM impeller intake port,aluminum_5052,3.0,1,true,fabrication/d02/d02_carbon_baffle_plate.dxf,unmeasured
+D02,cnc_dxf_plate,d02_splash_guard_panel,Stepped 600 mm rear leg-lift / 260 mm forward pinch guard contour,polycarbonate_6mm,6.0,2,true,fabrication/d02/d02_splash_guard_panel.dxf,unmeasured
+D02,cots_fastener,COTS-D02-01,M6x20 A4 stainless button-head screws + flanged locknuts (side skirts & stanchions),cots_unmodeled,,64,false,sub-bom.json,unmeasured
+D02,cots_fastener,COTS-D02-02,6204-2RS waterproof stainless ball bearings (perforated belt drum rollers),cots_unmodeled,,4,false,sub-bom.json,unmeasured
+D02,cots_fastener,COTS-D02-03,Dual-channel PNOZ-class force-guided safety relay + 4x NC deck load-cell interlocks,cots_unmodeled,,1,false,sub-bom.json,unmeasured
+D02,cots_fastener,COTS-D02-04,40 C series mechanical bimetallic snap-action thermal cutoff fuse (warm rinse heater),cots_unmodeled,,1,false,sub-bom.json,unmeasured
+D02,cots_fastener,COTS-D02-05,ASTM-F2057 rear wall anti-tip stainless brackets + M8 masonry/stud lag anchors,cots_unmodeled,,2,false,sub-bom.json,unmeasured
+D02,cots_fastener,COTS-D02-06,Silicone O-ring & lip seals (wash manifold quick-disconnects & sump drawer perimeter),cots_unmodeled,,6,false,sub-bom.json,unmeasured
+D02,joint_torque_spec,FJ-D02-01,6 mm 6061-T6 side chassis skirts to sloped 304 SS sump pan & cross-ties,M6x20 ISO 7380 A4-70 stainless + serrated flanged locknuts,,20,false,6.5,unmeasured
+D02,joint_torque_spec,FJ-D02-02,Perimeter 28 mm vertical stanchions & upper guard rails to side chassis,M6x20 ISO 7380 A4-70 stainless + A4 fender washers,,16,false,6.0,unmeasured
+D02,joint_torque_spec,FJ-D02-03,Stepped 6 mm polycarbonate splash guards to stanchions & drip curb,M6x20 ISO 7380 A4-70 + EPDM bonded sealing washers,,16,false,2.8,unmeasured
+D02,joint_torque_spec,FJ-D02-04,Under-deck stainless scraper bar & silicone lip clamping strip,M5x14 ISO 7380 A4-70 stainless + nyloc nuts,,8,false,3.5,unmeasured
+D02,joint_torque_spec,FJ-D02-05,ASTM-F2057 rear wall anti-tip stainless brackets to chassis & wall studs,M8x60 A4-70 structural stud/masonry anchors + M6 chassis bolts,,4,false,12.0,unmeasured
