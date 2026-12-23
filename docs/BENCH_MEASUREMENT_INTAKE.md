@@ -8,12 +8,15 @@
 # 1. Generate a blank CTP-01..CTP-06 bench log template for D02 or D05
 PYTHONPATH=src python3 -m dog_machines.bench_intake --template --machine d02 --out /tmp/d02_run1.json
 
-# 2. Fill run_metadata (operator_id, date_utc, instrument_ids) and measured_value fields, then grade fail-closed
+# 2. Fill run_metadata (operator_id, date_utc, serial_or_build_id, instrument_ids) and measured_value fields, then grade fail-closed
+# Exit codes: 0 = PASS (6/6), 2 = FAIL (>= 1 limit missed), 3 = INCOMPLETE (blank metrics remain)
 PYTHONPATH=src python3 -m dog_machines.bench_intake --grade /tmp/d02_run1.json
 
 # 3. Verify tracked blank templates match safety-wiring.json & bench-prototype-pack.json thresholds
 PYTHONPATH=src python3 -m dog_machines.bench_intake --check
 ```
+
+> **Threshold Margin Note (`D02` `CTP-03`):** The bench qualification limit `sto_stopping_distance_mm <= 50.0 mm` provides `> 2.3×` safety headroom above the `21.6 mm` analytical wash-index stopping distance in `machines/d02/bench-prototype-pack.json` to absorb real relay/brake friction scatter while staying strictly below pinch reach.
 
 ## `D02` Qualification Thresholds ([`bench_logs/d02_ctp_template.json`](../bench_logs/d02_ctp_template.json))
 

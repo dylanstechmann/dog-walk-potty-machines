@@ -52,8 +52,9 @@ module d02_frame() {
             cube([990, 20, 19], center = true);
     }
     for (px = [-420, 550]) {
+        // Rev C: tie rail crossbars cleanly out to inner faces of 6 mm aluminum side skirts (Y = +/-324 mm)
         translate([px, 0, 234])
-            cube([18, INNER_W - 16, 16], center = true);
+            cube([18, W - 72, 16], center = true);
     }
     // Rev B: under-deck stainless suction baffle masking forward walking slats (X > -120 mm)
     translate([217.5, 0, 224])
@@ -77,9 +78,9 @@ module d02_potty_gate() {
 }
 
 module d02_waste_drawer() {
-    // Rev B: production HDPE waste drawer shrunk to 80 mm height (TS-D02-04: 4 mm bay clearance)
+    // Rev C: 80 mm HDPE drawer at Z = 36..116 mm (exact 2 mm top/bottom clearance in DXF bay Z = 34..118 mm)
     translate([-340, 0, 0])
-        sealed_waste_drawer(len_x = 320, wid_y = INNER_W - 28, height_z = 80, z_bottom = 24);
+        sealed_waste_drawer(len_x = 320, wid_y = INNER_W - 28, height_z = 80, z_bottom = 36);
 }
 
 module d02_wash_bar() {

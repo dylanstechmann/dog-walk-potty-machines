@@ -169,6 +169,29 @@ class TestBenchIntake(unittest.TestCase):
             with self.assertRaises(SchemaValidationError):
                 grade_bench_record(bad, REPO_ROOT)
 
+    def test_cli_grade_returns_distinct_exit_codes_for_pass_fail_incomplete(self) -> None:
+        import io
+        import json
+        import tempfile
+        from contextlib import redirect_stdout
+        from dog_machines.bench_intake import main as intake_main
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            pass_p = tdir / "pass.json"
+            pass_p.write_text(json.dumps(_make_passing_d02_record()), encoding="utf-8")
+            fail_rec = _make_passing_d02_record()
+            fail_rec["protocols"][3]["metrics"][0]["measured_value"] = 41.0
+            fail_p = tdir / "fail.json"
+            fail_p.write_text(json.dumps(fail_rec), encoding="utf-8")
+            inc_p = REPO_ROOT / "bench_logs" / "d02_ctp_template.json"
+
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                self.assertEqual(intake_main(["--grade", str(pass_p)]), 0)
+                self.assertEqual(intake_main(["--grade", str(fail_p)]), 2)
+                self.assertEqual(intake_main(["--grade", str(inc_p)]), 3)
+
 
 if __name__ == "__main__":
     unittest.main()

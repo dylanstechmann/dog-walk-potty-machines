@@ -59,9 +59,9 @@ module d05_pedal_crank_arm() {
 }
 
 module d05_weight_interlock_latch() {
-    // Rev B: 140 x 80 mm, 10 mm CNC POM-C latch cam with >= 16 mm reinforced neck for keyed Ø90 mm stop collar (3 loops)
+    // Rev C: 140 x 80 mm, 10 mm CNC POM-C latch cam with r=4 outer corner keeping >= 12 mm hook lip right to Y=-40 (3 loops)
     difference() {
-        rounded_rect(140, 80, 10);
+        rounded_rect(140, 80, 4);
         // Hooked locking notch leaves 16 mm reinforced outer neck (X = 54..70 mm) & exits Y = -40 cleanly at 90 deg
         translate([42, -26]) rounded_rect(24, 44, 5);
         // Main pivot bushing bore

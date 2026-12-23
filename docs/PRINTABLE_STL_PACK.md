@@ -19,6 +19,11 @@ All **8** binary `.stl` files are compiled directly from [`cad/printables/d02_d0
 | `d05_eddy_caliper_magnet_carrier` | **D05** | `petg_cf` | 1 | `124.0 × 68.0 × 46.0` | 972 | 0.20 mm, 5 walls, 60% infill, no supports | [`d05_eddy_caliper_magnet_carrier.stl`](../fabrication/printables/d05_eddy_caliper_magnet_carrier.stl) |
 | `d05_charcoal_chimney_cartridge` | **D05** | `petg_cf` | 1 | `128.0 × 192.0 × 134.0` | 1292 | 0.24 mm, 3 walls, 25% infill, no supports | [`d05_charcoal_chimney_cartridge.stl`](../fabrication/printables/d05_charcoal_chimney_cartridge.stl) |
 
+## Assembly Fit Notes (FDM Prototype vs CNC Plate)
+
+- **D05 Latch Clevis Stack (`d05_weight_interlock_latch_14mm` vs `d05_weight_interlock_latch.dxf`):** The desktop-FDM prototype latch is intentionally thickened to `14.0 mm` (with a `16.0 mm` neck) to compensate for PETG-CF layer anisotropy, whereas the CNC POM-C DXF plate is `10.0 mm` thick. When test-fitting the FDM latch on the `FJ-D05-04` `M6` shoulder bolt, widen the clevis spacer stack by `+4.0 mm` (`>= 14.5 mm` clear jaw width) and shorten/swap to the `10.0 mm` stack when transitioning to the CNC POM-C latch.
+- **Zero Degenerate Triangles:** Every STL is verified at build and `--check` time to have `connected_components == 1` and `degenerate_triangle_count == 0`.
+
 ## Verification Commands
 
 ```bash

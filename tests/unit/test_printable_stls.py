@@ -35,6 +35,12 @@ class TestPrintableStlPack(unittest.TestCase):
             stl_path = REPO_ROOT / part["stl_path"]
             self.assertTrue(stl_path.exists(), f"Missing tracked STL {stl_path}")
             self.assertGreater(stl_path.stat().st_size, 84)
+            # Rev C: zero degenerate zero-area triangles across all 8 desktop-FDM STLs
+            self.assertEqual(
+                part.get("degenerate_triangle_count"),
+                0,
+                f"{part['part_name']} must have 0 degenerate triangles, got {part.get('degenerate_triangle_count')}",
+            )
 
         # Critical #2 & Important #5: verify symmetry & zero massive flat mid-air overhangs on support-free parts
         from dog_machines.stl_to_glb import parse_binary_stl
@@ -86,6 +92,8 @@ class TestPrintableStlPack(unittest.TestCase):
             lambda d: d["parts"][0]["print_profile"].__setitem__("supports_required", False),
             lambda d: d["parts"][0].__setitem__("qty_per_unit", True),
             lambda d: d["parts"][0].__setitem__("triangle_count", True),
+            lambda d: d["parts"][0].__setitem__("degenerate_triangle_count", 1),
+            lambda d: d["parts"][0].__setitem__("degenerate_triangle_count", True),
             lambda d: d["parts"][0].__setitem__("material", "PETG ($25 spool)"),
         ):
             bad = copy.deepcopy(base)

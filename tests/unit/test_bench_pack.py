@@ -113,6 +113,8 @@ class TestBenchPack(unittest.TestCase):
         self.assertLessEqual(d02["drive_and_safety_screening"].get("concurrent_peak_power_w", 9999.0), 288.0)
         # I5: ISO 286 H7 unilateral bore fit must be non-interference (WC min >= 0.0)
         self.assertGreaterEqual(d02["tolerance_stackups"][1]["wc_range_mm"][0], 0.0)
+        # Rev C: TS-D02-04 must no longer carry stale "redlines 84 mm 3D concept stub" wording
+        self.assertNotIn("redlines 84 mm", str(d02["tolerance_stackups"][3]))
         self.assertTrue(d02.get("cad_to_prototype_redlines"))
         psu_verdicts = {o["verdict"] for o in d02["drive_and_safety_screening"]["psu_screening"]}
         self.assertEqual(psu_verdicts, {"REJECTED", "RECOMMENDED"})

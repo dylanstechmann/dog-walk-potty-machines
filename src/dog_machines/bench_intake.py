@@ -135,12 +135,20 @@ def _protocol_metric_specs(
     }
 
 
-def build_blank_intake_template(machine_id: str, repo_root: Path | None = None) -> dict[str, Any]:
+def build_blank_intake_template(
+    machine_id: str,
+    repo_root: Path | None = None,
+    *,
+    safety_all: dict[str, dict[str, Any]] | None = None,
+    packs_all: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     if machine_id not in BENCH_INTAKE_MACHINES:
         raise SchemaValidationError(f"Unsupported bench intake machine_id: {machine_id!r}")
     root = repo_root or repo_root_from_module()
-    safety_all = validate_all_safety_wiring(root)
-    packs_all = validate_all_bench_packs(root)
+    if safety_all is None:
+        safety_all = validate_all_safety_wiring(root)
+    if packs_all is None:
+        packs_all = validate_all_bench_packs(root)
     safety = safety_all[machine_id]
     pack = packs_all[machine_id]
 
@@ -178,7 +186,12 @@ def build_blank_intake_template(machine_id: str, repo_root: Path | None = None) 
     }
 
 
-def grade_bench_record(record: dict[str, Any], repo_root: Path | None = None) -> dict[str, Any]:
+def grade_bench_record(
+    record: dict[str, Any],
+    repo_root: Path | None = None,
+    *,
+    canonical: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Strictly validate and deterministically grade a CTP-01..CTP-06 bench record."""
     root = repo_root or repo_root_from_module()
     src = "bench_intake_record"
@@ -203,7 +216,8 @@ def grade_bench_record(record: dict[str, Any], repo_root: Path | None = None) ->
             f"{src}: zero_live_dogs_confirmed MUST be true (CTP-01..CTP-06 forbid live animals)"
         )
 
-    canonical = build_blank_intake_template(mid, root)
+    if canonical is None:
+        canonical = build_blank_intake_template(mid, root)
     if require_strict_int(record.get("schema_version"), f"{src}.schema_version") != 1:
         raise SchemaValidationError(f"{src}: schema_version must be 1")
     if record.get("code") != canonical["code"]:
@@ -396,12 +410,15 @@ def render_intake_markdown(templates: dict[str, dict[str, Any]]) -> str:
         "# 1. Generate a blank CTP-01..CTP-06 bench log template for D02 or D05",
         "PYTHONPATH=src python3 -m dog_machines.bench_intake --template --machine d02 --out /tmp/d02_run1.json",
         "",
-        "# 2. Fill run_metadata (operator_id, date_utc, instrument_ids) and measured_value fields, then grade fail-closed",
+        "# 2. Fill run_metadata (operator_id, date_utc, serial_or_build_id, instrument_ids) and measured_value fields, then grade fail-closed",
+        "# Exit codes: 0 = PASS (6/6), 2 = FAIL (>= 1 limit missed), 3 = INCOMPLETE (blank metrics remain)",
         "PYTHONPATH=src python3 -m dog_machines.bench_intake --grade /tmp/d02_run1.json",
         "",
         "# 3. Verify tracked blank templates match safety-wiring.json & bench-prototype-pack.json thresholds",
         "PYTHONPATH=src python3 -m dog_machines.bench_intake --check",
         "```",
+        "",
+        "> **Threshold Margin Note (`D02` `CTP-03`):** The bench qualification limit `sto_stopping_distance_mm <= 50.0 mm` provides `> 2.3×` safety headroom above the `21.6 mm` analytical wash-index stopping distance in `machines/d02/bench-prototype-pack.json` to absorb real relay/brake friction scatter while staying strictly below pinch reach.",
         "",
     ]
     for mid in BENCH_INTAKE_MACHINES:
@@ -428,9 +445,11 @@ def render_intake_markdown(templates: dict[str, dict[str, Any]]) -> str:
 
 def write_blank_intake_templates(repo_root: Path | None = None) -> dict[str, dict[str, Any]]:
     root = repo_root or repo_root_from_module()
+    safety_all = validate_all_safety_wiring(root)
+    packs_all = validate_all_bench_packs(root)
     out: dict[str, dict[str, Any]] = {}
     for mid in BENCH_INTAKE_MACHINES:
-        tpl = build_blank_intake_template(mid, root)
+        tpl = build_blank_intake_template(mid, root, safety_all=safety_all, packs_all=packs_all)
         write_json_clean(root / "bench_logs" / f"{mid}_ctp_template.json", tpl)
         out[mid] = tpl
     md = render_intake_markdown(out)
@@ -440,9 +459,11 @@ def write_blank_intake_templates(repo_root: Path | None = None) -> dict[str, dic
 
 def validate_tracked_intake_templates(repo_root: Path | None = None) -> dict[str, dict[str, Any]]:
     root = repo_root or repo_root_from_module()
+    safety_all = validate_all_safety_wiring(root)
+    packs_all = validate_all_bench_packs(root)
     out: dict[str, dict[str, Any]] = {}
     for mid in BENCH_INTAKE_MACHINES:
-        expected = build_blank_intake_template(mid, root)
+        expected = build_blank_intake_template(mid, root, safety_all=safety_all, packs_all=packs_all)
         path = root / "bench_logs" / f"{mid}_ctp_template.json"
         if not path.exists():
             raise SchemaValidationError(f"Missing tracked intake template: {path.name}")
@@ -451,7 +472,7 @@ def validate_tracked_intake_templates(repo_root: Path | None = None) -> dict[str
             raise SchemaValidationError(
                 f"bench_logs/{mid}_ctp_template.json drifted from safety-wiring/bench-prototype thresholds"
             )
-        report = grade_bench_record(actual, root)
+        report = grade_bench_record(actual, root, canonical=expected)
         if report["overall_verdict"] != "INCOMPLETE":
             raise SchemaValidationError(f"Tracked blank template {path.name} must grade INCOMPLETE")
         out[mid] = actual
@@ -492,7 +513,12 @@ def main(argv: list[str] | None = None) -> int:
     rec = loads_strict_json(args.grade)
     report = grade_bench_record(rec, root)
     print(json.dumps(report, indent=2))
-    return 0 if report["overall_verdict"] == "PASS" else 2
+    verdict = report["overall_verdict"]
+    if verdict == "PASS":
+        return 0
+    if verdict == "INCOMPLETE":
+        return 3
+    return 2
 
 
 if __name__ == "__main__":

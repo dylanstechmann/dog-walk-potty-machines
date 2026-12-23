@@ -192,6 +192,14 @@ class TestDxfPacks(unittest.TestCase):
         self.assertEqual(len(d02_47), 2, f"Expected 2 Ø47 mm drum bores on D02 side plate, got {d02_47}")
         d02_spacing = abs(d02_47[0][0] - d02_47[1][0])
         self.assertAlmostEqual(d02_spacing, 1118.0, delta=1.0)
+        # Rev C: D02 drawer bay cutout (310x84) centered at Y=-64 mm -> Z=34..118 matching 3D drawer Z=36..116
+        d02_bay = [
+            ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
+            for b in d02_boxes
+            if 308.0 <= (b[2] - b[0]) <= 312.0 and 82.0 <= (b[3] - b[1]) <= 86.0
+        ]
+        self.assertEqual(len(d02_bay), 1, f"Expected 1 drawer bay cutout on D02 side plate, got {d02_bay}")
+        self.assertAlmostEqual(d02_bay[0][1], -64.0, delta=1.0)
 
         # D05 birch side cheek bearing sleeve bores must be Ø42 mm & match 3D d05_belt (772 mm spacing, Y=+49 -> Z=169)
         d05_boxes = _loop_boxes(REPO_ROOT / "fabrication" / "d05" / "d05_birch_side_cheek.dxf")

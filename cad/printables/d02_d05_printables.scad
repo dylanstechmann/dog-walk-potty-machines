@@ -85,9 +85,9 @@ module d02_wash_nozzle_manifold_block() {
         translate([0, -8, 12])
             rotate([0, 90, 0])
                 cylinder(h = 144, d = 10, center = true);
-        // 3 vertical jet nozzle bores into water gallery
+        // 3 vertical jet nozzle bores into water gallery (start at Z = 11 to avoid coplanar axis degeneracy at Z = 12)
         for (px = [-42, 0, 42]) {
-            translate([px, -8, 12]) cylinder(h = 26, d = 5.2);
+            translate([px, -8, 11]) cylinder(h = 27, d = 5.2);
         }
         // Air-knife slot exit breaking cleanly through Z = 34 top plenum lip
         translate([0, 12, 29])

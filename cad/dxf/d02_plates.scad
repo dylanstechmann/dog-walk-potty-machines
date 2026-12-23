@@ -18,8 +18,8 @@ module d02_side_chassis_plate() {
         translate([-494, 77]) circle(d = 47);
         // Under-deck washdown sump service hatch cutout (X = -40..+280, Y = -70..+42)
         translate([120, -14]) rounded_rect(320, 112, 12);
-        // Drawer bay slide-out aperture (X = -495..-185, Y = -100..-16 -> 84 mm bay for 80 mm drawer)
-        translate([-340, -58]) rounded_rect(310, 84, 8);
+        // Rev C: Drawer bay slide-out aperture (X = -495..-185, Y = -106..-22 -> Z = 34..118 mm for Z = 36..116 drawer)
+        translate([-340, -64]) rounded_rect(310, 84, 8);
         // Perimeter M6 stanchion & foot mounting holes cleanly outside all bores & cutouts
         for (px = [-635, -390, -145, 340, 550]) {
             translate([px, 98]) circle(d = 6.5);

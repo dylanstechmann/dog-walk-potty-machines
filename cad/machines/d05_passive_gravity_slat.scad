@@ -38,7 +38,12 @@ module d05_frame() {
         translate([px, 0, 40])
             cube([34, W - 64, 34], center = true);
     }
-    // Rev B: twin curved under-slat POM-C glide rails (180 mm clear span at Y = +/-90 mm)
+    // Rev B/C: twin curved under-slat POM-C glide rails (180 mm clear span at Y = +/-90 mm)
+    // supported by two transverse tie-bars spanning between birch cheeks strictly above lower return slats (Z=166..182)
+    for (px = [-125, 545]) {
+        translate([px, 0, 174])
+            cube([20, 588, 16], center = true);
+    }
     for (sy = [-1, 1]) {
         for (i = [0 : 12]) {
             x0 = -130 + i * 52;

@@ -310,7 +310,7 @@ def _build_d02_pack(
             title="Slide-Out Waste Drawer (80 mm Production Body) Clearance in 84 mm Side Chassis Bay",
             contributors=[
                 StackContributor("chassis_drawer_aperture_half", +1, 42.00, 0.25, "d02_side_chassis_plate.dxf 84 mm bay"),
-                StackContributor("hdpe_drawer_body_half", -1, 40.00, 0.35, "80 mm production HDPE drawer (redlines 84 mm 3D concept stub)"),
+                StackContributor("hdpe_drawer_body_half", -1, 40.00, 0.35, "80 mm production HDPE drawer (Rev B/C CAD & DXF aligned: Z=36..116 in 34..118 bay)"),
                 StackContributor("slide_rail_play", +1, 0.00, 0.10, "Stainless drawer slide vertical lash"),
             ],
             allowed_min_mm=0.80,

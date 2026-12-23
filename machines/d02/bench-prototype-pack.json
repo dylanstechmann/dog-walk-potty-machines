@@ -191,7 +191,7 @@
           "sign": -1,
           "nominal_mm": 40.0,
           "tol_mm": 0.35,
-          "source": "80 mm production HDPE drawer (redlines 84 mm 3D concept stub)"
+          "source": "80 mm production HDPE drawer (Rev B/C CAD & DXF aligned: Z=36..116 in 34..118 bay)"
         },
         {
           "name": "slide_rail_play",

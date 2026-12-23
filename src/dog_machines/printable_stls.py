@@ -203,9 +203,24 @@ def render_printables_kit_png(scad_path: Path, png_out: Path) -> Path:
     return png_out
 
 
+def count_degenerate_triangles(mesh: Any, area_eps_mm2: float = 1e-9) -> int:
+    """Count zero-area / collinear degenerate triangles in a parsed BinarySTLMesh."""
+    degen = 0
+    for (v0, v1, v2) in mesh.triangles:
+        ux, uy, uz = v1[0] - v0[0], v1[1] - v0[1], v1[2] - v0[2]
+        wx, wy, wz = v2[0] - v0[0], v2[1] - v0[1], v2[2] - v0[2]
+        cx = uy * wz - uz * wy
+        cy = uz * wx - ux * wz
+        cz = ux * wy - uy * wx
+        if 0.5 * ((cx * cx + cy * cy + cz * cz) ** 0.5) <= area_eps_mm2:
+            degen += 1
+    return degen
+
+
 def _inspect_stl_file(stl_path: Path, spec: PrintablePartSpec, rel_stl_path: str) -> dict[str, Any]:
     mesh = parse_binary_stl(stl_path)
     comps = count_mesh_connected_components(mesh)
+    degen = count_degenerate_triangles(mesh)
     bmin, bmax = mesh.bounds_min_mm, mesh.bounds_max_mm
     sx = round(bmax[0] - bmin[0], 2)
     sy = round(bmax[1] - bmin[1], 2)
@@ -219,6 +234,7 @@ def _inspect_stl_file(stl_path: Path, spec: PrintablePartSpec, rel_stl_path: str
         "stl_path": rel_stl_path,
         "file_size_bytes": int(stl_path.stat().st_size),
         "triangle_count": len(mesh.triangles),
+        "degenerate_triangle_count": degen,
         "connected_components": comps,
         "bounds_mm": {
             "min_x": round(bmin[0], 2),
@@ -338,6 +354,13 @@ def validate_printable_stl_pack(payload: dict[str, Any], repo_root: Path) -> dic
         tris = require_strict_int(part.get("triangle_count"), f"{src}.{pname}.triangle_count")
         if tris < 12:
             raise SchemaValidationError(f"{src}.{pname}: triangle_count too small ({tris})")
+        degen = require_strict_int(
+            part.get("degenerate_triangle_count"), f"{src}.{pname}.degenerate_triangle_count"
+        )
+        if degen != 0:
+            raise SchemaValidationError(
+                f"{src}.{pname}: expected 0 degenerate triangles, manifest reports {degen}"
+            )
         tri_sum += tris
 
         b = part.get("bounds_mm", {})
@@ -384,6 +407,11 @@ def validate_printable_stl_pack(payload: dict[str, Any], repo_root: Path) -> dic
         live_comps = count_mesh_connected_components(mesh)
         if live_comps != 1:
             raise SchemaValidationError(f"{src}.{pname}: tracked STL has {live_comps} disconnected bodies")
+        live_degen = count_degenerate_triangles(mesh)
+        if live_degen != 0:
+            raise SchemaValidationError(
+                f"{src}.{pname}: tracked STL contains {live_degen} degenerate zero-area triangles"
+            )
 
     if require_strict_int(payload.get("total_triangles"), f"{src}.total_triangles") != tri_sum:
         raise SchemaValidationError(f"{src}: total_triangles mismatch")
@@ -418,6 +446,11 @@ def render_printable_pack_markdown(manifest: dict[str, Any]) -> str:
         )
     lines.extend(
         [
+            "",
+            "## Assembly Fit Notes (FDM Prototype vs CNC Plate)",
+            "",
+            "- **D05 Latch Clevis Stack (`d05_weight_interlock_latch_14mm` vs `d05_weight_interlock_latch.dxf`):** The desktop-FDM prototype latch is intentionally thickened to `14.0 mm` (with a `16.0 mm` neck) to compensate for PETG-CF layer anisotropy, whereas the CNC POM-C DXF plate is `10.0 mm` thick. When test-fitting the FDM latch on the `FJ-D05-04` `M6` shoulder bolt, widen the clevis spacer stack by `+4.0 mm` (`>= 14.5 mm` clear jaw width) and shorten/swap to the `10.0 mm` stack when transitioning to the CNC POM-C latch.",
+            "- **Zero Degenerate Triangles:** Every STL is verified at build and `--check` time to have `connected_components == 1` and `degenerate_triangle_count == 0`.",
             "",
             "## Verification Commands",
             "",
