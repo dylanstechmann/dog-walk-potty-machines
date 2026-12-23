@@ -78,6 +78,8 @@ func _init() -> void:
 func set_fluids_visible(show_fluids: bool) -> void:
 	_enabled = show_fluids
 	visible = show_fluids
+	if not show_fluids:
+		_hide_all()
 
 
 func update_fluids(
@@ -142,6 +144,8 @@ func update_fluids(
 
 
 func _hide_all() -> void:
+	active_wash_count = 0
+	active_drain_count = 0
 	for n in _wash_nodes:
 		n.visible = false
 	for n in _air_nodes:

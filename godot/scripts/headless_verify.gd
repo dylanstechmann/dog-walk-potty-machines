@@ -294,6 +294,12 @@ func _init() -> void:
 		ctrl.step(0.2)
 		fv.update_fluids(ctrl, 0.2, Vector3(0.12, 0.14, 0.0), Vector3(-0.22, 0.26, 0.0), true)
 		_assert_true(fv.active_wash_count > 0, "FluidVisualizer must emit rinse spray during WASH_AND_DRY")
+		# Wave 5 Task 4 minor cleanup: set_fluids_visible(false) immediately zeros active counts
+		fv.set_fluids_visible(false)
+		_assert_true(fv.active_wash_count == 0, "set_fluids_visible(false) must immediately zero active_wash_count")
+		fv.set_fluids_visible(true)
+		fv.update_fluids(ctrl, 0.1, Vector3(0.12, 0.14, 0.0), Vector3(-0.22, 0.26, 0.0), true)
+		_assert_true(fv.active_wash_count > 0, "FluidVisualizer resumes spray when re-enabled")
 		ctrl.set_fault("occupancy_override", true)
 		ctrl.step(0.1)
 		fv.update_fluids(ctrl, 0.1, Vector3(0.12, 0.14, 0.0), Vector3(-0.22, 0.26, 0.0), true)
@@ -434,6 +440,34 @@ func _process(_dt: float) -> bool:
 	)
 	_main_node.set_showroom_mode(false, true)
 	_main_node.set_test_rig_mode(false, "standalone", true)
+
+	# Wave 5 Task 4: _switch_to_single_machine preserves test_rig_layout & clears fixture highlight
+	_main_node.set_test_rig_mode(true, "d02_overlay", true)
+	_main_node.select_inspected_fixture("occupancy_dummy_ballast_cradle")
+	_main_node._switch_to_single_machine("d05")
+	_assert_true(not _main_node.test_rig_mode, "_switch_to_single_machine exits test_rig_mode")
+	_assert_true(_main_node.active_machine_id == "d05", "_switch_to_single_machine selects d05")
+	_assert_true(_main_node.test_rig_layout == "d02_overlay", "_switch_to_single_machine preserves remembered test_rig_layout")
+	_assert_true(_main_node._test_rig.selected_fixture_name == "", "_switch_to_single_machine clears fixture highlight")
+
+	# TelemetryGraph handles 0/1/120 samples & preserves real <100 W PSU rating
+	var tg = _main_node._hud._telemetry_graph
+	var empty_f: Array[float] = []
+	var empty_b: Array[bool] = []
+	tg.set_series(empty_f, empty_f, empty_b, 50.0, false, true)
+	_assert_true(is_equal_approx(tg.psu_max_w, 50.0), "TelemetryGraph must preserve true PSU rating 50 W (not clamp to 100 W), got %.1f" % tg.psu_max_w)
+	var one_f: Array[float] = [4.0]
+	var one_b: Array[bool] = [true]
+	tg.set_series(one_f, one_f, one_b, 288.0, false, true)
+	var full_o: Array[float] = []
+	var full_p: Array[float] = []
+	var full_i: Array[bool] = []
+	for k in range(120):
+		full_o.append(float(k) * 0.25)
+		full_p.append(120.0)
+		full_i.append(k == 0 or k == 119)
+	tg.set_series(full_o, full_p, full_i, 288.0, false, true)
+	_assert_true(tg.odor_samples.size() == 120, "TelemetryGraph retains 120-sample rolling series")
 
 	_main_node.queue_free()
 	_finish()

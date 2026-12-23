@@ -19,6 +19,7 @@ const FIXTURE_ORDER := [
 ]
 
 var rig_data: Dictionary = {}
+var machines_by_id: Dictionary = {}
 var layout_mode: String = "standalone"
 var selected_fixture_name: String = ""
 
@@ -31,8 +32,9 @@ var _labels: Dictionary = {}         # part_name -> Label3D
 var _exploded_amount: float = 0.0
 
 
-func load_rig(data: Dictionary) -> bool:
+func load_rig(data: Dictionary, machines_map: Dictionary = {}) -> bool:
 	rig_data = data
+	machines_by_id = machines_map
 	_clear_existing()
 
 	var model_path: String = str(data.get("model_res_path", "res://assets/models/ctp_test_rig.glb"))
@@ -99,7 +101,13 @@ func _attach_protocol_label(pname: String, node: Node3D) -> void:
 	lbl.outline_size = 6
 	lbl.outline_modulate = Color(0.04, 0.06, 0.09, 0.95)
 	lbl.modulate = Color(0.45, 0.90, 0.98, 1.0)
-	var extra_h: float = 0.055 if pname in ["sto_drop_timer_mount", "thermal_and_splash_probe_bracket"] else 0.0
+	var extra_h: float = 0.0
+	if pname == "sto_drop_timer_mount":
+		extra_h = 0.085
+	elif pname == "thermal_and_splash_probe_bracket":
+		extra_h = 0.105
+	elif pname == "smoke_tracer_plenum_shroud":
+		extra_h = 0.035
 	lbl.position = Vector3(0.0, h_m + extra_h, 0.0)
 	node.add_child(lbl)
 	_labels[pname] = lbl
@@ -140,22 +148,25 @@ func _apply_layout() -> void:
 			n3.position = bp + radial + Vector3(0.0, exp_lift, 0.0)
 	else:
 		var is_d02: bool = (layout_mode == "d02_overlay")
-		var deck_y: float = 0.260 if is_d02 else 0.210
-		var deck_x: float = 0.08 if is_d02 else 0.18
-		var side_z: float = 0.64 if is_d02 else 0.60
+		var host_id: String = "d02" if is_d02 else "d05"
+		var host_m: Dictionary = machines_by_id.get(host_id, {})
+		var sim_t: Dictionary = host_m.get("sim_tuning", {})
+		var deck_y: float = float(sim_t.get("deck_surface_height_mm", 260.0 if is_d02 else 210.0)) * 0.001
+		var deck_x: float = float(sim_t.get("walk_zone_x_mm", 80.0 if is_d02 else 180.0)) * 0.001
+		var side_z: float = 0.66 if is_d02 else 0.62
 
 		# Seat the 4-paw ballast cradle directly on the live walking deck (+X/+Y)
 		if _fixtures.has("occupancy_dummy_ballast_cradle"):
 			(_fixtures["occupancy_dummy_ballast_cradle"] as Node3D).position = Vector3(
 				deck_x, deck_y + exp_lift * 1.3, 0.0
 			)
-		# Arrange the other 5 bench fixtures neatly on the inspection mat beside the machine
+		# Arrange the other 5 bench fixtures cleanly on the inspection mat with non-overlapping badge lanes
 		var side_positions := {
-			"paw_pinch_go_nogo_gauge": Vector3(0.58, 0.0, side_z),
-			"sto_drop_timer_mount": Vector3(0.30, 0.0, side_z + 0.07),
+			"paw_pinch_go_nogo_gauge": Vector3(0.62, 0.0, side_z),
+			"sto_drop_timer_mount": Vector3(0.32, 0.0, side_z + 0.08),
 			"pedal_abuse_load_adapter": Vector3(0.02, 0.0, side_z),
-			"thermal_and_splash_probe_bracket": Vector3(-0.30, 0.0, side_z + 0.09),
-			"smoke_tracer_plenum_shroud": Vector3(-0.70, 0.0, side_z + 0.02),
+			"thermal_and_splash_probe_bracket": Vector3(-0.34, 0.0, side_z + 0.11),
+			"smoke_tracer_plenum_shroud": Vector3(-0.76, 0.0, side_z + 0.02),
 		}
 		for pname in side_positions.keys():
 			if _fixtures.has(pname):

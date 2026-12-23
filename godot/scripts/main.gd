@@ -72,7 +72,7 @@ func _ready() -> void:
 		rig.load_machine(m, envelopes)
 		_rigs[mid] = rig
 
-	_test_rig.load_rig(catalog.get("ctp_test_rig", {}))
+	_test_rig.load_rig(catalog.get("ctp_test_rig", {}), machines_by_id)
 	_test_rig.visible = false
 
 	_hud.build_ui(machines)
@@ -84,13 +84,7 @@ func _ready() -> void:
 
 
 func _connect_hud() -> void:
-	_hud.machine_selected.connect(func(mid: String):
-		if test_rig_mode:
-			set_test_rig_mode(false, test_rig_layout, false)
-		if showroom_mode:
-			set_showroom_mode(false)
-		select_machine(mid, false)
-	)
+	_hud.machine_selected.connect(func(mid: String): _switch_to_single_machine(mid))
 	_hud.dog_size_selected.connect(func(sid: String): set_dog_size(sid))
 	_hud.phase_requested.connect(func(pname: String):
 		_cycle.set_auto_cycle(false)
@@ -417,6 +411,18 @@ func _sync_hud() -> void:
 	_sync_inspector_hud()
 
 
+func _switch_to_single_machine(mid: String, snap_camera: bool = false) -> void:
+	if not machines_by_id.has(mid):
+		return
+	showroom_mode = false
+	if test_rig_mode:
+		test_rig_mode = false
+		inspected_fixture_name = ""
+		if _test_rig != null:
+			_test_rig.set_selected_fixture("")
+	select_machine(mid, snap_camera)
+
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not (event is InputEventKey):
 		return
@@ -425,29 +431,17 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	match ek.keycode:
 		KEY_1:
-			set_test_rig_mode(false)
-			set_showroom_mode(false)
-			select_machine("d01")
+			_switch_to_single_machine("d01")
 		KEY_2:
-			set_test_rig_mode(false)
-			set_showroom_mode(false)
-			select_machine("d02")
+			_switch_to_single_machine("d02")
 		KEY_3:
-			set_test_rig_mode(false)
-			set_showroom_mode(false)
-			select_machine("d03")
+			_switch_to_single_machine("d03")
 		KEY_4:
-			set_test_rig_mode(false)
-			set_showroom_mode(false)
-			select_machine("d04")
+			_switch_to_single_machine("d04")
 		KEY_5:
-			set_test_rig_mode(false)
-			set_showroom_mode(false)
-			select_machine("d05")
+			_switch_to_single_machine("d05")
 		KEY_6:
-			set_test_rig_mode(false)
-			set_showroom_mode(false)
-			select_machine("d06")
+			_switch_to_single_machine("d06")
 		KEY_TAB:
 			set_showroom_mode(not showroom_mode)
 		KEY_T:

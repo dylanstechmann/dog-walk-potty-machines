@@ -106,7 +106,7 @@ class TestSchemasAndHomeFit(unittest.TestCase):
             self.assertAlmostEqual(
                 summed_mass,
                 float(m["estimated_mass_kg"]),
-                delta=0.05,
+                delta=0.001,
                 msg=f"{mid}: part_inspector summed mass drifted from estimated_mass_kg",
             )
             self.assertIn("power_profile_w", m)
@@ -115,13 +115,36 @@ class TestSchemasAndHomeFit(unittest.TestCase):
             if mid == "d05":
                 self.assertEqual(float(pwr["psu_rated_w"]), 0.0)
                 self.assertEqual(float(pwr["walk_max_w"]), 0.0)
+                self.assertEqual(float(pwr["waste_capture_w"]), 0.0)
                 self.assertEqual(float(pwr["wash_and_dry_w"]), 0.0)
             else:
                 self.assertGreater(float(pwr["psu_rated_w"]), 0.0)
                 self.assertLessEqual(
+                    float(pwr["standby_w"]) + float(pwr["fan_w"]) + float(pwr["walk_max_w"]),
+                    float(pwr["psu_rated_w"]),
+                )
+                self.assertLessEqual(
+                    float(pwr["standby_w"]) + float(pwr["fan_w"]) + float(pwr["waste_capture_w"]),
+                    float(pwr["psu_rated_w"]),
+                )
+                self.assertLessEqual(
                     float(pwr["standby_w"]) + float(pwr["fan_w"]) + float(pwr["wash_and_dry_w"]),
                     float(pwr["psu_rated_w"]),
                 )
+        # Exact D02 288.0 / 173.2 / 225.0 W parity with bench-prototype-pack.json
+        d02_pack = loads_strict_json(REPO_ROOT / "machines" / "d02" / "bench-prototype-pack.json")
+        d02_pwr = by_id["d02"]["power_profile_w"]
+        self.assertAlmostEqual(float(d02_pwr["psu_rated_w"]), 288.0, places=1)
+        self.assertAlmostEqual(
+            float(d02_pwr["standby_w"]) + float(d02_pwr["fan_w"]) + float(d02_pwr["walk_max_w"]),
+            173.2,
+            places=1,
+        )
+        self.assertAlmostEqual(
+            float(d02_pwr["standby_w"]) + float(d02_pwr["fan_w"]) + float(d02_pwr["wash_and_dry_w"]),
+            float(d02_pack["drive_and_safety_screening"]["concurrent_peak_power_w"]),
+            places=1,
+        )
         # D02 & D05 inspector cards include their tracked DXF plates
         self.assertTrue(by_id["d02"]["part_inspector"]["frame"]["dxf_plates"])
         self.assertTrue(by_id["d05"]["part_inspector"]["potty_gate"]["dxf_plates"])

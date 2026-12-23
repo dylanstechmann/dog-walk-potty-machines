@@ -40,6 +40,14 @@ See the full published gate rules and side-by-side comparison in [`docs/HOME_FIT
 
 ![CTP-01..06 OpenSCAD Bench Qualification Test-Rig Kit](renders/ctp_test_rig.png)
 
+## Rev B CAD/DXF Closures, Printable STL Pack & Bench Intake CLI (Wave 5)
+
+- **`D02` & `D05` Rev B CAD/DXF Redline Closures:** Closed all 6 Wave 3 `cad_to_prototype_redlines` directly in [`d02_underdeck_washdown.scad`](cad/machines/d02_underdeck_washdown.scad), [`d05_passive_gravity_slat.scad`](cad/machines/d05_passive_gravity_slat.scad), [`d02_plates.scad`](cad/dxf/d02_plates.scad), and [`d05_plates.scad`](cad/dxf/d05_plates.scad)—adding twin under-belt glide rails (`186.7 mm` / `180 mm` spans), `D02`'s under-deck forward suction baffle, exact `1118.0 mm` 2D/3D drum-bore spacing & `80 mm` drawer height, plus `D05`'s keyed `Ø90 mm` stop collar (`Z = 152 mm`), `Ø42 mm` flanged steel H7 sleeve bores, reinforced `16 mm` POM-C latch neck, outboard foot treadle, and ventilated slotted flywheel shroud (all inside `<= 680 mm` doorway width).
+- **8-Part Desktop-FDM 3D-Printable STL Pack:** [`cad/printables/d02_d05_printables.scad`](cad/printables/d02_d05_printables.scad) compiles 8 single-connected-body, `Z = 0` seated prototype parts (`fabrication/printables/*.stl`, `9,074` triangles, all `<= 250 × 210 × 210 mm`), verified in [`docs/PRINTABLE_STL_PACK.md`](docs/PRINTABLE_STL_PACK.md).
+- **Fail-Closed `CTP-01`–`CTP-06` Bench-Measurement Intake & Grading CLI:** [`bench_intake.py`](src/dog_machines/bench_intake.py) generates blank unmeasured templates ([`bench_logs/d02_ctp_template.json`](bench_logs/d02_ctp_template.json), [`bench_logs/d05_ctp_template.json`](bench_logs/d05_ctp_template.json)) pinned to `safety-wiring.json` & `bench-prototype-pack.json` thresholds and strictly grades filled bench logs (`--grade`) while never authorizing live-animal use ([`docs/BENCH_MEASUREMENT_INTAKE.md`](docs/BENCH_MEASUREMENT_INTAKE.md)).
+
+![Desktop-FDM 8-Part Printable STL Kit (D02 & D05)](renders/printable_stls_kit.png)
+
 ## Interactive Godot 4.7.2 Simulator (Wave 4 Overhaul)
 
 Open [`godot/project.godot`](godot/project.godot) in **Godot 4.7+** and press **F5** (compiled `.glb` models from OpenSCAD—including all six `D01`–`D06` machines and `ctp_test_rig.glb`—are tracked in `godot/assets/models/` and loaded directly at runtime via `GLTFDocument`, so the project works immediately after `git clone` with zero pre-cached `.godot/` files).
@@ -70,7 +78,7 @@ All Python scripts use strictly **stock Python 3.11+ stdlib** (zero third-party 
 # 1. Zero-dependency Python unit tests (schemas, envelopes, STL->GLB, sub-BOMs, safety schematics, bench packs)
 PYTHONPATH=src python3 -m unittest discover -s tests/unit -v
 
-# 2. Validate machine profiles, Home-Fit, sub-BOMs, safety schematics, DXF packs, bench packs & CTP test-rig parity
+# 2. Validate profiles, Home-Fit, sub-BOMs, safety schematics, DXF packs, bench packs, test rig, printables & bench intake
 PYTHONPATH=src python3 -m dog_machines.ledger --check
 PYTHONPATH=src python3 -m dog_machines.home_fit --check
 PYTHONPATH=src python3 -m dog_machines.sub_bom --check
@@ -78,11 +86,14 @@ PYTHONPATH=src python3 -m dog_machines.safety_wiring --check
 PYTHONPATH=src python3 -m dog_machines.dxf_packs --check
 PYTHONPATH=src python3 -m dog_machines.bench_pack --check
 PYTHONPATH=src python3 -m dog_machines.test_rig --check
+PYTHONPATH=src python3 -m dog_machines.printable_stls --check
+PYTHONPATH=src python3 -m dog_machines.bench_intake --check
 
-# 3. Recompile OpenSCAD 3D models, 12 2D DXF plates & 6 CTP-01..06 test-rig fixtures and run non-mutating CAD tests
+# 3. Recompile OpenSCAD 3D models, 12 2D DXF plates, 6 CTP fixtures & 8 FDM printables and run non-mutating CAD tests
 PYTHONPATH=src python3 -m dog_machines.scad_pipeline --machine all --render-png
 PYTHONPATH=src python3 -m dog_machines.dxf_packs --build
 PYTHONPATH=src python3 -m dog_machines.test_rig --build
+PYTHONPATH=src python3 -m dog_machines.printable_stls --build
 PYTHONPATH=src python3 -m unittest discover -s tests/cad -v
 
 # 4. Godot 4.7+ headless verification suite (works on a clean clone with no .godot/ cache)

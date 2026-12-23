@@ -273,6 +273,8 @@ MACHINE_POWER_PROFILES_W: dict[str, dict[str, Any]] = {
         "wash_and_dry_w": 155.0,
         "hardware_status": "unmeasured",
     },
+    # D02 wash peak: 6 standby + 28 fan + 191 wash_and_dry = 225.0 W (matches bench-prototype-pack.json
+    # itemized 45 index + 28 blower + 140 heater + 12 solenoid; fan-off total = 197.0 W).
     "d02": {
         "psu_rated_w": 288.0,
         "standby_w": 6.0,

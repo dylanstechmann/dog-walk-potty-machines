@@ -12,6 +12,8 @@ var psu_max_w: float = 288.0
 var is_passive_0w: bool = false
 var fan_running: bool = true
 
+var _last_sig: String = ""
+
 
 func _init() -> void:
 	custom_minimum_size = Vector2(220, 96)
@@ -29,10 +31,17 @@ func set_series(
 	odor_samples = odor
 	power_samples = power
 	interlock_samples = interlocks
-	psu_max_w = maxf(rated_w, 100.0)
+	psu_max_w = maxf(rated_w, 0.0)
 	is_passive_0w = passive_0w
 	fan_running = fan_on
-	queue_redraw()
+	var n: int = odor.size()
+	var tail_o: float = odor[n - 1] if n > 0 else -1.0
+	var tail_p: float = power[n - 1] if (n > 0 and power.size() == n) else -1.0
+	var tail_i: bool = interlocks[n - 1] if (n > 0 and interlocks.size() == n) else false
+	var sig := "%d|%.2f|%.1f|%s|%.1f|%s|%s" % [n, tail_o, tail_p, str(tail_i), psu_max_w, str(passive_0w), str(fan_on)]
+	if sig != _last_sig:
+		_last_sig = sig
+		queue_redraw()
 
 
 func _draw() -> void:
@@ -73,21 +82,26 @@ func _draw() -> void:
 	if n >= 2:
 		var step_x: float = plot_w / float(maxi(n - 1, 1))
 
-		# Crimson STO-halt highlight bands
+		# Crimson STO-halt highlight bands clamped strictly inside [pad_l, w - pad_r]
+		var x_min := pad_l
+		var x_max := w - pad_r
 		for i in range(mini(n, interlock_samples.size())):
 			if interlock_samples[i]:
 				var bx: float = pad_l + float(i) * step_x
+				var x0: float = maxf(x_min, bx - step_x * 0.5)
+				var x1: float = minf(x_max, maxf(x0 + 2.5, bx + step_x * 0.5))
 				draw_rect(
-					Rect2(bx - step_x * 0.5, pad_t, maxf(step_x, 2.5), plot_h),
+					Rect2(x0, pad_t, maxf(x1 - x0, 0.0), plot_h),
 					Color(0.95, 0.22, 0.22, 0.22),
 					true
 				)
 
 		# Power trace (emerald)
 		if power_samples.size() == n:
+			var denom_w: float = maxf(psu_max_w, 1.0)
 			var p_pts := PackedVector2Array()
 			for i in range(n):
-				var frac_p: float = 0.0 if is_passive_0w else clampf(power_samples[i] / psu_max_w, 0.0, 1.0)
+				var frac_p: float = 0.0 if is_passive_0w else clampf(power_samples[i] / denom_w, 0.0, 1.0)
 				p_pts.append(Vector2(pad_l + float(i) * step_x, pad_t + plot_h * (1.0 - frac_p)))
 			draw_polyline(p_pts, Color(0.26, 0.88, 0.56, 0.92), 1.8, true)
 
