@@ -43,10 +43,21 @@ See the full published gate rules and side-by-side comparison in [`docs/HOME_FIT
 ## Rev B CAD/DXF Closures, Printable STL Pack & Bench Intake CLI (Wave 5)
 
 - **`D02` & `D05` Rev B CAD/DXF Redline Closures:** Closed all 6 Wave 3 `cad_to_prototype_redlines` directly in [`d02_underdeck_washdown.scad`](cad/machines/d02_underdeck_washdown.scad), [`d05_passive_gravity_slat.scad`](cad/machines/d05_passive_gravity_slat.scad), [`d02_plates.scad`](cad/dxf/d02_plates.scad), and [`d05_plates.scad`](cad/dxf/d05_plates.scad)—adding twin under-belt glide rails (`186.7 mm` / `180 mm` spans), `D02`'s under-deck forward suction baffle, exact `1118.0 mm` 2D/3D drum-bore spacing & `80 mm` drawer height, plus `D05`'s keyed `Ø90 mm` stop collar (`Z = 152 mm`), `Ø42 mm` flanged steel H7 sleeve bores, reinforced `16 mm` POM-C latch neck, outboard foot treadle, and ventilated slotted flywheel shroud (all inside `<= 680 mm` doorway width).
-- **8-Part Desktop-FDM 3D-Printable STL Pack:** [`cad/printables/d02_d05_printables.scad`](cad/printables/d02_d05_printables.scad) compiles 8 single-connected-body, `Z = 0` seated prototype parts (`fabrication/printables/*.stl`, `9,074` triangles, all `<= 250 × 210 × 210 mm`), verified in [`docs/PRINTABLE_STL_PACK.md`](docs/PRINTABLE_STL_PACK.md).
-- **Fail-Closed `CTP-01`–`CTP-06` Bench-Measurement Intake & Grading CLI:** [`bench_intake.py`](src/dog_machines/bench_intake.py) generates blank unmeasured templates ([`bench_logs/d02_ctp_template.json`](bench_logs/d02_ctp_template.json), [`bench_logs/d05_ctp_template.json`](bench_logs/d05_ctp_template.json)) pinned to `safety-wiring.json` & `bench-prototype-pack.json` thresholds and strictly grades filled bench logs (`--grade`) while never authorizing live-animal use ([`docs/BENCH_MEASUREMENT_INTAKE.md`](docs/BENCH_MEASUREMENT_INTAKE.md)).
+- **8-Part Desktop-FDM 3D-Printable STL Pack:** [`cad/printables/d02_d05_printables.scad`](cad/printables/d02_d05_printables.scad) compiles 8 single-connected-body, `Z = 0` seated prototype parts (`fabrication/printables/*.stl`, `8,860` triangles, `0` degenerate triangles, all `<= 250 × 210 × 210 mm`), verified in [`docs/PRINTABLE_STL_PACK.md`](docs/PRINTABLE_STL_PACK.md).
+- **Fail-Closed `CTP-01`–`CTP-06` Bench-Measurement Intake & Grading CLI:** [`bench_intake.py`](src/dog_machines/bench_intake.py) generates blank unmeasured templates ([`bench_logs/d02_ctp_template.json`](bench_logs/d02_ctp_template.json), [`bench_logs/d05_ctp_template.json`](bench_logs/d05_ctp_template.json)) pinned to `safety-wiring.json` & `bench-prototype-pack.json` thresholds and strictly grades filled bench logs (`--grade`, exit codes `0` = PASS, `2` = FAIL, `3` = INCOMPLETE) while never authorizing live-animal use ([`docs/BENCH_MEASUREMENT_INTAKE.md`](docs/BENCH_MEASUREMENT_INTAKE.md)).
 
 ![Desktop-FDM 8-Part Printable STL Kit (D02 & D05)](renders/printable_stls_kit.png)
+
+## Step-by-Step Build & Wiring Manuals, Shop Checklists & Rev C Closures (Wave 6)
+
+- **`D02` Automated Flagship Build & Wiring Harness Manual:** [`docs/D02_BUILD_AND_WIRING_MANUAL.md`](docs/D02_BUILD_AND_WIRING_MANUAL.md) & [`machines/d02/build-manual.json`](machines/d02/build-manual.json) specify `4` DIN terminal strips (`TB1`–`TB4`), `18` point-to-point wires (`W-D02-01`–`W-D02-18`, every wire enforcing `ampacity >= 1.25×` load and `>=` branch fuse, zero `MCU1` contact with `KSAFE1`/`TB3`, and `WASH_V` strictly downstream of `40 °C` `TFUSE1`), `5` pre-power multimeter safety gates, and an `8`-stage assembly sequence synced to exact `FJ-D02-01..05` torques and `TS-D02-01..06` checks.
+- **`D05` Zero-Electronics Build & Mechanical Rigging Manual (`0 W`):** [`docs/D05_BUILD_AND_WIRING_MANUAL.md`](docs/D05_BUILD_AND_WIRING_MANUAL.md) & [`machines/d05/build-manual.json`](machines/d05/build-manual.json) enforce `0` electrical wires, document `8` mechanical linkages (`LK-D05-01`–`LK-D05-08`) covering the `4× 25 N` deck-weight springs, keyed `Ø90 mm` stop-collar lockout (`150 N` pedal abuse), and `2.0 mm` eddy-brake air gap, plus a `7`-stage assembly guide synced to `FJ-D05-01..05` torques.
+- **Printable Unmanned `CTP-01`–`CTP-06` Shop Checklists:** [`docs/D02_SHOP_CHECKLIST.md`](docs/D02_SHOP_CHECKLIST.md) and [`docs/D05_SHOP_CHECKLIST.md`](docs/D05_SHOP_CHECKLIST.md) pair OpenSCAD bench-rig fixtures, calibrated instrument lists, and `bench_logs/{d02,d05}_ctp_template.json` thresholds with deterministic `bench_intake --grade` runbooks (`hardware_status: unmeasured`, zero live dogs).
+- **Rev C CAD/DXF/STL & Tooling Refinements:** Aligned `D02`'s `80 mm` waste drawer datum (`Z = 36..116 mm`) to `d02_side_chassis_plate.dxf` (`Y = -64` / `Z = 34..118 mm`) with full-width `648 mm` rail crossbars, added `D05`'s `Z = 174 mm` transverse rail tie-bars between upper/lower belt runs + `r = 4` latch outer corner, eliminated the single degenerate STL triangle across all 8 printables (`degenerate_triangle_count == 0`), and accelerated `bench_intake --check` to `< 1 s`.
+
+| `D02` Point-to-Point Harness & Terminal Map | `D05` `0 W` Mechanical Linkage & Stop-Collar Map |
+|---|---|
+| ![D02 Harness Diagram](docs/manuals/d02_harness_diagram.svg) | ![D05 Linkage Diagram](docs/manuals/d05_linkage_diagram.svg) |
 
 ## Interactive Godot 4.7.2 Simulator (Wave 4 Overhaul)
 
@@ -78,7 +89,7 @@ All Python scripts use strictly **stock Python 3.11+ stdlib** (zero third-party 
 # 1. Zero-dependency Python unit tests (schemas, envelopes, STL->GLB, sub-BOMs, safety schematics, bench packs)
 PYTHONPATH=src python3 -m unittest discover -s tests/unit -v
 
-# 2. Validate profiles, Home-Fit, sub-BOMs, safety schematics, DXF packs, bench packs, test rig, printables & bench intake
+# 2. Validate all 10 parity & schema ledgers (profiles, Home-Fit, sub-BOMs, safety, DXFs, bench packs, rig, printables, intake & build manuals)
 PYTHONPATH=src python3 -m dog_machines.ledger --check
 PYTHONPATH=src python3 -m dog_machines.home_fit --check
 PYTHONPATH=src python3 -m dog_machines.sub_bom --check
@@ -88,6 +99,7 @@ PYTHONPATH=src python3 -m dog_machines.bench_pack --check
 PYTHONPATH=src python3 -m dog_machines.test_rig --check
 PYTHONPATH=src python3 -m dog_machines.printable_stls --check
 PYTHONPATH=src python3 -m dog_machines.bench_intake --check
+PYTHONPATH=src python3 -m dog_machines.build_manual --check
 
 # 3. Recompile OpenSCAD 3D models, 12 2D DXF plates, 6 CTP fixtures & 8 FDM printables and run non-mutating CAD tests
 PYTHONPATH=src python3 -m dog_machines.scad_pipeline --machine all --render-png
