@@ -291,6 +291,54 @@ func _init() -> void:
 		ctrl.set_fault("occupancy_override", false)
 		fv.queue_free()
 
+	# Wave 4 Step 3: CTP-01..06 TestRigViewer + MachineRig DogAnimator & part ray-pick
+	var rig_view_script = load("res://scripts/test_rig_viewer.gd")
+	_assert_true(rig_view_script != null, "res://scripts/test_rig_viewer.gd must exist")
+	if rig_view_script != null:
+		var tv = rig_view_script.new()
+		root.add_child(tv)
+		var loaded_rig: bool = tv.load_rig(catalog.get("ctp_test_rig", {}))
+		_assert_true(loaded_rig, "TestRigViewer must load ctp_test_rig.glb")
+		_assert_true(tv.get_fixture_count() == 6, "TestRigViewer must bind all 6 CTP fixtures")
+		tv.set_layout_mode("d02_overlay")
+		var cradle_y_d02: float = tv.get_fixture_world_y("occupancy_dummy_ballast_cradle")
+		_assert_true(
+			absf(cradle_y_d02 - 0.26) < 0.02,
+			"d02_overlay ballast cradle must seat on D02 deck Y=0.26 m, got %.3f" % cradle_y_d02
+		)
+		tv.set_layout_mode("d05_overlay")
+		var cradle_y_d05: float = tv.get_fixture_world_y("occupancy_dummy_ballast_cradle")
+		_assert_true(
+			absf(cradle_y_d05 - 0.21) < 0.02,
+			"d05_overlay ballast cradle must seat on D05 deck Y=0.21 m, got %.3f" % cradle_y_d05
+		)
+		tv.set_layout_mode("standalone")
+		var hit_fix: String = tv.pick_fixture_by_ray(Vector3(-0.11, 2.0, 0.0), Vector3(0.0, -1.0, 0.0))
+		_assert_true(
+			hit_fix == "occupancy_dummy_ballast_cradle",
+			"standalone ray-pick expected occupancy_dummy_ballast_cradle, got '%s'" % hit_fix
+		)
+		tv.queue_free()
+
+	var pick_rig = rig_script.new()
+	root.add_child(pick_rig)
+	pick_rig.load_machine(by_id["d02"], catalog["dog_envelopes"])
+	pick_rig.set_exploded(0.0)
+	_assert_true(pick_rig.is_animated_dog_active(), "DogAnimator must be active when exploded < 0.20")
+	pick_rig.set_exploded(0.5)
+	_assert_true(not pick_rig.is_animated_dog_active(), "OpenSCAD dog_proxy takes over when exploded >= 0.20")
+	pick_rig.set_exploded(0.0)
+	var wash_box: AABB = pick_rig.get_part_aabb_world("wash_bar")
+	var wash_hit: String = pick_rig.pick_part_by_ray(
+		wash_box.get_center() + Vector3(0.0, 0.0, 2.0),
+		Vector3(0.0, 0.0, -1.0)
+	)
+	_assert_true(not wash_hit.is_empty(), "MachineRig part ray-pick must resolve a subassembly")
+	pick_rig.set_selected_part("wash_bar")
+	_assert_true(pick_rig.selected_part_name == "wash_bar", "set_selected_part tracks selection")
+	pick_rig.set_selected_part("")
+	pick_rig.queue_free()
+
 	ctrl.free()
 
 	# Verify main.tscn boots cleanly, HUD reports splash deficit on D03+large_38kg,

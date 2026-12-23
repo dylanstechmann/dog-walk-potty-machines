@@ -1,12 +1,14 @@
 class_name MachineRig
 extends Node3D
 ## Manages one OpenSCAD-built .glb machine assembly in Godot:
-## - Binds all 8 named articulated subassemblies
+## - Binds all 8 named articulated subassemblies + articulated procedural DogAnimator
 ## - Drives exploded-view offsets, X-ray cutaway frame, and dog-size clearance wireframe
 ## - Animates walking, potty posture, rotary gate/scraper, waste drawer, wash bar, and carbon fan
+## - Supports clickable 3D subassembly AABB ray-picking and non-destructive cyan selection highlight
 
 const CatalogLoaderScript := preload("res://scripts/catalog_loader.gd")
 const CycleControllerScript := preload("res://scripts/cycle_controller.gd")
+const DogAnimatorScript := preload("res://scripts/dog_animator.gd")
 
 const PART_EXPLODE_OFFSETS_M := {
 	"frame": Vector3(0.0, 0.0, 0.0),
@@ -19,16 +21,30 @@ const PART_EXPLODE_OFFSETS_M := {
 	"dog_proxy": Vector3(0.0, 0.42, 0.0),
 }
 
+# Inner/moving subassemblies checked before outer structural frame during single-machine ray-pick
+const PICK_PRIORITY_ORDER := [
+	"wash_bar",
+	"potty_gate",
+	"waste_drawer",
+	"odor_fan",
+	"belt",
+	"safety_guard",
+	"dog_proxy",
+	"frame",
+]
+
 var machine_data: Dictionary = {}
 var dog_envelopes: Dictionary = {}
 var current_dog_size_id: String = "medium_22kg"
+var selected_part_name: String = ""
 
 var _model_root: Node3D = null
+var _dog_anim: DogAnimatorScript = null
 var _parts: Dictionary = {}
 var _base_pos: Dictionary = {}
 var _base_rot: Dictionary = {}
 var _base_scale: Dictionary = {}
-var _orig_frame_mats: Dictionary = {}
+var _orig_part_mats: Dictionary = {}  # part_name -> Dictionary(MeshInstance3D -> Material)
 
 var _envelope_box: MeshInstance3D = null
 var _tier_plaque: Label3D = null
@@ -36,6 +52,7 @@ var _tier_plaque: Label3D = null
 var _exploded_amount: float = 0.0
 var _cutaway_enabled: bool = false
 var _envelope_visible: bool = true
+var _hide_dog_for_test_rig: bool = false
 var _anim_phase: float = 0.0
 var _fan_angle: float = 0.0
 var _gate_angle: float = 0.0
@@ -66,10 +83,15 @@ func load_machine(data: Dictionary, envelopes: Dictionary) -> bool:
 			_base_rot[part_name] = n3.rotation
 			_base_scale[part_name] = n3.scale
 
-	_cache_frame_materials()
+	_dog_anim = DogAnimatorScript.new()
+	_dog_anim.name = "ArticulatedDog"
+	add_child(_dog_anim)
+
+	_cache_part_materials()
 	_build_envelope_wireframe()
 	_build_tier_plaque()
 	set_dog_size(current_dog_size_id)
+	_apply_part_transforms()
 	return true
 
 
@@ -77,6 +99,9 @@ func _clear_existing() -> void:
 	if _model_root != null:
 		_model_root.queue_free()
 		_model_root = null
+	if _dog_anim != null:
+		_dog_anim.queue_free()
+		_dog_anim = null
 	if _envelope_box != null:
 		_envelope_box.queue_free()
 		_envelope_box = null
@@ -87,21 +112,36 @@ func _clear_existing() -> void:
 	_base_pos.clear()
 	_base_rot.clear()
 	_base_scale.clear()
-	_orig_frame_mats.clear()
+	_orig_part_mats.clear()
+	selected_part_name = ""
 
 
 func has_part(part_name: String) -> bool:
 	return _parts.has(part_name)
 
 
-func _cache_frame_materials() -> void:
-	if not _parts.has("frame"):
-		return
-	var frame_node: Node3D = _parts["frame"]
-	for mi in _collect_mesh_instances(frame_node):
-		var mat := mi.get_active_material(0)
-		if mat != null:
-			_orig_frame_mats[mi] = mat.duplicate()
+func is_animated_dog_active() -> bool:
+	return (not _hide_dog_for_test_rig) and (_exploded_amount < 0.20) and (_dog_anim != null)
+
+
+func set_dog_hidden_for_test_rig(hidden: bool) -> void:
+	_hide_dog_for_test_rig = hidden
+	if _dog_anim != null and hidden:
+		_dog_anim.visible = false
+	if _parts.has("dog_proxy") and hidden:
+		(_parts["dog_proxy"] as Node3D).visible = false
+
+
+func _cache_part_materials() -> void:
+	_orig_part_mats.clear()
+	for part_name in _parts.keys():
+		var node: Node3D = _parts[part_name]
+		var map: Dictionary = {}
+		for mi in _collect_mesh_instances(node):
+			var mat := mi.get_active_material(0)
+			if mat != null:
+				map[mi] = mat.duplicate()
+		_orig_part_mats[part_name] = map
 
 
 func _collect_mesh_instances(node: Node) -> Array[MeshInstance3D]:
@@ -203,8 +243,14 @@ func set_dog_size(size_id: String) -> void:
 	if not dog_envelopes.has(size_id):
 		return
 	current_dog_size_id = size_id
+	var env: Dictionary = dog_envelopes[size_id]
+	if _dog_anim != null:
+		_dog_anim.configure_envelope(env)
+		var sim_t: Dictionary = machine_data.get("sim_tuning", {})
+		var walk_x: float = float(sim_t.get("walk_zone_x_mm", 120.0)) * 0.001
+		var deck_y: float = float(sim_t.get("deck_surface_height_mm", 220.0)) * 0.001
+		_dog_anim.position = Vector3(walk_x, deck_y, 0.0)
 	if _parts.has("dog_proxy"):
-		var env: Dictionary = dog_envelopes[size_id]
 		var med: Dictionary = dog_envelopes.get("medium_22kg", env)
 		var sx: float = float(env["body_length_mm"]) / float(med["body_length_mm"])
 		var sy: float = float(env["shoulder_height_mm"]) / float(med["shoulder_height_mm"])
@@ -230,20 +276,39 @@ func set_exploded(amount: float) -> void:
 
 func set_cutaway(enabled: bool) -> void:
 	_cutaway_enabled = enabled
-	if not _parts.has("frame"):
-		return
-	for mi in _orig_frame_mats.keys():
-		if not is_instance_valid(mi):
-			continue
-		var orig: Material = _orig_frame_mats[mi]
-		if enabled and orig is StandardMaterial3D:
-			var xray := (orig as StandardMaterial3D).duplicate() as StandardMaterial3D
-			xray.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			xray.albedo_color.a = 0.22
-			xray.cull_mode = BaseMaterial3D.CULL_DISABLED
-			mi.set_surface_override_material(0, xray)
-		else:
-			mi.set_surface_override_material(0, orig)
+	_refresh_part_materials()
+
+
+func set_selected_part(part_name: String) -> void:
+	selected_part_name = part_name if _parts.has(part_name) else ""
+	_refresh_part_materials()
+
+
+func _refresh_part_materials() -> void:
+	for pname in _orig_part_mats.keys():
+		var mats: Dictionary = _orig_part_mats[pname]
+		var is_sel: bool = (pname == selected_part_name)
+		var is_xray: bool = (pname == "frame" and _cutaway_enabled)
+		for mi in mats.keys():
+			if not is_instance_valid(mi):
+				continue
+			var orig: Material = mats[mi]
+			if not (orig is StandardMaterial3D):
+				mi.set_surface_override_material(0, orig)
+				continue
+			if not is_sel and not is_xray:
+				mi.set_surface_override_material(0, orig)
+				continue
+			var mat := (orig as StandardMaterial3D).duplicate() as StandardMaterial3D
+			if is_xray:
+				mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				mat.albedo_color.a = 0.22
+				mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			if is_sel:
+				mat.emission_enabled = true
+				mat.emission = Color(0.16, 0.88, 1.0)
+				mat.emission_energy_multiplier = 0.78
+			mi.set_surface_override_material(0, mat)
 
 
 func set_envelope_visible(enabled: bool) -> void:
@@ -258,21 +323,116 @@ func get_odor_origin_local() -> Vector3:
 	return Vector3(float(arr[0]) * 0.001, float(arr[2]) * 0.001, -float(arr[1]) * 0.001)
 
 
+func _world_transform(node: Node3D) -> Transform3D:
+	if node.is_inside_tree():
+		return node.global_transform
+	var xf := Transform3D.IDENTITY
+	var cur: Node = node
+	while cur != null and cur is Node3D:
+		xf = (cur as Node3D).transform * xf
+		cur = cur.get_parent()
+	return xf
+
+
+func get_wash_bar_world_pos() -> Vector3:
+	if _parts.has("wash_bar"):
+		var box := get_part_aabb_world("wash_bar")
+		if box.size.length_squared() > 1e-6:
+			return box.get_center()
+		return _world_transform(_parts["wash_bar"] as Node3D).origin
+	return _world_transform(self).origin + Vector3(0.0, 0.16, 0.0)
+
+
+func get_potty_zone_world_pos() -> Vector3:
+	var sim_t: Dictionary = machine_data.get("sim_tuning", {})
+	var px: float = float(sim_t.get("potty_zone_x_mm", -300.0)) * 0.001
+	var py: float = float(sim_t.get("deck_surface_height_mm", 220.0)) * 0.001
+	return _world_transform(self).origin + Vector3(px, py, 0.0)
+
+
 func get_showroom_aabb_world() -> AABB:
 	var fp: Array = machine_data.get("deployed_footprint_mm", [1500.0, 720.0, 1000.0])
 	var sx: float = float(fp[0]) * 0.001
 	var sy: float = float(fp[2]) * 0.001
 	var sz: float = float(fp[1]) * 0.001
 	return AABB(
-		global_position + Vector3(-sx * 0.5, 0.0, -sz * 0.5),
+		_world_transform(self).origin + Vector3(-sx * 0.5, 0.0, -sz * 0.5),
 		Vector3(sx, sy, sz)
 	)
+
+
+func get_part_aabb_world(part_name: String) -> AABB:
+	var target_node: Node3D = null
+	if part_name == "dog_proxy" and is_animated_dog_active():
+		target_node = _dog_anim
+	elif _parts.has(part_name):
+		target_node = _parts[part_name]
+	if target_node == null or not target_node.visible:
+		return AABB()
+	var combined := AABB()
+	var has_any := false
+	for mi in _collect_mesh_instances(target_node):
+		if mi.mesh == null or not mi.visible:
+			continue
+		var box_w := _transform_aabb(mi.mesh.get_aabb(), _world_transform(mi))
+		if not has_any:
+			combined = box_w
+			has_any = true
+		else:
+			combined = combined.merge(box_w)
+	return combined
+
+
+func _transform_aabb(box: AABB, xf: Transform3D) -> AABB:
+	var p := box.position
+	var s := box.size
+	var corners: Array[Vector3] = [
+		Vector3(p.x, p.y, p.z),
+		Vector3(p.x + s.x, p.y, p.z),
+		Vector3(p.x, p.y + s.y, p.z),
+		Vector3(p.x, p.y, p.z + s.z),
+		Vector3(p.x + s.x, p.y + s.y, p.z),
+		Vector3(p.x + s.x, p.y, p.z + s.z),
+		Vector3(p.x, p.y + s.y, p.z + s.z),
+		Vector3(p.x + s.x, p.y + s.y, p.z + s.z),
+	]
+	var first: Vector3 = xf * corners[0]
+	var out := AABB(first, Vector3.ZERO)
+	for i in range(1, corners.size()):
+		out = out.expand(xf * corners[i])
+	return out
+
+
+func pick_part_by_ray(ray_origin: Vector3, ray_dir: Vector3) -> String:
+	var seg_end := ray_origin + ray_dir.normalized() * 40.0
+	var best_inner := ""
+	var best_inner_dist := INF
+	var frame_hit := false
+
+	for pname in PICK_PRIORITY_ORDER:
+		var box := get_part_aabb_world(pname)
+		if box.size.length_squared() < 1e-6:
+			continue
+		var hit = box.intersects_segment(ray_origin, seg_end)
+		if hit != null:
+			if pname == "frame":
+				frame_hit = true
+			else:
+				var d: float = ray_origin.distance_to(hit as Vector3)
+				if d < best_inner_dist:
+					best_inner_dist = d
+					best_inner = pname
+
+	if not best_inner.is_empty():
+		return best_inner
+	return "frame" if frame_hit else ""
 
 
 func apply_cycle_state(ctrl: CycleControllerScript, dt: float) -> void:
 	var sim_t: Dictionary = machine_data.get("sim_tuning", {})
 	var walk_x: float = float(sim_t.get("walk_zone_x_mm", 180.0)) * 0.001
 	var potty_x: float = float(sim_t.get("potty_zone_x_mm", -410.0)) * 0.001
+	var deck_y: float = float(sim_t.get("deck_surface_height_mm", 220.0)) * 0.001
 	var delta_potty_x: float = potty_x - walk_x
 
 	if ctrl.belt_speed_mps > 0.01:
@@ -281,7 +441,6 @@ func apply_cycle_state(ctrl: CycleControllerScript, dt: float) -> void:
 	if ctrl.fan_running:
 		_fan_angle += dt * 11.0
 
-	# Strictly freeze waste gate, drawer, and wash bar whenever safety interlock is active
 	if not ctrl.interlock_blocked:
 		var target_gate: float = 1.25 if ctrl.gate_open else 0.0
 		_gate_angle = lerpf(_gate_angle, target_gate, clampf(dt * 5.0, 0.0, 1.0))
@@ -306,6 +465,12 @@ func apply_cycle_state(ctrl: CycleControllerScript, dt: float) -> void:
 	_dog_x_offset = lerpf(_dog_x_offset, target_dog_x, clampf(dt * 3.5, 0.0, 1.0))
 	_dog_squat = lerpf(_dog_squat, target_squat, clampf(dt * 4.0, 0.0, 1.0))
 
+	if _dog_anim != null:
+		if is_animated_dog_active():
+			_dog_anim.apply_state(ctrl, dt, walk_x, potty_x, deck_y)
+		else:
+			_dog_anim.visible = false
+
 	_apply_part_transforms(ctrl)
 
 
@@ -321,6 +486,10 @@ func _get_explode_offset_m(part_name: String) -> Vector3:
 func _apply_part_transforms(ctrl: CycleControllerScript = null) -> void:
 	var mid: String = str(machine_data.get("machine_id", "d01"))
 	var exp_scale: float = _exploded_amount
+	var use_anim_dog: bool = is_animated_dog_active()
+
+	if _dog_anim != null and not use_anim_dog:
+		_dog_anim.visible = false
 
 	for part_name in _parts.keys():
 		var n3: Node3D = _parts[part_name]
@@ -330,6 +499,14 @@ func _apply_part_transforms(ctrl: CycleControllerScript = null) -> void:
 
 		var dyn_pos := Vector3.ZERO
 		var dyn_rot := Vector3.ZERO
+
+		if part_name == "dog_proxy":
+			if _hide_dog_for_test_rig or use_anim_dog:
+				n3.visible = false
+			elif ctrl != null:
+				n3.visible = ctrl.dog_present or exp_scale >= 0.20
+			else:
+				n3.visible = exp_scale >= 0.20
 
 		if ctrl != null:
 			match part_name:
@@ -348,7 +525,6 @@ func _apply_part_transforms(ctrl: CycleControllerScript = null) -> void:
 					elif mid != "d05":
 						dyn_rot.x = _fan_angle
 				"dog_proxy":
-					n3.visible = ctrl.dog_present or exp_scale > 0.15
 					dyn_pos.x = _dog_x_offset
 					if ctrl.phase == "WALK" and ctrl.belt_speed_mps > 0.05:
 						dyn_pos.y = absf(sin(_anim_phase)) * 0.032

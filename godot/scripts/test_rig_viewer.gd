@@ -1,0 +1,259 @@
+class_name TestRigViewer
+extends Node3D
+## Loads and displays the OpenSCAD-compiled CTP-01..CTP-06 bench qualification test-rig kit
+## (res://assets/models/ctp_test_rig.glb) in three modes:
+## - "standalone": 6-fixture bench kit layout on studio floor (Y = 0)
+## - "d02_overlay": ballast cradle seated on D02 deck (Y = 0.260 m) + 5 flanking fixtures
+## - "d05_overlay": ballast cradle seated on D05 deck (Y = 0.210 m) + 5 flanking fixtures
+## Supports ray-pick selection and non-destructive cyan highlight for the HUD Inspector.
+
+const CatalogLoaderScript := preload("res://scripts/catalog_loader.gd")
+
+const FIXTURE_ORDER := [
+	"occupancy_dummy_ballast_cradle",
+	"paw_pinch_go_nogo_gauge",
+	"sto_drop_timer_mount",
+	"pedal_abuse_load_adapter",
+	"thermal_and_splash_probe_bracket",
+	"smoke_tracer_plenum_shroud",
+]
+
+var rig_data: Dictionary = {}
+var layout_mode: String = "standalone"
+var selected_fixture_name: String = ""
+
+var _model_root: Node3D = null
+var _fixtures: Dictionary = {}       # part_name -> Node3D
+var _fixtures_meta: Dictionary = {}  # part_name -> Dictionary from catalog.json
+var _base_pos: Dictionary = {}       # part_name -> Vector3
+var _orig_mats: Dictionary = {}      # part_name -> Dictionary(MeshInstance3D -> Material)
+var _labels: Dictionary = {}         # part_name -> Label3D
+var _exploded_amount: float = 0.0
+
+
+func load_rig(data: Dictionary) -> bool:
+	rig_data = data
+	_clear_existing()
+
+	var model_path: String = str(data.get("model_res_path", "res://assets/models/ctp_test_rig.glb"))
+	_model_root = CatalogLoaderScript.load_glb_scene(model_path)
+	if _model_root == null:
+		return false
+	add_child(_model_root)
+
+	for item in data.get("fixtures", []):
+		var pname: String = str(item.get("part_name", ""))
+		if not pname.is_empty():
+			_fixtures_meta[pname] = item
+
+	for pname in FIXTURE_ORDER:
+		var node := _model_root.find_child(pname, true, false)
+		if node != null and node is Node3D:
+			var n3 := node as Node3D
+			_fixtures[pname] = n3
+			_base_pos[pname] = n3.position
+			var mats: Dictionary = {}
+			for mi in _collect_mesh_instances(n3):
+				var m := mi.get_active_material(0)
+				if m != null:
+					mats[mi] = m.duplicate()
+			_orig_mats[pname] = mats
+			_attach_protocol_label(pname, n3)
+
+	set_layout_mode(layout_mode)
+	return _fixtures.size() == FIXTURE_ORDER.size()
+
+
+func _clear_existing() -> void:
+	if _model_root != null:
+		_model_root.queue_free()
+		_model_root = null
+	_fixtures.clear()
+	_fixtures_meta.clear()
+	_base_pos.clear()
+	_orig_mats.clear()
+	_labels.clear()
+	selected_fixture_name = ""
+
+
+func _collect_mesh_instances(node: Node) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	if node is MeshInstance3D:
+		out.append(node as MeshInstance3D)
+	for child in node.get_children():
+		out.append_array(_collect_mesh_instances(child))
+	return out
+
+
+func _attach_protocol_label(pname: String, node: Node3D) -> void:
+	var meta: Dictionary = _fixtures_meta.get(pname, {})
+	var protos: Array = meta.get("protocols", [])
+	var b: Dictionary = meta.get("bounds_mm", {})
+	var h_m: float = float(b.get("size_z", 120.0)) * 0.001 + 0.085
+
+	var lbl := Label3D.new()
+	lbl.text = "/".join(protos) if not protos.is_empty() else pname
+	lbl.font_size = 24
+	lbl.pixel_size = 0.0022
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.outline_size = 6
+	lbl.outline_modulate = Color(0.04, 0.06, 0.09, 0.95)
+	lbl.modulate = Color(0.45, 0.90, 0.98, 1.0)
+	lbl.position = Vector3(0.0, h_m, 0.0)
+	node.add_child(lbl)
+	_labels[pname] = lbl
+
+
+func get_fixture_count() -> int:
+	return _fixtures.size()
+
+
+func get_fixture_info(pname: String) -> Dictionary:
+	return _fixtures_meta.get(pname, {})
+
+
+func set_exploded(amount: float) -> void:
+	_exploded_amount = clampf(amount, 0.0, 1.0)
+	_apply_layout()
+
+
+func set_layout_mode(mode: String) -> void:
+	if mode not in ["standalone", "d02_overlay", "d05_overlay"]:
+		mode = "standalone"
+	layout_mode = mode
+	_apply_layout()
+
+
+func _apply_layout() -> void:
+	if _fixtures.is_empty():
+		return
+	var exp_lift: float = _exploded_amount * 0.14
+	if layout_mode == "standalone":
+		for i in range(FIXTURE_ORDER.size()):
+			var pname: String = FIXTURE_ORDER[i]
+			if not _fixtures.has(pname):
+				continue
+			var n3: Node3D = _fixtures[pname]
+			var bp: Vector3 = _base_pos[pname]
+			var radial: Vector3 = Vector3(bp.x, 0.0, bp.z) * (_exploded_amount * 0.35)
+			n3.position = bp + radial + Vector3(0.0, exp_lift, 0.0)
+	else:
+		var is_d02: bool = (layout_mode == "d02_overlay")
+		var deck_y: float = 0.260 if is_d02 else 0.210
+		var deck_x: float = 0.08 if is_d02 else 0.18
+		var side_z: float = 0.64 if is_d02 else 0.60
+
+		# Seat the 4-paw ballast cradle directly on the live walking deck (+X/+Y)
+		if _fixtures.has("occupancy_dummy_ballast_cradle"):
+			(_fixtures["occupancy_dummy_ballast_cradle"] as Node3D).position = Vector3(
+				deck_x, deck_y + exp_lift * 1.3, 0.0
+			)
+		# Arrange the other 5 bench fixtures neatly on the inspection mat beside the machine
+		var side_positions := {
+			"paw_pinch_go_nogo_gauge": Vector3(0.50, 0.0, side_z),
+			"sto_drop_timer_mount": Vector3(0.24, 0.0, side_z),
+			"pedal_abuse_load_adapter": Vector3(-0.02, 0.0, side_z),
+			"thermal_and_splash_probe_bracket": Vector3(-0.30, 0.0, side_z + 0.04),
+			"smoke_tracer_plenum_shroud": Vector3(-0.62, 0.0, side_z + 0.06),
+		}
+		for pname in side_positions.keys():
+			if _fixtures.has(pname):
+				(_fixtures[pname] as Node3D).position = (side_positions[pname] as Vector3) + Vector3(0.0, exp_lift * 0.5, 0.0)
+
+
+func _world_transform(node: Node3D) -> Transform3D:
+	if node.is_inside_tree():
+		return node.global_transform
+	var xf := Transform3D.IDENTITY
+	var cur: Node = node
+	while cur != null and cur is Node3D:
+		xf = (cur as Node3D).transform * xf
+		cur = cur.get_parent()
+	return xf
+
+
+func get_fixture_world_y(pname: String) -> float:
+	if not _fixtures.has(pname):
+		return -1.0
+	return _world_transform(_fixtures[pname] as Node3D).origin.y
+
+
+func get_fixture_aabb_world(pname: String) -> AABB:
+	if not _fixtures.has(pname):
+		return AABB()
+	var n3: Node3D = _fixtures[pname]
+	var combined := AABB()
+	var has_any := false
+	for mi in _collect_mesh_instances(n3):
+		if mi.mesh == null:
+			continue
+		var local_box := mi.mesh.get_aabb()
+		var xf := _world_transform(mi)
+		var box_w := _transform_aabb(local_box, xf)
+		if not has_any:
+			combined = box_w
+			has_any = true
+		else:
+			combined = combined.merge(box_w)
+	return combined
+
+
+func _transform_aabb(box: AABB, xf: Transform3D) -> AABB:
+	var p := box.position
+	var s := box.size
+	var corners: Array[Vector3] = [
+		Vector3(p.x, p.y, p.z),
+		Vector3(p.x + s.x, p.y, p.z),
+		Vector3(p.x, p.y + s.y, p.z),
+		Vector3(p.x, p.y, p.z + s.z),
+		Vector3(p.x + s.x, p.y + s.y, p.z),
+		Vector3(p.x + s.x, p.y, p.z + s.z),
+		Vector3(p.x, p.y + s.y, p.z + s.z),
+		Vector3(p.x + s.x, p.y + s.y, p.z + s.z),
+	]
+	var first: Vector3 = xf * corners[0]
+	var out := AABB(first, Vector3.ZERO)
+	for i in range(1, corners.size()):
+		out = out.expand(xf * corners[i])
+	return out
+
+
+func pick_fixture_by_ray(ray_origin: Vector3, ray_dir: Vector3) -> String:
+	var best_name := ""
+	var best_dist := INF
+	var seg_end := ray_origin + ray_dir.normalized() * 40.0
+	for pname in FIXTURE_ORDER:
+		if not _fixtures.has(pname):
+			continue
+		var box := get_fixture_aabb_world(pname)
+		if box.size.length_squared() < 1e-6:
+			continue
+		var hit = box.intersects_segment(ray_origin, seg_end)
+		if hit != null:
+			var d: float = ray_origin.distance_to(hit as Vector3)
+			if d < best_dist:
+				best_dist = d
+				best_name = pname
+	return best_name
+
+
+func set_selected_fixture(pname: String) -> void:
+	selected_fixture_name = pname if _fixtures.has(pname) else ""
+	for fname in _orig_mats.keys():
+		var mats: Dictionary = _orig_mats[fname]
+		var is_sel: bool = (fname == selected_fixture_name)
+		for mi in mats.keys():
+			if not is_instance_valid(mi):
+				continue
+			var orig: Material = mats[mi]
+			if is_sel and orig is StandardMaterial3D:
+				var hi := (orig as StandardMaterial3D).duplicate() as StandardMaterial3D
+				hi.emission_enabled = true
+				hi.emission = Color(0.18, 0.85, 1.0)
+				hi.emission_energy_multiplier = 0.72
+				mi.set_surface_override_material(0, hi)
+			else:
+				mi.set_surface_override_material(0, orig)
+		if _labels.has(fname):
+			var lbl: Label3D = _labels[fname]
+			lbl.modulate = Color(1.0, 0.88, 0.28, 1.0) if is_sel else Color(0.45, 0.90, 0.98, 1.0)
