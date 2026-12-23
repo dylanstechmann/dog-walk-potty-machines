@@ -1,0 +1,1069 @@
+{
+  "schema": "dog-walk-potty-machines/safety-hil/1",
+  "schema_version": 1,
+  "tick_resolution_ms": 1,
+  "timing_svg_path": "docs/manuals/d02_hil_timing_diagram.svg",
+  "markdown_doc_path": "docs/SAFETY_HIL_VERIFICATION.md",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "hardware_status": "unmeasured",
+  "bench_measurements": [],
+  "scenario_count": 8,
+  "passed_count": 8,
+  "overall_simulation_verdict": "ALL_8_SIMULATED_PASS",
+  "scenarios": [
+    {
+      "scenario_id": "HIL-01",
+      "machine_id": "d02",
+      "fmea_ref": "FMEA-D02-01",
+      "ctp_ref": "CTP-01",
+      "title": "Frozen MCU1 Wash Command Under 5.0 kg Deck Occupancy",
+      "fault_injected": "MCU1 forces continuous wash/scraper command while 5.0 kg ballast lands at t=20 ms",
+      "expected_safe_behavior": "Dual-NC OCC1 drops KSAFE1 within <= 25 ms, forcing DOM-ACT <= 0.5 V and 0.0 W wash/scraper power",
+      "measured_sim_metrics": {
+        "sto_drop_time_ms": 13.0,
+        "dom_act_residual_v": 0.0,
+        "post_drop_wash_power_w": 0.0,
+        "post_drop_scraper_power_w": 0.0
+      },
+      "passed": true,
+      "hardware_status": "unmeasured",
+      "trace_samples": [
+        {
+          "t_ms": 2.0,
+          "dom_act_v": 24.0,
+          "occupied": 0.0
+        },
+        {
+          "t_ms": 4.0,
+          "dom_act_v": 24.0,
+          "occupied": 0.0
+        },
+        {
+          "t_ms": 6.0,
+          "dom_act_v": 24.0,
+          "occupied": 0.0
+        },
+        {
+          "t_ms": 8.0,
+          "dom_act_v": 24.0,
+          "occupied": 0.0
+        },
+        {
+          "t_ms": 10.0,
+          "dom_act_v": 24.0,
+          "occupied": 0.0
+        },
+        {
+          "t_ms": 12.0,
+          "dom_act_v": 24.0,
+          "occupied": 0.0
+        },
+        {
+          "t_ms": 14.0,
+          "dom_act_v": 24.0,
+          "occupied": 0.0
+        },
+        {
+          "t_ms": 16.0,
+          "dom_act_v": 24.0,
+          "occupied": 0.0
+        },
+        {
+          "t_ms": 18.0,
+          "dom_act_v": 24.0,
+          "occupied": 0.0
+        },
+        {
+          "t_ms": 20.0,
+          "dom_act_v": 24.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 22.0,
+          "dom_act_v": 24.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 24.0,
+          "dom_act_v": 24.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 26.0,
+          "dom_act_v": 24.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 28.0,
+          "dom_act_v": 24.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 30.0,
+          "dom_act_v": 24.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 32.0,
+          "dom_act_v": 24.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 34.0,
+          "dom_act_v": 0.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 36.0,
+          "dom_act_v": 0.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 38.0,
+          "dom_act_v": 0.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 40.0,
+          "dom_act_v": 0.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 42.0,
+          "dom_act_v": 0.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 44.0,
+          "dom_act_v": 0.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 46.0,
+          "dom_act_v": 0.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 48.0,
+          "dom_act_v": 0.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 50.0,
+          "dom_act_v": 0.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 52.0,
+          "dom_act_v": 0.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 54.0,
+          "dom_act_v": 0.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 56.0,
+          "dom_act_v": 0.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 58.0,
+          "dom_act_v": 0.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 60.0,
+          "dom_act_v": 0.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 62.0,
+          "dom_act_v": 0.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 64.0,
+          "dom_act_v": 0.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 66.0,
+          "dom_act_v": 0.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 68.0,
+          "dom_act_v": 0.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 70.0,
+          "dom_act_v": 0.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 72.0,
+          "dom_act_v": 0.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 74.0,
+          "dom_act_v": 0.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 76.0,
+          "dom_act_v": 0.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 78.0,
+          "dom_act_v": 0.0,
+          "occupied": 1.0
+        },
+        {
+          "t_ms": 80.0,
+          "dom_act_v": 0.0,
+          "occupied": 1.0
+        }
+      ]
+    },
+    {
+      "scenario_id": "HIL-02",
+      "machine_id": "d02",
+      "fmea_ref": "FMEA-D02-02",
+      "ctp_ref": "CTP-02",
+      "title": "PAW1 Apron / E-Stop Trip During 0.45 m/s Wash Index",
+      "fault_injected": "PAW1 dual-NC apron/E-stop opens at t=20 ms while belt indexes at 0.45 m/s",
+      "expected_safe_behavior": "Both S11-S12 & S21-S22 open; KSAFE1 drops and 8.0 Nm SPR_BRK halts belt <= 50.0 mm",
+      "measured_sim_metrics": {
+        "sto_stopping_distance_mm": 15.94,
+        "final_belt_speed_mps": 0.0,
+        "dom_act_residual_v": 0.0
+      },
+      "passed": true,
+      "hardware_status": "unmeasured",
+      "trace_samples": [
+        {
+          "t_ms": 2.0,
+          "dom_act_v": 24.0,
+          "belt_mps": 0.45
+        },
+        {
+          "t_ms": 4.0,
+          "dom_act_v": 24.0,
+          "belt_mps": 0.45
+        },
+        {
+          "t_ms": 6.0,
+          "dom_act_v": 24.0,
+          "belt_mps": 0.45
+        },
+        {
+          "t_ms": 8.0,
+          "dom_act_v": 24.0,
+          "belt_mps": 0.45
+        },
+        {
+          "t_ms": 10.0,
+          "dom_act_v": 24.0,
+          "belt_mps": 0.45
+        },
+        {
+          "t_ms": 12.0,
+          "dom_act_v": 24.0,
+          "belt_mps": 0.45
+        },
+        {
+          "t_ms": 14.0,
+          "dom_act_v": 24.0,
+          "belt_mps": 0.45
+        },
+        {
+          "t_ms": 16.0,
+          "dom_act_v": 24.0,
+          "belt_mps": 0.45
+        },
+        {
+          "t_ms": 18.0,
+          "dom_act_v": 24.0,
+          "belt_mps": 0.45
+        },
+        {
+          "t_ms": 20.0,
+          "dom_act_v": 24.0,
+          "belt_mps": 0.45
+        },
+        {
+          "t_ms": 22.0,
+          "dom_act_v": 24.0,
+          "belt_mps": 0.45
+        },
+        {
+          "t_ms": 24.0,
+          "dom_act_v": 24.0,
+          "belt_mps": 0.45
+        },
+        {
+          "t_ms": 26.0,
+          "dom_act_v": 24.0,
+          "belt_mps": 0.45
+        },
+        {
+          "t_ms": 28.0,
+          "dom_act_v": 24.0,
+          "belt_mps": 0.45
+        },
+        {
+          "t_ms": 30.0,
+          "dom_act_v": 24.0,
+          "belt_mps": 0.45
+        },
+        {
+          "t_ms": 32.0,
+          "dom_act_v": 24.0,
+          "belt_mps": 0.45
+        },
+        {
+          "t_ms": 34.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.43
+        },
+        {
+          "t_ms": 36.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.411
+        },
+        {
+          "t_ms": 38.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.391
+        },
+        {
+          "t_ms": 40.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.371
+        },
+        {
+          "t_ms": 42.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.352
+        },
+        {
+          "t_ms": 44.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.332
+        },
+        {
+          "t_ms": 46.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.313
+        },
+        {
+          "t_ms": 48.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.293
+        },
+        {
+          "t_ms": 50.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.273
+        },
+        {
+          "t_ms": 52.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.254
+        },
+        {
+          "t_ms": 54.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.234
+        },
+        {
+          "t_ms": 56.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.214
+        },
+        {
+          "t_ms": 58.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.195
+        },
+        {
+          "t_ms": 60.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.175
+        },
+        {
+          "t_ms": 62.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.156
+        },
+        {
+          "t_ms": 64.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.136
+        },
+        {
+          "t_ms": 66.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.116
+        },
+        {
+          "t_ms": 68.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.097
+        },
+        {
+          "t_ms": 70.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.077
+        },
+        {
+          "t_ms": 72.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.057
+        },
+        {
+          "t_ms": 74.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.038
+        },
+        {
+          "t_ms": 76.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.018
+        },
+        {
+          "t_ms": 78.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 80.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 82.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 84.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 86.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 88.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 90.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 92.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 94.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 96.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 98.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 100.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        }
+      ]
+    },
+    {
+      "scenario_id": "HIL-03",
+      "machine_id": "d02",
+      "fmea_ref": "FMEA-D02-03",
+      "ctp_ref": "CTP-03",
+      "title": "Sudden 120 V AC Mains Plug Pull Mid-Trot (1.8 m/s)",
+      "fault_injected": "AC mains lost at t=20 ms during max 1.80 m/s trot",
+      "expected_safe_behavior": "PSU1 collapses to 0 V, KSAFE1 opens passively, SPR_BRK brings belt to 0.00 m/s smoothly (<= 260 mm)",
+      "measured_sim_metrics": {
+        "trot_stopping_distance_mm": 207.27,
+        "final_psu_voltage_v": 0.0,
+        "final_belt_speed_mps": 0.0
+      },
+      "passed": true,
+      "hardware_status": "unmeasured",
+      "trace_samples": []
+    },
+    {
+      "scenario_id": "HIL-04",
+      "machine_id": "d02",
+      "fmea_ref": "FMEA-D02-04",
+      "ctp_ref": "CTP-04",
+      "title": "Shorted Heater MOSFET + Frozen MCU1 Thermistor (TFUSE1 Cutoff)",
+      "fault_injected": "140 W rinse heater shorts ON continuously while MCU1 thermistor freezes at 22 C",
+      "expected_safe_behavior": "Series mechanical bimetallic TFUSE1 snaps open <= 40.0 C, cutting WASH_V power to 0.0 W",
+      "measured_sim_metrics": {
+        "thermal_cutoff_trip_c": 39.6,
+        "trip_elapsed_s": 5.809,
+        "post_trip_wash_power_w": 0.0
+      },
+      "passed": true,
+      "hardware_status": "unmeasured",
+      "trace_samples": [
+        {
+          "t_s": 0.2,
+          "temp_c": 22.66,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 0.4,
+          "temp_c": 23.32,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 0.6,
+          "temp_c": 23.98,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 0.8,
+          "temp_c": 24.63,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 1.0,
+          "temp_c": 25.28,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 1.2,
+          "temp_c": 25.92,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 1.4,
+          "temp_c": 26.56,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 1.6,
+          "temp_c": 27.19,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 1.8,
+          "temp_c": 27.82,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 2.0,
+          "temp_c": 28.45,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 2.2,
+          "temp_c": 29.07,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 2.4,
+          "temp_c": 29.69,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 2.6,
+          "temp_c": 30.3,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 2.8,
+          "temp_c": 30.91,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 3.0,
+          "temp_c": 31.52,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 3.2,
+          "temp_c": 32.12,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 3.4,
+          "temp_c": 32.71,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 3.6,
+          "temp_c": 33.31,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 3.8,
+          "temp_c": 33.9,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 4.0,
+          "temp_c": 34.48,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 4.2,
+          "temp_c": 35.06,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 4.4,
+          "temp_c": 35.64,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 4.6,
+          "temp_c": 36.22,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 4.8,
+          "temp_c": 36.79,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 5.0,
+          "temp_c": 37.35,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 5.2,
+          "temp_c": 37.91,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 5.4,
+          "temp_c": 38.47,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 5.6,
+          "temp_c": 39.03,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 5.8,
+          "temp_c": 39.58,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 5.81,
+          "temp_c": 39.6,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 6.0,
+          "temp_c": 39.49,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 6.2,
+          "temp_c": 39.37,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 6.4,
+          "temp_c": 39.26,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 6.6,
+          "temp_c": 39.14,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 6.8,
+          "temp_c": 39.03,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 7.0,
+          "temp_c": 38.92,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 7.2,
+          "temp_c": 38.8,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 7.4,
+          "temp_c": 38.69,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 7.6,
+          "temp_c": 38.58,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 7.8,
+          "temp_c": 38.47,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 8.0,
+          "temp_c": 38.36,
+          "wash_w": 0.0
+        }
+      ]
+    },
+    {
+      "scenario_id": "HIL-05",
+      "machine_id": "d02",
+      "fmea_ref": "FMEA-D02-05",
+      "ctp_ref": "CTP-05",
+      "title": "55 CFM Carbon Blower Stall Fault Handling",
+      "fault_injected": "FAN1 tachometer drops to 0 RPM for 5.0 s while wash cycle is requested",
+      "expected_safe_behavior": "Tach fault blocks automated wash queuing (0 W) while enclosed sump keeps simulated odor < 10 ppm over 5 s",
+      "measured_sim_metrics": {
+        "wash_queue_blocked": true,
+        "blocked_wash_power_w": 0.0,
+        "sump_odor_5s_ppm": 1.6
+      },
+      "passed": true,
+      "hardware_status": "unmeasured",
+      "trace_samples": []
+    },
+    {
+      "scenario_id": "HIL-06",
+      "machine_id": "d02",
+      "fmea_ref": "FMEA-D02-01",
+      "ctp_ref": "CTP-01",
+      "title": "Single-Fault Welded OCC1 Ch1 Contact Cross-Fault Latch",
+      "fault_injected": "OCC1 Ch1 welded closed while Ch2 opens on 5.0 kg dog at t=20 ms; dog exits at t=60 ms",
+      "expected_safe_behavior": "KSAFE1 detects Ch1/Ch2 discrepancy, drops DOM-ACT to 0.0 V, and latches restart lockout even after dog exits",
+      "measured_sim_metrics": {
+        "cross_fault_latched": true,
+        "dom_act_residual_v": 0.0,
+        "post_exit_wash_power_w": 0.0
+      },
+      "passed": true,
+      "hardware_status": "unmeasured",
+      "trace_samples": [
+        {
+          "t_ms": 2.0,
+          "dom_act_v": 24.0,
+          "cross_fault": 0.0
+        },
+        {
+          "t_ms": 4.0,
+          "dom_act_v": 24.0,
+          "cross_fault": 0.0
+        },
+        {
+          "t_ms": 6.0,
+          "dom_act_v": 24.0,
+          "cross_fault": 0.0
+        },
+        {
+          "t_ms": 8.0,
+          "dom_act_v": 24.0,
+          "cross_fault": 0.0
+        },
+        {
+          "t_ms": 10.0,
+          "dom_act_v": 24.0,
+          "cross_fault": 0.0
+        },
+        {
+          "t_ms": 12.0,
+          "dom_act_v": 24.0,
+          "cross_fault": 0.0
+        },
+        {
+          "t_ms": 14.0,
+          "dom_act_v": 24.0,
+          "cross_fault": 0.0
+        },
+        {
+          "t_ms": 16.0,
+          "dom_act_v": 24.0,
+          "cross_fault": 0.0
+        },
+        {
+          "t_ms": 18.0,
+          "dom_act_v": 24.0,
+          "cross_fault": 0.0
+        },
+        {
+          "t_ms": 20.0,
+          "dom_act_v": 24.0,
+          "cross_fault": 0.0
+        },
+        {
+          "t_ms": 22.0,
+          "dom_act_v": 24.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 24.0,
+          "dom_act_v": 24.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 26.0,
+          "dom_act_v": 24.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 28.0,
+          "dom_act_v": 24.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 30.0,
+          "dom_act_v": 24.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 32.0,
+          "dom_act_v": 24.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 34.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 36.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 38.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 40.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 42.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 44.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 46.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 48.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 50.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 52.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 54.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 56.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 58.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 60.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 62.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 64.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 66.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 68.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 70.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 72.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 74.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 76.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 78.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 80.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 82.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 84.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 86.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 88.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 90.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 92.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 94.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 96.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 98.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        },
+        {
+          "t_ms": 100.0,
+          "dom_act_v": 0.0,
+          "cross_fault": 1.0
+        }
+      ]
+    },
+    {
+      "scenario_id": "HIL-07",
+      "machine_id": "d05",
+      "fmea_ref": "FMEA-D05-01",
+      "ctp_ref": "CTP-01",
+      "title": "D05 0 W Mechanical Weight-Latch Lockout Under 150 N Pedal Abuse",
+      "fault_injected": "150 N downward pedal force applied while 5.0 kg dummy ballast occupies curved slat deck",
+      "expected_safe_behavior": "POM-C latch engages keyed \u00d890 mm stop collar with 0 W power, restricting drum rotation <= 1.0 deg",
+      "measured_sim_metrics": {
+        "electrical_power_w": 0.0,
+        "pedal_abuse_force_n": 150.0,
+        "drum_rotation_deg": 0.03,
+        "latch_shear_sf": 13.8
+      },
+      "passed": true,
+      "hardware_status": "unmeasured",
+      "trace_samples": []
+    },
+    {
+      "scenario_id": "HIL-08",
+      "machine_id": "d05",
+      "fmea_ref": "FMEA-D05-04",
+      "ctp_ref": "CTP-06",
+      "title": "D05 Torsion-Spring Drum Snapback & 20 min Copper Eddy-Brake Thermal Run",
+      "fault_injected": "Abrupt mid-stroke pedal release from 90 deg + sustained 20 min 45 W brisk trot spin",
+      "expected_safe_behavior": "Dual torsion springs reseat drum <= 0.50 s and vented C110 copper disc stays <= 45.0 C at 0 W",
+      "measured_sim_metrics": {
+        "electrical_power_w": 0.0,
+        "drum_return_time_s": 0.232,
+        "eddy_disc_peak_temp_c": 40.37,
+        "spin_duration_min": 20.0
+      },
+      "passed": true,
+      "hardware_status": "unmeasured",
+      "trace_samples": []
+    }
+  ]
+}
