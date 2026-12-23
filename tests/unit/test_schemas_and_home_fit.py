@@ -83,6 +83,48 @@ class TestSchemasAndHomeFit(unittest.TestCase):
         # D03 wall-cabinet fan must explode outward (+X), not backward through the wall
         self.assertGreater(by_id["d03"]["explode_offsets_m"]["odor_fan"][0], 0.0)
 
+    def test_godot_catalog_includes_wave4_inspector_power_and_ctp_rig(self) -> None:
+        from dog_machines.ledger import loads_strict_json
+        from dog_machines.scad_pipeline import REQUIRED_PART_NAMES
+
+        cat = loads_strict_json(REPO_ROOT / "godot" / "data" / "catalog.json")
+        self.assertIn("ctp_test_rig", cat)
+        rig = cat["ctp_test_rig"]
+        self.assertEqual(rig["model_res_path"], "res://assets/models/ctp_test_rig.glb")
+        self.assertEqual(len(rig["fixtures"]), 6)
+        self.assertIn("d02", rig["deck_fit_verification"])
+        self.assertIn("d05", rig["deck_fit_verification"])
+
+        by_id = {m["machine_id"]: m for m in cat["machines"]}
+        for mid in EXPECTED_MACHINE_IDS:
+            m = by_id[mid]
+            self.assertIn("part_inspector", m)
+            insp = m["part_inspector"]
+            self.assertEqual(set(insp.keys()), set(REQUIRED_PART_NAMES))
+            summed_mass = round(sum(float(v["sub_bom_mass_kg"]) for v in insp.values()), 3)
+            self.assertAlmostEqual(
+                summed_mass,
+                float(m["estimated_mass_kg"]),
+                delta=0.05,
+                msg=f"{mid}: part_inspector summed mass drifted from estimated_mass_kg",
+            )
+            self.assertIn("power_profile_w", m)
+            pwr = m["power_profile_w"]
+            self.assertEqual(pwr["hardware_status"], "unmeasured")
+            if mid == "d05":
+                self.assertEqual(float(pwr["psu_rated_w"]), 0.0)
+                self.assertEqual(float(pwr["walk_max_w"]), 0.0)
+                self.assertEqual(float(pwr["wash_and_dry_w"]), 0.0)
+            else:
+                self.assertGreater(float(pwr["psu_rated_w"]), 0.0)
+                self.assertLessEqual(
+                    float(pwr["standby_w"]) + float(pwr["fan_w"]) + float(pwr["wash_and_dry_w"]),
+                    float(pwr["psu_rated_w"]),
+                )
+        # D02 & D05 inspector cards include their tracked DXF plates
+        self.assertTrue(by_id["d02"]["part_inspector"]["frame"]["dxf_plates"])
+        self.assertTrue(by_id["d05"]["part_inspector"]["potty_gate"]["dxf_plates"])
+
     def test_all_six_profiles_valid_and_dog_envelopes_checked(self) -> None:
         profiles = validate_all_profiles(REPO_ROOT)
         self.assertEqual(tuple(sorted(profiles.keys())), EXPECTED_MACHINE_IDS)

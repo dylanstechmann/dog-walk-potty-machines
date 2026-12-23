@@ -199,6 +199,248 @@
         "unsealed_leak_rate_ppm_s": 3.2,
         "has_powered_fan": true,
         "foldable_deck": false
+      },
+      "power_profile_w": {
+        "psu_rated_w": 240.0,
+        "standby_w": 6.0,
+        "fan_w": 22.0,
+        "walk_max_w": 0.0,
+        "waste_capture_w": 38.0,
+        "wash_and_dry_w": 155.0,
+        "hardware_status": "unmeasured"
+      },
+      "part_inspector": {
+        "frame": {
+          "part_name": "frame",
+          "display_name": "Structural Chassis & Frame",
+          "sub_bom_mass_kg": 30.4,
+          "sub_bom_parts": [
+            {
+              "name": "chassis_aluminum_extrusion_frame",
+              "material": "aluminum_6061_t6",
+              "qty": 1,
+              "est_mass_kg": 19.0,
+              "moving": false
+            },
+            {
+              "name": "rear_slotted_potty_relief_grate",
+              "material": "stainless_304",
+              "qty": 1,
+              "est_mass_kg": 4.4,
+              "moving": false
+            },
+            {
+              "name": "carbon_plenum_housing_shell",
+              "material": "aluminum_5052",
+              "qty": 1,
+              "est_mass_kg": 3.8,
+              "moving": false
+            },
+            {
+              "name": "sloped_rear_sump_funnel_pan",
+              "material": "stainless_304",
+              "qty": 1,
+              "est_mass_kg": 3.2,
+              "moving": false
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-SUPPLY / STRUCT",
+          "sto_chain_note": "Grounded/isolated frame housing (dual_channel_24v_sto_rear_dock); static 1.5x load & anti-tip anchor proof (unmeasured)",
+          "ctp_protocols": [
+            "CTP-04",
+            "CTP-06"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "belt": {
+          "part_name": "belt",
+          "display_name": "Walking Deck / Slat-Belt Drive",
+          "sub_bom_mass_kg": 16.8,
+          "sub_bom_parts": [
+            {
+              "name": "slat_belt_edge_shroud_tracks",
+              "material": "pom_c_acetal",
+              "qty": 2,
+              "est_mass_kg": 3.2,
+              "moving": false
+            },
+            {
+              "name": "curved_slat_mill_drum_rollers",
+              "material": "aluminum_6061_t6",
+              "qty": 2,
+              "est_mass_kg": 6.4,
+              "moving": true
+            },
+            {
+              "name": "elastomer_traction_walking_slats",
+              "material": "tpe_over_birch_slats",
+              "qty": 20,
+              "est_mass_kg": 7.2,
+              "moving": true
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-ACT (STO-GATED)",
+          "sto_chain_note": "Walking deck & drive gated upstream by dual-channel force-guided KSAFE1 + zero-power spring brake (unmeasured)",
+          "ctp_protocols": [
+            "CTP-01",
+            "CTP-02",
+            "CTP-03"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "potty_gate": {
+          "part_name": "potty_gate",
+          "display_name": "Waste Capture Gate / Scraper",
+          "sub_bom_mass_kg": 5.1,
+          "sub_bom_parts": [
+            {
+              "name": "rotary_odor_drum_end_flanges",
+              "material": "petg_cf",
+              "qty": 1,
+              "est_mass_kg": 2.9,
+              "moving": true
+            },
+            {
+              "name": "rotary_gate_24v_gearmotor_and_brake",
+              "material": "steel_copper_assembly",
+              "qty": 1,
+              "est_mass_kg": 2.2,
+              "moving": true
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-ACT (STO-GATED)",
+          "sto_chain_note": "Waste gate/scraper strictly de-energized by OCC1 -> KSAFE1 whenever deck is occupied (unmeasured)",
+          "ctp_protocols": [
+            "CTP-01",
+            "CTP-03"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "waste_drawer": {
+          "part_name": "waste_drawer",
+          "display_name": "Sealed Waste & Liquid Drawer",
+          "sub_bom_mass_kg": 4.6,
+          "sub_bom_parts": [
+            {
+              "name": "sealed_waste_drawer_tub",
+              "material": "hdpe_food_grade",
+              "qty": 1,
+              "est_mass_kg": 3.4,
+              "moving": true
+            },
+            {
+              "name": "twist_bag_cassette_and_urine_bottle",
+              "material": "hdpe_ldpe",
+              "qty": 1,
+              "est_mass_kg": 1.2,
+              "moving": false
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-PASSIVE",
+          "sto_chain_note": "Slide-out sealed waste hopper & liquid cassette behind negative-pressure sump seal (unmeasured)",
+          "ctp_protocols": [
+            "CTP-04",
+            "CTP-05"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "wash_bar": {
+          "part_name": "wash_bar",
+          "display_name": "Rinse Manifold & Air-Knife Bar",
+          "sub_bom_mass_kg": 3.1,
+          "sub_bom_parts": [
+            {
+              "name": "wash_rinse_and_airknife_manifold",
+              "material": "stainless_304",
+              "qty": 1,
+              "est_mass_kg": 3.1,
+              "moving": true
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-ACT (STO + 40 C)",
+          "sto_chain_note": "Rinse manifold/heater gated by KSAFE1 AND series 40 C mechanical bimetallic thermal cutoff TFUSE1 (unmeasured)",
+          "ctp_protocols": [
+            "CTP-01",
+            "CTP-04"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "odor_fan": {
+          "part_name": "odor_fan",
+          "display_name": "Negative-Pressure Carbon Blower",
+          "sub_bom_mass_kg": 4.6,
+          "sub_bom_parts": [
+            {
+              "name": "radial_blower_impeller_rotor",
+              "material": "petg_cf",
+              "qty": 1,
+              "est_mass_kg": 0.6,
+              "moving": true
+            },
+            {
+              "name": "brushless_45cfm_blower_motor_and_psu",
+              "material": "steel_copper_assembly",
+              "qty": 1,
+              "est_mass_kg": 2.8,
+              "moving": false
+            },
+            {
+              "name": "activated_carbon_filter_cartridge",
+              "material": "pelletized_carbon_hepa",
+              "qty": 1,
+              "est_mass_kg": 1.2,
+              "moving": false
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-PASSIVE",
+          "sto_chain_note": "Dedicated continuous negative-pressure carbon blower rail drawing odor inward (unmeasured)",
+          "ctp_protocols": [
+            "CTP-05"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "safety_guard": {
+          "part_name": "safety_guard",
+          "display_name": "Splash & Pinch Guard Panels",
+          "sub_bom_mass_kg": 3.9,
+          "sub_bom_parts": [
+            {
+              "name": "polycarbonate_rear_splash_shields",
+              "material": "polycarbonate_6mm",
+              "qty": 3,
+              "est_mass_kg": 3.9,
+              "moving": false
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-STO",
+          "sto_chain_note": "Physical splash & anti-pinch barrier paired with apron/portal NC hardware trip switches (unmeasured)",
+          "ctp_protocols": [
+            "CTP-02",
+            "CTP-04"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "dog_proxy": {
+          "part_name": "dog_proxy",
+          "display_name": "Canine Size Envelope Proxy",
+          "sub_bom_mass_kg": 0,
+          "sub_bom_parts": [],
+          "dxf_plates": [],
+          "safety_domain": "ENVELOPE",
+          "sto_chain_note": "Synthetic canine clearance proxy (small/medium/large); triggers OCC1 occupancy interlock when on deck",
+          "ctp_protocols": [
+            "CTP-01",
+            "CTP-06"
+          ],
+          "hardware_status": "unmeasured"
+        }
       }
     },
     {
@@ -338,6 +580,244 @@
         "unsealed_leak_rate_ppm_s": 3.4,
         "has_powered_fan": true,
         "foldable_deck": false
+      },
+      "power_profile_w": {
+        "psu_rated_w": 288.0,
+        "standby_w": 6.0,
+        "fan_w": 28.0,
+        "walk_max_w": 139.2,
+        "waste_capture_w": 52.0,
+        "wash_and_dry_w": 191.0,
+        "hardware_status": "unmeasured"
+      },
+      "part_inspector": {
+        "frame": {
+          "part_name": "frame",
+          "display_name": "Structural Chassis & Frame",
+          "sub_bom_mass_kg": 31.8,
+          "sub_bom_parts": [
+            {
+              "name": "enclosed_lower_sump_chassis_frame",
+              "material": "aluminum_6061_t6",
+              "qty": 1,
+              "est_mass_kg": 21.2,
+              "moving": false
+            },
+            {
+              "name": "sloped_stainless_washdown_sump_pan",
+              "material": "stainless_304",
+              "qty": 1,
+              "est_mass_kg": 6.4,
+              "moving": false
+            },
+            {
+              "name": "rear_carbon_plenum_baffle_box",
+              "material": "aluminum_5052",
+              "qty": 1,
+              "est_mass_kg": 4.2,
+              "moving": false
+            }
+          ],
+          "dxf_plates": [
+            "d02_side_chassis_plate.dxf (aluminum_6061_t6, 6 mm)",
+            "d02_sump_drip_pan.dxf (stainless_304, 2 mm)",
+            "d02_carbon_baffle_plate.dxf (aluminum_5052, 3 mm)"
+          ],
+          "safety_domain": "DOM-SUPPLY / STRUCT",
+          "sto_chain_note": "Grounded/isolated frame housing (dual_channel_24v_sto_underdeck_washdown); static 1.5x load & anti-tip anchor proof (unmeasured)",
+          "ctp_protocols": [
+            "CTP-04",
+            "CTP-06"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "belt": {
+          "part_name": "belt",
+          "display_name": "Walking Deck / Slat-Belt Drive",
+          "sub_bom_mass_kg": 19.5,
+          "sub_bom_parts": [
+            {
+              "name": "perforated_drainage_belt_slats",
+              "material": "pom_c_acetal",
+              "qty": 29,
+              "est_mass_kg": 8.7,
+              "moving": true
+            },
+            {
+              "name": "belt_drive_chain_guide_rails",
+              "material": "pom_c_acetal",
+              "qty": 2,
+              "est_mass_kg": 3.2,
+              "moving": false
+            },
+            {
+              "name": "soft_start_belt_rollers_and_drive",
+              "material": "steel_aluminum_assembly",
+              "qty": 2,
+              "est_mass_kg": 7.6,
+              "moving": true
+            }
+          ],
+          "dxf_plates": [
+            "d02_perforated_slat_profile.dxf (pom_c_acetal, 14 mm)"
+          ],
+          "safety_domain": "DOM-ACT (STO-GATED)",
+          "sto_chain_note": "Walking deck & drive gated upstream by dual-channel force-guided KSAFE1 + zero-power spring brake (unmeasured)",
+          "ctp_protocols": [
+            "CTP-01",
+            "CTP-02",
+            "CTP-03"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "potty_gate": {
+          "part_name": "potty_gate",
+          "display_name": "Waste Capture Gate / Scraper",
+          "sub_bom_mass_kg": 2.4,
+          "sub_bom_parts": [
+            {
+              "name": "stainless_solid_waste_scraper_bar",
+              "material": "stainless_304",
+              "qty": 1,
+              "est_mass_kg": 2.4,
+              "moving": true
+            }
+          ],
+          "dxf_plates": [
+            "d02_scraper_blade_bar.dxf (stainless_304, 3 mm)"
+          ],
+          "safety_domain": "DOM-ACT (STO-GATED)",
+          "sto_chain_note": "Waste gate/scraper strictly de-energized by OCC1 -> KSAFE1 whenever deck is occupied (unmeasured)",
+          "ctp_protocols": [
+            "CTP-01",
+            "CTP-03"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "waste_drawer": {
+          "part_name": "waste_drawer",
+          "display_name": "Sealed Waste & Liquid Drawer",
+          "sub_bom_mass_kg": 5.0,
+          "sub_bom_parts": [
+            {
+              "name": "sealed_bagger_and_graywater_drawer",
+              "material": "hdpe_food_grade",
+              "qty": 1,
+              "est_mass_kg": 3.9,
+              "moving": true
+            },
+            {
+              "name": "silicone_scraper_lip_and_bag_ring",
+              "material": "silicone_ldpe",
+              "qty": 1,
+              "est_mass_kg": 1.1,
+              "moving": false
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-PASSIVE",
+          "sto_chain_note": "Slide-out sealed waste hopper & liquid cassette behind negative-pressure sump seal (unmeasured)",
+          "ctp_protocols": [
+            "CTP-04",
+            "CTP-05"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "wash_bar": {
+          "part_name": "wash_bar",
+          "display_name": "Rinse Manifold & Air-Knife Bar",
+          "sub_bom_mass_kg": 3.6,
+          "sub_bom_parts": [
+            {
+              "name": "underdeck_warm_rinse_airknife_bar",
+              "material": "stainless_304",
+              "qty": 1,
+              "est_mass_kg": 3.6,
+              "moving": true
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-ACT (STO + 40 C)",
+          "sto_chain_note": "Rinse manifold/heater gated by KSAFE1 AND series 40 C mechanical bimetallic thermal cutoff TFUSE1 (unmeasured)",
+          "ctp_protocols": [
+            "CTP-01",
+            "CTP-04"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "odor_fan": {
+          "part_name": "odor_fan",
+          "display_name": "Negative-Pressure Carbon Blower",
+          "sub_bom_mass_kg": 5.9,
+          "sub_bom_parts": [
+            {
+              "name": "radial_55cfm_blower_impeller",
+              "material": "petg_cf",
+              "qty": 1,
+              "est_mass_kg": 0.7,
+              "moving": true
+            },
+            {
+              "name": "safety_sto_psu_and_blower_drive",
+              "material": "steel_copper_assembly",
+              "qty": 1,
+              "est_mass_kg": 3.4,
+              "moving": false
+            },
+            {
+              "name": "activated_carbon_sump_cartridge",
+              "material": "pelletized_carbon_hepa",
+              "qty": 1,
+              "est_mass_kg": 1.8,
+              "moving": false
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-PASSIVE",
+          "sto_chain_note": "Dedicated continuous negative-pressure carbon blower rail drawing odor inward (unmeasured)",
+          "ctp_protocols": [
+            "CTP-05"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "safety_guard": {
+          "part_name": "safety_guard",
+          "display_name": "Splash & Pinch Guard Panels",
+          "sub_bom_mass_kg": 3.8,
+          "sub_bom_parts": [
+            {
+              "name": "stepped_polycarbonate_splash_guards",
+              "material": "polycarbonate_6mm",
+              "qty": 5,
+              "est_mass_kg": 3.8,
+              "moving": false
+            }
+          ],
+          "dxf_plates": [
+            "d02_splash_guard_panel.dxf (polycarbonate_6mm, 6 mm)"
+          ],
+          "safety_domain": "DOM-STO",
+          "sto_chain_note": "Physical splash & anti-pinch barrier paired with apron/portal NC hardware trip switches (unmeasured)",
+          "ctp_protocols": [
+            "CTP-02",
+            "CTP-04"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "dog_proxy": {
+          "part_name": "dog_proxy",
+          "display_name": "Canine Size Envelope Proxy",
+          "sub_bom_mass_kg": 0,
+          "sub_bom_parts": [],
+          "dxf_plates": [],
+          "safety_domain": "ENVELOPE",
+          "sto_chain_note": "Synthetic canine clearance proxy (small/medium/large); triggers OCC1 occupancy interlock when on deck",
+          "ctp_protocols": [
+            "CTP-01",
+            "CTP-06"
+          ],
+          "hardware_status": "unmeasured"
+        }
       }
     },
     {
@@ -480,6 +960,248 @@
         "unsealed_leak_rate_ppm_s": 3.1,
         "has_powered_fan": true,
         "foldable_deck": true
+      },
+      "power_profile_w": {
+        "psu_rated_w": 192.0,
+        "standby_w": 5.0,
+        "fan_w": 19.0,
+        "walk_max_w": 0.0,
+        "waste_capture_w": 32.0,
+        "wash_and_dry_w": 115.0,
+        "hardware_status": "unmeasured"
+      },
+      "part_inspector": {
+        "frame": {
+          "part_name": "frame",
+          "display_name": "Structural Chassis & Frame",
+          "sub_bom_mass_kg": 26.5,
+          "sub_bom_parts": [
+            {
+              "name": "wall_mount_french_cleat_cabinet",
+              "material": "aluminum_birch_composite",
+              "qty": 1,
+              "est_mass_kg": 11.7,
+              "moving": false
+            },
+            {
+              "name": "fold_down_deck_side_rails_and_legs",
+              "material": "aluminum_6061_t6",
+              "qty": 1,
+              "est_mass_kg": 7.6,
+              "moving": true
+            },
+            {
+              "name": "rear_slotted_potty_grate_compact",
+              "material": "stainless_304",
+              "qty": 1,
+              "est_mass_kg": 2.6,
+              "moving": false
+            },
+            {
+              "name": "upper_cabinet_carbon_housing",
+              "material": "aluminum_5052",
+              "qty": 1,
+              "est_mass_kg": 2.4,
+              "moving": false
+            },
+            {
+              "name": "twin_damped_gas_struts_and_hinge",
+              "material": "steel_nitride",
+              "qty": 2,
+              "est_mass_kg": 2.2,
+              "moving": true
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-SUPPLY / STRUCT",
+          "sto_chain_note": "Grounded/isolated frame housing (dual_channel_24v_sto_wall_foldaway); static 1.5x load & anti-tip anchor proof (unmeasured)",
+          "ctp_protocols": [
+            "CTP-04",
+            "CTP-06"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "belt": {
+          "part_name": "belt",
+          "display_name": "Walking Deck / Slat-Belt Drive",
+          "sub_bom_mass_kg": 8.4,
+          "sub_bom_parts": [
+            {
+              "name": "pom_deck_edge_guides",
+              "material": "pom_c_acetal",
+              "qty": 2,
+              "est_mass_kg": 1.8,
+              "moving": false
+            },
+            {
+              "name": "compact_slat_mill_rollers",
+              "material": "aluminum_6061_t6",
+              "qty": 2,
+              "est_mass_kg": 3.6,
+              "moving": true
+            },
+            {
+              "name": "compact_elastomer_walking_slats",
+              "material": "tpe_over_birch_slats",
+              "qty": 15,
+              "est_mass_kg": 3.0,
+              "moving": true
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-ACT (STO-GATED)",
+          "sto_chain_note": "Walking deck & drive gated upstream by dual-channel force-guided KSAFE1 + zero-power spring brake (unmeasured)",
+          "ctp_protocols": [
+            "CTP-01",
+            "CTP-02",
+            "CTP-03"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "potty_gate": {
+          "part_name": "potty_gate",
+          "display_name": "Waste Capture Gate / Scraper",
+          "sub_bom_mass_kg": 2.0,
+          "sub_bom_parts": [
+            {
+              "name": "compact_rotary_odor_drum",
+              "material": "petg_cf",
+              "qty": 1,
+              "est_mass_kg": 2.0,
+              "moving": true
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-ACT (STO-GATED)",
+          "sto_chain_note": "Waste gate/scraper strictly de-energized by OCC1 -> KSAFE1 whenever deck is occupied (unmeasured)",
+          "ctp_protocols": [
+            "CTP-01",
+            "CTP-03"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "waste_drawer": {
+          "part_name": "waste_drawer",
+          "display_name": "Sealed Waste & Liquid Drawer",
+          "sub_bom_mass_kg": 3.4,
+          "sub_bom_parts": [
+            {
+              "name": "slide_out_gasketed_potty_drawer",
+              "material": "hdpe_food_grade",
+              "qty": 1,
+              "est_mass_kg": 2.5,
+              "moving": true
+            },
+            {
+              "name": "sealed_urine_cartridge_and_liners",
+              "material": "hdpe_ldpe",
+              "qty": 1,
+              "est_mass_kg": 0.9,
+              "moving": false
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-PASSIVE",
+          "sto_chain_note": "Slide-out sealed waste hopper & liquid cassette behind negative-pressure sump seal (unmeasured)",
+          "ctp_protocols": [
+            "CTP-04",
+            "CTP-05"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "wash_bar": {
+          "part_name": "wash_bar",
+          "display_name": "Rinse Manifold & Air-Knife Bar",
+          "sub_bom_mass_kg": 1.8,
+          "sub_bom_parts": [
+            {
+              "name": "compact_mist_rinse_bar",
+              "material": "stainless_304",
+              "qty": 1,
+              "est_mass_kg": 1.8,
+              "moving": true
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-ACT (STO + 40 C)",
+          "sto_chain_note": "Rinse manifold/heater gated by KSAFE1 AND series 40 C mechanical bimetallic thermal cutoff TFUSE1 (unmeasured)",
+          "ctp_protocols": [
+            "CTP-01",
+            "CTP-04"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "odor_fan": {
+          "part_name": "odor_fan",
+          "display_name": "Negative-Pressure Carbon Blower",
+          "sub_bom_mass_kg": 4.3,
+          "sub_bom_parts": [
+            {
+              "name": "cabinet_40cfm_radial_impeller",
+              "material": "petg_cf",
+              "qty": 1,
+              "est_mass_kg": 0.5,
+              "moving": true
+            },
+            {
+              "name": "wall_cabinet_psu_sto_and_blower",
+              "material": "steel_copper_assembly",
+              "qty": 1,
+              "est_mass_kg": 2.4,
+              "moving": false
+            },
+            {
+              "name": "wall_tower_carbon_cartridge",
+              "material": "pelletized_carbon_hepa",
+              "qty": 1,
+              "est_mass_kg": 1.4,
+              "moving": false
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-PASSIVE",
+          "sto_chain_note": "Dedicated continuous negative-pressure carbon blower rail drawing odor inward (unmeasured)",
+          "ctp_protocols": [
+            "CTP-05"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "safety_guard": {
+          "part_name": "safety_guard",
+          "display_name": "Splash & Pinch Guard Panels",
+          "sub_bom_mass_kg": 1.6,
+          "sub_bom_parts": [
+            {
+              "name": "telescoping_500mm_splash_wings",
+              "material": "polycarbonate_6mm",
+              "qty": 2,
+              "est_mass_kg": 1.6,
+              "moving": false
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-STO",
+          "sto_chain_note": "Physical splash & anti-pinch barrier paired with apron/portal NC hardware trip switches (unmeasured)",
+          "ctp_protocols": [
+            "CTP-02",
+            "CTP-04"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "dog_proxy": {
+          "part_name": "dog_proxy",
+          "display_name": "Canine Size Envelope Proxy",
+          "sub_bom_mass_kg": 0,
+          "sub_bom_parts": [],
+          "dxf_plates": [],
+          "safety_domain": "ENVELOPE",
+          "sto_chain_note": "Synthetic canine clearance proxy (small/medium/large); triggers OCC1 occupancy interlock when on deck",
+          "ctp_protocols": [
+            "CTP-01",
+            "CTP-06"
+          ],
+          "hardware_status": "unmeasured"
+        }
       }
     },
     {
@@ -621,6 +1343,241 @@
         "unsealed_leak_rate_ppm_s": 2.2,
         "has_powered_fan": true,
         "foldable_deck": false
+      },
+      "power_profile_w": {
+        "psu_rated_w": 288.0,
+        "standby_w": 6.0,
+        "fan_w": 42.0,
+        "walk_max_w": 0.0,
+        "waste_capture_w": 44.0,
+        "wash_and_dry_w": 175.0,
+        "hardware_status": "unmeasured"
+      },
+      "part_inspector": {
+        "frame": {
+          "part_name": "frame",
+          "display_name": "Structural Chassis & Frame",
+          "sub_bom_mass_kg": 52.0,
+          "sub_bom_parts": [
+            {
+              "name": "acoustic_walkthrough_pod_shell",
+              "material": "hdpe_aluminum_sandwich",
+              "qty": 1,
+              "est_mass_kg": 24.9,
+              "moving": false
+            },
+            {
+              "name": "heavy_gravity_base_and_basin",
+              "material": "aluminum_6061_t6",
+              "qty": 1,
+              "est_mass_kg": 17.5,
+              "moving": false
+            },
+            {
+              "name": "roof_hepa_carbon_turret_housing",
+              "material": "aluminum_5052",
+              "qty": 1,
+              "est_mass_kg": 5.4,
+              "moving": false
+            },
+            {
+              "name": "booth_slotted_relief_grate",
+              "material": "stainless_304",
+              "qty": 1,
+              "est_mass_kg": 4.2,
+              "moving": false
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-SUPPLY / STRUCT",
+          "sto_chain_note": "Grounded/isolated frame housing (dual_channel_24v_sto_enclosed_pod); static 1.5x load & anti-tip anchor proof (unmeasured)",
+          "ctp_protocols": [
+            "CTP-04",
+            "CTP-06"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "belt": {
+          "part_name": "belt",
+          "display_name": "Walking Deck / Slat-Belt Drive",
+          "sub_bom_mass_kg": 16.6,
+          "sub_bom_parts": [
+            {
+              "name": "booth_belt_edge_shrouds",
+              "material": "pom_c_acetal",
+              "qty": 2,
+              "est_mass_kg": 3.0,
+              "moving": false
+            },
+            {
+              "name": "booth_slat_mill_drum_rollers",
+              "material": "aluminum_6061_t6",
+              "qty": 2,
+              "est_mass_kg": 6.8,
+              "moving": true
+            },
+            {
+              "name": "booth_elastomer_walking_slats",
+              "material": "tpe_over_birch_slats",
+              "qty": 20,
+              "est_mass_kg": 6.8,
+              "moving": true
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-ACT (STO-GATED)",
+          "sto_chain_note": "Walking deck & drive gated upstream by dual-channel force-guided KSAFE1 + zero-power spring brake (unmeasured)",
+          "ctp_protocols": [
+            "CTP-01",
+            "CTP-02",
+            "CTP-03"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "potty_gate": {
+          "part_name": "potty_gate",
+          "display_name": "Waste Capture Gate / Scraper",
+          "sub_bom_mass_kg": 2.9,
+          "sub_bom_parts": [
+            {
+              "name": "booth_rotary_odor_drum",
+              "material": "petg_cf",
+              "qty": 1,
+              "est_mass_kg": 2.9,
+              "moving": true
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-ACT (STO-GATED)",
+          "sto_chain_note": "Waste gate/scraper strictly de-energized by OCC1 -> KSAFE1 whenever deck is occupied (unmeasured)",
+          "ctp_protocols": [
+            "CTP-01",
+            "CTP-03"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "waste_drawer": {
+          "part_name": "waste_drawer",
+          "display_name": "Sealed Waste & Liquid Drawer",
+          "sub_bom_mass_kg": 4.7,
+          "sub_bom_parts": [
+            {
+              "name": "booth_sealed_waste_drawer",
+              "material": "hdpe_food_grade",
+              "qty": 1,
+              "est_mass_kg": 3.6,
+              "moving": true
+            },
+            {
+              "name": "sealed_tank_and_gasket_kit",
+              "material": "hdpe_silicone",
+              "qty": 1,
+              "est_mass_kg": 1.1,
+              "moving": false
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-PASSIVE",
+          "sto_chain_note": "Slide-out sealed waste hopper & liquid cassette behind negative-pressure sump seal (unmeasured)",
+          "ctp_protocols": [
+            "CTP-04",
+            "CTP-05"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "wash_bar": {
+          "part_name": "wash_bar",
+          "display_name": "Rinse Manifold & Air-Knife Bar",
+          "sub_bom_mass_kg": 3.6,
+          "sub_bom_parts": [
+            {
+              "name": "booth_wash_and_warm_breeze_bar",
+              "material": "stainless_304",
+              "qty": 1,
+              "est_mass_kg": 3.6,
+              "moving": true
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-ACT (STO + 40 C)",
+          "sto_chain_note": "Rinse manifold/heater gated by KSAFE1 AND series 40 C mechanical bimetallic thermal cutoff TFUSE1 (unmeasured)",
+          "ctp_protocols": [
+            "CTP-01",
+            "CTP-04"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "odor_fan": {
+          "part_name": "odor_fan",
+          "display_name": "Negative-Pressure Carbon Blower",
+          "sub_bom_mass_kg": 7.2,
+          "sub_bom_parts": [
+            {
+              "name": "rooftop_80cfm_impeller_and_louver",
+              "material": "petg_cf",
+              "qty": 1,
+              "est_mass_kg": 1.15,
+              "moving": true
+            },
+            {
+              "name": "high_flow_80cfm_drive_and_sto_psu",
+              "material": "steel_copper_assembly",
+              "qty": 1,
+              "est_mass_kg": 3.55,
+              "moving": false
+            },
+            {
+              "name": "dual_stage_hepa_2p5kg_carbon_bank",
+              "material": "pelletized_carbon_hepa",
+              "qty": 1,
+              "est_mass_kg": 2.5,
+              "moving": false
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-PASSIVE",
+          "sto_chain_note": "Dedicated continuous negative-pressure carbon blower rail drawing odor inward (unmeasured)",
+          "ctp_protocols": [
+            "CTP-05"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "safety_guard": {
+          "part_name": "safety_guard",
+          "display_name": "Splash & Pinch Guard Panels",
+          "sub_bom_mass_kg": 5.0,
+          "sub_bom_parts": [
+            {
+              "name": "panoramic_windows_and_760mm_splash",
+              "material": "polycarbonate_6mm",
+              "qty": 4,
+              "est_mass_kg": 5.0,
+              "moving": false
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-STO",
+          "sto_chain_note": "Physical splash & anti-pinch barrier paired with apron/portal NC hardware trip switches (unmeasured)",
+          "ctp_protocols": [
+            "CTP-02",
+            "CTP-04"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "dog_proxy": {
+          "part_name": "dog_proxy",
+          "display_name": "Canine Size Envelope Proxy",
+          "sub_bom_mass_kg": 0,
+          "sub_bom_parts": [],
+          "dxf_plates": [],
+          "safety_domain": "ENVELOPE",
+          "sto_chain_note": "Synthetic canine clearance proxy (small/medium/large); triggers OCC1 occupancy interlock when on deck",
+          "ctp_protocols": [
+            "CTP-01",
+            "CTP-06"
+          ],
+          "hardware_status": "unmeasured"
+        }
       }
     },
     {
@@ -759,6 +1716,247 @@
         "unsealed_leak_rate_ppm_s": 3.5,
         "has_powered_fan": false,
         "foldable_deck": false
+      },
+      "power_profile_w": {
+        "psu_rated_w": 0.0,
+        "standby_w": 0.0,
+        "fan_w": 0.0,
+        "walk_max_w": 0.0,
+        "waste_capture_w": 0.0,
+        "wash_and_dry_w": 0.0,
+        "hardware_status": "unmeasured"
+      },
+      "part_inspector": {
+        "frame": {
+          "part_name": "frame",
+          "display_name": "Structural Chassis & Frame",
+          "sub_bom_mass_kg": 23.2,
+          "sub_bom_parts": [
+            {
+              "name": "baltic_birch_sculpted_side_cheeks",
+              "material": "baltic_birch_18mm_sealed",
+              "qty": 2,
+              "est_mass_kg": 9.4,
+              "moving": false
+            },
+            {
+              "name": "birch_crossbars_and_rear_backboard",
+              "material": "baltic_birch_18mm_sealed",
+              "qty": 1,
+              "est_mass_kg": 5.8,
+              "moving": false
+            },
+            {
+              "name": "passive_eddy_current_flywheel_disc",
+              "material": "copper_c110_6mm",
+              "qty": 1,
+              "est_mass_kg": 2.9,
+              "moving": true
+            },
+            {
+              "name": "stainless_slotted_relief_grate",
+              "material": "stainless_304",
+              "qty": 1,
+              "est_mass_kg": 3.8,
+              "moving": false
+            },
+            {
+              "name": "eddy_drag_magnet_caliper_bracket",
+              "material": "aluminum_neodymium",
+              "qty": 1,
+              "est_mass_kg": 1.3,
+              "moving": false
+            }
+          ],
+          "dxf_plates": [
+            "d05_birch_side_cheek.dxf (baltic_birch_18mm_sealed, 18 mm)",
+            "d05_eddy_flywheel_disc.dxf (copper_c110_6mm, 6 mm)",
+            "d05_grate_support_frame.dxf (stainless_304, 3 mm)"
+          ],
+          "safety_domain": "DOM-KINETIC",
+          "sto_chain_note": "0 W Baltic birch frame + copper eddy flywheel; static stability verified via CTP-06 (unmeasured)",
+          "ctp_protocols": [
+            "CTP-06"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "belt": {
+          "part_name": "belt",
+          "display_name": "Walking Deck / Slat-Belt Drive",
+          "sub_bom_mass_kg": 12.8,
+          "sub_bom_parts": [
+            {
+              "name": "passive_slat_mill_drum_rollers",
+              "material": "aluminum_6061_t6",
+              "qty": 2,
+              "est_mass_kg": 6.0,
+              "moving": true
+            },
+            {
+              "name": "curved_elastomer_walking_slats",
+              "material": "tpe_over_birch_slats",
+              "qty": 20,
+              "est_mass_kg": 6.8,
+              "moving": true
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-KINETIC",
+          "sto_chain_note": "Dog-paced curved slat deck (<= 3.5 mm gap); zero motors, self-stops when dog pauses (unmeasured)",
+          "ctp_protocols": [
+            "CTP-02",
+            "CTP-06"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "potty_gate": {
+          "part_name": "potty_gate",
+          "display_name": "Waste Capture Gate / Scraper",
+          "sub_bom_mass_kg": 3.5,
+          "sub_bom_parts": [
+            {
+              "name": "mechanical_weight_interlock_latch",
+              "material": "pom_c_acetal",
+              "qty": 1,
+              "est_mass_kg": 0.9,
+              "moving": true
+            },
+            {
+              "name": "pedal_driven_rotary_odor_drum",
+              "material": "petg_cf",
+              "qty": 1,
+              "est_mass_kg": 2.6,
+              "moving": true
+            }
+          ],
+          "dxf_plates": [
+            "d05_pedal_crank_arm.dxf (aluminum_6061_t6, 8 mm)",
+            "d05_weight_interlock_latch.dxf (pom_c_acetal, 10 mm)"
+          ],
+          "safety_domain": "DOM-MECH-INT",
+          "sto_chain_note": "0 W POM-C deck-weight cam blocks foot-pedal shaft whenever dog stands on deck; dual torsion springs fail closed (unmeasured)",
+          "ctp_protocols": [
+            "CTP-01",
+            "CTP-03"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "waste_drawer": {
+          "part_name": "waste_drawer",
+          "display_name": "Sealed Waste & Liquid Drawer",
+          "sub_bom_mass_kg": 4.0,
+          "sub_bom_parts": [
+            {
+              "name": "charcoal_lined_sealed_drop_bin",
+              "material": "hdpe_food_grade",
+              "qty": 1,
+              "est_mass_kg": 3.4,
+              "moving": true
+            },
+            {
+              "name": "urine_siphon_bottle_and_gaskets",
+              "material": "hdpe_silicone",
+              "qty": 1,
+              "est_mass_kg": 0.6,
+              "moving": false
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-WASTE-SEAL",
+          "sto_chain_note": "Gasketed drop bin + 35 mm water-seal gravity urine U-trap siphon (unmeasured)",
+          "ctp_protocols": [
+            "CTP-04",
+            "CTP-05"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "wash_bar": {
+          "part_name": "wash_bar",
+          "display_name": "Rinse Manifold & Air-Knife Bar",
+          "sub_bom_mass_kg": 2.5,
+          "sub_bom_parts": [
+            {
+              "name": "manual_pull_squeegee_wash_cassette",
+              "material": "stainless_304",
+              "qty": 1,
+              "est_mass_kg": 2.5,
+              "moving": true
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-WASTE-SEAL",
+          "sto_chain_note": "0 W manual pull squeegee & drip tray (zero electric pump or heater, unmeasured)",
+          "ctp_protocols": [
+            "CTP-04"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "odor_fan": {
+          "part_name": "odor_fan",
+          "display_name": "Negative-Pressure Carbon Blower",
+          "sub_bom_mass_kg": 2.7,
+          "sub_bom_parts": [
+            {
+              "name": "passive_charcoal_chimney_cartridge",
+              "material": "petg_cf",
+              "qty": 1,
+              "est_mass_kg": 1.8,
+              "moving": false
+            },
+            {
+              "name": "passive_charcoal_media_pack",
+              "material": "pelletized_carbon",
+              "qty": 1,
+              "est_mass_kg": 0.9,
+              "moving": false
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-WASTE-SEAL",
+          "sto_chain_note": "0 W passive 0.9 kg activated-carbon diffusion chimney (0 CFM, unmeasured)",
+          "ctp_protocols": [
+            "CTP-05"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "safety_guard": {
+          "part_name": "safety_guard",
+          "display_name": "Splash & Pinch Guard Panels",
+          "sub_bom_mass_kg": 3.3,
+          "sub_bom_parts": [
+            {
+              "name": "rear_590mm_polycarbonate_splash",
+              "material": "polycarbonate_6mm",
+              "qty": 3,
+              "est_mass_kg": 3.3,
+              "moving": false
+            }
+          ],
+          "dxf_plates": [
+            "d05_splash_guard_panel.dxf (polycarbonate_6mm, 6 mm)"
+          ],
+          "safety_domain": "DOM-KINETIC",
+          "sto_chain_note": "6 mm polycarbonate rear splash guard (590 mm tall, unmeasured)",
+          "ctp_protocols": [
+            "CTP-02",
+            "CTP-04"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "dog_proxy": {
+          "part_name": "dog_proxy",
+          "display_name": "Canine Size Envelope Proxy",
+          "sub_bom_mass_kg": 0,
+          "sub_bom_parts": [],
+          "dxf_plates": [],
+          "safety_domain": "ENVELOPE",
+          "sto_chain_note": "Synthetic canine clearance proxy (small/medium/large); zero live-animal testing",
+          "ctp_protocols": [
+            "CTP-01",
+            "CTP-06"
+          ],
+          "hardware_status": "unmeasured"
+        }
       }
     },
     {
@@ -903,7 +2101,479 @@
         "unsealed_leak_rate_ppm_s": 2.5,
         "has_powered_fan": true,
         "foldable_deck": false
+      },
+      "power_profile_w": {
+        "psu_rated_w": 1200.0,
+        "standby_w": 18.0,
+        "fan_w": 95.0,
+        "walk_max_w": 360.0,
+        "waste_capture_w": 420.0,
+        "wash_and_dry_w": 780.0,
+        "hardware_status": "unmeasured"
+      },
+      "part_inspector": {
+        "frame": {
+          "part_name": "frame",
+          "display_name": "Structural Chassis & Frame",
+          "sub_bom_mass_kg": 114.5,
+          "sub_bom_parts": [
+            {
+              "name": "stainless_washdown_trough_chassis",
+              "material": "stainless_304",
+              "qty": 1,
+              "est_mass_kg": 62.0,
+              "moving": false
+            },
+            {
+              "name": "stainless_tunnel_arch_ribs_canopy",
+              "material": "stainless_304",
+              "qty": 1,
+              "est_mass_kg": 34.5,
+              "moving": false
+            },
+            {
+              "name": "commercial_roof_exhaust_bank_shell",
+              "material": "stainless_304",
+              "qty": 1,
+              "est_mass_kg": 10.5,
+              "moving": false
+            },
+            {
+              "name": "commercial_heavy_relief_grate",
+              "material": "stainless_316",
+              "qty": 1,
+              "est_mass_kg": 7.5,
+              "moving": false
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-SUPPLY / STRUCT",
+          "sto_chain_note": "Grounded/isolated frame housing (industrial_240v_sto_commercial_tunnel); static 1.5x load & anti-tip anchor proof (unmeasured)",
+          "ctp_protocols": [
+            "CTP-04",
+            "CTP-06"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "belt": {
+          "part_name": "belt",
+          "display_name": "Walking Deck / Slat-Belt Drive",
+          "sub_bom_mass_kg": 24.2,
+          "sub_bom_parts": [
+            {
+              "name": "heavy_perforated_conveyor_slats",
+              "material": "pom_c_acetal",
+              "qty": 32,
+              "est_mass_kg": 14.4,
+              "moving": true
+            },
+            {
+              "name": "commercial_conveyor_rollers_motor",
+              "material": "stainless_copper_assembly",
+              "qty": 1,
+              "est_mass_kg": 9.8,
+              "moving": true
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-ACT (STO-GATED)",
+          "sto_chain_note": "Walking deck & drive gated upstream by dual-channel force-guided KSAFE1 + zero-power spring brake (unmeasured)",
+          "ctp_protocols": [
+            "CTP-01",
+            "CTP-02",
+            "CTP-03"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "potty_gate": {
+          "part_name": "potty_gate",
+          "display_name": "Waste Capture Gate / Scraper",
+          "sub_bom_mass_kg": 4.8,
+          "sub_bom_parts": [
+            {
+              "name": "commercial_rotary_flush_baffle",
+              "material": "stainless_pom_hybrid",
+              "qty": 1,
+              "est_mass_kg": 4.8,
+              "moving": true
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-ACT (STO-GATED)",
+          "sto_chain_note": "Waste gate/scraper strictly de-energized by OCC1 -> KSAFE1 whenever deck is occupied (unmeasured)",
+          "ctp_protocols": [
+            "CTP-01",
+            "CTP-03"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "waste_drawer": {
+          "part_name": "waste_drawer",
+          "display_name": "Sealed Waste & Liquid Drawer",
+          "sub_bom_mass_kg": 7.5,
+          "sub_bom_parts": [
+            {
+              "name": "plumbed_macerator_sump_cassette",
+              "material": "stainless_316",
+              "qty": 1,
+              "est_mass_kg": 7.5,
+              "moving": true
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-PASSIVE",
+          "sto_chain_note": "Slide-out sealed waste hopper & liquid cassette behind negative-pressure sump seal (unmeasured)",
+          "ctp_protocols": [
+            "CTP-04",
+            "CTP-05"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "wash_bar": {
+          "part_name": "wash_bar",
+          "display_name": "Rinse Manifold & Air-Knife Bar",
+          "sub_bom_mass_kg": 4.2,
+          "sub_bom_parts": [
+            {
+              "name": "hot_rinse_and_interlocked_uvc_hood",
+              "material": "stainless_quartz_uvc",
+              "qty": 1,
+              "est_mass_kg": 4.2,
+              "moving": true
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-ACT (STO + 40 C)",
+          "sto_chain_note": "Rinse manifold/heater gated by KSAFE1 AND series 40 C mechanical bimetallic thermal cutoff TFUSE1 (unmeasured)",
+          "ctp_protocols": [
+            "CTP-01",
+            "CTP-04"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "odor_fan": {
+          "part_name": "odor_fan",
+          "display_name": "Negative-Pressure Carbon Blower",
+          "sub_bom_mass_kg": 4.8,
+          "sub_bom_parts": [
+            {
+              "name": "rooftop_120cfm_impeller_rotor",
+              "material": "glass_filled_nylon",
+              "qty": 1,
+              "est_mass_kg": 1.6,
+              "moving": true
+            },
+            {
+              "name": "commercial_3p2kg_carbon_bank",
+              "material": "pelletized_carbon_hepa",
+              "qty": 1,
+              "est_mass_kg": 3.2,
+              "moving": false
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-PASSIVE",
+          "sto_chain_note": "Dedicated continuous negative-pressure carbon blower rail drawing odor inward (unmeasured)",
+          "ctp_protocols": [
+            "CTP-05"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "safety_guard": {
+          "part_name": "safety_guard",
+          "display_name": "Splash & Pinch Guard Panels",
+          "sub_bom_mass_kg": 5.0,
+          "sub_bom_parts": [
+            {
+              "name": "industrial_tunnel_viewing_panels",
+              "material": "polycarbonate_10mm",
+              "qty": 2,
+              "est_mass_kg": 5.0,
+              "moving": false
+            }
+          ],
+          "dxf_plates": [],
+          "safety_domain": "DOM-STO",
+          "sto_chain_note": "Physical splash & anti-pinch barrier paired with apron/portal NC hardware trip switches (unmeasured)",
+          "ctp_protocols": [
+            "CTP-02",
+            "CTP-04"
+          ],
+          "hardware_status": "unmeasured"
+        },
+        "dog_proxy": {
+          "part_name": "dog_proxy",
+          "display_name": "Canine Size Envelope Proxy",
+          "sub_bom_mass_kg": 0,
+          "sub_bom_parts": [],
+          "dxf_plates": [],
+          "safety_domain": "ENVELOPE",
+          "sto_chain_note": "Synthetic canine clearance proxy (small/medium/large); triggers OCC1 occupancy interlock when on deck",
+          "ctp_protocols": [
+            "CTP-01",
+            "CTP-06"
+          ],
+          "hardware_status": "unmeasured"
+        }
       }
     }
-  ]
+  ],
+  "ctp_test_rig": {
+    "model_res_path": "res://assets/models/ctp_test_rig.glb",
+    "portable_kit_mass_kg": 6.31,
+    "max_ballast_proof_mass_kg": 67.5,
+    "funnel_capacity_ml": 535.2,
+    "shroud_inner_opening_mm": 220.0,
+    "deck_fit_verification": {
+      "d02": {
+        "usable_deck_length_mm": 1190.0,
+        "usable_deck_width_mm": 560.0,
+        "cradle_footprint_mm": [
+          420.0,
+          360.0
+        ],
+        "width_clearance_mm": 200.0,
+        "length_clearance_mm": 770.0,
+        "stanchion_size_mm": 28.0,
+        "uses_4mm_shim": true,
+        "timer_clamp_fit": true,
+        "fit_pass": true
+      },
+      "d05": {
+        "usable_deck_length_mm": 1280.0,
+        "usable_deck_width_mm": 540.0,
+        "cradle_footprint_mm": [
+          420.0,
+          360.0
+        ],
+        "width_clearance_mm": 180.0,
+        "length_clearance_mm": 860.0,
+        "stanchion_size_mm": 32.0,
+        "uses_4mm_shim": false,
+        "timer_clamp_fit": true,
+        "fit_pass": true
+      }
+    },
+    "fixtures": [
+      {
+        "part_name": "occupancy_dummy_ballast_cradle",
+        "title": "4-Paw Occupancy & Proof-Load Ballast Cradle",
+        "protocols": [
+          "CTP-01",
+          "CTP-06"
+        ],
+        "material": "aluminum_6061_and_hdpe",
+        "process": "CNC/bolted frame + rubber foot pads",
+        "est_mass_kg": 4.2,
+        "triangle_count": 1164,
+        "connected_components": 1,
+        "bounds_mm": {
+          "min_x": -320.0,
+          "max_x": 100.0,
+          "min_y": -180.0,
+          "max_y": 180.0,
+          "min_z": 0.0,
+          "max_z": 220.0,
+          "size_x": 420.0,
+          "size_y": 360.0,
+          "size_z": 220.0
+        },
+        "purpose": "Applies repeatable 5.0 kg occupancy-trip ballast (CTP-01) and stackable 67.5 kg 1.5x tip/load deadweights (CTP-06) with 420x360 mm stance.",
+        "hardware_status": "unmeasured"
+      },
+      {
+        "part_name": "paw_pinch_go_nogo_gauge",
+        "title": "Stepped 3.0/3.5/4.0 mm Paw-Pinch Go/No-Go Gauge",
+        "protocols": [
+          "CTP-02"
+        ],
+        "material": "petg_fdm",
+        "process": "FDM 3D print (0.2 mm layers, 4 perimeters)",
+        "est_mass_kg": 0.14,
+        "triangle_count": 184,
+        "connected_components": 1,
+        "bounds_mm": {
+          "min_x": 180.0,
+          "max_x": 390.0,
+          "min_y": -190.0,
+          "max_y": -110.0,
+          "min_z": 0.0,
+          "max_z": 22.0,
+          "size_x": 210.0,
+          "size_y": 80.0,
+          "size_z": 22.0
+        },
+        "purpose": "Verifies <= 3.0 mm (D02) and <= 3.5 mm (D05) slat gaps, rejects >= 4.0 mm claw gaps, and probes roller aprons with an integral 12 mm probe spine.",
+        "hardware_status": "unmeasured"
+      },
+      {
+        "part_name": "sto_drop_timer_mount",
+        "title": "STO Voltage-Divider & Optical Drop-Timer Clamp",
+        "protocols": [
+          "CTP-01",
+          "CTP-03"
+        ],
+        "material": "petg_fdm",
+        "process": "FDM 3D print + M5 split-ear through-bolt + 4 mm D02 shim",
+        "est_mass_kg": 0.22,
+        "triangle_count": 354,
+        "connected_components": 1,
+        "bounds_mm": {
+          "min_x": 180.0,
+          "max_x": 326.0,
+          "min_y": -60.0,
+          "max_y": 50.0,
+          "min_z": 0.0,
+          "max_z": 95.0,
+          "size_x": 146.0,
+          "size_y": 110.0,
+          "size_z": 95.0
+        },
+        "purpose": "Clamps onto D05 (32 mm) or D02 (28 mm with 4 mm shim) stanchions via twin M5 split ears to time <= 25 ms STO drop and <= 0.5 s drum spring closure.",
+        "hardware_status": "unmeasured"
+      },
+      {
+        "part_name": "pedal_abuse_load_adapter",
+        "title": "D05 Foot-Pedal 150 N Lockout Load Adapter",
+        "protocols": [
+          "CTP-01"
+        ],
+        "material": "petg_cf_or_6061",
+        "process": "100%-infill PETG-CF (~0.45 kg) or CNC 6061-T6 (~0.95 kg)",
+        "est_mass_kg": 0.45,
+        "triangle_count": 392,
+        "connected_components": 1,
+        "bounds_mm": {
+          "min_x": 180.0,
+          "max_x": 340.0,
+          "min_y": 100.0,
+          "max_y": 164.0,
+          "min_z": 0.0,
+          "max_z": 76.0,
+          "size_x": 160.0,
+          "size_y": 64.0,
+          "size_z": 76.0
+        },
+        "purpose": "Slim 64 mm U-saddle engaging D05's 34x34x14 mm foot treadle (with overhead Z=34 mm locking pin) and crane-scale eye for 150 N lockout proof (requires outboard pedal clearance).",
+        "hardware_status": "unmeasured"
+      },
+      {
+        "part_name": "thermal_and_splash_probe_bracket",
+        "title": "Thermal Probe & 500 mL Splash Funnel Stand",
+        "protocols": [
+          "CTP-04",
+          "CTP-06"
+        ],
+        "material": "petg_and_silicone",
+        "process": "FDM 3D print + slotted \u00d86.5 mm K-type thermocouple clip",
+        "est_mass_kg": 0.52,
+        "triangle_count": 832,
+        "connected_components": 1,
+        "bounds_mm": {
+          "min_x": -330.0,
+          "max_x": -100.0,
+          "min_y": -400.0,
+          "max_y": -230.0,
+          "min_z": 0.0,
+          "max_z": 178.0,
+          "size_x": 230.0,
+          "size_y": 170.0,
+          "size_z": 178.0
+        },
+        "purpose": "Holds slotted K-type thermocouple clip and >= 500 mL (535 mL cone) calibrated splash funnel for D02 <= 40 C rinse/PSU splash and D05 <= 45 C eddy-disc tests.",
+        "hardware_status": "unmeasured"
+      },
+      {
+        "part_name": "smoke_tracer_plenum_shroud",
+        "title": "Anemometer & Smoke-Tracer Plenum Capture Shroud",
+        "protocols": [
+          "CTP-05"
+        ],
+        "material": "petg_fdm",
+        "process": "FDM 3D print + EPDM base seal + D05 reducer gasket collar",
+        "est_mass_kg": 0.78,
+        "triangle_count": 468,
+        "connected_components": 1,
+        "bounds_mm": {
+          "min_x": -328.0,
+          "max_x": -72.0,
+          "min_y": 230.0,
+          "max_y": 486.0,
+          "min_z": 0.0,
+          "max_z": 170.0,
+          "size_x": 256.0,
+          "size_y": 256.0,
+          "size_z": 170.0
+        },
+        "purpose": "220x220 mm inner opening clears D02's \u00d8188 mm carbon port & rear relief slots (uses removable EPDM reducer gasket on D05's 120 mm charcoal chimney) with \u00d872 mm anemometer collar.",
+        "hardware_status": "unmeasured"
+      }
+    ],
+    "ctp_protocol_matrix": [
+      {
+        "test_id": "CTP-01",
+        "fixtures": [
+          "occupancy_dummy_ballast_cradle",
+          "sto_drop_timer_mount",
+          "pedal_abuse_load_adapter"
+        ],
+        "d02_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash",
+        "d05_criteria": "Pedal resists 150 N foot force without rotating drum under 5 kg dummy deck load",
+        "hardware_status": "unmeasured",
+        "bench_measurements": []
+      },
+      {
+        "test_id": "CTP-02",
+        "fixtures": [
+          "paw_pinch_go_nogo_gauge"
+        ],
+        "d02_criteria": "<= 3.0 mm slat gap gauge pass + covered roller apron probe clearance",
+        "d05_criteria": "<= 3.5 mm slat gap gauge pass + zero exposed roller nip points",
+        "hardware_status": "unmeasured",
+        "bench_measurements": []
+      },
+      {
+        "test_id": "CTP-03",
+        "fixtures": [
+          "sto_drop_timer_mount"
+        ],
+        "d02_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
+        "d05_criteria": "Rotary drum returns flush against EPDM gasket in <= 0.5 s on pedal release",
+        "hardware_status": "unmeasured",
+        "bench_measurements": []
+      },
+      {
+        "test_id": "CTP-04",
+        "fixtures": [
+          "thermal_and_splash_probe_bracket"
+        ],
+        "d02_criteria": "Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay",
+        "d05_criteria": "Zero liquid leakage past sloped birch/stainless drip tray during 500 mL rinse test",
+        "hardware_status": "unmeasured",
+        "bench_measurements": []
+      },
+      {
+        "test_id": "CTP-05",
+        "fixtures": [
+          "smoke_tracer_plenum_shroud"
+        ],
+        "d02_criteria": "Inward smoke-tracer draw into carbon plenum at rated 55 CFM target",
+        "d05_criteria": "Water-seal urine siphon holds airtight barrier and charcoal cartridge swaps tool-free",
+        "hardware_status": "unmeasured",
+        "bench_measurements": []
+      },
+      {
+        "test_id": "CTP-06",
+        "fixtures": [
+          "occupancy_dummy_ballast_cradle",
+          "thermal_and_splash_probe_bracket"
+        ],
+        "d02_criteria": "Static 1.5x max dog load (67.5 kg) with < 3 deg tilt (antislip_leveling_feet_and_rear_wall_antitip_brackets)",
+        "d05_criteria": "Static 67.5 kg proof load (< 3 deg tilt) and eddy copper disc stays <= 45 C during 20 min spin",
+        "hardware_status": "unmeasured",
+        "bench_measurements": []
+      }
+    ],
+    "hardware_status": "unmeasured"
+  }
 }

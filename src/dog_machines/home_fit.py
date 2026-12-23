@@ -17,7 +17,7 @@ from dog_machines.ledger import (
     validate_no_host_paths,
     write_json_clean,
 )
-from dog_machines.scad_pipeline import get_machine_explode_offsets_m
+from dog_machines.scad_pipeline import REQUIRED_PART_NAMES, get_machine_explode_offsets_m
 from dog_machines.schemas import (
     GODOT_CATALOG_SCHEMA,
     HOME_FIT_SCHEMA,
@@ -235,17 +235,193 @@ def render_home_fit_markdown(summary: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+PART_DISPLAY_TITLES: dict[str, str] = {
+    "frame": "Structural Chassis & Frame",
+    "belt": "Walking Deck / Slat-Belt Drive",
+    "potty_gate": "Waste Capture Gate / Scraper",
+    "waste_drawer": "Sealed Waste & Liquid Drawer",
+    "wash_bar": "Rinse Manifold & Air-Knife Bar",
+    "odor_fan": "Negative-Pressure Carbon Blower",
+    "safety_guard": "Splash & Pinch Guard Panels",
+    "dog_proxy": "Canine Size Envelope Proxy",
+}
+
+DXF_PLATE_TO_PART: dict[str, str] = {
+    "d02_side_chassis_plate": "frame",
+    "d02_sump_drip_pan": "frame",
+    "d02_carbon_baffle_plate": "frame",
+    "d02_perforated_slat_profile": "belt",
+    "d02_scraper_blade_bar": "potty_gate",
+    "d02_splash_guard_panel": "safety_guard",
+    "d05_birch_side_cheek": "frame",
+    "d05_eddy_flywheel_disc": "frame",
+    "d05_grate_support_frame": "frame",
+    "d05_pedal_crank_arm": "potty_gate",
+    "d05_weight_interlock_latch": "potty_gate",
+    "d05_splash_guard_panel": "safety_guard",
+}
+
+# Analytical electrical power draw profiles (W, hardware_status="unmeasured")
+# D02 & D05 match Wave 3 bench_pack.py budgets (D02: 288 W PSU, 225 W wash peak; D05: 0 W)
+MACHINE_POWER_PROFILES_W: dict[str, dict[str, Any]] = {
+    "d01": {
+        "psu_rated_w": 240.0,
+        "standby_w": 6.0,
+        "fan_w": 22.0,
+        "walk_max_w": 0.0,
+        "waste_capture_w": 38.0,
+        "wash_and_dry_w": 155.0,
+        "hardware_status": "unmeasured",
+    },
+    "d02": {
+        "psu_rated_w": 288.0,
+        "standby_w": 6.0,
+        "fan_w": 28.0,
+        "walk_max_w": 139.2,
+        "waste_capture_w": 52.0,
+        "wash_and_dry_w": 191.0,
+        "hardware_status": "unmeasured",
+    },
+    "d03": {
+        "psu_rated_w": 192.0,
+        "standby_w": 5.0,
+        "fan_w": 19.0,
+        "walk_max_w": 0.0,
+        "waste_capture_w": 32.0,
+        "wash_and_dry_w": 115.0,
+        "hardware_status": "unmeasured",
+    },
+    "d04": {
+        "psu_rated_w": 288.0,
+        "standby_w": 6.0,
+        "fan_w": 42.0,
+        "walk_max_w": 0.0,
+        "waste_capture_w": 44.0,
+        "wash_and_dry_w": 175.0,
+        "hardware_status": "unmeasured",
+    },
+    "d05": {
+        "psu_rated_w": 0.0,
+        "standby_w": 0.0,
+        "fan_w": 0.0,
+        "walk_max_w": 0.0,
+        "waste_capture_w": 0.0,
+        "wash_and_dry_w": 0.0,
+        "hardware_status": "unmeasured",
+    },
+    "d06": {
+        "psu_rated_w": 1200.0,
+        "standby_w": 18.0,
+        "fan_w": 95.0,
+        "walk_max_w": 360.0,
+        "waste_capture_w": 420.0,
+        "wash_and_dry_w": 780.0,
+        "hardware_status": "unmeasured",
+    },
+}
+
+
+def _part_safety_metadata(
+    part_name: str,
+    electronics_req: bool,
+    safety: dict[str, Any],
+) -> tuple[str, str, list[str]]:
+    """Map an OpenSCAD subassembly to its Hardware-STO safety domain and CTP IDs."""
+    arch = str(safety.get("architecture_class", ""))
+    if not electronics_req:
+        mapping = {
+            "frame": ("DOM-KINETIC", "0 W Baltic birch frame + copper eddy flywheel; static stability verified via CTP-06 (unmeasured)", ["CTP-06"]),
+            "belt": ("DOM-KINETIC", "Dog-paced curved slat deck (<= 3.5 mm gap); zero motors, self-stops when dog pauses (unmeasured)", ["CTP-02", "CTP-06"]),
+            "potty_gate": ("DOM-MECH-INT", "0 W POM-C deck-weight cam blocks foot-pedal shaft whenever dog stands on deck; dual torsion springs fail closed (unmeasured)", ["CTP-01", "CTP-03"]),
+            "waste_drawer": ("DOM-WASTE-SEAL", "Gasketed drop bin + 35 mm water-seal gravity urine U-trap siphon (unmeasured)", ["CTP-04", "CTP-05"]),
+            "wash_bar": ("DOM-WASTE-SEAL", "0 W manual pull squeegee & drip tray (zero electric pump or heater, unmeasured)", ["CTP-04"]),
+            "odor_fan": ("DOM-WASTE-SEAL", "0 W passive 0.9 kg activated-carbon diffusion chimney (0 CFM, unmeasured)", ["CTP-05"]),
+            "safety_guard": ("DOM-KINETIC", "6 mm polycarbonate rear splash guard (590 mm tall, unmeasured)", ["CTP-02", "CTP-04"]),
+            "dog_proxy": ("ENVELOPE", "Synthetic canine clearance proxy (small/medium/large); zero live-animal testing", ["CTP-01", "CTP-06"]),
+        }
+        return mapping[part_name]
+
+    mapping_pwr = {
+        "frame": ("DOM-SUPPLY / STRUCT", f"Grounded/isolated frame housing ({arch}); static 1.5x load & anti-tip anchor proof (unmeasured)", ["CTP-04", "CTP-06"]),
+        "belt": ("DOM-ACT (STO-GATED)", "Walking deck & drive gated upstream by dual-channel force-guided KSAFE1 + zero-power spring brake (unmeasured)", ["CTP-01", "CTP-02", "CTP-03"]),
+        "potty_gate": ("DOM-ACT (STO-GATED)", "Waste gate/scraper strictly de-energized by OCC1 -> KSAFE1 whenever deck is occupied (unmeasured)", ["CTP-01", "CTP-03"]),
+        "waste_drawer": ("DOM-PASSIVE", "Slide-out sealed waste hopper & liquid cassette behind negative-pressure sump seal (unmeasured)", ["CTP-04", "CTP-05"]),
+        "wash_bar": ("DOM-ACT (STO + 40 C)", "Rinse manifold/heater gated by KSAFE1 AND series 40 C mechanical bimetallic thermal cutoff TFUSE1 (unmeasured)", ["CTP-01", "CTP-04"]),
+        "odor_fan": ("DOM-PASSIVE", "Dedicated continuous negative-pressure carbon blower rail drawing odor inward (unmeasured)", ["CTP-05"]),
+        "safety_guard": ("DOM-STO", "Physical splash & anti-pinch barrier paired with apron/portal NC hardware trip switches (unmeasured)", ["CTP-02", "CTP-04"]),
+        "dog_proxy": ("ENVELOPE", "Synthetic canine clearance proxy (small/medium/large); triggers OCC1 occupancy interlock when on deck", ["CTP-01", "CTP-06"]),
+    }
+    return mapping_pwr[part_name]
+
+
+def _build_part_inspector(
+    mid: str,
+    profile: dict[str, Any],
+    sub_bom: dict[str, Any],
+    safety: dict[str, Any],
+    dxf_pack: dict[str, Any] | None,
+) -> dict[str, dict[str, Any]]:
+    by_part: dict[str, list[dict[str, Any]]] = {p: [] for p in REQUIRED_PART_NAMES}
+    for grp in sub_bom.get("groups", {}).values():
+        for item in grp.get("parts", []):
+            sp = str(item["scad_part"])
+            if sp in by_part:
+                by_part[sp].append(
+                    {
+                        "name": item["name"],
+                        "material": item["material"],
+                        "qty": int(item["qty"]),
+                        "est_mass_kg": round(float(item["est_mass_kg"]), 3),
+                        "moving": bool(item["moving"]),
+                    }
+                )
+
+    dxf_by_part: dict[str, list[str]] = {p: [] for p in REQUIRED_PART_NAMES}
+    if dxf_pack is not None:
+        for plate in dxf_pack.get("plates", []):
+            pid = str(plate["plate_id"])
+            sp = DXF_PLATE_TO_PART.get(pid)
+            if sp is not None:
+                dxf_by_part[sp].append(f"{pid}.dxf ({plate['material']}, {float(plate['thickness_mm']):.0f} mm)")
+
+    electronics_req = bool(profile["mechanics"]["electronics_required"])
+    inspector: dict[str, dict[str, Any]] = {}
+    for pname in REQUIRED_PART_NAMES:
+        items = by_part[pname]
+        total_m = round(sum(float(x["est_mass_kg"]) for x in items), 3)
+        domain_tag, sto_note, ctps = _part_safety_metadata(pname, electronics_req, safety)
+        inspector[pname] = {
+            "part_name": pname,
+            "display_name": PART_DISPLAY_TITLES[pname],
+            "sub_bom_mass_kg": total_m,
+            "sub_bom_parts": items,
+            "dxf_plates": dxf_by_part[pname],
+            "safety_domain": domain_tag,
+            "sto_chain_note": sto_note,
+            "ctp_protocols": ctps,
+            "hardware_status": "unmeasured",
+        }
+    return inspector
+
+
 def build_godot_catalog(
     profiles: dict[str, dict[str, Any]],
     envelopes: dict[str, DogEnvelope],
     summary: dict[str, Any],
+    repo_root: Path | None = None,
 ) -> dict[str, Any]:
     """Build self-contained res://data/catalog.json consumed by Godot 4.7.2."""
+    root = repo_root or repo_root_from_module()
     summary_by_id = {row["machine_id"]: row for row in summary["machines"]}
     machines_out: list[dict[str, Any]] = []
     for mid in EXPECTED_MACHINE_IDS:
         p = profiles[mid]
         row = summary_by_id[mid]
+        sub_bom = loads_strict_json(root / "machines" / mid / "sub-bom.json")
+        safety = loads_strict_json(root / "machines" / mid / "safety-wiring.json")
+        dxf_path = root / "machines" / mid / "dxf-pack.json"
+        dxf_pack = loads_strict_json(dxf_path) if dxf_path.exists() else None
+
         machines_out.append(
             {
                 "machine_id": mid,
@@ -278,14 +454,32 @@ def build_godot_catalog(
                 "safety_features": p["safety_architecture"]["passive_safety_features"],
                 "explode_offsets_m": get_machine_explode_offsets_m(mid),
                 "sim_tuning": p["sim_tuning"],
+                "power_profile_w": dict(MACHINE_POWER_PROFILES_W[mid]),
+                "part_inspector": _build_part_inspector(mid, p, sub_bom, safety, dxf_pack),
             }
         )
+
+    rig_raw = loads_strict_json(root / "machines" / "ctp-test-rig-summary.json")
+    rig_cad = rig_raw["rig_cad_summary"]
+    ctp_test_rig = {
+        "model_res_path": "res://assets/models/ctp_test_rig.glb",
+        "portable_kit_mass_kg": float(rig_cad["portable_kit_mass_kg"]),
+        "max_ballast_proof_mass_kg": float(rig_cad["max_ballast_proof_mass_kg"]),
+        "funnel_capacity_ml": float(rig_cad["funnel_capacity_ml"]),
+        "shroud_inner_opening_mm": float(rig_cad["shroud_inner_opening_mm"]),
+        "deck_fit_verification": rig_raw["deck_fit_verification"],
+        "fixtures": rig_raw["fixtures"],
+        "ctp_protocol_matrix": rig_raw["ctp_protocol_matrix"],
+        "hardware_status": "unmeasured",
+    }
+
     return {
         "schema": GODOT_CATALOG_SCHEMA,
         "schema_version": 1,
         "status_boundary": dict(REQUIRED_STATUS_BOUNDARY),
         "dog_envelopes": {k: envelopes[k].to_dict() for k in ("small_8kg", "medium_22kg", "large_38kg")},
         "machines": machines_out,
+        "ctp_test_rig": ctp_test_rig,
     }
 
 
@@ -302,7 +496,7 @@ def write_home_fit_artifacts(repo_root: Path | None = None) -> dict[str, Any]:
     (root / "docs").mkdir(parents=True, exist_ok=True)
     (root / "docs" / "HOME_FIT.md").write_text(md, encoding="utf-8")
 
-    catalog = build_godot_catalog(profiles, envelopes, summary)
+    catalog = build_godot_catalog(profiles, envelopes, summary, repo_root=root)
     validate_no_host_paths(catalog, "godot/data/catalog.json")
     validate_no_currency(catalog, "godot/data/catalog.json")
     write_json_clean(root / "godot" / "data" / "catalog.json", catalog)
@@ -315,7 +509,7 @@ def validate_home_fit_artifacts(repo_root: Path | None = None) -> dict[str, Any]
     envelopes = load_dog_envelopes(root / "configs" / "dog_envelopes.json")
     expected_summary = evaluate_home_fit(profiles, envelopes)
     expected_md = render_home_fit_markdown(expected_summary)
-    expected_catalog = build_godot_catalog(profiles, envelopes, expected_summary)
+    expected_catalog = build_godot_catalog(profiles, envelopes, expected_summary, repo_root=root)
 
     summary_path = root / "machines" / "home-fit-summary.json"
     md_path = root / "docs" / "HOME_FIT.md"
