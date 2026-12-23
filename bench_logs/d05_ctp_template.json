@@ -1,0 +1,225 @@
+{
+  "schema": "dog-walk-potty-machines/bench-measurement-intake/1",
+  "schema_version": 1,
+  "machine_id": "d05",
+  "code": "D05",
+  "cad_revision": "rev_b",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "hardware_status": "unmeasured",
+  "run_metadata": {
+    "operator_id": "",
+    "date_utc": "",
+    "serial_or_build_id": "",
+    "instrument_ids": [],
+    "zero_live_dogs_confirmed": true
+  },
+  "protocols": [
+    {
+      "test_id": "CTP-01",
+      "title": "Mechanical Weight-Latch Lockout Proof",
+      "target_criteria": "Pedal resists 150 N foot force without rotating drum under 5 kg dummy deck load",
+      "verified_components": [
+        "WT_SPR",
+        "CAM_LCK",
+        "PEDAL1"
+      ],
+      "metrics": [
+        {
+          "metric_id": "ballast_mass_kg",
+          "label": "4-paw dummy occupancy trip ballast applied to slat deck",
+          "kind": "range",
+          "unit": "kg",
+          "limit": [
+            5.0,
+            6.0
+          ],
+          "measured_value": null
+        },
+        {
+          "metric_id": "pedal_abuse_force_n",
+          "label": "Applied downward foot-pedal lockout abuse load",
+          "kind": "min",
+          "unit": "N",
+          "limit": 150.0,
+          "measured_value": null
+        },
+        {
+          "metric_id": "drum_rotation_deg",
+          "label": "Measured rotary odor drum rotation under locked abuse load",
+          "kind": "max",
+          "unit": "deg",
+          "limit": 1.0,
+          "measured_value": null
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "test_id": "CTP-02",
+      "title": "Slat-Gap & Roller Shroud Pinch Proof",
+      "target_criteria": "<= 3.5 mm slat gap gauge pass + zero exposed roller nip points",
+      "verified_components": [
+        "PAW_DRV"
+      ],
+      "metrics": [
+        {
+          "metric_id": "max_slat_gap_mm",
+          "label": "Maximum measured curved slat gap along walking deck",
+          "kind": "max",
+          "unit": "mm",
+          "limit": 3.5,
+          "measured_value": null
+        },
+        {
+          "metric_id": "nogo_4mm_probe_blocked",
+          "label": "4.0 mm paw-pinch no-go blade rejected across all gaps",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true,
+          "measured_value": null
+        },
+        {
+          "metric_id": "exposed_nip_points_zero",
+          "label": "Zero exposed roller/flywheel nip points with shroud installed",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true,
+          "measured_value": null
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "test_id": "CTP-03",
+      "title": "Torsion-Spring Fail-Closed Seal Proof",
+      "target_criteria": "Rotary drum returns flush against EPDM gasket in <= 0.5 s on pedal release",
+      "verified_components": [
+        "DRUM1"
+      ],
+      "metrics": [
+        {
+          "metric_id": "drum_return_time_s",
+          "label": "Torsion-spring rotary drum closure time after pedal release",
+          "kind": "max",
+          "unit": "s",
+          "limit": 0.5,
+          "measured_value": null
+        },
+        {
+          "metric_id": "epdm_flush_seal_confirmed",
+          "label": "Rotary drum returns flush against EPDM perimeter seal",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true,
+          "measured_value": null
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "test_id": "CTP-04",
+      "title": "Manual Squeegee Washdown Containment Proof",
+      "target_criteria": "Zero liquid leakage past sloped birch/stainless drip tray during 500 mL rinse test",
+      "verified_components": [
+        "DRUM1",
+        "CHAR1"
+      ],
+      "metrics": [
+        {
+          "metric_id": "splash_test_volume_ml",
+          "label": "Manual rinse test volume poured over rear grate & squeegee tray",
+          "kind": "min",
+          "unit": "mL",
+          "limit": 500.0,
+          "measured_value": null
+        },
+        {
+          "metric_id": "drip_tray_leakage_zero",
+          "label": "Zero liquid leakage past sloped birch/stainless drip tray",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true,
+          "measured_value": null
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "test_id": "CTP-05",
+      "title": "Passive Siphon & Charcoal Odor Seal Proof",
+      "target_criteria": "Water-seal urine siphon holds airtight barrier and charcoal cartridge swaps tool-free",
+      "verified_components": [
+        "CHAR1"
+      ],
+      "metrics": [
+        {
+          "metric_id": "siphon_water_seal_mm",
+          "label": "Measured gravity urine U-trap water-seal head height",
+          "kind": "min",
+          "unit": "mm",
+          "limit": 30.0,
+          "measured_value": null
+        },
+        {
+          "metric_id": "tool_free_charcoal_swap_ok",
+          "label": "0.9 kg passive charcoal cassette removes & reseats tool-free",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true,
+          "measured_value": null
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "test_id": "CTP-06",
+      "title": "Tip/Slide & Eddy-Brake Thermal Proof",
+      "target_criteria": "Static 67.5 kg proof load (< 3 deg tilt) and eddy copper disc stays <= 45 C during 20 min spin",
+      "verified_components": [
+        "EDDY1",
+        "PAW_DRV"
+      ],
+      "metrics": [
+        {
+          "metric_id": "static_proof_mass_kg",
+          "label": "Static 1.5x max-dog ballast deadweight on 4-paw cradle",
+          "kind": "min",
+          "unit": "kg",
+          "limit": 67.5,
+          "measured_value": null
+        },
+        {
+          "metric_id": "tilt_angle_deg",
+          "label": "Measured chassis tilt angle under static proof load",
+          "kind": "max",
+          "unit": "deg",
+          "limit": 2.99,
+          "measured_value": null
+        },
+        {
+          "metric_id": "eddy_disc_peak_temp_c",
+          "label": "Peak C110 copper eddy-flywheel temperature during spin test",
+          "kind": "max",
+          "unit": "C",
+          "limit": 45.0,
+          "measured_value": null
+        },
+        {
+          "metric_id": "spin_duration_min",
+          "label": "Sustained continuous spin test duration under brisk trot drag",
+          "kind": "min",
+          "unit": "min",
+          "limit": 20.0,
+          "measured_value": null
+        }
+      ],
+      "notes": ""
+    }
+  ]
+}

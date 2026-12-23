@@ -1,0 +1,155 @@
+"""Unit tests for the fail-closed CTP-01..CTP-06 bench-measurement intake & grading CLI."""
+
+from __future__ import annotations
+
+import copy
+import unittest
+from pathlib import Path
+
+from dog_machines.bench_intake import (
+    BENCH_INTAKE_MACHINES,
+    build_blank_intake_template,
+    grade_bench_record,
+    validate_tracked_intake_templates,
+)
+from dog_machines.schemas import BENCH_INTAKE_SCHEMA, SchemaValidationError
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _make_passing_d02_record() -> dict:
+    rec = build_blank_intake_template("d02", REPO_ROOT)
+    rec["run_metadata"] = {
+        "operator_id": "bench_op_01",
+        "date_utc": "2026-12-23T12:00:00Z",
+        "serial_or_build_id": "D02-REVB-PROTO-001",
+        "instrument_ids": ["SCOPE-01", "THERMO-K-02", "ANEMO-03", "SCALE-04"],
+        "zero_live_dogs_confirmed": True,
+    }
+    vals = {
+        "CTP-01": {"sto_drop_time_ms": 18.4, "dom_act_residual_v": 0.0, "ballast_mass_kg": 5.0},
+        "CTP-02": {"max_slat_gap_mm": 2.9, "nogo_4mm_probe_blocked": True, "roller_apron_probe_blocked": True},
+        "CTP-03": {"sto_stopping_distance_mm": 22.0, "unintended_coast_zero": True},
+        "CTP-04": {"thermal_cutoff_trip_c": 39.2, "splash_test_volume_ml": 520.0, "psu_bay_liquid_ingress_zero": True},
+        "CTP-05": {"inward_face_velocity_mps": 0.44, "smoke_backflow_zero": True},
+        "CTP-06": {"static_proof_mass_kg": 67.5, "tilt_angle_deg": 0.8, "permanent_deformation_zero": True},
+    }
+    for entry in rec["protocols"]:
+        for m in entry["metrics"]:
+            m["measured_value"] = vals[entry["test_id"]][m["metric_id"]]
+    return rec
+
+
+def _make_passing_d05_record() -> dict:
+    rec = build_blank_intake_template("d05", REPO_ROOT)
+    rec["run_metadata"] = {
+        "operator_id": "bench_op_01",
+        "date_utc": "2026-12-23T12:30:00Z",
+        "serial_or_build_id": "D05-REVB-PROTO-001",
+        "instrument_ids": ["FORCE-150N-01", "THERMO-K-02", "TIMER-03"],
+        "zero_live_dogs_confirmed": True,
+    }
+    vals = {
+        "CTP-01": {"ballast_mass_kg": 5.0, "pedal_abuse_force_n": 155.0, "drum_rotation_deg": 0.2},
+        "CTP-02": {"max_slat_gap_mm": 3.4, "nogo_4mm_probe_blocked": True, "exposed_nip_points_zero": True},
+        "CTP-03": {"drum_return_time_s": 0.34, "epdm_flush_seal_confirmed": True},
+        "CTP-04": {"splash_test_volume_ml": 510.0, "drip_tray_leakage_zero": True},
+        "CTP-05": {"siphon_water_seal_mm": 35.0, "tool_free_charcoal_swap_ok": True},
+        "CTP-06": {
+            "static_proof_mass_kg": 67.5,
+            "tilt_angle_deg": 1.1,
+            "eddy_disc_peak_temp_c": 42.1,
+            "spin_duration_min": 20.5,
+        },
+    }
+    for entry in rec["protocols"]:
+        for m in entry["metrics"]:
+            m["measured_value"] = vals[entry["test_id"]][m["metric_id"]]
+    return rec
+
+
+class TestBenchIntake(unittest.TestCase):
+    def test_tracked_blank_templates_valid_and_unmeasured(self) -> None:
+        templates = validate_tracked_intake_templates(REPO_ROOT)
+        self.assertEqual(tuple(sorted(templates.keys())), BENCH_INTAKE_MACHINES)
+        for mid in BENCH_INTAKE_MACHINES:
+            tpl = templates[mid]
+            self.assertEqual(tpl["schema"], BENCH_INTAKE_SCHEMA)
+            self.assertEqual(tpl["hardware_status"], "unmeasured")
+            self.assertEqual(len(tpl["protocols"]), 6)
+            # Grading a blank template must report INCOMPLETE (never PASS)
+            report = grade_bench_record(tpl, REPO_ROOT)
+            self.assertEqual(report["overall_verdict"], "INCOMPLETE")
+            self.assertFalse(report["status_boundary"]["physical_operation_authorized"])
+            self.assertFalse(report["status_boundary"]["veterinary_or_animal_tested"])
+
+    def test_passing_d02_and_d05_records_grade_pass_without_live_animal_clearance(self) -> None:
+        for rec in (_make_passing_d02_record(), _make_passing_d05_record()):
+            report = grade_bench_record(rec, REPO_ROOT)
+            self.assertEqual(report["overall_verdict"], "PASS")
+            self.assertEqual(report["passed_count"], 6)
+            self.assertEqual(report["failed_count"], 0)
+            self.assertEqual(report["incomplete_count"], 0)
+            # Passing unmanned bench qualification MUST NEVER authorize live-dog operation
+            self.assertFalse(report["status_boundary"]["physical_operation_authorized"])
+            self.assertFalse(report["status_boundary"]["veterinary_or_animal_tested"])
+            self.assertTrue(report["status_boundary"]["human_review_required"])
+
+    def test_threshold_failures_grade_fail(self) -> None:
+        # D02: 40.1 C thermal fuse trip exceeds 40.0 C ceiling -> FAIL
+        bad_temp = _make_passing_d02_record()
+        bad_temp["protocols"][3]["metrics"][0]["measured_value"] = 40.1
+        rep = grade_bench_record(bad_temp, REPO_ROOT)
+        self.assertEqual(rep["overall_verdict"], "FAIL")
+        self.assertEqual(rep["failed_protocols"], ["CTP-04"])
+
+        # D02: 26 ms STO drop exceeds 25 ms limit -> FAIL
+        bad_sto = _make_passing_d02_record()
+        bad_sto["protocols"][0]["metrics"][0]["measured_value"] = 26.0
+        rep2 = grade_bench_record(bad_sto, REPO_ROOT)
+        self.assertEqual(rep2["overall_verdict"], "FAIL")
+        self.assertEqual(rep2["failed_protocols"], ["CTP-01"])
+
+        # D05: 45.5 C eddy disc exceeds 45.0 C ceiling -> FAIL
+        bad_eddy = _make_passing_d05_record()
+        bad_eddy["protocols"][5]["metrics"][2]["measured_value"] = 45.5
+        rep3 = grade_bench_record(bad_eddy, REPO_ROOT)
+        self.assertEqual(rep3["overall_verdict"], "FAIL")
+        self.assertEqual(rep3["failed_protocols"], ["CTP-06"])
+
+    def test_tamper_bool_nan_and_live_dog_flag_fail_closed(self) -> None:
+        base = _make_passing_d02_record()
+
+        # zero_live_dogs_confirmed = False must raise fail-closed error
+        live_dog = copy.deepcopy(base)
+        live_dog["run_metadata"]["zero_live_dogs_confirmed"] = False
+        with self.assertRaises(SchemaValidationError):
+            grade_bench_record(live_dog, REPO_ROOT)
+
+        # bool disguised as numeric measurement must fail closed
+        bool_num = copy.deepcopy(base)
+        bool_num["protocols"][0]["metrics"][0]["measured_value"] = True
+        with self.assertRaises(SchemaValidationError):
+            grade_bench_record(bool_num, REPO_ROOT)
+
+        # NaN measurement must fail closed
+        nan_num = copy.deepcopy(base)
+        nan_num["protocols"][0]["metrics"][0]["measured_value"] = float("nan")
+        with self.assertRaises(SchemaValidationError):
+            grade_bench_record(nan_num, REPO_ROOT)
+
+        # Tampering with threshold limit (e.g., loosening 40 C to 90 C) must fail closed
+        tampered_limit = copy.deepcopy(base)
+        tampered_limit["protocols"][3]["metrics"][0]["limit"] = 90.0
+        with self.assertRaises(SchemaValidationError):
+            grade_bench_record(tampered_limit, REPO_ROOT)
+
+        # Missing instrument IDs when claiming measurements must fail closed
+        no_inst = copy.deepcopy(base)
+        no_inst["run_metadata"]["instrument_ids"] = []
+        with self.assertRaises(SchemaValidationError):
+            grade_bench_record(no_inst, REPO_ROOT)
+
+
+if __name__ == "__main__":
+    unittest.main()

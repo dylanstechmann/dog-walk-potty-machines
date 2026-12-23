@@ -1,0 +1,225 @@
+{
+  "schema": "dog-walk-potty-machines/bench-measurement-intake/1",
+  "schema_version": 1,
+  "machine_id": "d02",
+  "code": "D02",
+  "cad_revision": "rev_b",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "hardware_status": "unmeasured",
+  "run_metadata": {
+    "operator_id": "",
+    "date_utc": "",
+    "serial_or_build_id": "",
+    "instrument_ids": [],
+    "zero_live_dogs_confirmed": true
+  },
+  "protocols": [
+    {
+      "test_id": "CTP-01",
+      "title": "Occupancy Interlock Zero-Motion Proof",
+      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash",
+      "verified_components": [
+        "OCC1",
+        "KSAFE1"
+      ],
+      "metrics": [
+        {
+          "metric_id": "sto_drop_time_ms",
+          "label": "Hardware STO relay drop time (OCC1 -> KSAFE1)",
+          "kind": "max",
+          "unit": "ms",
+          "limit": 25.0,
+          "measured_value": null
+        },
+        {
+          "metric_id": "dom_act_residual_v",
+          "label": "Residual DOM-ACT rail voltage under forced MCU wash command",
+          "kind": "max",
+          "unit": "V",
+          "limit": 0.5,
+          "measured_value": null
+        },
+        {
+          "metric_id": "ballast_mass_kg",
+          "label": "4-paw dummy occupancy trip ballast applied",
+          "kind": "range",
+          "unit": "kg",
+          "limit": [
+            5.0,
+            6.0
+          ],
+          "measured_value": null
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "test_id": "CTP-02",
+      "title": "Paw/Tail Pinch & Slat-Gap Gauge Proof",
+      "target_criteria": "<= 3.0 mm slat gap gauge pass + covered roller apron probe clearance",
+      "verified_components": [
+        "PAW1",
+        "BELT_M"
+      ],
+      "metrics": [
+        {
+          "metric_id": "max_slat_gap_mm",
+          "label": "Maximum measured drainage slat gap along belt",
+          "kind": "max",
+          "unit": "mm",
+          "limit": 3.0,
+          "measured_value": null
+        },
+        {
+          "metric_id": "nogo_4mm_probe_blocked",
+          "label": "4.0 mm paw-pinch no-go blade rejected across all gaps",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true,
+          "measured_value": null
+        },
+        {
+          "metric_id": "roller_apron_probe_blocked",
+          "label": "12 mm roller-apron probe blocked at front/rear pinch points",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true,
+          "measured_value": null
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "test_id": "CTP-03",
+      "title": "Mains Power-Loss Safe-Stop Proof",
+      "target_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
+      "verified_components": [
+        "PSU1",
+        "SPR_BRK"
+      ],
+      "metrics": [
+        {
+          "metric_id": "sto_stopping_distance_mm",
+          "label": "Belt travel after mains AC plug pull from 0.45 m/s wash index",
+          "kind": "max",
+          "unit": "mm",
+          "limit": 50.0,
+          "measured_value": null
+        },
+        {
+          "metric_id": "unintended_coast_zero",
+          "label": "Zero unintended crush/coast motion after power loss",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true,
+          "measured_value": null
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "test_id": "CTP-04",
+      "title": "40 C Thermal Cutoff & Splash Barrier Proof",
+      "target_criteria": "Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay",
+      "verified_components": [
+        "TFUSE1",
+        "WASH_V"
+      ],
+      "metrics": [
+        {
+          "metric_id": "thermal_cutoff_trip_c",
+          "label": "Series mechanical bimetallic TFUSE1 cutoff trip temperature",
+          "kind": "max",
+          "unit": "C",
+          "limit": 40.0,
+          "measured_value": null
+        },
+        {
+          "metric_id": "splash_test_volume_ml",
+          "label": "Calibrated funnel saline splash volume poured over deck/curb",
+          "kind": "min",
+          "unit": "mL",
+          "limit": 500.0,
+          "measured_value": null
+        },
+        {
+          "metric_id": "psu_bay_liquid_ingress_zero",
+          "label": "Zero moisture ingress detected in 24 V SELV PSU & STO bay",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true,
+          "measured_value": null
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "test_id": "CTP-05",
+      "title": "Negative-Pressure Odor Capture Proof",
+      "target_criteria": "Inward smoke-tracer draw into carbon plenum at rated 55 CFM target",
+      "verified_components": [
+        "FAN1"
+      ],
+      "metrics": [
+        {
+          "metric_id": "inward_face_velocity_mps",
+          "label": "Anemometer inward capture draw across baffled rear relief slots",
+          "kind": "min",
+          "unit": "m/s",
+          "limit": 0.25,
+          "measured_value": null
+        },
+        {
+          "metric_id": "smoke_backflow_zero",
+          "label": "Zero visible smoke-tracer escape outside rear capture plenum",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true,
+          "measured_value": null
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "test_id": "CTP-06",
+      "title": "Tip/Slide & Anchor Structural Load Proof",
+      "target_criteria": "Static 1.5x max dog load (67.5 kg) with < 3 deg tilt (antislip_leveling_feet_and_rear_wall_antitip_brackets)",
+      "verified_components": [
+        "SPR_BRK"
+      ],
+      "metrics": [
+        {
+          "metric_id": "static_proof_mass_kg",
+          "label": "Static 1.5x max-dog ballast deadweight on 4-paw cradle",
+          "kind": "min",
+          "unit": "kg",
+          "limit": 67.5,
+          "measured_value": null
+        },
+        {
+          "metric_id": "tilt_angle_deg",
+          "label": "Measured chassis tilt angle under static proof + lateral push",
+          "kind": "max",
+          "unit": "deg",
+          "limit": 2.99,
+          "measured_value": null
+        },
+        {
+          "metric_id": "permanent_deformation_zero",
+          "label": "Zero permanent slat/rail/chassis deformation after unload",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true,
+          "measured_value": null
+        }
+      ],
+      "notes": ""
+    }
+  ]
+}

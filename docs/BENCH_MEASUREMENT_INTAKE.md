@@ -1,0 +1,58 @@
+# `CTP-01`–`CTP-06` Bench-Measurement Intake & Grading Guide (`D02` & `D05`)
+
+> **Honest Status Boundary:** All tracked templates in `bench_logs/` are **blank (`hardware_status: unmeasured`)** because zero physical units have been fabricated or tested (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`). Even a `6/6 PASS` unmanned bench log **never** authorizes live-animal testing or unattended physical operation.
+
+## CLI Usage (Zero-Dependency Stock Python)
+
+```bash
+# 1. Generate a blank CTP-01..CTP-06 bench log template for D02 or D05
+PYTHONPATH=src python3 -m dog_machines.bench_intake --template --machine d02 --out /tmp/d02_run1.json
+
+# 2. Fill run_metadata (operator_id, date_utc, instrument_ids) and measured_value fields, then grade fail-closed
+PYTHONPATH=src python3 -m dog_machines.bench_intake --grade /tmp/d02_run1.json
+
+# 3. Verify tracked blank templates match safety-wiring.json & bench-prototype-pack.json thresholds
+PYTHONPATH=src python3 -m dog_machines.bench_intake --check
+```
+
+## `D02` Qualification Thresholds ([`bench_logs/d02_ctp_template.json`](../bench_logs/d02_ctp_template.json))
+
+| Test ID | Metric ID | Rule | Limit | Unit | Description |
+|---|---|---|---|---|---|
+| **CTP-01** | `sto_drop_time_ms` | `max` | `25.0` | `ms` | Hardware STO relay drop time (OCC1 -> KSAFE1) |
+| **CTP-01** | `dom_act_residual_v` | `max` | `0.5` | `V` | Residual DOM-ACT rail voltage under forced MCU wash command |
+| **CTP-01** | `ballast_mass_kg` | `range` | `[5.0, 6.0]` | `kg` | 4-paw dummy occupancy trip ballast applied |
+| **CTP-02** | `max_slat_gap_mm` | `max` | `3.0` | `mm` | Maximum measured drainage slat gap along belt |
+| **CTP-02** | `nogo_4mm_probe_blocked` | `bool_true` | `True` | `bool` | 4.0 mm paw-pinch no-go blade rejected across all gaps |
+| **CTP-02** | `roller_apron_probe_blocked` | `bool_true` | `True` | `bool` | 12 mm roller-apron probe blocked at front/rear pinch points |
+| **CTP-03** | `sto_stopping_distance_mm` | `max` | `50.0` | `mm` | Belt travel after mains AC plug pull from 0.45 m/s wash index |
+| **CTP-03** | `unintended_coast_zero` | `bool_true` | `True` | `bool` | Zero unintended crush/coast motion after power loss |
+| **CTP-04** | `thermal_cutoff_trip_c` | `max` | `40.0` | `C` | Series mechanical bimetallic TFUSE1 cutoff trip temperature |
+| **CTP-04** | `splash_test_volume_ml` | `min` | `500.0` | `mL` | Calibrated funnel saline splash volume poured over deck/curb |
+| **CTP-04** | `psu_bay_liquid_ingress_zero` | `bool_true` | `True` | `bool` | Zero moisture ingress detected in 24 V SELV PSU & STO bay |
+| **CTP-05** | `inward_face_velocity_mps` | `min` | `0.25` | `m/s` | Anemometer inward capture draw across baffled rear relief slots |
+| **CTP-05** | `smoke_backflow_zero` | `bool_true` | `True` | `bool` | Zero visible smoke-tracer escape outside rear capture plenum |
+| **CTP-06** | `static_proof_mass_kg` | `min` | `67.5` | `kg` | Static 1.5x max-dog ballast deadweight on 4-paw cradle |
+| **CTP-06** | `tilt_angle_deg` | `max` | `2.99` | `deg` | Measured chassis tilt angle under static proof + lateral push |
+| **CTP-06** | `permanent_deformation_zero` | `bool_true` | `True` | `bool` | Zero permanent slat/rail/chassis deformation after unload |
+
+## `D05` Qualification Thresholds ([`bench_logs/d05_ctp_template.json`](../bench_logs/d05_ctp_template.json))
+
+| Test ID | Metric ID | Rule | Limit | Unit | Description |
+|---|---|---|---|---|---|
+| **CTP-01** | `ballast_mass_kg` | `range` | `[5.0, 6.0]` | `kg` | 4-paw dummy occupancy trip ballast applied to slat deck |
+| **CTP-01** | `pedal_abuse_force_n` | `min` | `150.0` | `N` | Applied downward foot-pedal lockout abuse load |
+| **CTP-01** | `drum_rotation_deg` | `max` | `1.0` | `deg` | Measured rotary odor drum rotation under locked abuse load |
+| **CTP-02** | `max_slat_gap_mm` | `max` | `3.5` | `mm` | Maximum measured curved slat gap along walking deck |
+| **CTP-02** | `nogo_4mm_probe_blocked` | `bool_true` | `True` | `bool` | 4.0 mm paw-pinch no-go blade rejected across all gaps |
+| **CTP-02** | `exposed_nip_points_zero` | `bool_true` | `True` | `bool` | Zero exposed roller/flywheel nip points with shroud installed |
+| **CTP-03** | `drum_return_time_s` | `max` | `0.5` | `s` | Torsion-spring rotary drum closure time after pedal release |
+| **CTP-03** | `epdm_flush_seal_confirmed` | `bool_true` | `True` | `bool` | Rotary drum returns flush against EPDM perimeter seal |
+| **CTP-04** | `splash_test_volume_ml` | `min` | `500.0` | `mL` | Manual rinse test volume poured over rear grate & squeegee tray |
+| **CTP-04** | `drip_tray_leakage_zero` | `bool_true` | `True` | `bool` | Zero liquid leakage past sloped birch/stainless drip tray |
+| **CTP-05** | `siphon_water_seal_mm` | `min` | `30.0` | `mm` | Measured gravity urine U-trap water-seal head height |
+| **CTP-05** | `tool_free_charcoal_swap_ok` | `bool_true` | `True` | `bool` | 0.9 kg passive charcoal cassette removes & reseats tool-free |
+| **CTP-06** | `static_proof_mass_kg` | `min` | `67.5` | `kg` | Static 1.5x max-dog ballast deadweight on 4-paw cradle |
+| **CTP-06** | `tilt_angle_deg` | `max` | `2.99` | `deg` | Measured chassis tilt angle under static proof load |
+| **CTP-06** | `eddy_disc_peak_temp_c` | `max` | `45.0` | `C` | Peak C110 copper eddy-flywheel temperature during spin test |
+| **CTP-06** | `spin_duration_min` | `min` | `20.0` | `min` | Sustained continuous spin test duration under brisk trot drag |
