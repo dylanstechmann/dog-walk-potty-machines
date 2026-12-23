@@ -405,16 +405,22 @@ func sync_controls(
 	_explode_slider.set_value_no_signal(exploded_val)
 	_cutaway_btn.set_pressed_no_signal(cutaway_val)
 	_auto_btn.set_pressed_no_signal(auto_val)
+	_auto_btn.disabled = test_rig_on
 	_speed_slider.max_value = max_speed_mps
 	_speed_slider.set_value_no_signal(clampf(target_speed_mps, _speed_slider.min_value, max_speed_mps))
+	_speed_slider.editable = not test_rig_on
 	_speed_label.text = "Walk Pace: %.1f / %.1f m/s" % [_speed_slider.value, max_speed_mps]
+	for pname in _phase_buttons.keys():
+		(_phase_buttons[pname] as Button).disabled = test_rig_on
 	for fkey in _fault_checks.keys():
+		var fcb: CheckBox = _fault_checks[fkey]
 		if faults.has(fkey):
-			(_fault_checks[fkey] as CheckBox).set_pressed_no_signal(bool(faults[fkey]))
+			fcb.set_pressed_no_signal(bool(faults[fkey]))
+		fcb.disabled = test_rig_on
 	for mid in _machine_buttons.keys():
 		(_machine_buttons[mid] as Button).disabled = (mid == machine_id and not showroom and not test_rig_on)
 	for sid in _dog_buttons.keys():
-		(_dog_buttons[sid] as Button).disabled = (sid == dog_size_id)
+		(_dog_buttons[sid] as Button).disabled = test_rig_on or (sid == dog_size_id)
 
 
 func update_inspector_part(part_info: Dictionary, machine_code: String) -> void:
@@ -544,7 +550,10 @@ func update_state(
 		_fit_banner.text = "OUT OF ENVELOPE: " + ", ".join(deficits)
 		_fit_banner.add_theme_color_override("font_color", Color(0.98, 0.30, 0.30))
 
-	if ctrl.interlock_blocked:
+	if test_rig_on:
+		_interlock_banner.text = "BENCH TEST-RIG MODE: ZERO LIVE DOGS (Cycle Paused)"
+		_interlock_banner.add_theme_color_override("font_color", Color(0.45, 0.88, 0.98))
+	elif ctrl.interlock_blocked:
 		_interlock_banner.text = "SAFETY HALT: " + ctrl.interlock_reason
 		_interlock_banner.add_theme_color_override("font_color", Color(0.99, 0.32, 0.32))
 	elif not ctrl.passive_notice.is_empty():
@@ -556,22 +565,34 @@ func update_state(
 
 	var is_passive: bool = not bool(machine_data.get("electronics_required", true))
 	var pwr_str: String = "0 W (PASSIVE)" if is_passive else "%.0f / %.0f W" % [ctrl.power_draw_w, ctrl.psu_rated_w]
-	_telemetry_label.text = (
-		"Phase: %s%s | Power: %s\n"
-		+ "Dog Sensor: %s | Belt: %.2f m/s\n"
-		+ "Waste Gate: %s | Wash/Dry: %s\n"
-		+ "Carbon Fan: %.0f CFM | Odor: %.1f ppm"
-	) % [
-		ctrl.phase,
-		" (AUTO)" if ctrl.auto_cycle else "",
-		pwr_str,
-		"PRESENT" if ctrl.dog_present else "CLEAR",
-		ctrl.belt_speed_mps,
-		"OPEN/DUMP" if ctrl.gate_open else "SEALED",
-		"ACTIVE" if ctrl.wash_active else "OFF",
-		ctrl.fan_cfm_active,
-		ctrl.odor_index_ppm,
-	]
+	if test_rig_on:
+		_telemetry_label.text = (
+			"Phase: IDLE (BENCH RIG PAUSED) | Power: %s\n"
+			+ "Dog Sensor: ZERO LIVE DOGS (Ballast Rig)\n"
+			+ "Waste Gate: SEALED | Wash/Dry: OFF\n"
+			+ "Carbon Fan: %.0f CFM | Odor: %.1f ppm"
+		) % [
+			pwr_str,
+			ctrl.fan_cfm_active,
+			ctrl.odor_index_ppm,
+		]
+	else:
+		_telemetry_label.text = (
+			"Phase: %s%s | Power: %s\n"
+			+ "Dog Sensor: %s | Belt: %.2f m/s\n"
+			+ "Waste Gate: %s | Wash/Dry: %s\n"
+			+ "Carbon Fan: %.0f CFM | Odor: %.1f ppm"
+		) % [
+			ctrl.phase,
+			" (AUTO)" if ctrl.auto_cycle else "",
+			pwr_str,
+			"PRESENT" if ctrl.dog_present else "CLEAR",
+			ctrl.belt_speed_mps,
+			"OPEN/DUMP" if ctrl.gate_open else "SEALED",
+			"ACTIVE" if ctrl.wash_active else "OFF",
+			ctrl.fan_cfm_active,
+			ctrl.odor_index_ppm,
+		]
 	_odor_bar.value = ctrl.odor_index_ppm
 	if _telemetry_graph != null:
 		_telemetry_graph.set_series(

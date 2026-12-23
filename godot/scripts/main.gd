@@ -219,6 +219,10 @@ func set_showroom_mode(enabled: bool, snap_camera: bool = false) -> void:
 		test_rig_mode = false
 		inspected_part_name = ""
 		inspected_fixture_name = ""
+		for r in _rigs.values():
+			(r as MachineRigScript).set_selected_part("")
+		if _test_rig != null:
+			_test_rig.set_selected_fixture("")
 	_apply_layout()
 	_reset_camera(snap_camera)
 	_sync_hud()
@@ -231,12 +235,20 @@ func set_test_rig_mode(enabled: bool, layout: String = "standalone", snap_camera
 	if test_rig_mode:
 		showroom_mode = false
 		inspected_part_name = ""
+		for r in _rigs.values():
+			(r as MachineRigScript).set_selected_part("")
 		if test_rig_layout == "d02_overlay" and active_machine_id != "d02":
 			active_machine_id = "d02"
 			_cycle.configure_machine(machines_by_id["d02"])
 		elif test_rig_layout == "d05_overlay" and active_machine_id != "d05":
 			active_machine_id = "d05"
 			_cycle.configure_machine(machines_by_id["d05"])
+		# Pause live animal cycle and enforce Zero Live Dogs state while bench rig is mounted
+		_cycle.set_auto_cycle(false)
+		for fkey in _cycle.faults.keys():
+			_cycle.set_fault(fkey, false)
+		_cycle.request_phase("IDLE")
+		_cycle.dog_present = false
 		_test_rig.set_layout_mode(test_rig_layout)
 	else:
 		inspected_fixture_name = ""
@@ -446,8 +458,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			else:
 				select_inspected_part("")
 		KEY_SPACE:
-			_cycle.set_auto_cycle(not _cycle.auto_cycle)
-			_sync_hud()
+			if not test_rig_mode:
+				_cycle.set_auto_cycle(not _cycle.auto_cycle)
+				_sync_hud()
 		KEY_E:
 			set_exploded(0.0 if exploded_amount > 0.1 else 0.75)
 		KEY_X:
@@ -459,8 +472,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _process(dt: float) -> void:
 	if _cycle == null or not _rigs.has(active_machine_id):
 		return
-	_cycle.step(dt)
 	var active_rig: MachineRigScript = _rigs[active_machine_id]
+	if not test_rig_mode:
+		_cycle.step(dt)
 	if showroom_mode:
 		for rig in _rigs.values():
 			(rig as MachineRigScript).apply_cycle_state(_cycle, dt)

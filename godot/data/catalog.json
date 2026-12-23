@@ -281,12 +281,11 @@
             }
           ],
           "dxf_plates": [],
-          "safety_domain": "DOM-ACT (STO-GATED)",
-          "sto_chain_note": "Walking deck & drive gated upstream by dual-channel force-guided KSAFE1 + zero-power spring brake (unmeasured)",
+          "safety_domain": "DOM-PASSIVE / KINETIC",
+          "sto_chain_note": "Dog-paced non-motorized slat deck (<= 3.5 mm gap) with SPR_BRK passive brake/hold; zero belt drive motor (unmeasured)",
           "ctp_protocols": [
-            "CTP-01",
             "CTP-02",
-            "CTP-03"
+            "CTP-06"
           ],
           "hardware_status": "unmeasured"
         },
@@ -312,7 +311,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-ACT (STO-GATED)",
-          "sto_chain_note": "Waste gate/scraper strictly de-energized by OCC1 -> KSAFE1 whenever deck is occupied (unmeasured)",
+          "sto_chain_note": "GATE_M rotary waste seal gearmotor strictly de-energized by OCC1 -> KSAFE1 whenever deck is occupied (unmeasured)",
           "ctp_protocols": [
             "CTP-01",
             "CTP-03"
@@ -363,7 +362,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-ACT (STO + 40 C)",
-          "sto_chain_note": "Rinse manifold/heater gated by KSAFE1 AND series 40 C mechanical bimetallic thermal cutoff TFUSE1 (unmeasured)",
+          "sto_chain_note": "WASH_V rinse manifold/heater gated by KSAFE1 AND series 40 C mechanical bimetallic thermal cutoff TFUSE1 (unmeasured)",
           "ctp_protocols": [
             "CTP-01",
             "CTP-04"
@@ -399,7 +398,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-PASSIVE",
-          "sto_chain_note": "Dedicated continuous negative-pressure carbon blower rail drawing odor inward (unmeasured)",
+          "sto_chain_note": "FAN1 dedicated continuous negative-pressure carbon blower rail drawing odor inward (unmeasured)",
           "ctp_protocols": [
             "CTP-05"
           ],
@@ -420,7 +419,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-STO",
-          "sto_chain_note": "Physical splash & anti-pinch barrier paired with apron/portal NC hardware trip switches (unmeasured)",
+          "sto_chain_note": "Physical splash & anti-pinch barrier paired with PAW1 roller-apron NC hardware trip switch & E-stop (unmeasured)",
           "ctp_protocols": [
             "CTP-02",
             "CTP-04"
@@ -662,7 +661,7 @@
             "d02_perforated_slat_profile.dxf (pom_c_acetal, 14 mm)"
           ],
           "safety_domain": "DOM-ACT (STO-GATED)",
-          "sto_chain_note": "Walking deck & drive gated upstream by dual-channel force-guided KSAFE1 + zero-power spring brake (unmeasured)",
+          "sto_chain_note": "BELT_M soft-start belt drive gated upstream by dual-channel force-guided KSAFE1 + zero-power spring brake SPR_BRK (unmeasured)",
           "ctp_protocols": [
             "CTP-01",
             "CTP-02",
@@ -687,7 +686,7 @@
             "d02_scraper_blade_bar.dxf (stainless_304, 3 mm)"
           ],
           "safety_domain": "DOM-ACT (STO-GATED)",
-          "sto_chain_note": "Waste gate/scraper strictly de-energized by OCC1 -> KSAFE1 whenever deck is occupied (unmeasured)",
+          "sto_chain_note": "SCRP_M under-deck scraper actuator strictly de-energized by OCC1 -> KSAFE1 whenever deck is occupied (unmeasured)",
           "ctp_protocols": [
             "CTP-01",
             "CTP-03"
@@ -738,7 +737,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-ACT (STO + 40 C)",
-          "sto_chain_note": "Rinse manifold/heater gated by KSAFE1 AND series 40 C mechanical bimetallic thermal cutoff TFUSE1 (unmeasured)",
+          "sto_chain_note": "WASH_V rinse manifold/heater gated by KSAFE1 AND series 40 C mechanical bimetallic thermal cutoff TFUSE1 (unmeasured)",
           "ctp_protocols": [
             "CTP-01",
             "CTP-04"
@@ -774,7 +773,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-PASSIVE",
-          "sto_chain_note": "Dedicated continuous negative-pressure carbon blower rail drawing odor inward (unmeasured)",
+          "sto_chain_note": "FAN1 dedicated continuous negative-pressure carbon blower rail drawing odor inward (unmeasured)",
           "ctp_protocols": [
             "CTP-05"
           ],
@@ -797,7 +796,7 @@
             "d02_splash_guard_panel.dxf (polycarbonate_6mm, 6 mm)"
           ],
           "safety_domain": "DOM-STO",
-          "sto_chain_note": "Physical splash & anti-pinch barrier paired with apron/portal NC hardware trip switches (unmeasured)",
+          "sto_chain_note": "Physical splash & anti-pinch barrier paired with PAW1 roller-apron NC hardware trip switch & E-stop (unmeasured)",
           "ctp_protocols": [
             "CTP-02",
             "CTP-04"
@@ -1014,7 +1013,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-SUPPLY / STRUCT",
-          "sto_chain_note": "Grounded/isolated frame housing (dual_channel_24v_sto_wall_foldaway); static 1.5x load & anti-tip anchor proof (unmeasured)",
+          "sto_chain_note": "Stud-anchored wall cabinet & fold frame (dual_channel_24v_sto_wall_foldaway) with STRUT1 damped gas struts; 1.5x load proof (unmeasured)",
           "ctp_protocols": [
             "CTP-04",
             "CTP-06"
@@ -1049,12 +1048,11 @@
             }
           ],
           "dxf_plates": [],
-          "safety_domain": "DOM-ACT (STO-GATED)",
-          "sto_chain_note": "Walking deck & drive gated upstream by dual-channel force-guided KSAFE1 + zero-power spring brake (unmeasured)",
+          "safety_domain": "DOM-PASSIVE / KINETIC",
+          "sto_chain_note": "Dog-paced non-motorized fold-away slat deck (<= 3.5 mm gap) with STRUT1 damped gas struts & floor latch (unmeasured)",
           "ctp_protocols": [
-            "CTP-01",
             "CTP-02",
-            "CTP-03"
+            "CTP-06"
           ],
           "hardware_status": "unmeasured"
         },
@@ -1073,7 +1071,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-ACT (STO-GATED)",
-          "sto_chain_note": "Waste gate/scraper strictly de-energized by OCC1 -> KSAFE1 whenever deck is occupied (unmeasured)",
+          "sto_chain_note": "GATE_M rotary waste seal gearmotor strictly de-energized by OCC1 -> KSAFE1 whenever deck is occupied (unmeasured)",
           "ctp_protocols": [
             "CTP-01",
             "CTP-03"
@@ -1124,7 +1122,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-ACT (STO + 40 C)",
-          "sto_chain_note": "Rinse manifold/heater gated by KSAFE1 AND series 40 C mechanical bimetallic thermal cutoff TFUSE1 (unmeasured)",
+          "sto_chain_note": "MIST_V compact mist-rinse valve gated by KSAFE1 AND series 40 C mechanical bimetallic thermal cutoff TFUSE1 (unmeasured)",
           "ctp_protocols": [
             "CTP-01",
             "CTP-04"
@@ -1160,7 +1158,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-PASSIVE",
-          "sto_chain_note": "Dedicated continuous negative-pressure carbon blower rail drawing odor inward (unmeasured)",
+          "sto_chain_note": "FAN1 dedicated continuous negative-pressure carbon blower rail drawing odor inward (unmeasured)",
           "ctp_protocols": [
             "CTP-05"
           ],
@@ -1181,7 +1179,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-STO",
-          "sto_chain_note": "Physical splash & anti-pinch barrier paired with apron/portal NC hardware trip switches (unmeasured)",
+          "sto_chain_note": "Splash guard + fold-away frame paired with STOW1 deck fold-stow NC hardware interlock switch (unmeasured)",
           "ctp_protocols": [
             "CTP-02",
             "CTP-04"
@@ -1390,7 +1388,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-SUPPLY / STRUCT",
-          "sto_chain_note": "Grounded/isolated frame housing (dual_channel_24v_sto_enclosed_pod); static 1.5x load & anti-tip anchor proof (unmeasured)",
+          "sto_chain_note": "Grounded/isolated booth frame (dual_channel_24v_sto_enclosed_pod) with LOUV1 fail-open exhaust louver; 1.5x static proof (unmeasured)",
           "ctp_protocols": [
             "CTP-04",
             "CTP-06"
@@ -1425,12 +1423,11 @@
             }
           ],
           "dxf_plates": [],
-          "safety_domain": "DOM-ACT (STO-GATED)",
-          "sto_chain_note": "Walking deck & drive gated upstream by dual-channel force-guided KSAFE1 + zero-power spring brake (unmeasured)",
+          "safety_domain": "DOM-PASSIVE / KINETIC",
+          "sto_chain_note": "Dog-paced non-motorized slat deck (<= 3.5 mm gap); zero drive motor, stops immediately when dog stops (unmeasured)",
           "ctp_protocols": [
-            "CTP-01",
             "CTP-02",
-            "CTP-03"
+            "CTP-06"
           ],
           "hardware_status": "unmeasured"
         },
@@ -1449,7 +1446,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-ACT (STO-GATED)",
-          "sto_chain_note": "Waste gate/scraper strictly de-energized by OCC1 -> KSAFE1 whenever deck is occupied (unmeasured)",
+          "sto_chain_note": "GATE_M rotary waste seal gearmotor strictly de-energized by OCC1 -> KSAFE1 whenever deck is occupied (unmeasured)",
           "ctp_protocols": [
             "CTP-01",
             "CTP-03"
@@ -1500,7 +1497,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-ACT (STO + 40 C)",
-          "sto_chain_note": "Rinse manifold/heater gated by KSAFE1 AND series 40 C mechanical bimetallic thermal cutoff TFUSE1 (unmeasured)",
+          "sto_chain_note": "WASH_V rinse manifold/heater gated by KSAFE1 AND series 40 C mechanical bimetallic thermal cutoff TFUSE1 (unmeasured)",
           "ctp_protocols": [
             "CTP-01",
             "CTP-04"
@@ -1536,7 +1533,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-PASSIVE",
-          "sto_chain_note": "Dedicated continuous negative-pressure carbon blower rail drawing odor inward (unmeasured)",
+          "sto_chain_note": "FAN1 dedicated continuous negative-pressure carbon blower rail drawing odor inward (unmeasured)",
           "ctp_protocols": [
             "CTP-05"
           ],
@@ -1557,7 +1554,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-STO",
-          "sto_chain_note": "Physical splash & anti-pinch barrier paired with apron/portal NC hardware trip switches (unmeasured)",
+          "sto_chain_note": "Booth enclosure splash shield paired with PORT1 open-portal guard & E-stop hardware trip switch (unmeasured)",
           "ctp_protocols": [
             "CTP-02",
             "CTP-04"
@@ -1774,7 +1771,7 @@
             "d05_grate_support_frame.dxf (stainless_304, 3 mm)"
           ],
           "safety_domain": "DOM-KINETIC",
-          "sto_chain_note": "0 W Baltic birch frame + copper eddy flywheel; static stability verified via CTP-06 (unmeasured)",
+          "sto_chain_note": "0 W Baltic birch frame + EDDY1 copper eddy flywheel; static stability verified via CTP-06 (unmeasured)",
           "ctp_protocols": [
             "CTP-06"
           ],
@@ -1802,7 +1799,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-KINETIC",
-          "sto_chain_note": "Dog-paced curved slat deck (<= 3.5 mm gap); zero motors, self-stops when dog pauses (unmeasured)",
+          "sto_chain_note": "Dog-paced curved slat deck (PAW_DRV, <= 3.5 mm gap); zero motors, self-stops when dog pauses (unmeasured)",
           "ctp_protocols": [
             "CTP-02",
             "CTP-06"
@@ -1834,7 +1831,7 @@
             "d05_weight_interlock_latch.dxf (pom_c_acetal, 10 mm)"
           ],
           "safety_domain": "DOM-MECH-INT",
-          "sto_chain_note": "0 W POM-C deck-weight cam blocks foot-pedal shaft whenever dog stands on deck; dual torsion springs fail closed (unmeasured)",
+          "sto_chain_note": "0 W POM-C latch cam (CAM_LCK) + WT_SPR deck-weight springs block PEDAL1 whenever dog stands on deck; DRUM1 fails closed (unmeasured)",
           "ctp_protocols": [
             "CTP-01",
             "CTP-03"
@@ -1913,7 +1910,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-WASTE-SEAL",
-          "sto_chain_note": "0 W passive 0.9 kg activated-carbon diffusion chimney (0 CFM, unmeasured)",
+          "sto_chain_note": "0 W passive 0.9 kg activated-carbon diffusion chimney (CHAR1, 0 CFM, unmeasured)",
           "ctp_protocols": [
             "CTP-05"
           ],
@@ -2177,7 +2174,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-ACT (STO-GATED)",
-          "sto_chain_note": "Walking deck & drive gated upstream by dual-channel force-guided KSAFE1 + zero-power spring brake (unmeasured)",
+          "sto_chain_note": "CONV_M commercial slat conveyor gated upstream by dual-channel force-guided KSAFE1 & PULL1 E-stop cords (unmeasured)",
           "ctp_protocols": [
             "CTP-01",
             "CTP-02",
@@ -2200,7 +2197,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-ACT (STO-GATED)",
-          "sto_chain_note": "Waste gate/scraper strictly de-energized by OCC1 -> KSAFE1 whenever deck is occupied (unmeasured)",
+          "sto_chain_note": "MAC_P plumbed macerator & flush actuator strictly de-energized by OCC1 -> KSAFE1 whenever tunnel is occupied (unmeasured)",
           "ctp_protocols": [
             "CTP-01",
             "CTP-03"
@@ -2244,7 +2241,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-ACT (STO + 40 C)",
-          "sto_chain_note": "Rinse manifold/heater gated by KSAFE1 AND series 40 C mechanical bimetallic thermal cutoff TFUSE1 (unmeasured)",
+          "sto_chain_note": "UVC_H hot-rinse & UV-C chamber gated by KSAFE1, series 40 C TFUSE1 thermal cutoff, and fail-closed UV_SH shutter (unmeasured)",
           "ctp_protocols": [
             "CTP-01",
             "CTP-04"
@@ -2273,7 +2270,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-PASSIVE",
-          "sto_chain_note": "Dedicated continuous negative-pressure carbon blower rail drawing odor inward (unmeasured)",
+          "sto_chain_note": "FAN1 dedicated continuous negative-pressure carbon blower rail drawing odor inward (unmeasured)",
           "ctp_protocols": [
             "CTP-05"
           ],
@@ -2294,7 +2291,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-STO",
-          "sto_chain_note": "Physical splash & anti-pinch barrier paired with apron/portal NC hardware trip switches (unmeasured)",
+          "sto_chain_note": "Commercial tunnel splash side walls paired with PULL1 dual-end E-stop pull cords (unmeasured)",
           "ctp_protocols": [
             "CTP-02",
             "CTP-04"

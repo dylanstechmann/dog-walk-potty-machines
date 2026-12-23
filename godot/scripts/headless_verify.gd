@@ -272,6 +272,16 @@ func _init() -> void:
 			ctrl.step(0.1)
 			dog.apply_state(ctrl, 0.1, 0.08, -0.12, 0.26)
 		_assert_true(dog.squat_amount > 0.5, "DogAnimator must enter rear-squat posture on POTTY_PAUSE")
+		# Review fix #4: rear paws must stay grounded on deck (Y >= -0.005 m) across all dog sizes
+		for sz_key in ["small_8kg", "medium_22kg", "large_38kg"]:
+			dog.configure_envelope(catalog["dog_envelopes"][sz_key])
+			for _k in range(20):
+				dog.apply_state(ctrl, 0.1, 0.08, -0.12, 0.26)
+			var min_paw_y: float = dog.get_min_paw_local_y()
+			_assert_true(
+				min_paw_y >= -0.005,
+				"DogAnimator %s squat paw Y must stay >= -0.005 m (no deck clipping), got %.4f" % [sz_key, min_paw_y]
+			)
 		dog.queue_free()
 
 	var fluid_script = load("res://scripts/fluid_visualizer.gd")
@@ -333,8 +343,17 @@ func _init() -> void:
 		wash_box.get_center() + Vector3(0.0, 0.0, 2.0),
 		Vector3(0.0, 0.0, -1.0)
 	)
-	_assert_true(not wash_hit.is_empty(), "MachineRig part ray-pick must resolve a subassembly")
+	_assert_true(wash_hit == "wash_bar", "MachineRig part ray-pick expected 'wash_bar', got '%s'" % wash_hit)
+	# Review fix #2: ray aimed through hollow U-shaped safety_guard onto dog must select dog_proxy, not safety_guard
+	var dog_box: AABB = pick_rig.get_part_aabb_world("dog_proxy")
+	var cam_eye := dog_box.get_center() + Vector3(1.1, 0.55, 1.35)
+	var dog_hit: String = pick_rig.pick_part_by_ray(cam_eye, (dog_box.get_center() - cam_eye).normalized())
+	_assert_true(dog_hit == "dog_proxy", "Ray through hollow safety_guard onto dog expected 'dog_proxy', got '%s'" % dog_hit)
+	# Review fix #3: selecting dog_proxy when articulated DogAnimator is active must highlight DogAnimator
+	pick_rig.set_selected_part("dog_proxy")
+	_assert_true(pick_rig._dog_anim.is_highlighted, "Selecting dog_proxy must highlight active DogAnimator")
 	pick_rig.set_selected_part("wash_bar")
+	_assert_true(not pick_rig._dog_anim.is_highlighted, "Selecting wash_bar must clear DogAnimator highlight")
 	_assert_true(pick_rig.selected_part_name == "wash_bar", "set_selected_part tracks selection")
 	pick_rig.set_selected_part("")
 	pick_rig.queue_free()
@@ -384,12 +403,36 @@ func _process(_dt: float) -> bool:
 	_assert_true(insp_txt.contains("KSAFE1"), "D02 wash_bar inspector must display STO cutoff KSAFE1")
 	_assert_true(insp_txt.contains("40 C"), "D02 wash_bar inspector must display 40 C thermal cutoff")
 
+	# Review fix #5: switching to Showroom clears 3D highlights on both MachineRig and TestRigViewer
+	_main_node.set_showroom_mode(true, true)
+	_assert_true(
+		_main_node._rigs["d02"].selected_part_name == "",
+		"set_showroom_mode(true) must clear 3D MachineRig selection highlight"
+	)
+
+	# Review fix #1: Test-Rig "Zero Live Dogs" mode must clear/pause live cycle and gate dog/cycle/fault controls
+	_main_node.set_showroom_mode(false, true)
+	_main_node.select_machine("d02", true)
+	_main_node._cycle.request_phase("POTTY_PAUSE")
+	_assert_true(_main_node._cycle.dog_present, "Precondition: POTTY_PAUSE has dog_present=true")
 	_main_node.set_test_rig_mode(true, "d02_overlay", true)
 	_assert_true(_main_node.test_rig_mode, "Test-Rig mode must be active")
+	_main_node._process(0.5)
+	_assert_true(_main_node._cycle.phase == "IDLE", "Test-Rig mode must reset cycle phase to IDLE, got %s" % _main_node._cycle.phase)
+	_assert_true(not _main_node._cycle.dog_present, "Test-Rig Zero Live Dogs mode must have dog_present=false")
+	_assert_true(_main_node._hud._dog_buttons["large_38kg"].disabled, "Test-Rig mode must disable dog-size buttons")
+	_assert_true(_main_node._hud._phase_buttons["WALK"].disabled, "Test-Rig mode must disable cycle-phase buttons")
+	_assert_true(_main_node._hud._fault_checks["occupancy_override"].disabled, "Test-Rig mode must disable safety fault checks")
 	_main_node.select_inspected_fixture("occupancy_dummy_ballast_cradle")
 	var rig_txt: String = _main_node._hud._inspector_body.text
 	_assert_true(rig_txt.contains("CTP-01"), "CTP fixture inspector must list CTP-01")
 	_assert_true(rig_txt.contains("67.5"), "CTP fixture inspector must note 67.5 kg ballast capacity")
+	_main_node.set_showroom_mode(true, true)
+	_assert_true(
+		_main_node._test_rig.selected_fixture_name == "",
+		"set_showroom_mode(true) must clear 3D TestRigViewer fixture highlight"
+	)
+	_main_node.set_showroom_mode(false, true)
 	_main_node.set_test_rig_mode(false, "standalone", true)
 
 	_main_node.queue_free()

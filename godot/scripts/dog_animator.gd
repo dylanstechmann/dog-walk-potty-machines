@@ -10,11 +10,12 @@ const CycleControllerScript := preload("res://scripts/cycle_controller.gd")
 var gait_phase: float = 0.0
 var squat_amount: float = 0.0
 var step_off_amount: float = 0.0
+var is_highlighted: bool = false
 
 var _body_pivot: Node3D
 var _neck_pivot: Node3D
 var _tail_pivot: Node3D
-var _legs: Dictionary = {}  # key -> {"hip": Node3D, "knee": Node3D, "phase_off": float, "is_rear": bool}
+var _legs: Dictionary = {}  # key -> {"hip": Node3D, "knee": Node3D, "paw": Node3D, "paw_half_h": float, "phase_off": float, "is_rear": bool}
 
 var _body_l: float = 0.66
 var _sh_h: float = 0.52
@@ -48,6 +49,34 @@ func _init() -> void:
 	_mat_dark.roughness = 0.35
 
 	_build_rig()
+
+
+func set_highlighted(enabled: bool) -> void:
+	is_highlighted = enabled
+	for mat in [_mat_coat, _mat_accent, _mat_collar]:
+		if mat == null:
+			continue
+		mat.emission_enabled = enabled
+		if enabled:
+			mat.emission = Color(0.16, 0.88, 1.0)
+			mat.emission_energy_multiplier = 0.68
+
+
+func get_min_paw_local_y() -> float:
+	if _legs.is_empty() or _body_pivot == null:
+		return 0.0
+	var min_y: float = INF
+	var xf_body := _body_pivot.transform
+	for linfo in _legs.values():
+		var hip: Node3D = linfo["hip"]
+		var knee: Node3D = linfo["knee"]
+		var paw: Node3D = linfo["paw"]
+		var half_h: float = float(linfo["paw_half_h"])
+		var xf_paw: Transform3D = xf_body * hip.transform * knee.transform * paw.transform
+		var paw_bottom_y: float = xf_paw.origin.y - half_h
+		if paw_bottom_y < min_y:
+			min_y = paw_bottom_y
+	return 0.0 if min_y == INF else min_y
 
 
 func configure_envelope(env: Dictionary) -> void:
@@ -183,6 +212,8 @@ func _build_rig() -> void:
 		_legs[lname] = {
 			"hip": hip,
 			"knee": knee,
+			"paw": paw,
+			"paw_half_h": leg_r * 1.05 * 0.65,
 			"phase_off": ph,
 			"is_rear": is_rear,
 		}
@@ -221,16 +252,16 @@ func apply_state(
 
 	# Body pivot bob & rear squat pitch
 	var walk_bob: float = absf(sin(gait_phase)) * 0.022 if walking else sin(_idle_t * 2.2) * 0.004
-	var squat_drop: float = squat_amount * (_leg_h * 0.24)
+	var squat_drop: float = squat_amount * (_leg_h * 0.16)
 	_body_pivot.position = Vector3(0.0, _leg_h + walk_bob - squat_drop, 0.0)
 	var walk_pitch: float = sin(gait_phase * 0.5) * 0.03 if walking else 0.0
 	# Positive Z rotation pitches -X rear downward and +X chest slightly up for clear potty squat
-	_body_pivot.rotation = Vector3(0.0, 0.0, walk_pitch + squat_amount * 0.26)
+	_body_pivot.rotation = Vector3(0.0, 0.0, walk_pitch + squat_amount * 0.22)
 
 	# Head & tail expression
 	var head_nod: float = sin(gait_phase) * 0.05 if walking else sin(_idle_t * 1.4) * 0.04
 	var head_yaw: float = sin(_idle_t * 0.85) * 0.14 if ctrl.phase == "IDLE" else 0.0
-	_neck_pivot.rotation = Vector3(0.0, head_yaw, head_nod - squat_amount * 0.18)
+	_neck_pivot.rotation = Vector3(0.0, head_yaw, head_nod - squat_amount * 0.16)
 
 	var wag_speed: float = 8.5 if walking else (2.4 if ctrl.phase == "IDLE" else 1.0)
 	var wag_amp: float = 0.42 if walking else (0.18 if ctrl.phase == "IDLE" else 0.04)
@@ -257,14 +288,22 @@ func apply_state(
 			knee.rotation = Vector3(0.0, 0.0, -lift * 0.52 if not is_rear else lift * 0.45)
 		elif squat_amount > 0.02:
 			if is_rear:
-				hip.rotation = Vector3(0.0, 0.0, -0.58 * squat_amount)
-				knee.rotation = Vector3(0.0, 0.0, 0.82 * squat_amount)
+				hip.rotation = Vector3(0.0, 0.0, -0.76 * squat_amount)
+				knee.rotation = Vector3(0.0, 0.0, 1.18 * squat_amount)
 			else:
-				hip.rotation = Vector3(0.0, 0.0, 0.16 * squat_amount)
-				knee.rotation = Vector3(0.0, 0.0, -0.18 * squat_amount)
+				hip.rotation = Vector3(0.0, 0.0, 0.12 * squat_amount)
+				knee.rotation = Vector3(0.0, 0.0, -0.14 * squat_amount)
 		else:
 			hip.rotation = hip.rotation.lerp(Vector3.ZERO, clampf(dt * 8.0, 0.0, 1.0))
 			knee.rotation = knee.rotation.lerp(Vector3.ZERO, clampf(dt * 8.0, 0.0, 1.0))
+
+	# Dynamic deck-contact grounding: lowest paw bottom never clips below deck Y = 0
+	var min_paw_y: float = get_min_paw_local_y()
+	if walking:
+		if min_paw_y < 0.0:
+			_body_pivot.position.y -= min_paw_y
+	else:
+		_body_pivot.position.y -= min_paw_y
 
 
 func _make_capsule(radius: float, height: float, mat: Material) -> MeshInstance3D:

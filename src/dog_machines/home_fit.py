@@ -323,32 +323,89 @@ MACHINE_POWER_PROFILES_W: dict[str, dict[str, Any]] = {
 
 def _part_safety_metadata(
     part_name: str,
-    electronics_req: bool,
+    profile: dict[str, Any],
     safety: dict[str, Any],
 ) -> tuple[str, str, list[str]]:
-    """Map an OpenSCAD subassembly to its Hardware-STO safety domain and CTP IDs."""
+    """Map an OpenSCAD subassembly to its Hardware-STO safety domain and CTP IDs
+    using the machine's actual walking_mode and safety-wiring.json component IDs."""
+    electronics_req = bool(profile["mechanics"]["electronics_required"])
+    walking_mode = str(profile["mechanics"]["walking_mode"])
     arch = str(safety.get("architecture_class", ""))
+    comp_ids = {str(c["id"]) for c in safety.get("components", [])}
+
     if not electronics_req:
         mapping = {
-            "frame": ("DOM-KINETIC", "0 W Baltic birch frame + copper eddy flywheel; static stability verified via CTP-06 (unmeasured)", ["CTP-06"]),
-            "belt": ("DOM-KINETIC", "Dog-paced curved slat deck (<= 3.5 mm gap); zero motors, self-stops when dog pauses (unmeasured)", ["CTP-02", "CTP-06"]),
-            "potty_gate": ("DOM-MECH-INT", "0 W POM-C deck-weight cam blocks foot-pedal shaft whenever dog stands on deck; dual torsion springs fail closed (unmeasured)", ["CTP-01", "CTP-03"]),
+            "frame": ("DOM-KINETIC", "0 W Baltic birch frame + EDDY1 copper eddy flywheel; static stability verified via CTP-06 (unmeasured)", ["CTP-06"]),
+            "belt": ("DOM-KINETIC", "Dog-paced curved slat deck (PAW_DRV, <= 3.5 mm gap); zero motors, self-stops when dog pauses (unmeasured)", ["CTP-02", "CTP-06"]),
+            "potty_gate": ("DOM-MECH-INT", "0 W POM-C latch cam (CAM_LCK) + WT_SPR deck-weight springs block PEDAL1 whenever dog stands on deck; DRUM1 fails closed (unmeasured)", ["CTP-01", "CTP-03"]),
             "waste_drawer": ("DOM-WASTE-SEAL", "Gasketed drop bin + 35 mm water-seal gravity urine U-trap siphon (unmeasured)", ["CTP-04", "CTP-05"]),
             "wash_bar": ("DOM-WASTE-SEAL", "0 W manual pull squeegee & drip tray (zero electric pump or heater, unmeasured)", ["CTP-04"]),
-            "odor_fan": ("DOM-WASTE-SEAL", "0 W passive 0.9 kg activated-carbon diffusion chimney (0 CFM, unmeasured)", ["CTP-05"]),
+            "odor_fan": ("DOM-WASTE-SEAL", "0 W passive 0.9 kg activated-carbon diffusion chimney (CHAR1, 0 CFM, unmeasured)", ["CTP-05"]),
             "safety_guard": ("DOM-KINETIC", "6 mm polycarbonate rear splash guard (590 mm tall, unmeasured)", ["CTP-02", "CTP-04"]),
             "dog_proxy": ("ENVELOPE", "Synthetic canine clearance proxy (small/medium/large); zero live-animal testing", ["CTP-01", "CTP-06"]),
         }
         return mapping[part_name]
 
+    # Belt / walking deck safety path derived from actual walking_mode & safety-wiring components
+    if walking_mode == "dog_paced_slat_mill":
+        if "SPR_BRK" in comp_ids:
+            belt_domain = "DOM-PASSIVE / KINETIC"
+            belt_note = "Dog-paced non-motorized slat deck (<= 3.5 mm gap) with SPR_BRK passive brake/hold; zero belt drive motor (unmeasured)"
+        elif "STRUT1" in comp_ids:
+            belt_domain = "DOM-PASSIVE / KINETIC"
+            belt_note = "Dog-paced non-motorized fold-away slat deck (<= 3.5 mm gap) with STRUT1 damped gas struts & floor latch (unmeasured)"
+        else:
+            belt_domain = "DOM-PASSIVE / KINETIC"
+            belt_note = "Dog-paced non-motorized slat deck (<= 3.5 mm gap); zero drive motor, stops immediately when dog stops (unmeasured)"
+    elif "BELT_M" in comp_ids:
+        belt_domain = "DOM-ACT (STO-GATED)"
+        belt_note = "BELT_M soft-start belt drive gated upstream by dual-channel force-guided KSAFE1 + zero-power spring brake SPR_BRK (unmeasured)"
+    else:
+        belt_domain = "DOM-ACT (STO-GATED)"
+        belt_note = "CONV_M commercial slat conveyor gated upstream by dual-channel force-guided KSAFE1 & PULL1 E-stop cords (unmeasured)"
+
+    # Safety guard / physical trip sensor derived from safety-wiring components
+    if "STOW1" in comp_ids:
+        guard_note = "Splash guard + fold-away frame paired with STOW1 deck fold-stow NC hardware interlock switch (unmeasured)"
+    elif "PORT1" in comp_ids:
+        guard_note = "Booth enclosure splash shield paired with PORT1 open-portal guard & E-stop hardware trip switch (unmeasured)"
+    elif "PULL1" in comp_ids:
+        guard_note = "Commercial tunnel splash side walls paired with PULL1 dual-end E-stop pull cords (unmeasured)"
+    else:
+        guard_note = "Physical splash & anti-pinch barrier paired with PAW1 roller-apron NC hardware trip switch & E-stop (unmeasured)"
+
+    # Wash / rinse bar derived from actual valve / UV-C shutter components
+    if "UV_SH" in comp_ids:
+        wash_note = "UVC_H hot-rinse & UV-C chamber gated by KSAFE1, series 40 C TFUSE1 thermal cutoff, and fail-closed UV_SH shutter (unmeasured)"
+    elif "MIST_V" in comp_ids:
+        wash_note = "MIST_V compact mist-rinse valve gated by KSAFE1 AND series 40 C mechanical bimetallic thermal cutoff TFUSE1 (unmeasured)"
+    else:
+        wash_note = "WASH_V rinse manifold/heater gated by KSAFE1 AND series 40 C mechanical bimetallic thermal cutoff TFUSE1 (unmeasured)"
+
+    # Waste gate / capture actuator derived from safety-wiring components
+    if "SCRP_M" in comp_ids:
+        gate_note = "SCRP_M under-deck scraper actuator strictly de-energized by OCC1 -> KSAFE1 whenever deck is occupied (unmeasured)"
+    elif "MAC_P" in comp_ids:
+        gate_note = "MAC_P plumbed macerator & flush actuator strictly de-energized by OCC1 -> KSAFE1 whenever tunnel is occupied (unmeasured)"
+    else:
+        gate_note = "GATE_M rotary waste seal gearmotor strictly de-energized by OCC1 -> KSAFE1 whenever deck is occupied (unmeasured)"
+
+    # Frame passive safeguard note
+    if "LOUV1" in comp_ids:
+        frame_note = f"Grounded/isolated booth frame ({arch}) with LOUV1 fail-open exhaust louver; 1.5x static proof (unmeasured)"
+    elif "STRUT1" in comp_ids:
+        frame_note = f"Stud-anchored wall cabinet & fold frame ({arch}) with STRUT1 damped gas struts; 1.5x load proof (unmeasured)"
+    else:
+        frame_note = f"Grounded/isolated frame housing ({arch}); static 1.5x load & anti-tip anchor proof (unmeasured)"
+
     mapping_pwr = {
-        "frame": ("DOM-SUPPLY / STRUCT", f"Grounded/isolated frame housing ({arch}); static 1.5x load & anti-tip anchor proof (unmeasured)", ["CTP-04", "CTP-06"]),
-        "belt": ("DOM-ACT (STO-GATED)", "Walking deck & drive gated upstream by dual-channel force-guided KSAFE1 + zero-power spring brake (unmeasured)", ["CTP-01", "CTP-02", "CTP-03"]),
-        "potty_gate": ("DOM-ACT (STO-GATED)", "Waste gate/scraper strictly de-energized by OCC1 -> KSAFE1 whenever deck is occupied (unmeasured)", ["CTP-01", "CTP-03"]),
+        "frame": ("DOM-SUPPLY / STRUCT", frame_note, ["CTP-04", "CTP-06"]),
+        "belt": (belt_domain, belt_note, ["CTP-01", "CTP-02", "CTP-03"] if "DOM-ACT" in belt_domain else ["CTP-02", "CTP-06"]),
+        "potty_gate": ("DOM-ACT (STO-GATED)", gate_note, ["CTP-01", "CTP-03"]),
         "waste_drawer": ("DOM-PASSIVE", "Slide-out sealed waste hopper & liquid cassette behind negative-pressure sump seal (unmeasured)", ["CTP-04", "CTP-05"]),
-        "wash_bar": ("DOM-ACT (STO + 40 C)", "Rinse manifold/heater gated by KSAFE1 AND series 40 C mechanical bimetallic thermal cutoff TFUSE1 (unmeasured)", ["CTP-01", "CTP-04"]),
-        "odor_fan": ("DOM-PASSIVE", "Dedicated continuous negative-pressure carbon blower rail drawing odor inward (unmeasured)", ["CTP-05"]),
-        "safety_guard": ("DOM-STO", "Physical splash & anti-pinch barrier paired with apron/portal NC hardware trip switches (unmeasured)", ["CTP-02", "CTP-04"]),
+        "wash_bar": ("DOM-ACT (STO + 40 C)", wash_note, ["CTP-01", "CTP-04"]),
+        "odor_fan": ("DOM-PASSIVE", "FAN1 dedicated continuous negative-pressure carbon blower rail drawing odor inward (unmeasured)", ["CTP-05"]),
+        "safety_guard": ("DOM-STO", guard_note, ["CTP-02", "CTP-04"]),
         "dog_proxy": ("ENVELOPE", "Synthetic canine clearance proxy (small/medium/large); triggers OCC1 occupancy interlock when on deck", ["CTP-01", "CTP-06"]),
     }
     return mapping_pwr[part_name]
@@ -384,12 +441,11 @@ def _build_part_inspector(
             if sp is not None:
                 dxf_by_part[sp].append(f"{pid}.dxf ({plate['material']}, {float(plate['thickness_mm']):.0f} mm)")
 
-    electronics_req = bool(profile["mechanics"]["electronics_required"])
     inspector: dict[str, dict[str, Any]] = {}
     for pname in REQUIRED_PART_NAMES:
         items = by_part[pname]
         total_m = round(sum(float(x["est_mass_kg"]) for x in items), 3)
-        domain_tag, sto_note, ctps = _part_safety_metadata(pname, electronics_req, safety)
+        domain_tag, sto_note, ctps = _part_safety_metadata(pname, profile, safety)
         inspector[pname] = {
             "part_name": pname,
             "display_name": PART_DISPLAY_TITLES[pname],

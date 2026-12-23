@@ -85,6 +85,12 @@ func load_machine(data: Dictionary, envelopes: Dictionary) -> bool:
 
 	_dog_anim = DogAnimatorScript.new()
 	_dog_anim.name = "ArticulatedDog"
+	var sim_t: Dictionary = machine_data.get("sim_tuning", {})
+	_dog_anim.position = Vector3(
+		float(sim_t.get("walk_zone_x_mm", 180.0)) * 0.001,
+		float(sim_t.get("deck_surface_height_mm", 220.0)) * 0.001,
+		0.0
+	)
 	add_child(_dog_anim)
 
 	_cache_part_materials()
@@ -285,6 +291,8 @@ func set_selected_part(part_name: String) -> void:
 
 
 func _refresh_part_materials() -> void:
+	if _dog_anim != null:
+		_dog_anim.set_highlighted(selected_part_name == "dog_proxy")
 	for pname in _orig_part_mats.keys():
 		var mats: Dictionary = _orig_part_mats[pname]
 		var is_sel: bool = (pname == selected_part_name)
@@ -407,6 +415,7 @@ func pick_part_by_ray(ray_origin: Vector3, ray_dir: Vector3) -> String:
 	var seg_end := ray_origin + ray_dir.normalized() * 40.0
 	var best_inner := ""
 	var best_inner_dist := INF
+	var guard_hit := false
 	var frame_hit := false
 
 	for pname in PICK_PRIORITY_ORDER:
@@ -417,6 +426,8 @@ func pick_part_by_ray(ray_origin: Vector3, ray_dir: Vector3) -> String:
 		if hit != null:
 			if pname == "frame":
 				frame_hit = true
+			elif pname == "safety_guard":
+				guard_hit = true
 			else:
 				var d: float = ray_origin.distance_to(hit as Vector3)
 				if d < best_inner_dist:
@@ -425,6 +436,8 @@ func pick_part_by_ray(ray_origin: Vector3, ray_dir: Vector3) -> String:
 
 	if not best_inner.is_empty():
 		return best_inner
+	if guard_hit:
+		return "safety_guard"
 	return "frame" if frame_hit else ""
 
 
@@ -488,8 +501,11 @@ func _apply_part_transforms(ctrl: CycleControllerScript = null) -> void:
 	var exp_scale: float = _exploded_amount
 	var use_anim_dog: bool = is_animated_dog_active()
 
-	if _dog_anim != null and not use_anim_dog:
-		_dog_anim.visible = false
+	if _dog_anim != null:
+		if not use_anim_dog:
+			_dog_anim.visible = false
+		elif ctrl == null:
+			_dog_anim.visible = true
 
 	for part_name in _parts.keys():
 		var n3: Node3D = _parts[part_name]

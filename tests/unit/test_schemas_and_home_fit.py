@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import json
 import unittest
 from pathlib import Path
 
@@ -124,6 +125,32 @@ class TestSchemasAndHomeFit(unittest.TestCase):
         # D02 & D05 inspector cards include their tracked DXF plates
         self.assertTrue(by_id["d02"]["part_inspector"]["frame"]["dxf_plates"])
         self.assertTrue(by_id["d05"]["part_inspector"]["potty_gate"]["dxf_plates"])
+
+    def test_part_inspector_safety_notes_match_safety_wiring_components(self) -> None:
+        cat = json.loads((REPO_ROOT / "godot" / "data" / "catalog.json").read_text(encoding="utf-8"))
+        by_id = {m["machine_id"]: m for m in cat["machines"]}
+
+        # Dog-paced powered units (D01, D03, D04) have no BELT_M; D03/D04/D06 have no SPR_BRK
+        for mid in ("d01", "d03", "d04"):
+            belt_note = by_id[mid]["part_inspector"]["belt"]["sto_chain_note"]
+            self.assertIn("dog-paced", belt_note.lower())
+            self.assertNotIn("BELT_M", belt_note)
+        for mid in ("d03", "d04", "d06"):
+            belt_note = by_id[mid]["part_inspector"]["belt"]["sto_chain_note"]
+            self.assertNotIn("spring brake", belt_note.lower())
+            self.assertNotIn("SPR_BRK", belt_note)
+
+        # D02 motorized belt must reference BELT_M, KSAFE1, and SPR_BRK
+        d02_belt = by_id["d02"]["part_inspector"]["belt"]["sto_chain_note"]
+        self.assertIn("BELT_M", d02_belt)
+        self.assertIn("KSAFE1", d02_belt)
+        self.assertIn("SPR_BRK", d02_belt)
+
+        # Machine-specific STO guard switches must match safety-wiring.json (not generic copy)
+        self.assertIn("STOW1", by_id["d03"]["part_inspector"]["safety_guard"]["sto_chain_note"])
+        self.assertIn("PORT1", by_id["d04"]["part_inspector"]["safety_guard"]["sto_chain_note"])
+        self.assertIn("PULL1", by_id["d06"]["part_inspector"]["safety_guard"]["sto_chain_note"])
+        self.assertIn("UV_SH", by_id["d06"]["part_inspector"]["wash_bar"]["sto_chain_note"])
 
     def test_all_six_profiles_valid_and_dog_envelopes_checked(self) -> None:
         profiles = validate_all_profiles(REPO_ROOT)
