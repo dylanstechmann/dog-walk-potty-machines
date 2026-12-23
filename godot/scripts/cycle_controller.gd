@@ -19,6 +19,9 @@ const PHASE_DURATIONS := {
 	"ODOR_PURGE": 3.0,
 }
 
+const HISTORY_MAX := 120
+const HISTORY_SAMPLE_PERIOD := 0.25
+
 var machine_data: Dictionary = {}
 var sim_tuning: Dictionary = {}
 
@@ -40,6 +43,13 @@ var interlock_blocked: bool = false
 var interlock_reason: String = ""
 var passive_notice: String = ""
 var odor_index_ppm: float = 1.2
+var power_draw_w: float = 0.0
+var psu_rated_w: float = 288.0
+
+var odor_history: Array[float] = []
+var power_history: Array[float] = []
+var interlock_history: Array[bool] = []
+var _history_accum: float = 0.0
 
 var faults := {
 	"occupancy_override": false,
@@ -58,9 +68,16 @@ func configure_machine(data: Dictionary) -> void:
 	phase_timer = 0.0
 	interlock_blocked = false
 	interlock_reason = ""
+	var pwr: Dictionary = data.get("power_profile_w", {})
+	psu_rated_w = float(pwr.get("psu_rated_w", 0.0 if not bool(data.get("electronics_required", true)) else 288.0))
+	odor_history.clear()
+	power_history.clear()
+	interlock_history.clear()
+	_history_accum = 0.0
 	if phase == "FAULT_STOP" and not _has_hard_stop_fault():
 		phase = "IDLE"
 	_recompute_outputs(0.0)
+	_record_history_sample()
 
 
 func set_auto_cycle(enabled: bool) -> void:
@@ -107,6 +124,10 @@ func step(dt: float) -> void:
 	var safe_dt: float = maxf(dt, 0.0)
 	sim_time += safe_dt
 	_recompute_outputs(safe_dt)
+	_history_accum += safe_dt
+	if _history_accum >= HISTORY_SAMPLE_PERIOD:
+		_history_accum = fmod(_history_accum, HISTORY_SAMPLE_PERIOD)
+		_record_history_sample()
 
 	if auto_cycle and not _has_hard_stop_fault() and not interlock_blocked:
 		phase_timer += safe_dt
@@ -155,6 +176,7 @@ func _recompute_outputs(dt: float) -> void:
 		else:
 			interlock_reason = "PAW / TAIL GUARD TRIP: Immediate zero-speed belt halt"
 		_update_odor(dt, seal_leak, unsealed_leak, purge_rate, false)
+		_update_power()
 		return
 
 	match phase:
@@ -200,6 +222,43 @@ func _recompute_outputs(dt: float) -> void:
 		_:
 			dog_present = true
 			belt_speed_mps = 0.0
+
+	_update_power()
+
+
+func _update_power() -> void:
+	var needs_power: bool = bool(machine_data.get("electronics_required", true))
+	var power_lost: bool = bool(faults["power_loss"])
+	if (not needs_power) or power_lost:
+		power_draw_w = 0.0
+		return
+	var pwr: Dictionary = machine_data.get("power_profile_w", {})
+	var standby_w: float = float(pwr.get("standby_w", 6.0))
+	var fan_w: float = float(pwr.get("fan_w", 24.0)) if fan_running else 0.0
+	var act_w: float = 0.0
+	if not interlock_blocked and phase != "FAULT_STOP":
+		match phase:
+			"WALK":
+				var max_spd: float = maxf(float(machine_data.get("max_belt_speed_mps", 1.6)), 0.1)
+				var speed_frac: float = clampf(belt_speed_mps / max_spd, 0.0, 1.0)
+				act_w = float(pwr.get("walk_max_w", 0.0)) * speed_frac
+			"WASTE_CAPTURE":
+				act_w = float(pwr.get("waste_capture_w", 40.0))
+			"WASH_AND_DRY":
+				act_w = float(pwr.get("wash_and_dry_w", 150.0))
+			_:
+				act_w = 0.0
+	power_draw_w = standby_w + fan_w + act_w
+
+
+func _record_history_sample() -> void:
+	odor_history.append(odor_index_ppm)
+	power_history.append(power_draw_w)
+	interlock_history.append(interlock_blocked or phase == "FAULT_STOP")
+	while odor_history.size() > HISTORY_MAX:
+		odor_history.pop_front()
+		power_history.pop_front()
+		interlock_history.pop_front()
 
 
 func _update_odor(

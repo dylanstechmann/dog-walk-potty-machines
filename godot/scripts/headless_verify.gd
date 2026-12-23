@@ -227,6 +227,70 @@ func _init() -> void:
 	)
 	d03_rig.free()
 
+	# Wave 4 Step 2: Live power budget, rolling telemetry history, DogAnimator & FluidVisualizer
+	ctrl.configure_machine(by_id["d02"])
+	ctrl.request_phase("WASH_AND_DRY")
+	for _i in range(6):
+		ctrl.step(0.25)
+	_assert_true(
+		ctrl.power_draw_w >= 200.0 and ctrl.power_draw_w <= 288.0,
+		"D02 WASH_AND_DRY power_draw_w should be 200..288 W, got %.1f" % ctrl.power_draw_w
+	)
+	var d02_wash_w: float = ctrl.power_draw_w
+	ctrl.set_fault("occupancy_override", true)
+	ctrl.step(0.25)
+	_assert_true(
+		ctrl.power_draw_w < d02_wash_w - 100.0,
+		"D02 STO interlock must cut wash/heater wattage immediately (was %.1f now %.1f)" % [d02_wash_w, ctrl.power_draw_w]
+	)
+	ctrl.set_fault("occupancy_override", false)
+	_assert_true(ctrl.odor_history.size() >= 4, "CycleController must record rolling odor_history")
+	_assert_true(ctrl.power_history.size() >= 4, "CycleController must record rolling power_history")
+
+	ctrl.configure_machine(by_id["d05"])
+	ctrl.request_phase("WALK")
+	ctrl.step(0.5)
+	_assert_true(is_equal_approx(ctrl.power_draw_w, 0.0), "D05 0 W unit must report 0.0 W on WALK")
+	ctrl.request_phase("WASH_AND_DRY")
+	ctrl.step(0.5)
+	_assert_true(is_equal_approx(ctrl.power_draw_w, 0.0), "D05 0 W unit must report 0.0 W on WASH_AND_DRY")
+
+	var dog_script = load("res://scripts/dog_animator.gd")
+	_assert_true(dog_script != null, "res://scripts/dog_animator.gd must exist")
+	if dog_script != null:
+		var dog = dog_script.new()
+		root.add_child(dog)
+		dog.configure_envelope(catalog["dog_envelopes"]["medium_22kg"])
+		ctrl.configure_machine(by_id["d02"])
+		ctrl.request_phase("WALK")
+		ctrl.step(0.3)
+		dog.apply_state(ctrl, 0.3, 0.08, -0.12, 0.26)
+		_assert_true(dog.gait_phase > 0.1, "DogAnimator gait_phase must advance during WALK")
+		_assert_true(dog.squat_amount < 0.15, "DogAnimator must stand tall during WALK")
+		ctrl.request_phase("POTTY_PAUSE")
+		for _i in range(12):
+			ctrl.step(0.1)
+			dog.apply_state(ctrl, 0.1, 0.08, -0.12, 0.26)
+		_assert_true(dog.squat_amount > 0.5, "DogAnimator must enter rear-squat posture on POTTY_PAUSE")
+		dog.queue_free()
+
+	var fluid_script = load("res://scripts/fluid_visualizer.gd")
+	_assert_true(fluid_script != null, "res://scripts/fluid_visualizer.gd must exist")
+	if fluid_script != null:
+		var fv = fluid_script.new()
+		root.add_child(fv)
+		ctrl.configure_machine(by_id["d02"])
+		ctrl.request_phase("WASH_AND_DRY")
+		ctrl.step(0.2)
+		fv.update_fluids(ctrl, 0.2, Vector3(0.12, 0.14, 0.0), Vector3(-0.22, 0.26, 0.0), true)
+		_assert_true(fv.active_wash_count > 0, "FluidVisualizer must emit rinse spray during WASH_AND_DRY")
+		ctrl.set_fault("occupancy_override", true)
+		ctrl.step(0.1)
+		fv.update_fluids(ctrl, 0.1, Vector3(0.12, 0.14, 0.0), Vector3(-0.22, 0.26, 0.0), true)
+		_assert_true(fv.active_wash_count == 0, "FluidVisualizer must zero spray immediately on STO interlock")
+		ctrl.set_fault("occupancy_override", false)
+		fv.queue_free()
+
 	ctrl.free()
 
 	# Verify main.tscn boots cleanly, HUD reports splash deficit on D03+large_38kg,
