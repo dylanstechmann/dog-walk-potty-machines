@@ -14,6 +14,7 @@ signal auto_cycle_toggled(enabled: bool)
 signal walk_speed_changed(speed_mps: float)
 signal exploded_changed(amount: float)
 signal cutaway_toggled(enabled: bool)
+signal fold_deck_toggled(enabled: bool)
 signal envelope_toggled(enabled: bool)
 signal airflow_toggled(enabled: bool)
 signal fault_toggled(fault_name: String, enabled: bool)
@@ -51,6 +52,7 @@ var _speed_slider: HSlider
 var _speed_label: Label
 var _explode_slider: HSlider
 var _cutaway_btn: CheckButton
+var _fold_deck_btn: CheckButton
 var _envelope_btn: CheckButton
 var _airflow_btn: CheckButton
 var _fault_checks: Dictionary = {}
@@ -183,7 +185,7 @@ func build_ui(machines: Array) -> void:
 	var bg_m_row := HBoxContainer.new()
 	bg_m_row.add_theme_constant_override("separation", 4)
 	_build_guide_box.add_child(bg_m_row)
-	for bpair in [["d02", "D02 (8 Stages)"], ["d05", "D05 (7 Stages)"]]:
+	for bpair in [["d02", "D02 (8)"], ["d03", "D03 (7)"], ["d05", "D05 (7)"]]:
 		var bmid: String = bpair[0]
 		var bmbtn := Button.new()
 		bmbtn.text = bpair[1]
@@ -311,6 +313,12 @@ func build_ui(machines: Array) -> void:
 	_cutaway_btn.add_theme_font_size_override("font_size", 12)
 	_cutaway_btn.toggled.connect(func(on: bool): cutaway_toggled.emit(on))
 	left_v.add_child(_cutaway_btn)
+
+	_fold_deck_btn = CheckButton.new()
+	_fold_deck_btn.text = "Fold / Stow Deck (F · D03)"
+	_fold_deck_btn.add_theme_font_size_override("font_size", 12)
+	_fold_deck_btn.toggled.connect(func(on: bool): fold_deck_toggled.emit(on))
+	left_v.add_child(_fold_deck_btn)
 
 	_envelope_btn = CheckButton.new()
 	_envelope_btn.text = "Dog Clearance Wireframe"
@@ -477,6 +485,8 @@ func sync_controls(
 	bg_stage_idx: int = 0,
 	bg_stage_total: int = 0,
 	print_kit_on: bool = false,
+	deck_folded_val: bool = false,
+	can_fold_deck: bool = false,
 ) -> void:
 	var static_mode: bool = test_rig_on or build_guide_on or print_kit_on
 	_showroom_btn.set_pressed_no_signal(showroom)
@@ -501,7 +511,9 @@ func sync_controls(
 	_explode_slider.set_value_no_signal(exploded_val)
 	_cutaway_btn.set_pressed_no_signal(cutaway_val)
 	_cutaway_btn.disabled = print_kit_on
-	_envelope_btn.disabled = static_mode
+	_fold_deck_btn.set_pressed_no_signal(deck_folded_val)
+	_fold_deck_btn.disabled = (not can_fold_deck) or static_mode or showroom
+	_envelope_btn.disabled = static_mode or deck_folded_val
 	_airflow_btn.disabled = static_mode
 	_fit_banner.visible = not (build_guide_on or print_kit_on)
 	_auto_btn.set_pressed_no_signal(auto_val)
@@ -600,7 +612,7 @@ func update_inspector_build_guide(stage_info: Dictionary, bg_meta: Dictionary, m
 	_inspector_clear_btn.visible = false
 	if stage_info.is_empty():
 		_inspector_title.text = "Interactive Build Guide (%s)" % machine_code
-		_inspector_body.text = "No Wave 6 build manual for %s. Switch to D02 (8 stages) or D05 (7 stages)." % machine_code
+		_inspector_body.text = "No build manual for %s. Switch to D02 (8 stages), D03 (7 stages), or D05 (7 stages)." % machine_code
 		return
 
 	var snum: int = int(stage_info.get("stage_num", 1))
@@ -660,16 +672,17 @@ func update_inspector_build_guide(stage_info: Dictionary, bg_meta: Dictionary, m
 
 func update_inspector_printable_part(part_info: Dictionary, kit_meta: Dictionary) -> void:
 	var vol: Array = kit_meta.get("fdm_build_volume_mm", [250.0, 210.0, 210.0])
+	var pcnt: int = int(kit_meta.get("part_count", 12))
 	if part_info.is_empty():
-		_inspector_title.text = "8-Part Desktop-FDM Printable Kit"
+		_inspector_title.text = "%d-Part Desktop-FDM Printable Kit" % pcnt
 		_inspector_clear_btn.visible = false
 		_inspector_body.text = (
 			"All %d single-body binary STLs (%d tris, 0 degenerate tris) sit at Z=0 inside a %.0f × %.0f × %.0f mm desktop FDM envelope.\n"
 			+ "Click any 3D part on the platter to move the green FDM cage and inspect material, walls, infill & fit notes.\n\n"
 			+ "%s"
 		) % [
-			int(kit_meta.get("part_count", 8)),
-			int(kit_meta.get("total_triangles", 8860)),
+			pcnt,
+			int(kit_meta.get("total_triangles", 15008)),
 			float(vol[0]),
 			float(vol[1]),
 			float(vol[2]),
@@ -731,7 +744,7 @@ func update_state(
 	var code: String = str(machine_data.get("code", "D01"))
 	var tier: String = str(machine_data.get("home_fit_tier", "Tier A"))
 	if print_kit_on:
-		_title_label.text = "Desktop-FDM 8-Part Printable Kit (250 × 210 × 210 mm Envelope)"
+		_title_label.text = "Desktop-FDM 12-Part Printable Kit (D02/D03/D05 · 250×210×210 mm)"
 	elif build_guide_on:
 		_title_label.text = "%s Interactive Build Guide — Stage %d of %d" % [code, bg_stage_idx + 1, maxi(bg_stage_total, 1)]
 	elif test_rig_on:
@@ -779,7 +792,7 @@ func update_state(
 		_fit_banner.add_theme_color_override("font_color", Color(0.98, 0.30, 0.30))
 
 	if print_kit_on:
-		_interlock_banner.text = "PRINTABLE KIT MODE: 8 Single-Body Desktop-FDM STLs (Z=0)"
+		_interlock_banner.text = "PRINTABLE KIT MODE: 12 Single-Body Desktop-FDM STLs (Z=0)"
 		_interlock_banner.add_theme_color_override("font_color", Color(0.36, 0.96, 0.72))
 	elif build_guide_on:
 		_interlock_banner.text = "BUILD GUIDE MODE: Cyan=Active · Solid=Done · Ghost=Upcoming"

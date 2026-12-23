@@ -56,6 +56,7 @@ var faults := {
 	"paw_guard_tripped": false,
 	"power_loss": false,
 	"odor_fan_off": false,
+	"deck_stowed": false,
 }
 
 
@@ -160,6 +161,7 @@ func _recompute_outputs(dt: float) -> void:
 	var power_lost: bool = bool(faults["power_loss"])
 	var paw_tripped: bool = bool(faults["paw_guard_tripped"])
 	var fan_fault: bool = bool(faults["odor_fan_off"])
+	var deck_stowed: bool = bool(faults["deck_stowed"]) and bool(sim_tuning.get("foldable_deck", false))
 
 	if power_lost and not needs_power:
 		passive_notice = "0 W PASSIVE UNIT: Unaffected by mains power loss"
@@ -176,6 +178,18 @@ func _recompute_outputs(dt: float) -> void:
 		else:
 			interlock_reason = "PAW / TAIL GUARD TRIP: Immediate zero-speed belt halt"
 		_update_odor(dt, seal_leak, unsealed_leak, purge_rate, false)
+		_update_power()
+		return
+
+	if deck_stowed:
+		dog_present = false
+		belt_speed_mps = 0.0
+		wash_active = false
+		scraper_active = false
+		gate_open = false
+		interlock_blocked = true
+		interlock_reason = "STOW1 FOLD INTERLOCK: Deck stowed (280 mm depth) — KSAFE1 open, actuators 0 W"
+		_update_odor(dt, seal_leak * 0.25, 0.0, purge_rate, false)
 		_update_power()
 		return
 

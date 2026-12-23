@@ -106,10 +106,14 @@ class TestOpenScadD01ToD03(unittest.TestCase):
                                         f"D02 frame rail crossbar pierces d02_belt side rail: tri X=[{tx0:.1f},{tx1:.1f}] Y=[{ty0:.1f},{ty1:.1f}] Z=[{tz0:.1f},{tz1:.1f}]"
                                     )
 
-                    # D03 potty_gate and belt must clear the rear wall cabinet (X >= -360 mm)
+                    # D03 potty_gate and hinged belt must clear the rear wall cabinet & wash_bar,
+                    # and d03_belt must carry the hinged 726 mm fold rails & front legs (X=-86..+640, Z>=0)
                     if mid == "d03":
                         self.assertGreaterEqual(pb["potty_gate"]["min"][0], -360.0)
                         self.assertGreaterEqual(pb["belt"]["min"][0], pb["potty_gate"]["max"][0])
+                        self.assertAlmostEqual(pb["belt"]["min"][0], -86.0, delta=2.0)
+                        self.assertAlmostEqual(pb["belt"]["max"][0], 640.0, delta=2.0)
+                        self.assertAlmostEqual(pb["belt"]["min"][2], 0.0, delta=1.0)
 
     def test_invalid_part_name_fails_closed(self) -> None:
         scad_path = REPO_ROOT / "cad" / "machines" / "d01_rear_dock_mill.scad"

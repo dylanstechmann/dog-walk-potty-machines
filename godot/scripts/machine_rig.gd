@@ -53,6 +53,8 @@ var _exploded_amount: float = 0.0
 var _cutaway_enabled: bool = false
 var _envelope_visible: bool = true
 var _hide_dog_for_test_rig: bool = false
+var _deck_folded_target: bool = false
+var _fold_amount: float = 0.0
 var _build_guide_active: bool = false
 var _bg_active_parts: Array[String] = []
 var _bg_completed_parts: Array[String] = []
@@ -130,7 +132,25 @@ func has_part(part_name: String) -> bool:
 
 
 func is_animated_dog_active() -> bool:
-	return (not _hide_dog_for_test_rig) and (not _build_guide_active) and (_exploded_amount < 0.20) and (_dog_anim != null)
+	return (
+		(not _hide_dog_for_test_rig)
+		and (not _build_guide_active)
+		and (not _deck_folded_target)
+		and (_fold_amount < 0.05)
+		and (_exploded_amount < 0.20)
+		and (_dog_anim != null)
+	)
+
+
+func set_deck_folded(folded: bool, snap: bool = false) -> void:
+	var sim_t: Dictionary = machine_data.get("sim_tuning", {})
+	var can_fold: bool = bool(sim_t.get("foldable_deck", false))
+	_deck_folded_target = folded and can_fold
+	if snap:
+		_fold_amount = 1.0 if _deck_folded_target else 0.0
+	if _envelope_box != null:
+		_envelope_box.visible = _envelope_visible and (not _deck_folded_target)
+	_apply_part_transforms()
 
 
 func set_dog_hidden_for_test_rig(hidden: bool) -> void:
@@ -366,7 +386,7 @@ func _refresh_part_materials() -> void:
 func set_envelope_visible(enabled: bool) -> void:
 	_envelope_visible = enabled
 	if _envelope_box != null:
-		_envelope_box.visible = enabled
+		_envelope_box.visible = enabled and (not _deck_folded_target)
 
 
 func get_odor_origin_local() -> Vector3:
@@ -498,6 +518,9 @@ func apply_cycle_state(ctrl: CycleControllerScript, dt: float) -> void:
 	if ctrl.fan_running:
 		_fan_angle += dt * 11.0
 
+	var target_fold: float = 1.0 if _deck_folded_target else 0.0
+	_fold_amount = move_toward(_fold_amount, target_fold, maxf(dt, 0.0) * 1.4)
+
 	if not ctrl.interlock_blocked:
 		var target_gate: float = 1.25 if ctrl.gate_open else 0.0
 		_gate_angle = lerpf(_gate_angle, target_gate, clampf(dt * 5.0, 0.0, 1.0))
@@ -561,12 +584,15 @@ func _apply_part_transforms(ctrl: CycleControllerScript = null) -> void:
 		var dyn_rot := Vector3.ZERO
 
 		if part_name == "dog_proxy":
-			if _hide_dog_for_test_rig or _build_guide_active or use_anim_dog:
+			if _hide_dog_for_test_rig or _build_guide_active or _deck_folded_target or _fold_amount > 0.05 or use_anim_dog:
 				n3.visible = false
 			elif ctrl != null:
 				n3.visible = ctrl.dog_present or exp_scale >= 0.20
 			else:
 				n3.visible = exp_scale >= 0.20
+
+		if part_name != "dog_proxy":
+			n3.scale = _base_scale[part_name]
 
 		if _build_guide_active:
 			if part_name in _bg_active_parts and part_name != "frame" and _bg_active_parts.size() < 6:
@@ -575,30 +601,39 @@ func _apply_part_transforms(ctrl: CycleControllerScript = null) -> void:
 					dyn_pos.z += 0.30
 				elif part_name == "wash_bar":
 					dyn_pos.z -= 0.14
-		elif ctrl != null:
-			match part_name:
-				"belt":
-					if ctrl.belt_speed_mps > 0.01:
-						dyn_pos.x = sin(_anim_phase * 2.0) * 0.012
-				"potty_gate":
-					dyn_rot.z = _gate_angle
-				"waste_drawer":
-					dyn_pos.z = _drawer_slide
-				"wash_bar":
-					dyn_pos.x = _wash_x
-				"odor_fan":
-					if mid in ["d04", "d06"]:
-						dyn_rot.y = _fan_angle
-					elif mid != "d05":
-						dyn_rot.x = _fan_angle
-				"dog_proxy":
-					dyn_pos.x = _dog_x_offset
-					if ctrl.phase == "WALK" and ctrl.belt_speed_mps > 0.05:
-						dyn_pos.y = absf(sin(_anim_phase)) * 0.032
-						dyn_rot.z = sin(_anim_phase * 0.5) * 0.05
-					elif _dog_squat > 0.02:
-						dyn_pos.y = -0.045 * _dog_squat
-						dyn_rot.z = 0.14 * _dog_squat
+		else:
+			if mid == "d03" and _fold_amount > 0.001:
+				if part_name == "belt":
+					# Hinge pivot at (-86, 0, 152) mm: +88 deg around +Z folds walking deck cleanly upright
+					dyn_rot.z += deg_to_rad(88.0) * _fold_amount
+				elif part_name == "safety_guard":
+					# Telescoping side splash wings retract cleanly into rear potty-dock channel
+					var bs: Vector3 = _base_scale[part_name]
+					n3.scale = Vector3(bs.x * lerpf(1.0, 0.36, _fold_amount), bs.y, bs.z)
+			if ctrl != null:
+				match part_name:
+					"belt":
+						if ctrl.belt_speed_mps > 0.01 and _fold_amount < 0.05:
+							dyn_pos.x = sin(_anim_phase * 2.0) * 0.012
+					"potty_gate":
+						dyn_rot.z = _gate_angle
+					"waste_drawer":
+						dyn_pos.z = _drawer_slide
+					"wash_bar":
+						dyn_pos.x = _wash_x
+					"odor_fan":
+						if mid in ["d04", "d06"]:
+							dyn_rot.y = _fan_angle
+						elif mid != "d05":
+							dyn_rot.x = _fan_angle
+					"dog_proxy":
+						dyn_pos.x = _dog_x_offset
+						if ctrl.phase == "WALK" and ctrl.belt_speed_mps > 0.05:
+							dyn_pos.y = absf(sin(_anim_phase)) * 0.032
+							dyn_rot.z = sin(_anim_phase * 0.5) * 0.05
+						elif _dog_squat > 0.02:
+							dyn_pos.y = -0.045 * _dog_squat
+							dyn_rot.z = 0.14 * _dog_squat
 
 		n3.position = bp + eo + dyn_pos
 		n3.rotation = br + dyn_rot

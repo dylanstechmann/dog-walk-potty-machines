@@ -145,8 +145,9 @@ class TestSchemasAndHomeFit(unittest.TestCase):
             float(d02_pack["drive_and_safety_screening"]["concurrent_peak_power_w"]),
             places=1,
         )
-        # D02 & D05 inspector cards include their tracked DXF plates
+        # D02, D03 & D05 inspector cards include their tracked DXF plates
         self.assertTrue(by_id["d02"]["part_inspector"]["frame"]["dxf_plates"])
+        self.assertTrue(by_id["d03"]["part_inspector"]["belt"]["dxf_plates"])
         self.assertTrue(by_id["d05"]["part_inspector"]["potty_gate"]["dxf_plates"])
 
     def test_godot_catalog_includes_wave7_build_guide_and_printable_kit(self) -> None:
@@ -166,7 +167,7 @@ class TestSchemasAndHomeFit(unittest.TestCase):
 
         valid_rig_parts = set(REQUIRED_PART_NAMES) - {"dog_proxy"}
         by_id = {m["machine_id"]: m for m in cat["machines"]}
-        for mid, expected_stages, expected_wires in (("d02", 8, 24), ("d05", 7, 0)):
+        for mid, expected_stages, expected_wires in (("d02", 8, 24), ("d03", 7, 22), ("d05", 7, 0)):
             bg = by_id[mid].get("build_guide", {})
             self.assertEqual(bg.get("stage_count"), expected_stages)
             self.assertEqual(bg.get("electrical_wire_count"), expected_wires)
@@ -183,7 +184,7 @@ class TestSchemasAndHomeFit(unittest.TestCase):
                     set(completed).issubset(valid_rig_parts),
                     f"{mid} stage {stg['stage_num']} invalid completed_parts: {completed}",
                 )
-        for mid in ("d01", "d03", "d04", "d06"):
+        for mid in ("d01", "d04", "d06"):
             self.assertEqual(by_id[mid].get("build_guide", {}), {})
 
     def test_part_inspector_safety_notes_match_safety_wiring_components(self) -> None:

@@ -34,18 +34,17 @@ module d03_frame() {
         rotate([0, 0, 180])
             carbon_plenum_housing(box_x = 150, box_y = 330, box_z = 310, port_r = 102);
 
-    // Fold-down hinged deck side rails (X = -360..+640 -> 1000 mm clear usable deck!)
+    // Stationary rear potty-dock side rails (X = -360..-88 -> cleanly stops behind X = -86 mm hinge!)
     for (sy = [-1, 1]) {
-        translate([140, sy * (W / 2 - 28), DECK_Z - 38])
-            cube([1000, 44, 72], center = true);
-        foot_pad([590, sy * (W / 2 - 40)], 24, 24);
-        translate([590, sy * (W / 2 - 36), 24])
-            extrusion_beam_z(DECK_Z - 60, 32);
-        // Twin angled damped gas struts connecting cabinet to fold-down deck
-        capsule([-360, sy * (W / 2 - 34), 680], [40, sy * (W / 2 - 34), DECK_Z - 16], 11, 9);
+        translate([-224, sy * (W / 2 - 28), DECK_Z - 38])
+            cube([272, 44, 72], center = true);
+        // Rear dock support legs under stationary hinge gusset (X = -112)
+        foot_pad([-112, sy * (W / 2 - 40)], 22, 24);
+        translate([-112, sy * (W / 2 - 36), 24])
+            extrusion_beam_z(DECK_Z - 60, 28);
+        // Twin angled damped gas struts connecting cabinet to stationary hinge-gusset upper mount
+        capsule([-360, sy * (W / 2 - 34), 640], [-102, sy * (W / 2 - 34), DECK_Z - 6], 11, 9);
     }
-    translate([622, 0, DECK_Z - 38])
-        cube([36, W - 16, 72], center = true);
 
     // Stationary rear slotted relief grate clearly forward of cabinet face (X = -340..-140)
     translate([-240, 0, 0])
@@ -53,7 +52,25 @@ module d03_frame() {
 }
 
 module d03_belt() {
-    // Slat-mill deck X = -80..+600 (clears wash_bar at -120 and potty_gate at -240)
+    // Hinged 726 mm fold-away walking deck assembly (X = -86..+640, pivoting at X = -86, Z = 152 mm)
+    // Clears wash_bar (-140..-100) and potty_gate (-268..-212) with zero overlap
+    for (sy = [-1, 1]) {
+        // 726 x 72 mm fold-deck side rail matching d03_fold_deck_side_rail.dxf
+        translate([277, sy * (W / 2 - 28), DECK_Z - 38])
+            cube([726, 44, 72], center = true);
+        // Front flip-down support legs & feet that fold cleanly upright with the deck
+        foot_pad([590, sy * (W / 2 - 40)], 24, 24);
+        translate([590, sy * (W / 2 - 36), 24])
+            extrusion_beam_z(DECK_Z - 60, 32);
+    }
+    // Ø12 mm hardened deck hinge pivot shaft seated flush inside the X = -86 mm rail rear face
+    translate([-80, 0, DECK_Z - 38])
+        rotate([90, 0, 0])
+            cylinder(h = W - 12, r = 6, center = true);
+    // Front deck crossbar bumper
+    translate([622, 0, DECK_Z - 38])
+        cube([36, W - 16, 72], center = true);
+    // Compact dog-paced slat-mill deck (X = -80..+600)
     translate([260, 0, 0])
         slat_mill_deck(len_x = 680, wid_y = INNER_W, z_top = DECK_Z, curve_rise = 16);
 }

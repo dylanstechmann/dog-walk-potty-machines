@@ -1,0 +1,22 @@
+# Wave 8A Implementation Plan — Compact Apartment Champion `D03` Wall-Mount Fold-Away Full Engineering Pack, Interactive Fold-Away Simulation & Wave 7A Polish
+
+> **Status:** Executed on `main` (personal hobby & learning concept study developed with AI assistance; `simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: unmeasured`).
+
+## Goal
+
+Complete the end-to-end engineering digital thread for compact Tier A apartment champion **`D03` Wall-Mount Fold-Away Apartment Station** (`<= 26 kg` small/medium dogs, `280 mm` stowed hallway depth, twin damped gas struts, `STOW1` positive-opening fold interlock, `40 CFM` upper-cabinet carbon tower) while closing all `6` Wave 7A deferred minors and unifying `cad_revision: "rev_c"`:
+
+1. **Task 1 — Wave 7A Minors (#7/#8/#10/#12) + `D03` 6-Plate 2D CNC/Laser DXF Pack & Stock Sheet Nesting:**
+   - Disable irrelevant left-panel toggles and hide stale `Envelope Fit` text in Print Kit (`P`) and Build Guide (`B`), bind `Esc` to exit Build Guide, nudge `CTP-01/CTP-03` fixture spacing `+0.04 m`, round shelf cursor & summarize actual kerf/margin values dynamically in `sheet_nesting.py`, and add `<text>` viewBox/overlap verification.
+   - Author `cad/dxf/d03_plates.scad` (`6` closed-loop plates -> `18` tracked DXFs across `D02`/`D03`/`D05`) and nest all `D03` instances onto standard stock sheets (`5` sheets / `10` parts, `docs/nesting/d03_stock_nesting.svg`).
+2. **Task 2 — `D03` Closed-Form Bench-Prototype Pack, `bench_intake` Template & `4` `D03` Desktop-FDM Printables (`12`-Part Kit):**
+   - Extend `bench_pack.py` (`D02`/`D03`/`D05`, unified `cad_revision: "rev_c"`) with `6` `D03` WC/RSS tolerance stack-ups (`TS-D03-01..06`), `16 in` (`406.4 mm`) wood-stud French-cleat pullout/shear safety factors (`FJ-D03-01..05`), twin `220 N` hydraulic-damped gas-strut kinematics, `26 kg` `2g` slat bending, `40 CFM` vertical carbon tower EBCT, and `192 W` SELV power budget.
+   - Add blank unmeasured `bench_logs/d03_ctp_template.json` via `bench_intake.py`.
+   - Author `cad/printables/d03_printables.scad` (`4` single-body `Z = 0` parts, `0` degenerate triangles, `< 30 mm²` flat mid-air overhang on support-free parts), expand `printable_stls.py` to `12` parts on a `3 × 4` workshop platter (`printable_stls_kit.glb`), and add skip-unchanged-STL protection + `--pack-glb` (closing Wave 7A Minor #11).
+3. **Task 3 — `D03` 22-Wire Build & Wiring Manual + `11`-Scenario Safety HIL (`HIL-01`–`HIL-11`):**
+   - Extend `build_manual.py` with `D03`'s `22`-wire (`W-D03-01..22`), `4`-terminal-strip (`TB1`–`TB4`) dual-channel `OCC1 -> STOW1 -> KSAFE1` harness, isolated `TB4:3/4` `40 °C` `TFUSE1 -> MIST_V`, separate `5 V` LPS buck (`TB2:7–8`) vs `MCU1` opto signal (`TB2:9`), `4` mechanical linkages (`LK-D03-01..04`), `5` pre-power safety gates (`PPG-D03-01..05`), `7` assembly stages (`STG-D03-01..07`), `docs/manuals/d03_harness_diagram.svg`, `docs/D03_BUILD_AND_WIRING_MANUAL.md`, and `docs/D03_SHOP_CHECKLIST.md`.
+   - Extend `safety_hil.py` from `8` to `11` deterministic `1 ms` scenarios (`ALL_11_SIMULATED_PASS`), adding `D03PlantSim`, `HIL-09` (`OCC1`), `HIL-10` (`STOW1` + `STRUT1` damped fold), `HIL-11` (`TFUSE1`), dedicated `docs/manuals/d03_hil_timing_diagram.svg`, upgraded `1 ms` `HIL-07` elastic contact loop, crisp `t = 0` + vertical step edges, and `<text>` non-overlap validation (closing Wave 7A Minors #9 & #12).
+4. **Task 4 — Hinged `D03` 3D CAD, Godot 4.7.2 Fold-Away (`F`), `D03` Build Guide (`B`), `12`-Part Print Kit (`P`), CI & Review:**
+   - Split `D03` hinged walking deck (`X = -86..+640 mm`, `726 mm` fold side rails, `Ø12 mm` hinge shaft, front legs, slat mill) onto `d03_belt()` pivoting at `(-86, 0, 152)` and `d03_safety_guard()` pivoting at `(-350, 0, 190)` for clean `+88°` fold-up and telescoping splash-wing retraction with zero AABB overlap.
+   - Add interactive `Fold / Stow Deck (F)` + live `STOW1` Hardware-STO lockout in Godot (`cycle_controller.gd`, `machine_rig.gd`, `main.gd`, `hud_controller.gd`), `D03 (7)` Build Guide stepper, `12`-part `3 × 4` `PrintableKitViewer`, expanded `headless_verify.gd`, and `10` `1280 × 720` showcase screenshots.
+   - Run full automated tests, 12 `--check` validators, clean-cache Godot headless verification, fresh-context `pro` whole-branch code review, one RED→GREEN fix pass, and push green to `origin/main`.

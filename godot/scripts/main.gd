@@ -36,6 +36,7 @@ var build_guide_stage_index: int = 0
 var print_kit_mode: bool = false
 var exploded_amount: float = 0.0
 var cutaway_enabled: bool = false
+var deck_folded: bool = false
 var envelope_visible: bool = true
 var inspected_part_name: String = ""
 var inspected_fixture_name: String = ""
@@ -114,6 +115,7 @@ func _connect_hud() -> void:
 	)
 	_hud.exploded_changed.connect(func(v: float): set_exploded(v))
 	_hud.cutaway_toggled.connect(func(on: bool): set_cutaway(on))
+	_hud.fold_deck_toggled.connect(func(on: bool): set_deck_folded(on, false))
 	_hud.envelope_toggled.connect(func(on: bool): set_envelope_visible(on))
 	_hud.airflow_toggled.connect(func(on: bool):
 		_airflow.set_airflow_visible(on)
@@ -273,10 +275,35 @@ func _apply_build_guide_stage() -> void:
 	)
 
 
+func _active_machine_is_foldable() -> bool:
+	var mdata: Dictionary = machines_by_id.get(active_machine_id, {})
+	var sim_t: Dictionary = mdata.get("sim_tuning", {})
+	return bool(sim_t.get("foldable_deck", false))
+
+
+func _clear_deck_fold(snap: bool = true) -> void:
+	deck_folded = false
+	if _cycle != null:
+		_cycle.set_fault("deck_stowed", false)
+	for r in _rigs.values():
+		(r as MachineRigScript).set_deck_folded(false, snap)
+
+
+func set_deck_folded(enabled: bool, snap: bool = false) -> void:
+	if enabled and (not _active_machine_is_foldable() or _is_static_mode() or showroom_mode):
+		return
+	deck_folded = enabled
+	_cycle.set_fault("deck_stowed", deck_folded)
+	if _rigs.has(active_machine_id):
+		(_rigs[active_machine_id] as MachineRigScript).set_deck_folded(deck_folded, snap)
+	_sync_hud()
+
+
 func select_machine(mid: String, snap_camera: bool = false) -> void:
 	if not machines_by_id.has(mid):
 		return
 	active_machine_id = mid
+	_clear_deck_fold(true)
 	inspected_part_name = ""
 	for r in _rigs.values():
 		(r as MachineRigScript).set_selected_part("")
@@ -306,6 +333,7 @@ func select_machine(mid: String, snap_camera: bool = false) -> void:
 func set_showroom_mode(enabled: bool, snap_camera: bool = false) -> void:
 	showroom_mode = enabled
 	if enabled:
+		_clear_deck_fold(true)
 		test_rig_mode = false
 		build_guide_mode = false
 		print_kit_mode = false
@@ -330,6 +358,7 @@ func set_test_rig_mode(enabled: bool, layout: String = "standalone", snap_camera
 	if layout in ["standalone", "d02_overlay", "d05_overlay"]:
 		test_rig_layout = layout
 	if test_rig_mode:
+		_clear_deck_fold(true)
 		showroom_mode = false
 		build_guide_mode = false
 		print_kit_mode = false
@@ -361,6 +390,7 @@ func set_test_rig_mode(enabled: bool, layout: String = "standalone", snap_camera
 func set_build_guide_mode(enabled: bool, snap_camera: bool = false) -> void:
 	build_guide_mode = enabled
 	if build_guide_mode:
+		_clear_deck_fold(true)
 		showroom_mode = false
 		test_rig_mode = false
 		print_kit_mode = false
@@ -404,6 +434,7 @@ func step_build_guide_stage(delta: int) -> void:
 func set_print_kit_mode(enabled: bool, snap_camera: bool = false) -> void:
 	print_kit_mode = enabled
 	if print_kit_mode:
+		_clear_deck_fold(true)
 		showroom_mode = false
 		test_rig_mode = false
 		build_guide_mode = false
@@ -614,7 +645,9 @@ func _sync_hud() -> void:
 		build_guide_mode,
 		build_guide_stage_index,
 		bg_total,
-		print_kit_mode
+		print_kit_mode,
+		deck_folded,
+		_active_machine_is_foldable()
 	)
 	_hud.update_state(
 		machines_by_id[active_machine_id],
@@ -701,6 +734,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			set_exploded(0.0 if exploded_amount > 0.1 else 0.75)
 		KEY_X:
 			set_cutaway(not cutaway_enabled)
+		KEY_F:
+			if _active_machine_is_foldable() and not _is_static_mode() and not showroom_mode:
+				set_deck_folded(not deck_folded, false)
 		KEY_R:
 			_reset_camera(false)
 

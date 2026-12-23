@@ -409,7 +409,7 @@ func _init() -> void:
 
 	pick_rig.queue_free()
 
-	# Wave 7A: PrintableKitViewer (8-part printable_stls_kit.glb + 250x210x210 mm FDM cage)
+	# Wave 8A: PrintableKitViewer (12-part printable_stls_kit.glb + 250x210x210 mm FDM cage)
 	var pkit_script = load("res://scripts/printable_kit_viewer.gd")
 	_assert_true(pkit_script != null, "res://scripts/printable_kit_viewer.gd must exist")
 	if pkit_script != null:
@@ -417,7 +417,7 @@ func _init() -> void:
 		root.add_child(pv)
 		var loaded_pkit: bool = pv.load_kit(catalog.get("printable_kit", {}))
 		_assert_true(loaded_pkit, "PrintableKitViewer must load printable_stls_kit.glb")
-		_assert_true(pv.get_part_count() == 8, "PrintableKitViewer must bind all 8 desktop-FDM parts")
+		_assert_true(pv.get_part_count() == 12, "PrintableKitViewer must bind all 12 desktop-FDM parts, got %d" % pv.get_part_count())
 		_assert_true(pv.has_build_volume_cage(), "PrintableKitViewer must render 250x210x210 mm FDM cage")
 		var latch_box: AABB = pv.get_part_aabb_world("d05_weight_interlock_latch_14mm")
 		_assert_true(
@@ -425,17 +425,25 @@ func _init() -> void:
 			"d05_weight_interlock_latch_14mm must sit on Y=0 build plate, got %.4f" % latch_box.position.y
 		)
 		var hit_part: String = pv.pick_part_by_ray(
-			Vector3(-0.245, 2.0, -0.135),
+			Vector3(-0.250, 2.0, -0.200),
 			Vector3(0.0, -1.0, 0.0)
 		)
 		_assert_true(
 			hit_part == "d05_weight_interlock_latch_14mm",
 			"PrintableKitViewer ray-pick expected d05_weight_interlock_latch_14mm, got '%s'" % hit_part
 		)
-		pv.set_selected_part("d05_weight_interlock_latch_14mm")
+		var hit_d03: String = pv.pick_part_by_ray(
+			Vector3(-0.060, 2.0, 0.0),
+			Vector3(0.0, -1.0, 0.0)
+		)
 		_assert_true(
-			pv.selected_part_name == "d05_weight_interlock_latch_14mm",
-			"PrintableKitViewer set_selected_part tracks selected part"
+			hit_d03 == "d03_stow_interlock_cam_bracket",
+			"PrintableKitViewer D03 ray-pick expected d03_stow_interlock_cam_bracket, got '%s'" % hit_d03
+		)
+		pv.set_selected_part("d03_stow_interlock_cam_bracket")
+		_assert_true(
+			pv.selected_part_name == "d03_stow_interlock_cam_bracket",
+			"PrintableKitViewer set_selected_part tracks selected D03 part"
 		)
 		pv.queue_free()
 
@@ -587,6 +595,17 @@ func _process(_dt: float) -> bool:
 		_assert_true(bg_txt.contains("FJ-D02-04"), "Build Guide HUD displays synced fastener FJ-D02-04")
 		_assert_true(bg_txt.contains("d02_wash_nozzle_manifold_block"), "Build Guide HUD displays printable STL")
 
+		# Wave 8A: Switch to D03 in Build Guide mode -> 7 stages, synced to FJ-D03-01 & d03_french_cleat_wall_bar
+		_main_node.select_machine("d03", true)
+		_assert_true(_main_node.build_guide_mode, "Switching D02 -> D03 keeps Build Guide mode active")
+		_assert_true(_main_node.build_guide_stage_index == 0, "Switching to D03 resets stage index to 0")
+		var d03_bg_txt: String = _main_node._hud._inspector_body.text
+		_assert_true(d03_bg_txt.contains("STG-D03-01"), "D03 Build Guide shows STG-D03-01, got: %s" % d03_bg_txt)
+		_assert_true(d03_bg_txt.contains("FJ-D03-01"), "D03 Build Guide displays synced wall-stud fastener FJ-D03-01")
+		for _s in range(10):
+			_main_node.step_build_guide_stage(1)
+		_assert_true(_main_node.build_guide_stage_index == 6, "D03 Build Guide clamps cleanly at Stage 7 (index 6)")
+
 		# Switch to D05 in Build Guide mode -> 7 stages, starts at Stage 1
 		_main_node.select_machine("d05", true)
 		_assert_true(_main_node.build_guide_mode, "Switching D02 -> D05 keeps Build Guide mode active")
@@ -653,6 +672,38 @@ func _process(_dt: float) -> bool:
 			_main_node._process(0.1)
 		_assert_true(_main_node._cycle.dog_present and _main_node._rigs["d02"]._dog_anim.visible, "Critical #1: toggling Test Rig off restores visible dog")
 
+		# Wave 8A: D03 interactive Fold / Stow Deck (Key F) + STOW1 Hardware-STO interlock
+		_assert_true(_main_node.has_method("set_deck_folded"), "MainSimulator must implement set_deck_folded()")
+		if _main_node.has_method("set_deck_folded"):
+			_main_node._switch_to_single_machine("d02", true)
+			_assert_true(_main_node._hud._fold_deck_btn.disabled, "Fold/Stow button must be disabled on non-foldable D02")
+			_main_node._switch_to_single_machine("d03", true)
+			_main_node.set_dog_size("medium_22kg")
+			_assert_true(not _main_node._hud._fold_deck_btn.disabled, "Fold/Stow button must be enabled on foldable D03")
+			_main_node._cycle.request_phase("WASH_AND_DRY")
+			_main_node._process(0.1)
+			_assert_true(_main_node._cycle.wash_active, "Precondition: D03 unoccupied WASH_AND_DRY active before folding")
+			_main_node.set_deck_folded(true, true)
+			_main_node._process(0.1)
+			_assert_true(_main_node.deck_folded, "D03 deck_folded active")
+			_assert_true(_main_node._cycle.interlock_blocked, "STOW1 fold interlock must set interlock_blocked=true")
+			_assert_true(_main_node._cycle.interlock_reason.contains("STOW1"), "STOW1 reason displayed in HUD/cycle")
+			_assert_true(not _main_node._cycle.wash_active and not _main_node._cycle.gate_open, "STOW1 must cut MIST_V & GATE_M immediately")
+			_assert_true(_main_node._cycle.power_draw_w <= 25.0, "STOW1 must drop actuators to 0 W (standby+fan <= 25 W), got %.1f" % _main_node._cycle.power_draw_w)
+			_assert_true(not _main_node._rigs["d03"].is_animated_dog_active(), "Folded D03 must hide animated dog")
+			_assert_true(
+				absf(_main_node._rigs["d03"]._parts["belt"].rotation.z) > 1.35,
+				"Folded D03 belt must rotate ~88 deg upright (rad > 1.35), got %.3f" % _main_node._rigs["d03"]._parts["belt"].rotation.z
+			)
+			_main_node.set_deck_folded(false, true)
+			_main_node._cycle.request_phase("WALK")
+			for _k in range(6):
+				_main_node._process(0.1)
+			_assert_true(not _main_node.deck_folded, "Unfolding clears deck_folded")
+			_assert_true(not _main_node._cycle.interlock_blocked, "Unfolding clears STOW1 interlock")
+			_assert_true(absf(_main_node._rigs["d03"]._parts["belt"].rotation.z) < 0.05, "Unfolded D03 belt returns flat")
+			_assert_true(_main_node._rigs["d03"]._dog_anim.visible, "Unfolded D03 restores visible dog on WALK")
+
 	_main_node.queue_free()
 	_finish()
 	return false
@@ -660,7 +711,7 @@ func _process(_dt: float) -> bool:
 
 func _finish() -> void:
 	if _failures.is_empty():
-		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures + 8 FDM printables bound, all cycle, safety interlock, Build Guide, Print Kit, HUD & ray-pick assertions passed.")
+		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures + 12 FDM printables bound, all cycle, safety interlock, D03 fold/STOW1, Build Guide, Print Kit, HUD & ray-pick assertions passed.")
 		quit(0)
 	else:
 		printerr("GODOT HEADLESS VERIFY FAILED (%d failures)" % _failures.size())

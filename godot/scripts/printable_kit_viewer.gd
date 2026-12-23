@@ -1,7 +1,7 @@
 class_name PrintableKitViewer
 extends Node3D
-## Loads and displays the OpenSCAD-compiled 8-part desktop-FDM printable prototype kit
-## (res://assets/models/printable_stls_kit.glb) on a studio workshop platter (Y = 0),
+## Loads and displays the OpenSCAD-compiled 12-part desktop-FDM printable prototype kit
+## (res://assets/models/printable_stls_kit.glb) on a 3x4 studio workshop platter (Y = 0),
 ## surrounded by a crisp 250 x 210 x 210 mm desktop-FDM build-volume wireframe envelope.
 ## Supports ray-pick selection and non-destructive cyan highlight for the HUD Inspector.
 
@@ -12,6 +12,10 @@ const PART_ORDER := [
 	"d02_underbelt_glide_rail_clip",
 	"d02_wash_nozzle_manifold_block",
 	"d02_load_cell_isolation_mount",
+	"d03_40cfm_radial_impeller_190mm",
+	"d03_stow_interlock_cam_bracket",
+	"d03_compact_mist_nozzle_block",
+	"d03_fold_latch_detent_housing",
 	"d05_weight_interlock_latch_14mm",
 	"d05_curved_glide_rail_segment",
 	"d05_eddy_caliper_magnet_carrier",
@@ -23,6 +27,10 @@ const SHORT_LABELS := {
 	"d02_underbelt_glide_rail_clip": "D02 Rail Clip",
 	"d02_wash_nozzle_manifold_block": "D02 Wash Block",
 	"d02_load_cell_isolation_mount": "D02 Load Mount",
+	"d03_40cfm_radial_impeller_190mm": "D03 40CFM Rotor",
+	"d03_stow_interlock_cam_bracket": "D03 STOW1 Cam",
+	"d03_compact_mist_nozzle_block": "D03 Mist Block",
+	"d03_fold_latch_detent_housing": "D03 Fold Latch",
 	"d05_weight_interlock_latch_14mm": "D05 14mm Latch",
 	"d05_curved_glide_rail_segment": "D05 Curved Rail",
 	"d05_eddy_caliper_magnet_carrier": "D05 Eddy Caliper",
@@ -117,6 +125,14 @@ func _collect_mesh_instances(node: Node) -> Array[MeshInstance3D]:
 	return out
 
 
+func _machine_label_color(mid: String) -> Color:
+	if mid == "d05":
+		return Color(0.98, 0.76, 0.36, 1.0)
+	if mid == "d03":
+		return Color(0.34, 0.94, 0.66, 1.0)
+	return Color(0.45, 0.90, 0.98, 1.0)
+
+
 func _attach_part_label(pname: String, node: Node3D) -> void:
 	var meta: Dictionary = _parts_meta.get(pname, {})
 	var b: Dictionary = meta.get("bounds_mm", {})
@@ -124,22 +140,25 @@ func _attach_part_label(pname: String, node: Node3D) -> void:
 	var extra_h: float = 0.0
 	if pname == "d02_underbelt_glide_rail_clip":
 		extra_h = 0.030
+	elif pname == "d03_stow_interlock_cam_bracket":
+		extra_h = 0.034
+	elif pname == "d03_fold_latch_detent_housing":
+		extra_h = 0.022
 	elif pname == "d05_curved_glide_rail_segment":
-		extra_h = 0.056
+		extra_h = 0.032
 	elif pname == "d02_load_cell_isolation_mount":
 		extra_h = 0.022
 	elif pname == "d05_eddy_caliper_magnet_carrier":
-		extra_h = 0.010
+		extra_h = 0.012
 
 	var lbl := Label3D.new()
 	lbl.text = str(SHORT_LABELS.get(pname, pname))
 	lbl.font_size = 15
-	lbl.pixel_size = 0.00122
+	lbl.pixel_size = 0.00118
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lbl.outline_size = 5
 	lbl.outline_modulate = Color(0.04, 0.06, 0.09, 0.95)
-	var is_d05: bool = str(meta.get("machine_id", "d02")) == "d05"
-	lbl.modulate = Color(0.98, 0.76, 0.36, 1.0) if is_d05 else Color(0.45, 0.90, 0.98, 1.0)
+	lbl.modulate = _machine_label_color(str(meta.get("machine_id", "d02")))
 	lbl.position = Vector3(0.0, h_m + extra_h, 0.0)
 	node.add_child(lbl)
 	_labels[pname] = lbl
@@ -149,7 +168,7 @@ func _build_workshop_platter() -> void:
 	_platter_mat = MeshInstance3D.new()
 	_platter_mat.name = "WorkshopPlatter"
 	var box := BoxMesh.new()
-	box.size = Vector3(0.84, 0.006, 0.56)
+	box.size = Vector3(0.86, 0.006, 0.68)
 	_platter_mat.mesh = box
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.11, 0.14, 0.19, 1.0)
@@ -203,7 +222,7 @@ func _build_fdm_volume_cage() -> void:
 	_cage_label.outline_size = 5
 	_cage_label.outline_modulate = Color(0.04, 0.06, 0.09, 0.95)
 	_cage_label.modulate = Color(0.36, 0.96, 0.72, 1.0)
-	_cage_label.position = Vector3(0.0, hy + 0.028, 0.0)
+	_cage_label.position = Vector3(0.0, hy + 0.056, 0.0)
 	_build_volume_cage.add_child(_cage_label)
 	add_child(_build_volume_cage)
 
@@ -339,9 +358,8 @@ func set_selected_part(pname: String) -> void:
 				mi.set_surface_override_material(0, orig)
 		if _labels.has(fname):
 			var lbl: Label3D = _labels[fname]
-			var is_d05: bool = str(_parts_meta.get(fname, {}).get("machine_id", "d02")) == "d05"
 			if is_sel:
 				lbl.modulate = Color(1.0, 0.92, 0.30, 1.0)
 			else:
-				lbl.modulate = Color(0.98, 0.76, 0.36, 1.0) if is_d05 else Color(0.45, 0.90, 0.98, 1.0)
+				lbl.modulate = _machine_label_color(str(_parts_meta.get(fname, {}).get("machine_id", "d02")))
 	_update_cage_position()
