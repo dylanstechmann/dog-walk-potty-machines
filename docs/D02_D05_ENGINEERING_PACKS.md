@@ -23,8 +23,8 @@
 | [`d01_rear_sump_funnel_blank.dxf`](../fabrication/d01/d01_rear_sump_funnel_blank.dxf) | `stainless_304` | `2.0 mm` | `1` | `560.0 × 360.0` | `10` | Sloped rear under-dock 304 stainless funnel blank with Ø48 mm sealed urine-bottle quick-disconnect port |
 | [`d01_rear_potty_relief_grate.dxf`](../fabrication/d01/d01_rear_potty_relief_grate.dxf) | `stainless_304` | `3.0 mm` | `1` | `548.0 × 320.0` | `11` | 6-slot 304 stainless stationary rear relief grate (0.069 m^2 open area for 0.308 m/s inward capture draw at 45 CFM) |
 | [`d01_carbon_plenum_baffle.dxf`](../fabrication/d01/d01_carbon_plenum_baffle.dxf) | `aluminum_5052` | `3.0 mm` | `1` | `320.0 × 260.0` | `10` | Rear carbon filter bulkhead baffle with Ø180 mm 45 CFM radial impeller intake port |
-| [`d01_tpe_birch_slat_core.dxf`](../fabrication/d01/d01_tpe_birch_slat_core.dxf) | `baltic_birch_12mm_sealed` | `12.0 mm` | `20` | `560.0 × 38.5` | `5` | 12 mm sealed Baltic birch walking slat core (2 mm vulcanized TPE tread; 3.5 mm nominal gap on 42 mm pitch) |
-| [`d01_rear_splash_guard_panel.dxf`](../fabrication/d01/d01_rear_splash_guard_panel.dxf) | `polycarbonate_6mm` | `6.0 mm` | `2` | `600.0 × 460.0` | `7` | Removable 600 mm-tall polycarbonate side leg-lift splash panel with bottom curb mounting slots |
+| [`d01_tpe_birch_slat_core.dxf`](../fabrication/d01/d01_tpe_birch_slat_core.dxf) | `baltic_birch_12mm_sealed` | `12.0 mm` | `42` | `560.0 × 38.5` | `5` | 12 mm sealed Baltic birch walking slat core (full 42-slat continuous track loop; 2 mm vulcanized TPE tread; 3.5 mm nominal gap on 42 mm pitch) |
+| [`d01_rear_splash_guard_panel.dxf`](../fabrication/d01/d01_rear_splash_guard_panel.dxf) | `polycarbonate_6mm` | `6.0 mm` | `2` | `460.0 × 600.0` | `7` | Removable 460 mm-wide x 600 mm-tall polycarbonate side leg-lift splash panel with bottom curb mounting slots |
 
 ## D02 Under-Deck Washdown Belt (Home Flagship)
 

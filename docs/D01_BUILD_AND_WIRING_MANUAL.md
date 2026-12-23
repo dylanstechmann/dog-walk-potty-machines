@@ -53,8 +53,8 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 | Linkage ID | Net ID | From -> To | Mechanism | Preload / Clearance | Tol / Joint | Verification |
 |---|---|---|---|---|---|---|
 | `LK-D01-01` | `NET-D01-PASS` | `GATE_M -> SPR_BRK` | Dual stainless torsion return springs on rear rotary odor drum snapping flush against 6 mm Shore-50A EPDM gasket when GATE_M de-energizes | 2.20 mm nominal EPDM compression (1.45..2.95 mm WC); <= 0.50 s fail-closed return on AC mains loss | `TS-D01-03` / `FJ-D01-04` | Pull AC plug with drum held open at 90 deg; verify drum snaps sealed <= 0.50 s and grips paper feeler uniformly (CTP-03). |
-| `LK-D01-02` | `NET-D01-PASS` | `GATE_M -> SPR_BRK` | Passive magnetic eddy drag caliper on front Ø96 mm aluminum slat-mill drum roller bringing unloaded coasting slats smoothly to rest | 0.000..+0.036 mm H7 6202-2RS bearing slip fit; 1.6 m/s unloaded deck coasts to 0.0 m/s <= 0.50 s with zero drive motor | `TS-D01-02` / `FJ-D01-03` | Spin dog-paced deck by hand to 1.6 m/s and verify smooth, quiet coast stop <= 0.50 s without jerky brake lockup. |
-| `LK-D01-03` | `NET-D01-PASS` | `SPR_BRK -> SPR_BRK` | Rev C twin curved under-slat POM-C glide rails (Y=+/-93.35 mm, 186.7 mm clear span) + modular slat-end shroud clips (d01_slat_end_shroud_clip) | <= 3.50 mm nominal / <= 3.95 mm WC inter-slat gap; reduces 45 kg 2g slat bending SF from 0.82x to 4.11x | `TS-D01-01` / `FJ-D01-02` | Verify 4.0 mm paw-pinch no-go blade is rejected across all 20 slats and rails clear belt return slats by > 30 mm (CTP-02). |
+| `LK-D01-02` | `NET-D01-PASS` | `GATE_M -> SPR_BRK` | Passive magnetic eddy drag caliper on front Ø68 mm aluminum slat-mill drum roller bringing unloaded coasting slats smoothly to rest | 0.000..+0.036 mm H7 6202-2RS bearing slip fit; 1.6 m/s unloaded deck coasts to 0.0 m/s <= 0.50 s with zero drive motor | `TS-D01-02` / `FJ-D01-03` | Spin dog-paced deck by hand to 1.6 m/s and verify smooth, quiet coast stop <= 0.50 s without jerky brake lockup. |
+| `LK-D01-03` | `NET-D01-PASS` | `SPR_BRK -> SPR_BRK` | Rev C twin curved under-slat POM-C glide rails (Y=+/-93.35 mm, 186.7 mm clear span) + modular slat-end shroud clips (d01_slat_end_shroud_clip) | <= 3.50 mm nominal / <= 3.95 mm WC inter-slat gap; reduces 45 kg 2g slat bending SF from 0.82x to 4.11x | `TS-D01-01` / `FJ-D01-02` | Verify 4.0 mm paw-pinch no-go blade is rejected across all 42 continuous-loop slats and rails clear belt return slats by > 30 mm (CTP-02). |
 | `LK-D01-04` | `NET-D01-PASS` | `SPR_BRK -> SPR_BRK` | Twin 15 N calibrated magnetic breakaway side-rail tether clips (d01_tether_breakaway_clip_15n) + rear wall anti-tip tether bracket | 50.0 mm nominal residential doorway pass-through margin (W=700 mm <= 760 mm); 3.24x freestanding lateral tip SF | `TS-D01-06` / `FJ-D01-05` | Pull-test magnetic tether clip release near ~15 N assumption and confirm rear wall anti-tip bracket torque at 6.0 N*m. |
 
 ## 4. Pre-Power Multimeter Safety Gates
@@ -80,15 +80,15 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 2. Bolt side rails to 3030 base extrusions, front ramp, and stationary tether arch via FJ-D01-01 (16x M6x16 @ 8.0 N*m) verifying overall width <= 700 mm (50 mm doorway margin, TS-D01-06).
 3. Fasten Rev C transverse tie-bars (X=-125, +545, Z=184 mm), front riser pedestals, twin curved POM-C glide rails (Y=+/-93.35 mm, 186.7 mm span), and 6x d01_slat_end_shroud_clip units via FJ-D01-02 @ 8.0 N*m.
 
-### Stage 2 (`STG-D01-02`): 6202-2RS Drum Rollers, Passive Magnetic Drag Brake & 20 Walking Slats
+### Stage 2 (`STG-D01-02`): 6202-2RS Drum Rollers, Passive Magnetic Drag Brake & 42 Walking Slats
 
 - **DXF Plates:** `d01_tpe_birch_slat_core.dxf`
 - **Fastener Torques (synced to `bench-prototype-pack.json`):** **FJ-D01-03** (`8x` M6x25 A4-70 stainless SHCS + nyloc nuts @ **`9.0 N·m`**)
 - **Tolerance Checks:** **TS-D01-02** (nom `0.018 mm`, WC `[0.000, 0.036] mm`); **TS-D01-01** (nom `3.500 mm`, WC `[3.050, 3.950] mm`)
 
 1. Slip-fit 6202-2RS sealed bearings into the unilateral H7 Ø35 mm side-chassis bores (0.000..+0.036 mm WC fit, TS-D01-02) and secure retainers via FJ-D01-03 @ 9.0 N*m.
-2. Mount front/rear Ø96 mm passive aluminum drum rollers with the passive magnetic drag brake caliper on the front roller (LK-D01-02; zero belt drive motor).
-3. Assemble 20 marine-sealed birch core slats (d01_tpe_birch_slat_core.dxf + 2 mm vulcanized TPE tread) on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D01-01; LK-D01-03).
+2. Mount front/rear Ø68 mm passive aluminum drum rollers with the passive magnetic drag brake caliper on the front roller (LK-D01-02; zero belt drive motor).
+3. Assemble 42 marine-sealed birch core slats (d01_tpe_birch_slat_core.dxf + 2 mm vulcanized TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D01-01; LK-D01-03).
 
 ### Stage 3 (`STG-D01-03`): Rear Sloped Sump Funnel, Spring-Closed Rotary Drum & Twist-Bagger Drawer
 
@@ -99,7 +99,7 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 
 1. Seat the 2 mm 304 SS rear sump funnel (d01_rear_sump_funnel_blank.dxf) and bolt d01_twist_bagger_funnel_collar beneath the rotary drum drop chute.
 2. Mount GATE_M 24 V planetary gearmotor and dual torsion return springs (SPR_BRK) via FJ-D01-04 @ 4.8 N*m, adjusting the 6 mm EPDM perimeter seal to 2.20 mm compression (TS-D01-03; LK-D01-01).
-3. Install the 86 mm slide-out twist-bagger + urine bottle drawer in the 90 mm chassis bay (4.0 mm nominal clearance, TS-D01-05), under-dock rinse bar with thermally bonded 40 C TFUSE1, and 3 mm 304 SS relief grate (d01_rear_potty_relief_grate.dxf).
+3. Install the 80 mm slide-out twist-bagger + urine bottle drawer in the 84 mm chassis bay (4.0 mm nominal clearance, TS-D01-05), under-dock rinse bar with thermally bonded 40 C TFUSE1, and 3 mm 304 SS relief grate (d01_rear_potty_relief_grate.dxf).
 
 ### Stage 4 (`STG-D01-04`): Rear 45 CFM Carbon Plenum Baffle, Ø168 mm Radial Impeller & 1.2 kg Carbon Bed
 

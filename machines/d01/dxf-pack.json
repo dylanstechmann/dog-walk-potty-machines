@@ -85,7 +85,7 @@
       "title": "Birch Walking Slat Core",
       "material": "baltic_birch_12mm_sealed",
       "thickness_mm": 12.0,
-      "qty": 20,
+      "qty": 42,
       "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
       "nominal_width_mm": 560.0,
       "nominal_height_mm": 38.5,
@@ -94,7 +94,7 @@
       "expected_loop_count": 5,
       "closed_loop_count": 5,
       "entity_count": 124,
-      "description": "12 mm sealed Baltic birch walking slat core (2 mm vulcanized TPE tread; 3.5 mm nominal gap on 42 mm pitch)"
+      "description": "12 mm sealed Baltic birch walking slat core (full 42-slat continuous track loop; 2 mm vulcanized TPE tread; 3.5 mm nominal gap on 42 mm pitch)"
     },
     {
       "plate_id": "d01_rear_splash_guard_panel",
@@ -103,14 +103,14 @@
       "thickness_mm": 6.0,
       "qty": 2,
       "dxf_path": "fabrication/d01/d01_rear_splash_guard_panel.dxf",
-      "nominal_width_mm": 600.0,
-      "nominal_height_mm": 460.0,
-      "compiled_width_mm": 600.0,
-      "compiled_height_mm": 460.0,
+      "nominal_width_mm": 460.0,
+      "nominal_height_mm": 600.0,
+      "compiled_width_mm": 460.0,
+      "compiled_height_mm": 600.0,
       "expected_loop_count": 7,
       "closed_loop_count": 7,
       "entity_count": 188,
-      "description": "Removable 600 mm-tall polycarbonate side leg-lift splash panel with bottom curb mounting slots"
+      "description": "Removable 460 mm-wide x 600 mm-tall polycarbonate side leg-lift splash panel with bottom curb mounting slots"
     }
   ]
 }

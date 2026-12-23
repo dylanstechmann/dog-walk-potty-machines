@@ -18,6 +18,8 @@ func _init() -> void:
 
 func set_scenario(sc: Dictionary, prog: float) -> void:
 	scenario = sc
+	if is_nan(prog) or is_inf(prog):
+		prog = 0.0
 	progress = clampf(prog, 0.0, 1.0)
 	var sid: String = str(sc.get("scenario_id", ""))
 	var samples: Array = sc.get("trace_samples", [])

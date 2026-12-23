@@ -73,7 +73,7 @@
           "source": "Sealed birch + TPE expansion"
         }
       ],
-      "mitigation": "WC max 3.95 mm stays strictly below the 4.0 mm canine toe/claw pinch ceiling across all 20 slats.",
+      "mitigation": "WC max 3.95 mm stays strictly below the 4.0 mm canine toe/claw pinch ceiling across all 42 continuous-loop slats.",
       "hardware_status": "unmeasured"
     },
     {
@@ -220,16 +220,16 @@
         {
           "name": "chassis_drawer_bay_height",
           "sign": 1,
-          "nominal_mm": 90.0,
+          "nominal_mm": 84.0,
           "tol_mm": 0.3,
-          "source": "d01_chassis_side_rail_plate.dxf 310x90 cutout"
+          "source": "d01_chassis_side_rail_plate.dxf 310x84 cutout (Z=32..116)"
         },
         {
           "name": "waste_drawer_height",
           "sign": -1,
-          "nominal_mm": 86.0,
+          "nominal_mm": 80.0,
           "tol_mm": 0.5,
-          "source": "HDPE twist-bagger tub + silicone gasket"
+          "source": "HDPE twist-bagger tub + silicone gasket (Z=34..114)"
         },
         {
           "name": "slide_rail_play",
@@ -239,7 +239,7 @@
           "source": "Side-pull stainless slide brackets"
         }
       ],
-      "mitigation": "4.00 mm nominal vertical clearance (2.90..5.10 mm WC) prevents binding during tool-free side drawer extraction.",
+      "mitigation": "4.00 mm nominal vertical clearance (2.90..5.10 mm WC) prevents binding during tool-free side drawer extraction while preserving 6 mm clearance beneath the rotary drum.",
       "hardware_status": "unmeasured"
     },
     {
@@ -330,10 +330,10 @@
       "shaft_bending_sf": 9.26,
       "bearing_callout": "6202-2RS sealed deep-groove (C = 7650 N)",
       "bearing_dynamic_rating_c_n": 7650.0,
-      "drum_pitch_diameter_mm": 96.0,
-      "drum_rpm_at_max_speed": 318.3,
+      "drum_pitch_diameter_mm": 68.0,
+      "drum_rpm_at_max_speed": 449.4,
       "bearing_equiv_load_n": 480.97,
-      "bearing_l10h_hours": 210676.9,
+      "bearing_l10h_hours": 149229.5,
       "hardware_status": "unmeasured"
     },
     "tip_stability": {
@@ -349,7 +349,7 @@
     }
   },
   "drive_and_safety_screening": {
-    "belt_drive_rating": "Dog-paced 0 W curved slat-mill deck (20 slats <= 3.5 mm gap) + passive magnetic drag brake (SPR_BRK)",
+    "belt_drive_rating": "Dog-paced 0 W curved slat-mill deck (42 slats <= 3.5 mm gap) + passive magnetic drag brake (SPR_BRK)",
     "psu_rated_power_w": 240.0,
     "steady_walk_power_w": 28.0,
     "concurrent_peak_power_w": 183.0,

@@ -129,6 +129,10 @@ class TestBenchPack(unittest.TestCase):
 
         # D01, D02, D03 & D05 Rev C CAD/DXF redline closure tracking + Minor #3 dynamic Rev C section 6 heading
         self.assertEqual(BENCH_PACK_MACHINES, ("d01", "d02", "d03", "d05"))
+        # Important #2 & #4: D01 roller diameter reconciles to Ø68 mm 3D CAD (roller_r=34) and 84/80 mm drawer bay
+        self.assertAlmostEqual(packs["d01"]["structural_analysis"]["shaft_and_bearing"]["drum_pitch_diameter_mm"], 68.0, places=2)
+        self.assertIn("84", str(packs["d01"]["tolerance_stackups"][4]))
+        self.assertIn("42 slats", packs["d01"]["drive_and_safety_screening"]["belt_drive_rating"])
         for mid in ("d01", "d02", "d03", "d05"):
             self.assertEqual(packs[mid].get("cad_revision"), "rev_c")
             closures = packs[mid].get("rev_b_redline_closures", [])

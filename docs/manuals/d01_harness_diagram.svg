@@ -118,8 +118,8 @@
 <text x="496.0" y="236.5" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">W-D01-10/13 OCC1-&gt;PAW1</text>
 <rect data-role="wire-tag" data-id="TAG-W11" x="425.2" y="350.0" width="141.6" height="18.0" rx="4" fill="#0b111b" fill-opacity="0.96" stroke="#ef4444" stroke-width="1.1"/>
 <text x="496.0" y="362.5" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">W-D01-11/14 -&gt; S12/S22</text>
-<rect data-role="wire-tag" data-id="TAG-TB23" x="431.0" y="481.0" width="130.0" height="18.0" rx="4" fill="#0b111b" fill-opacity="0.96" stroke="#ef4444" stroke-width="1.1"/>
-<text x="496.0" y="493.5" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">W-D01-05/06 TB2-&gt;TB3</text>
+<rect data-role="wire-tag" data-id="TAG-TB23" x="422.3" y="481.0" width="147.4" height="18.0" rx="4" fill="#0b111b" fill-opacity="0.96" stroke="#ef4444" stroke-width="1.1"/>
+<text x="496.0" y="493.5" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">W-D01-09/12 KSAFE1-&gt;TB3</text>
 <rect data-role="wire-tag" data-id="TAG-W15" x="767.7" y="321.0" width="112.6" height="18.0" rx="4" fill="#0b111b" fill-opacity="0.96" stroke="#38bdf8" stroke-width="1.1"/>
 <text x="824.0" y="333.5" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">KSAFE1 -&gt; TB4 Bus</text>
 <rect data-role="wire-tag" data-id="TAG-W17" x="753.2" y="481.0" width="141.6" height="18.0" rx="4" fill="#0b111b" fill-opacity="0.96" stroke="#ef4444" stroke-width="1.1"/>

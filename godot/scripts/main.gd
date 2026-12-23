@@ -38,6 +38,7 @@ var hil_console_mode: bool = false
 var hil_scenario_index: int = 0
 var hil_progress: float = 0.65
 var hil_playing: bool = false
+var hil_material_refresh_count: int = 0
 var exploded_amount: float = 0.0
 var cutaway_enabled: bool = false
 var deck_folded: bool = false
@@ -60,6 +61,8 @@ var _has_saved_live_cycle: bool = false
 var _saved_auto_cycle: bool = true
 var _saved_phase: String = "WALK"
 var _saved_faults: Dictionary = {}
+var _saved_hil_machine_id: String = ""
+var _hil_bound_scenario_id: String = ""
 
 
 func _ready() -> void:
@@ -287,10 +290,12 @@ func _apply_build_guide_stage() -> void:
 
 
 func _clear_all_hil_rigs() -> void:
+	_hil_bound_scenario_id = ""
 	for r in _rigs.values():
 		var rig: MachineRigScript = r
 		rig.set_hil_highlight_parts(false, [])
 		rig.set_fold_angle_direct(0.0)
+		rig.set_gate_angle_direct(0.0)
 
 
 func _active_hil_scenario() -> Dictionary:
@@ -300,25 +305,39 @@ func _active_hil_scenario() -> Dictionary:
 	return _hil_scenarios[hil_scenario_index]
 
 
-func _apply_hil_state(snap_camera: bool = false) -> void:
-	_clear_all_hil_rigs()
+func _update_hil_kinematics() -> void:
 	if not hil_console_mode or _hil_scenarios.is_empty():
 		return
 	var sc := _active_hil_scenario()
-	var target_mid: String = str(sc.get("machine_id", "d02"))
-	if machines_by_id.has(target_mid) and active_machine_id != target_mid:
-		active_machine_id = target_mid
-		_cycle.configure_machine(machines_by_id[target_mid])
 	if _hud != null and _hud._hil_panel != null:
 		_hud._hil_panel.set_scenario(sc, hil_progress)
 	var interp: Dictionary = _hud._hil_panel.get_interpolated_sample() if (_hud != null and _hud._hil_panel != null) else {}
 	var rig: MachineRigScript = _rigs[active_machine_id]
-	rig.set_hil_highlight_parts(true, sc.get("highlight_parts", []))
 	if interp.has("fold_angle_deg"):
 		rig.set_fold_angle_direct(float(interp["fold_angle_deg"]) / 88.0)
 	if interp.has("drum_deg"):
 		rig.set_gate_angle_direct(float(interp["drum_deg"]))
-	_apply_layout()
+
+
+func _apply_hil_state(snap_camera: bool = false) -> void:
+	if not hil_console_mode or _hil_scenarios.is_empty():
+		_hil_bound_scenario_id = ""
+		_clear_all_hil_rigs()
+		return
+	var sc := _active_hil_scenario()
+	var sid: String = str(sc.get("scenario_id", ""))
+	if sid != _hil_bound_scenario_id:
+		_clear_all_hil_rigs()
+		var target_mid: String = str(sc.get("machine_id", "d02"))
+		if machines_by_id.has(target_mid) and active_machine_id != target_mid:
+			active_machine_id = target_mid
+			_cycle.configure_machine(machines_by_id[target_mid])
+		var rig: MachineRigScript = _rigs[active_machine_id]
+		rig.set_hil_highlight_parts(true, sc.get("highlight_parts", []))
+		_hil_bound_scenario_id = sid
+		hil_material_refresh_count += 1
+		_apply_layout()
+	_update_hil_kinematics()
 	if snap_camera:
 		_reset_camera(true)
 
@@ -326,8 +345,11 @@ func _apply_hil_state(snap_camera: bool = false) -> void:
 func set_hil_console_mode(enabled: bool, scenario_idx: int = -1, snap_camera: bool = false) -> void:
 	if enabled and _hil_scenarios.is_empty():
 		return
+	var was_hil: bool = hil_console_mode
 	hil_console_mode = enabled
 	if hil_console_mode:
+		if not was_hil:
+			_saved_hil_machine_id = active_machine_id
 		_clear_deck_fold(true)
 		showroom_mode = false
 		test_rig_mode = false
@@ -349,13 +371,19 @@ func set_hil_console_mode(enabled: bool, scenario_idx: int = -1, snap_camera: bo
 		_enter_static_cycle_pause()
 		if scenario_idx >= 0:
 			hil_scenario_index = clampi(scenario_idx, 0, _hil_scenarios.size() - 1)
+		_hil_bound_scenario_id = ""
 		hil_playing = false
 		_apply_hil_state(snap_camera)
 		if not snap_camera:
 			_reset_camera(false)
 	else:
 		hil_playing = false
+		_hil_bound_scenario_id = ""
 		_clear_all_hil_rigs()
+		if not _saved_hil_machine_id.is_empty() and machines_by_id.has(_saved_hil_machine_id):
+			active_machine_id = _saved_hil_machine_id
+			_cycle.configure_machine(machines_by_id[active_machine_id])
+		_saved_hil_machine_id = ""
 		_restore_live_cycle_if_needed()
 		_apply_layout()
 		_reset_camera(snap_camera)
@@ -380,9 +408,11 @@ func step_hil_scenario(delta: int) -> void:
 
 
 func set_hil_progress(prog: float) -> void:
+	if is_nan(prog) or is_inf(prog):
+		prog = 0.0
 	hil_progress = clampf(prog, 0.0, 1.0)
 	if hil_console_mode:
-		_apply_hil_state(false)
+		_update_hil_kinematics()
 	_sync_hud()
 
 
@@ -911,7 +941,7 @@ func _process(dt: float) -> void:
 	var static_mode: bool = _is_static_mode()
 	if hil_console_mode and hil_playing:
 		hil_progress = fmod(hil_progress + dt * 0.24, 1.0)
-		_apply_hil_state(false)
+		_update_hil_kinematics()
 		_sync_hud()
 		return
 	if not static_mode:

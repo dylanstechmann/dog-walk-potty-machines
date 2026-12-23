@@ -4,7 +4,7 @@
 
 Every tracked 2D DXF plate in `fabrication/d01/`, `fabrication/d02/`, `fabrication/d03/`, and `fabrication/d05/` is expanded by its exact per-unit `qty` and deterministically bin-packed onto standard stock sheets enforcing **`12.0 mm` edge margins** and process kerf (**`2.0 mm`** fiber laser/waterjet for metals, **`6.35 mm`** 1/4-in CNC router for Baltic birch, POM-C, and polycarbonate).
 
-## D01 Stock Sheet Nesting (`6` Sheets · `27` Part Instances · `22.4%` BBox Utilization)
+## D01 Stock Sheet Nesting (`6` Sheets · `49` Part Instances · `27.7%` BBox Utilization)
 
 ![D01 Stock Sheet Nesting](nesting/d01_stock_nesting.svg)
 
@@ -14,7 +14,7 @@ Every tracked 2D DXF plate in `fabrication/d01/`, `fabrication/d02/`, `fabricati
 | `NEST-D01-G02-S01` | 2x4 ft 304 SS Sheet (1220 x 610 x 2 mm) | `stainless_304` | 2.0 | `fiber_laser` | 2.00 | 1 | `27.1%` |
 | `NEST-D01-G03-S01` | 2x4 ft 304 SS Sheet (1220 x 610 x 3 mm) | `stainless_304` | 3.0 | `fiber_laser` | 2.00 | 1 | `23.6%` |
 | `NEST-D01-G04-S01` | 2x4 ft 5052-H32 Sheet (1220 x 610 x 3 mm) | `aluminum_5052` | 3.0 | `fiber_laser` | 2.00 | 1 | `11.2%` |
-| `NEST-D01-G05-S01` | 5x5 ft European Baltic Birch (1525 x 1525 x 12 mm) | `baltic_birch_12mm_sealed` | 12.0 | `cnc_router_1_4in_compression` | 6.35 | 20 | `18.5%` |
+| `NEST-D01-G05-S01` | 5x5 ft European Baltic Birch (1525 x 1525 x 12 mm) | `baltic_birch_12mm_sealed` | 12.0 | `cnc_router_1_4in_compression` | 6.35 | 42 | `38.9%` |
 | `NEST-D01-G06-S01` | 4x4 ft Polycarbonate Half-Sheet (1220 x 1220 x 6 mm) | `polycarbonate_6mm` | 6.0 | `cnc_router_1_4in_o_flute` | 6.35 | 2 | `37.1%` |
 
 ## D02 Stock Sheet Nesting (`7` Sheets · `36` Part Instances · `25.8%` BBox Utilization)

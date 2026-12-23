@@ -16,8 +16,8 @@
   "hardware_status": "unmeasured",
   "bench_measurements": [],
   "total_sheet_count": 6,
-  "total_part_instances": 27,
-  "overall_bbox_utilization_pct": 22.44,
+  "total_part_instances": 49,
+  "overall_bbox_utilization_pct": 27.7,
   "sheets": [
     {
       "sheet_id": "NEST-D01-G01-S01",
@@ -139,8 +139,8 @@
       "sheet_height_mm": 1525.0,
       "edge_margin_mm": 12.0,
       "kerf_mm": 6.35,
-      "part_count": 20,
-      "bbox_utilization_pct": 18.54,
+      "part_count": 42,
+      "bbox_utilization_pct": 38.94,
       "placements": [
         {
           "plate_id": "d01_tpe_birch_slat_core",
@@ -341,6 +341,226 @@
           "placed_width_mm": 560.0,
           "placed_height_mm": 38.5,
           "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 21,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 12.0,
+          "y_mm": 460.5,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 22,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 578.35,
+          "y_mm": 460.5,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 23,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 12.0,
+          "y_mm": 505.35,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 24,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 578.35,
+          "y_mm": 505.35,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 25,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 12.0,
+          "y_mm": 550.2,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 26,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 578.35,
+          "y_mm": 550.2,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 27,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 12.0,
+          "y_mm": 595.05,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 28,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 578.35,
+          "y_mm": 595.05,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 29,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 12.0,
+          "y_mm": 639.9,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 30,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 578.35,
+          "y_mm": 639.9,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 31,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 12.0,
+          "y_mm": 684.75,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 32,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 578.35,
+          "y_mm": 684.75,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 33,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 12.0,
+          "y_mm": 729.6,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 34,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 578.35,
+          "y_mm": 729.6,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 35,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 12.0,
+          "y_mm": 774.45,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 36,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 578.35,
+          "y_mm": 774.45,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 37,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 12.0,
+          "y_mm": 819.3,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 38,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 578.35,
+          "y_mm": 819.3,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 39,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 12.0,
+          "y_mm": 864.15,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 40,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 578.35,
+          "y_mm": 864.15,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 41,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 12.0,
+          "y_mm": 909.0,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 42,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 578.35,
+          "y_mm": 909.0,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
         }
       ]
     },
@@ -365,7 +585,7 @@
           "y_mm": 12.0,
           "placed_width_mm": 600.0,
           "placed_height_mm": 460.0,
-          "rotated_90": false
+          "rotated_90": true
         },
         {
           "plate_id": "d01_rear_splash_guard_panel",
@@ -375,7 +595,7 @@
           "y_mm": 478.35,
           "placed_width_mm": 600.0,
           "placed_height_mm": 460.0,
-          "rotated_90": false
+          "rotated_90": true
         }
       ]
     }

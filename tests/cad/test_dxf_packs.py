@@ -243,6 +243,31 @@ class TestDxfPacks(unittest.TestCase):
         ]
         self.assertEqual(len(d01_180), 1, f"Expected central Ø180 mm intake port on D01 baffle, got {d01_baffle_boxes}")
 
+        # Critical #1 fix: D01 splash guard panel must be 460 mm wide x 600 mm tall (not transposed 600x460),
+        # with bottom drip-curb mounting slots along the 460 mm bottom edge (|X| < 230, Y ~ -276)
+        d01_splash_boxes = _loop_boxes(REPO_ROOT / "fabrication" / "d01" / "d01_rear_splash_guard_panel.dxf")
+        splash_outer = max(d01_splash_boxes, key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
+        self.assertAlmostEqual(splash_outer[2] - splash_outer[0], 460.0, delta=1.0)
+        self.assertAlmostEqual(splash_outer[3] - splash_outer[1], 600.0, delta=1.0)
+        bottom_slots = [
+            ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
+            for b in d01_splash_boxes
+            if 20.0 <= (b[2] - b[0]) <= 24.0 and 6.5 <= (b[3] - b[1]) <= 9.5
+        ]
+        self.assertEqual(len(bottom_slots), 4, f"Expected 4 bottom drip-curb slots on D01 splash panel, got {bottom_slots}")
+        for sx, sy in bottom_slots:
+            self.assertLess(abs(sx), 210.0)
+            self.assertAlmostEqual(sy, -276.0, delta=2.0)
+
+        # Important #2 fix: D01 side rail drawer cutout (310x84) centered at Y=-48 -> Z=32..116 matching 3D drawer Z=34..114
+        d01_bay = [
+            ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
+            for b in d01_side_boxes
+            if 308.0 <= (b[2] - b[0]) <= 312.0 and 82.0 <= (b[3] - b[1]) <= 86.0
+        ]
+        self.assertEqual(len(d01_bay), 1, f"Expected 310x84 drawer bay cutout on D01 side rail, got {d01_bay}")
+        self.assertAlmostEqual(d01_bay[0][1], -48.0, delta=1.0)
+
         d03_cleat_boxes = _loop_boxes(REPO_ROOT / "fabrication" / "d03" / "d03_french_cleat_wall_bar.dxf")
         stud_slots = [
             ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)

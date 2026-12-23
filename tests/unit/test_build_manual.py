@@ -273,6 +273,14 @@ class TestBuildManual(unittest.TestCase):
         # Review Focus #2: D01 TFUSE1 non-shared DIN terminals & MCU1 isolation
         ctx = self.ctx
         base = build_machine_manual("d01", REPO_ROOT, ctx=ctx)
+        # Important #4 & #6: D01 SVG TAG-TB23 accurately names KSAFE1->TB3 STO wires, and manual matches Ø68 mm / 42 slats
+        d01_svg = (REPO_ROOT / "docs" / "manuals" / "d01_harness_diagram.svg").read_text(encoding="utf-8")
+        self.assertNotIn("W-D01-05/06 TB2-&gt;TB3", d01_svg)
+        self.assertIn("W-D01-09/12 KSAFE1-&gt;TB3", d01_svg)
+        d01_text = str(base)
+        self.assertNotIn("Ø96 mm", d01_text)
+        self.assertIn("Ø68 mm", d01_text)
+        self.assertIn("42", str(base["assembly_stages"][1]))
         for mutate in (
             lambda d: [w.__setitem__("via_terminal_block", "TB4:3") for w in d["wiring_harness"] if w["from_component"] == "TFUSE1"],
             lambda d: [w.__setitem__("to_component", "KSAFE1") for w in d["wiring_harness"] if w["from_component"] == "MCU1"],

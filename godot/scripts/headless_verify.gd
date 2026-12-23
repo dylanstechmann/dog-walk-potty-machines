@@ -773,6 +773,19 @@ func _process(_dt: float) -> bool:
 				absf(_main_node._rigs["d03"]._parts["belt"].rotation.z) > 1.35,
 				"Review Focus #1: HIL-10 progress=1.0 drives D03 belt to +88 deg, got %.3f" % _main_node._rigs["d03"]._parts["belt"].rotation.z
 			)
+			# Important #9 (NaN guard): NaN/INF progress must clamp safely to 0.0 (never propagate NaN)
+			_main_node._hud._hil_panel.set_scenario(_main_node._active_hil_scenario(), NAN)
+			_assert_true(not is_nan(_main_node._hud._hil_panel.progress) and is_equal_approx(_main_node._hud._hil_panel.progress, 0.0), "HILConsolePanel must reject NaN progress")
+			# Important #7b: continuous playback frames must NOT churn rig materials across all 6 rigs
+			_main_node.set_hil_progress(0.1)
+			var refresh_before: int = int(_main_node.get("hil_material_refresh_count")) if _main_node.get("hil_material_refresh_count") != null else -1
+			_assert_true(refresh_before > 0, "MainSimulator must track hil_material_refresh_count")
+			_main_node.set_hil_playing(true)
+			for _play_i in range(5):
+				_main_node._process(0.1)
+			var refresh_after: int = int(_main_node.get("hil_material_refresh_count")) if _main_node.get("hil_material_refresh_count") != null else -1
+			_assert_true(refresh_after == refresh_before, "Important #7: HIL playback must not churn rig materials per frame (%d -> %d)" % [refresh_before, refresh_after])
+			_main_node.set_hil_playing(false)
 			# Switch to HIL-13 (index 12: D01 AC loss spring-return rotary drum 90->0 deg)
 			_main_node.select_hil_scenario(12, true)
 			_assert_true(_main_node.active_machine_id == "d01", "HIL-13 switches 3D stage to D01")
@@ -780,9 +793,10 @@ func _process(_dt: float) -> bool:
 			_assert_true(absf(_main_node._rigs["d01"]._parts["potty_gate"].rotation.z) > 1.2, "HIL-13 t=0 shows rotary drum open ~90 deg")
 			_main_node.set_hil_progress(1.0)
 			_assert_true(absf(_main_node._rigs["d01"]._parts["potty_gate"].rotation.z) < 0.05, "HIL-13 t=100% snaps drum sealed to 0 deg")
-			# Exit HIL Console -> resets D03 fold to 0 deg and restores saved live cycle
+			# Exit HIL Console -> resets D03 fold to 0 deg, restores pre-HIL machine_id ("d02"), and restores saved live cycle
 			_main_node.set_hil_console_mode(false, 0, true)
 			_assert_true(not _main_node.hil_console_mode, "HIL Console exited cleanly")
+			_assert_true(_main_node.active_machine_id == "d02", "Important #7: exiting HIL restores pre-HIL machine_id (d02), got %s" % _main_node.active_machine_id)
 			_assert_true(absf(_main_node._rigs["d03"]._parts["belt"].rotation.z) < 0.05, "Review Focus #1: exiting HIL resets D03 fold to 0 deg")
 			for _step_i in range(12):
 				_main_node._process(0.1)

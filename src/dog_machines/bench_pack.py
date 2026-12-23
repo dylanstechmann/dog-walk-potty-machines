@@ -1341,7 +1341,7 @@ def _build_d01_pack(
             ],
             allowed_min_mm=1.50,
             allowed_max_mm=4.00,
-            mitigation="WC max 3.95 mm stays strictly below the 4.0 mm canine toe/claw pinch ceiling across all 20 slats.",
+            mitigation="WC max 3.95 mm stays strictly below the 4.0 mm canine toe/claw pinch ceiling across all 42 continuous-loop slats.",
         ),
         compute_tolerance_stackup(
             stack_id="TS-D01-02",
@@ -1381,13 +1381,13 @@ def _build_d01_pack(
             stack_id="TS-D01-05",
             title="Rear Twist-Bagger & Urine-Bottle Waste Drawer Vertical Bay Clearance",
             contributors=[
-                StackContributor("chassis_drawer_bay_height", +1, 90.00, 0.30, "d01_chassis_side_rail_plate.dxf 310x90 cutout"),
-                StackContributor("waste_drawer_height", -1, 86.00, 0.50, "HDPE twist-bagger tub + silicone gasket"),
+                StackContributor("chassis_drawer_bay_height", +1, 84.00, 0.30, "d01_chassis_side_rail_plate.dxf 310x84 cutout (Z=32..116)"),
+                StackContributor("waste_drawer_height", -1, 80.00, 0.50, "HDPE twist-bagger tub + silicone gasket (Z=34..114)"),
                 StackContributor("slide_rail_play", +1, 0.00, 0.30, "Side-pull stainless slide brackets"),
             ],
             allowed_min_mm=1.50,
             allowed_max_mm=7.50,
-            mitigation="4.00 mm nominal vertical clearance (2.90..5.10 mm WC) prevents binding during tool-free side drawer extraction.",
+            mitigation="4.00 mm nominal vertical clearance (2.90..5.10 mm WC) prevents binding during tool-free side drawer extraction while preserving 6 mm clearance beneath the rotary drum.",
         ),
         compute_tolerance_stackup(
             stack_id="TS-D01-06",
@@ -1437,7 +1437,7 @@ def _build_d01_pack(
         overhang_mm=24.0,
         bearing_code="6202-2RS sealed deep-groove (C = 7650 N)",
         bearing_c_n=7650.0,
-        drum_dia_mm=96.0,
+        drum_dia_mm=68.0,
         max_speed_mps=float(profile["mechanics"]["max_belt_speed_mps"]),
         belt_pretension_n=200.0,
         dog_dynamic_load_n=dyn_n,
@@ -1462,7 +1462,7 @@ def _build_d01_pack(
     ebct_s = bed_vol_m3 / q_m3s
 
     drive_safety = {
-        "belt_drive_rating": "Dog-paced 0 W curved slat-mill deck (20 slats <= 3.5 mm gap) + passive magnetic drag brake (SPR_BRK)",
+        "belt_drive_rating": "Dog-paced 0 W curved slat-mill deck (42 slats <= 3.5 mm gap) + passive magnetic drag brake (SPR_BRK)",
         "psu_rated_power_w": 240.0,
         "steady_walk_power_w": 28.0,
         "concurrent_peak_power_w": 183.0,

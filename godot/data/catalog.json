@@ -550,7 +550,7 @@
           {
             "stage_num": 2,
             "stage_id": "STG-D01-02",
-            "title": "6202-2RS Drum Rollers, Passive Magnetic Drag Brake & 20 Walking Slats",
+            "title": "6202-2RS Drum Rollers, Passive Magnetic Drag Brake & 42 Walking Slats",
             "active_parts": [
               "belt"
             ],
@@ -600,8 +600,8 @@
             ],
             "instructions": [
               "Slip-fit 6202-2RS sealed bearings into the unilateral H7 \u00d835 mm side-chassis bores (0.000..+0.036 mm WC fit, TS-D01-02) and secure retainers via FJ-D01-03 @ 9.0 N*m.",
-              "Mount front/rear \u00d896 mm passive aluminum drum rollers with the passive magnetic drag brake caliper on the front roller (LK-D01-02; zero belt drive motor).",
-              "Assemble 20 marine-sealed birch core slats (d01_tpe_birch_slat_core.dxf + 2 mm vulcanized TPE tread) on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D01-01; LK-D01-03)."
+              "Mount front/rear \u00d868 mm passive aluminum drum rollers with the passive magnetic drag brake caliper on the front roller (LK-D01-02; zero belt drive motor).",
+              "Assemble 42 marine-sealed birch core slats (d01_tpe_birch_slat_core.dxf + 2 mm vulcanized TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D01-01; LK-D01-03)."
             ]
           },
           {
@@ -664,7 +664,7 @@
             "instructions": [
               "Seat the 2 mm 304 SS rear sump funnel (d01_rear_sump_funnel_blank.dxf) and bolt d01_twist_bagger_funnel_collar beneath the rotary drum drop chute.",
               "Mount GATE_M 24 V planetary gearmotor and dual torsion return springs (SPR_BRK) via FJ-D01-04 @ 4.8 N*m, adjusting the 6 mm EPDM perimeter seal to 2.20 mm compression (TS-D01-03; LK-D01-01).",
-              "Install the 86 mm slide-out twist-bagger + urine bottle drawer in the 90 mm chassis bay (4.0 mm nominal clearance, TS-D01-05), under-dock rinse bar with thermally bonded 40 C TFUSE1, and 3 mm 304 SS relief grate (d01_rear_potty_relief_grate.dxf)."
+              "Install the 80 mm slide-out twist-bagger + urine bottle drawer in the 84 mm chassis bay (4.0 mm nominal clearance, TS-D01-05), under-dock rinse bar with thermally bonded 40 C TFUSE1, and 3 mm 304 SS relief grate (d01_rear_potty_relief_grate.dxf)."
             ]
           },
           {
@@ -7697,7 +7697,7 @@
         "expected_safe_behavior": "PSU1 & DOM-ACT collapse to 0 V, SPR_BRK torsion springs seal drum <= 0.50 s, and magnetic drag halts slats <= 0.50 s",
         "measured_sim_metrics": {
           "drum_return_time_s": 0.232,
-          "mag_brake_coast_stop_s": 0.247,
+          "mag_brake_coast_stop_s": 0.266,
           "dom_act_residual_v": 0.0,
           "final_deck_speed_mps": 0.0
         },
@@ -7742,175 +7742,175 @@
           {
             "t_ms": 10.0,
             "drum_deg": 90.0,
-            "deck_mps": 1.54,
+            "deck_mps": 1.6,
             "dom_act_v": 24.0
           },
           {
             "t_ms": 20.0,
             "drum_deg": 90.0,
-            "deck_mps": 1.48,
+            "deck_mps": 1.594,
             "dom_act_v": 20.0
           },
           {
             "t_ms": 26.0,
             "drum_deg": 89.75,
-            "deck_mps": 1.444,
+            "deck_mps": 1.558,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 30.0,
             "drum_deg": 89.37,
-            "deck_mps": 1.42,
+            "deck_mps": 1.534,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 40.0,
             "drum_deg": 87.69,
-            "deck_mps": 1.36,
+            "deck_mps": 1.474,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 50.0,
             "drum_deg": 85.13,
-            "deck_mps": 1.3,
+            "deck_mps": 1.414,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 60.0,
             "drum_deg": 81.82,
-            "deck_mps": 1.24,
+            "deck_mps": 1.354,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 70.0,
             "drum_deg": 77.89,
-            "deck_mps": 1.18,
+            "deck_mps": 1.294,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 80.0,
             "drum_deg": 73.49,
-            "deck_mps": 1.12,
+            "deck_mps": 1.234,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 90.0,
             "drum_deg": 68.71,
-            "deck_mps": 1.06,
+            "deck_mps": 1.174,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 100.0,
             "drum_deg": 63.67,
-            "deck_mps": 1.0,
+            "deck_mps": 1.114,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 110.0,
             "drum_deg": 58.47,
-            "deck_mps": 0.94,
+            "deck_mps": 1.054,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 120.0,
             "drum_deg": 53.19,
-            "deck_mps": 0.88,
+            "deck_mps": 0.994,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 130.0,
             "drum_deg": 47.9,
-            "deck_mps": 0.82,
+            "deck_mps": 0.934,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 140.0,
             "drum_deg": 42.68,
-            "deck_mps": 0.76,
+            "deck_mps": 0.874,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 150.0,
             "drum_deg": 37.57,
-            "deck_mps": 0.7,
+            "deck_mps": 0.814,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 160.0,
             "drum_deg": 32.64,
-            "deck_mps": 0.64,
+            "deck_mps": 0.754,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 170.0,
             "drum_deg": 27.92,
-            "deck_mps": 0.58,
+            "deck_mps": 0.694,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 180.0,
             "drum_deg": 23.44,
-            "deck_mps": 0.52,
+            "deck_mps": 0.634,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 190.0,
             "drum_deg": 19.22,
-            "deck_mps": 0.46,
+            "deck_mps": 0.574,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 200.0,
             "drum_deg": 15.3,
-            "deck_mps": 0.4,
+            "deck_mps": 0.514,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 210.0,
             "drum_deg": 11.68,
-            "deck_mps": 0.34,
+            "deck_mps": 0.454,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 220.0,
             "drum_deg": 8.36,
-            "deck_mps": 0.28,
+            "deck_mps": 0.394,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 230.0,
             "drum_deg": 5.36,
-            "deck_mps": 0.22,
+            "deck_mps": 0.334,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 240.0,
             "drum_deg": 2.67,
-            "deck_mps": 0.16,
+            "deck_mps": 0.274,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 250.0,
             "drum_deg": 0.28,
-            "deck_mps": 0.1,
+            "deck_mps": 0.214,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 260.0,
             "drum_deg": 0.0,
-            "deck_mps": 0.04,
+            "deck_mps": 0.154,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 270.0,
             "drum_deg": 0.0,
-            "deck_mps": 0.0,
+            "deck_mps": 0.094,
             "dom_act_v": 0.0
           },
           {
             "t_ms": 280.0,
             "drum_deg": 0.0,
-            "deck_mps": 0.0,
+            "deck_mps": 0.034,
             "dom_act_v": 0.0
           },
           {

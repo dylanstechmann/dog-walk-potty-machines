@@ -148,6 +148,12 @@ class TestSafetyHil(unittest.TestCase):
 
         # D01 HIL-12..14 verification
         m12 = by_id["HIL-12"]["measured_sim_metrics"]
+        # Important #5: HIL-13 deck speed must hold at 1.6 m/s before AC loss at t=20 ms (no pre-fault braking)
+        h13_at_10 = next(s for s in by_id["HIL-13"]["trace_samples"] if abs(float(s["t_ms"]) - 10.0) < 0.1)
+        h13_at_20 = next(s for s in by_id["HIL-13"]["trace_samples"] if abs(float(s["t_ms"]) - 20.0) < 0.1)
+        self.assertEqual(float(h13_at_10["deck_mps"]), 1.6)
+        self.assertGreaterEqual(float(h13_at_20["deck_mps"]), 1.59)
+        self.assertGreaterEqual(float(by_id["HIL-13"]["measured_sim_metrics"]["mag_brake_coast_stop_s"]), 0.265)
         self.assertLessEqual(m12["sto_drop_time_ms"], 25.0)
         self.assertEqual(m12["post_drop_gate_power_w"], 0.0)
         self.assertEqual(m12["post_drop_wash_power_w"], 0.0)

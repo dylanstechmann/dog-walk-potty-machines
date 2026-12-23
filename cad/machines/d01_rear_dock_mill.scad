@@ -92,8 +92,9 @@ module d01_potty_gate() {
 }
 
 module d01_waste_drawer() {
+    // Rev C: 80 mm height at Z=34..114 mm clears Z=24 floor rails & Z=120 rotary drum and aligns to 84 mm DXF bay (Z=32..116)
     translate([-460, 0, 0])
-        sealed_waste_drawer(len_x = 300, wid_y = INNER_W - 40, height_z = 86, z_bottom = 24);
+        sealed_waste_drawer(len_x = 300, wid_y = INNER_W - 40, height_z = 80, z_bottom = 34);
 }
 
 module d01_wash_bar() {

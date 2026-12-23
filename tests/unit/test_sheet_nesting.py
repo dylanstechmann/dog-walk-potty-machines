@@ -65,8 +65,15 @@ class TestSheetNesting(unittest.TestCase):
         d01 = nested["d01"]
         self.assertEqual(d01["schema"], SHEET_NESTING_SCHEMA)
         self.assertEqual(d01["hardware_status"], "unmeasured")
-        self.assertEqual(d01["total_part_instances"], 27)  # 2+1+1+1+20+2
+        self.assertEqual(d01["total_part_instances"], 49)  # 2+1+1+1+42+2 (full continuous 42-slat track loop)
         self.assertEqual(d01["total_sheet_count"], 6)
+        birch_sheet = next(s for s in d01["sheets"] if s["material"] == "baltic_birch_12mm_sealed")
+        self.assertEqual(birch_sheet["sheet_width_mm"], 1525.0)
+        self.assertEqual(birch_sheet["sheet_height_mm"], 1525.0)
+        self.assertEqual(len(birch_sheet["placements"]), 42)
+        readme_txt = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("42×` `12 mm` Baltic birch", readme_txt)
+        self.assertIn("1525 × 1525 mm", readme_txt)
 
         d02 = nested["d02"]
         self.assertEqual(d02["schema"], SHEET_NESTING_SCHEMA)

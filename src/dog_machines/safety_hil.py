@@ -164,6 +164,7 @@ class D01PlantSim:
     drum_angle_deg: float = 0.0
     _drum_omega_rad_s: float = 0.0
     deck_speed_mps: float = 0.0
+    deck_driven: bool = False
     tfuse_trip_c: float = 39.6
 
     def step_1ms(self) -> dict[str, float | bool | int]:
@@ -224,7 +225,7 @@ class D01PlantSim:
             self._drum_omega_rad_s = 0.0
 
         # Passive magnetic deck drag smoothly brakes unloaded slat-mill coasting to 0.0 m/s (6.0 m/s^2)
-        if self.deck_speed_mps > 0.0 and (not self.ac_mains_ok or self.dog_mass_kg < 4.0):
+        if self.deck_speed_mps > 0.0 and not self.deck_driven and (not self.ac_mains_ok or self.dog_mass_kg < 4.0):
             self.deck_speed_mps = max(0.0, self.deck_speed_mps - 6.0 * dt_s)
 
         return {
@@ -1093,6 +1094,7 @@ def _run_hil_13_d01_ac_loss_spring_drum(thresholds: dict[str, Any]) -> dict[str,
     p = D01PlantSim(
         drum_angle_deg=90.0,
         deck_speed_mps=1.6,
+        deck_driven=True,
         mcu_force_gate_cmd=True,
         tfuse_trip_c=thresholds["d01_thermal_cutoff_c"] - 0.4,
     )
@@ -1106,6 +1108,7 @@ def _run_hil_13_d01_ac_loss_spring_drum(thresholds: dict[str, Any]) -> dict[str,
     for ms in range(1, 501):
         if ms == trip_start_ms:
             p.ac_mains_ok = False
+            p.deck_driven = False
         st = p.step_1ms()
         if ms >= trip_start_ms and close_ms is None and p.drum_angle_deg <= 0.0:
             close_ms = ms - trip_start_ms

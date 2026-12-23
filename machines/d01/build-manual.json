@@ -629,7 +629,7 @@
       "net_id": "NET-D01-PASS",
       "from_component": "GATE_M",
       "to_component": "SPR_BRK",
-      "mechanism": "Passive magnetic eddy drag caliper on front \u00d896 mm aluminum slat-mill drum roller bringing unloaded coasting slats smoothly to rest",
+      "mechanism": "Passive magnetic eddy drag caliper on front \u00d868 mm aluminum slat-mill drum roller bringing unloaded coasting slats smoothly to rest",
       "preload_or_clearance": "0.000..+0.036 mm H7 6202-2RS bearing slip fit; 1.6 m/s unloaded deck coasts to 0.0 m/s <= 0.50 s with zero drive motor",
       "tolerance_ref": "TS-D01-02",
       "fastener_ref": "FJ-D01-03",
@@ -644,7 +644,7 @@
       "preload_or_clearance": "<= 3.50 mm nominal / <= 3.95 mm WC inter-slat gap; reduces 45 kg 2g slat bending SF from 0.82x to 4.11x",
       "tolerance_ref": "TS-D01-01",
       "fastener_ref": "FJ-D01-02",
-      "verification_note": "Verify 4.0 mm paw-pinch no-go blade is rejected across all 20 slats and rails clear belt return slats by > 30 mm (CTP-02)."
+      "verification_note": "Verify 4.0 mm paw-pinch no-go blade is rejected across all 42 continuous-loop slats and rails clear belt return slats by > 30 mm (CTP-02)."
     },
     {
       "linkage_id": "LK-D01-04",
@@ -746,7 +746,7 @@
     {
       "stage_num": 2,
       "stage_id": "STG-D01-02",
-      "title": "6202-2RS Drum Rollers, Passive Magnetic Drag Brake & 20 Walking Slats",
+      "title": "6202-2RS Drum Rollers, Passive Magnetic Drag Brake & 42 Walking Slats",
       "dxf_plates": [
         "d01_tpe_birch_slat_core"
       ],
@@ -790,8 +790,8 @@
       ],
       "instructions": [
         "Slip-fit 6202-2RS sealed bearings into the unilateral H7 \u00d835 mm side-chassis bores (0.000..+0.036 mm WC fit, TS-D01-02) and secure retainers via FJ-D01-03 @ 9.0 N*m.",
-        "Mount front/rear \u00d896 mm passive aluminum drum rollers with the passive magnetic drag brake caliper on the front roller (LK-D01-02; zero belt drive motor).",
-        "Assemble 20 marine-sealed birch core slats (d01_tpe_birch_slat_core.dxf + 2 mm vulcanized TPE tread) on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D01-01; LK-D01-03)."
+        "Mount front/rear \u00d868 mm passive aluminum drum rollers with the passive magnetic drag brake caliper on the front roller (LK-D01-02; zero belt drive motor).",
+        "Assemble 42 marine-sealed birch core slats (d01_tpe_birch_slat_core.dxf + 2 mm vulcanized TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D01-01; LK-D01-03)."
       ]
     },
     {
@@ -845,7 +845,7 @@
       "instructions": [
         "Seat the 2 mm 304 SS rear sump funnel (d01_rear_sump_funnel_blank.dxf) and bolt d01_twist_bagger_funnel_collar beneath the rotary drum drop chute.",
         "Mount GATE_M 24 V planetary gearmotor and dual torsion return springs (SPR_BRK) via FJ-D01-04 @ 4.8 N*m, adjusting the 6 mm EPDM perimeter seal to 2.20 mm compression (TS-D01-03; LK-D01-01).",
-        "Install the 86 mm slide-out twist-bagger + urine bottle drawer in the 90 mm chassis bay (4.0 mm nominal clearance, TS-D01-05), under-dock rinse bar with thermally bonded 40 C TFUSE1, and 3 mm 304 SS relief grate (d01_rear_potty_relief_grate.dxf)."
+        "Install the 80 mm slide-out twist-bagger + urine bottle drawer in the 84 mm chassis bay (4.0 mm nominal clearance, TS-D01-05), under-dock rinse bar with thermally bonded 40 C TFUSE1, and 3 mm 304 SS relief grate (d01_rear_potty_relief_grate.dxf)."
       ]
     },
     {

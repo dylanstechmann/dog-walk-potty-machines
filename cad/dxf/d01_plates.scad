@@ -18,8 +18,8 @@ module d01_chassis_side_rail_plate() {
         translate([601, 57]) circle(d = 35);
         // Rear Ø35 mm 6202-2RS rotary odor-drum bearing bore (3D X = -460, Z = 152 mm)
         translate([-460, 30]) circle(d = 35);
-        // Rear twist-bagger & urine-bottle waste drawer service cutout (310 x 90 mm)
-        translate([-460, -39]) rounded_rect(310, 90, 10);
+        // Rear twist-bagger & urine-bottle waste drawer service cutout (310 x 84 mm, Z=32..116 matching 3D drawer Z=34..114)
+        translate([-460, -48]) rounded_rect(310, 84, 10);
         // 8x M6 3030 stanchion & lower crossbar mounting bores
         for (px = [-710, -250, 260, 710], py = [-74, 74]) {
             translate([px, py]) circle(d = 6.5);
@@ -73,7 +73,7 @@ module d01_carbon_plenum_baffle() {
 }
 
 module d01_tpe_birch_slat_core() {
-    // 560 x 38.5 mm, 12 mm marine-sealed Baltic birch core for TPE walking slats (qty 20, 5 loops)
+    // 560 x 38.5 mm, 12 mm marine-sealed Baltic birch core for TPE walking slats (qty 42 full continuous loop, 5 loops)
     // 42.0 mm chain pitch - 38.5 mm slat width = 3.5 mm nominal anti-claw gap (<= 4.0 mm WC)
     difference() {
         rounded_rect(560, 38.5, 4);
@@ -85,16 +85,17 @@ module d01_tpe_birch_slat_core() {
 }
 
 module d01_rear_splash_guard_panel() {
-    // 600 x 460 mm, 6 mm clear polycarbonate removable rear leg-lift splash panel (qty 2, 7 loops)
+    // 460 x 600 mm, 6 mm clear polycarbonate removable rear leg-lift splash panel (qty 2, 7 loops)
+    // Width 460 mm along rear potty-dock edge (X), height 600 mm vertical splash wall (Y) matching 3D d01_safety_guard
     difference() {
-        rounded_rect(600, 460, 12);
-        // 4x bottom drip-curb mounting slots
-        for (px = [-220, -75, 75, 220]) {
-            translate([px, -208]) rounded_rect(22, 8, 3);
+        rounded_rect(460, 600, 12);
+        // 4x bottom drip-curb mounting slots along 460 mm horizontal base edge
+        for (px = [-165, -55, 55, 165]) {
+            translate([px, -276]) rounded_rect(22, 8, 3);
         }
-        // 2x rear stanchion quick-release latch bores
-        for (py = [-60, 120]) {
-            translate([-274, py]) circle(d = 8.4);
+        // 2x rear stanchion quick-release latch bores along 600 mm vertical rear edge
+        for (py = [-120, 120]) {
+            translate([-204, py]) circle(d = 8.4);
         }
     }
 }
