@@ -1,0 +1,17 @@
+machine_id,record_type,item_id,description,material_or_spec,thickness_mm,qty,cad_modeled,source_or_torque_nm,hardware_status
+D01,cnc_dxf_plate,d01_chassis_side_rail_plate,Rev C lower slat-mill chassis side rail with 782 mm-spaced Ø35 mm H7 6202-2RS drum bores and rear drawer bay,aluminum_6061_t6,6.0,2,true,fabrication/d01/d01_chassis_side_rail_plate.dxf,unmeasured
+D01,cnc_dxf_plate,d01_rear_sump_funnel_blank,Sloped rear under-dock 304 stainless funnel blank with Ø48 mm sealed urine-bottle quick-disconnect port,stainless_304,2.0,1,true,fabrication/d01/d01_rear_sump_funnel_blank.dxf,unmeasured
+D01,cnc_dxf_plate,d01_rear_potty_relief_grate,6-slot 304 stainless stationary rear relief grate (0.069 m^2 open area for 0.308 m/s inward capture draw at 45 CFM),stainless_304,3.0,1,true,fabrication/d01/d01_rear_potty_relief_grate.dxf,unmeasured
+D01,cnc_dxf_plate,d01_carbon_plenum_baffle,Rear carbon filter bulkhead baffle with Ø180 mm 45 CFM radial impeller intake port,aluminum_5052,3.0,1,true,fabrication/d01/d01_carbon_plenum_baffle.dxf,unmeasured
+D01,cnc_dxf_plate,d01_tpe_birch_slat_core,12 mm sealed Baltic birch walking slat core (2 mm vulcanized TPE tread; 3.5 mm nominal gap on 42 mm pitch),baltic_birch_12mm_sealed,12.0,20,true,fabrication/d01/d01_tpe_birch_slat_core.dxf,unmeasured
+D01,cnc_dxf_plate,d01_rear_splash_guard_panel,Removable 600 mm-tall polycarbonate side leg-lift splash panel with bottom curb mounting slots,polycarbonate_6mm,6.0,2,true,fabrication/d01/d01_rear_splash_guard_panel.dxf,unmeasured
+D01,cots_fastener,COTS-D01-01,M6x16 A4 stainless SHCS + 3030 T-nuts (chassis & stanchions),cots_unmodeled,,52,false,sub-bom.json,unmeasured
+D01,cots_fastener,COTS-D01-02,6202-2RS sealed deep-groove ball bearings (slat rollers & rotary drum),cots_unmodeled,,6,false,sub-bom.json,unmeasured
+D01,cots_fastener,COTS-D01-03,"EPDM closed-cell silicone gasket cord (6 mm, rotary gate & drawer rim)",cots_unmodeled,,2,false,sub-bom.json,unmeasured
+D01,cots_fastener,COTS-D01-04,Dual-NC floor load-cell / reed occupancy interlock switches (hardwired STO),cots_unmodeled,,4,false,sub-bom.json,unmeasured
+D01,cots_fastener,COTS-D01-05,15 N calibrated magnetic breakaway clips (side guide tether rails),cots_unmodeled,,2,false,sub-bom.json,unmeasured
+D01,joint_torque_spec,FJ-D01-01,6 mm 6061-T6 side chassis rail plates to 3030 aluminum base frame & stanchions,M6x16 A4-70 stainless SHCS + 3030 T-nuts + serrated washers,,16,false,8.0,unmeasured
+D01,joint_torque_spec,FJ-D01-02,Rev C under-slat POM-C glide-rail transverse tie-bars & riser pedestals,M6x20 A4-70 stainless SHCS + threadlocker,,8,false,8.0,unmeasured
+D01,joint_torque_spec,FJ-D01-03,6202-2RS slat-mill drum & rotary-gate bearing retainers on side chassis plates,M6x25 A4-70 stainless SHCS + nyloc nuts,,8,false,9.0,unmeasured
+D01,joint_torque_spec,FJ-D01-04,Rotary drum 24 V gearmotor & torsion-spring return bracket (SPR_BRK),M5x16 ISO 4762 A4-70 socket cap screws,,6,false,4.8,unmeasured
+D01,joint_torque_spec,FJ-D01-05,Rear 600 mm polycarbonate splash guards & wall anti-tip tether bracket,M6x20 A4-70 button-head screws + EPDM sealing washers,,12,false,6.0,unmeasured

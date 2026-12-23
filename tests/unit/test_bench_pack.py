@@ -127,15 +127,31 @@ class TestBenchPack(unittest.TestCase):
         self.assertEqual(odor_ids["unbaffled_full_deck_55_cfm"]["verdict"], "REJECTED")
         self.assertLess(odor_ids["unbaffled_full_deck_55_cfm"]["face_velocity_mps"], 0.25)
 
-        # D02, D03 & D05 Rev C CAD/DXF redline closure tracking
-        self.assertEqual(BENCH_PACK_MACHINES, ("d02", "d03", "d05"))
-        for mid in ("d02", "d03", "d05"):
+        # D01, D02, D03 & D05 Rev C CAD/DXF redline closure tracking + Minor #3 dynamic Rev C section 6 heading
+        self.assertEqual(BENCH_PACK_MACHINES, ("d01", "d02", "d03", "d05"))
+        for mid in ("d01", "d02", "d03", "d05"):
             self.assertEqual(packs[mid].get("cad_revision"), "rev_c")
             closures = packs[mid].get("rev_b_redline_closures", [])
             self.assertGreaterEqual(len(closures), 3)
             for item in closures:
                 self.assertIn("closed_in_rev", str(item.get("status", "")))
                 self.assertTrue(item.get("artifact_ref"))
+            md_txt = (REPO_ROOT / packs[mid]["markdown_doc_path"]).read_text(encoding="utf-8")
+            self.assertIn("## 6. Rev C CAD & DXF Redline Closures", md_txt)
+            self.assertNotIn("## 6. Rev B CAD & DXF Redline Closures", md_txt)
+
+        # D01 dog-paced rear potty-dock slat-mill checks (240 W SELV, 45 CFM carbon dock, 6202-2RS H7, Rev C rails)
+        d01 = packs["d01"]
+        self.assertGreaterEqual(d01["tolerance_stackups"][1]["wc_range_mm"][0], 0.0)
+        d01_drv = d01["drive_and_safety_screening"]
+        self.assertEqual(d01_drv["psu_rated_power_w"], 240.0)
+        self.assertLessEqual(d01_drv["concurrent_peak_power_w"], 240.0)
+        self.assertEqual(d01_drv["thermal_cutoff_c"], 40.0)
+        self.assertLessEqual(d01_drv["drum_spring_return_s"], 0.50)
+        d01_od = d01["odor_and_airflow_screening"]
+        self.assertEqual(d01_od["active_fan_cfm"], 45.0)
+        self.assertGreaterEqual(d01_od["inward_face_velocity_mps"], 0.25)
+        self.assertGreaterEqual(d01_od["carbon_ebct_s"], 0.10)
 
         # D03 compact wall-mount fold-away checks (16 in studs, gas struts, 192 W SELV, 40 CFM vertical carbon tower)
         d03 = packs["d03"]

@@ -61,9 +61,9 @@ Governing canine envelope: **`45.0 kg`** max dog (`441.3 N` static, **`882.6 N`*
 | **FJ-D05-04** | POM-C weight-interlock latch pivot & 6061 foot-pedal crank clevis | M6 hardened stainless shoulder bolt + flanged bronze sleeve bushing | 4 | 380.0 | 95.0 | **`15.8x`** | 4.2 | `unmeasured` |
 | **FJ-D05-05** | Rear 590 mm polycarbonate splash guards & stainless grate alignment dowels | M6x25 A4 button-head screws + EPDM sealing washers + birch inserts | 12 | 320.0 | 26.7 | **`52.5x`** | 2.8 | `unmeasured` |
 
-## 6. Rev B CAD & DXF Redline Closures (Still `manufacturing_release: false` / `unmeasured`)
+## 6. Rev C CAD & DXF Redline Closures (Still `manufacturing_release: false` / `unmeasured`)
 
-| Redline ID | Status | Rev B Closure Summary | Updated Artifact |
+| Redline ID | Status | Rev C Closure Summary | Updated Artifact |
 |---|---|---|---|
 | **RL-D05-01** | `closed_in_rev_b_cad_and_dxf` | Twin curved POM-C under-slat glide rails (180 mm clear span at Y=+/-90 mm) added to d05_frame(). | `cad/machines/d05_passive_gravity_slat.scad` |
 | **RL-D05-02** | `closed_in_rev_b_cad_and_dxf` | Keyed Ø90 mm steel stop collar at Z=152 mm added to d05_potty_gate() and d05_weight_interlock_latch.dxf neck reinforced to 16 mm (>= 14 mm spec). | `cad/dxf/d05_plates.scad` |

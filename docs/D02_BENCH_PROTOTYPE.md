@@ -67,9 +67,9 @@ Governing canine envelope: **`45.0 kg`** max dog (`441.3 N` static, **`882.6 N`*
 | **FJ-D02-04** | Under-deck stainless scraper bar & silicone lip clamping strip | M5x14 ISO 7380 A4-70 stainless + nyloc nuts | 8 | 280.0 | 35.0 | **`88.6x`** | 3.5 | `unmeasured` |
 | **FJ-D02-05** | ASTM-F2057 rear wall anti-tip stainless brackets to chassis & wall studs | M8x60 A4-70 structural stud/masonry anchors + M6 chassis bolts | 4 | 662.0 | 165.5 | **`15.7x`** | 12.0 | `unmeasured` |
 
-## 6. Rev B CAD & DXF Redline Closures (Still `manufacturing_release: false` / `unmeasured`)
+## 6. Rev C CAD & DXF Redline Closures (Still `manufacturing_release: false` / `unmeasured`)
 
-| Redline ID | Status | Rev B Closure Summary | Updated Artifact |
+| Redline ID | Status | Rev C Closure Summary | Updated Artifact |
 |---|---|---|---|
 | **RL-D02-01** | `closed_in_rev_b_cad_and_dxf` | Twin 304 SS / UHMW under-belt glide rails (186.7 mm clear span at Y=+/-93.35 mm, Z=226..245 mm) added to d02_frame(). | `cad/machines/d02_underdeck_washdown.scad` |
 | **RL-D02-02** | `closed_in_rev_b_cad_and_dxf` | Under-deck 4 mm stainless forward suction baffle (X=-120..+555 mm, Z=222..226 mm) added to d02_frame(). | `cad/machines/d02_underdeck_washdown.scad` |

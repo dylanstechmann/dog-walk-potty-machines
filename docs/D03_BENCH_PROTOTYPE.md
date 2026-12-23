@@ -65,9 +65,9 @@ Governing canine envelope: **`26.0 kg`** max dog (`255.0 N` static, **`509.9 N`*
 | **FJ-D03-04** | 18 mm sealed Baltic birch wall cabinet carcass & upper carbon tower | M6x20 ISO 7380 A4-70 + brass threaded wood inserts | 8 | 480.0 | 60.0 | **`30.0x`** | 5.5 | `unmeasured` |
 | **FJ-D03-05** | Telescoping 500 mm polycarbonate side splash wings to deck curb | M6x20 ISO 7380 A4-70 + EPDM bonded sealing washers | 12 | 280.0 | 23.3 | **`60.0x`** | 2.8 | `unmeasured` |
 
-## 6. Rev B CAD & DXF Redline Closures (Still `manufacturing_release: false` / `unmeasured`)
+## 6. Rev C CAD & DXF Redline Closures (Still `manufacturing_release: false` / `unmeasured`)
 
-| Redline ID | Status | Rev B Closure Summary | Updated Artifact |
+| Redline ID | Status | Rev C Closure Summary | Updated Artifact |
 |---|---|---|---|
 | **RL-D03-01** | `closed_in_rev_c_cad_and_dxf` | Parametric 406.4 mm (16 in) stud-slotted 6 mm 6061-T6 French cleats and 18 mm wall cabinet side panels compiled in d03_plates.scad. | `cad/dxf/d03_plates.scad` |
 | **RL-D03-02** | `closed_in_rev_c_cad_and_dxf` | Hinged 726 mm fold-deck side rail (Ø12 mm hinge bore 28 mm from rear edge -> X=-58, Z=152 mm) aligned 1:1 with 3D fold pivot and outboard |Y|=320 mm gas-strut clevises. | `cad/machines/d03_wallmount_foldaway.scad` |

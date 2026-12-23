@@ -46,7 +46,7 @@ from dog_machines.schemas import (
 )
 from dog_machines.sub_bom import validate_all_sub_boms
 
-BENCH_PACK_MACHINES: tuple[str, ...] = ("d02", "d03", "d05")
+BENCH_PACK_MACHINES: tuple[str, ...] = ("d01", "d02", "d03", "d05")
 G_ACCEL = 9.80665
 DOORWAY_LIMIT_MM = 760.0
 AMBIENT_TEMP_C = 22.0
@@ -1319,6 +1319,325 @@ def _build_d03_pack(
     }
 
 
+def _build_d01_pack(
+    profile: dict[str, Any],
+    sub_bom: dict[str, Any],
+    safety: dict[str, Any],
+    dxf_pack: dict[str, Any],
+) -> dict[str, Any]:
+    max_dog_kg = float(profile["canine_envelope"]["max_dog_mass_kg"])  # 45.0 kg
+    static_n = max_dog_kg * G_ACCEL
+    dyn_n = 2.0 * static_n
+    proof_25_n = 2.5 * static_n
+
+    tolerances = [
+        compute_tolerance_stackup(
+            stack_id="TS-D01-01",
+            title="Dog-Paced Elastomer Walking Slat Paw-Pinch Gap (vs 4.0 mm Max Claw Limit)",
+            contributors=[
+                StackContributor("slat_belt_pitch", +1, 42.00, 0.15, "Side-belt slat cleat pitch"),
+                StackContributor("birch_tpe_slat_width", -1, 38.50, 0.15, "d01_tpe_birch_slat_core.dxf + TPE cap"),
+                StackContributor("humidity_thermal_drift", +1, 0.00, 0.15, "Sealed birch + TPE expansion"),
+            ],
+            allowed_min_mm=1.50,
+            allowed_max_mm=4.00,
+            mitigation="WC max 3.95 mm stays strictly below the 4.0 mm canine toe/claw pinch ceiling across all 20 slats.",
+        ),
+        compute_tolerance_stackup(
+            stack_id="TS-D01-02",
+            title="6202-2RS Bearing OD in 6 mm 6061-T6 Side Chassis Unilateral ISO 286 H7 Bore",
+            contributors=[
+                StackContributor("chassis_bore_h7", +1, 35.0125, 0.0125, "ISO 286 H7 ream (35.000 +0.025/-0.000)"),
+                StackContributor("bearing_6202_od", -1, 34.9945, 0.0055, "ISO 492 6202-2RS OD (35.000 +0/-0.011)"),
+            ],
+            allowed_min_mm=0.000,
+            allowed_max_mm=0.050,
+            mitigation="True unilateral H7 slip fit (0.000..+0.036 mm WC, zero unintended interference) across both 782 mm drum bores and rear rotary drum bore.",
+        ),
+        compute_tolerance_stackup(
+            stack_id="TS-D01-03",
+            title="Spring-Closed Rotary Odor Drum 6 mm Shore-50A EPDM Lip-Seal Compression",
+            contributors=[
+                StackContributor("uncompressed_epdm_bulb", +1, 6.00, 0.30, "COTS 6 mm EPDM perimeter gasket cord"),
+                StackContributor("closed_drum_seat_gap", -1, 3.80, 0.45, "Spring-return stop cam & drum housing seat"),
+            ],
+            allowed_min_mm=0.80,
+            allowed_max_mm=3.60,
+            mitigation="2.20 mm nominal compression (36.7%; 1.45..2.95 mm WC) seals odor chamber reliably while letting torsion springs snap shut <= 0.50 s.",
+        ),
+        compute_tolerance_stackup(
+            stack_id="TS-D01-04",
+            title="Rear Carbon Plenum Ø180 mm Port to Ø168 mm 45 CFM Radial Impeller Tip Clearance",
+            contributors=[
+                StackContributor("baffle_port_radius", +1, 90.00, 0.25, "d01_carbon_plenum_baffle.dxf laser cut"),
+                StackContributor("impeller_outer_radius", -1, 84.00, 0.40, "d01_45cfm_radial_impeller_168mm.stl PETG-CF"),
+                StackContributor("motor_mount_runout", +1, 0.00, 0.25, "4x M5 mount on Ø208 mm BCD"),
+            ],
+            allowed_min_mm=2.00,
+            allowed_max_mm=8.50,
+            mitigation="6.00 mm nominal radial clearance (5.10..6.90 mm WC) eliminates impeller shroud rub while preserving 45 CFM suction.",
+        ),
+        compute_tolerance_stackup(
+            stack_id="TS-D01-05",
+            title="Rear Twist-Bagger & Urine-Bottle Waste Drawer Vertical Bay Clearance",
+            contributors=[
+                StackContributor("chassis_drawer_bay_height", +1, 90.00, 0.30, "d01_chassis_side_rail_plate.dxf 310x90 cutout"),
+                StackContributor("waste_drawer_height", -1, 86.00, 0.50, "HDPE twist-bagger tub + silicone gasket"),
+                StackContributor("slide_rail_play", +1, 0.00, 0.30, "Side-pull stainless slide brackets"),
+            ],
+            allowed_min_mm=1.50,
+            allowed_max_mm=7.50,
+            mitigation="4.00 mm nominal vertical clearance (2.90..5.10 mm WC) prevents binding during tool-free side drawer extraction.",
+        ),
+        compute_tolerance_stackup(
+            stack_id="TS-D01-06",
+            title="Residential 760 mm Doorway Pass-Through Width Margin",
+            contributors=[
+                StackContributor("residential_door_opening", +1, DOORWAY_LIMIT_MM, 3.00, "Standard 760 mm interior door frame"),
+                StackContributor("d01_chassis_width", -1, 700.00, 2.50, "d01_rear_dock_mill.scad W=700 mm"),
+                StackContributor("splash_shield_hardware", -1, 10.00, 1.50, "Flush polycarbonate latch fasteners"),
+            ],
+            allowed_min_mm=15.00,
+            allowed_max_mm=None,
+            mitigation="50.0 mm nominal (43.0 mm WC min) doorway clearance lets D01 roll cleanly through standard 30 in residential interior doors.",
+        ),
+    ]
+
+    slat_screening = [
+        _slat_bending_option(
+            option_id="unsupported_560mm_birch_slat",
+            label="Unsupported 560 mm span, 12 mm birch core walking slat (no center glide rails)",
+            span_mm=560.0,
+            load_n=441.3,
+            eff_width_mm=38.5,
+            thickness_mm=12.0,
+            yield_mpa=55.0,
+            modulus_mpa=11000.0,
+            verdict="REJECTED",
+            rationale="45 kg canine 2g trot load over unsupported 560 mm span drives bending stress to 66.9 MPa (> 55.0 MPa birch allowable, SF=0.82x).",
+        ),
+        _slat_bending_option(
+            option_id="twin_pom_curved_glide_rails_186_7mm",
+            label="Twin curved under-slat POM-C low-friction glide rails (186.7 mm clear span, Rev C CAD)",
+            span_mm=186.7,
+            load_n=264.8,
+            eff_width_mm=38.5,
+            thickness_mm=12.0,
+            yield_mpa=55.0,
+            modulus_mpa=11000.0,
+            verdict="RECOMMENDED",
+            rationale="Twin under-slat POM-C rails (modeled in Rev C d01_frame) reduce birch bending stress to 13.4 MPa (SF=4.11x) and midspan sag to 0.56 mm.",
+        ),
+    ]
+
+    shaft_bearing = _shaft_and_bearing_calc(
+        shaft_material="304 stainless steel (Ø15 mm passive drum shaft)",
+        shaft_dia_mm=15.0,
+        shaft_yield_mpa=215.0,
+        overhang_mm=24.0,
+        bearing_code="6202-2RS sealed deep-groove (C = 7650 N)",
+        bearing_c_n=7650.0,
+        drum_dia_mm=96.0,
+        max_speed_mps=float(profile["mechanics"]["max_belt_speed_mps"]),
+        belt_pretension_n=200.0,
+        dog_dynamic_load_n=dyn_n,
+    )
+
+    tip_stab = _tip_stability_calc(
+        machine_mass_kg=float(profile["dimensions"]["estimated_mass_kg"]),
+        max_dog_mass_kg=max_dog_kg,
+        stance_width_mm=616.0,
+        deck_height_mm=float(profile["sim_tuning"]["deck_surface_height_mm"]),
+        dog_shoulder_mm=580.0,
+        anchoring_method=str(profile["safety_architecture"]["anchoring_method"]),
+    )
+
+    # 45 CFM rear negative-pressure carbon plenum across 6 DXF relief grate slots (484 x 24 mm)
+    cfm = float(profile["odor_and_hygiene"]["negative_pressure_fan_cfm"])  # 45.0
+    q_m3s = cfm * 0.00047194745
+    grate_open_m2 = 6.0 * (0.484 * 0.024 - (4.0 - math.pi) * (0.006**2))  # ~0.0695 m^2
+    face_v_mps = q_m3s / grate_open_m2
+    bed_dims = [300.0, 240.0, 42.0]  # 0.003024 m^3 -> ~1.2 kg pelletized activated carbon
+    bed_vol_m3 = (bed_dims[0] * bed_dims[1] * bed_dims[2]) / 1e9
+    ebct_s = bed_vol_m3 / q_m3s
+
+    drive_safety = {
+        "belt_drive_rating": "Dog-paced 0 W curved slat-mill deck (20 slats <= 3.5 mm gap) + passive magnetic drag brake (SPR_BRK)",
+        "psu_rated_power_w": 240.0,
+        "steady_walk_power_w": 28.0,
+        "concurrent_peak_power_w": 183.0,
+        "power_budget_note": "6 W standby + 22 W 45 CFM blower + 155 W WASH_V (143 W rinse heater + 12 W NC solenoid) = 183.0 W peak (76.3% of 24 V 10 A IEC Class II SELV PSU); 38 W GATE_M runs sequentially.",
+        "sto_relay_drop_target_ms": 25.0,
+        "thermal_cutoff_c": 40.0,
+        "drum_spring_return_s": 0.35,
+        "mag_brake_coast_stop_s": 0.28,
+        "psu_screening": [
+            {
+                "option_id": "non_isolated_open_frame_psu_no_spring_gate",
+                "verdict": "REJECTED",
+                "rationale": "Lacks IEC Class II double insulation for wet rear potty-dock proximity and leaves rotary drum open on AC power loss.",
+            },
+            {
+                "option_id": "iec_class_ii_24v_10a_selv_plus_spr_brk",
+                "verdict": "RECOMMENDED",
+                "rationale": "24 V 10 A (240 W) IEC Class II SELV PSU with dual-channel OCC1->PAW1->KSAFE1 STO (<= 25 ms), series 40 C mechanical TFUSE1, torsion-spring drum seal (<= 0.50 s), and passive magnetic deck drag.",
+            },
+        ],
+        "hardware_status": "unmeasured",
+    }
+
+    odor_screening = {
+        "active_fan_cfm": cfm,
+        "volumetric_flow_m3s": round(q_m3s, 5),
+        "grate_open_area_m2": round(grate_open_m2, 4),
+        "inward_face_velocity_mps": round(face_v_mps, 3),
+        "carbon_bed_mass_kg": float(profile["odor_and_hygiene"]["carbon_bed_mass_kg"]),
+        "carbon_bed_dimensions_mm": bed_dims,
+        "carbon_ebct_s": round(ebct_s, 3),
+        "analytical_media_swap_days": "30-45 days (analytical VOC capacity estimate, unmeasured)",
+        "blower_and_media_screening": [
+            {
+                "option_id": "undersized_20cfm_axial_fan",
+                "face_velocity_mps": 0.136,
+                "ebct_s": 0.320,
+                "verdict": "REJECTED",
+                "rationale": "20 CFM axial fan fails static pressure across 42 mm carbon bed and drops relief-grate capture velocity to 0.136 m/s (< 0.25 m/s target).",
+            },
+            {
+                "option_id": "45cfm_rear_radial_plenum_42mm_bed",
+                "face_velocity_mps": round(face_v_mps, 3),
+                "ebct_s": round(ebct_s, 3),
+                "verdict": "RECOMMENDED",
+                "rationale": f"45 CFM Ø168 mm shrouded radial impeller draws {face_v_mps:.3f} m/s inward across the 6 rear relief slots with {ebct_s:.3f} s EBCT through 1.2 kg carbon bed.",
+            },
+        ],
+        "hardware_status": "unmeasured",
+    }
+
+    joints = [
+        _fastener_joint(
+            joint_id="FJ-D01-01",
+            location="6 mm 6061-T6 side chassis rail plates to 3030 aluminum base frame & stanchions",
+            fastener_callout="M6x16 A4-70 stainless SHCS + 3030 T-nuts + serrated washers",
+            qty=16,
+            bolt_tensile_area_mm2=20.1,
+            bolt_proof_mpa=450.0,
+            substrate_limit_n_per_bolt=3200.0,
+            governing_load_n=round(proof_25_n, 1),
+            recommended_torque_nm=8.0,
+        ),
+        _fastener_joint(
+            joint_id="FJ-D01-02",
+            location="Rev C under-slat POM-C glide-rail transverse tie-bars & riser pedestals",
+            fastener_callout="M6x20 A4-70 stainless SHCS + threadlocker",
+            qty=8,
+            bolt_tensile_area_mm2=20.1,
+            bolt_proof_mpa=450.0,
+            substrate_limit_n_per_bolt=2600.0,
+            governing_load_n=round(dyn_n, 1),
+            recommended_torque_nm=8.0,
+        ),
+        _fastener_joint(
+            joint_id="FJ-D01-03",
+            location="6202-2RS slat-mill drum & rotary-gate bearing retainers on side chassis plates",
+            fastener_callout="M6x25 A4-70 stainless SHCS + nyloc nuts",
+            qty=8,
+            bolt_tensile_area_mm2=20.1,
+            bolt_proof_mpa=450.0,
+            substrate_limit_n_per_bolt=3000.0,
+            governing_load_n=round(dyn_n, 1),
+            recommended_torque_nm=9.0,
+        ),
+        _fastener_joint(
+            joint_id="FJ-D01-04",
+            location="Rotary drum 24 V gearmotor & torsion-spring return bracket (SPR_BRK)",
+            fastener_callout="M5x16 ISO 4762 A4-70 socket cap screws",
+            qty=6,
+            bolt_tensile_area_mm2=14.2,
+            bolt_proof_mpa=450.0,
+            substrate_limit_n_per_bolt=2200.0,
+            governing_load_n=420.0,
+            recommended_torque_nm=4.8,
+        ),
+        _fastener_joint(
+            joint_id="FJ-D01-05",
+            location="Rear 600 mm polycarbonate splash guards & wall anti-tip tether bracket",
+            fastener_callout="M6x20 A4-70 button-head screws + EPDM sealing washers",
+            qty=12,
+            bolt_tensile_area_mm2=20.1,
+            bolt_proof_mpa=450.0,
+            substrate_limit_n_per_bolt=1800.0,
+            governing_load_n=360.0,
+            recommended_torque_nm=6.0,
+        ),
+    ]
+
+    redlines = [
+        "[CLOSED in Rev C] Twin curved under-slat POM-C glide rails (Y=+/-93.35 mm, 186.7 mm clear span) modeled in d01_rear_dock_mill.scad (unsupported 560 mm birch slats REJECTED at SF=0.82x).",
+        "[CLOSED in Rev C] 6 parametric 2D CNC/laser plates compiled in cad/dxf/d01_plates.scad with 782 mm Ø35 mm H7 6202-2RS bores, Ø180 mm carbon intake port, and 6-slot 0.0695 m^2 stainless relief grate.",
+        "[CLOSED in Rev C] 4 single-body Z=0 desktop-FDM prototype parts (Ø168 mm 45 CFM impeller, 15 N magnetic breakaway clip, slat-end shroud clip, twist-bagger funnel collar) verified with 0 degenerate tris.",
+    ]
+    rev_b_closures = [
+        {
+            "redline_id": "RL-D01-01",
+            "status": "closed_in_rev_c_cad_and_dxf",
+            "summary": "Twin curved under-slat POM-C glide rails (186.7 mm clear span) + transverse tie-bars modeled in d01_frame(), lifting 45 kg 2g slat bending SF from 0.82x to 4.11x.",
+            "artifact_ref": "cad/machines/d01_rear_dock_mill.scad",
+        },
+        {
+            "redline_id": "RL-D01-02",
+            "status": "closed_in_rev_c_cad_and_dxf",
+            "summary": "6 CNC/laser DXF plates compiled in d01_plates.scad matching 782 mm 6202-2RS drum spacing, Ø180 mm plenum intake, and 6-slot stainless relief grate.",
+            "artifact_ref": "cad/dxf/d01_plates.scad",
+        },
+        {
+            "redline_id": "RL-D01-03",
+            "status": "closed_in_rev_c_cad_and_dxf",
+            "summary": "4 single-body Z=0 desktop-FDM prototype parts (Ø168 mm impeller, 15 N breakaway clip, slat shroud clip, twist-bagger funnel) compiled in d01_printables.scad.",
+            "artifact_ref": "cad/printables/d01_printables.scad",
+        },
+    ]
+
+    return {
+        "schema": BENCH_PROTOTYPE_PACK_SCHEMA,
+        "schema_version": 1,
+        "machine_id": "d01",
+        "code": "D01",
+        "display_name": profile["display_name"],
+        "track_role": "Track 1 Dog-Paced Rear Potty-Dock Slat-Mill (Tier A, 45 kg cap)",
+        "cad_revision": "rev_c",
+        "status_boundary": dict(REQUIRED_STATUS_BOUNDARY),
+        "hardware_status": "unmeasured",
+        "bench_measurements": [],
+        "cut_fastener_csv_path": "fabrication/d01/d01_cut_and_fastener_schedule.csv",
+        "markdown_doc_path": "docs/D01_BENCH_PROTOTYPE.md",
+        "reconciled_summary": {
+            "estimated_mass_kg": float(profile["dimensions"]["estimated_mass_kg"]),
+            "overhead_moving_mass_kg": float(profile["dimensions"]["overhead_moving_mass_kg"]),
+            "deployed_footprint_mm": list(profile["dimensions"]["deployed_footprint_mm"]),
+            "cad_part_count": int(sub_bom["cad_bom_totals"]["part_count"]),
+            "dxf_plate_count": int(dxf_pack["plate_count"]),
+            "fmea_scenario_count": len(safety["single_fault_fmea"]),
+            "ctp_protocol_count": len(safety["ctp_traceability"]),
+        },
+        "tolerance_stackups": tolerances,
+        "structural_analysis": {
+            "max_dog_mass_kg": max_dog_kg,
+            "static_dog_load_n": round(static_n, 2),
+            "dynamic_2g_trot_load_n": round(dyn_n, 2),
+            "proof_2_5x_load_n": round(proof_25_n, 2),
+            "slat_bending_screening": slat_screening,
+            "shaft_and_bearing": shaft_bearing,
+            "tip_stability": tip_stab,
+        },
+        "drive_and_safety_screening": drive_safety,
+        "odor_and_airflow_screening": odor_screening,
+        "fastener_joints": joints,
+        "cad_to_prototype_redlines": redlines,
+        "rev_b_redline_closures": rev_b_closures,
+    }
+
+
 def build_bench_pack(
     machine_id: str,
     profile: dict[str, Any],
@@ -1326,7 +1645,9 @@ def build_bench_pack(
     safety: dict[str, Any],
     dxf_pack: dict[str, Any],
 ) -> dict[str, Any]:
-    if machine_id == "d02":
+    if machine_id == "d01":
+        pack = _build_d01_pack(profile, sub_bom, safety, dxf_pack)
+    elif machine_id == "d02":
         pack = _build_d02_pack(profile, sub_bom, safety, dxf_pack)
     elif machine_id == "d03":
         pack = _build_d03_pack(profile, sub_bom, safety, dxf_pack)
@@ -1416,7 +1737,14 @@ def validate_bench_pack(
 
     drv = payload.get("drive_and_safety_screening", {})
     od = payload.get("odor_and_airflow_screening", {})
-    if expected_machine_id == "d02":
+    if expected_machine_id == "d01":
+        if require_finite_num(drv.get("drum_spring_return_s"), f"{src}.drum_spring_return_s") > 0.50:
+            raise SchemaValidationError(f"{src}: drum_spring_return_s > 0.50 s")
+        if require_finite_num(od.get("carbon_ebct_s"), f"{src}.carbon_ebct_s") < 0.10:
+            raise SchemaValidationError(f"{src}: carbon_ebct_s < 0.10 s")
+        if require_finite_num(od.get("inward_face_velocity_mps"), f"{src}.inward_face_velocity_mps") < 0.25:
+            raise SchemaValidationError(f"{src}: inward_face_velocity_mps < 0.25 m/s")
+    elif expected_machine_id == "d02":
         if require_finite_num(drv.get("sto_stopping_distance_mm"), f"{src}.sto_stopping_distance_mm") >= 50.0:
             raise SchemaValidationError(f"{src}: sto_stopping_distance_mm >= 50 mm")
         if require_finite_num(od.get("carbon_ebct_s"), f"{src}.carbon_ebct_s") < 0.10:
@@ -1611,7 +1939,29 @@ def render_bench_pack_markdown(
         ]
     )
 
-    if mid == "d02":
+    if mid == "d01":
+        lines.extend(
+            [
+                f"- **24 V 10 A SELV Power Budget, Hardware STO & Passive `SPR_BRK`:** {drv['power_budget_note']} Dual-channel `OCC1` + `PAW1` drop `KSAFE1` in `<= {drv['sto_relay_drop_target_ms']:.0f} ms`; series mechanical `TFUSE1` trips at **`{drv['thermal_cutoff_c']:.0f} °C`**; on AC loss, `SPR_BRK` torsion springs seal the rotary odor drum in **`{drv['drum_spring_return_s']:.2f} s`** (`<= 0.50 s`) while passive magnetic drag smoothly stops the dog-paced slat deck (`{drv['mag_brake_coast_stop_s']:.2f} s`).",
+                "- **Supply & Fail-Safe Architecture Screening:**",
+            ]
+        )
+        for p in drv["psu_screening"]:
+            lines.append(f"  - **`{p['option_id']}` (`{p['verdict']}`):** {p['rationale']}")
+        lines.extend(
+            [
+                f"- **Rear Negative-Pressure Carbon Plenum (`{od['active_fan_cfm']:.0f} CFM`, `{od['carbon_bed_mass_kg']:.1f} kg` bed):**",
+                f"  - `6` stainless DXF relief slots (`{od['grate_open_area_m2']:.4f} m²`) achieve **`{od['inward_face_velocity_mps']:.3f} m/s`** inward capture draw (`>= 0.25 m/s` target) and **`{od['carbon_ebct_s']:.3f} s` EBCT** (`>= 0.10 s` target; swap window `{od['analytical_media_swap_days']}`).",
+                "",
+                "| Blower / Media Option | Face Velocity (m/s) | EBCT (s) | Verdict | Rationale |",
+                "|---|---:|---:|---|---|",
+            ]
+        )
+        for o in od["blower_and_media_screening"]:
+            lines.append(
+                f"| `{o['option_id']}` | {o['face_velocity_mps']:.3f} | {o['ebct_s']:.3f} | **`{o['verdict']}`** | {o['rationale']} |"
+            )
+    elif mid == "d02":
         lines.extend(
             [
                 f"- **24 V SELV Drive, Power Budget & Hardware STO Stopping Budget:** {drv['power_budget_note']} At `0.45 m/s` wash-index speed, `25 ms` `KSAFE1` drop + `8.0 N·m` spring brake yields **`{drv['sto_stopping_distance_mm']:.1f} mm`** analytical stopping distance (`{drv['sto_max_trot_stopping_distance_mm']:.1f} mm` smooth `~0.8g` decel from `1.8 m/s` max trot); series mechanical thermal fuse at **`{drv['thermal_cutoff_c']:.0f} °C`**.",
@@ -1692,12 +2042,13 @@ def render_bench_pack_markdown(
             f"**`{fj['analytical_proof_sf']:.1f}x`** | {fj['recommended_torque_nm']:.1f} | `{fj['hardware_status']}` |"
         )
 
+    rev_label = str(pack["cad_revision"]).replace("_", " ").title()
     lines.extend(
         [
             "",
-            "## 6. Rev B CAD & DXF Redline Closures (Still `manufacturing_release: false` / `unmeasured`)",
+            f"## 6. {rev_label} CAD & DXF Redline Closures (Still `manufacturing_release: false` / `unmeasured`)",
             "",
-            "| Redline ID | Status | Rev B Closure Summary | Updated Artifact |",
+            f"| Redline ID | Status | {rev_label} Closure Summary | Updated Artifact |",
             "|---|---|---|---|",
         ]
     )

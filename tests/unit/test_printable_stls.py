@@ -9,6 +9,7 @@ from pathlib import Path
 from dog_machines.printable_stls import (
     FDM_BUILD_VOLUME_MM,
     PRINTABLE_PART_NAMES,
+    PRINTABLE_PART_SPECS,
     validate_printable_stl_pack,
     validate_tracked_printable_pack,
 )
@@ -22,8 +23,11 @@ class TestPrintableStlPack(unittest.TestCase):
         manifest = validate_tracked_printable_pack(REPO_ROOT)
         self.assertEqual(manifest["schema"], PRINTABLE_STL_PACK_SCHEMA)
         self.assertEqual(manifest["hardware_status"], "unmeasured")
-        self.assertEqual(manifest["part_count"], 12)
+        self.assertEqual(manifest["part_count"], 16)
         self.assertEqual(tuple(p["part_name"] for p in manifest["parts"]), PRINTABLE_PART_NAMES)
+        # Wave 8A Minor #1: D02 glide rail clip albedo must be blue-dominant (distinct from D03 emerald)
+        d02_clip = next(s for s in PRINTABLE_PART_SPECS if s.part_name == "d02_underbelt_glide_rail_clip")
+        self.assertGreater(d02_clip.rgba[2], d02_clip.rgba[1], "D02 clip must be blue-dominant cyan")
         self.assertEqual(manifest.get("kit_glb_path"), "godot/assets/models/printable_stls_kit.glb")
         kit_glb = REPO_ROOT / manifest["kit_glb_path"]
         self.assertTrue(kit_glb.exists(), f"Missing packed printable kit GLB: {kit_glb}")
@@ -88,7 +92,28 @@ class TestPrintableStlPack(unittest.TestCase):
             f"d05_weight_interlock_latch_14mm must use r=4 corner (>=65.5 mm lip), got max X={max(bottom_lip_xs):.2f}",
         )
 
+        # Review Focus #5: every pair of parts on the 16-part 4x4 platter must clear by >= 20.0 mm in XY
+        platter_aabbs = []
+        for p in manifest["parts"]:
+            ox, oy, _ = p["platter_offset_mm"]
+            b = p["bounds_mm"]
+            platter_aabbs.append((p["part_name"], b["min_x"] + ox, b["min_y"] + oy, b["min_x"] + b["size_x"] + ox, b["min_y"] + b["size_y"] + oy))
+        for i in range(len(platter_aabbs)):
+            an, ax0, ay0, ax1, ay1 = platter_aabbs[i]
+            for j in range(i + 1, len(platter_aabbs)):
+                bn, bx0, by0, bx1, by1 = platter_aabbs[j]
+                gap_x = max(bx0 - ax1, ax0 - bx1)
+                gap_y = max(by0 - ay1, ay0 - by1)
+                self.assertGreaterEqual(
+                    max(gap_x, gap_y),
+                    20.0,
+                    f"Platter XY gap < 20 mm between {an} and {bn} (gap_x={gap_x:.1f}, gap_y={gap_y:.1f})",
+                )
+
         for pname in (
+            "d01_tether_breakaway_clip_15n",
+            "d01_slat_end_shroud_clip",
+            "d01_twist_bagger_funnel_collar",
             "d02_underbelt_glide_rail_clip",
             "d03_stow_interlock_cam_bracket",
             "d03_compact_mist_nozzle_block",
@@ -197,7 +222,7 @@ class TestPrintableStlPack(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out_glb = Path(tmp) / "repacked.glb"
             manifest = repack_printable_kit_glb(repo_root=REPO_ROOT, output_glb=out_glb)
-            self.assertEqual(manifest["part_count"], 12)
+            self.assertEqual(manifest["part_count"], 16)
             self.assertEqual(out_glb.stat().st_size, tracked["kit_glb_size_bytes"])
 
     def test_stl_geometry_matches_detects_internal_vertex_edit_and_ignores_tri_order(self) -> None:

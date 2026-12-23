@@ -1,15 +1,19 @@
-# Desktop-FDM 3D-Printable Prototype STL Pack (`D02`, `D03` & `D05`)
+# Desktop-FDM 3D-Printable Prototype STL Pack (`D01`, `D02`, `D03` & `D05`)
 
 > **Honest Status Boundary:** Personal hobby concept study developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: unmeasured`). Print profiles and mechanical tolerances are pre-prototype guidance pending owner review.
 
-All **12** binary `.stl` files are compiled directly from [`cad/printables/d02_d05_printables.scad`](../cad/printables/d02_d05_printables.scad) and [`cad/printables/d03_printables.scad`](../cad/printables/d03_printables.scad), verified as single connected manifold bodies (`connected_components == 1`), seated flat at `Z = 0.0 mm`, sized strictly within a **`250 × 210 × 210 mm`** desktop FDM build volume, and packed into an interactive 3×4 multi-node PBR platter [`godot/assets/models/printable_stls_kit.glb`](../godot/assets/models/printable_stls_kit.glb) viewable in Godot 4.7.2 via **Print Kit (`P`)**.
+All **16** binary `.stl` files are compiled directly from [`cad/printables/d01_printables.scad`](../cad/printables/d01_printables.scad), [`cad/printables/d02_d05_printables.scad`](../cad/printables/d02_d05_printables.scad), and [`cad/printables/d03_printables.scad`](../cad/printables/d03_printables.scad), verified as single connected manifold bodies (`connected_components == 1`), seated flat at `Z = 0.0 mm`, sized strictly within a **`250 × 210 × 210 mm`** desktop FDM build volume, and packed into an interactive 4×4 multi-node PBR platter [`godot/assets/models/printable_stls_kit.glb`](../godot/assets/models/printable_stls_kit.glb) viewable in Godot 4.7.2 via **Print Kit (`P`)**.
 
-![Desktop-FDM 12-Part Printable STL Kit](../renders/printable_stls_kit.png)
+![Desktop-FDM 16-Part Printable STL Kit](../renders/printable_stls_kit.png)
 
 ## Printable Part Schedule
 
 | Part ID | Machine | Material | Qty | Dimensions (`X × Y × Z mm`) | Triangles | Print Profile | STL |
 |---|---|---|---:|---|---:|---|---|
+| `d01_45cfm_radial_impeller_168mm` | **D01** | `petg_cf` | 1 | `168.0 × 168.0 × 30.0` | 2136 | 0.20 mm, 4 walls, 40% infill, tree supports | [`d01_45cfm_radial_impeller_168mm.stl`](../fabrication/printables/d01_45cfm_radial_impeller_168mm.stl) |
+| `d01_tether_breakaway_clip_15n` | **D01** | `petg_cf` | 2 | `84.0 × 46.0 × 26.0` | 1244 | 0.16 mm, 5 walls, 60% infill, no supports | [`d01_tether_breakaway_clip_15n.stl`](../fabrication/printables/d01_tether_breakaway_clip_15n.stl) |
+| `d01_slat_end_shroud_clip` | **D01** | `pom_c_or_petg_cf` | 6 | `108.0 × 44.0 × 30.0` | 1036 | 0.20 mm, 4 walls, 50% infill, no supports | [`d01_slat_end_shroud_clip.stl`](../fabrication/printables/d01_slat_end_shroud_clip.stl) |
+| `d01_twist_bagger_funnel_collar` | **D01** | `petg_cf` | 1 | `136.0 × 136.0 × 38.0` | 992 | 0.20 mm, 4 walls, 40% infill, no supports | [`d01_twist_bagger_funnel_collar.stl`](../fabrication/printables/d01_twist_bagger_funnel_collar.stl) |
 | `d02_radial_impeller_176mm` | **D02** | `petg_cf` | 1 | `176.0 × 176.0 × 34.0` | 964 | 0.20 mm, 4 walls, 40% infill, tree supports | [`d02_radial_impeller_176mm.stl`](../fabrication/printables/d02_radial_impeller_176mm.stl) |
 | `d02_underbelt_glide_rail_clip` | **D02** | `pom_c_or_petg_cf` | 6 | `160.0 × 46.0 × 28.0` | 932 | 0.20 mm, 4 walls, 50% infill, no supports | [`d02_underbelt_glide_rail_clip.stl`](../fabrication/printables/d02_underbelt_glide_rail_clip.stl) |
 | `d02_wash_nozzle_manifold_block` | **D02** | `petg_cf` | 2 | `140.0 × 44.0 × 36.0` | 1716 | 0.16 mm, 5 walls, 60% infill, no supports | [`d02_wash_nozzle_manifold_block.stl`](../fabrication/printables/d02_wash_nozzle_manifold_block.stl) |

@@ -3,11 +3,12 @@
   "schema_version": 1,
   "scad_source": "cad/printables/d02_d05_printables.scad",
   "scad_sources": [
+    "cad/printables/d01_printables.scad",
     "cad/printables/d02_d05_printables.scad",
     "cad/printables/d03_printables.scad"
   ],
   "kit_glb_path": "godot/assets/models/printable_stls_kit.glb",
-  "kit_glb_size_bytes": 1091068,
+  "kit_glb_size_bytes": 1483900,
   "fdm_build_volume_mm": [
     250.0,
     210.0,
@@ -21,9 +22,145 @@
     "veterinary_or_animal_tested": false
   },
   "hardware_status": "unmeasured",
-  "part_count": 12,
-  "total_triangles": 15008,
+  "part_count": 16,
+  "total_triangles": 20416,
   "parts": [
+    {
+      "part_name": "d01_45cfm_radial_impeller_168mm",
+      "machine_id": "d01",
+      "scad_source": "cad/printables/d01_printables.scad",
+      "title": "D01 45 CFM Rear Carbon Plenum Impeller",
+      "material": "petg_cf",
+      "qty_per_unit": 1,
+      "stl_path": "fabrication/printables/d01_45cfm_radial_impeller_168mm.stl",
+      "file_size_bytes": 106884,
+      "triangle_count": 2136,
+      "degenerate_triangle_count": 0,
+      "connected_components": 1,
+      "bounds_mm": {
+        "min_x": -84.0,
+        "min_y": -84.0,
+        "min_z": 0.0,
+        "size_x": 168.0,
+        "size_y": 168.0,
+        "size_z": 30.0
+      },
+      "platter_offset_mm": [
+        -275.0,
+        -315.0,
+        0.0
+      ],
+      "print_profile": {
+        "layer_height_mm": 0.2,
+        "perimeters": 4,
+        "infill_pct": 40,
+        "supports_required": true
+      },
+      "purpose": "Balanced 6-blade \u00d8168 mm backward-curved shrouded rotor drawing 45 CFM through D01 rear relief slots (light build-plate tree supports under upper shroud ring).",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "part_name": "d01_tether_breakaway_clip_15n",
+      "machine_id": "d01",
+      "scad_source": "cad/printables/d01_printables.scad",
+      "title": "D01 15 N Magnetic Breakaway Tether Clip",
+      "material": "petg_cf",
+      "qty_per_unit": 2,
+      "stl_path": "fabrication/printables/d01_tether_breakaway_clip_15n.stl",
+      "file_size_bytes": 62284,
+      "triangle_count": 1244,
+      "degenerate_triangle_count": 0,
+      "connected_components": 1,
+      "bounds_mm": {
+        "min_x": -42.0,
+        "min_y": -23.0,
+        "min_z": 0.0,
+        "size_x": 84.0,
+        "size_y": 46.0,
+        "size_z": 26.0
+      },
+      "platter_offset_mm": [
+        -65.0,
+        -315.0,
+        0.0
+      ],
+      "print_profile": {
+        "layer_height_mm": 0.16,
+        "perimeters": 5,
+        "infill_pct": 60,
+        "supports_required": false
+      },
+      "purpose": "Top-entry neodymium breakaway side-rail guide tether clip releasing cleanly at ~15 N tension (unmeasured).",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "part_name": "d01_slat_end_shroud_clip",
+      "machine_id": "d01",
+      "scad_source": "cad/printables/d01_printables.scad",
+      "title": "D01 Anti-Pinch Slat-End Shroud Clip",
+      "material": "pom_c_or_petg_cf",
+      "qty_per_unit": 6,
+      "stl_path": "fabrication/printables/d01_slat_end_shroud_clip.stl",
+      "file_size_bytes": 51884,
+      "triangle_count": 1036,
+      "degenerate_triangle_count": 0,
+      "connected_components": 1,
+      "bounds_mm": {
+        "min_x": -54.0,
+        "min_y": -22.0,
+        "min_z": 0.0,
+        "size_x": 108.0,
+        "size_y": 44.0,
+        "size_z": 30.0
+      },
+      "platter_offset_mm": [
+        115.0,
+        -315.0,
+        0.0
+      ],
+      "print_profile": {
+        "layer_height_mm": 0.2,
+        "perimeters": 4,
+        "infill_pct": 50,
+        "supports_required": false
+      },
+      "purpose": "Modular beveled slat-end shroud & glide-rail saddle enclosing D01 curved slat edges.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "part_name": "d01_twist_bagger_funnel_collar",
+      "machine_id": "d01",
+      "scad_source": "cad/printables/d01_printables.scad",
+      "title": "D01 Twist-Bagger Intake Funnel Collar",
+      "material": "petg_cf",
+      "qty_per_unit": 1,
+      "stl_path": "fabrication/printables/d01_twist_bagger_funnel_collar.stl",
+      "file_size_bytes": 49684,
+      "triangle_count": 992,
+      "degenerate_triangle_count": 0,
+      "connected_components": 1,
+      "bounds_mm": {
+        "min_x": -68.0,
+        "min_y": -68.0,
+        "min_z": 0.0,
+        "size_x": 136.0,
+        "size_y": 136.0,
+        "size_z": 38.0
+      },
+      "platter_offset_mm": [
+        285.0,
+        -315.0,
+        0.0
+      ],
+      "print_profile": {
+        "layer_height_mm": 0.2,
+        "perimeters": 4,
+        "infill_pct": 40,
+        "supports_required": false
+      },
+      "purpose": "Self-supporting sloped funnel collar directing solid waste from D01 rotary drum into twist-bagger cassette.",
+      "hardware_status": "unmeasured"
+    },
     {
       "part_name": "d02_radial_impeller_176mm",
       "machine_id": "d02",
@@ -46,7 +183,7 @@
       },
       "platter_offset_mm": [
         -275.0,
-        -200.0,
+        -105.0,
         0.0
       ],
       "print_profile": {
@@ -80,7 +217,7 @@
       },
       "platter_offset_mm": [
         -50.0,
-        -200.0,
+        -105.0,
         0.0
       ],
       "print_profile": {
@@ -114,7 +251,7 @@
       },
       "platter_offset_mm": [
         140.0,
-        -200.0,
+        -105.0,
         0.0
       ],
       "print_profile": {
@@ -148,7 +285,7 @@
       },
       "platter_offset_mm": [
         295.0,
-        -200.0,
+        -105.0,
         0.0
       ],
       "print_profile": {
@@ -182,7 +319,7 @@
       },
       "platter_offset_mm": [
         -270.0,
-        0.0,
+        105.0,
         0.0
       ],
       "print_profile": {
@@ -216,7 +353,7 @@
       },
       "platter_offset_mm": [
         -60.0,
-        0.0,
+        105.0,
         0.0
       ],
       "print_profile": {
@@ -250,7 +387,7 @@
       },
       "platter_offset_mm": [
         115.0,
-        0.0,
+        105.0,
         0.0
       ],
       "print_profile": {
@@ -284,7 +421,7 @@
       },
       "platter_offset_mm": [
         285.0,
-        0.0,
+        105.0,
         0.0
       ],
       "print_profile": {
@@ -318,7 +455,7 @@
       },
       "platter_offset_mm": [
         -250.0,
-        200.0,
+        315.0,
         0.0
       ],
       "print_profile": {
@@ -352,7 +489,7 @@
       },
       "platter_offset_mm": [
         -45.0,
-        200.0,
+        315.0,
         0.0
       ],
       "print_profile": {
@@ -386,7 +523,7 @@
       },
       "platter_offset_mm": [
         135.0,
-        200.0,
+        315.0,
         0.0
       ],
       "print_profile": {
@@ -420,7 +557,7 @@
       },
       "platter_offset_mm": [
         295.0,
-        200.0,
+        315.0,
         0.0
       ],
       "print_profile": {

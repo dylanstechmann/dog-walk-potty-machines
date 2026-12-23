@@ -1,0 +1,493 @@
+{
+  "schema": "dog-walk-potty-machines/bench-prototype-pack/1",
+  "schema_version": 1,
+  "machine_id": "d01",
+  "code": "D01",
+  "display_name": "D01 Rear Potty-Dock Slat-Mill",
+  "track_role": "Track 1 Dog-Paced Rear Potty-Dock Slat-Mill (Tier A, 45 kg cap)",
+  "cad_revision": "rev_c",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "hardware_status": "unmeasured",
+  "bench_measurements": [],
+  "cut_fastener_csv_path": "fabrication/d01/d01_cut_and_fastener_schedule.csv",
+  "markdown_doc_path": "docs/D01_BENCH_PROTOTYPE.md",
+  "reconciled_summary": {
+    "estimated_mass_kg": 68.5,
+    "overhead_moving_mass_kg": 0.0,
+    "deployed_footprint_mm": [
+      1520.0,
+      700.0,
+      960.0
+    ],
+    "cad_part_count": 39,
+    "dxf_plate_count": 6,
+    "fmea_scenario_count": 5,
+    "ctp_protocol_count": 6
+  },
+  "tolerance_stackups": [
+    {
+      "stack_id": "TS-D01-01",
+      "title": "Dog-Paced Elastomer Walking Slat Paw-Pinch Gap (vs 4.0 mm Max Claw Limit)",
+      "nominal_mm": 3.5,
+      "wc_half_band_mm": 0.45,
+      "rss_half_band_mm": 0.2598,
+      "wc_range_mm": [
+        3.05,
+        3.95
+      ],
+      "rss_range_mm": [
+        3.2402,
+        3.7598
+      ],
+      "allowed_range_mm": [
+        1.5,
+        4.0
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "slat_belt_pitch",
+          "sign": 1,
+          "nominal_mm": 42.0,
+          "tol_mm": 0.15,
+          "source": "Side-belt slat cleat pitch"
+        },
+        {
+          "name": "birch_tpe_slat_width",
+          "sign": -1,
+          "nominal_mm": 38.5,
+          "tol_mm": 0.15,
+          "source": "d01_tpe_birch_slat_core.dxf + TPE cap"
+        },
+        {
+          "name": "humidity_thermal_drift",
+          "sign": 1,
+          "nominal_mm": 0.0,
+          "tol_mm": 0.15,
+          "source": "Sealed birch + TPE expansion"
+        }
+      ],
+      "mitigation": "WC max 3.95 mm stays strictly below the 4.0 mm canine toe/claw pinch ceiling across all 20 slats.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "stack_id": "TS-D01-02",
+      "title": "6202-2RS Bearing OD in 6 mm 6061-T6 Side Chassis Unilateral ISO 286 H7 Bore",
+      "nominal_mm": 0.018,
+      "wc_half_band_mm": 0.018,
+      "rss_half_band_mm": 0.0137,
+      "wc_range_mm": [
+        0.0,
+        0.036
+      ],
+      "rss_range_mm": [
+        0.0043,
+        0.0317
+      ],
+      "allowed_range_mm": [
+        0.0,
+        0.05
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "chassis_bore_h7",
+          "sign": 1,
+          "nominal_mm": 35.0125,
+          "tol_mm": 0.0125,
+          "source": "ISO 286 H7 ream (35.000 +0.025/-0.000)"
+        },
+        {
+          "name": "bearing_6202_od",
+          "sign": -1,
+          "nominal_mm": 34.9945,
+          "tol_mm": 0.0055,
+          "source": "ISO 492 6202-2RS OD (35.000 +0/-0.011)"
+        }
+      ],
+      "mitigation": "True unilateral H7 slip fit (0.000..+0.036 mm WC, zero unintended interference) across both 782 mm drum bores and rear rotary drum bore.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "stack_id": "TS-D01-03",
+      "title": "Spring-Closed Rotary Odor Drum 6 mm Shore-50A EPDM Lip-Seal Compression",
+      "nominal_mm": 2.2,
+      "wc_half_band_mm": 0.75,
+      "rss_half_band_mm": 0.5408,
+      "wc_range_mm": [
+        1.45,
+        2.95
+      ],
+      "rss_range_mm": [
+        1.6592,
+        2.7408
+      ],
+      "allowed_range_mm": [
+        0.8,
+        3.6
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "uncompressed_epdm_bulb",
+          "sign": 1,
+          "nominal_mm": 6.0,
+          "tol_mm": 0.3,
+          "source": "COTS 6 mm EPDM perimeter gasket cord"
+        },
+        {
+          "name": "closed_drum_seat_gap",
+          "sign": -1,
+          "nominal_mm": 3.8,
+          "tol_mm": 0.45,
+          "source": "Spring-return stop cam & drum housing seat"
+        }
+      ],
+      "mitigation": "2.20 mm nominal compression (36.7%; 1.45..2.95 mm WC) seals odor chamber reliably while letting torsion springs snap shut <= 0.50 s.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "stack_id": "TS-D01-04",
+      "title": "Rear Carbon Plenum \u00d8180 mm Port to \u00d8168 mm 45 CFM Radial Impeller Tip Clearance",
+      "nominal_mm": 6.0,
+      "wc_half_band_mm": 0.9,
+      "rss_half_band_mm": 0.5339,
+      "wc_range_mm": [
+        5.1,
+        6.9
+      ],
+      "rss_range_mm": [
+        5.4661,
+        6.5339
+      ],
+      "allowed_range_mm": [
+        2.0,
+        8.5
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "baffle_port_radius",
+          "sign": 1,
+          "nominal_mm": 90.0,
+          "tol_mm": 0.25,
+          "source": "d01_carbon_plenum_baffle.dxf laser cut"
+        },
+        {
+          "name": "impeller_outer_radius",
+          "sign": -1,
+          "nominal_mm": 84.0,
+          "tol_mm": 0.4,
+          "source": "d01_45cfm_radial_impeller_168mm.stl PETG-CF"
+        },
+        {
+          "name": "motor_mount_runout",
+          "sign": 1,
+          "nominal_mm": 0.0,
+          "tol_mm": 0.25,
+          "source": "4x M5 mount on \u00d8208 mm BCD"
+        }
+      ],
+      "mitigation": "6.00 mm nominal radial clearance (5.10..6.90 mm WC) eliminates impeller shroud rub while preserving 45 CFM suction.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "stack_id": "TS-D01-05",
+      "title": "Rear Twist-Bagger & Urine-Bottle Waste Drawer Vertical Bay Clearance",
+      "nominal_mm": 4.0,
+      "wc_half_band_mm": 1.1,
+      "rss_half_band_mm": 0.6557,
+      "wc_range_mm": [
+        2.9,
+        5.1
+      ],
+      "rss_range_mm": [
+        3.3443,
+        4.6557
+      ],
+      "allowed_range_mm": [
+        1.5,
+        7.5
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "chassis_drawer_bay_height",
+          "sign": 1,
+          "nominal_mm": 90.0,
+          "tol_mm": 0.3,
+          "source": "d01_chassis_side_rail_plate.dxf 310x90 cutout"
+        },
+        {
+          "name": "waste_drawer_height",
+          "sign": -1,
+          "nominal_mm": 86.0,
+          "tol_mm": 0.5,
+          "source": "HDPE twist-bagger tub + silicone gasket"
+        },
+        {
+          "name": "slide_rail_play",
+          "sign": 1,
+          "nominal_mm": 0.0,
+          "tol_mm": 0.3,
+          "source": "Side-pull stainless slide brackets"
+        }
+      ],
+      "mitigation": "4.00 mm nominal vertical clearance (2.90..5.10 mm WC) prevents binding during tool-free side drawer extraction.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "stack_id": "TS-D01-06",
+      "title": "Residential 760 mm Doorway Pass-Through Width Margin",
+      "nominal_mm": 50.0,
+      "wc_half_band_mm": 7.0,
+      "rss_half_band_mm": 4.1833,
+      "wc_range_mm": [
+        43.0,
+        57.0
+      ],
+      "rss_range_mm": [
+        45.8167,
+        54.1833
+      ],
+      "allowed_range_mm": [
+        15.0,
+        null
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "residential_door_opening",
+          "sign": 1,
+          "nominal_mm": 760.0,
+          "tol_mm": 3.0,
+          "source": "Standard 760 mm interior door frame"
+        },
+        {
+          "name": "d01_chassis_width",
+          "sign": -1,
+          "nominal_mm": 700.0,
+          "tol_mm": 2.5,
+          "source": "d01_rear_dock_mill.scad W=700 mm"
+        },
+        {
+          "name": "splash_shield_hardware",
+          "sign": -1,
+          "nominal_mm": 10.0,
+          "tol_mm": 1.5,
+          "source": "Flush polycarbonate latch fasteners"
+        }
+      ],
+      "mitigation": "50.0 mm nominal (43.0 mm WC min) doorway clearance lets D01 roll cleanly through standard 30 in residential interior doors.",
+      "hardware_status": "unmeasured"
+    }
+  ],
+  "structural_analysis": {
+    "max_dog_mass_kg": 45.0,
+    "static_dog_load_n": 441.3,
+    "dynamic_2g_trot_load_n": 882.6,
+    "proof_2_5x_load_n": 1103.25,
+    "slat_bending_screening": [
+      {
+        "option_id": "unsupported_560mm_birch_slat",
+        "label": "Unsupported 560 mm span, 12 mm birch core walking slat (no center glide rails)",
+        "clear_span_mm": 560.0,
+        "governing_load_n": 441.3,
+        "bending_stress_mpa": 66.86,
+        "material_yield_mpa": 55.0,
+        "analytical_sf": 0.82,
+        "midspan_deflection_mm": 26.475,
+        "verdict": "REJECTED",
+        "rationale": "45 kg canine 2g trot load over unsupported 560 mm span drives bending stress to 66.9 MPa (> 55.0 MPa birch allowable, SF=0.82x).",
+        "hardware_status": "unmeasured"
+      },
+      {
+        "option_id": "twin_pom_curved_glide_rails_186_7mm",
+        "label": "Twin curved under-slat POM-C low-friction glide rails (186.7 mm clear span, Rev C CAD)",
+        "clear_span_mm": 186.7,
+        "governing_load_n": 264.8,
+        "bending_stress_mpa": 13.38,
+        "material_yield_mpa": 55.0,
+        "analytical_sf": 4.11,
+        "midspan_deflection_mm": 0.589,
+        "verdict": "RECOMMENDED",
+        "rationale": "Twin under-slat POM-C rails (modeled in Rev C d01_frame) reduce birch bending stress to 13.4 MPa (SF=4.11x) and midspan sag to 0.56 mm.",
+        "hardware_status": "unmeasured"
+      }
+    ],
+    "shaft_and_bearing": {
+      "shaft_material": "304 stainless steel (\u00d815 mm passive drum shaft)",
+      "shaft_diameter_mm": 15.0,
+      "overhang_mm": 24.0,
+      "per_bearing_radial_load_n": 320.65,
+      "shaft_bending_stress_mpa": 23.23,
+      "shaft_bending_sf": 9.26,
+      "bearing_callout": "6202-2RS sealed deep-groove (C = 7650 N)",
+      "bearing_dynamic_rating_c_n": 7650.0,
+      "drum_pitch_diameter_mm": 96.0,
+      "drum_rpm_at_max_speed": 318.3,
+      "bearing_equiv_load_n": 480.97,
+      "bearing_l10h_hours": 210676.9,
+      "hardware_status": "unmeasured"
+    },
+    "tip_stability": {
+      "stance_width_mm": 616.0,
+      "push_height_mm": 800.0,
+      "restoring_moment_nm": 342.82,
+      "freestanding_tip_threshold_n": 428.53,
+      "design_lateral_lean_n": 132.39,
+      "lateral_tip_sf": 3.24,
+      "ctp06_static_proof_mass_kg": 67.5,
+      "anchoring_method": "wide_rubber_leveling_feet_and_rear_wall_tether",
+      "hardware_status": "unmeasured"
+    }
+  },
+  "drive_and_safety_screening": {
+    "belt_drive_rating": "Dog-paced 0 W curved slat-mill deck (20 slats <= 3.5 mm gap) + passive magnetic drag brake (SPR_BRK)",
+    "psu_rated_power_w": 240.0,
+    "steady_walk_power_w": 28.0,
+    "concurrent_peak_power_w": 183.0,
+    "power_budget_note": "6 W standby + 22 W 45 CFM blower + 155 W WASH_V (143 W rinse heater + 12 W NC solenoid) = 183.0 W peak (76.3% of 24 V 10 A IEC Class II SELV PSU); 38 W GATE_M runs sequentially.",
+    "sto_relay_drop_target_ms": 25.0,
+    "thermal_cutoff_c": 40.0,
+    "drum_spring_return_s": 0.35,
+    "mag_brake_coast_stop_s": 0.28,
+    "psu_screening": [
+      {
+        "option_id": "non_isolated_open_frame_psu_no_spring_gate",
+        "verdict": "REJECTED",
+        "rationale": "Lacks IEC Class II double insulation for wet rear potty-dock proximity and leaves rotary drum open on AC power loss."
+      },
+      {
+        "option_id": "iec_class_ii_24v_10a_selv_plus_spr_brk",
+        "verdict": "RECOMMENDED",
+        "rationale": "24 V 10 A (240 W) IEC Class II SELV PSU with dual-channel OCC1->PAW1->KSAFE1 STO (<= 25 ms), series 40 C mechanical TFUSE1, torsion-spring drum seal (<= 0.50 s), and passive magnetic deck drag."
+      }
+    ],
+    "hardware_status": "unmeasured"
+  },
+  "odor_and_airflow_screening": {
+    "active_fan_cfm": 45.0,
+    "volumetric_flow_m3s": 0.02124,
+    "grate_open_area_m2": 0.0695,
+    "inward_face_velocity_mps": 0.306,
+    "carbon_bed_mass_kg": 1.2,
+    "carbon_bed_dimensions_mm": [
+      300.0,
+      240.0,
+      42.0
+    ],
+    "carbon_ebct_s": 0.142,
+    "analytical_media_swap_days": "30-45 days (analytical VOC capacity estimate, unmeasured)",
+    "blower_and_media_screening": [
+      {
+        "option_id": "undersized_20cfm_axial_fan",
+        "face_velocity_mps": 0.136,
+        "ebct_s": 0.32,
+        "verdict": "REJECTED",
+        "rationale": "20 CFM axial fan fails static pressure across 42 mm carbon bed and drops relief-grate capture velocity to 0.136 m/s (< 0.25 m/s target)."
+      },
+      {
+        "option_id": "45cfm_rear_radial_plenum_42mm_bed",
+        "face_velocity_mps": 0.306,
+        "ebct_s": 0.142,
+        "verdict": "RECOMMENDED",
+        "rationale": "45 CFM \u00d8168 mm shrouded radial impeller draws 0.306 m/s inward across the 6 rear relief slots with 0.142 s EBCT through 1.2 kg carbon bed."
+      }
+    ],
+    "hardware_status": "unmeasured"
+  },
+  "fastener_joints": [
+    {
+      "joint_id": "FJ-D01-01",
+      "location": "6 mm 6061-T6 side chassis rail plates to 3030 aluminum base frame & stanchions",
+      "fastener_callout": "M6x16 A4-70 stainless SHCS + 3030 T-nuts + serrated washers",
+      "qty": 16,
+      "governing_load_n": 1103.2,
+      "per_bolt_load_n": 69.0,
+      "per_bolt_limiting_capacity_n": 3200.0,
+      "analytical_proof_sf": 46.4,
+      "recommended_torque_nm": 8.0,
+      "hardware_status": "unmeasured"
+    },
+    {
+      "joint_id": "FJ-D01-02",
+      "location": "Rev C under-slat POM-C glide-rail transverse tie-bars & riser pedestals",
+      "fastener_callout": "M6x20 A4-70 stainless SHCS + threadlocker",
+      "qty": 8,
+      "governing_load_n": 882.6,
+      "per_bolt_load_n": 110.3,
+      "per_bolt_limiting_capacity_n": 2600.0,
+      "analytical_proof_sf": 23.6,
+      "recommended_torque_nm": 8.0,
+      "hardware_status": "unmeasured"
+    },
+    {
+      "joint_id": "FJ-D01-03",
+      "location": "6202-2RS slat-mill drum & rotary-gate bearing retainers on side chassis plates",
+      "fastener_callout": "M6x25 A4-70 stainless SHCS + nyloc nuts",
+      "qty": 8,
+      "governing_load_n": 882.6,
+      "per_bolt_load_n": 110.3,
+      "per_bolt_limiting_capacity_n": 3000.0,
+      "analytical_proof_sf": 27.2,
+      "recommended_torque_nm": 9.0,
+      "hardware_status": "unmeasured"
+    },
+    {
+      "joint_id": "FJ-D01-04",
+      "location": "Rotary drum 24 V gearmotor & torsion-spring return bracket (SPR_BRK)",
+      "fastener_callout": "M5x16 ISO 4762 A4-70 socket cap screws",
+      "qty": 6,
+      "governing_load_n": 420.0,
+      "per_bolt_load_n": 70.0,
+      "per_bolt_limiting_capacity_n": 2200.0,
+      "analytical_proof_sf": 31.4,
+      "recommended_torque_nm": 4.8,
+      "hardware_status": "unmeasured"
+    },
+    {
+      "joint_id": "FJ-D01-05",
+      "location": "Rear 600 mm polycarbonate splash guards & wall anti-tip tether bracket",
+      "fastener_callout": "M6x20 A4-70 button-head screws + EPDM sealing washers",
+      "qty": 12,
+      "governing_load_n": 360.0,
+      "per_bolt_load_n": 30.0,
+      "per_bolt_limiting_capacity_n": 1800.0,
+      "analytical_proof_sf": 60.0,
+      "recommended_torque_nm": 6.0,
+      "hardware_status": "unmeasured"
+    }
+  ],
+  "cad_to_prototype_redlines": [
+    "[CLOSED in Rev C] Twin curved under-slat POM-C glide rails (Y=+/-93.35 mm, 186.7 mm clear span) modeled in d01_rear_dock_mill.scad (unsupported 560 mm birch slats REJECTED at SF=0.82x).",
+    "[CLOSED in Rev C] 6 parametric 2D CNC/laser plates compiled in cad/dxf/d01_plates.scad with 782 mm \u00d835 mm H7 6202-2RS bores, \u00d8180 mm carbon intake port, and 6-slot 0.0695 m^2 stainless relief grate.",
+    "[CLOSED in Rev C] 4 single-body Z=0 desktop-FDM prototype parts (\u00d8168 mm 45 CFM impeller, 15 N magnetic breakaway clip, slat-end shroud clip, twist-bagger funnel collar) verified with 0 degenerate tris."
+  ],
+  "rev_b_redline_closures": [
+    {
+      "redline_id": "RL-D01-01",
+      "status": "closed_in_rev_c_cad_and_dxf",
+      "summary": "Twin curved under-slat POM-C glide rails (186.7 mm clear span) + transverse tie-bars modeled in d01_frame(), lifting 45 kg 2g slat bending SF from 0.82x to 4.11x.",
+      "artifact_ref": "cad/machines/d01_rear_dock_mill.scad"
+    },
+    {
+      "redline_id": "RL-D01-02",
+      "status": "closed_in_rev_c_cad_and_dxf",
+      "summary": "6 CNC/laser DXF plates compiled in d01_plates.scad matching 782 mm 6202-2RS drum spacing, \u00d8180 mm plenum intake, and 6-slot stainless relief grate.",
+      "artifact_ref": "cad/dxf/d01_plates.scad"
+    },
+    {
+      "redline_id": "RL-D01-03",
+      "status": "closed_in_rev_c_cad_and_dxf",
+      "summary": "4 single-body Z=0 desktop-FDM prototype parts (\u00d8168 mm impeller, 15 N breakaway clip, slat shroud clip, twist-bagger funnel) compiled in d01_printables.scad.",
+      "artifact_ref": "cad/printables/d01_printables.scad"
+    }
+  ]
+}

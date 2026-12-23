@@ -47,9 +47,14 @@ from dog_machines.stl_to_glb import (
 from dog_machines.test_rig import count_mesh_connected_components
 
 FDM_BUILD_VOLUME_MM: tuple[float, float, float] = (250.0, 210.0, 210.0)
+D01_PRINTABLES_SCAD_REL = "cad/printables/d01_printables.scad"
 PRINTABLES_SCAD_REL = "cad/printables/d02_d05_printables.scad"
 D03_PRINTABLES_SCAD_REL = "cad/printables/d03_printables.scad"
-PRINTABLES_SCAD_SOURCES: tuple[str, ...] = (PRINTABLES_SCAD_REL, D03_PRINTABLES_SCAD_REL)
+PRINTABLES_SCAD_SOURCES: tuple[str, ...] = (
+    D01_PRINTABLES_SCAD_REL,
+    PRINTABLES_SCAD_REL,
+    D03_PRINTABLES_SCAD_REL,
+)
 PRINTABLE_KIT_GLB_REL = "godot/assets/models/printable_stls_kit.glb"
 
 
@@ -72,6 +77,66 @@ class PrintablePartSpec:
 
 PRINTABLE_PART_SPECS: tuple[PrintablePartSpec, ...] = (
     PrintablePartSpec(
+        part_name="d01_45cfm_radial_impeller_168mm",
+        machine_id="d01",
+        scad_source=D01_PRINTABLES_SCAD_REL,
+        title="D01 45 CFM Rear Carbon Plenum Impeller",
+        material="petg_cf",
+        qty_per_unit=1,
+        layer_height_mm=0.20,
+        perimeters=4,
+        infill_pct=40,
+        supports_required=True,
+        purpose="Balanced 6-blade Ø168 mm backward-curved shrouded rotor drawing 45 CFM through D01 rear relief slots (light build-plate tree supports under upper shroud ring).",
+        platter_offset_mm=(-275.0, -315.0, 0.0),
+        rgba=(0.48, 0.36, 0.88, 1.0),
+    ),
+    PrintablePartSpec(
+        part_name="d01_tether_breakaway_clip_15n",
+        machine_id="d01",
+        scad_source=D01_PRINTABLES_SCAD_REL,
+        title="D01 15 N Magnetic Breakaway Tether Clip",
+        material="petg_cf",
+        qty_per_unit=2,
+        layer_height_mm=0.16,
+        perimeters=5,
+        infill_pct=60,
+        supports_required=False,
+        purpose="Top-entry neodymium breakaway side-rail guide tether clip releasing cleanly at ~15 N tension (unmeasured).",
+        platter_offset_mm=(-65.0, -315.0, 0.0),
+        rgba=(0.58, 0.44, 0.90, 1.0),
+    ),
+    PrintablePartSpec(
+        part_name="d01_slat_end_shroud_clip",
+        machine_id="d01",
+        scad_source=D01_PRINTABLES_SCAD_REL,
+        title="D01 Anti-Pinch Slat-End Shroud Clip",
+        material="pom_c_or_petg_cf",
+        qty_per_unit=6,
+        layer_height_mm=0.20,
+        perimeters=4,
+        infill_pct=50,
+        supports_required=False,
+        purpose="Modular beveled slat-end shroud & glide-rail saddle enclosing D01 curved slat edges.",
+        platter_offset_mm=(115.0, -315.0, 0.0),
+        rgba=(0.40, 0.48, 0.86, 1.0),
+    ),
+    PrintablePartSpec(
+        part_name="d01_twist_bagger_funnel_collar",
+        machine_id="d01",
+        scad_source=D01_PRINTABLES_SCAD_REL,
+        title="D01 Twist-Bagger Intake Funnel Collar",
+        material="petg_cf",
+        qty_per_unit=1,
+        layer_height_mm=0.20,
+        perimeters=4,
+        infill_pct=40,
+        supports_required=False,
+        purpose="Self-supporting sloped funnel collar directing solid waste from D01 rotary drum into twist-bagger cassette.",
+        platter_offset_mm=(285.0, -315.0, 0.0),
+        rgba=(0.54, 0.40, 0.78, 1.0),
+    ),
+    PrintablePartSpec(
         part_name="d02_radial_impeller_176mm",
         machine_id="d02",
         scad_source=PRINTABLES_SCAD_REL,
@@ -83,7 +148,7 @@ PRINTABLE_PART_SPECS: tuple[PrintablePartSpec, ...] = (
         infill_pct=40,
         supports_required=True,
         purpose="Balanced 6-blade backward-curved shrouded radial rotor drawing 55 CFM through D02 rear relief slots (use light build-plate tree supports under upper shroud ring).",
-        platter_offset_mm=(-275.0, -200.0, 0.0),
+        platter_offset_mm=(-275.0, -105.0, 0.0),
         rgba=(0.16, 0.62, 0.86, 1.0),
     ),
     PrintablePartSpec(
@@ -98,8 +163,8 @@ PRINTABLE_PART_SPECS: tuple[PrintablePartSpec, ...] = (
         infill_pct=50,
         supports_required=False,
         purpose="Modular UHMW wear-strip saddle supporting twin longitudinal under-belt rails (186.7 mm span).",
-        platter_offset_mm=(-50.0, -200.0, 0.0),
-        rgba=(0.24, 0.72, 0.56, 1.0),
+        platter_offset_mm=(-50.0, -105.0, 0.0),
+        rgba=(0.24, 0.68, 0.92, 1.0),
     ),
     PrintablePartSpec(
         part_name="d02_wash_nozzle_manifold_block",
@@ -113,7 +178,7 @@ PRINTABLE_PART_SPECS: tuple[PrintablePartSpec, ...] = (
         infill_pct=60,
         supports_required=False,
         purpose="Quick-disconnect under-deck rinse spray boss + horizontal air-knife slot plenum.",
-        platter_offset_mm=(140.0, -200.0, 0.0),
+        platter_offset_mm=(140.0, -105.0, 0.0),
         rgba=(0.20, 0.54, 0.78, 1.0),
     ),
     PrintablePartSpec(
@@ -128,7 +193,7 @@ PRINTABLE_PART_SPECS: tuple[PrintablePartSpec, ...] = (
         infill_pct=50,
         supports_required=False,
         purpose="Splash-shielded corner mount isolating OCC1 occupancy sensors from sump moisture.",
-        platter_offset_mm=(295.0, -200.0, 0.0),
+        platter_offset_mm=(295.0, -105.0, 0.0),
         rgba=(0.36, 0.44, 0.54, 1.0),
     ),
     PrintablePartSpec(
@@ -143,7 +208,7 @@ PRINTABLE_PART_SPECS: tuple[PrintablePartSpec, ...] = (
         infill_pct=40,
         supports_required=True,
         purpose="Balanced 6-blade Ø190 mm backward-curved shrouded rotor drawing 40 CFM through D03 upper wall-cabinet carbon bed (light build-plate tree supports under upper shroud ring).",
-        platter_offset_mm=(-270.0, 0.0, 0.0),
+        platter_offset_mm=(-270.0, 105.0, 0.0),
         rgba=(0.16, 0.78, 0.56, 1.0),
     ),
     PrintablePartSpec(
@@ -158,7 +223,7 @@ PRINTABLE_PART_SPECS: tuple[PrintablePartSpec, ...] = (
         infill_pct=60,
         supports_required=False,
         purpose="Self-supporting cam ramp bracket actuating the dual-channel STOW1 positive-opening NC switch at the D03 deck hinge.",
-        platter_offset_mm=(-60.0, 0.0, 0.0),
+        platter_offset_mm=(-60.0, 105.0, 0.0),
         rgba=(0.22, 0.72, 0.44, 1.0),
     ),
     PrintablePartSpec(
@@ -173,7 +238,7 @@ PRINTABLE_PART_SPECS: tuple[PrintablePartSpec, ...] = (
         infill_pct=60,
         supports_required=False,
         purpose="Compact 5-port mist-rinse manifold with self-supporting 45-deg teardrop feed gallery for D03 rear potty dock.",
-        platter_offset_mm=(115.0, 0.0, 0.0),
+        platter_offset_mm=(115.0, 105.0, 0.0),
         rgba=(0.18, 0.66, 0.62, 1.0),
     ),
     PrintablePartSpec(
@@ -188,7 +253,7 @@ PRINTABLE_PART_SPECS: tuple[PrintablePartSpec, ...] = (
         infill_pct=80,
         supports_required=False,
         purpose="Self-centering open-throat mechanical latch detent guide securing D03 hinged deck during walking and stowage.",
-        platter_offset_mm=(285.0, 0.0, 0.0),
+        platter_offset_mm=(285.0, 105.0, 0.0),
         rgba=(0.34, 0.74, 0.50, 1.0),
     ),
     PrintablePartSpec(
@@ -203,7 +268,7 @@ PRINTABLE_PART_SPECS: tuple[PrintablePartSpec, ...] = (
         infill_pct=100,
         supports_required=False,
         purpose="Reinforced 14 mm-thick (16 mm neck) zero-electronics latch engaging the keyed Ø90 mm stop collar.",
-        platter_offset_mm=(-250.0, 200.0, 0.0),
+        platter_offset_mm=(-250.0, 315.0, 0.0),
         rgba=(0.88, 0.54, 0.18, 1.0),
     ),
     PrintablePartSpec(
@@ -218,7 +283,7 @@ PRINTABLE_PART_SPECS: tuple[PrintablePartSpec, ...] = (
         infill_pct=50,
         supports_required=False,
         purpose="Modular contoured support segment maintaining 180 mm slat span under D05 curved deck.",
-        platter_offset_mm=(-45.0, 200.0, 0.0),
+        platter_offset_mm=(-45.0, 315.0, 0.0),
         rgba=(0.78, 0.62, 0.36, 1.0),
     ),
     PrintablePartSpec(
@@ -233,7 +298,7 @@ PRINTABLE_PART_SPECS: tuple[PrintablePartSpec, ...] = (
         infill_pct=60,
         supports_required=False,
         purpose="Adjustable U-yoke holding opposing neodymium blocks across the 6 mm C110 copper flywheel.",
-        platter_offset_mm=(135.0, 200.0, 0.0),
+        platter_offset_mm=(135.0, 315.0, 0.0),
         rgba=(0.62, 0.44, 0.78, 1.0),
     ),
     PrintablePartSpec(
@@ -248,7 +313,7 @@ PRINTABLE_PART_SPECS: tuple[PrintablePartSpec, ...] = (
         infill_pct=25,
         supports_required=False,
         purpose="Tool-free louvered cassette tray holding mesh-screened granular activated carbon in D05 chimney.",
-        platter_offset_mm=(295.0, 200.0, 0.0),
+        platter_offset_mm=(295.0, 315.0, 0.0),
         rgba=(0.46, 0.52, 0.58, 1.0),
     ),
 )
@@ -743,13 +808,13 @@ def validate_printable_stl_pack(payload: dict[str, Any], repo_root: Path) -> dic
 def render_printable_pack_markdown(manifest: dict[str, Any]) -> str:
     bx, by, bz = FDM_BUILD_VOLUME_MM
     lines = [
-        "# Desktop-FDM 3D-Printable Prototype STL Pack (`D02`, `D03` & `D05`)",
+        "# Desktop-FDM 3D-Printable Prototype STL Pack (`D01`, `D02`, `D03` & `D05`)",
         "",
         "> **Honest Status Boundary:** Personal hobby concept study developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: unmeasured`). Print profiles and mechanical tolerances are pre-prototype guidance pending owner review.",
         "",
-        f"All **{manifest['part_count']}** binary `.stl` files are compiled directly from [`{PRINTABLES_SCAD_REL}`](../{PRINTABLES_SCAD_REL}) and [`{D03_PRINTABLES_SCAD_REL}`](../{D03_PRINTABLES_SCAD_REL}), verified as single connected manifold bodies (`connected_components == 1`), seated flat at `Z = 0.0 mm`, sized strictly within a **`{bx:.0f} × {by:.0f} × {bz:.0f} mm`** desktop FDM build volume, and packed into an interactive 3×4 multi-node PBR platter [`{manifest['kit_glb_path']}`](../{manifest['kit_glb_path']}) viewable in Godot 4.7.2 via **Print Kit (`P`)**.",
+        f"All **{manifest['part_count']}** binary `.stl` files are compiled directly from [`{D01_PRINTABLES_SCAD_REL}`](../{D01_PRINTABLES_SCAD_REL}), [`{PRINTABLES_SCAD_REL}`](../{PRINTABLES_SCAD_REL}), and [`{D03_PRINTABLES_SCAD_REL}`](../{D03_PRINTABLES_SCAD_REL}), verified as single connected manifold bodies (`connected_components == 1`), seated flat at `Z = 0.0 mm`, sized strictly within a **`{bx:.0f} × {by:.0f} × {bz:.0f} mm`** desktop FDM build volume, and packed into an interactive 4×4 multi-node PBR platter [`{manifest['kit_glb_path']}`](../{manifest['kit_glb_path']}) viewable in Godot 4.7.2 via **Print Kit (`P`)**.",
         "",
-        "![Desktop-FDM 12-Part Printable STL Kit](../renders/printable_stls_kit.png)",
+        "![Desktop-FDM 16-Part Printable STL Kit](../renders/printable_stls_kit.png)",
         "",
         "## Printable Part Schedule",
         "",
