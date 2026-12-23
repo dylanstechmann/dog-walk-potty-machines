@@ -93,13 +93,14 @@ func _attach_protocol_label(pname: String, node: Node3D) -> void:
 
 	var lbl := Label3D.new()
 	lbl.text = "/".join(protos) if not protos.is_empty() else pname
-	lbl.font_size = 24
-	lbl.pixel_size = 0.0022
+	lbl.font_size = 22
+	lbl.pixel_size = 0.00195
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lbl.outline_size = 6
 	lbl.outline_modulate = Color(0.04, 0.06, 0.09, 0.95)
 	lbl.modulate = Color(0.45, 0.90, 0.98, 1.0)
-	lbl.position = Vector3(0.0, h_m, 0.0)
+	var extra_h: float = 0.055 if pname in ["sto_drop_timer_mount", "thermal_and_splash_probe_bracket"] else 0.0
+	lbl.position = Vector3(0.0, h_m + extra_h, 0.0)
 	node.add_child(lbl)
 	_labels[pname] = lbl
 
@@ -150,11 +151,11 @@ func _apply_layout() -> void:
 			)
 		# Arrange the other 5 bench fixtures neatly on the inspection mat beside the machine
 		var side_positions := {
-			"paw_pinch_go_nogo_gauge": Vector3(0.50, 0.0, side_z),
-			"sto_drop_timer_mount": Vector3(0.24, 0.0, side_z),
-			"pedal_abuse_load_adapter": Vector3(-0.02, 0.0, side_z),
-			"thermal_and_splash_probe_bracket": Vector3(-0.30, 0.0, side_z + 0.04),
-			"smoke_tracer_plenum_shroud": Vector3(-0.62, 0.0, side_z + 0.06),
+			"paw_pinch_go_nogo_gauge": Vector3(0.58, 0.0, side_z),
+			"sto_drop_timer_mount": Vector3(0.30, 0.0, side_z + 0.07),
+			"pedal_abuse_load_adapter": Vector3(0.02, 0.0, side_z),
+			"thermal_and_splash_probe_bracket": Vector3(-0.30, 0.0, side_z + 0.09),
+			"smoke_tracer_plenum_shroud": Vector3(-0.70, 0.0, side_z + 0.02),
 		}
 		for pname in side_positions.keys():
 			if _fixtures.has(pname):

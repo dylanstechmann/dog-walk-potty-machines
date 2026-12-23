@@ -373,6 +373,25 @@ func _process(_dt: float) -> bool:
 		Vector3(0.0, -1.0, 0.0)
 	)
 	_assert_true(picked == "d02", "Showroom ray-pick expected 'd02', got '%s'" % picked)
+
+	# Wave 4 Step 4: Live main.tscn BOM/STO part inspector, TelemetryGraph & CTP Test-Rig mode
+	_main_node.set_showroom_mode(false, true)
+	_main_node.select_machine("d02", true)
+	_assert_true(_main_node._hud._telemetry_graph != null, "HUD must include TelemetryGraph widget")
+	_main_node.select_inspected_part("wash_bar")
+	var insp_txt: String = _main_node._hud._inspector_body.text
+	_assert_true(insp_txt.contains("3.6"), "D02 wash_bar inspector must display reconciled mass 3.6 kg, got: %s" % insp_txt)
+	_assert_true(insp_txt.contains("KSAFE1"), "D02 wash_bar inspector must display STO cutoff KSAFE1")
+	_assert_true(insp_txt.contains("40 C"), "D02 wash_bar inspector must display 40 C thermal cutoff")
+
+	_main_node.set_test_rig_mode(true, "d02_overlay", true)
+	_assert_true(_main_node.test_rig_mode, "Test-Rig mode must be active")
+	_main_node.select_inspected_fixture("occupancy_dummy_ballast_cradle")
+	var rig_txt: String = _main_node._hud._inspector_body.text
+	_assert_true(rig_txt.contains("CTP-01"), "CTP fixture inspector must list CTP-01")
+	_assert_true(rig_txt.contains("67.5"), "CTP fixture inspector must note 67.5 kg ballast capacity")
+	_main_node.set_test_rig_mode(false, "standalone", true)
+
 	_main_node.queue_free()
 	_finish()
 	return false

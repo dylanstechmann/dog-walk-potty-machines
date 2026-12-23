@@ -39,13 +39,13 @@ func _init() -> void:
 	mat_drain.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 
 	var drop_mesh := SphereMesh.new()
-	drop_mesh.radius = 0.011
-	drop_mesh.height = 0.024
+	drop_mesh.radius = 0.014
+	drop_mesh.height = 0.030
 	drop_mesh.radial_segments = 6
 	drop_mesh.rings = 4
 
 	var streak_mesh := BoxMesh.new()
-	streak_mesh.size = Vector3(0.085, 0.008, 0.022)
+	streak_mesh.size = Vector3(0.11, 0.010, 0.026)
 
 	for i in range(WASH_DROP_COUNT):
 		var mi := MeshInstance3D.new()
@@ -104,9 +104,9 @@ func update_fluids(
 			continue
 		_wash_phases[i] = fmod(_wash_phases[i] + dt * (1.85 if electronics_req else 0.95), 1.0)
 		var t: float = _wash_phases[i]
-		var z_span: float = (float(i % 6) / 5.0 - 0.5) * 0.42
-		var x_arc: float = sin(float(i) * 1.7) * 0.045 * t
-		var y_drop: float = (0.045 * sin(t * PI) - 0.14 * t * t) if electronics_req else (-0.12 * t * t)
+		var z_span: float = (float(i % 6) / 5.0 - 0.5) * 0.44
+		var x_arc: float = sin(float(i) * 1.7) * 0.065 * t
+		var y_drop: float = (0.095 * sin(t * PI) - 0.11 * t * t) if electronics_req else (-0.11 * t * t)
 		mi.position = wash_bar_world + Vector3(x_arc, y_drop, z_span)
 		mi.scale = Vector3.ONE * (0.75 + 0.45 * (1.0 - t))
 		mi.visible = true

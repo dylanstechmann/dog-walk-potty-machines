@@ -1,9 +1,11 @@
 class_name HUDController
 extends CanvasLayer
 ## Engineering overlay HUD for selecting concepts D01-D06, dog size, walk/potty/wash cycle,
-## exploded/cutaway inspection, fault injection, and reading Home-Fit + live odor telemetry.
+## exploded/cutaway inspection, safety fault injection, CTP-01..06 Test-Rig mode,
+## clickable 3D subassembly Sub-BOM/STO inspector, and live odor/power sparkline graphs.
 
 const CycleControllerScript := preload("res://scripts/cycle_controller.gd")
+const TelemetryGraphScript := preload("res://scripts/telemetry_graph.gd")
 
 signal machine_selected(machine_id: String)
 signal dog_size_selected(size_id: String)
@@ -16,11 +18,18 @@ signal envelope_toggled(enabled: bool)
 signal airflow_toggled(enabled: bool)
 signal fault_toggled(fault_name: String, enabled: bool)
 signal showroom_toggled(enabled: bool)
+signal test_rig_toggled(enabled: bool)
+signal test_rig_layout_selected(layout_mode: String)
+signal inspector_cleared()
 signal camera_reset_requested()
 
 var _title_label: Label
 var _tier_badge: Label
 var _showroom_btn: Button
+var _test_rig_btn: Button
+var _rig_layout_box: HBoxContainer
+var _rig_layout_buttons: Dictionary = {}
+
 var _machine_buttons: Dictionary = {}
 var _dog_buttons: Dictionary = {}
 var _phase_buttons: Dictionary = {}
@@ -37,6 +46,10 @@ var _fit_banner: Label
 var _interlock_banner: Label
 var _telemetry_label: Label
 var _odor_bar: ProgressBar
+var _telemetry_graph: TelemetryGraphScript
+var _inspector_title: Label
+var _inspector_body: Label
+var _inspector_clear_btn: Button
 var _scorecard_label: Label
 var _summary_label: Label
 
@@ -59,35 +72,44 @@ func build_ui(machines: Array) -> void:
 
 	var top_h := HBoxContainer.new()
 	top_h.set_anchors_preset(Control.PRESET_FULL_RECT)
-	top_h.add_theme_constant_override("separation", 12)
+	top_h.add_theme_constant_override("separation", 10)
 	top_bar.add_child(top_h)
 
 	_title_label = Label.new()
 	_title_label.text = "Dog Walk & Potty Machines"
-	_title_label.add_theme_font_size_override("font_size", 18)
+	_title_label.add_theme_font_size_override("font_size", 16)
 	_title_label.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0))
 	_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_h.add_child(_title_label)
 
 	_tier_badge = Label.new()
 	_tier_badge.text = " TIER A "
-	_tier_badge.add_theme_font_size_override("font_size", 14)
+	_tier_badge.add_theme_font_size_override("font_size", 13)
 	top_h.add_child(_tier_badge)
 
 	var sim_badge := Label.new()
-	sim_badge.text = "SIMULATION ONLY · NOT PHYSICALLY OR VETERINARY TESTED"
-	sim_badge.add_theme_font_size_override("font_size", 12)
+	sim_badge.text = "SIM ONLY · UNMEASURED"
+	sim_badge.add_theme_font_size_override("font_size", 11)
 	sim_badge.add_theme_color_override("font_color", Color(0.98, 0.78, 0.34))
 	top_h.add_child(sim_badge)
 
+	_test_rig_btn = Button.new()
+	_test_rig_btn.text = "Test Rig (T)"
+	_test_rig_btn.toggle_mode = true
+	_test_rig_btn.add_theme_font_size_override("font_size", 12)
+	_test_rig_btn.toggled.connect(func(on: bool): test_rig_toggled.emit(on))
+	top_h.add_child(_test_rig_btn)
+
 	_showroom_btn = Button.new()
-	_showroom_btn.text = "Showroom (All 6)"
+	_showroom_btn.text = "Showroom (Tab)"
 	_showroom_btn.toggle_mode = true
+	_showroom_btn.add_theme_font_size_override("font_size", 12)
 	_showroom_btn.toggled.connect(func(on: bool): showroom_toggled.emit(on))
 	top_h.add_child(_showroom_btn)
 
 	var reset_btn := Button.new()
 	reset_btn.text = "Reset Cam"
+	reset_btn.add_theme_font_size_override("font_size", 12)
 	reset_btn.pressed.connect(func(): camera_reset_requested.emit())
 	top_h.add_child(reset_btn)
 
@@ -108,6 +130,21 @@ func build_ui(machines: Array) -> void:
 	left_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left_v.add_theme_constant_override("separation", 2)
 	left_scroll.add_child(left_v)
+
+	# CTP Test-Rig sub-mode selector bar (shown only in Test Rig mode)
+	_rig_layout_box = HBoxContainer.new()
+	_rig_layout_box.add_theme_constant_override("separation", 4)
+	_rig_layout_box.visible = false
+	left_v.add_child(_rig_layout_box)
+	for rpair in [["standalone", "6-Part Kit"], ["d02_overlay", "Fit on D02"], ["d05_overlay", "Fit on D05"]]:
+		var rmode: String = rpair[0]
+		var rbtn := Button.new()
+		rbtn.text = rpair[1]
+		rbtn.add_theme_font_size_override("font_size", 11)
+		rbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rbtn.pressed.connect(func(): test_rig_layout_selected.emit(rmode))
+		_rig_layout_box.add_child(rbtn)
+		_rig_layout_buttons[rmode] = rbtn
 
 	left_v.add_child(_section_hdr("1. Machine Concept (Keys 1–6)"))
 	var m_grid := GridContainer.new()
@@ -189,7 +226,7 @@ func build_ui(machines: Array) -> void:
 	)
 	left_v.add_child(_speed_slider)
 
-	left_v.add_child(_section_hdr("4. CAD Inspection"))
+	left_v.add_child(_section_hdr("4. CAD Inspection (Click Part)"))
 	var exp_lbl := Label.new()
 	exp_lbl.text = "Exploded View (Key E)"
 	exp_lbl.add_theme_font_size_override("font_size", 11)
@@ -216,7 +253,7 @@ func build_ui(machines: Array) -> void:
 	left_v.add_child(_envelope_btn)
 
 	_airflow_btn = CheckButton.new()
-	_airflow_btn.text = "Airflow / Odor Plume"
+	_airflow_btn.text = "Airflow, Spray & Odor Plume"
 	_airflow_btn.add_theme_font_size_override("font_size", 12)
 	_airflow_btn.button_pressed = true
 	_airflow_btn.toggled.connect(func(on: bool): airflow_toggled.emit(on))
@@ -237,23 +274,28 @@ func build_ui(machines: Array) -> void:
 		left_v.add_child(cb)
 		_fault_checks[fkey] = cb
 
-	# --- RIGHT TELEMETRY & HOME-FIT PANEL ---
+	# --- RIGHT TELEMETRY, SPARKLINES & SUBASSEMBLY INSPECTOR PANEL ---
 	var right_panel := _make_panel(Color(0.07, 0.09, 0.13, 0.86))
 	right_panel.anchor_left = 1.0
 	right_panel.anchor_right = 1.0
 	right_panel.anchor_bottom = 1.0
-	right_panel.offset_left = -326
+	right_panel.offset_left = -336
 	right_panel.offset_top = 66
 	right_panel.offset_right = -12
 	right_panel.offset_bottom = -12
 	root.add_child(right_panel)
 
-	var right_v := VBoxContainer.new()
-	right_v.set_anchors_preset(Control.PRESET_FULL_RECT)
-	right_v.add_theme_constant_override("separation", 6)
-	right_panel.add_child(right_v)
+	var right_scroll := ScrollContainer.new()
+	right_scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
+	right_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	right_panel.add_child(right_scroll)
 
-	right_v.add_child(_section_hdr("Live Cycle & Odor Telemetry"))
+	var right_v := VBoxContainer.new()
+	right_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_v.add_theme_constant_override("separation", 5)
+	right_scroll.add_child(right_v)
+
+	right_v.add_child(_section_hdr("Live Cycle, Power & Odor Telemetry"))
 	_interlock_banner = Label.new()
 	_interlock_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_interlock_banner.add_theme_font_size_override("font_size", 12)
@@ -261,27 +303,53 @@ func build_ui(machines: Array) -> void:
 
 	_telemetry_label = Label.new()
 	_telemetry_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_telemetry_label.add_theme_font_size_override("font_size", 13)
+	_telemetry_label.add_theme_font_size_override("font_size", 12)
 	_telemetry_label.add_theme_color_override("font_color", Color(0.88, 0.93, 0.98))
 	right_v.add_child(_telemetry_label)
-
-	var odor_lbl := Label.new()
-	odor_lbl.text = "Simulated Room Odor Index (0–40 ppm, unmeasured)"
-	odor_lbl.add_theme_font_size_override("font_size", 11)
-	odor_lbl.add_theme_color_override("font_color", Color(0.72, 0.80, 0.88))
-	right_v.add_child(odor_lbl)
 
 	_odor_bar = ProgressBar.new()
 	_odor_bar.min_value = 0.0
 	_odor_bar.max_value = 40.0
 	_odor_bar.value = 1.2
-	_odor_bar.custom_minimum_size = Vector2(0, 18)
+	_odor_bar.custom_minimum_size = Vector2(0, 16)
 	right_v.add_child(_odor_bar)
+
+	_telemetry_graph = TelemetryGraphScript.new()
+	right_v.add_child(_telemetry_graph)
+
+	# Subassembly / CTP Fixture Inspector Card
+	var insp_hdr_row := HBoxContainer.new()
+	insp_hdr_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_v.add_child(insp_hdr_row)
+	_inspector_title = _section_hdr("Subassembly BOM & STO Inspector")
+	_inspector_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_inspector_title.custom_minimum_size = Vector2(140, 0)
+	_inspector_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	insp_hdr_row.add_child(_inspector_title)
+
+	_inspector_clear_btn = Button.new()
+	_inspector_clear_btn.text = "Clear"
+	_inspector_clear_btn.add_theme_font_size_override("font_size", 10)
+	_inspector_clear_btn.visible = false
+	_inspector_clear_btn.pressed.connect(func(): inspector_cleared.emit())
+	insp_hdr_row.add_child(_inspector_clear_btn)
+
+	var insp_box := _make_panel(Color(0.09, 0.13, 0.19, 0.92))
+	insp_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_v.add_child(insp_box)
+	_inspector_body = Label.new()
+	_inspector_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_inspector_body.custom_minimum_size = Vector2(180, 0)
+	_inspector_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_inspector_body.add_theme_font_size_override("font_size", 11)
+	_inspector_body.add_theme_color_override("font_color", Color(0.82, 0.92, 0.98))
+	_inspector_body.text = "Click any 3D subassembly (or CTP fixture in Test Rig mode) to inspect its reconciled Sub-BOM mass, DXF plates, and Hardware-STO cutoff path. Press Esc to clear."
+	insp_box.add_child(_inspector_body)
 
 	right_v.add_child(_section_hdr("Home-Fit & Odor Scorecard"))
 	_scorecard_label = Label.new()
 	_scorecard_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_scorecard_label.add_theme_font_size_override("font_size", 12)
+	_scorecard_label.add_theme_font_size_override("font_size", 11)
 	_scorecard_label.add_theme_color_override("font_color", Color(0.84, 0.90, 0.95))
 	right_v.add_child(_scorecard_label)
 
@@ -326,8 +394,14 @@ func sync_controls(
 	max_speed_mps: float = 1.6,
 	target_speed_mps: float = 1.1,
 	faults: Dictionary = {},
+	test_rig_on: bool = false,
+	rig_layout: String = "standalone",
 ) -> void:
 	_showroom_btn.set_pressed_no_signal(showroom)
+	_test_rig_btn.set_pressed_no_signal(test_rig_on)
+	_rig_layout_box.visible = test_rig_on
+	for rmode in _rig_layout_buttons.keys():
+		(_rig_layout_buttons[rmode] as Button).disabled = (rmode == rig_layout)
 	_explode_slider.set_value_no_signal(exploded_val)
 	_cutaway_btn.set_pressed_no_signal(cutaway_val)
 	_auto_btn.set_pressed_no_signal(auto_val)
@@ -338,9 +412,82 @@ func sync_controls(
 		if faults.has(fkey):
 			(_fault_checks[fkey] as CheckBox).set_pressed_no_signal(bool(faults[fkey]))
 	for mid in _machine_buttons.keys():
-		(_machine_buttons[mid] as Button).disabled = (mid == machine_id and not showroom)
+		(_machine_buttons[mid] as Button).disabled = (mid == machine_id and not showroom and not test_rig_on)
 	for sid in _dog_buttons.keys():
 		(_dog_buttons[sid] as Button).disabled = (sid == dog_size_id)
+
+
+func update_inspector_part(part_info: Dictionary, machine_code: String) -> void:
+	if part_info.is_empty():
+		_inspector_title.text = "Subassembly BOM & STO Inspector"
+		_inspector_clear_btn.visible = false
+		_inspector_body.text = "Click any 3D subassembly on %s to inspect its reconciled Sub-BOM mass, DXF plates, and Hardware-STO cutoff path. Press Esc to clear." % machine_code
+		return
+
+	_inspector_title.text = "Selected: %s (%s)" % [str(part_info.get("display_name", "")), machine_code]
+	_inspector_clear_btn.visible = true
+	var lines: Array[String] = []
+	lines.append("CAD Node: %s | Sub-BOM Mass: %.2f kg" % [
+		str(part_info.get("part_name", "")),
+		float(part_info.get("sub_bom_mass_kg", 0.0)),
+	])
+	var parts: Array = part_info.get("sub_bom_parts", [])
+	for item in parts:
+		lines.append(" • %dx %s (%s, %.2f kg)" % [
+			int(item.get("qty", 1)),
+			str(item.get("name", "")),
+			str(item.get("material", "")),
+			float(item.get("est_mass_kg", 0.0)),
+		])
+	var dxfs: Array = part_info.get("dxf_plates", [])
+	if not dxfs.is_empty():
+		lines.append("CNC/Laser DXFs: " + ", ".join(dxfs))
+	lines.append("Safety [%s]: %s" % [
+		str(part_info.get("safety_domain", "")),
+		str(part_info.get("sto_chain_note", "")),
+	])
+	var ctps: Array = part_info.get("ctp_protocols", [])
+	if not ctps.is_empty():
+		lines.append("Bench Protocols: %s (unmeasured)" % ", ".join(ctps))
+	_inspector_body.text = "\n".join(lines)
+
+
+func update_inspector_fixture(fixture_info: Dictionary, rig_meta: Dictionary, layout_mode: String) -> void:
+	if fixture_info.is_empty():
+		_inspector_title.text = "CTP-01..06 Bench Test-Rig Kit"
+		_inspector_clear_btn.visible = false
+		var deck_note: String = "Standalone 6-fixture kit (%.2f kg portable; up to %.1f kg ballast)." % [
+			float(rig_meta.get("portable_kit_mass_kg", 6.31)),
+			float(rig_meta.get("max_ballast_proof_mass_kg", 67.5)),
+		]
+		if layout_mode == "d02_overlay" or layout_mode == "d05_overlay":
+			var mid: String = "d02" if layout_mode == "d02_overlay" else "d05"
+			var df: Dictionary = rig_meta.get("deck_fit_verification", {}).get(mid, {})
+			deck_note = "Zero-live-dog %s deck-fit PASS (+%.0f mm width, +%.0f mm length clearance; 67.5 kg proof cradle seated on deck)." % [
+				mid.to_upper(),
+				float(df.get("width_clearance_mm", 0.0)),
+				float(df.get("length_clearance_mm", 0.0)),
+			]
+		_inspector_body.text = deck_note + "\nClick any 3D fixture to inspect its CTP-01..06 protocol criteria."
+		return
+
+	_inspector_title.text = "Fixture: %s" % str(fixture_info.get("title", ""))
+	_inspector_clear_btn.visible = true
+	var b: Dictionary = fixture_info.get("bounds_mm", {})
+	var protos: Array = fixture_info.get("protocols", [])
+	var lines: Array[String] = [
+		"Part: %s | Protocols: %s" % [str(fixture_info.get("part_name", "")), ", ".join(protos)],
+		"Process: %s (%s)" % [str(fixture_info.get("process", "")), str(fixture_info.get("material", ""))],
+		"Size: %.0f × %.0f × %.0f mm | Est. Mass: %.2f kg" % [
+			float(b.get("size_x", 0.0)),
+			float(b.get("size_y", 0.0)),
+			float(b.get("size_z", 0.0)),
+			float(fixture_info.get("est_mass_kg", 0.0)),
+		],
+		"Purpose: %s" % str(fixture_info.get("purpose", "")),
+		"Status: simulation_rehearsal_only · hardware_status: unmeasured",
+	]
+	_inspector_body.text = "\n".join(lines)
 
 
 func update_state(
@@ -348,14 +495,23 @@ func update_state(
 	fit_info: Dictionary,
 	ctrl: CycleControllerScript,
 	showroom: bool,
+	test_rig_on: bool = false,
+	rig_layout: String = "standalone",
 ) -> void:
 	var code: String = str(machine_data.get("code", "D01"))
 	var tier: String = str(machine_data.get("home_fit_tier", "Tier A"))
-	_title_label.text = (
-		"Showroom — All 6 OpenSCAD Concepts (Active: %s)" % code
-		if showroom
-		else str(machine_data.get("display_name", code))
-	)
+	if test_rig_on:
+		var lbl_map := {
+			"standalone": "CTP-01..06 Bench Test-Rig Kit (6 Single-Body Fixtures)",
+			"d02_overlay": "CTP-01..06 Bench Rig Seated on D02 (Zero Live Dogs)",
+			"d05_overlay": "CTP-01..06 Bench Rig Seated on D05 (Zero Live Dogs)",
+		}
+		_title_label.text = str(lbl_map.get(rig_layout, "CTP-01..06 Test Rig"))
+	elif showroom:
+		_title_label.text = "Showroom — All 6 OpenSCAD Concepts (Active: %s)" % code
+	else:
+		_title_label.text = str(machine_data.get("display_name", code))
+
 	_tier_badge.text = " %s " % tier
 	if tier == "Tier A":
 		_tier_badge.add_theme_color_override("font_color", Color(0.32, 0.92, 0.56))
@@ -398,14 +554,17 @@ func update_state(
 		_interlock_banner.text = "Interlocks: NOMINAL (hardware ratings unmeasured)"
 		_interlock_banner.add_theme_color_override("font_color", Color(0.38, 0.90, 0.58))
 
+	var is_passive: bool = not bool(machine_data.get("electronics_required", true))
+	var pwr_str: String = "0 W (PASSIVE)" if is_passive else "%.0f / %.0f W" % [ctrl.power_draw_w, ctrl.psu_rated_w]
 	_telemetry_label.text = (
-		"Phase: %s%s\n"
+		"Phase: %s%s | Power: %s\n"
 		+ "Dog Sensor: %s | Belt: %.2f m/s\n"
 		+ "Waste Gate: %s | Wash/Dry: %s\n"
 		+ "Carbon Fan: %.0f CFM | Odor: %.1f ppm"
 	) % [
 		ctrl.phase,
 		" (AUTO)" if ctrl.auto_cycle else "",
+		pwr_str,
 		"PRESENT" if ctrl.dog_present else "CLEAR",
 		ctrl.belt_speed_mps,
 		"OPEN/DUMP" if ctrl.gate_open else "SEALED",
@@ -414,6 +573,15 @@ func update_state(
 		ctrl.odor_index_ppm,
 	]
 	_odor_bar.value = ctrl.odor_index_ppm
+	if _telemetry_graph != null:
+		_telemetry_graph.set_series(
+			ctrl.odor_history,
+			ctrl.power_history,
+			ctrl.interlock_history,
+			ctrl.psu_rated_w,
+			is_passive,
+			ctrl.fan_running
+		)
 
 	var fp: Array = machine_data.get("deployed_footprint_mm", [0, 0, 0])
 	var flags: Array = machine_data.get("tier_flags", [])

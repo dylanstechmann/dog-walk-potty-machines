@@ -1,12 +1,15 @@
 class_name MainSimulator
 extends Node3D
 ## Main scene orchestrating the 6 OpenSCAD-built dog walk-and-potty machines,
-## live CycleController, AirflowVisualizer, CameraRig, Showroom toggle, and HUD.
+## live CycleController, AirflowVisualizer, FluidVisualizer, CTP-01..06 TestRigViewer,
+## CameraRig, Showroom toggle, clickable 3D BOM/STO part inspector, and live HUD sparklines.
 
 const CatalogLoaderScript := preload("res://scripts/catalog_loader.gd")
 const MachineRigScript := preload("res://scripts/machine_rig.gd")
 const CycleControllerScript := preload("res://scripts/cycle_controller.gd")
 const AirflowVisualizerScript := preload("res://scripts/airflow_visualizer.gd")
+const FluidVisualizerScript := preload("res://scripts/fluid_visualizer.gd")
+const TestRigViewerScript := preload("res://scripts/test_rig_viewer.gd")
 const CameraRigScript := preload("res://scripts/camera_rig.gd")
 const HUDControllerScript := preload("res://scripts/hud_controller.gd")
 
@@ -25,13 +28,19 @@ var machine_order: Array[String] = []
 var active_machine_id: String = "d02"
 var active_dog_size: String = "medium_22kg"
 var showroom_mode: bool = false
+var test_rig_mode: bool = false
+var test_rig_layout: String = "standalone"
 var exploded_amount: float = 0.0
 var cutaway_enabled: bool = false
 var envelope_visible: bool = true
+var inspected_part_name: String = ""
+var inspected_fixture_name: String = ""
 
 var _rigs: Dictionary = {}
 var _cycle: CycleControllerScript
 var _airflow: AirflowVisualizerScript
+var _fluid: FluidVisualizerScript
+var _test_rig: TestRigViewerScript
 var _camera_rig: CameraRigScript
 var _hud: HUDControllerScript
 var _stage: Node3D
@@ -46,6 +55,8 @@ func _ready() -> void:
 	_stage = get_node("Stage") as Node3D
 	_cycle = get_node("CycleController") as CycleControllerScript
 	_airflow = get_node("AirflowVisualizer") as AirflowVisualizerScript
+	_fluid = get_node("FluidVisualizer") as FluidVisualizerScript
+	_test_rig = get_node("TestRigViewer") as TestRigViewerScript
 	_camera_rig = get_node("CameraRig") as CameraRigScript
 	_hud = get_node("HUDController") as HUDControllerScript
 
@@ -61,6 +72,9 @@ func _ready() -> void:
 		rig.load_machine(m, envelopes)
 		_rigs[mid] = rig
 
+	_test_rig.load_rig(catalog.get("ctp_test_rig", {}))
+	_test_rig.visible = false
+
 	_hud.build_ui(machines)
 	_connect_hud()
 
@@ -71,6 +85,8 @@ func _ready() -> void:
 
 func _connect_hud() -> void:
 	_hud.machine_selected.connect(func(mid: String):
+		if test_rig_mode:
+			set_test_rig_mode(false, test_rig_layout, false)
 		if showroom_mode:
 			set_showroom_mode(false)
 		select_machine(mid, false)
@@ -92,20 +108,35 @@ func _connect_hud() -> void:
 	_hud.exploded_changed.connect(func(v: float): set_exploded(v))
 	_hud.cutaway_toggled.connect(func(on: bool): set_cutaway(on))
 	_hud.envelope_toggled.connect(func(on: bool): set_envelope_visible(on))
-	_hud.airflow_toggled.connect(func(on: bool): _airflow.set_airflow_visible(on))
+	_hud.airflow_toggled.connect(func(on: bool):
+		_airflow.set_airflow_visible(on)
+		_fluid.set_fluids_visible(on)
+	)
 	_hud.fault_toggled.connect(func(fkey: String, on: bool):
 		_cycle.set_fault(fkey, on)
 		_sync_hud()
 	)
 	_hud.showroom_toggled.connect(func(on: bool): set_showroom_mode(on))
-	_hud.camera_reset_requested.connect(func():
-		if showroom_mode:
-			_camera_rig.focus_showroom(false)
+	_hud.test_rig_toggled.connect(func(on: bool): set_test_rig_mode(on, test_rig_layout, false))
+	_hud.test_rig_layout_selected.connect(func(mode: String): set_test_rig_mode(true, mode, false))
+	_hud.inspector_cleared.connect(func():
+		if test_rig_mode:
+			select_inspected_fixture("")
 		else:
-			var fp: Array = machines_by_id[active_machine_id]["deployed_footprint_mm"]
-			_camera_rig.focus_single(float(fp[2]) * 0.001, false)
+			select_inspected_part("")
 	)
+	_hud.camera_reset_requested.connect(func(): _reset_camera(false))
 	_camera_rig.clicked_screen_pos.connect(_on_viewport_clicked)
+
+
+func _reset_camera(snap: bool) -> void:
+	if test_rig_mode:
+		_camera_rig.focus_test_rig(test_rig_layout == "standalone", snap)
+	elif showroom_mode:
+		_camera_rig.focus_showroom(snap)
+	else:
+		var fp: Array = machines_by_id[active_machine_id]["deployed_footprint_mm"]
+		_camera_rig.focus_single(float(fp[2]) * 0.001, snap)
 
 
 func _setup_studio_environment() -> void:
@@ -120,7 +151,7 @@ func _setup_studio_environment() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.70
+	env.ambient_light_energy = 0.72
 
 	var we := get_node("WorldEnvironment") as WorldEnvironment
 	we.environment = env
@@ -135,7 +166,6 @@ func _setup_studio_environment() -> void:
 	fill.light_energy = 0.55
 	fill.light_color = Color(0.84, 0.92, 1.0)
 
-	# Studio floor slab + crisp metric reference grid
 	var floor_mi := MeshInstance3D.new()
 	floor_mi.name = "StudioFloor"
 	var plane := PlaneMesh.new()
@@ -170,11 +200,14 @@ func select_machine(mid: String, snap_camera: bool = false) -> void:
 	if not machines_by_id.has(mid):
 		return
 	active_machine_id = mid
+	inspected_part_name = ""
+	for r in _rigs.values():
+		(r as MachineRigScript).set_selected_part("")
 	_cycle.configure_machine(machines_by_id[mid])
 	_apply_layout()
 	var active_rig: MachineRigScript = _rigs[active_machine_id]
 	_airflow.set_origin(active_rig.position + active_rig.get_odor_origin_local())
-	if not showroom_mode:
+	if not showroom_mode and not test_rig_mode:
 		var fp: Array = machines_by_id[mid]["deployed_footprint_mm"]
 		_camera_rig.focus_single(float(fp[2]) * 0.001, snap_camera)
 	_sync_hud()
@@ -182,13 +215,50 @@ func select_machine(mid: String, snap_camera: bool = false) -> void:
 
 func set_showroom_mode(enabled: bool, snap_camera: bool = false) -> void:
 	showroom_mode = enabled
+	if enabled:
+		test_rig_mode = false
+		inspected_part_name = ""
+		inspected_fixture_name = ""
 	_apply_layout()
-	if showroom_mode:
-		_camera_rig.focus_showroom(snap_camera)
-	else:
-		var fp: Array = machines_by_id[active_machine_id]["deployed_footprint_mm"]
-		_camera_rig.focus_single(float(fp[2]) * 0.001, snap_camera)
+	_reset_camera(snap_camera)
 	_sync_hud()
+
+
+func set_test_rig_mode(enabled: bool, layout: String = "standalone", snap_camera: bool = false) -> void:
+	test_rig_mode = enabled
+	if layout in ["standalone", "d02_overlay", "d05_overlay"]:
+		test_rig_layout = layout
+	if test_rig_mode:
+		showroom_mode = false
+		inspected_part_name = ""
+		if test_rig_layout == "d02_overlay" and active_machine_id != "d02":
+			active_machine_id = "d02"
+			_cycle.configure_machine(machines_by_id["d02"])
+		elif test_rig_layout == "d05_overlay" and active_machine_id != "d05":
+			active_machine_id = "d05"
+			_cycle.configure_machine(machines_by_id["d05"])
+		_test_rig.set_layout_mode(test_rig_layout)
+	else:
+		inspected_fixture_name = ""
+		_test_rig.set_selected_fixture("")
+	_apply_layout()
+	_reset_camera(snap_camera)
+	_sync_hud()
+
+
+func select_inspected_part(part_name: String) -> void:
+	if not _rigs.has(active_machine_id):
+		return
+	var rig: MachineRigScript = _rigs[active_machine_id]
+	inspected_part_name = part_name if rig.has_part(part_name) else ""
+	rig.set_selected_part(inspected_part_name)
+	_sync_inspector_hud()
+
+
+func select_inspected_fixture(fixture_name: String) -> void:
+	_test_rig.set_selected_fixture(fixture_name)
+	inspected_fixture_name = _test_rig.selected_fixture_name
+	_sync_inspector_hud()
 
 
 func set_dog_size(size_id: String) -> void:
@@ -202,6 +272,8 @@ func set_exploded(amount: float) -> void:
 	exploded_amount = clampf(amount, 0.0, 1.0)
 	for rig in _rigs.values():
 		(rig as MachineRigScript).set_exploded(exploded_amount)
+	if _test_rig != null:
+		_test_rig.set_exploded(exploded_amount)
 	_sync_hud()
 
 
@@ -214,39 +286,62 @@ func set_cutaway(enabled: bool) -> void:
 
 func set_envelope_visible(enabled: bool) -> void:
 	envelope_visible = enabled
-	for rig in _rigs.values():
-		(rig as MachineRigScript).set_envelope_visible(envelope_visible and not showroom_mode)
+	_apply_layout()
 
 
 func _apply_layout() -> void:
+	if _test_rig != null:
+		_test_rig.visible = test_rig_mode
+
 	for i in range(machine_order.size()):
 		var mid: String = machine_order[i]
 		var rig: MachineRigScript = _rigs[mid]
-		if showroom_mode:
+		if test_rig_mode:
+			var show_this_host: bool = (
+				(test_rig_layout == "d02_overlay" and mid == "d02")
+				or (test_rig_layout == "d05_overlay" and mid == "d05")
+			)
+			rig.visible = show_this_host
+			rig.position = Vector3.ZERO
+			rig.set_plaque_visible(false)
+			rig.set_envelope_visible(false)
+			rig.set_dog_hidden_for_test_rig(show_this_host)
+		elif showroom_mode:
 			rig.visible = true
 			rig.position = SHOWROOM_GRID_POSITIONS[i]
 			rig.set_plaque_visible(true)
 			rig.set_envelope_visible(false)
+			rig.set_dog_hidden_for_test_rig(false)
 		else:
 			rig.visible = (mid == active_machine_id)
 			rig.position = Vector3.ZERO
 			rig.set_plaque_visible(false)
 			rig.set_envelope_visible(envelope_visible)
-	_airflow.visible = (not showroom_mode)
+			rig.set_dog_hidden_for_test_rig(false)
+
+	var active_sim_fx: bool = (not showroom_mode) and (not test_rig_mode)
+	_airflow.visible = active_sim_fx and _airflow._enabled
+	_fluid.visible = active_sim_fx and _fluid._enabled
 
 
 func _on_viewport_clicked(screen_pos: Vector2) -> void:
-	if not showroom_mode:
-		return
 	var cam := _camera_rig.get_camera()
 	if cam == null:
 		return
 	var origin := cam.project_ray_origin(screen_pos)
 	var dir := cam.project_ray_normal(screen_pos)
-	var picked := pick_showroom_machine_by_ray(origin, dir)
-	if not picked.is_empty():
-		set_showroom_mode(false)
-		select_machine(picked, false)
+	if test_rig_mode:
+		var picked_fix := _test_rig.pick_fixture_by_ray(origin, dir)
+		select_inspected_fixture(picked_fix)
+	elif showroom_mode:
+		var picked_m := pick_showroom_machine_by_ray(origin, dir)
+		if not picked_m.is_empty():
+			set_showroom_mode(false)
+			select_machine(picked_m, false)
+	else:
+		var active_rig: MachineRigScript = _rigs[active_machine_id]
+		var picked_p := active_rig.pick_part_by_ray(origin, dir)
+		select_inspected_part(picked_p)
 
 
 func pick_showroom_machine_by_ray(ray_origin: Vector3, ray_dir: Vector3) -> String:
@@ -267,6 +362,20 @@ func pick_showroom_machine_by_ray(ray_origin: Vector3, ray_dir: Vector3) -> Stri
 	return best_id
 
 
+func _sync_inspector_hud() -> void:
+	if _hud == null:
+		return
+	if test_rig_mode:
+		var rig_meta: Dictionary = catalog.get("ctp_test_rig", {})
+		var finfo: Dictionary = _test_rig.get_fixture_info(inspected_fixture_name)
+		_hud.update_inspector_fixture(finfo, rig_meta, test_rig_layout)
+	else:
+		var mdata: Dictionary = machines_by_id.get(active_machine_id, {})
+		var insp_map: Dictionary = mdata.get("part_inspector", {})
+		var pinfo: Dictionary = insp_map.get(inspected_part_name, {})
+		_hud.update_inspector_part(pinfo, str(mdata.get("code", "D02")))
+
+
 func _sync_hud() -> void:
 	if _hud == null or not _rigs.has(active_machine_id):
 		return
@@ -281,9 +390,19 @@ func _sync_hud() -> void:
 		_cycle.auto_cycle,
 		max_spd,
 		_cycle.target_walk_speed_mps,
-		_cycle.faults
+		_cycle.faults,
+		test_rig_mode,
+		test_rig_layout
 	)
-	_hud.update_state(machines_by_id[active_machine_id], rig.current_dog_fit_info(), _cycle, showroom_mode)
+	_hud.update_state(
+		machines_by_id[active_machine_id],
+		rig.current_dog_fit_info(),
+		_cycle,
+		showroom_mode,
+		test_rig_mode,
+		test_rig_layout
+	)
+	_sync_inspector_hud()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -294,25 +413,38 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	match ek.keycode:
 		KEY_1:
+			set_test_rig_mode(false)
 			set_showroom_mode(false)
 			select_machine("d01")
 		KEY_2:
+			set_test_rig_mode(false)
 			set_showroom_mode(false)
 			select_machine("d02")
 		KEY_3:
+			set_test_rig_mode(false)
 			set_showroom_mode(false)
 			select_machine("d03")
 		KEY_4:
+			set_test_rig_mode(false)
 			set_showroom_mode(false)
 			select_machine("d04")
 		KEY_5:
+			set_test_rig_mode(false)
 			set_showroom_mode(false)
 			select_machine("d05")
 		KEY_6:
+			set_test_rig_mode(false)
 			set_showroom_mode(false)
 			select_machine("d06")
 		KEY_TAB:
 			set_showroom_mode(not showroom_mode)
+		KEY_T:
+			set_test_rig_mode(not test_rig_mode, test_rig_layout, false)
+		KEY_ESCAPE:
+			if test_rig_mode:
+				select_inspected_fixture("")
+			else:
+				select_inspected_part("")
 		KEY_SPACE:
 			_cycle.set_auto_cycle(not _cycle.auto_cycle)
 			_sync_hud()
@@ -321,11 +453,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_X:
 			set_cutaway(not cutaway_enabled)
 		KEY_R:
-			if showroom_mode:
-				_camera_rig.focus_showroom(false)
-			else:
-				var fp: Array = machines_by_id[active_machine_id]["deployed_footprint_mm"]
-				_camera_rig.focus_single(float(fp[2]) * 0.001, false)
+			_reset_camera(false)
 
 
 func _process(dt: float) -> void:
@@ -336,8 +464,23 @@ func _process(dt: float) -> void:
 	if showroom_mode:
 		for rig in _rigs.values():
 			(rig as MachineRigScript).apply_cycle_state(_cycle, dt)
-	else:
+	elif not test_rig_mode:
 		active_rig.apply_cycle_state(_cycle, dt)
 		_airflow.set_origin(active_rig.position + active_rig.get_odor_origin_local())
 		_airflow.update_flow(_cycle, dt)
-	_hud.update_state(machines_by_id[active_machine_id], active_rig.current_dog_fit_info(), _cycle, showroom_mode)
+		var elec: bool = bool(machines_by_id[active_machine_id].get("electronics_required", true))
+		_fluid.update_fluids(
+			_cycle,
+			dt,
+			active_rig.get_wash_bar_world_pos(),
+			active_rig.get_potty_zone_world_pos(),
+			elec
+		)
+	_hud.update_state(
+		machines_by_id[active_machine_id],
+		active_rig.current_dog_fit_info(),
+		_cycle,
+		showroom_mode,
+		test_rig_mode,
+		test_rig_layout
+	)

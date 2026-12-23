@@ -43,6 +43,21 @@ func focus_showroom(snap: bool = false) -> void:
 		snap_to_target()
 
 
+func focus_test_rig(standalone: bool = true, snap: bool = false) -> void:
+	if standalone:
+		_target_pos = Vector3(0.02, 0.12, 0.02)
+		_target_yaw = 0.72
+		_target_pitch = 0.54
+		_target_distance = 1.65
+	else:
+		_target_pos = Vector3(-0.04, 0.36, 0.18)
+		_target_yaw = 0.84
+		_target_pitch = 0.44
+		_target_distance = 2.85
+	if snap:
+		snap_to_target()
+
+
 func snap_to_target() -> void:
 	yaw = _target_yaw
 	pitch = _target_pitch

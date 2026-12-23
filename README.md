@@ -40,20 +40,26 @@ See the full published gate rules and side-by-side comparison in [`docs/HOME_FIT
 
 ![CTP-01..06 OpenSCAD Bench Qualification Test-Rig Kit](renders/ctp_test_rig.png)
 
-## Interactive Godot 4.7.2 Simulator
+## Interactive Godot 4.7.2 Simulator (Wave 4 Overhaul)
 
-Open [`godot/project.godot`](godot/project.godot) in **Godot 4.7+** and press **F5** (compiled `.glb` models from OpenSCAD are tracked in `godot/assets/models/` and loaded directly at runtime via `GLTFDocument`, so the project works immediately after `git clone`).
+Open [`godot/project.godot`](godot/project.godot) in **Godot 4.7+** and press **F5** (compiled `.glb` models from OpenSCAD—including all six `D01`–`D06` machines and `ctp_test_rig.glb`—are tracked in `godot/assets/models/` and loaded directly at runtime via `GLTFDocument`, so the project works immediately after `git clone` with zero pre-cached `.godot/` files).
 
-| Flagship `D02` Active Walk & Airflow | `D02` Exploded + X-Ray Cutaway Wash | `D03` Large-Dog Out-of-Envelope & Odor Fault |
+| Flagship `D02` Articulated Walk & Sparklines | `D02` Clickable BOM/STO Subassembly Inspector | `CTP-01`–`CTP-06` Bench Rig Seated on `D02` |
 |---|---|---|
-| ![D02 Walk](renders/godot_d02_walk.png) | ![D02 Exploded](renders/godot_d02_exploded.png) | ![D03 Warning](renders/godot_d03_large_warning.png) |
+| ![D02 Walk](renders/godot_d02_walk.png) | ![D02 Inspector](renders/godot_d02_inspector.png) | ![CTP Bench Rig](renders/godot_ctp_test_rig.png) |
 
-**Interactive Controls:**
-- **Keys `1`–`6` / Left Panel:** Switch between `D01`–`D06`; press **`Tab`** (or click **Showroom (All 6)**) to compare all six OpenSCAD assemblies side by side.
-- **Dog Size Envelopes:** Switch between `Small (~8 kg)`, `Medium (~22 kg)`, and `Large (~38 kg)`—updates the articulated dog proxy and color-coded clearance wireframe (green = pass, red = explicit overflow alert such as `Large` on compact `D03`).
-- **Walk → Potty → Clean Cycle:** Toggle **Auto Cycle (`Space`)** or jump directly to `Idle`, `Walk`, `Potty Pause`, `Waste Capture`, `Wash & Dry`, or `Odor Purge` and adjust walk speed.
-- **CAD Inspection:** Scrub **Exploded View (`E`)**, toggle **X-Ray Frame Cutaway (`X`)**, dog clearance wireframe, and negative-pressure airflow/odor particles.
-- **Safety Fault Injection:** Test `Occupancy Override` (locks waste gate/scraper/wash immediately if a dog is detected), `Paw / Tail Guard Trip`, `Power Loss` (zero-speed brake), and `Odor Fan Off` (watch simulated odor ppm climb and amber plume escape).
+| `D02` Exploded + X-Ray Cutaway & Rinse Spray | `D03` Large-Dog Out-of-Envelope & Odor Fault |
+|---|---|
+| ![D02 Exploded](renders/godot_d02_exploded.png) | ![D03 Warning](renders/godot_d03_large_warning.png) |
+
+**Interactive Controls & Wave 4 Features:**
+- **Keys `1`–`6` / Left Panel:** Switch between `D01`–`D06`; press **`Tab`** (or click **Showroom (Tab)**) to compare all six OpenSCAD assemblies side by side.
+- **Interactive `CTP-01`–`CTP-06` Bench Test-Rig Mode (`T`):** Load `ctp_test_rig.glb` directly in Godot in **6-Part Kit**, **Fit on D02**, or **Fit on D05** overlay layouts (seating the `420 × 360 mm` 4-paw occupancy & proof-load ballast cradle onto the live walking deck with zero live dogs and the 5 remaining fixtures staged beside the unit).
+- **Clickable 3D Subassembly & Fixture BOM/STO Inspector (`Left-Click` / `Esc`):** Click any 3D subassembly on `D01`–`D06` (or any `CTP` fixture in Test-Rig mode) to highlight it in cyan and inspect its reconciled Sub-BOM mass, component breakdown, DXF plate references (`D02`/`D05`), zero-software Hardware-STO cutoff path, and `CTP-01`–`CTP-06` protocol links (`Esc` or empty click clears).
+- **Articulated 4-Leg Canine Rig & Dog Size Envelopes:** Switch between `Small (~8 kg)`, `Medium (~22 kg)`, and `Large (~38 kg)`—drives a dynamically scaled 4-leg articulated dog rig (diagonal trot gait on `WALK`, rear-squat relief posture on `POTTY_PAUSE`, smooth deck exit on unoccupied wash phases; transitions cleanly to the rigid OpenSCAD `dog_proxy` above `20%` Exploded View) plus color-coded clearance wireframes (green = pass, red = explicit overflow alert such as `Large` on compact `D03`).
+- **Walk → Potty → Clean Cycle, Fluid Visualizer & Live Sparklines:** Toggle **Auto Cycle (`Space`)** or jump directly to `Idle`, `Walk`, `Potty Pause`, `Waste Capture`, `Wash & Dry`, or `Odor Purge`, adjust walk speed, observe warm-rinse spray droplets & air-knife streaks (halting instantaneously whenever occupancy/STO interlocks trip), and monitor the live 30-second rolling Odor (`0–40 ppm`) & analytical Electrical Power (`0 W` on `D05`; up to `225 / 288 W` on `D02`) sparkline chart.
+- **CAD Inspection:** Scrub **Exploded View (`E`)**, toggle **X-Ray Frame Cutaway (`X`)**, dog clearance wireframe, and airflow/spray/odor particles.
+- **Safety Fault Injection:** Test `Occupancy Override` (locks waste gate/scraper/wash and cuts spray immediately if a dog is detected, shading crimson STO-halt bands on the live graph), `Paw / Tail Guard Trip`, `Power Loss` (zero-speed brake & `0 W` power drop), and `Odor Fan Off` (watch simulated odor ppm climb above `10 ppm` and amber plume escape).
 - **Camera:** Left-drag to orbit, right/middle-drag to pan, scroll to zoom, `R` to reset.
 
 ## Quick Verification & Rebuild Commands

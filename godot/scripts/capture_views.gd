@@ -1,7 +1,12 @@
 extends SceneTree
-## Graphical smoke test & screenshot capture script for Godot 4.7.2 (run under xvfb-run + opengl3).
-## Saves 4 showcase screenshots into ../renders/ to verify visual layout, HUD legibility,
-## Showroom array, exploded/cutaway mode, and D03 large-dog out-of-envelope warning.
+## Graphical smoke test & showcase screenshot capture script for Godot 4.7.2 (xvfb-run + opengl3).
+## Saves 6 showcase screenshots into ../renders/:
+## 1. godot_showroom.png        — 6-Machine Interactive Showroom with articulated dogs
+## 2. godot_d02_walk.png        — D02 Flagship active walk + articulated dog + cyan airflow + sparklines
+## 3. godot_d02_exploded.png    — D02 Exploded + X-Ray cutaway + warm-rinse spray droplets
+## 4. godot_d03_large_warning.png — D03 Large dog out-of-envelope red wireframe + rising odor plume & sparkline
+## 5. godot_d02_inspector.png   — D02 clicked wash_bar highlighted + Sub-BOM & Hardware-STO Inspector card
+## 6. godot_ctp_test_rig.png    — CTP-01..06 Bench Test-Rig seated on D02 (zero live dogs) + fixture inspector
 
 var _main: Node = null
 var _frame: int = 0
@@ -19,6 +24,11 @@ func _init() -> void:
 	root.add_child(_main)
 
 
+func _seed_history(steps: int, dt: float) -> void:
+	for _i in range(steps):
+		_main._cycle.step(dt)
+
+
 func _process(_dt: float) -> bool:
 	_frame += 1
 	if _main == null:
@@ -26,47 +36,74 @@ func _process(_dt: float) -> bool:
 
 	# Shot 1: 6-Machine Showroom panoramic view
 	if _frame == 4:
+		_main.set_test_rig_mode(false, "standalone", true)
 		_main.set_showroom_mode(true, true)
 		_main._cycle.request_phase("WALK")
+		_seed_history(12, 0.25)
+		_main._sync_hud()
 	elif _frame == 9:
 		_save_shot("godot_showroom.png")
 
-	# Shot 2: D02 Home Flagship active walk + negative-pressure cyan airflow capture
+	# Shot 2: D02 Home Flagship active walk + articulated dog + live sparkline
 	elif _frame == 11:
 		_main.set_showroom_mode(false, true)
 		_main.select_machine("d02", true)
 		_main.set_dog_size("medium_22kg")
 		_main.set_exploded(0.0)
 		_main.set_cutaway(false)
+		_main._cycle.set_auto_cycle(false)
 		_main._cycle.request_phase("WALK")
+		_seed_history(20, 0.25)
+		_main._sync_hud()
 	elif _frame == 17:
 		_save_shot("godot_d02_walk.png")
 
-	# Shot 3: D02 Exploded + X-Ray Frame Cutaway during Wash & Dry
+	# Shot 3: D02 Exploded + X-Ray Frame Cutaway + Wash & Dry spray droplets
 	elif _frame == 19:
-		_main._cycle.set_auto_cycle(false)
 		_main.set_exploded(0.75)
 		_main.set_cutaway(true)
 		_main._cycle.request_phase("WASH_AND_DRY")
+		_seed_history(16, 0.25)
 		_main._sync_hud()
 	elif _frame == 25:
 		_save_shot("godot_d02_exploded.png")
 
-	# Shot 4: D03 Wall-Mount Fold-Away with Large (38 kg) OUT_OF_ENVELOPE red wireframe + odor fan fault
+	# Shot 4: D02 Clickable Subassembly BOM/STO Inspector (unoccupied wash_bar highlighted + live graphs)
 	elif _frame == 27:
-		_main._cycle.set_auto_cycle(false)
+		_main.set_exploded(0.14)
+		_main.set_cutaway(true)
+		_main._cycle.request_phase("WASH_AND_DRY")
+		_seed_history(10, 0.25)
+		_main.select_inspected_part("wash_bar")
+		_main._sync_hud()
+	elif _frame == 33:
+		_save_shot("godot_d02_inspector.png")
+
+	# Shot 5: D03 Large (38 kg) OUT_OF_ENVELOPE red wireframe + odor fan fault + rising sparkline
+	elif _frame == 35:
+		_main.select_inspected_part("")
 		_main.set_exploded(0.0)
 		_main.set_cutaway(false)
 		_main.select_machine("d03", true)
 		_main.set_dog_size("large_38kg")
 		_main._cycle.set_fault("odor_fan_off", true)
 		_main._cycle.request_phase("POTTY_PAUSE")
-		for _i in range(25):
-			_main._cycle.step(0.1)
+		_seed_history(26, 0.25)
 		_main._sync_hud()
-	elif _frame == 34:
+	elif _frame == 42:
 		_save_shot("godot_d03_large_warning.png")
-		print("GODOT CAPTURE VIEWS PASS: saved 4 screenshots.")
+
+	# Shot 6: CTP-01..06 Bench Test-Rig Mode seated on D02 deck + fixture inspector
+	elif _frame == 44:
+		_main._cycle.set_fault("odor_fan_off", false)
+		_main.set_exploded(0.0)
+		_main.set_cutaway(false)
+		_main.set_test_rig_mode(true, "d02_overlay", true)
+		_main.select_inspected_fixture("occupancy_dummy_ballast_cradle")
+		_main._sync_hud()
+	elif _frame == 50:
+		_save_shot("godot_ctp_test_rig.png")
+		print("GODOT CAPTURE VIEWS PASS: saved 6 showcase screenshots.")
 		quit(0)
 
 	return false
