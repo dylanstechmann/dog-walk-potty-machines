@@ -6,6 +6,7 @@ extends CanvasLayer
 
 const CycleControllerScript := preload("res://scripts/cycle_controller.gd")
 const TelemetryGraphScript := preload("res://scripts/telemetry_graph.gd")
+const HILConsolePanelScript := preload("res://scripts/hil_console_panel.gd")
 
 signal machine_selected(machine_id: String)
 signal dog_size_selected(size_id: String)
@@ -25,6 +26,11 @@ signal build_guide_toggled(enabled: bool)
 signal build_guide_stepped(delta: int)
 signal build_guide_machine_selected(machine_id: String)
 signal print_kit_toggled(enabled: bool)
+signal hil_console_toggled(enabled: bool)
+signal hil_scenario_selected(scenario_idx: int)
+signal hil_scenario_stepped(delta: int)
+signal hil_play_toggled(playing: bool)
+signal hil_progress_changed(progress: float)
 signal inspector_cleared()
 signal camera_reset_requested()
 
@@ -34,6 +40,7 @@ var _showroom_btn: Button
 var _test_rig_btn: Button
 var _build_guide_btn: Button
 var _print_kit_btn: Button
+var _hil_btn: Button
 var _rig_layout_box: HBoxContainer
 var _rig_layout_buttons: Dictionary = {}
 var _build_guide_box: VBoxContainer
@@ -41,6 +48,15 @@ var _bg_stage_label: Label
 var _bg_prev_btn: Button
 var _bg_next_btn: Button
 var _bg_machine_buttons: Dictionary = {}
+var _hil_controls_box: VBoxContainer
+var _hil_selector: OptionButton
+var _hil_prev_btn: Button
+var _hil_play_btn: Button
+var _hil_next_btn: Button
+var _hil_scrubber: HSlider
+var _hil_scrub_label: Label
+var _hil_panel_box: VBoxContainer
+var _hil_panel: HILConsolePanelScript
 var _telemetry_box: VBoxContainer
 var _machine_details_box: VBoxContainer
 
@@ -69,7 +85,7 @@ var _scorecard_label: Label
 var _summary_label: Label
 
 
-func build_ui(machines: Array) -> void:
+func build_ui(machines: Array, hil_scenarios: Array = []) -> void:
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -109,15 +125,22 @@ func build_ui(machines: Array) -> void:
 	sim_badge.add_theme_color_override("font_color", Color(0.98, 0.78, 0.34))
 	top_h.add_child(sim_badge)
 
+	_hil_btn = Button.new()
+	_hil_btn.text = "HIL (H)"
+	_hil_btn.toggle_mode = true
+	_hil_btn.add_theme_font_size_override("font_size", 11)
+	_hil_btn.toggled.connect(func(on: bool): hil_console_toggled.emit(on))
+	top_h.add_child(_hil_btn)
+
 	_build_guide_btn = Button.new()
-	_build_guide_btn.text = "Build Guide (B)"
+	_build_guide_btn.text = "Build (B)"
 	_build_guide_btn.toggle_mode = true
 	_build_guide_btn.add_theme_font_size_override("font_size", 11)
 	_build_guide_btn.toggled.connect(func(on: bool): build_guide_toggled.emit(on))
 	top_h.add_child(_build_guide_btn)
 
 	_print_kit_btn = Button.new()
-	_print_kit_btn.text = "Print Kit (P)"
+	_print_kit_btn.text = "Print (P)"
 	_print_kit_btn.toggle_mode = true
 	_print_kit_btn.add_theme_font_size_override("font_size", 11)
 	_print_kit_btn.toggled.connect(func(on: bool): print_kit_toggled.emit(on))
@@ -176,16 +199,72 @@ func build_ui(machines: Array) -> void:
 		_rig_layout_box.add_child(rbtn)
 		_rig_layout_buttons[rmode] = rbtn
 
+	# Interactive Safety HIL Console box (shown only in HIL Console mode)
+	_hil_controls_box = VBoxContainer.new()
+	_hil_controls_box.add_theme_constant_override("separation", 3)
+	_hil_controls_box.visible = false
+	left_v.add_child(_hil_controls_box)
+	_hil_controls_box.add_child(_section_hdr("Safety HIL Console (Keys [ / ] · Space)"))
+	_hil_selector = OptionButton.new()
+	_hil_selector.add_theme_font_size_override("font_size", 11)
+	_hil_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hil_selector.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	for i in range(hil_scenarios.size()):
+		var sc: Dictionary = hil_scenarios[i]
+		var lbl := "%s [%s] %s" % [
+			str(sc.get("scenario_id", "HIL")),
+			str(sc.get("machine_id", "")).to_upper(),
+			str(sc.get("ctp_ref", "")),
+		]
+		_hil_selector.add_item(lbl, i)
+	_hil_selector.item_selected.connect(func(idx: int): hil_scenario_selected.emit(idx))
+	_hil_controls_box.add_child(_hil_selector)
+
+	var hil_nav_row := HBoxContainer.new()
+	hil_nav_row.add_theme_constant_override("separation", 4)
+	_hil_controls_box.add_child(hil_nav_row)
+	_hil_prev_btn = Button.new()
+	_hil_prev_btn.text = "Prev ([)"
+	_hil_prev_btn.add_theme_font_size_override("font_size", 11)
+	_hil_prev_btn.pressed.connect(func(): hil_scenario_stepped.emit(-1))
+	hil_nav_row.add_child(_hil_prev_btn)
+	_hil_play_btn = Button.new()
+	_hil_play_btn.text = "Play (Space)"
+	_hil_play_btn.toggle_mode = true
+	_hil_play_btn.add_theme_font_size_override("font_size", 11)
+	_hil_play_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hil_play_btn.toggled.connect(func(on: bool): hil_play_toggled.emit(on))
+	hil_nav_row.add_child(_hil_play_btn)
+	_hil_next_btn = Button.new()
+	_hil_next_btn.text = "Next (])"
+	_hil_next_btn.add_theme_font_size_override("font_size", 11)
+	_hil_next_btn.pressed.connect(func(): hil_scenario_stepped.emit(1))
+	hil_nav_row.add_child(_hil_next_btn)
+
+	_hil_scrub_label = Label.new()
+	_hil_scrub_label.text = "Waveform Cursor: 65%"
+	_hil_scrub_label.add_theme_font_size_override("font_size", 11)
+	_hil_controls_box.add_child(_hil_scrub_label)
+	_hil_scrubber = HSlider.new()
+	_hil_scrubber.min_value = 0.0
+	_hil_scrubber.max_value = 1.0
+	_hil_scrubber.step = 0.01
+	_hil_scrubber.value = 0.65
+	_hil_scrubber.value_changed.connect(func(v: float): hil_progress_changed.emit(v))
+	_hil_controls_box.add_child(_hil_scrubber)
+
 	# Interactive Build Guide stepper bar (shown only in Build Guide mode)
 	_build_guide_box = VBoxContainer.new()
 	_build_guide_box.add_theme_constant_override("separation", 3)
 	_build_guide_box.visible = false
 	left_v.add_child(_build_guide_box)
 	_build_guide_box.add_child(_section_hdr("Build Guide Stepper (Keys [ / ])"))
-	var bg_m_row := HBoxContainer.new()
-	bg_m_row.add_theme_constant_override("separation", 4)
+	var bg_m_row := GridContainer.new()
+	bg_m_row.columns = 2
+	bg_m_row.add_theme_constant_override("h_separation", 4)
+	bg_m_row.add_theme_constant_override("v_separation", 3)
 	_build_guide_box.add_child(bg_m_row)
-	for bpair in [["d02", "D02 (8)"], ["d03", "D03 (7)"], ["d05", "D05 (7)"]]:
+	for bpair in [["d01", "D01 (7)"], ["d02", "D02 (8)"], ["d03", "D03 (7)"], ["d05", "D05 (7)"]]:
 		var bmid: String = bpair[0]
 		var bmbtn := Button.new()
 		bmbtn.text = bpair[1]
@@ -365,15 +444,31 @@ func build_ui(machines: Array) -> void:
 	right_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	right_panel.add_child(right_scroll)
 
+	# Minor #2: right inner margin prevents vertical scrollbar overlap on long scrolled cards
+	var right_margin := MarginContainer.new()
+	right_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_margin.add_theme_constant_override("margin_right", 8)
+	right_scroll.add_child(right_margin)
+
 	var right_v := VBoxContainer.new()
 	right_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right_v.add_theme_constant_override("separation", 5)
-	right_scroll.add_child(right_v)
+	right_margin.add_child(right_v)
 
 	_interlock_banner = Label.new()
 	_interlock_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_interlock_banner.add_theme_font_size_override("font_size", 12)
 	right_v.add_child(_interlock_banner)
+
+	# Wave 9A: Live Safety HIL Waveform Oscilloscope container (visible only in HIL Console mode)
+	_hil_panel_box = VBoxContainer.new()
+	_hil_panel_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hil_panel_box.add_theme_constant_override("separation", 4)
+	_hil_panel_box.visible = false
+	right_v.add_child(_hil_panel_box)
+	_hil_panel_box.add_child(_section_hdr("1 ms Safety HIL Oscilloscope"))
+	_hil_panel = HILConsolePanelScript.new()
+	_hil_panel_box.add_child(_hil_panel)
 
 	_telemetry_box = VBoxContainer.new()
 	_telemetry_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -487,15 +582,34 @@ func sync_controls(
 	print_kit_on: bool = false,
 	deck_folded_val: bool = false,
 	can_fold_deck: bool = false,
+	hil_console_on: bool = false,
+	hil_idx: int = 0,
+	hil_total: int = 0,
+	hil_playing: bool = false,
+	hil_progress: float = 0.65,
 ) -> void:
-	var static_mode: bool = test_rig_on or build_guide_on or print_kit_on
+	var static_mode: bool = test_rig_on or build_guide_on or print_kit_on or hil_console_on
 	_showroom_btn.set_pressed_no_signal(showroom)
 	_test_rig_btn.set_pressed_no_signal(test_rig_on)
 	_build_guide_btn.set_pressed_no_signal(build_guide_on)
 	_print_kit_btn.set_pressed_no_signal(print_kit_on)
+	_hil_btn.set_pressed_no_signal(hil_console_on)
 	_rig_layout_box.visible = test_rig_on
 	for rmode in _rig_layout_buttons.keys():
 		(_rig_layout_buttons[rmode] as Button).disabled = (rmode == rig_layout)
+	_hil_controls_box.visible = hil_console_on
+	if _hil_panel_box != null:
+		_hil_panel_box.visible = hil_console_on
+	if hil_console_on:
+		var htot: int = maxi(hil_total, 1)
+		if _hil_selector.item_count > 0:
+			_hil_selector.select(clampi(hil_idx, 0, _hil_selector.item_count - 1))
+		_hil_prev_btn.disabled = (hil_idx <= 0)
+		_hil_next_btn.disabled = (hil_idx >= htot - 1)
+		_hil_play_btn.set_pressed_no_signal(hil_playing)
+		_hil_play_btn.text = "Pause (Space)" if hil_playing else "Play (Space)"
+		_hil_scrubber.set_value_no_signal(clampf(hil_progress, 0.0, 1.0))
+		_hil_scrub_label.text = "Waveform Cursor: %d%% (Scenario %d / %d)" % [int(round(hil_progress * 100.0)), hil_idx + 1, htot]
 	_build_guide_box.visible = build_guide_on
 	if build_guide_on:
 		var total_safe: int = maxi(bg_stage_total, 1)
@@ -505,17 +619,18 @@ func sync_controls(
 		for bmid in _bg_machine_buttons.keys():
 			(_bg_machine_buttons[bmid] as Button).disabled = (bmid == machine_id)
 	if _telemetry_box != null:
-		_telemetry_box.visible = not (build_guide_on or print_kit_on)
+		_telemetry_box.visible = not (build_guide_on or print_kit_on or hil_console_on)
 	if _machine_details_box != null:
-		_machine_details_box.visible = not print_kit_on
+		_machine_details_box.visible = not (print_kit_on or hil_console_on)
 	_explode_slider.set_value_no_signal(exploded_val)
+	_explode_slider.editable = (not deck_folded_val) and (not build_guide_on) and (not hil_console_on)
 	_cutaway_btn.set_pressed_no_signal(cutaway_val)
 	_cutaway_btn.disabled = print_kit_on
 	_fold_deck_btn.set_pressed_no_signal(deck_folded_val)
 	_fold_deck_btn.disabled = (not can_fold_deck) or static_mode or showroom
 	_envelope_btn.disabled = static_mode or deck_folded_val
 	_airflow_btn.disabled = static_mode
-	_fit_banner.visible = not (build_guide_on or print_kit_on)
+	_fit_banner.visible = not (build_guide_on or print_kit_on or hil_console_on)
 	_auto_btn.set_pressed_no_signal(auto_val)
 	_auto_btn.disabled = static_mode
 	_speed_slider.max_value = max_speed_mps
@@ -647,12 +762,11 @@ func update_inspector_build_guide(stage_info: Dictionary, bg_meta: Dictionary, m
 		lines.append("Tolerance Stack Checks:")
 		for t in stacks:
 			var wc: Array = t.get("wc_range_mm", [0.0, 0.0])
-			lines.append(" • %s: %.2f mm nom (WC %.2f..%.2f mm)" % [
-				str(t.get("stack_id", "")),
-				float(t.get("nominal_mm", 0.0)),
-				float(wc[0]),
-				float(wc[1]),
-			])
+			var nom_v: float = float(t.get("nominal_mm", 0.0))
+			var wc0: float = float(wc[0])
+			var wc1: float = float(wc[1])
+			var fmt_s: String = " • %s: %.3f mm nom (WC %.3f..%.3f mm)" if (absf(nom_v) < 0.1 or absf(wc1) < 0.1) else " • %s: %.2f mm nom (WC %.2f..%.2f mm)"
+			lines.append(fmt_s % [str(t.get("stack_id", "")), nom_v, wc0, wc1])
 
 	var steps: Array = stage_info.get("instructions", [])
 	if not steps.is_empty():
@@ -729,6 +843,39 @@ func update_inspector_printable_part(part_info: Dictionary, kit_meta: Dictionary
 	_inspector_body.text = "\n".join(lines)
 
 
+func update_inspector_hil(scenario: Dictionary, progress: float) -> void:
+	_inspector_clear_btn.visible = false
+	if _hil_panel != null:
+		_hil_panel.set_scenario(scenario, progress)
+	if scenario.is_empty():
+		_inspector_title.text = "Safety HIL Console"
+		_inspector_body.text = "No HIL scenario loaded."
+		return
+	var sid: String = str(scenario.get("scenario_id", "HIL"))
+	var mid: String = str(scenario.get("machine_id", "")).to_upper()
+	_inspector_title.text = "%s · %s (%s / %s)" % [
+		sid,
+		mid,
+		str(scenario.get("fmea_ref", "")),
+		str(scenario.get("ctp_ref", "")),
+	]
+	var lines: Array[String] = [
+		str(scenario.get("title", "")),
+		"Fault: " + str(scenario.get("fault_injected", "")),
+		"Safe Response: " + str(scenario.get("expected_safe_behavior", "")),
+	]
+	var metrics: Dictionary = scenario.get("measured_sim_metrics", {})
+	if not metrics.is_empty():
+		lines.append("Simulated Metrics (unmeasured hardware):")
+		for k in metrics.keys():
+			lines.append(" • %s = %s" % [str(k), str(metrics[k])])
+	var hl: Array = scenario.get("highlight_parts", [])
+	if not hl.is_empty():
+		lines.append("3D Highlighted Parts: " + ", ".join(hl))
+	lines.append("Status: simulation_only=true · hardware_status: unmeasured")
+	_inspector_body.text = "\n".join(lines)
+
+
 func update_state(
 	machine_data: Dictionary,
 	fit_info: Dictionary,
@@ -740,11 +887,20 @@ func update_state(
 	print_kit_on: bool = false,
 	bg_stage_idx: int = 0,
 	bg_stage_total: int = 0,
+	hil_console_on: bool = false,
+	hil_scenario: Dictionary = {},
+	print_kit_count: int = 16,
 ) -> void:
 	var code: String = str(machine_data.get("code", "D01"))
 	var tier: String = str(machine_data.get("home_fit_tier", "Tier A"))
-	if print_kit_on:
-		_title_label.text = "Desktop-FDM 12-Part Printable Kit (D02/D03/D05 · 250×210×210 mm)"
+	if hil_console_on:
+		_title_label.text = "Safety HIL Console — %s [%s] (%s)" % [
+			str(hil_scenario.get("scenario_id", "HIL-01")),
+			str(hil_scenario.get("machine_id", code)).to_upper(),
+			str(hil_scenario.get("ctp_ref", "")),
+		]
+	elif print_kit_on:
+		_title_label.text = "Desktop-FDM %d-Part Printable Kit (D01/D02/D03/D05 · 250×210×210 mm)" % print_kit_count
 	elif build_guide_on:
 		_title_label.text = "%s Interactive Build Guide — Stage %d of %d" % [code, bg_stage_idx + 1, maxi(bg_stage_total, 1)]
 	elif test_rig_on:
@@ -791,8 +947,11 @@ func update_state(
 		_fit_banner.text = "OUT OF ENVELOPE: " + ", ".join(deficits)
 		_fit_banner.add_theme_color_override("font_color", Color(0.98, 0.30, 0.30))
 
-	if print_kit_on:
-		_interlock_banner.text = "PRINTABLE KIT MODE: 12 Single-Body Desktop-FDM STLs (Z=0)"
+	if hil_console_on:
+		_interlock_banner.text = "SAFETY HIL CONSOLE (14/14 SIM PASS): Orange=Faulted Subsystem"
+		_interlock_banner.add_theme_color_override("font_color", Color(0.98, 0.72, 0.24))
+	elif print_kit_on:
+		_interlock_banner.text = "PRINTABLE KIT MODE: %d Single-Body Desktop-FDM STLs (Z=0)" % print_kit_count
 		_interlock_banner.add_theme_color_override("font_color", Color(0.36, 0.96, 0.72))
 	elif build_guide_on:
 		_interlock_banner.text = "BUILD GUIDE MODE: Cyan=Active · Solid=Done · Ghost=Upcoming"

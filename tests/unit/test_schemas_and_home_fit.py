@@ -145,7 +145,8 @@ class TestSchemasAndHomeFit(unittest.TestCase):
             float(d02_pack["drive_and_safety_screening"]["concurrent_peak_power_w"]),
             places=1,
         )
-        # D02, D03 & D05 inspector cards include their tracked DXF plates
+        # D01, D02, D03 & D05 inspector cards include their tracked DXF plates
+        self.assertTrue(by_id["d01"]["part_inspector"]["frame"]["dxf_plates"])
         self.assertTrue(by_id["d02"]["part_inspector"]["frame"]["dxf_plates"])
         self.assertTrue(by_id["d03"]["part_inspector"]["belt"]["dxf_plates"])
         self.assertTrue(by_id["d05"]["part_inspector"]["potty_gate"]["dxf_plates"])
@@ -160,14 +161,14 @@ class TestSchemasAndHomeFit(unittest.TestCase):
         pkit = cat["printable_kit"]
         self.assertEqual(pkit["model_res_path"], "res://assets/models/printable_stls_kit.glb")
         self.assertEqual(pkit["fdm_build_volume_mm"], list(FDM_BUILD_VOLUME_MM))
-        self.assertEqual(pkit["part_count"], 12)
+        self.assertEqual(pkit["part_count"], 16)
         self.assertEqual(pkit["hardware_status"], "unmeasured")
         self.assertIn("+4.0 mm", pkit["fdm_vs_cnc_fit_note"])
         self.assertEqual(tuple(p["part_name"] for p in pkit["parts"]), PRINTABLE_PART_NAMES)
 
         valid_rig_parts = set(REQUIRED_PART_NAMES) - {"dog_proxy"}
         by_id = {m["machine_id"]: m for m in cat["machines"]}
-        for mid, expected_stages, expected_wires in (("d02", 8, 24), ("d03", 7, 22), ("d05", 7, 0)):
+        for mid, expected_stages, expected_wires in (("d01", 7, 22), ("d02", 8, 24), ("d03", 7, 22), ("d05", 7, 0)):
             bg = by_id[mid].get("build_guide", {})
             self.assertEqual(bg.get("stage_count"), expected_stages)
             self.assertEqual(bg.get("electrical_wire_count"), expected_wires)
@@ -184,8 +185,23 @@ class TestSchemasAndHomeFit(unittest.TestCase):
                     set(completed).issubset(valid_rig_parts),
                     f"{mid} stage {stg['stage_num']} invalid completed_parts: {completed}",
                 )
-        for mid in ("d01", "d04", "d06"):
+        for mid in ("d04", "d06"):
             self.assertEqual(by_id[mid].get("build_guide", {}), {})
+
+        # Wave 9A: catalog.json embeds full 14-scenario safety_hil payload with trace_channels & trace_samples
+        self.assertIn("safety_hil", cat)
+        shil = cat["safety_hil"]
+        self.assertEqual(shil.get("scenario_count"), 14)
+        self.assertEqual(shil.get("passed_count"), 14)
+        self.assertEqual(shil.get("overall_simulation_verdict"), "ALL_14_SIMULATED_PASS")
+        self.assertEqual(shil.get("hardware_status"), "unmeasured")
+        scenarios = shil.get("scenarios", [])
+        self.assertEqual(len(scenarios), 14)
+        for sc in scenarios:
+            self.assertTrue(sc.get("trace_channels"), f"{sc['scenario_id']} missing trace_channels")
+            self.assertTrue(sc.get("highlight_parts"), f"{sc['scenario_id']} missing highlight_parts")
+            self.assertTrue(set(sc["highlight_parts"]).issubset(valid_rig_parts))
+            self.assertGreaterEqual(len(sc.get("trace_samples", [])), 8)
 
     def test_part_inspector_safety_notes_match_safety_wiring_components(self) -> None:
         cat = json.loads((REPO_ROOT / "godot" / "data" / "catalog.json").read_text(encoding="utf-8"))

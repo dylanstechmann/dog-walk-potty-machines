@@ -247,6 +247,12 @@ PART_DISPLAY_TITLES: dict[str, str] = {
 }
 
 DXF_PLATE_TO_PART: dict[str, str] = {
+    "d01_chassis_side_rail_plate": "frame",
+    "d01_rear_sump_funnel_blank": "frame",
+    "d01_rear_potty_relief_grate": "frame",
+    "d01_carbon_plenum_baffle": "odor_fan",
+    "d01_tpe_birch_slat_core": "belt",
+    "d01_rear_splash_guard_panel": "safety_guard",
     "d02_side_chassis_plate": "frame",
     "d02_sump_drip_pan": "frame",
     "d02_carbon_baffle_plate": "frame",
@@ -268,6 +274,15 @@ DXF_PLATE_TO_PART: dict[str, str] = {
 }
 
 BUILD_GUIDE_STAGE_PARTS: dict[str, dict[str, tuple[list[str], list[str]]]] = {
+    "d01": {
+        "STG-D01-01": (["frame"], []),
+        "STG-D01-02": (["belt"], ["frame"]),
+        "STG-D01-03": (["potty_gate", "wash_bar", "waste_drawer"], ["frame", "belt"]),
+        "STG-D01-04": (["odor_fan"], ["frame", "belt", "potty_gate", "wash_bar", "waste_drawer"]),
+        "STG-D01-05": (["safety_guard"], ["frame", "belt", "potty_gate", "wash_bar", "waste_drawer", "odor_fan"]),
+        "STG-D01-06": (["frame", "potty_gate", "wash_bar", "odor_fan"], ["frame", "belt", "potty_gate", "wash_bar", "waste_drawer", "odor_fan", "safety_guard"]),
+        "STG-D01-07": (["frame", "belt", "potty_gate", "waste_drawer", "wash_bar", "odor_fan", "safety_guard"], ["frame", "belt", "potty_gate", "waste_drawer", "wash_bar", "odor_fan", "safety_guard"]),
+    },
     "d02": {
         "STG-D02-01": (["frame"], []),
         "STG-D02-02": (["belt"], ["frame"]),
@@ -536,6 +551,183 @@ def _build_machine_build_guide(mid: str, root: Path) -> dict[str, Any]:
     }
 
 
+# Godot interactive HIL Console channel definitions & 3D highlighted subassemblies (HIL-01..HIL-14)
+HIL_CONSOLE_META: dict[str, dict[str, Any]] = {
+    "HIL-01": {
+        "highlight_parts": ["belt", "wash_bar", "potty_gate"],
+        "fault_onset_x": 20.0,
+        "trace_x_key": "t_ms",
+        "trace_x_unit": "ms",
+        "trace_channels": [
+            {"key": "dom_act_v", "label": "DOM-ACT Bus", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "0.5 V Safe Cut", "color_hex": "#38bdf8"},
+        ],
+    },
+    "HIL-02": {
+        "highlight_parts": ["belt", "safety_guard"],
+        "fault_onset_x": 20.0,
+        "trace_x_key": "t_ms",
+        "trace_x_unit": "ms",
+        "trace_channels": [
+            {"key": "belt_mps", "label": "Belt Speed", "unit": "m/s", "min_val": 0.0, "max_val": 0.55, "limit_val": 0.0, "limit_label": "", "color_hex": "#22c55e"},
+            {"key": "dom_act_v", "label": "DOM-ACT Bus", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "0.5 V STO", "color_hex": "#38bdf8"},
+        ],
+    },
+    "HIL-03": {
+        "highlight_parts": ["frame", "belt"],
+        "fault_onset_x": 20.0,
+        "trace_x_key": "t_ms",
+        "trace_x_unit": "ms",
+        "trace_channels": [
+            {"key": "belt_mps", "label": "Wash Belt", "unit": "m/s", "min_val": 0.0, "max_val": 0.55, "limit_val": 0.0, "limit_label": "", "color_hex": "#22c55e"},
+            {"key": "psu_v", "label": "24 V PSU", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "AC Loss 0 V", "color_hex": "#f59e0b"},
+        ],
+    },
+    "HIL-04": {
+        "highlight_parts": ["wash_bar"],
+        "fault_onset_x": 0.0,
+        "trace_x_key": "t_s",
+        "trace_x_unit": "s",
+        "trace_channels": [
+            {"key": "temp_c", "label": "Heater Temp", "unit": "C", "min_val": 20.0, "max_val": 45.0, "limit_val": 40.0, "limit_label": "40.0 C TFUSE1", "color_hex": "#ef4444"},
+            {"key": "wash_w", "label": "WASH_V Power", "unit": "W", "min_val": 0.0, "max_val": 180.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#38bdf8"},
+        ],
+    },
+    "HIL-05": {
+        "highlight_parts": ["odor_fan", "wash_bar"],
+        "fault_onset_x": 0.0,
+        "trace_x_key": "t_s",
+        "trace_x_unit": "s",
+        "trace_channels": [
+            {"key": "odor_ppm", "label": "Sump Odor", "unit": "ppm", "min_val": 0.0, "max_val": 14.0, "limit_val": 10.0, "limit_label": "10 ppm Comfort", "color_hex": "#f59e0b"},
+            {"key": "wash_w", "label": "Blocked Wash", "unit": "W", "min_val": 0.0, "max_val": 180.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#38bdf8"},
+        ],
+    },
+    "HIL-06": {
+        "highlight_parts": ["frame", "belt", "wash_bar"],
+        "fault_onset_x": 20.0,
+        "trace_x_key": "t_ms",
+        "trace_x_unit": "ms",
+        "trace_channels": [
+            {"key": "dom_act_v", "label": "DOM-ACT Latch", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "Cross-Fault 0 V", "color_hex": "#f59e0b"},
+        ],
+    },
+    "HIL-07": {
+        "highlight_parts": ["potty_gate", "belt"],
+        "fault_onset_x": 0.0,
+        "trace_x_key": "t_ms",
+        "trace_x_unit": "ms",
+        "trace_channels": [
+            {"key": "drum_rot_deg", "label": "Drum Slip", "unit": "deg", "min_val": 0.0, "max_val": 1.4, "limit_val": 1.0, "limit_label": "1.0 deg Limit", "color_hex": "#22c55e"},
+            {"key": "pedal_n", "label": "Pedal Abuse", "unit": "N", "min_val": 0.0, "max_val": 180.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#f59e0b"},
+        ],
+    },
+    "HIL-08": {
+        "highlight_parts": ["frame", "potty_gate"],
+        "fault_onset_x": 0.0,
+        "trace_x_key": "t_s",
+        "trace_x_unit": "s",
+        "trace_channels": [
+            {"key": "eddy_temp_c", "label": "Eddy Disc", "unit": "C", "min_val": 20.0, "max_val": 50.0, "limit_val": 45.0, "limit_label": "45.0 C Limit", "color_hex": "#f59e0b"},
+            {"key": "drum_deg", "label": "Drum Angle", "unit": "deg", "min_val": 0.0, "max_val": 95.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#38bdf8"},
+        ],
+    },
+    "HIL-09": {
+        "highlight_parts": ["belt", "potty_gate", "wash_bar"],
+        "fault_onset_x": 20.0,
+        "trace_x_key": "t_ms",
+        "trace_x_unit": "ms",
+        "trace_channels": [
+            {"key": "dom_act_v", "label": "DOM-ACT Bus", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "0.5 V Safe Cut", "color_hex": "#38bdf8"},
+        ],
+    },
+    "HIL-10": {
+        "highlight_parts": ["belt", "safety_guard"],
+        "fault_onset_x": 0.02,
+        "trace_x_key": "t_s",
+        "trace_x_unit": "s",
+        "trace_channels": [
+            {"key": "fold_rate_deg_s", "label": "Fold Rate", "unit": "deg/s", "min_val": 0.0, "max_val": 50.0, "limit_val": 45.0, "limit_label": "45 deg/s Limit", "color_hex": "#22c55e"},
+            {"key": "fold_angle_deg", "label": "Deck Angle", "unit": "deg", "min_val": 0.0, "max_val": 95.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#38bdf8"},
+        ],
+    },
+    "HIL-11": {
+        "highlight_parts": ["wash_bar"],
+        "fault_onset_x": 0.0,
+        "trace_x_key": "t_s",
+        "trace_x_unit": "s",
+        "trace_channels": [
+            {"key": "temp_c", "label": "Mist Heater", "unit": "C", "min_val": 20.0, "max_val": 45.0, "limit_val": 40.0, "limit_label": "40.0 C TFUSE1", "color_hex": "#ef4444"},
+            {"key": "mist_w", "label": "MIST_V Power", "unit": "W", "min_val": 0.0, "max_val": 140.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#38bdf8"},
+        ],
+    },
+    "HIL-12": {
+        "highlight_parts": ["belt", "potty_gate", "wash_bar"],
+        "fault_onset_x": 20.0,
+        "trace_x_key": "t_ms",
+        "trace_x_unit": "ms",
+        "trace_channels": [
+            {"key": "dom_act_v", "label": "DOM-ACT Bus", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "0.5 V Safe Cut", "color_hex": "#38bdf8"},
+        ],
+    },
+    "HIL-13": {
+        "highlight_parts": ["potty_gate", "belt"],
+        "fault_onset_x": 20.0,
+        "trace_x_key": "t_ms",
+        "trace_x_unit": "ms",
+        "trace_channels": [
+            {"key": "drum_deg", "label": "Drum Angle", "unit": "deg", "min_val": 0.0, "max_val": 95.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#a78bfa"},
+            {"key": "deck_mps", "label": "Deck Coast", "unit": "m/s", "min_val": 0.0, "max_val": 1.8, "limit_val": 0.0, "limit_label": "", "color_hex": "#22c55e"},
+        ],
+    },
+    "HIL-14": {
+        "highlight_parts": ["wash_bar"],
+        "fault_onset_x": 0.0,
+        "trace_x_key": "t_s",
+        "trace_x_unit": "s",
+        "trace_channels": [
+            {"key": "temp_c", "label": "Rinse Heater", "unit": "C", "min_val": 20.0, "max_val": 45.0, "limit_val": 40.0, "limit_label": "40.0 C TFUSE1", "color_hex": "#ef4444"},
+            {"key": "wash_w", "label": "WASH_V Power", "unit": "W", "min_val": 0.0, "max_val": 180.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#38bdf8"},
+        ],
+    },
+}
+
+
+def _build_safety_hil_catalog(root: Path) -> dict[str, Any]:
+    raw = loads_strict_json(root / "machines" / "safety-hil-report.json")
+    scenarios_out: list[dict[str, Any]] = []
+    for sc in raw.get("scenarios", []):
+        sid = str(sc["scenario_id"])
+        meta = HIL_CONSOLE_META[sid]
+        scenarios_out.append(
+            {
+                "scenario_id": sid,
+                "machine_id": str(sc["machine_id"]),
+                "fmea_ref": str(sc["fmea_ref"]),
+                "ctp_ref": str(sc["ctp_ref"]),
+                "title": str(sc["title"]),
+                "fault_injected": str(sc["fault_injected"]),
+                "expected_safe_behavior": str(sc["expected_safe_behavior"]),
+                "measured_sim_metrics": dict(sc["measured_sim_metrics"]),
+                "passed": bool(sc["passed"]),
+                "hardware_status": "unmeasured",
+                "highlight_parts": list(meta["highlight_parts"]),
+                "fault_onset_x": float(meta["fault_onset_x"]),
+                "trace_x_key": str(meta["trace_x_key"]),
+                "trace_x_unit": str(meta["trace_x_unit"]),
+                "trace_channels": list(meta["trace_channels"]),
+                "trace_samples": list(sc.get("trace_samples", [])),
+            }
+        )
+    return {
+        "tick_resolution_ms": int(raw["tick_resolution_ms"]),
+        "scenario_count": int(raw["scenario_count"]),
+        "passed_count": int(raw["passed_count"]),
+        "overall_simulation_verdict": str(raw["overall_simulation_verdict"]),
+        "hardware_status": "unmeasured",
+        "scenarios": scenarios_out,
+    }
+
+
 def _build_printable_kit_catalog(root: Path) -> dict[str, Any]:
     pack = loads_strict_json(root / "machines" / "printable-stl-pack.json")
     parts_out: list[dict[str, Any]] = []
@@ -650,6 +842,7 @@ def build_godot_catalog(
         "machines": machines_out,
         "ctp_test_rig": ctp_test_rig,
         "printable_kit": _build_printable_kit_catalog(root),
+        "safety_hil": _build_safety_hil_catalog(root),
     }
 
 

@@ -59,6 +59,9 @@ var _fold_amount: float = 0.0
 var _build_guide_active: bool = false
 var _bg_active_parts: Array[String] = []
 var _bg_completed_parts: Array[String] = []
+var _hil_active: bool = false
+var _hil_highlight_parts: Array[String] = []
+var _hil_gate_deg: float = -1.0
 var _anim_phase: float = 0.0
 var _fan_angle: float = 0.0
 var _gate_angle: float = 0.0
@@ -141,11 +144,45 @@ func is_animated_dog_active() -> bool:
 	return (
 		(not _hide_dog_for_test_rig)
 		and (not _build_guide_active)
+		and (not _hil_active)
 		and (not _deck_folded_target)
 		and (_fold_amount < 0.05)
 		and (_exploded_amount < 0.20)
 		and (_dog_anim != null)
 	)
+
+
+func set_hil_highlight_parts(enabled: bool, parts: Array) -> void:
+	_hil_active = enabled
+	_hil_highlight_parts.clear()
+	if enabled:
+		for p in parts:
+			_hil_highlight_parts.append(str(p))
+		if _dog_anim != null:
+			_dog_anim.visible = false
+		if _parts.has("dog_proxy"):
+			(_parts["dog_proxy"] as Node3D).visible = false
+	else:
+		_hil_gate_deg = -1.0
+		_gate_angle = 0.0
+	_refresh_part_materials()
+	_apply_part_transforms()
+
+
+func set_fold_angle_direct(frac: float) -> void:
+	var sim_t: Dictionary = machine_data.get("sim_tuning", {})
+	var can_fold: bool = bool(sim_t.get("foldable_deck", false))
+	_fold_amount = clampf(frac, 0.0, 1.0) if can_fold else 0.0
+	_deck_folded_target = (_fold_amount > 0.05)
+	if _envelope_box != null:
+		_envelope_box.visible = _envelope_visible and (not _deck_folded_target) and (not _hil_active)
+	_apply_part_transforms()
+
+
+func set_gate_angle_direct(angle_deg: float) -> void:
+	_hil_gate_deg = angle_deg
+	_gate_angle = deg_to_rad(angle_deg)
+	_apply_part_transforms()
 
 
 func set_deck_folded(folded: bool, snap: bool = false) -> void:
@@ -393,11 +430,12 @@ func _refresh_part_materials() -> void:
 		var is_bg_active: bool = _build_guide_active and (pname in _bg_active_parts)
 		var is_bg_done: bool = _build_guide_active and (pname in _bg_completed_parts)
 		var is_bg_future: bool = _build_guide_active and (pname != "dog_proxy") and (not is_bg_active) and (not is_bg_done)
+		var is_hil_hl: bool = _hil_active and (pname in _hil_highlight_parts)
 		var auto_bg_xray: bool = (
-			_build_guide_active
-			and pname == "frame"
-			and (not is_bg_active)
-			and (("wash_bar" in _bg_active_parts) or ("potty_gate" in _bg_active_parts) or ("waste_drawer" in _bg_active_parts))
+			(_build_guide_active and pname == "frame" and (not is_bg_active)
+				and (("wash_bar" in _bg_active_parts) or ("potty_gate" in _bg_active_parts) or ("waste_drawer" in _bg_active_parts)))
+			or (_hil_active and pname == "frame" and (not is_hil_hl)
+				and (("wash_bar" in _hil_highlight_parts) or ("potty_gate" in _hil_highlight_parts) or ("waste_drawer" in _hil_highlight_parts)))
 		)
 		for mi in mats.keys():
 			if not is_instance_valid(mi):
@@ -417,7 +455,7 @@ func _refresh_part_materials() -> void:
 				ghost.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 				mi.set_surface_override_material(0, ghost)
 				continue
-			if not is_sel and not is_xray and not is_bg_active and not auto_bg_xray:
+			if not is_sel and not is_xray and not is_bg_active and not is_hil_hl and not auto_bg_xray:
 				mi.set_surface_override_material(0, orig)
 				continue
 			var mat := (orig as StandardMaterial3D).duplicate() as StandardMaterial3D
@@ -425,7 +463,11 @@ func _refresh_part_materials() -> void:
 				mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 				mat.albedo_color.a = 0.22 if is_xray else 0.30
 				mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-			if is_bg_active:
+			if is_hil_hl:
+				mat.emission_enabled = true
+				mat.emission = Color(0.98, 0.52, 0.16)
+				mat.emission_energy_multiplier = 0.78
+			elif is_bg_active:
 				mat.emission_enabled = true
 				mat.emission = Color(1.0, 0.78, 0.22) if is_sel else Color(0.14, 0.88, 1.0)
 				mat.emission_energy_multiplier = 0.82 if is_sel else 0.68
@@ -637,7 +679,7 @@ func _apply_part_transforms(ctrl: CycleControllerScript = null) -> void:
 		var dyn_rot := Vector3.ZERO
 
 		if part_name == "dog_proxy":
-			if _hide_dog_for_test_rig or _build_guide_active or _deck_folded_target or _fold_amount > 0.05 or use_anim_dog:
+			if _hide_dog_for_test_rig or _build_guide_active or _hil_active or _deck_folded_target or _fold_amount > 0.05 or use_anim_dog:
 				n3.visible = false
 			elif ctrl != null:
 				n3.visible = ctrl.dog_present or exp_scale >= 0.20
@@ -663,6 +705,8 @@ func _apply_part_transforms(ctrl: CycleControllerScript = null) -> void:
 					# Telescoping side splash wings retract to 0.30x (X=-350..-128), clearing folded belt by +24 mm
 					var bs: Vector3 = _base_scale[part_name]
 					n3.scale = Vector3(bs.x * lerpf(1.0, 0.30, _fold_amount), bs.y, bs.z)
+			if _hil_active and _hil_gate_deg >= 0.0 and part_name == "potty_gate":
+				dyn_rot.z = deg_to_rad(_hil_gate_deg)
 			if ctrl != null:
 				match part_name:
 					"belt":

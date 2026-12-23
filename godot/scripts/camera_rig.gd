@@ -68,10 +68,10 @@ func focus_build_guide(machine_height_m: float = 0.95, snap: bool = false) -> vo
 
 
 func focus_printable_kit(snap: bool = false) -> void:
-	_target_pos = Vector3(0.02, 0.06, 0.0)
+	_target_pos = Vector3(0.02, 0.05, 0.0)
 	_target_yaw = 1.24
-	_target_pitch = 0.66
-	_target_distance = 1.48
+	_target_pitch = 0.64
+	_target_distance = 1.66
 	if snap:
 		snap_to_target()
 

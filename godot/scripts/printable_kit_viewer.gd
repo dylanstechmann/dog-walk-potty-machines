@@ -8,6 +8,10 @@ extends Node3D
 const CatalogLoaderScript := preload("res://scripts/catalog_loader.gd")
 
 const PART_ORDER := [
+	"d01_45cfm_radial_impeller_168mm",
+	"d01_tether_breakaway_clip_15n",
+	"d01_slat_end_shroud_clip",
+	"d01_twist_bagger_funnel_collar",
 	"d02_radial_impeller_176mm",
 	"d02_underbelt_glide_rail_clip",
 	"d02_wash_nozzle_manifold_block",
@@ -23,6 +27,10 @@ const PART_ORDER := [
 ]
 
 const SHORT_LABELS := {
+	"d01_45cfm_radial_impeller_168mm": "D01 45CFM Rotor",
+	"d01_tether_breakaway_clip_15n": "D01 15N Clip",
+	"d01_slat_end_shroud_clip": "D01 Slat Shroud",
+	"d01_twist_bagger_funnel_collar": "D01 Funnel",
 	"d02_radial_impeller_176mm": "D02 Impeller",
 	"d02_underbelt_glide_rail_clip": "D02 Rail Clip",
 	"d02_wash_nozzle_manifold_block": "D02 Wash Block",
@@ -126,6 +134,8 @@ func _collect_mesh_instances(node: Node) -> Array[MeshInstance3D]:
 
 
 func _machine_label_color(mid: String) -> Color:
+	if mid == "d01":
+		return Color(0.76, 0.64, 1.0, 1.0)
 	if mid == "d05":
 		return Color(0.98, 0.76, 0.36, 1.0)
 	if mid == "d03":
@@ -138,7 +148,11 @@ func _attach_part_label(pname: String, node: Node3D) -> void:
 	var b: Dictionary = meta.get("bounds_mm", {})
 	var h_m: float = float(b.get("size_z", 35.0)) * 0.001 + 0.044
 	var extra_h: float = 0.0
-	if pname == "d02_underbelt_glide_rail_clip":
+	if pname == "d01_tether_breakaway_clip_15n":
+		extra_h = 0.026
+	elif pname == "d01_slat_end_shroud_clip":
+		extra_h = 0.024
+	elif pname == "d02_underbelt_glide_rail_clip":
 		extra_h = 0.030
 	elif pname == "d03_stow_interlock_cam_bracket":
 		extra_h = 0.034
@@ -168,7 +182,7 @@ func _build_workshop_platter() -> void:
 	_platter_mat = MeshInstance3D.new()
 	_platter_mat.name = "WorkshopPlatter"
 	var box := BoxMesh.new()
-	box.size = Vector3(0.86, 0.006, 0.68)
+	box.size = Vector3(0.86, 0.006, 0.88)
 	_platter_mat.mesh = box
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.11, 0.14, 0.19, 1.0)
@@ -215,14 +229,14 @@ func _build_fdm_volume_cage() -> void:
 	_build_volume_cage.mesh = im
 
 	_cage_label = Label3D.new()
-	_cage_label.text = "250 × 210 × 210 mm Desktop FDM Volume"
-	_cage_label.font_size = 18
-	_cage_label.pixel_size = 0.0014
+	_cage_label.text = "FDM 250×210×210 mm"
+	_cage_label.font_size = 14
+	_cage_label.pixel_size = 0.0012
 	_cage_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_cage_label.outline_size = 5
 	_cage_label.outline_modulate = Color(0.04, 0.06, 0.09, 0.95)
 	_cage_label.modulate = Color(0.36, 0.96, 0.72, 1.0)
-	_cage_label.position = Vector3(0.0, hy + 0.056, 0.0)
+	_cage_label.position = Vector3(0.0, hy + 0.030, 0.0)
 	_build_volume_cage.add_child(_cage_label)
 	add_child(_build_volume_cage)
 
@@ -236,8 +250,15 @@ func _update_cage_position() -> void:
 	if not focus_name.is_empty() and _parts.has(focus_name):
 		var p: Vector3 = (_parts[focus_name] as Node3D).position
 		_build_volume_cage.position = Vector3(p.x, 0.0, p.z)
+		if _cage_label != null:
+			if p.z > 0.18:
+				_cage_label.position = Vector3(0.0, 0.014, _fdm_vol_m.z * 0.5 + 0.042)
+			else:
+				_cage_label.position = Vector3(0.0, _fdm_vol_m.y + 0.092, 0.0)
 	else:
 		_build_volume_cage.position = Vector3.ZERO
+		if _cage_label != null:
+			_cage_label.position = Vector3(0.0, _fdm_vol_m.y + 0.092, 0.0)
 
 
 func has_build_volume_cage() -> bool:

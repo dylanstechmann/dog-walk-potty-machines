@@ -34,6 +34,10 @@ var test_rig_layout: String = "standalone"
 var build_guide_mode: bool = false
 var build_guide_stage_index: int = 0
 var print_kit_mode: bool = false
+var hil_console_mode: bool = false
+var hil_scenario_index: int = 0
+var hil_progress: float = 0.65
+var hil_playing: bool = false
 var exploded_amount: float = 0.0
 var cutaway_enabled: bool = false
 var deck_folded: bool = false
@@ -43,6 +47,7 @@ var inspected_fixture_name: String = ""
 var inspected_printable_name: String = ""
 
 var _rigs: Dictionary = {}
+var _hil_scenarios: Array = []
 var _cycle: CycleControllerScript
 var _airflow: AirflowVisualizerScript
 var _fluid: FluidVisualizerScript
@@ -88,8 +93,9 @@ func _ready() -> void:
 	_test_rig.visible = false
 	_printable_kit.load_kit(catalog.get("printable_kit", {}))
 	_printable_kit.visible = false
+	_hil_scenarios = catalog.get("safety_hil", {}).get("scenarios", [])
 
-	_hud.build_ui(machines)
+	_hud.build_ui(machines, _hil_scenarios)
 	_connect_hud()
 
 	select_machine("d02", true)
@@ -132,6 +138,11 @@ func _connect_hud() -> void:
 	_hud.build_guide_stepped.connect(func(delta: int): step_build_guide_stage(delta))
 	_hud.build_guide_machine_selected.connect(func(mid: String): select_machine(mid, false))
 	_hud.print_kit_toggled.connect(func(on: bool): set_print_kit_mode(on, false))
+	_hud.hil_console_toggled.connect(func(on: bool): set_hil_console_mode(on, -1, false))
+	_hud.hil_scenario_selected.connect(func(idx: int): select_hil_scenario(idx, false))
+	_hud.hil_scenario_stepped.connect(func(delta: int): step_hil_scenario(delta))
+	_hud.hil_play_toggled.connect(func(on: bool): set_hil_playing(on))
+	_hud.hil_progress_changed.connect(func(v: float): set_hil_progress(v))
 	_hud.inspector_cleared.connect(func():
 		if print_kit_mode:
 			select_inspected_printable("")
@@ -217,7 +228,7 @@ func _setup_studio_environment() -> void:
 
 
 func _is_static_mode() -> bool:
-	return test_rig_mode or build_guide_mode or print_kit_mode
+	return test_rig_mode or build_guide_mode or print_kit_mode or hil_console_mode
 
 
 func _enter_static_cycle_pause() -> void:
@@ -275,6 +286,111 @@ func _apply_build_guide_stage() -> void:
 	)
 
 
+func _clear_all_hil_rigs() -> void:
+	for r in _rigs.values():
+		var rig: MachineRigScript = r
+		rig.set_hil_highlight_parts(false, [])
+		rig.set_fold_angle_direct(0.0)
+
+
+func _active_hil_scenario() -> Dictionary:
+	if _hil_scenarios.is_empty():
+		return {}
+	hil_scenario_index = clampi(hil_scenario_index, 0, _hil_scenarios.size() - 1)
+	return _hil_scenarios[hil_scenario_index]
+
+
+func _apply_hil_state(snap_camera: bool = false) -> void:
+	_clear_all_hil_rigs()
+	if not hil_console_mode or _hil_scenarios.is_empty():
+		return
+	var sc := _active_hil_scenario()
+	var target_mid: String = str(sc.get("machine_id", "d02"))
+	if machines_by_id.has(target_mid) and active_machine_id != target_mid:
+		active_machine_id = target_mid
+		_cycle.configure_machine(machines_by_id[target_mid])
+	if _hud != null and _hud._hil_panel != null:
+		_hud._hil_panel.set_scenario(sc, hil_progress)
+	var interp: Dictionary = _hud._hil_panel.get_interpolated_sample() if (_hud != null and _hud._hil_panel != null) else {}
+	var rig: MachineRigScript = _rigs[active_machine_id]
+	rig.set_hil_highlight_parts(true, sc.get("highlight_parts", []))
+	if interp.has("fold_angle_deg"):
+		rig.set_fold_angle_direct(float(interp["fold_angle_deg"]) / 88.0)
+	if interp.has("drum_deg"):
+		rig.set_gate_angle_direct(float(interp["drum_deg"]))
+	_apply_layout()
+	if snap_camera:
+		_reset_camera(true)
+
+
+func set_hil_console_mode(enabled: bool, scenario_idx: int = -1, snap_camera: bool = false) -> void:
+	if enabled and _hil_scenarios.is_empty():
+		return
+	hil_console_mode = enabled
+	if hil_console_mode:
+		_clear_deck_fold(true)
+		showroom_mode = false
+		test_rig_mode = false
+		build_guide_mode = false
+		print_kit_mode = false
+		_clear_all_build_guide_rigs()
+		inspected_part_name = ""
+		inspected_fixture_name = ""
+		inspected_printable_name = ""
+		for r in _rigs.values():
+			(r as MachineRigScript).set_selected_part("")
+		if _test_rig != null:
+			_test_rig.set_selected_fixture("")
+		if _printable_kit != null:
+			_printable_kit.set_selected_part("")
+		exploded_amount = 0.0
+		for r in _rigs.values():
+			(r as MachineRigScript).set_exploded(0.0)
+		_enter_static_cycle_pause()
+		if scenario_idx >= 0:
+			hil_scenario_index = clampi(scenario_idx, 0, _hil_scenarios.size() - 1)
+		hil_playing = false
+		_apply_hil_state(snap_camera)
+		if not snap_camera:
+			_reset_camera(false)
+	else:
+		hil_playing = false
+		_clear_all_hil_rigs()
+		_restore_live_cycle_if_needed()
+		_apply_layout()
+		_reset_camera(snap_camera)
+	_sync_hud()
+
+
+func select_hil_scenario(idx: int, snap_camera: bool = false) -> void:
+	if _hil_scenarios.is_empty():
+		return
+	hil_scenario_index = clampi(idx, 0, _hil_scenarios.size() - 1)
+	if hil_console_mode:
+		_apply_hil_state(snap_camera)
+		if not snap_camera:
+			_reset_camera(false)
+	_sync_hud()
+
+
+func step_hil_scenario(delta: int) -> void:
+	if not hil_console_mode or _hil_scenarios.is_empty():
+		return
+	select_hil_scenario(hil_scenario_index + delta, false)
+
+
+func set_hil_progress(prog: float) -> void:
+	hil_progress = clampf(prog, 0.0, 1.0)
+	if hil_console_mode:
+		_apply_hil_state(false)
+	_sync_hud()
+
+
+func set_hil_playing(playing: bool) -> void:
+	hil_playing = playing and hil_console_mode
+	_sync_hud()
+
+
 func _active_machine_is_foldable() -> bool:
 	var mdata: Dictionary = machines_by_id.get(active_machine_id, {})
 	var sim_t: Dictionary = mdata.get("sim_tuning", {})
@@ -293,6 +409,10 @@ func set_deck_folded(enabled: bool, snap: bool = false) -> void:
 	if enabled and (not _active_machine_is_foldable() or _is_static_mode() or showroom_mode):
 		return
 	deck_folded = enabled
+	if deck_folded and exploded_amount > 0.0:
+		exploded_amount = 0.0
+		for r in _rigs.values():
+			(r as MachineRigScript).set_exploded(0.0)
 	_cycle.set_fault("deck_stowed", deck_folded)
 	if _rigs.has(active_machine_id):
 		(_rigs[active_machine_id] as MachineRigScript).set_deck_folded(deck_folded, snap)
@@ -337,7 +457,10 @@ func set_showroom_mode(enabled: bool, snap_camera: bool = false) -> void:
 		test_rig_mode = false
 		build_guide_mode = false
 		print_kit_mode = false
+		hil_console_mode = false
+		hil_playing = false
 		_clear_all_build_guide_rigs()
+		_clear_all_hil_rigs()
 		inspected_part_name = ""
 		inspected_fixture_name = ""
 		inspected_printable_name = ""
@@ -362,7 +485,10 @@ func set_test_rig_mode(enabled: bool, layout: String = "standalone", snap_camera
 		showroom_mode = false
 		build_guide_mode = false
 		print_kit_mode = false
+		hil_console_mode = false
+		hil_playing = false
 		_clear_all_build_guide_rigs()
+		_clear_all_hil_rigs()
 		inspected_part_name = ""
 		inspected_printable_name = ""
 		for r in _rigs.values():
@@ -394,6 +520,9 @@ func set_build_guide_mode(enabled: bool, snap_camera: bool = false) -> void:
 		showroom_mode = false
 		test_rig_mode = false
 		print_kit_mode = false
+		hil_console_mode = false
+		hil_playing = false
+		_clear_all_hil_rigs()
 		inspected_part_name = ""
 		inspected_fixture_name = ""
 		inspected_printable_name = ""
@@ -438,7 +567,10 @@ func set_print_kit_mode(enabled: bool, snap_camera: bool = false) -> void:
 		showroom_mode = false
 		test_rig_mode = false
 		build_guide_mode = false
+		hil_console_mode = false
+		hil_playing = false
 		_clear_all_build_guide_rigs()
+		_clear_all_hil_rigs()
 		inspected_part_name = ""
 		inspected_fixture_name = ""
 		for r in _rigs.values():
@@ -489,6 +621,12 @@ func set_dog_size(size_id: String) -> void:
 
 
 func set_exploded(amount: float) -> void:
+	if deck_folded or build_guide_mode or hil_console_mode:
+		exploded_amount = 0.0
+		for rig in _rigs.values():
+			(rig as MachineRigScript).set_exploded(0.0)
+		_sync_hud()
+		return
 	exploded_amount = clampf(amount, 0.0, 1.0)
 	for rig in _rigs.values():
 		(rig as MachineRigScript).set_exploded(exploded_amount)
@@ -525,7 +663,7 @@ func _apply_layout() -> void:
 			rig.set_plaque_visible(false)
 			rig.set_envelope_visible(false)
 			rig.set_dog_hidden_for_test_rig(false)
-		elif build_guide_mode:
+		elif build_guide_mode or hil_console_mode:
 			rig.visible = (mid == active_machine_id)
 			rig.position = Vector3.ZERO
 			rig.set_plaque_visible(false)
@@ -554,7 +692,7 @@ func _apply_layout() -> void:
 			rig.set_envelope_visible(envelope_visible)
 			rig.set_dog_hidden_for_test_rig(false)
 
-	var active_sim_fx: bool = (not showroom_mode) and (not test_rig_mode) and (not build_guide_mode) and (not print_kit_mode)
+	var active_sim_fx: bool = (not showroom_mode) and (not test_rig_mode) and (not build_guide_mode) and (not print_kit_mode) and (not hil_console_mode)
 	_airflow.visible = active_sim_fx and _airflow._enabled
 	_fluid.visible = active_sim_fx and _fluid._enabled
 
@@ -576,7 +714,7 @@ func _on_viewport_clicked(screen_pos: Vector2) -> void:
 		if not picked_m.is_empty():
 			set_showroom_mode(false)
 			select_machine(picked_m, false)
-	elif not build_guide_mode:
+	elif not build_guide_mode and not hil_console_mode:
 		var active_rig: MachineRigScript = _rigs[active_machine_id]
 		var picked_p := active_rig.pick_part_by_ray(origin, dir)
 		select_inspected_part(picked_p)
@@ -603,7 +741,9 @@ func pick_showroom_machine_by_ray(ray_origin: Vector3, ray_dir: Vector3) -> Stri
 func _sync_inspector_hud() -> void:
 	if _hud == null:
 		return
-	if print_kit_mode:
+	if hil_console_mode:
+		_hud.update_inspector_hil(_active_hil_scenario(), hil_progress)
+	elif print_kit_mode:
 		var pkit_meta: Dictionary = catalog.get("printable_kit", {})
 		var pinfo: Dictionary = _printable_kit.get_part_info(inspected_printable_name)
 		_hud.update_inspector_printable_part(pinfo, pkit_meta)
@@ -647,7 +787,12 @@ func _sync_hud() -> void:
 		bg_total,
 		print_kit_mode,
 		deck_folded,
-		_active_machine_is_foldable()
+		_active_machine_is_foldable(),
+		hil_console_mode,
+		hil_scenario_index,
+		_hil_scenarios.size(),
+		hil_playing,
+		hil_progress
 	)
 	_hud.update_state(
 		machines_by_id[active_machine_id],
@@ -659,7 +804,10 @@ func _sync_hud() -> void:
 		build_guide_mode,
 		print_kit_mode,
 		build_guide_stage_index,
-		bg_total
+		bg_total,
+		hil_console_mode,
+		_active_hil_scenario(),
+		_printable_kit.get_part_count() if _printable_kit != null else 16
 	)
 	_sync_inspector_hud()
 
@@ -681,6 +829,10 @@ func _switch_to_single_machine(mid: String, snap_camera: bool = false) -> void:
 		inspected_printable_name = ""
 		if _printable_kit != null:
 			_printable_kit.set_selected_part("")
+	if hil_console_mode:
+		hil_console_mode = false
+		hil_playing = false
+		_clear_all_hil_rigs()
 	select_machine(mid, snap_camera)
 
 
@@ -711,14 +863,22 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			set_build_guide_mode(not build_guide_mode, false)
 		KEY_P:
 			set_print_kit_mode(not print_kit_mode, false)
+		KEY_H:
+			set_hil_console_mode(not hil_console_mode, -1, false)
 		KEY_BRACKETLEFT:
-			if build_guide_mode:
+			if hil_console_mode:
+				step_hil_scenario(-1)
+			elif build_guide_mode:
 				step_build_guide_stage(-1)
 		KEY_BRACKETRIGHT:
-			if build_guide_mode:
+			if hil_console_mode:
+				step_hil_scenario(1)
+			elif build_guide_mode:
 				step_build_guide_stage(1)
 		KEY_ESCAPE:
-			if print_kit_mode:
+			if hil_console_mode:
+				set_hil_console_mode(false, -1, false)
+			elif print_kit_mode:
 				select_inspected_printable("")
 			elif build_guide_mode:
 				set_build_guide_mode(false, false)
@@ -727,11 +887,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			else:
 				select_inspected_part("")
 		KEY_SPACE:
-			if not test_rig_mode and not build_guide_mode and not print_kit_mode:
+			if hil_console_mode:
+				set_hil_playing(not hil_playing)
+			elif not test_rig_mode and not build_guide_mode and not print_kit_mode:
 				_cycle.set_auto_cycle(not _cycle.auto_cycle)
 				_sync_hud()
 		KEY_E:
-			set_exploded(0.0 if exploded_amount > 0.1 else 0.75)
+			if not deck_folded and not build_guide_mode and not hil_console_mode:
+				set_exploded(0.0 if exploded_amount > 0.1 else 0.75)
 		KEY_X:
 			set_cutaway(not cutaway_enabled)
 		KEY_F:
@@ -745,7 +908,12 @@ func _process(dt: float) -> void:
 	if _cycle == null or not _rigs.has(active_machine_id):
 		return
 	var active_rig: MachineRigScript = _rigs[active_machine_id]
-	var static_mode: bool = test_rig_mode or build_guide_mode or print_kit_mode
+	var static_mode: bool = _is_static_mode()
+	if hil_console_mode and hil_playing:
+		hil_progress = fmod(hil_progress + dt * 0.24, 1.0)
+		_apply_hil_state(false)
+		_sync_hud()
+		return
 	if not static_mode:
 		_cycle.step(dt)
 	if showroom_mode:
@@ -773,5 +941,8 @@ func _process(dt: float) -> void:
 		build_guide_mode,
 		print_kit_mode,
 		build_guide_stage_index,
-		_active_build_guide_stages().size()
+		_active_build_guide_stages().size(),
+		hil_console_mode,
+		_active_hil_scenario(),
+		_printable_kit.get_part_count() if _printable_kit != null else 16
 	)
