@@ -2,7 +2,7 @@
 <rect width="1320" height="740" fill="#0b111b"/>
 <rect x="16" y="14" width="1288" height="60" rx="10" fill="#131c2c" stroke="#334155" stroke-width="1.4"/>
 <text x="32" y="39" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="17" font-weight="700">D02 Deterministic 1 ms Safety-Interlock &amp; Fault-Injection Waveforms (HIL-01, HIL-02, HIL-04, HIL-06)</text>
-<text x="32" y="60" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">All 11/11 HIL scenarios SIMULATED PASS | Simulation model only (hardware_status=unmeasured, physical_operation_authorized=false)</text>
+<text x="32" y="60" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">All 14/14 HIL scenarios SIMULATED PASS | Simulation model only (hardware_status=unmeasured, physical_operation_authorized=false)</text>
 <rect data-role="hil-panel" data-id="HIL-01" x="24" y="92" width="626" height="272" rx="8" fill="#111927" stroke="#334155" stroke-width="1.3"/>
 <text x="38" y="116" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="700">HIL-01: Frozen MCU Wash + 5 kg Dog Entry (t=20 ms)</text>
 <text x="38" y="134" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="10">OCC1 trip -&gt; 14 ms KSAFE1 drop (&lt;= 25 ms spec)</text>

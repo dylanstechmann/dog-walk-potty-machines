@@ -1,0 +1,1157 @@
+{
+  "schema": "dog-walk-potty-machines/build-manual/1",
+  "schema_version": 1,
+  "machine_id": "d01",
+  "code": "D01",
+  "display_name": "D01 Rear Potty-Dock Slat-Mill",
+  "cad_revision": "rev_c",
+  "power_architecture": "120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 10 A (240 W) SELV + Dual-Channel OCC1/PAW1 Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1 + Passive SPR_BRK",
+  "mains_safety_warning": "QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and must be reviewed and tested by a qualified person before energization. All walking-deck and rear-dock circuits operate strictly at <= 24 V DC SELV.",
+  "diagram_svg_path": "docs/manuals/d01_harness_diagram.svg",
+  "manual_md_path": "docs/D01_BUILD_AND_WIRING_MANUAL.md",
+  "shop_checklist_md_path": "docs/D01_SHOP_CHECKLIST.md",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "hardware_status": "unmeasured",
+  "bench_measurements": [],
+  "source_artifacts": {
+    "sub_bom": "machines/d01/sub-bom.json",
+    "safety_wiring": "machines/d01/safety-wiring.json",
+    "dxf_pack": "machines/d01/dxf-pack.json",
+    "bench_pack": "machines/d01/bench-prototype-pack.json",
+    "printable_stl_pack": "machines/printable-stl-pack.json",
+    "ctp_template": "bench_logs/d01_ctp_template.json",
+    "dxf_plate_ids": [
+      "d01_chassis_side_rail_plate",
+      "d01_rear_sump_funnel_blank",
+      "d01_rear_potty_relief_grate",
+      "d01_carbon_plenum_baffle",
+      "d01_tpe_birch_slat_core",
+      "d01_rear_splash_guard_panel"
+    ],
+    "printable_part_names": [
+      "d01_45cfm_radial_impeller_168mm",
+      "d01_tether_breakaway_clip_15n",
+      "d01_slat_end_shroud_clip",
+      "d01_twist_bagger_funnel_collar"
+    ],
+    "cad_part_count": 39,
+    "safety_net_count": 9
+  },
+  "electrical_wire_count": 22,
+  "terminal_blocks": [
+    {
+      "block_id": "TB1",
+      "title": "Isolated Mains AC Input Strip (IP54 Barriered, Qualified Review Required)",
+      "domain_id": "DOM-SUPPLY",
+      "voltage_rating": "120 V AC GFCI-protected upstream only -> F1 5 A DIN fuse holder -> IEC Class II 240 W PSU",
+      "color_code": "Gray / Barriered AC Cover",
+      "terminals": [
+        {
+          "terminal": "TB1:1",
+          "signal": "AC-L (via F1 5 A DIN fuse holder)",
+          "connected_wires": [
+            "W-D01-01"
+          ]
+        },
+        {
+          "terminal": "TB1:2",
+          "signal": "AC-N (return to GFCI cord)",
+          "connected_wires": [
+            "W-D01-02"
+          ]
+        }
+      ]
+    },
+    {
+      "block_id": "TB2",
+      "title": "Unswitched 24 V DC SELV Bus, 45 CFM Blower, KSAFE1 Coil & Isolated 5 V LPS Logic",
+      "domain_id": "DOM-SUPPLY",
+      "voltage_rating": "24 V DC SELV (UL 62368-1 ES1, 10 A / 240 W max) + isolated < 100 VA UL Class 2 / LPS 5 V buck",
+      "color_code": "Amber (+24 V) / Blue (0 V Star-Point) / Slate (5 V LPS)",
+      "terminals": [
+        {
+          "terminal": "TB2:1",
+          "signal": "+24 V Main Power Bus (via F2 12 A DIN fuse)",
+          "connected_wires": [
+            "W-D01-03"
+          ]
+        },
+        {
+          "terminal": "TB2:2",
+          "signal": "0 V SELV Star-Point Bus (16 AWG trunk from TB4:0V bar)",
+          "connected_wires": [
+            "W-D01-04"
+          ]
+        },
+        {
+          "terminal": "TB2:3",
+          "signal": "+24 V KSAFE1 Relay Coil Supply A1 (via F5 1 A DIN fuse)",
+          "connected_wires": [
+            "W-D01-05"
+          ]
+        },
+        {
+          "terminal": "TB2:4",
+          "signal": "0 V KSAFE1 Relay Coil Return A2",
+          "connected_wires": [
+            "W-D01-06"
+          ]
+        },
+        {
+          "terminal": "TB2:5",
+          "signal": "+24 V Continuous 45 CFM Rear Carbon Blower (via F3 3 A DIN fuse)",
+          "connected_wires": [
+            "W-D01-07"
+          ]
+        },
+        {
+          "terminal": "TB2:6",
+          "signal": "0 V Continuous Blower Return",
+          "connected_wires": [
+            "W-D01-08"
+          ]
+        },
+        {
+          "terminal": "TB2:7",
+          "signal": "+24 V -> 5 V UL Class 2 / LPS Buck Supply In (via F4 0.5 A)",
+          "connected_wires": [
+            "W-D01-20"
+          ]
+        },
+        {
+          "terminal": "TB2:8",
+          "signal": "0 V Isolated 5 V LPS Buck Return",
+          "connected_wires": [
+            "W-D01-21"
+          ]
+        },
+        {
+          "terminal": "TB2:9",
+          "signal": "Isolated Optocoupled MCU1 -> GATE_M EN_PWM Signal Pair (non-safety)",
+          "connected_wires": [
+            "W-D01-22"
+          ]
+        }
+      ]
+    },
+    {
+      "block_id": "TB3",
+      "title": "Zero-Software Dual-Channel Series STO Strip (S11->OCC1->PAW1->S12 & S21->OCC1->PAW1->S22)",
+      "domain_id": "DOM-STO",
+      "voltage_rating": "24 V DC cross-fault monitored dual-channel NC safety loop (strictly isolated from MCU1)",
+      "color_code": "Crimson / Safety Red",
+      "terminals": [
+        {
+          "terminal": "TB3:1",
+          "signal": "STO Ch1 Pulse Out (KSAFE1:S11 -> OCC1:CH1_NC_IN)",
+          "connected_wires": [
+            "W-D01-09"
+          ]
+        },
+        {
+          "terminal": "TB3:2",
+          "signal": "STO Ch1 Mid-Series (OCC1:CH1_NC_OUT -> PAW1:CH1_NC_IN)",
+          "connected_wires": [
+            "W-D01-10"
+          ]
+        },
+        {
+          "terminal": "TB3:3",
+          "signal": "STO Ch1 Monitor Return (PAW1:CH1_NC_OUT -> KSAFE1:S12)",
+          "connected_wires": [
+            "W-D01-11"
+          ]
+        },
+        {
+          "terminal": "TB3:4",
+          "signal": "STO Ch2 Pulse Out (KSAFE1:S21 -> OCC1:CH2_NC_IN)",
+          "connected_wires": [
+            "W-D01-12"
+          ]
+        },
+        {
+          "terminal": "TB3:5",
+          "signal": "STO Ch2 Mid-Series (OCC1:CH2_NC_OUT -> PAW1:CH2_NC_IN)",
+          "connected_wires": [
+            "W-D01-13"
+          ]
+        },
+        {
+          "terminal": "TB3:6",
+          "signal": "STO Ch2 Monitor Return (PAW1:CH2_NC_OUT -> KSAFE1:S22)",
+          "connected_wires": [
+            "W-D01-14"
+          ]
+        }
+      ]
+    },
+    {
+      "block_id": "TB4",
+      "title": "KSAFE1-Switched Rotary Drum & Isolated TFUSE1 Under-Dock Rinse Bus (DOM-ACT)",
+      "domain_id": "DOM-ACT",
+      "voltage_rating": "24 V DC SELV switched upstream by KSAFE1 NO contacts (0 V when OCC1 or PAW1 opens)",
+      "color_code": "Sky Blue (+24 V Switched) / Crimson (TFUSE1) / Dark Blue (0 V Bridged)",
+      "terminals": [
+        {
+          "terminal": "TB4:1",
+          "signal": "Switched Rotary Drum Motor +24 V (via F6 5 A DIN fuse)",
+          "connected_wires": [
+            "W-D01-15"
+          ]
+        },
+        {
+          "terminal": "TB4:2",
+          "signal": "Rotary Drum Motor 0 V Return (bridged to TB4 0 V comb bar)",
+          "connected_wires": [
+            "W-D01-16"
+          ]
+        },
+        {
+          "terminal": "TB4:3",
+          "signal": "Switched Rinse Feed Upstream of TFUSE1 ONLY (via F7 10 A DIN fuse)",
+          "connected_wires": [
+            "W-D01-17"
+          ]
+        },
+        {
+          "terminal": "TB4:4",
+          "signal": "Thermal-Gated Rinse Supply Strictly Downstream of TFUSE1:OUT",
+          "connected_wires": [
+            "W-D01-18"
+          ]
+        },
+        {
+          "terminal": "TB4:5",
+          "signal": "Under-Dock Rinse Heater/Valve 0 V Return (bridged to TB4 0 V comb bar)",
+          "connected_wires": [
+            "W-D01-19"
+          ]
+        }
+      ]
+    }
+  ],
+  "wiring_harness": [
+    {
+      "wire_id": "W-D01-01",
+      "net_id": "NET-D01-PWR",
+      "from_component": "AC_GFCI",
+      "from_terminal": "L",
+      "via_terminal_block": "TB1:1",
+      "to_component": "PSU1",
+      "to_terminal": "AC_L",
+      "awg": 16,
+      "ampacity_a": 16.0,
+      "circuit_max_current_a": 2.2,
+      "fuse_id": "F1",
+      "fuse_rating_a": 5.0,
+      "insulation_color": "Black (AC Hot)",
+      "termination": "Insulated bootlace ferrule",
+      "routing_note": "Barriered AC channel in rear IP54 bay; qualified review required"
+    },
+    {
+      "wire_id": "W-D01-02",
+      "net_id": "NET-D01-PWR",
+      "from_component": "PSU1",
+      "from_terminal": "AC_N",
+      "via_terminal_block": "TB1:2",
+      "to_component": "AC_GFCI",
+      "to_terminal": "N",
+      "awg": 16,
+      "ampacity_a": 16.0,
+      "circuit_max_current_a": 2.2,
+      "fuse_id": "F1",
+      "fuse_rating_a": 5.0,
+      "insulation_color": "White (AC Neutral)",
+      "termination": "Insulated bootlace ferrule",
+      "routing_note": "Paired in strain-relieved rear bulkhead grommet"
+    },
+    {
+      "wire_id": "W-D01-03",
+      "net_id": "NET-D01-PWR",
+      "from_component": "PSU1",
+      "from_terminal": "+24V",
+      "via_terminal_block": "TB2:1",
+      "to_component": "KSAFE1",
+      "to_terminal": "13/23",
+      "awg": 16,
+      "ampacity_a": 16.0,
+      "circuit_max_current_a": 8.0,
+      "fuse_id": "F2",
+      "fuse_rating_a": 12.0,
+      "insulation_color": "Amber (+24 V SELV)",
+      "termination": "Bootlace ferrule",
+      "routing_note": "240 W SELV main feed via F2 12 A DIN fuse into KSAFE1 NO common inputs"
+    },
+    {
+      "wire_id": "W-D01-04",
+      "net_id": "NET-D01-PWR",
+      "from_component": "TB4",
+      "from_terminal": "0V_BAR",
+      "via_terminal_block": "TB2:2",
+      "to_component": "PSU1",
+      "to_terminal": "0V",
+      "awg": 16,
+      "ampacity_a": 16.0,
+      "circuit_max_current_a": 8.0,
+      "fuse_id": "F2",
+      "fuse_rating_a": 12.0,
+      "insulation_color": "Dark Blue (0 V SELV)",
+      "termination": "Bootlace ferrule",
+      "routing_note": "Star-point 0 V trunk from TB4 bridged comb bar back to PSU1 0 V"
+    },
+    {
+      "wire_id": "W-D01-05",
+      "net_id": "NET-D01-PWR",
+      "from_component": "PSU1",
+      "from_terminal": "+24V",
+      "via_terminal_block": "TB2:3",
+      "to_component": "KSAFE1",
+      "to_terminal": "A1",
+      "awg": 20,
+      "ampacity_a": 7.5,
+      "circuit_max_current_a": 0.3,
+      "fuse_id": "F5",
+      "fuse_rating_a": 1.0,
+      "insulation_color": "Amber/White (+24 V Coil)",
+      "termination": "Bootlace ferrule",
+      "routing_note": "Dedicated KSAFE1 A1 relay coil power via F5 1 A DIN fuse (separate from S11/S21)"
+    },
+    {
+      "wire_id": "W-D01-06",
+      "net_id": "NET-D01-PWR",
+      "from_component": "KSAFE1",
+      "from_terminal": "A2",
+      "via_terminal_block": "TB2:4",
+      "to_component": "PSU1",
+      "to_terminal": "0V",
+      "awg": 20,
+      "ampacity_a": 7.5,
+      "circuit_max_current_a": 0.3,
+      "fuse_id": "F5",
+      "fuse_rating_a": 1.0,
+      "insulation_color": "Blue/White (0 V Coil)",
+      "termination": "Bootlace ferrule",
+      "routing_note": "Dedicated KSAFE1 A2 relay coil return"
+    },
+    {
+      "wire_id": "W-D01-07",
+      "net_id": "NET-D01-FAN",
+      "from_component": "PSU1",
+      "from_terminal": "+24V",
+      "via_terminal_block": "TB2:5",
+      "to_component": "FAN1",
+      "to_terminal": "+24V",
+      "awg": 18,
+      "ampacity_a": 12.0,
+      "circuit_max_current_a": 1.0,
+      "fuse_id": "F3",
+      "fuse_rating_a": 3.0,
+      "insulation_color": "Green (+24 V Odor Rail)",
+      "termination": "Bootlace ferrule + IP65 plug",
+      "routing_note": "Unswitched continuous 45 CFM rear carbon plenum blower feed (22 W)"
+    },
+    {
+      "wire_id": "W-D01-08",
+      "net_id": "NET-D01-FAN",
+      "from_component": "FAN1",
+      "from_terminal": "0V",
+      "via_terminal_block": "TB2:6",
+      "to_component": "PSU1",
+      "to_terminal": "0V",
+      "awg": 18,
+      "ampacity_a": 12.0,
+      "circuit_max_current_a": 1.0,
+      "fuse_id": "F3",
+      "fuse_rating_a": 3.0,
+      "insulation_color": "Green/Black (0 V Odor)",
+      "termination": "Bootlace ferrule + IP65 plug",
+      "routing_note": "Continuous 45 CFM blower return"
+    },
+    {
+      "wire_id": "W-D01-09",
+      "net_id": "NET-D01-OCC",
+      "from_component": "KSAFE1",
+      "from_terminal": "S11",
+      "via_terminal_block": "TB3:1",
+      "to_component": "OCC1",
+      "to_terminal": "CH1_NC_IN",
+      "awg": 20,
+      "ampacity_a": 7.5,
+      "circuit_max_current_a": 0.15,
+      "fuse_id": "F5",
+      "fuse_rating_a": 1.0,
+      "insulation_color": "Red (STO Ch1)",
+      "termination": "Bootlace ferrule + IP67 M8",
+      "routing_note": "Dual-channel STO Ch1 pulse out to 4x NC deck occupancy pad switches"
+    },
+    {
+      "wire_id": "W-D01-10",
+      "net_id": "NET-D01-OCC",
+      "from_component": "OCC1",
+      "from_terminal": "CH1_NC_OUT",
+      "via_terminal_block": "TB3:2",
+      "to_component": "PAW1",
+      "to_terminal": "CH1_NC_IN",
+      "awg": 20,
+      "ampacity_a": 7.5,
+      "circuit_max_current_a": 0.15,
+      "fuse_id": "F5",
+      "fuse_rating_a": 1.0,
+      "insulation_color": "Red/Orange (STO Ch1 Mid)",
+      "termination": "Bootlace ferrule",
+      "routing_note": "Series Ch1 link from OCC1 into covered roller-apron reed & E-stop NC contact"
+    },
+    {
+      "wire_id": "W-D01-11",
+      "net_id": "NET-D01-INT2",
+      "from_component": "PAW1",
+      "from_terminal": "CH1_NC_OUT",
+      "via_terminal_block": "TB3:3",
+      "to_component": "KSAFE1",
+      "to_terminal": "S12",
+      "awg": 20,
+      "ampacity_a": 7.5,
+      "circuit_max_current_a": 0.15,
+      "fuse_id": "F5",
+      "fuse_rating_a": 1.0,
+      "insulation_color": "Red/White (STO Ch1 Ret)",
+      "termination": "Bootlace ferrule",
+      "routing_note": "STO Ch1 monitor return strictly to KSAFE1:S12 (zero MCU1 tap)"
+    },
+    {
+      "wire_id": "W-D01-12",
+      "net_id": "NET-D01-OCC",
+      "from_component": "KSAFE1",
+      "from_terminal": "S21",
+      "via_terminal_block": "TB3:4",
+      "to_component": "OCC1",
+      "to_terminal": "CH2_NC_IN",
+      "awg": 20,
+      "ampacity_a": 7.5,
+      "circuit_max_current_a": 0.15,
+      "fuse_id": "F5",
+      "fuse_rating_a": 1.0,
+      "insulation_color": "Red/Black (STO Ch2)",
+      "termination": "Bootlace ferrule + IP67 M8",
+      "routing_note": "Independent STO Ch2 pulse out to redundant OCC1 Ch2 NC switch bank"
+    },
+    {
+      "wire_id": "W-D01-13",
+      "net_id": "NET-D01-OCC",
+      "from_component": "OCC1",
+      "from_terminal": "CH2_NC_OUT",
+      "via_terminal_block": "TB3:5",
+      "to_component": "PAW1",
+      "to_terminal": "CH2_NC_IN",
+      "awg": 20,
+      "ampacity_a": 7.5,
+      "circuit_max_current_a": 0.15,
+      "fuse_id": "F5",
+      "fuse_rating_a": 1.0,
+      "insulation_color": "Red/Yellow (STO Ch2 Mid)",
+      "termination": "Bootlace ferrule",
+      "routing_note": "Series Ch2 link from OCC1 Ch2 into redundant PAW1 Ch2 NC contact"
+    },
+    {
+      "wire_id": "W-D01-14",
+      "net_id": "NET-D01-INT2",
+      "from_component": "PAW1",
+      "from_terminal": "CH2_NC_OUT",
+      "via_terminal_block": "TB3:6",
+      "to_component": "KSAFE1",
+      "to_terminal": "S22",
+      "awg": 20,
+      "ampacity_a": 7.5,
+      "circuit_max_current_a": 0.15,
+      "fuse_id": "F5",
+      "fuse_rating_a": 1.0,
+      "insulation_color": "Red/Blue (STO Ch2 Ret)",
+      "termination": "Bootlace ferrule",
+      "routing_note": "STO Ch2 cross-fault monitored return to KSAFE1:S22"
+    },
+    {
+      "wire_id": "W-D01-15",
+      "net_id": "NET-D01-ACT1",
+      "from_component": "KSAFE1",
+      "from_terminal": "14",
+      "via_terminal_block": "TB4:1",
+      "to_component": "GATE_M",
+      "to_terminal": "+24V",
+      "awg": 18,
+      "ampacity_a": 12.0,
+      "circuit_max_current_a": 1.8,
+      "fuse_id": "F6",
+      "fuse_rating_a": 5.0,
+      "insulation_color": "Sky Blue (Switched Gate)",
+      "termination": "Bootlace ferrule + IP65 plug",
+      "routing_note": "STO-gated 24 V rotary odor-drum planetary gearmotor feed (38 W peak)"
+    },
+    {
+      "wire_id": "W-D01-16",
+      "net_id": "NET-D01-ACT1",
+      "from_component": "GATE_M",
+      "from_terminal": "0V",
+      "via_terminal_block": "TB4:2",
+      "to_component": "TB4",
+      "to_terminal": "0V_BAR",
+      "awg": 18,
+      "ampacity_a": 12.0,
+      "circuit_max_current_a": 1.8,
+      "fuse_id": "F6",
+      "fuse_rating_a": 5.0,
+      "insulation_color": "Dark Blue (0 V Gate)",
+      "termination": "Bootlace ferrule",
+      "routing_note": "Rotary drum gearmotor 0 V return to TB4 bridged 0 V comb bar"
+    },
+    {
+      "wire_id": "W-D01-17",
+      "net_id": "NET-D01-THERM",
+      "from_component": "KSAFE1",
+      "from_terminal": "24",
+      "via_terminal_block": "TB4:3",
+      "to_component": "TFUSE1",
+      "to_terminal": "IN",
+      "awg": 16,
+      "ampacity_a": 16.0,
+      "circuit_max_current_a": 6.6,
+      "fuse_id": "F7",
+      "fuse_rating_a": 10.0,
+      "insulation_color": "Red/Sky (Switched Rinse Pre-TFUSE)",
+      "termination": "High-temp PTFE crimp ferrule",
+      "routing_note": "Upstream of 40 C mechanical bimetallic TFUSE1 ONLY (disjoint from TB4:4)"
+    },
+    {
+      "wire_id": "W-D01-18",
+      "net_id": "NET-D01-ACT2",
+      "from_component": "TFUSE1",
+      "from_terminal": "OUT",
+      "via_terminal_block": "TB4:4",
+      "to_component": "WASH_V",
+      "to_terminal": "+24V",
+      "awg": 16,
+      "ampacity_a": 16.0,
+      "circuit_max_current_a": 6.6,
+      "fuse_id": "F7",
+      "fuse_rating_a": 10.0,
+      "insulation_color": "Orange (Thermal-Protected Rinse)",
+      "termination": "High-temp PTFE crimp + IP67 plug",
+      "routing_note": "Strictly downstream of TFUSE1:OUT on isolated TB4:4 feeding 155 W rinse valve/heater"
+    },
+    {
+      "wire_id": "W-D01-19",
+      "net_id": "NET-D01-ACT2",
+      "from_component": "WASH_V",
+      "from_terminal": "0V",
+      "via_terminal_block": "TB4:5",
+      "to_component": "TB4",
+      "to_terminal": "0V_BAR",
+      "awg": 16,
+      "ampacity_a": 16.0,
+      "circuit_max_current_a": 6.6,
+      "fuse_id": "F7",
+      "fuse_rating_a": 10.0,
+      "insulation_color": "Dark Blue (0 V Rinse)",
+      "termination": "High-temp PTFE crimp ferrule",
+      "routing_note": "Under-dock rinse 0 V return to TB4 bridged 0 V comb bar"
+    },
+    {
+      "wire_id": "W-D01-20",
+      "net_id": "NET-D01-CMD",
+      "from_component": "PSU1",
+      "from_terminal": "+24V",
+      "via_terminal_block": "TB2:7",
+      "to_component": "MCU1",
+      "to_terminal": "5V_BUCK_IN",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.25,
+      "fuse_id": "F4",
+      "fuse_rating_a": 0.5,
+      "insulation_color": "Gray (+24V->5V LPS Buck)",
+      "termination": "Bootlace ferrule",
+      "routing_note": "Isolated < 100 VA UL Class 2 / LPS buck feed powering non-safety MCU1"
+    },
+    {
+      "wire_id": "W-D01-21",
+      "net_id": "NET-D01-CMD",
+      "from_component": "MCU1",
+      "from_terminal": "5V_BUCK_0V",
+      "via_terminal_block": "TB2:8",
+      "to_component": "PSU1",
+      "to_terminal": "0V",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.25,
+      "fuse_id": "F4",
+      "fuse_rating_a": 0.5,
+      "insulation_color": "Gray/Black (0 V LPS Buck)",
+      "termination": "Bootlace ferrule",
+      "routing_note": "Isolated 5 V LPS buck return"
+    },
+    {
+      "wire_id": "W-D01-22",
+      "net_id": "NET-D01-CMD",
+      "from_component": "MCU1",
+      "from_terminal": "OPTO_TX",
+      "via_terminal_block": "TB2:9",
+      "to_component": "GATE_M",
+      "to_terminal": "EN_PWM",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.05,
+      "fuse_id": "F4",
+      "fuse_rating_a": 0.5,
+      "insulation_color": "Violet/White (Opto Non-Safety)",
+      "termination": "Shielded twisted pair + ferrule",
+      "routing_note": "Optocoupled non-safety phase enable to GATE_M; zero KSAFE1/TB3 access"
+    }
+  ],
+  "mechanical_linkages": [
+    {
+      "linkage_id": "LK-D01-01",
+      "net_id": "NET-D01-PASS",
+      "from_component": "GATE_M",
+      "to_component": "SPR_BRK",
+      "mechanism": "Dual stainless torsion return springs on rear rotary odor drum snapping flush against 6 mm Shore-50A EPDM gasket when GATE_M de-energizes",
+      "preload_or_clearance": "2.20 mm nominal EPDM compression (1.45..2.95 mm WC); <= 0.50 s fail-closed return on AC mains loss",
+      "tolerance_ref": "TS-D01-03",
+      "fastener_ref": "FJ-D01-04",
+      "verification_note": "Pull AC plug with drum held open at 90 deg; verify drum snaps sealed <= 0.50 s and grips paper feeler uniformly (CTP-03)."
+    },
+    {
+      "linkage_id": "LK-D01-02",
+      "net_id": "NET-D01-PASS",
+      "from_component": "GATE_M",
+      "to_component": "SPR_BRK",
+      "mechanism": "Passive magnetic eddy drag caliper on front \u00d896 mm aluminum slat-mill drum roller bringing unloaded coasting slats smoothly to rest",
+      "preload_or_clearance": "0.000..+0.036 mm H7 6202-2RS bearing slip fit; 1.6 m/s unloaded deck coasts to 0.0 m/s <= 0.50 s with zero drive motor",
+      "tolerance_ref": "TS-D01-02",
+      "fastener_ref": "FJ-D01-03",
+      "verification_note": "Spin dog-paced deck by hand to 1.6 m/s and verify smooth, quiet coast stop <= 0.50 s without jerky brake lockup."
+    },
+    {
+      "linkage_id": "LK-D01-03",
+      "net_id": "NET-D01-PASS",
+      "from_component": "SPR_BRK",
+      "to_component": "SPR_BRK",
+      "mechanism": "Rev C twin curved under-slat POM-C glide rails (Y=+/-93.35 mm, 186.7 mm clear span) + modular slat-end shroud clips (d01_slat_end_shroud_clip)",
+      "preload_or_clearance": "<= 3.50 mm nominal / <= 3.95 mm WC inter-slat gap; reduces 45 kg 2g slat bending SF from 0.82x to 4.11x",
+      "tolerance_ref": "TS-D01-01",
+      "fastener_ref": "FJ-D01-02",
+      "verification_note": "Verify 4.0 mm paw-pinch no-go blade is rejected across all 20 slats and rails clear belt return slats by > 30 mm (CTP-02)."
+    },
+    {
+      "linkage_id": "LK-D01-04",
+      "net_id": "NET-D01-PASS",
+      "from_component": "SPR_BRK",
+      "to_component": "SPR_BRK",
+      "mechanism": "Twin 15 N calibrated magnetic breakaway side-rail tether clips (d01_tether_breakaway_clip_15n) + rear wall anti-tip tether bracket",
+      "preload_or_clearance": "50.0 mm nominal residential doorway pass-through margin (W=700 mm <= 760 mm); 3.24x freestanding lateral tip SF",
+      "tolerance_ref": "TS-D01-06",
+      "fastener_ref": "FJ-D01-05",
+      "verification_note": "Pull-test magnetic tether clip release near ~15 N assumption and confirm rear wall anti-tip bracket torque at 6.0 N*m."
+    }
+  ],
+  "pre_power_safety_gates": [
+    {
+      "gate_id": "PPG-D01-01",
+      "title": "AC Mains Isolation & IP54 Barrier Verification (Unplugged)",
+      "instrument": "True-RMS multimeter (continuity & Megaohm range)",
+      "check_procedure": "With GFCI cord unplugged, verify clear polycarbonate barrier over TB1 and measure > 10 MOhm between TB1 AC pins and TB2/TB3/TB4 24 V SELV rails.",
+      "pass_criterion": "Open circuit (> 10 MOhm) between 120 V AC mains and all 24 V SELV chassis/deck circuits."
+    },
+    {
+      "gate_id": "PPG-D01-02",
+      "title": "MCU1 Complete Hardware Isolation from KSAFE1 & TB3",
+      "instrument": "Multimeter continuity across MCU1 pins to TB3:1..6 and KSAFE1 coil/contacts",
+      "check_procedure": "Verify MCU1 connects ONLY to TB2:7..8 (5 V LPS buck) and TB2:9 (optocoupled GATE_M enable) with zero continuity to TB3 or KSAFE1.",
+      "pass_criterion": "Zero electrical path from non-safety MCU1 to KSAFE1 coil or dual-channel STO inputs."
+    },
+    {
+      "gate_id": "PPG-D01-03",
+      "title": "Dual-Channel OCC1 + PAW1 Series STO Open-on-Trip Check",
+      "instrument": "Multimeter continuity across TB3:1-3 (Ch1: S11-S12) and TB3:4-6 (Ch2: S21-S22)",
+      "check_procedure": "Confirm < 1.0 Ohm closed unloaded; then place 5.0 kg ballast on deck (OCC1) and trigger apron/E-stop (PAW1) individually.",
+      "pass_criterion": "BOTH Ch1 and Ch2 open cleanly (> 1 MOhm) under EITHER 5.0 kg ballast OR PAW1/E-stop trip."
+    },
+    {
+      "gate_id": "PPG-D01-04",
+      "title": "Isolated TB4:3/4 40 C Mechanical TFUSE1 Series Proof",
+      "instrument": "Multimeter continuity across TB4:3 (W-D01-17) vs TB4:4 (W-D01-18 -> WASH_V:+24V)",
+      "check_procedure": "Lift TFUSE1:OUT spade terminal and verify infinite resistance (OL) between TB4:3 and TB4:4/WASH_V:+24V (zero bridge jumper).",
+      "pass_criterion": "Disconnecting TFUSE1 completely isolates WASH_V heater/valve supply."
+    },
+    {
+      "gate_id": "PPG-D01-05",
+      "title": "Branch Fuse Rating & Polarity Pre-Energization Audit",
+      "instrument": "Visual inspection + multimeter ohm check across TB2/TB4",
+      "check_procedure": "Verify F1=5A, F2=12A, F3=3A, F4=0.5A, F5=1A, F6=5A, F7=10A seated and > 100 Ohm between +24 V and 0 V rails.",
+      "pass_criterion": "All 7 branch fuses match schedule and zero short-circuit on +24 V SELV or DOM-ACT buses."
+    }
+  ],
+  "assembly_stages": [
+    {
+      "stage_num": 1,
+      "stage_id": "STG-D01-01",
+      "title": "3030 Base Frame, Side Chassis Rail Plates & Rev C Under-Slat Glide Rails",
+      "dxf_plates": [
+        "d01_chassis_side_rail_plate"
+      ],
+      "printable_parts": [
+        "d01_slat_end_shroud_clip"
+      ],
+      "fastener_joints": [
+        {
+          "joint_id": "FJ-D01-01",
+          "fastener_callout": "M6x16 A4-70 stainless SHCS + 3030 T-nuts + serrated washers",
+          "qty": 16,
+          "recommended_torque_nm": 8.0,
+          "location": "6 mm 6061-T6 side chassis rail plates to 3030 aluminum base frame & stanchions"
+        },
+        {
+          "joint_id": "FJ-D01-02",
+          "fastener_callout": "M6x20 A4-70 stainless SHCS + threadlocker",
+          "qty": 8,
+          "recommended_torque_nm": 8.0,
+          "location": "Rev C under-slat POM-C glide-rail transverse tie-bars & riser pedestals"
+        }
+      ],
+      "tolerance_checks": [
+        {
+          "stack_id": "TS-D01-06",
+          "title": "Residential 760 mm Doorway Pass-Through Width Margin",
+          "nominal_mm": 50.0,
+          "wc_range_mm": [
+            43.0,
+            57.0
+          ],
+          "allowed_range_mm": [
+            15.0,
+            null
+          ]
+        }
+      ],
+      "instructions": [
+        "Inspect both 6 mm 6061-T6 side chassis plates (d01_chassis_side_rail_plate.dxf) for 782.0 mm-spaced \u00d835 mm H7 drum bores and rear drawer cutout.",
+        "Bolt side rails to 3030 base extrusions, front ramp, and stationary tether arch via FJ-D01-01 (16x M6x16 @ 8.0 N*m) verifying overall width <= 700 mm (50 mm doorway margin, TS-D01-06).",
+        "Fasten Rev C transverse tie-bars (X=-125, +545, Z=184 mm), front riser pedestals, twin curved POM-C glide rails (Y=+/-93.35 mm, 186.7 mm span), and 6x d01_slat_end_shroud_clip units via FJ-D01-02 @ 8.0 N*m."
+      ]
+    },
+    {
+      "stage_num": 2,
+      "stage_id": "STG-D01-02",
+      "title": "6202-2RS Drum Rollers, Passive Magnetic Drag Brake & 20 Walking Slats",
+      "dxf_plates": [
+        "d01_tpe_birch_slat_core"
+      ],
+      "printable_parts": [],
+      "fastener_joints": [
+        {
+          "joint_id": "FJ-D01-03",
+          "fastener_callout": "M6x25 A4-70 stainless SHCS + nyloc nuts",
+          "qty": 8,
+          "recommended_torque_nm": 9.0,
+          "location": "6202-2RS slat-mill drum & rotary-gate bearing retainers on side chassis plates"
+        }
+      ],
+      "tolerance_checks": [
+        {
+          "stack_id": "TS-D01-02",
+          "title": "6202-2RS Bearing OD in 6 mm 6061-T6 Side Chassis Unilateral ISO 286 H7 Bore",
+          "nominal_mm": 0.018,
+          "wc_range_mm": [
+            0.0,
+            0.036
+          ],
+          "allowed_range_mm": [
+            0.0,
+            0.05
+          ]
+        },
+        {
+          "stack_id": "TS-D01-01",
+          "title": "Dog-Paced Elastomer Walking Slat Paw-Pinch Gap (vs 4.0 mm Max Claw Limit)",
+          "nominal_mm": 3.5,
+          "wc_range_mm": [
+            3.05,
+            3.95
+          ],
+          "allowed_range_mm": [
+            1.5,
+            4.0
+          ]
+        }
+      ],
+      "instructions": [
+        "Slip-fit 6202-2RS sealed bearings into the unilateral H7 \u00d835 mm side-chassis bores (0.000..+0.036 mm WC fit, TS-D01-02) and secure retainers via FJ-D01-03 @ 9.0 N*m.",
+        "Mount front/rear \u00d896 mm passive aluminum drum rollers with the passive magnetic drag brake caliper on the front roller (LK-D01-02; zero belt drive motor).",
+        "Assemble 20 marine-sealed birch core slats (d01_tpe_birch_slat_core.dxf + 2 mm vulcanized TPE tread) on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D01-01; LK-D01-03)."
+      ]
+    },
+    {
+      "stage_num": 3,
+      "stage_id": "STG-D01-03",
+      "title": "Rear Sloped Sump Funnel, Spring-Closed Rotary Drum & Twist-Bagger Drawer",
+      "dxf_plates": [
+        "d01_rear_sump_funnel_blank",
+        "d01_rear_potty_relief_grate"
+      ],
+      "printable_parts": [
+        "d01_twist_bagger_funnel_collar"
+      ],
+      "fastener_joints": [
+        {
+          "joint_id": "FJ-D01-04",
+          "fastener_callout": "M5x16 ISO 4762 A4-70 socket cap screws",
+          "qty": 6,
+          "recommended_torque_nm": 4.8,
+          "location": "Rotary drum 24 V gearmotor & torsion-spring return bracket (SPR_BRK)"
+        }
+      ],
+      "tolerance_checks": [
+        {
+          "stack_id": "TS-D01-03",
+          "title": "Spring-Closed Rotary Odor Drum 6 mm Shore-50A EPDM Lip-Seal Compression",
+          "nominal_mm": 2.2,
+          "wc_range_mm": [
+            1.45,
+            2.95
+          ],
+          "allowed_range_mm": [
+            0.8,
+            3.6
+          ]
+        },
+        {
+          "stack_id": "TS-D01-05",
+          "title": "Rear Twist-Bagger & Urine-Bottle Waste Drawer Vertical Bay Clearance",
+          "nominal_mm": 4.0,
+          "wc_range_mm": [
+            2.9,
+            5.1
+          ],
+          "allowed_range_mm": [
+            1.5,
+            7.5
+          ]
+        }
+      ],
+      "instructions": [
+        "Seat the 2 mm 304 SS rear sump funnel (d01_rear_sump_funnel_blank.dxf) and bolt d01_twist_bagger_funnel_collar beneath the rotary drum drop chute.",
+        "Mount GATE_M 24 V planetary gearmotor and dual torsion return springs (SPR_BRK) via FJ-D01-04 @ 4.8 N*m, adjusting the 6 mm EPDM perimeter seal to 2.20 mm compression (TS-D01-03; LK-D01-01).",
+        "Install the 86 mm slide-out twist-bagger + urine bottle drawer in the 90 mm chassis bay (4.0 mm nominal clearance, TS-D01-05), under-dock rinse bar with thermally bonded 40 C TFUSE1, and 3 mm 304 SS relief grate (d01_rear_potty_relief_grate.dxf)."
+      ]
+    },
+    {
+      "stage_num": 4,
+      "stage_id": "STG-D01-04",
+      "title": "Rear 45 CFM Carbon Plenum Baffle, \u00d8168 mm Radial Impeller & 1.2 kg Carbon Bed",
+      "dxf_plates": [
+        "d01_carbon_plenum_baffle"
+      ],
+      "printable_parts": [
+        "d01_45cfm_radial_impeller_168mm"
+      ],
+      "fastener_joints": [],
+      "tolerance_checks": [
+        {
+          "stack_id": "TS-D01-04",
+          "title": "Rear Carbon Plenum \u00d8180 mm Port to \u00d8168 mm 45 CFM Radial Impeller Tip Clearance",
+          "nominal_mm": 6.0,
+          "wc_range_mm": [
+            5.1,
+            6.9
+          ],
+          "allowed_range_mm": [
+            2.0,
+            8.5
+          ]
+        }
+      ],
+      "instructions": [
+        "Fasten d01_carbon_plenum_baffle.dxf (\u00d8180 mm central intake port) to the rear carbon plenum bulkhead with closed-cell EPDM perimeter gasket.",
+        "Mount the balanced PETG-CF d01_45cfm_radial_impeller_168mm onto the 24 V brushless blower shaft and spin by hand to verify 6.00 mm radial tip clearance (5.10..6.90 mm WC, TS-D01-04).",
+        "Insert the 1.2 kg replaceable pelletized carbon bed cartridge (300 x 240 x 42 mm, 0.142 s EBCT, 0.308 m/s inward capture velocity)."
+      ]
+    },
+    {
+      "stage_num": 5,
+      "stage_id": "STG-D01-05",
+      "title": "600 mm Polycarbonate Splash Shields, 15 N Breakaway Clips & Wall Anti-Tip Tether",
+      "dxf_plates": [
+        "d01_rear_splash_guard_panel"
+      ],
+      "printable_parts": [
+        "d01_tether_breakaway_clip_15n"
+      ],
+      "fastener_joints": [
+        {
+          "joint_id": "FJ-D01-05",
+          "fastener_callout": "M6x20 A4-70 button-head screws + EPDM sealing washers",
+          "qty": 12,
+          "recommended_torque_nm": 6.0,
+          "location": "Rear 600 mm polycarbonate splash guards & wall anti-tip tether bracket"
+        }
+      ],
+      "tolerance_checks": [],
+      "instructions": [
+        "Bolt both removable 600 mm polycarbonate side splash shields (d01_rear_splash_guard_panel.dxf) and rear splash panel with EPDM washers via FJ-D01-05 @ 6.0 N*m.",
+        "Mount twin d01_tether_breakaway_clip_15n assemblies onto the side guide rails and verify ~15 N breakaway pull release (LK-D01-04).",
+        "Anchor rear wall anti-tip tether bracket before any 67.5 kg CTP-06 deadweight proof testing."
+      ]
+    },
+    {
+      "stage_num": 6,
+      "stage_id": "STG-D01-06",
+      "title": "IP54 DIN Rail Enclosure (TB1-TB4), 240 W SELV PSU & 22-Wire Harness",
+      "dxf_plates": [],
+      "printable_parts": [],
+      "fastener_joints": [],
+      "tolerance_checks": [],
+      "instructions": [
+        "Mount rear IP54 electrical enclosure above the rear dock splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), IEC Class II 24 V 10 A PSU, and KSAFE1.",
+        "Terminate all 22 UL 1015/2464 wires (W-D01-01..W-D01-22) with ferrules and perform 20 N tug tests, keeping TB3 dual-channel OCC1->PAW1 STO isolated from MCU1 (TB2:7..9) and TFUSE1 isolated across TB4:3/4.",
+        "Verify zero jumper bridge between TB4:3 (pre-TFUSE1) and TB4:4 (post-TFUSE1 -> WASH_V)."
+      ]
+    },
+    {
+      "stage_num": 7,
+      "stage_id": "STG-D01-07",
+      "title": "Pre-Power Multimeter Gates (PPG-D01-01..05) & Unmanned CTP-01..CTP-06",
+      "dxf_plates": [],
+      "printable_parts": [],
+      "fastener_joints": [],
+      "tolerance_checks": [],
+      "instructions": [
+        "With AC cord unplugged, pass all 5 Pre-Power Multimeter Safety Gates (PPG-D01-01 through PPG-D01-05).",
+        "Energize via GFCI outlet only after qualified owner review; confirm 24.0 V on TB2 and 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR PAW1/E-stop trips.",
+        "Execute unmanned CTP-01 through CTP-06 using docs/D01_SHOP_CHECKLIST.md and grade via python3 -m dog_machines.bench_intake --grade (zero live dogs)."
+      ]
+    }
+  ],
+  "shop_checklist": [
+    {
+      "test_id": "CTP-01",
+      "title": "Occupancy Interlock Zero-Motion Proof",
+      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash",
+      "verified_components": [
+        "OCC1",
+        "KSAFE1"
+      ],
+      "rig_fixtures": [
+        "occupancy_dummy_ballast_cradle",
+        "sto_drop_timer_mount"
+      ],
+      "calibrated_instruments": "2-channel digital storage oscilloscope or optical drop timer (<= 1 ms res), True-RMS multimeter, calibrated 5.0 kg deadweight",
+      "metrics": [
+        {
+          "metric_id": "sto_drop_time_ms",
+          "label": "Hardware STO relay drop time (OCC1 -> KSAFE1)",
+          "kind": "max",
+          "unit": "ms",
+          "limit": 25.0
+        },
+        {
+          "metric_id": "dom_act_residual_v",
+          "label": "Residual DOM-ACT rail voltage under forced MCU gate/wash command",
+          "kind": "max",
+          "unit": "V",
+          "limit": 0.5
+        },
+        {
+          "metric_id": "ballast_mass_kg",
+          "label": "4-paw dummy occupancy trip ballast applied to slat deck",
+          "kind": "range",
+          "unit": "kg",
+          "limit": [
+            5.0,
+            6.0
+          ]
+        }
+      ],
+      "hardware_status": "unmeasured"
+    },
+    {
+      "test_id": "CTP-02",
+      "title": "Paw/Tail Pinch & Slat-Gap Gauge Proof",
+      "target_criteria": "<= 3.5 mm slat gap gauge pass + covered roller apron probe clearance",
+      "verified_components": [
+        "PAW1",
+        "GATE_M"
+      ],
+      "rig_fixtures": [
+        "paw_pinch_go_nogo_gauge"
+      ],
+      "calibrated_instruments": "Stepped 3.0/3.5/4.0 mm paw-pinch gauge + 12 mm probe spine (paw_pinch_go_nogo_gauge), feeler gauge set",
+      "metrics": [
+        {
+          "metric_id": "max_slat_gap_mm",
+          "label": "Maximum measured curved slat gap along walking deck",
+          "kind": "max",
+          "unit": "mm",
+          "limit": 3.5
+        },
+        {
+          "metric_id": "nogo_4mm_probe_blocked",
+          "label": "4.0 mm paw-pinch no-go blade rejected across all gaps",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true
+        },
+        {
+          "metric_id": "roller_apron_probe_blocked",
+          "label": "12 mm roller-apron probe blocked at front/rear pinch points",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true
+        }
+      ],
+      "hardware_status": "unmeasured"
+    },
+    {
+      "test_id": "CTP-03",
+      "title": "Mains Power-Loss Safe-Stop Proof",
+      "target_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
+      "verified_components": [
+        "PSU1",
+        "SPR_BRK"
+      ],
+      "rig_fixtures": [
+        "sto_drop_timer_mount"
+      ],
+      "calibrated_instruments": "Optical/stopwatch timer (0.01 s res) on sto_drop_timer_mount, GFCI switched outlet, multimeter on TB4 DOM-ACT bus",
+      "metrics": [
+        {
+          "metric_id": "drum_return_time_s",
+          "label": "SPR_BRK torsion-spring rotary drum closure time on AC mains plug pull",
+          "kind": "max",
+          "unit": "s",
+          "limit": 0.5
+        },
+        {
+          "metric_id": "mag_brake_coast_stop_s",
+          "label": "Passive magnetic deck brake coast-to-zero time from 1.6 m/s spin",
+          "kind": "max",
+          "unit": "s",
+          "limit": 0.5
+        },
+        {
+          "metric_id": "unintended_coast_zero",
+          "label": "Zero unintended drum/gate motion or crush on mains loss",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true
+        }
+      ],
+      "hardware_status": "unmeasured"
+    },
+    {
+      "test_id": "CTP-04",
+      "title": "40 C Thermal Cutoff & Splash Barrier Proof",
+      "target_criteria": "Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay",
+      "verified_components": [
+        "TFUSE1",
+        "WASH_V"
+      ],
+      "rig_fixtures": [
+        "thermal_and_splash_probe_bracket"
+      ],
+      "calibrated_instruments": "Calibrated K-type thermocouple meter (+/- 0.5 C), 500 mL graduated cylinder + saline water, cobalt-chloride moisture strips in PSU bay",
+      "metrics": [
+        {
+          "metric_id": "thermal_cutoff_trip_c",
+          "label": "Series mechanical bimetallic TFUSE1 cutoff trip temperature",
+          "kind": "max",
+          "unit": "C",
+          "limit": 40.0
+        },
+        {
+          "metric_id": "splash_test_volume_ml",
+          "label": "Calibrated funnel saline splash volume poured over rear relief grate",
+          "kind": "min",
+          "unit": "mL",
+          "limit": 500.0
+        },
+        {
+          "metric_id": "psu_bay_liquid_ingress_zero",
+          "label": "Zero moisture ingress detected in 24 V SELV PSU & STO bay",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true
+        }
+      ],
+      "hardware_status": "unmeasured"
+    },
+    {
+      "test_id": "CTP-05",
+      "title": "Negative-Pressure Odor Capture Proof",
+      "target_criteria": "Inward smoke-tracer draw into carbon plenum at rated 45 CFM target",
+      "verified_components": [
+        "FAN1"
+      ],
+      "rig_fixtures": [
+        "smoke_tracer_plenum_shroud"
+      ],
+      "calibrated_instruments": "Calibrated vane/hot-wire anemometer (0.05 m/s res), theatrical/HVAC smoke pencil",
+      "metrics": [
+        {
+          "metric_id": "inward_face_velocity_mps",
+          "label": "Anemometer inward capture draw across 6 rear relief slots (45 CFM)",
+          "kind": "min",
+          "unit": "m/s",
+          "limit": 0.25
+        },
+        {
+          "metric_id": "smoke_backflow_zero",
+          "label": "Zero visible smoke-tracer escape outside rear carbon plenum",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true
+        }
+      ],
+      "hardware_status": "unmeasured"
+    },
+    {
+      "test_id": "CTP-06",
+      "title": "Tip/Slide & Anchor Structural Load Proof",
+      "target_criteria": "Static 1.5x max dog load (67.5 kg) with < 3 deg tilt (wide_rubber_leveling_feet_and_rear_wall_tether)",
+      "verified_components": [
+        "SPR_BRK"
+      ],
+      "rig_fixtures": [
+        "occupancy_dummy_ballast_cradle"
+      ],
+      "calibrated_instruments": "Calibrated 67.5 kg deadweights (1.5x max dog mass), digital inclinometer (+/- 0.1 deg), 150 N push-pull force gauge, straightedge",
+      "metrics": [
+        {
+          "metric_id": "static_proof_mass_kg",
+          "label": "Static 1.5x max-dog ballast deadweight on 4-paw cradle (67.5 kg)",
+          "kind": "min",
+          "unit": "kg",
+          "limit": 67.5
+        },
+        {
+          "metric_id": "tilt_angle_deg",
+          "label": "Measured chassis tilt angle under static proof + lateral push",
+          "kind": "max",
+          "unit": "deg",
+          "limit": 2.99
+        },
+        {
+          "metric_id": "permanent_deformation_zero",
+          "label": "Zero permanent slat/rail/chassis deformation after unload",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true
+        }
+      ],
+      "hardware_status": "unmeasured"
+    }
+  ]
+}

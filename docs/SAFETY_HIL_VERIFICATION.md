@@ -1,15 +1,17 @@
-# Deterministic `1 ms` Safety-State & Fault-Injection HIL Verification (`D02`, `D03` & `D05`)
+# Deterministic `1 ms` Safety-State & Fault-Injection HIL Verification (`D01`, `D02`, `D03` & `D05`)
 
 > **Honest Status Boundary:** Personal hobby concept study developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: unmeasured`, `bench_measurements: []`). These results prove deterministic software-simulated interlock behavior only and **never** replace unmanned physical `CTP-01`–`CTP-06` bench qualification.
 
-- **Tick Resolution:** `1 ms` (`1 s` lumped thermal cadence on `HIL-08` `20 min` copper eddy-disc run, `tau ≈ 501 s`) · **Scenarios:** **`11/11`** (`ALL_11_SIMULATED_PASS`)
+- **Tick Resolution:** `1 ms` (`1 s` lumped thermal cadence on `HIL-08` `20 min` copper eddy-disc run, `tau ≈ 501 s`) · **Scenarios:** **`14/14`** (`ALL_14_SIMULATED_PASS`)
 - **Ledger:** [`machines/safety-hil-report.json`](../machines/safety-hil-report.json)
+
+![D01 Rear Potty-Dock Slat-Mill 1 ms HIL Timing Waveforms](manuals/d01_hil_timing_diagram.svg)
 
 ![D02 Deterministic 1 ms HIL Timing Waveforms](manuals/d02_hil_timing_diagram.svg)
 
 ![D03 Wall-Mount Fold-Away 1 ms HIL Timing Waveforms](manuals/d03_hil_timing_diagram.svg)
 
-## Fault-Injection Matrix (`HIL-01`–`HIL-11`)
+## Fault-Injection Matrix (`HIL-01`–`HIL-14`)
 
 | ID | Machine | FMEA / CTP | Fault Injected | Simulated Metrics (`unmeasured` hardware) | Verdict |
 |---|---|---|---|---|---|
@@ -24,6 +26,9 @@
 | **HIL-09** | **D03** | `FMEA-D03-01` / `CTP-01` | MCU1 forces continuous GATE_M + MIST_V command while 5.0 kg ballast lands on D03 deck at t=20 ms | `sto_drop_time_ms=14.0`, `dom_act_residual_v=0.0`, `post_drop_gate_power_w=0.0`, `post_drop_mist_power_w=0.0` | **`SIM_PASS`** |
 | **HIL-10** | **D03** | `FMEA-D03-05` / `CTP-03` | Hinged walking deck unlatched & lifted through full 88 deg stow stroke mid-rinse at t=20 ms | `sto_drop_time_ms=14.0`, `dom_act_residual_v=0.0`, `post_drop_mist_power_w=0.0`, `final_fold_angle_deg=88.0`, `peak_fold_rate_deg_s=39.43` | **`SIM_PASS`** |
 | **HIL-11** | **D03** | `FMEA-D03-04` / `CTP-04` | 105 W D03 mist-rinse heater shorts ON continuously while MCU1 thermistor freezes at 22 C | `thermal_cutoff_trip_c=39.6`, `trip_elapsed_s=6.739`, `post_trip_mist_power_w=0.0` | **`SIM_PASS`** |
+| **HIL-12** | **D01** | `FMEA-D01-01` / `CTP-01` | MCU1 forces continuous GATE_M + WASH_V command while 5.0 kg ballast lands on D01 deck at t=20 ms | `sto_drop_time_ms=14.0`, `dom_act_residual_v=0.0`, `post_drop_gate_power_w=0.0`, `post_drop_wash_power_w=0.0` | **`SIM_PASS`** |
+| **HIL-13** | **D01** | `FMEA-D01-03` / `CTP-03` | 120 V AC mains unplugged at t=20 ms while rotary drum is open 90 deg and slat deck spins at 1.6 m/s | `drum_return_time_s=0.232`, `mag_brake_coast_stop_s=0.247`, `dom_act_residual_v=0.0`, `final_deck_speed_mps=0.0` | **`SIM_PASS`** |
+| **HIL-14** | **D01** | `FMEA-D01-04` / `CTP-04` | 143 W D01 under-dock rinse heater shorts ON continuously while MCU1 thermistor freezes at 22 C | `thermal_cutoff_trip_c=39.6`, `trip_elapsed_s=5.405`, `post_trip_wash_power_w=0.0` | **`SIM_PASS`** |
 
 ## Verification Command
 

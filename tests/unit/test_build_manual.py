@@ -25,6 +25,7 @@ def _check_svg_no_box_overlap(svg_text: str) -> tuple[int, int]:
     vb = [float(v) for v in root.attrib["viewBox"].split()]
     vb_w, vb_h = vb[2], vb[3]
     boxes: list[tuple[float, float, float, float, str, str]] = []
+    text_boxes: list[tuple[float, float, float, float, str]] = []
     for elem in root.iter():
         role = elem.attrib.get("data-role")
         if elem.tag.endswith("rect") and role in ("node-box", "wire-tag"):
@@ -36,8 +37,22 @@ def _check_svg_no_box_overlap(svg_text: str) -> tuple[int, int]:
         elif elem.tag.endswith("text"):
             tx = float(elem.attrib.get("x", "0"))
             ty = float(elem.attrib.get("y", "0"))
-            if not (0.0 <= tx <= vb_w and 0.0 <= ty <= vb_h):
-                raise AssertionError(f"SVG <text> out of viewBox ({tx}, {ty}): {elem.text!r}")
+            fs = float(elem.attrib.get("font-size", "10"))
+            txt = (elem.text or "").strip()
+            est_w = max(8.0, len(txt) * fs * 0.54)
+            anchor = elem.attrib.get("text-anchor", "start")
+            if anchor == "middle":
+                x0, x1 = tx - est_w / 2.0, tx + est_w / 2.0
+            elif anchor == "end":
+                x0, x1 = tx - est_w, tx
+            else:
+                x0, x1 = tx, tx + est_w
+            y0, y1 = ty - fs * 0.82, ty + fs * 0.14
+            if x0 < -2.0 or x1 > vb_w + 2.0 or y0 < -2.0 or y1 > vb_h + 2.0:
+                raise AssertionError(
+                    f"SVG <text> bbox [{x0:.1f},{y0:.1f}]..[{x1:.1f},{y1:.1f}] overflows viewBox {vb_w}x{vb_h}: {txt!r}"
+                )
+            text_boxes.append((x0, y0, x1, y1, txt))
     for i in range(len(boxes)):
         ax0, ay0, ax1, ay1, arole, aid = boxes[i]
         for j in range(i + 1, len(boxes)):
@@ -45,6 +60,14 @@ def _check_svg_no_box_overlap(svg_text: str) -> tuple[int, int]:
             if ax0 < bx1 and ax1 > bx0 and ay0 < by1 and ay1 > by0:
                 raise AssertionError(
                     f"Overlapping SVG boxes ({arole}:{aid} vs {brole}:{bid})"
+                )
+    for i in range(len(text_boxes)):
+        ax0, ay0, ax1, ay1, atxt = text_boxes[i]
+        for j in range(i + 1, len(text_boxes)):
+            bx0, by0, bx1, by1, btxt = text_boxes[j]
+            if ax0 < bx1 and ax1 > bx0 and ay0 < by1 and ay1 > by0:
+                raise AssertionError(
+                    f"Overlapping SVG <text> bboxes ({atxt!r} vs {btxt!r})"
                 )
     nodes = sum(1 for b in boxes if b[4] == "node-box")
     tags = sum(1 for b in boxes if b[4] == "wire-tag")
@@ -58,10 +81,30 @@ class TestBuildManual(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.ctx = _load_shared_context(REPO_ROOT)
 
-    def test_tracked_d02_d03_and_d05_build_manuals_svgs_and_checklists_pass_parity(self) -> None:
-        self.assertEqual(BUILD_MANUAL_MACHINES, ("d02", "d03", "d05"))
+    def test_tracked_d01_d02_d03_and_d05_build_manuals_svgs_and_checklists_pass_parity(self) -> None:
+        self.assertEqual(BUILD_MANUAL_MACHINES, ("d01", "d02", "d03", "d05"))
         manuals = validate_all_build_manuals(REPO_ROOT)
         self.assertEqual(tuple(sorted(manuals.keys())), BUILD_MANUAL_MACHINES)
+
+        d01 = manuals["d01"]
+        self.assertEqual(d01["schema"], BUILD_MANUAL_SCHEMA)
+        self.assertEqual(d01["cad_revision"], "rev_c")
+        self.assertEqual(d01["hardware_status"], "unmeasured")
+        self.assertEqual(d01["bench_measurements"], [])
+        self.assertEqual(d01["electrical_wire_count"], 22)
+        self.assertEqual(len(d01["wiring_harness"]), 22)
+        self.assertEqual(len(d01["terminal_blocks"]), 4)
+        self.assertEqual(len(d01["mechanical_linkages"]), 4)
+        self.assertEqual(len(d01["assembly_stages"]), 7)
+        self.assertGreaterEqual(len(d01["pre_power_safety_gates"]), 5)
+        d01_tf_in = {w["via_terminal_block"] for w in d01["wiring_harness"] if w["to_component"] == "TFUSE1"}
+        d01_tf_out = {w["via_terminal_block"] for w in d01["wiring_harness"] if w["from_component"] == "TFUSE1"}
+        self.assertEqual(d01_tf_in, {"TB4:3"})
+        self.assertEqual(d01_tf_out, {"TB4:4"})
+        d01_paw_in = [w for w in d01["wiring_harness"] if w["to_component"] == "PAW1"]
+        d01_paw_out = [w for w in d01["wiring_harness"] if w["from_component"] == "PAW1"]
+        self.assertEqual(len(d01_paw_in), 2)
+        self.assertEqual({w["to_terminal"] for w in d01_paw_out}, {"S12", "S22"})
 
         d02 = manuals["d02"]
         self.assertEqual(d02["schema"], BUILD_MANUAL_SCHEMA)
@@ -134,7 +177,7 @@ class TestBuildManual(unittest.TestCase):
             self.assertGreaterEqual(node_count, 10)
             self.assertGreaterEqual(tag_count, 6)
             self.assertEqual(svg_txt, render_harness_or_linkage_svg(manual))
-            if mid in ("d02", "d03"):
+            if mid in ("d01", "d02", "d03"):
                 self.assertIn("75 C DIN Terminal", svg_txt)
                 self.assertIn("105 C UL 1015", svg_txt)
                 self.assertIn('data-id="TAG-TB23"', svg_txt)
@@ -225,6 +268,21 @@ class TestBuildManual(unittest.TestCase):
             mutate(bad)
             with self.assertRaises(SchemaValidationError):
                 validate_build_manual(bad, "d02", REPO_ROOT, ctx=ctx)
+
+    def test_d01_validator_fails_closed_on_tfuse_share_and_mcu_sto_isolation(self) -> None:
+        # Review Focus #2: D01 TFUSE1 non-shared DIN terminals & MCU1 isolation
+        ctx = self.ctx
+        base = build_machine_manual("d01", REPO_ROOT, ctx=ctx)
+        for mutate in (
+            lambda d: [w.__setitem__("via_terminal_block", "TB4:3") for w in d["wiring_harness"] if w["from_component"] == "TFUSE1"],
+            lambda d: [w.__setitem__("to_component", "KSAFE1") for w in d["wiring_harness"] if w["from_component"] == "MCU1"],
+            lambda d: [w.__setitem__("via_terminal_block", "TB3:1") for w in d["wiring_harness"] if w["from_component"] == "MCU1" and w["to_component"] == "GATE_M"],
+            lambda d: [w.__setitem__("from_component", "KSAFE1") for w in d["wiring_harness"] if w["to_component"] == "WASH_V"],
+        ):
+            bad = copy.deepcopy(base)
+            mutate(bad)
+            with self.assertRaises(SchemaValidationError):
+                validate_build_manual(bad, "d01", REPO_ROOT, ctx=ctx)
 
     def test_d05_validator_fails_closed_on_nonzero_wires_missing_linkage_and_torque_drift(self) -> None:
         ctx = self.ctx

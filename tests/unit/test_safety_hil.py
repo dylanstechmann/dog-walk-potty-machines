@@ -9,8 +9,10 @@ from pathlib import Path
 
 from dog_machines.safety_hil import (
     EXPECTED_HIL_SCENARIO_IDS,
+    D01PlantSim,
     D02PlantSim,
     D03PlantSim,
+    render_d01_hil_timing_svg,
     render_d03_hil_timing_svg,
     render_hil_timing_svg,
     run_all_hil_scenarios,
@@ -67,15 +69,29 @@ def _check_svg_no_overlap(svg_text: str) -> int:
 
 
 class TestSafetyHil(unittest.TestCase):
-    def test_tracked_hil_report_and_timing_svgs_pass_all_11_scenarios(self) -> None:
+    def test_tracked_hil_report_and_timing_svgs_pass_all_14_scenarios(self) -> None:
         report = validate_tracked_hil_report(REPO_ROOT)
         self.assertEqual(report["schema"], SAFETY_HIL_SCHEMA)
         self.assertEqual(report["hardware_status"], "unmeasured")
         self.assertEqual(report["bench_measurements"], [])
-        self.assertEqual(report["scenario_count"], 11)
-        self.assertEqual(report["passed_count"], 11)
-        self.assertEqual(report["overall_simulation_verdict"], "ALL_11_SIMULATED_PASS")
+        self.assertEqual(report["scenario_count"], 14)
+        self.assertEqual(report["passed_count"], 14)
+        self.assertEqual(report["overall_simulation_verdict"], "ALL_14_SIMULATED_PASS")
         self.assertEqual(tuple(s["scenario_id"] for s in report["scenarios"]), EXPECTED_HIL_SCENARIO_IDS)
+
+        # Every one of the 14 HIL scenarios must provide >= 8 waveform trace_samples for Godot HIL Console
+        for sc in report["scenarios"]:
+            self.assertGreaterEqual(
+                len(sc.get("trace_samples", [])),
+                8,
+                f"{sc['scenario_id']}: expected >= 8 trace_samples for live waveform plotting",
+            )
+
+        d01_svg_path = REPO_ROOT / report["d01_timing_svg_path"]
+        self.assertTrue(d01_svg_path.exists())
+        d01_svg_txt = d01_svg_path.read_text(encoding="utf-8")
+        self.assertEqual(_check_svg_no_overlap(d01_svg_txt), 3)
+        self.assertEqual(d01_svg_txt, render_d01_hil_timing_svg(report))
 
         svg_path = REPO_ROOT / report["timing_svg_path"]
         self.assertTrue(svg_path.exists())
@@ -124,9 +140,40 @@ class TestSafetyHil(unittest.TestCase):
         self.assertGreaterEqual(m10["peak_fold_rate_deg_s"], 30.0)
         self.assertLessEqual(m10["peak_fold_rate_deg_s"], 45.0)
         self.assertEqual(m10["post_drop_mist_power_w"], 0.0)
+        self.assertIn("fold_angle_deg", by_id["HIL-10"]["trace_samples"][-1])
+        self.assertGreaterEqual(float(by_id["HIL-10"]["trace_samples"][-1]["fold_angle_deg"]), 87.5)
         m11 = by_id["HIL-11"]["measured_sim_metrics"]
         self.assertLessEqual(m11["thermal_cutoff_trip_c"], 40.0)
         self.assertEqual(m11["post_trip_mist_power_w"], 0.0)
+
+        # D01 HIL-12..14 verification
+        m12 = by_id["HIL-12"]["measured_sim_metrics"]
+        self.assertLessEqual(m12["sto_drop_time_ms"], 25.0)
+        self.assertEqual(m12["post_drop_gate_power_w"], 0.0)
+        self.assertEqual(m12["post_drop_wash_power_w"], 0.0)
+        m13 = by_id["HIL-13"]["measured_sim_metrics"]
+        self.assertLessEqual(m13["drum_return_time_s"], 0.50)
+        self.assertEqual(m13["final_deck_speed_mps"], 0.0)
+        self.assertEqual(m13["dom_act_residual_v"], 0.0)
+        m14 = by_id["HIL-14"]["measured_sim_metrics"]
+        self.assertLessEqual(m14["thermal_cutoff_trip_c"], 40.0)
+        self.assertEqual(m14["post_trip_wash_power_w"], 0.0)
+
+    def test_d01_plant_enforces_occ1_spring_drum_mag_brake_and_tfuse1_control(self) -> None:
+        nom = D01PlantSim(mcu_force_wash_cmd=True, heater_mosfet_shorted=False, mcu_thermistor_frozen=False)
+        for _ in range(8000):
+            nom.step_1ms()
+        self.assertTrue(nom.tfuse1_closed)
+        self.assertLessEqual(nom.wash_heater_temp_c, 36.5)
+
+        ac_loss = D01PlantSim(drum_angle_deg=90.0, deck_speed_mps=1.6, mcu_force_gate_cmd=True)
+        ac_loss.ac_mains_ok = False
+        for _ in range(500):
+            ac_loss.step_1ms()
+        self.assertFalse(ac_loss.ksafe1_closed)
+        self.assertEqual(ac_loss.dom_act_voltage_v, 0.0)
+        self.assertEqual(ac_loss.drum_angle_deg, 0.0)
+        self.assertEqual(ac_loss.deck_speed_mps, 0.0)
 
     def test_d03_plant_enforces_occ1_stow1_damped_fold_and_tfuse1_control(self) -> None:
         # Healthy MCU thermistor regulates MIST_V heater <= 36.5 C without tripping TFUSE1
@@ -224,6 +271,10 @@ class TestSafetyHil(unittest.TestCase):
             lambda d: d["scenarios"][8]["measured_sim_metrics"].__setitem__("sto_drop_time_ms", 42.0),
             lambda d: d["scenarios"][9]["measured_sim_metrics"].__setitem__("peak_fold_rate_deg_s", 75.0),
             lambda d: d["scenarios"][10]["measured_sim_metrics"].__setitem__("thermal_cutoff_trip_c", 48.0),
+            # D01 HIL-12..14 tamper checks:
+            lambda d: d["scenarios"][11]["measured_sim_metrics"].__setitem__("sto_drop_time_ms", 40.0),
+            lambda d: d["scenarios"][12]["measured_sim_metrics"].__setitem__("drum_return_time_s", 1.2),
+            lambda d: d["scenarios"][13]["measured_sim_metrics"].__setitem__("thermal_cutoff_trip_c", 49.0),
         ):
             bad = copy.deepcopy(base)
             mutate(bad)

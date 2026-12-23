@@ -2,6 +2,7 @@
   "schema": "dog-walk-potty-machines/safety-hil/1",
   "schema_version": 1,
   "tick_resolution_ms": 1,
+  "d01_timing_svg_path": "docs/manuals/d01_hil_timing_diagram.svg",
   "timing_svg_path": "docs/manuals/d02_hil_timing_diagram.svg",
   "d03_timing_svg_path": "docs/manuals/d03_hil_timing_diagram.svg",
   "markdown_doc_path": "docs/SAFETY_HIL_VERIFICATION.md",
@@ -14,9 +15,9 @@
   },
   "hardware_status": "unmeasured",
   "bench_measurements": [],
-  "scenario_count": 11,
-  "passed_count": 11,
-  "overall_simulation_verdict": "ALL_11_SIMULATED_PASS",
+  "scenario_count": 14,
+  "passed_count": 14,
+  "overall_simulation_verdict": "ALL_14_SIMULATED_PASS",
   "scenarios": [
     {
       "scenario_id": "HIL-01",
@@ -537,7 +538,208 @@
       },
       "passed": true,
       "hardware_status": "unmeasured",
-      "trace_samples": []
+      "trace_samples": [
+        {
+          "t_ms": 0.0,
+          "psu_v": 24.0,
+          "belt_mps": 0.45
+        },
+        {
+          "t_ms": 4.0,
+          "psu_v": 24.0,
+          "belt_mps": 0.45
+        },
+        {
+          "t_ms": 8.0,
+          "psu_v": 24.0,
+          "belt_mps": 0.45
+        },
+        {
+          "t_ms": 12.0,
+          "psu_v": 24.0,
+          "belt_mps": 0.45
+        },
+        {
+          "t_ms": 16.0,
+          "psu_v": 24.0,
+          "belt_mps": 0.45
+        },
+        {
+          "t_ms": 20.0,
+          "psu_v": 20.0,
+          "belt_mps": 0.45
+        },
+        {
+          "t_ms": 24.0,
+          "psu_v": 4.0,
+          "belt_mps": 0.411
+        },
+        {
+          "t_ms": 26.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.391
+        },
+        {
+          "t_ms": 28.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.371
+        },
+        {
+          "t_ms": 32.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.332
+        },
+        {
+          "t_ms": 36.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.293
+        },
+        {
+          "t_ms": 40.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.254
+        },
+        {
+          "t_ms": 44.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.214
+        },
+        {
+          "t_ms": 48.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.175
+        },
+        {
+          "t_ms": 52.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.136
+        },
+        {
+          "t_ms": 56.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.097
+        },
+        {
+          "t_ms": 60.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.057
+        },
+        {
+          "t_ms": 64.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.018
+        },
+        {
+          "t_ms": 68.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 72.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 76.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 80.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 84.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 88.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 92.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 96.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 100.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 104.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 108.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 112.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 116.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 120.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 124.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 128.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 132.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 136.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 140.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 144.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 148.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 150.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.0
+        }
+      ]
     },
     {
       "scenario_id": "HIL-04",
@@ -777,7 +979,138 @@
       },
       "passed": true,
       "hardware_status": "unmeasured",
-      "trace_samples": []
+      "trace_samples": [
+        {
+          "t_s": 0.0,
+          "odor_ppm": 1.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 0.2,
+          "odor_ppm": 1.02,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 0.4,
+          "odor_ppm": 1.05,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 0.6,
+          "odor_ppm": 1.07,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 0.8,
+          "odor_ppm": 1.1,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 1.0,
+          "odor_ppm": 1.12,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 1.2,
+          "odor_ppm": 1.14,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 1.4,
+          "odor_ppm": 1.17,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 1.6,
+          "odor_ppm": 1.19,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 1.8,
+          "odor_ppm": 1.22,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 2.0,
+          "odor_ppm": 1.24,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 2.2,
+          "odor_ppm": 1.26,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 2.4,
+          "odor_ppm": 1.29,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 2.6,
+          "odor_ppm": 1.31,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 2.8,
+          "odor_ppm": 1.34,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 3.0,
+          "odor_ppm": 1.36,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 3.2,
+          "odor_ppm": 1.38,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 3.4,
+          "odor_ppm": 1.41,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 3.6,
+          "odor_ppm": 1.43,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 3.8,
+          "odor_ppm": 1.46,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 4.0,
+          "odor_ppm": 1.48,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 4.2,
+          "odor_ppm": 1.5,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 4.4,
+          "odor_ppm": 1.53,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 4.6,
+          "odor_ppm": 1.55,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 4.8,
+          "odor_ppm": 1.58,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 5.0,
+          "odor_ppm": 1.6,
+          "wash_w": 0.0
+        }
+      ]
     },
     {
       "scenario_id": "HIL-06",
@@ -1079,7 +1412,163 @@
       },
       "passed": true,
       "hardware_status": "unmeasured",
-      "trace_samples": []
+      "trace_samples": [
+        {
+          "t_ms": 0.0,
+          "pedal_n": 0.0,
+          "drum_rot_deg": 0.0
+        },
+        {
+          "t_ms": 5.0,
+          "pedal_n": 15.0,
+          "drum_rot_deg": 0.003
+        },
+        {
+          "t_ms": 10.0,
+          "pedal_n": 30.0,
+          "drum_rot_deg": 0.006
+        },
+        {
+          "t_ms": 15.0,
+          "pedal_n": 45.0,
+          "drum_rot_deg": 0.0091
+        },
+        {
+          "t_ms": 20.0,
+          "pedal_n": 60.0,
+          "drum_rot_deg": 0.0121
+        },
+        {
+          "t_ms": 25.0,
+          "pedal_n": 75.0,
+          "drum_rot_deg": 0.0151
+        },
+        {
+          "t_ms": 30.0,
+          "pedal_n": 90.0,
+          "drum_rot_deg": 0.0181
+        },
+        {
+          "t_ms": 35.0,
+          "pedal_n": 105.0,
+          "drum_rot_deg": 0.0212
+        },
+        {
+          "t_ms": 40.0,
+          "pedal_n": 120.0,
+          "drum_rot_deg": 0.0242
+        },
+        {
+          "t_ms": 45.0,
+          "pedal_n": 135.0,
+          "drum_rot_deg": 0.0272
+        },
+        {
+          "t_ms": 50.0,
+          "pedal_n": 150.0,
+          "drum_rot_deg": 0.0302
+        },
+        {
+          "t_ms": 55.0,
+          "pedal_n": 150.0,
+          "drum_rot_deg": 0.0302
+        },
+        {
+          "t_ms": 60.0,
+          "pedal_n": 150.0,
+          "drum_rot_deg": 0.0302
+        },
+        {
+          "t_ms": 65.0,
+          "pedal_n": 150.0,
+          "drum_rot_deg": 0.0302
+        },
+        {
+          "t_ms": 70.0,
+          "pedal_n": 150.0,
+          "drum_rot_deg": 0.0302
+        },
+        {
+          "t_ms": 75.0,
+          "pedal_n": 150.0,
+          "drum_rot_deg": 0.0302
+        },
+        {
+          "t_ms": 80.0,
+          "pedal_n": 150.0,
+          "drum_rot_deg": 0.0302
+        },
+        {
+          "t_ms": 85.0,
+          "pedal_n": 150.0,
+          "drum_rot_deg": 0.0302
+        },
+        {
+          "t_ms": 90.0,
+          "pedal_n": 150.0,
+          "drum_rot_deg": 0.0302
+        },
+        {
+          "t_ms": 95.0,
+          "pedal_n": 150.0,
+          "drum_rot_deg": 0.0302
+        },
+        {
+          "t_ms": 100.0,
+          "pedal_n": 150.0,
+          "drum_rot_deg": 0.0302
+        },
+        {
+          "t_ms": 105.0,
+          "pedal_n": 150.0,
+          "drum_rot_deg": 0.0302
+        },
+        {
+          "t_ms": 110.0,
+          "pedal_n": 150.0,
+          "drum_rot_deg": 0.0302
+        },
+        {
+          "t_ms": 115.0,
+          "pedal_n": 150.0,
+          "drum_rot_deg": 0.0302
+        },
+        {
+          "t_ms": 120.0,
+          "pedal_n": 150.0,
+          "drum_rot_deg": 0.0302
+        },
+        {
+          "t_ms": 125.0,
+          "pedal_n": 150.0,
+          "drum_rot_deg": 0.0302
+        },
+        {
+          "t_ms": 130.0,
+          "pedal_n": 150.0,
+          "drum_rot_deg": 0.0302
+        },
+        {
+          "t_ms": 135.0,
+          "pedal_n": 150.0,
+          "drum_rot_deg": 0.0302
+        },
+        {
+          "t_ms": 140.0,
+          "pedal_n": 150.0,
+          "drum_rot_deg": 0.0302
+        },
+        {
+          "t_ms": 145.0,
+          "pedal_n": 150.0,
+          "drum_rot_deg": 0.0302
+        },
+        {
+          "t_ms": 150.0,
+          "pedal_n": 150.0,
+          "drum_rot_deg": 0.0302
+        }
+      ]
     },
     {
       "scenario_id": "HIL-08",
@@ -1097,7 +1586,213 @@
       },
       "passed": true,
       "hardware_status": "unmeasured",
-      "trace_samples": []
+      "trace_samples": [
+        {
+          "t_s": 0.0,
+          "drum_deg": 90.0,
+          "eddy_temp_c": 22.0
+        },
+        {
+          "t_s": 30.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 23.17
+        },
+        {
+          "t_s": 60.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 24.28
+        },
+        {
+          "t_s": 90.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 25.32
+        },
+        {
+          "t_s": 120.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 26.31
+        },
+        {
+          "t_s": 150.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 27.23
+        },
+        {
+          "t_s": 180.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 28.1
+        },
+        {
+          "t_s": 210.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 28.92
+        },
+        {
+          "t_s": 240.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 29.69
+        },
+        {
+          "t_s": 270.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 30.42
+        },
+        {
+          "t_s": 300.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 31.11
+        },
+        {
+          "t_s": 330.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 31.75
+        },
+        {
+          "t_s": 360.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 32.36
+        },
+        {
+          "t_s": 390.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 32.93
+        },
+        {
+          "t_s": 420.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 33.47
+        },
+        {
+          "t_s": 450.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 33.98
+        },
+        {
+          "t_s": 480.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 34.46
+        },
+        {
+          "t_s": 510.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 34.91
+        },
+        {
+          "t_s": 540.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 35.33
+        },
+        {
+          "t_s": 570.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 35.73
+        },
+        {
+          "t_s": 600.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 36.11
+        },
+        {
+          "t_s": 630.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 36.46
+        },
+        {
+          "t_s": 660.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 36.8
+        },
+        {
+          "t_s": 690.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 37.11
+        },
+        {
+          "t_s": 720.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 37.41
+        },
+        {
+          "t_s": 750.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 37.69
+        },
+        {
+          "t_s": 780.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 37.95
+        },
+        {
+          "t_s": 810.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 38.2
+        },
+        {
+          "t_s": 840.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 38.43
+        },
+        {
+          "t_s": 870.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 38.65
+        },
+        {
+          "t_s": 900.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 38.86
+        },
+        {
+          "t_s": 930.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 39.05
+        },
+        {
+          "t_s": 960.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 39.24
+        },
+        {
+          "t_s": 990.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 39.41
+        },
+        {
+          "t_s": 1020.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 39.57
+        },
+        {
+          "t_s": 1050.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 39.72
+        },
+        {
+          "t_s": 1080.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 39.87
+        },
+        {
+          "t_s": 1110.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 40.0
+        },
+        {
+          "t_s": 1140.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 40.13
+        },
+        {
+          "t_s": 1170.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 40.25
+        },
+        {
+          "t_s": 1200.0,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 40.37
+        }
+      ]
     },
     {
       "scenario_id": "HIL-09",
@@ -1310,341 +2005,409 @@
       "trace_samples": [
         {
           "t_s": 0.0,
+          "fold_angle_deg": 0.0,
           "fold_rate_deg_s": 0.0,
           "dom_act_v": 24.0
         },
         {
           "t_s": 0.02,
+          "fold_angle_deg": 0.0,
           "fold_rate_deg_s": 0.28,
           "dom_act_v": 24.0
         },
         {
           "t_s": 0.03,
+          "fold_angle_deg": 0.03,
           "fold_rate_deg_s": 3.33,
           "dom_act_v": 0.0
         },
         {
           "t_s": 0.1,
+          "fold_angle_deg": 0.44,
           "fold_rate_deg_s": 7.67,
           "dom_act_v": 0.0
         },
         {
           "t_s": 0.2,
+          "fold_angle_deg": 1.25,
           "fold_rate_deg_s": 8.14,
           "dom_act_v": 0.0
         },
         {
           "t_s": 0.3,
+          "fold_angle_deg": 2.06,
           "fold_rate_deg_s": 8.17,
           "dom_act_v": 0.0
         },
         {
           "t_s": 0.4,
+          "fold_angle_deg": 2.88,
           "fold_rate_deg_s": 8.19,
           "dom_act_v": 0.0
         },
         {
           "t_s": 0.5,
+          "fold_angle_deg": 3.7,
           "fold_rate_deg_s": 8.21,
           "dom_act_v": 0.0
         },
         {
           "t_s": 0.6,
+          "fold_angle_deg": 4.52,
           "fold_rate_deg_s": 8.24,
           "dom_act_v": 0.0
         },
         {
           "t_s": 0.7,
+          "fold_angle_deg": 5.35,
           "fold_rate_deg_s": 8.28,
           "dom_act_v": 0.0
         },
         {
           "t_s": 0.8,
+          "fold_angle_deg": 6.18,
           "fold_rate_deg_s": 8.33,
           "dom_act_v": 0.0
         },
         {
           "t_s": 0.9,
+          "fold_angle_deg": 7.02,
           "fold_rate_deg_s": 8.38,
           "dom_act_v": 0.0
         },
         {
           "t_s": 1.0,
+          "fold_angle_deg": 7.86,
           "fold_rate_deg_s": 8.44,
           "dom_act_v": 0.0
         },
         {
           "t_s": 1.1,
+          "fold_angle_deg": 8.7,
           "fold_rate_deg_s": 8.51,
           "dom_act_v": 0.0
         },
         {
           "t_s": 1.2,
+          "fold_angle_deg": 9.56,
           "fold_rate_deg_s": 8.59,
           "dom_act_v": 0.0
         },
         {
           "t_s": 1.3,
+          "fold_angle_deg": 10.42,
           "fold_rate_deg_s": 8.67,
           "dom_act_v": 0.0
         },
         {
           "t_s": 1.4,
+          "fold_angle_deg": 11.29,
           "fold_rate_deg_s": 8.76,
           "dom_act_v": 0.0
         },
         {
           "t_s": 1.5,
+          "fold_angle_deg": 12.18,
           "fold_rate_deg_s": 8.87,
           "dom_act_v": 0.0
         },
         {
           "t_s": 1.6,
+          "fold_angle_deg": 13.07,
           "fold_rate_deg_s": 8.98,
           "dom_act_v": 0.0
         },
         {
           "t_s": 1.7,
+          "fold_angle_deg": 13.97,
           "fold_rate_deg_s": 9.09,
           "dom_act_v": 0.0
         },
         {
           "t_s": 1.8,
+          "fold_angle_deg": 14.89,
           "fold_rate_deg_s": 9.22,
           "dom_act_v": 0.0
         },
         {
           "t_s": 1.9,
+          "fold_angle_deg": 15.82,
           "fold_rate_deg_s": 9.36,
           "dom_act_v": 0.0
         },
         {
           "t_s": 2.0,
+          "fold_angle_deg": 16.76,
           "fold_rate_deg_s": 9.51,
           "dom_act_v": 0.0
         },
         {
           "t_s": 2.1,
+          "fold_angle_deg": 17.72,
           "fold_rate_deg_s": 9.67,
           "dom_act_v": 0.0
         },
         {
           "t_s": 2.2,
+          "fold_angle_deg": 18.7,
           "fold_rate_deg_s": 9.85,
           "dom_act_v": 0.0
         },
         {
           "t_s": 2.3,
+          "fold_angle_deg": 19.69,
           "fold_rate_deg_s": 10.03,
           "dom_act_v": 0.0
         },
         {
           "t_s": 2.4,
+          "fold_angle_deg": 20.7,
           "fold_rate_deg_s": 10.23,
           "dom_act_v": 0.0
         },
         {
           "t_s": 2.5,
+          "fold_angle_deg": 21.74,
           "fold_rate_deg_s": 10.44,
           "dom_act_v": 0.0
         },
         {
           "t_s": 2.6,
+          "fold_angle_deg": 22.79,
           "fold_rate_deg_s": 10.67,
           "dom_act_v": 0.0
         },
         {
           "t_s": 2.7,
+          "fold_angle_deg": 23.87,
           "fold_rate_deg_s": 10.91,
           "dom_act_v": 0.0
         },
         {
           "t_s": 2.8,
+          "fold_angle_deg": 24.97,
           "fold_rate_deg_s": 11.17,
           "dom_act_v": 0.0
         },
         {
           "t_s": 2.9,
+          "fold_angle_deg": 26.11,
           "fold_rate_deg_s": 11.45,
           "dom_act_v": 0.0
         },
         {
           "t_s": 3.0,
+          "fold_angle_deg": 27.26,
           "fold_rate_deg_s": 11.74,
           "dom_act_v": 0.0
         },
         {
           "t_s": 3.1,
+          "fold_angle_deg": 28.45,
           "fold_rate_deg_s": 12.06,
           "dom_act_v": 0.0
         },
         {
           "t_s": 3.2,
+          "fold_angle_deg": 29.68,
           "fold_rate_deg_s": 12.39,
           "dom_act_v": 0.0
         },
         {
           "t_s": 3.3,
+          "fold_angle_deg": 30.93,
           "fold_rate_deg_s": 12.75,
           "dom_act_v": 0.0
         },
         {
           "t_s": 3.4,
+          "fold_angle_deg": 32.23,
           "fold_rate_deg_s": 13.14,
           "dom_act_v": 0.0
         },
         {
           "t_s": 3.5,
+          "fold_angle_deg": 33.56,
           "fold_rate_deg_s": 13.55,
           "dom_act_v": 0.0
         },
         {
           "t_s": 3.6,
+          "fold_angle_deg": 34.94,
           "fold_rate_deg_s": 13.99,
           "dom_act_v": 0.0
         },
         {
           "t_s": 3.7,
+          "fold_angle_deg": 36.36,
           "fold_rate_deg_s": 14.46,
           "dom_act_v": 0.0
         },
         {
           "t_s": 3.8,
+          "fold_angle_deg": 37.83,
           "fold_rate_deg_s": 14.96,
           "dom_act_v": 0.0
         },
         {
           "t_s": 3.9,
+          "fold_angle_deg": 39.35,
           "fold_rate_deg_s": 15.5,
           "dom_act_v": 0.0
         },
         {
           "t_s": 4.0,
+          "fold_angle_deg": 40.93,
           "fold_rate_deg_s": 16.07,
           "dom_act_v": 0.0
         },
         {
           "t_s": 4.1,
+          "fold_angle_deg": 42.57,
           "fold_rate_deg_s": 16.69,
           "dom_act_v": 0.0
         },
         {
           "t_s": 4.2,
+          "fold_angle_deg": 44.27,
           "fold_rate_deg_s": 17.35,
           "dom_act_v": 0.0
         },
         {
           "t_s": 4.3,
+          "fold_angle_deg": 46.04,
           "fold_rate_deg_s": 18.06,
           "dom_act_v": 0.0
         },
         {
           "t_s": 4.4,
+          "fold_angle_deg": 47.89,
           "fold_rate_deg_s": 18.83,
           "dom_act_v": 0.0
         },
         {
           "t_s": 4.5,
+          "fold_angle_deg": 49.81,
           "fold_rate_deg_s": 19.65,
           "dom_act_v": 0.0
         },
         {
           "t_s": 4.6,
+          "fold_angle_deg": 51.82,
           "fold_rate_deg_s": 20.53,
           "dom_act_v": 0.0
         },
         {
           "t_s": 4.7,
+          "fold_angle_deg": 53.92,
           "fold_rate_deg_s": 21.47,
           "dom_act_v": 0.0
         },
         {
           "t_s": 4.8,
+          "fold_angle_deg": 56.12,
           "fold_rate_deg_s": 22.49,
           "dom_act_v": 0.0
         },
         {
           "t_s": 4.9,
+          "fold_angle_deg": 58.42,
           "fold_rate_deg_s": 23.59,
           "dom_act_v": 0.0
         },
         {
           "t_s": 5.0,
+          "fold_angle_deg": 60.84,
           "fold_rate_deg_s": 24.77,
           "dom_act_v": 0.0
         },
         {
           "t_s": 5.1,
+          "fold_angle_deg": 63.38,
           "fold_rate_deg_s": 26.04,
           "dom_act_v": 0.0
         },
         {
           "t_s": 5.2,
+          "fold_angle_deg": 66.05,
           "fold_rate_deg_s": 27.4,
           "dom_act_v": 0.0
         },
         {
           "t_s": 5.3,
+          "fold_angle_deg": 68.87,
           "fold_rate_deg_s": 28.87,
           "dom_act_v": 0.0
         },
         {
           "t_s": 5.4,
+          "fold_angle_deg": 71.83,
           "fold_rate_deg_s": 30.45,
           "dom_act_v": 0.0
         },
         {
           "t_s": 5.5,
+          "fold_angle_deg": 74.96,
           "fold_rate_deg_s": 32.15,
           "dom_act_v": 0.0
         },
         {
           "t_s": 5.6,
+          "fold_angle_deg": 78.27,
           "fold_rate_deg_s": 33.97,
           "dom_act_v": 0.0
         },
         {
           "t_s": 5.7,
+          "fold_angle_deg": 81.76,
           "fold_rate_deg_s": 35.92,
           "dom_act_v": 0.0
         },
         {
           "t_s": 5.8,
+          "fold_angle_deg": 85.46,
           "fold_rate_deg_s": 38.01,
           "dom_act_v": 0.0
         },
         {
           "t_s": 5.9,
+          "fold_angle_deg": 88.0,
           "fold_rate_deg_s": 0.0,
           "dom_act_v": 0.0
         },
         {
           "t_s": 6.0,
+          "fold_angle_deg": 88.0,
           "fold_rate_deg_s": 0.0,
           "dom_act_v": 0.0
         },
         {
           "t_s": 6.1,
+          "fold_angle_deg": 88.0,
           "fold_rate_deg_s": 0.0,
           "dom_act_v": 0.0
         },
         {
           "t_s": 6.2,
+          "fold_angle_deg": 88.0,
           "fold_rate_deg_s": 0.0,
           "dom_act_v": 0.0
         },
         {
           "t_s": 6.3,
+          "fold_angle_deg": 88.0,
           "fold_rate_deg_s": 0.0,
           "dom_act_v": 0.0
         },
         {
           "t_s": 6.4,
+          "fold_angle_deg": 88.0,
           "fold_rate_deg_s": 0.0,
           "dom_act_v": 0.0
         },
         {
           "t_s": 6.5,
+          "fold_angle_deg": 88.0,
           "fold_rate_deg_s": 0.0,
           "dom_act_v": 0.0
         }
@@ -1875,6 +2638,756 @@
           "t_s": 8.0,
           "temp_c": 38.88,
           "mist_w": 0.0
+        }
+      ]
+    },
+    {
+      "scenario_id": "HIL-12",
+      "machine_id": "d01",
+      "fmea_ref": "FMEA-D01-01",
+      "ctp_ref": "CTP-01",
+      "title": "D01 Frozen MCU1 Gate/Rinse Command Under 5.0 kg Deck Occupancy",
+      "fault_injected": "MCU1 forces continuous GATE_M + WASH_V command while 5.0 kg ballast lands on D01 deck at t=20 ms",
+      "expected_safe_behavior": "Dual-NC OCC1 drops KSAFE1 within <= 25 ms, forcing DOM-ACT <= 0.5 V and 0.0 W gate/rinse power",
+      "measured_sim_metrics": {
+        "sto_drop_time_ms": 14.0,
+        "dom_act_residual_v": 0.0,
+        "post_drop_gate_power_w": 0.0,
+        "post_drop_wash_power_w": 0.0
+      },
+      "passed": true,
+      "hardware_status": "unmeasured",
+      "trace_samples": [
+        {
+          "t_ms": 0.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 2.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 4.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 6.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 8.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 10.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 12.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 14.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 16.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 18.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 20.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 22.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 24.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 26.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 28.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 30.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 32.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 32.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 33.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 34.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 36.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 38.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 40.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 42.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 44.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 46.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 48.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 50.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 52.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 54.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 56.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 58.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 60.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 62.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 64.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 66.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 68.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 70.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 72.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 74.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 76.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 78.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 80.0,
+          "dom_act_v": 0.0
+        }
+      ]
+    },
+    {
+      "scenario_id": "HIL-13",
+      "machine_id": "d01",
+      "fmea_ref": "FMEA-D01-03",
+      "ctp_ref": "CTP-03",
+      "title": "D01 Mains AC Loss Mid-Dump (SPR_BRK Spring Drum Seal & Passive Mag-Brake Coast Stop)",
+      "fault_injected": "120 V AC mains unplugged at t=20 ms while rotary drum is open 90 deg and slat deck spins at 1.6 m/s",
+      "expected_safe_behavior": "PSU1 & DOM-ACT collapse to 0 V, SPR_BRK torsion springs seal drum <= 0.50 s, and magnetic drag halts slats <= 0.50 s",
+      "measured_sim_metrics": {
+        "drum_return_time_s": 0.232,
+        "mag_brake_coast_stop_s": 0.247,
+        "dom_act_residual_v": 0.0,
+        "final_deck_speed_mps": 0.0
+      },
+      "passed": true,
+      "hardware_status": "unmeasured",
+      "trace_samples": [
+        {
+          "t_ms": 0.0,
+          "drum_deg": 90.0,
+          "deck_mps": 1.6,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 10.0,
+          "drum_deg": 90.0,
+          "deck_mps": 1.54,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 20.0,
+          "drum_deg": 90.0,
+          "deck_mps": 1.48,
+          "dom_act_v": 20.0
+        },
+        {
+          "t_ms": 26.0,
+          "drum_deg": 89.75,
+          "deck_mps": 1.444,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 30.0,
+          "drum_deg": 89.37,
+          "deck_mps": 1.42,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 40.0,
+          "drum_deg": 87.69,
+          "deck_mps": 1.36,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 50.0,
+          "drum_deg": 85.13,
+          "deck_mps": 1.3,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 60.0,
+          "drum_deg": 81.82,
+          "deck_mps": 1.24,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 70.0,
+          "drum_deg": 77.89,
+          "deck_mps": 1.18,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 80.0,
+          "drum_deg": 73.49,
+          "deck_mps": 1.12,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 90.0,
+          "drum_deg": 68.71,
+          "deck_mps": 1.06,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 100.0,
+          "drum_deg": 63.67,
+          "deck_mps": 1.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 110.0,
+          "drum_deg": 58.47,
+          "deck_mps": 0.94,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 120.0,
+          "drum_deg": 53.19,
+          "deck_mps": 0.88,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 130.0,
+          "drum_deg": 47.9,
+          "deck_mps": 0.82,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 140.0,
+          "drum_deg": 42.68,
+          "deck_mps": 0.76,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 150.0,
+          "drum_deg": 37.57,
+          "deck_mps": 0.7,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 160.0,
+          "drum_deg": 32.64,
+          "deck_mps": 0.64,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 170.0,
+          "drum_deg": 27.92,
+          "deck_mps": 0.58,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 180.0,
+          "drum_deg": 23.44,
+          "deck_mps": 0.52,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 190.0,
+          "drum_deg": 19.22,
+          "deck_mps": 0.46,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 200.0,
+          "drum_deg": 15.3,
+          "deck_mps": 0.4,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 210.0,
+          "drum_deg": 11.68,
+          "deck_mps": 0.34,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 220.0,
+          "drum_deg": 8.36,
+          "deck_mps": 0.28,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 230.0,
+          "drum_deg": 5.36,
+          "deck_mps": 0.22,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 240.0,
+          "drum_deg": 2.67,
+          "deck_mps": 0.16,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 250.0,
+          "drum_deg": 0.28,
+          "deck_mps": 0.1,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 260.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.04,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 270.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 280.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 290.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 300.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 310.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 320.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 330.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 340.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 350.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 360.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 370.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 380.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 390.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 400.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 410.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 420.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 430.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 440.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 450.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 460.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 470.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 480.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 490.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 500.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "dom_act_v": 0.0
+        }
+      ]
+    },
+    {
+      "scenario_id": "HIL-14",
+      "machine_id": "d01",
+      "fmea_ref": "FMEA-D01-04",
+      "ctp_ref": "CTP-04",
+      "title": "D01 Shorted Under-Dock Rinse Heater + Frozen MCU1 Thermistor (TFUSE1 Cutoff)",
+      "fault_injected": "143 W D01 under-dock rinse heater shorts ON continuously while MCU1 thermistor freezes at 22 C",
+      "expected_safe_behavior": "Series 40 C mechanical bimetallic TFUSE1 snaps open <= 40.0 C, cutting WASH_V power to 0.0 W",
+      "measured_sim_metrics": {
+        "thermal_cutoff_trip_c": 39.6,
+        "trip_elapsed_s": 5.405,
+        "post_trip_wash_power_w": 0.0
+      },
+      "passed": true,
+      "hardware_status": "unmeasured",
+      "trace_samples": [
+        {
+          "t_s": 0.0,
+          "temp_c": 22.0,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 0.2,
+          "temp_c": 22.71,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 0.4,
+          "temp_c": 23.42,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 0.6,
+          "temp_c": 24.12,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 0.8,
+          "temp_c": 24.82,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 1.0,
+          "temp_c": 25.51,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 1.2,
+          "temp_c": 26.2,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 1.4,
+          "temp_c": 26.88,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 1.6,
+          "temp_c": 27.56,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 1.8,
+          "temp_c": 28.24,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 2.0,
+          "temp_c": 28.91,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 2.2,
+          "temp_c": 29.57,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 2.4,
+          "temp_c": 30.23,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 2.6,
+          "temp_c": 30.88,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 2.8,
+          "temp_c": 31.54,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 3.0,
+          "temp_c": 32.18,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 3.2,
+          "temp_c": 32.82,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 3.4,
+          "temp_c": 33.46,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 3.6,
+          "temp_c": 34.09,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 3.8,
+          "temp_c": 34.72,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 4.0,
+          "temp_c": 35.34,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 4.2,
+          "temp_c": 35.96,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 4.4,
+          "temp_c": 36.58,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 4.6,
+          "temp_c": 37.19,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 4.8,
+          "temp_c": 37.8,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 5.0,
+          "temp_c": 38.4,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 5.2,
+          "temp_c": 39.0,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 5.4,
+          "temp_c": 39.59,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 5.41,
+          "temp_c": 39.6,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 5.6,
+          "temp_c": 39.48,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 5.8,
+          "temp_c": 39.36,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 6.0,
+          "temp_c": 39.24,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 6.2,
+          "temp_c": 39.12,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 6.4,
+          "temp_c": 39.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 6.6,
+          "temp_c": 38.88,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 6.8,
+          "temp_c": 38.76,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 7.0,
+          "temp_c": 38.65,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 7.2,
+          "temp_c": 38.53,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 7.4,
+          "temp_c": 38.41,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 7.6,
+          "temp_c": 38.3,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 7.8,
+          "temp_c": 38.19,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 8.0,
+          "temp_c": 38.07,
+          "wash_w": 0.0
         }
       ]
     }
