@@ -1,0 +1,1847 @@
+"""Zero-dependency D02 & D05 build manual, wiring harness/linkage & shop checklist compiler.
+
+Compiles & strictly validates from the tracked engineering ledgers
+(sub-bom.json, safety-wiring.json, dxf-pack.json, bench-prototype-pack.json,
+printable-stl-pack.json, and bench_logs/{d02,d05}_ctp_template.json):
+  - machines/d02/build-manual.json & machines/d05/build-manual.json
+  - docs/manuals/d02_harness_diagram.svg & docs/manuals/d05_linkage_diagram.svg
+  - docs/D02_BUILD_AND_WIRING_MANUAL.md & docs/D05_BUILD_AND_WIRING_MANUAL.md
+  - docs/D02_SHOP_CHECKLIST.md & docs/D05_SHOP_CHECKLIST.md
+
+Honest Status Boundary: all outputs strictly retain simulation_only=true,
+physical_operation_authorized=false, manufacturing_release=false,
+human_review_required=true, veterinary_or_animal_tested=false,
+hardware_status="unmeasured", and bench_measurements=[].
+"""
+
+from __future__ import annotations
+
+import argparse
+import html
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from typing import Any
+
+from dog_machines.bench_intake import build_blank_intake_template, grade_bench_record
+from dog_machines.bench_pack import validate_all_bench_packs
+from dog_machines.ledger import (
+    loads_strict_json,
+    repo_root_from_module,
+    validate_no_currency,
+    validate_no_host_paths,
+    write_json_clean,
+)
+from dog_machines.printable_stls import validate_tracked_printable_pack
+from dog_machines.schemas import (
+    BUILD_MANUAL_SCHEMA,
+    REQUIRED_STATUS_BOUNDARY,
+    SchemaValidationError,
+    require_finite_num,
+    require_strict_int,
+    validate_status_boundary,
+)
+from dog_machines.test_rig import RIG_FIXTURE_SPECS
+
+BUILD_MANUAL_MACHINES: tuple[str, ...] = ("d02", "d05")
+
+# Conservative UL 1015 / UL 2464 enclosed chassis-wiring ampacity (A) at 40 C ambient
+AWG_AMPACITY_A: dict[int, float] = {
+    14: 20.0,
+    16: 16.0,
+    18: 12.0,
+    20: 7.5,
+    22: 5.0,
+    24: 2.5,
+}
+
+# Pre-defined instrument kits mapped to each CTP protocol
+_D02_CTP_INSTRUMENTS: dict[str, str] = {
+    "CTP-01": "2-channel digital storage oscilloscope or optical drop timer (<= 1 ms res), True-RMS multimeter, calibrated 5.0 kg deadweight",
+    "CTP-02": "Stepped 3.0/3.5/4.0 mm paw-pinch gauge + 12 mm probe spine (paw_pinch_go_nogo_gauge), feeler gauge set",
+    "CTP-03": "Chalk/tape belt-travel index scale (1 mm res), high-speed phone/optical timer, GFCI switched outlet",
+    "CTP-04": "Calibrated K-type thermocouple meter (+/- 0.5 C), 500 mL graduated cylinder + saline water, cobalt-chloride moisture strips in PSU bay",
+    "CTP-05": "Calibrated vane/hot-wire anemometer (0.05 m/s res), theatrical/HVAC smoke pencil",
+    "CTP-06": "Calibrated 67.5 kg deadweights (1.5x max dog mass), digital inclinometer (+/- 0.1 deg), 150 N push-pull force gauge, straightedge",
+}
+
+_D05_CTP_INSTRUMENTS: dict[str, str] = {
+    "CTP-01": "Calibrated 5.0 kg deadweight, 200 N crane scale / force gauge + pedal_abuse_load_adapter, digital angle gauge (<= 0.2 deg res)",
+    "CTP-02": "Stepped 3.0/3.5/4.0 mm paw-pinch gauge + 12 mm probe spine (paw_pinch_go_nogo_gauge), feeler gauge set",
+    "CTP-03": "Optical/stopwatch timer (0.01 s res) on sto_drop_timer_mount, 0.1 mm feeler strip for EPDM perimeter gasket check",
+    "CTP-04": "500 mL graduated cylinder + dyed water, dry blotting paper beneath birch/stainless drip tray perimeter",
+    "CTP-05": "Millimeter depth ruler (1 mm res) for U-trap water seal head, manual charcoal cassette removal check",
+    "CTP-06": "Calibrated 67.5 kg deadweights, digital inclinometer (+/- 0.1 deg), K-type thermocouple meter (+/- 0.5 C), 20 min timer + spin driver",
+}
+
+
+def _wire(
+    *,
+    wire_id: str,
+    net_id: str,
+    from_component: str,
+    from_terminal: str,
+    via_terminal_block: str,
+    to_component: str,
+    to_terminal: str,
+    awg: int,
+    circuit_max_current_a: float,
+    fuse_id: str,
+    fuse_rating_a: float,
+    insulation_color: str,
+    termination: str,
+    routing_note: str,
+) -> dict[str, Any]:
+    return {
+        "wire_id": wire_id,
+        "net_id": net_id,
+        "from_component": from_component,
+        "from_terminal": from_terminal,
+        "via_terminal_block": via_terminal_block,
+        "to_component": to_component,
+        "to_terminal": to_terminal,
+        "awg": awg,
+        "ampacity_a": AWG_AMPACITY_A[awg],
+        "circuit_max_current_a": round(circuit_max_current_a, 2),
+        "fuse_id": fuse_id,
+        "fuse_rating_a": round(fuse_rating_a, 2),
+        "insulation_color": insulation_color,
+        "termination": termination,
+        "routing_note": routing_note,
+    }
+
+
+def _linkage(
+    *,
+    linkage_id: str,
+    net_id: str,
+    from_component: str,
+    to_component: str,
+    mechanism: str,
+    preload_or_clearance: str,
+    tolerance_ref: str,
+    fastener_ref: str,
+    verification_note: str,
+) -> dict[str, Any]:
+    return {
+        "linkage_id": linkage_id,
+        "net_id": net_id,
+        "from_component": from_component,
+        "to_component": to_component,
+        "mechanism": mechanism,
+        "preload_or_clearance": preload_or_clearance,
+        "tolerance_ref": tolerance_ref,
+        "fastener_ref": fastener_ref,
+        "verification_note": verification_note,
+    }
+
+
+def _joint_ref(joints_by_id: dict[str, dict[str, Any]], joint_id: str) -> dict[str, Any]:
+    j = joints_by_id[joint_id]
+    return {
+        "joint_id": j["joint_id"],
+        "fastener_callout": j["fastener_callout"],
+        "qty": int(j["qty"]),
+        "recommended_torque_nm": float(j["recommended_torque_nm"]),
+        "location": j["location"],
+    }
+
+
+def _stack_ref(stacks_by_id: dict[str, dict[str, Any]], stack_id: str) -> dict[str, Any]:
+    s = stacks_by_id[stack_id]
+    return {
+        "stack_id": s["stack_id"],
+        "title": s["title"],
+        "nominal_mm": float(s["nominal_mm"]),
+        "wc_range_mm": list(s["wc_range_mm"]),
+        "allowed_range_mm": list(s["allowed_range_mm"]),
+    }
+
+
+def _load_shared_context(repo_root: Path) -> dict[str, Any]:
+    # validate_all_bench_packs strictly verifies profiles, sub-BOMs, safety-wiring & DXF packs in one pass
+    packs_all = validate_all_bench_packs(repo_root)
+    sub_boms = {
+        mid: loads_strict_json(repo_root / "machines" / mid / "sub-bom.json")
+        for mid in BUILD_MANUAL_MACHINES
+    }
+    safety_all = {
+        mid: loads_strict_json(repo_root / "machines" / mid / "safety-wiring.json")
+        for mid in BUILD_MANUAL_MACHINES
+    }
+    dxf_all = {
+        mid: loads_strict_json(repo_root / "machines" / mid / "dxf-pack.json")
+        for mid in BUILD_MANUAL_MACHINES
+    }
+    printables = validate_tracked_printable_pack(repo_root)
+    intake_templates: dict[str, dict[str, Any]] = {}
+    for mid in BUILD_MANUAL_MACHINES:
+        expected = build_blank_intake_template(
+            mid, repo_root, safety_all=safety_all, packs_all=packs_all
+        )
+        tpath = repo_root / "bench_logs" / f"{mid}_ctp_template.json"
+        if not tpath.exists():
+            raise SchemaValidationError(f"Missing {tpath}")
+        actual = loads_strict_json(tpath)
+        if actual != expected:
+            raise SchemaValidationError(f"{tpath} drifted from canonical bench_intake template")
+        grade_bench_record(actual, repo_root, canonical=expected)
+        intake_templates[mid] = actual
+    return {
+        "sub_boms": sub_boms,
+        "safety_all": safety_all,
+        "dxf_all": dxf_all,
+        "packs_all": packs_all,
+        "printables": printables,
+        "intake_templates": intake_templates,
+    }
+
+
+def _fixtures_for_protocol(machine_id: str, test_id: str) -> list[str]:
+    out: list[str] = []
+    for spec in RIG_FIXTURE_SPECS:
+        if test_id not in spec.protocols:
+            continue
+        if machine_id == "d02" and spec.part_name == "pedal_abuse_load_adapter":
+            continue
+        if machine_id == "d02" and test_id == "CTP-06" and spec.part_name == "thermal_and_splash_probe_bracket":
+            continue
+        if machine_id == "d05" and test_id == "CTP-01" and spec.part_name == "sto_drop_timer_mount":
+            continue
+        out.append(spec.part_name)
+    return out
+
+
+def _build_shop_checklist_data(
+    machine_id: str,
+    intake_template: dict[str, Any],
+) -> list[dict[str, Any]]:
+    inst_map = _D02_CTP_INSTRUMENTS if machine_id == "d02" else _D05_CTP_INSTRUMENTS
+    out: list[dict[str, Any]] = []
+    for proto in intake_template["protocols"]:
+        tid = str(proto["test_id"])
+        out.append(
+            {
+                "test_id": tid,
+                "title": str(proto["title"]),
+                "target_criteria": str(proto["target_criteria"]),
+                "verified_components": list(proto["verified_components"]),
+                "rig_fixtures": _fixtures_for_protocol(machine_id, tid),
+                "calibrated_instruments": inst_map[tid],
+                "metrics": [
+                    {
+                        "metric_id": m["metric_id"],
+                        "label": m["label"],
+                        "kind": m["kind"],
+                        "unit": m["unit"],
+                        "limit": m["limit"],
+                    }
+                    for m in proto["metrics"]
+                ],
+                "hardware_status": "unmeasured",
+            }
+        )
+    return out
+
+
+def _build_d02_manual(ctx: dict[str, Any]) -> dict[str, Any]:
+    pack = ctx["packs_all"]["d02"]
+    safety = ctx["safety_all"]["d02"]
+    dxf = ctx["dxf_all"]["d02"]
+    sub_bom = ctx["sub_boms"]["d02"]
+    printables = [p["part_name"] for p in ctx["printables"]["parts"] if p["machine_id"] == "d02"]
+    intake = ctx["intake_templates"]["d02"]
+
+    joints_by_id = {j["joint_id"]: j for j in pack["fastener_joints"]}
+    stacks_by_id = {s["stack_id"]: s for s in pack["tolerance_stackups"]}
+
+    terminal_blocks = [
+        {
+            "block_id": "TB1",
+            "title": "Isolated Mains AC Input Strip (IP54 Barriered, Qualified Review Required)",
+            "domain_id": "DOM-SUPPLY",
+            "voltage_rating": "120 V AC GFCI-protected upstream only -> F1 5 A fuse -> IEC Class II PSU",
+            "color_code": "Gray / Barriered AC Cover",
+            "terminals": [
+                {"terminal": "TB1:1", "signal": "AC-L (via F1 5 A slow-blow)", "connected_wires": ["W-D02-01"]},
+                {"terminal": "TB1:2", "signal": "AC-N (return to GFCI cord)", "connected_wires": ["W-D02-02"]},
+            ],
+        },
+        {
+            "block_id": "TB2",
+            "title": "Unswitched 24 V DC SELV Main Bus, Continuous Odor Rail & LPS Logic Feed",
+            "domain_id": "DOM-SUPPLY",
+            "voltage_rating": "24 V DC SELV (UL 62368-1 ES1, 12 A max) + < 100 VA UL Class 2 / LPS 5 V logic tap",
+            "color_code": "Amber (+24 V) / Blue (0 V)",
+            "terminals": [
+                {"terminal": "TB2:1", "signal": "+24 V Main Bus (via F2 15 A)", "connected_wires": ["W-D02-03"]},
+                {"terminal": "TB2:2", "signal": "0 V SELV Common", "connected_wires": ["W-D02-04"]},
+                {"terminal": "TB2:3", "signal": "+24 V Continuous Odor Fan (via F3 3 A)", "connected_wires": ["W-D02-05"]},
+                {"terminal": "TB2:4", "signal": "0 V Odor Fan Return", "connected_wires": ["W-D02-06"]},
+                {"terminal": "TB2:5", "signal": "+24 V Hardware-STO Chain Supply (via F5 1 A)", "connected_wires": ["W-D02-07"]},
+                {"terminal": "TB2:6", "signal": "Isolated 5 V LPS Command Bus (via F4 0.5 A)", "connected_wires": ["W-D02-18"]},
+            ],
+        },
+        {
+            "block_id": "TB3",
+            "title": "Zero-Software Hardware-STO Dual-Channel Interlock Strip (OCC1 + PAW1 -> KSAFE1)",
+            "domain_id": "DOM-STO",
+            "voltage_rating": "24 V DC 1 A fused dual-channel NC safety loop (strictly isolated from MCU1)",
+            "color_code": "Crimson / Safety Red",
+            "terminals": [
+                {"terminal": "TB3:1", "signal": "STO +24 V Feed -> OCC1 Ch1/Ch2 NC In", "connected_wires": ["W-D02-07"]},
+                {"terminal": "TB3:2", "signal": "OCC1 Ch1 NC Return -> KSAFE1 S11/S12", "connected_wires": ["W-D02-08"]},
+                {"terminal": "TB3:3", "signal": "OCC1 Ch2 NC Return -> KSAFE1 S21", "connected_wires": ["W-D02-09"]},
+                {"terminal": "TB3:4", "signal": "PAW1 Apron/E-Stop NC Series -> KSAFE1 S22/A1", "connected_wires": ["W-D02-10"]},
+            ],
+        },
+        {
+            "block_id": "TB4",
+            "title": "KSAFE1-Switched Actuator & TFUSE1-Protected Washdown Bus (DOM-ACT)",
+            "domain_id": "DOM-ACT",
+            "voltage_rating": "24 V DC SELV switched upstream by KSAFE1 NO contacts (0 V when OCC1/PAW1 open)",
+            "color_code": "Sky Blue (+24 V Switched) / Dark Blue (0 V)",
+            "terminals": [
+                {"terminal": "TB4:1", "signal": "Switched Belt +24 V (via F6 10 A)", "connected_wires": ["W-D02-11"]},
+                {"terminal": "TB4:2", "signal": "Belt 0 V Return", "connected_wires": ["W-D02-12"]},
+                {"terminal": "TB4:3", "signal": "Switched Scraper +24 V (via F7 5 A)", "connected_wires": ["W-D02-13"]},
+                {"terminal": "TB4:4", "signal": "Scraper 0 V Return", "connected_wires": ["W-D02-14"]},
+                {"terminal": "TB4:5", "signal": "Switched Wash Feed -> TFUSE1 40 C Cutoff (via F8 10 A)", "connected_wires": ["W-D02-15"]},
+                {"terminal": "TB4:6", "signal": "Wash Heater/Solenoid 0 V Return", "connected_wires": ["W-D02-17"]},
+            ],
+        },
+    ]
+
+    wiring_harness = [
+        _wire(
+            wire_id="W-D02-01",
+            net_id="NET-D02-PWR",
+            from_component="AC_GFCI",
+            from_terminal="L",
+            via_terminal_block="TB1:1",
+            to_component="PSU1",
+            to_terminal="AC-L",
+            awg=16,
+            circuit_max_current_a=2.5,
+            fuse_id="F1",
+            fuse_rating_a=5.0,
+            insulation_color="Black (UL 1015 600V)",
+            termination="1.5 mm^2 insulated bootlace ferrule",
+            routing_note="Keep strictly inside IP54 barriered mains compartment; >= 8 mm creepage from SELV.",
+        ),
+        _wire(
+            wire_id="W-D02-02",
+            net_id="NET-D02-PWR",
+            from_component="AC_GFCI",
+            from_terminal="N",
+            via_terminal_block="TB1:2",
+            to_component="PSU1",
+            to_terminal="AC-N",
+            awg=16,
+            circuit_max_current_a=2.5,
+            fuse_id="F1",
+            fuse_rating_a=5.0,
+            insulation_color="White (UL 1015 600V)",
+            termination="1.5 mm^2 insulated bootlace ferrule",
+            routing_note="Route paired with W-D02-01 inside strain-relieved mains gland.",
+        ),
+        _wire(
+            wire_id="W-D02-03",
+            net_id="NET-D02-PWR",
+            from_component="PSU1",
+            from_terminal="+24V",
+            via_terminal_block="TB2:1",
+            to_component="KSAFE1",
+            to_terminal="13/23/33",
+            awg=14,
+            circuit_max_current_a=12.0,
+            fuse_id="F2",
+            fuse_rating_a=15.0,
+            insulation_color="Brown/Red (SELV +24V)",
+            termination="2.5 mm^2 insulated bootlace ferrule + bridge bar",
+            routing_note="Main SELV feeder sized >= 1.25x 12 A PSU rating (20 A ampacity) and >= 15 A F2 fuse.",
+        ),
+        _wire(
+            wire_id="W-D02-04",
+            net_id="NET-D02-PWR",
+            from_component="PSU1",
+            from_terminal="0V",
+            via_terminal_block="TB2:2",
+            to_component="KSAFE1",
+            to_terminal="A2",
+            awg=14,
+            circuit_max_current_a=12.0,
+            fuse_id="F2",
+            fuse_rating_a=15.0,
+            insulation_color="Blue (SELV 0V)",
+            termination="2.5 mm^2 insulated bootlace ferrule",
+            routing_note="Star-point 0 V common return tying PSU1 to TB2 distribution rail and KSAFE1 A2.",
+        ),
+        _wire(
+            wire_id="W-D02-05",
+            net_id="NET-D02-FAN",
+            from_component="PSU1",
+            from_terminal="+24V_BUS",
+            via_terminal_block="TB2:3",
+            to_component="FAN1",
+            to_terminal="+24V",
+            awg=18,
+            circuit_max_current_a=1.2,
+            fuse_id="F3",
+            fuse_rating_a=3.0,
+            insulation_color="Orange (Continuous Odor)",
+            termination="1.0 mm^2 insulated ferrule + IP67 Deutsch DT-2",
+            routing_note="Unswitched continuous 28 W odor rail; remains active when KSAFE1 opens on occupancy.",
+        ),
+        _wire(
+            wire_id="W-D02-06",
+            net_id="NET-D02-FAN",
+            from_component="FAN1",
+            from_terminal="0V",
+            via_terminal_block="TB2:4",
+            to_component="PSU1",
+            to_terminal="0V_BUS",
+            awg=18,
+            circuit_max_current_a=1.2,
+            fuse_id="F3",
+            fuse_rating_a=3.0,
+            insulation_color="Blue/White",
+            termination="1.0 mm^2 insulated ferrule + IP67 Deutsch DT-2",
+            routing_note="Route along rear dry cable duct clear of washdown spray zone.",
+        ),
+        _wire(
+            wire_id="W-D02-07",
+            net_id="NET-D02-OCC",
+            from_component="PSU1",
+            from_terminal="+24V_STO",
+            via_terminal_block="TB3:1",
+            to_component="OCC1",
+            to_terminal="CH1_CH2_NC_IN",
+            awg=20,
+            circuit_max_current_a=0.2,
+            fuse_id="F5",
+            fuse_rating_a=1.0,
+            insulation_color="Red/Yellow (STO Feed)",
+            termination="0.5 mm^2 insulated ferrule + splash-sealed 4-pin M12",
+            routing_note="Feeds all 4 corner load-cell NC safety relays inside d02_load_cell_isolation_mount.",
+        ),
+        _wire(
+            wire_id="W-D02-08",
+            net_id="NET-D02-OCC",
+            from_component="OCC1",
+            from_terminal="CH1_NC_OUT",
+            via_terminal_block="TB3:2",
+            to_component="KSAFE1",
+            to_terminal="S11/S12",
+            awg=20,
+            circuit_max_current_a=0.2,
+            fuse_id="F5",
+            fuse_rating_a=1.0,
+            insulation_color="Red/Yellow (STO Ch1)",
+            termination="0.5 mm^2 insulated ferrule",
+            routing_note="Redundant STO channel 1; opens passively whenever >= 5 kg dog stands on deck.",
+        ),
+        _wire(
+            wire_id="W-D02-09",
+            net_id="NET-D02-OCC",
+            from_component="OCC1",
+            from_terminal="CH2_NC_OUT",
+            via_terminal_block="TB3:3",
+            to_component="KSAFE1",
+            to_terminal="S21",
+            awg=20,
+            circuit_max_current_a=0.2,
+            fuse_id="F5",
+            fuse_rating_a=1.0,
+            insulation_color="Red/Violet (STO Ch2)",
+            termination="0.5 mm^2 insulated ferrule",
+            routing_note="Cross-fault monitored second NC channel; physically separated from Ch1 sleeve.",
+        ),
+        _wire(
+            wire_id="W-D02-10",
+            net_id="NET-D02-INT2",
+            from_component="PAW1",
+            from_terminal="ESTOP_APRON_NC",
+            via_terminal_block="TB3:4",
+            to_component="KSAFE1",
+            to_terminal="S22/A1",
+            awg=20,
+            circuit_max_current_a=0.2,
+            fuse_id="F5",
+            fuse_rating_a=1.0,
+            insulation_color="Red/Black (E-Stop/Apron)",
+            termination="0.5 mm^2 insulated ferrule",
+            routing_note="Series front/rear roller apron NC + latching E-stop mushroom dropping KSAFE1 coil.",
+        ),
+        _wire(
+            wire_id="W-D02-11",
+            net_id="NET-D02-ACT1",
+            from_component="KSAFE1",
+            from_terminal="14",
+            via_terminal_block="TB4:1",
+            to_component="BELT_M",
+            to_terminal="+24V",
+            awg=16,
+            circuit_max_current_a=6.0,
+            fuse_id="F6",
+            fuse_rating_a=10.0,
+            insulation_color="Sky Blue (Switched Belt)",
+            termination="1.5 mm^2 insulated ferrule + IP67 XT60/Deutsch",
+            routing_note="STO-gated belt motor & spring-brake release supply; reads 0 V when KSAFE1 drops.",
+        ),
+        _wire(
+            wire_id="W-D02-12",
+            net_id="NET-D02-ACT1",
+            from_component="BELT_M",
+            from_terminal="0V",
+            via_terminal_block="TB4:2",
+            to_component="PSU1",
+            to_terminal="0V_BUS",
+            awg=16,
+            circuit_max_current_a=6.0,
+            fuse_id="F6",
+            fuse_rating_a=10.0,
+            insulation_color="Dark Blue (Actuator 0V)",
+            termination="1.5 mm^2 insulated ferrule",
+            routing_note="Twisted with W-D02-11 to minimize brushless EMI.",
+        ),
+        _wire(
+            wire_id="W-D02-13",
+            net_id="NET-D02-ACT2",
+            from_component="KSAFE1",
+            from_terminal="24",
+            via_terminal_block="TB4:3",
+            to_component="SCRP_M",
+            to_terminal="+24V",
+            awg=18,
+            circuit_max_current_a=2.5,
+            fuse_id="F7",
+            fuse_rating_a=5.0,
+            insulation_color="Cyan (Switched Scraper)",
+            termination="1.0 mm^2 insulated ferrule + IP67 2-pin",
+            routing_note="STO-gated under-deck solid-waste scraper supply; 0 V whenever deck occupied.",
+        ),
+        _wire(
+            wire_id="W-D02-14",
+            net_id="NET-D02-ACT2",
+            from_component="SCRP_M",
+            from_terminal="0V",
+            via_terminal_block="TB4:4",
+            to_component="PSU1",
+            to_terminal="0V_BUS",
+            awg=18,
+            circuit_max_current_a=2.5,
+            fuse_id="F7",
+            fuse_rating_a=5.0,
+            insulation_color="Dark Blue (Actuator 0V)",
+            termination="1.0 mm^2 insulated ferrule",
+            routing_note="Drip-loop before entering dry side wiring channel.",
+        ),
+        _wire(
+            wire_id="W-D02-15",
+            net_id="NET-D02-THERM",
+            from_component="KSAFE1",
+            from_terminal="34",
+            via_terminal_block="TB4:5",
+            to_component="TFUSE1",
+            to_terminal="IN",
+            awg=16,
+            circuit_max_current_a=6.5,
+            fuse_id="F8",
+            fuse_rating_a=10.0,
+            insulation_color="Crimson (Heater Feed)",
+            termination="1.5 mm^2 high-temp PTFE ferrule + ceramic crimp",
+            routing_note="Feeds series 40 C mechanical bimetallic cutoff clamped directly to wash manifold.",
+        ),
+        _wire(
+            wire_id="W-D02-16",
+            net_id="NET-D02-ACT3",
+            from_component="TFUSE1",
+            from_terminal="OUT",
+            via_terminal_block="TB4:5",
+            to_component="WASH_V",
+            to_terminal="+24V_HEATER_SOL",
+            awg=16,
+            circuit_max_current_a=6.5,
+            fuse_id="F8",
+            fuse_rating_a=10.0,
+            insulation_color="Crimson/White (Thermal-Gated)",
+            termination="1.5 mm^2 high-temp PTFE ferrule + IP67 2-pin",
+            routing_note="Strictly downstream of TFUSE1; mechanical bimetallic open kills 140 W heater <= 40 C.",
+        ),
+        _wire(
+            wire_id="W-D02-17",
+            net_id="NET-D02-ACT3",
+            from_component="WASH_V",
+            from_terminal="0V",
+            via_terminal_block="TB4:6",
+            to_component="PSU1",
+            to_terminal="0V_BUS",
+            awg=16,
+            circuit_max_current_a=6.5,
+            fuse_id="F8",
+            fuse_rating_a=10.0,
+            insulation_color="Dark Blue (Actuator 0V)",
+            termination="1.5 mm^2 high-temp PTFE ferrule",
+            routing_note="Route inside silicone sleeve above sloped sump pan rim.",
+        ),
+        _wire(
+            wire_id="W-D02-18",
+            net_id="NET-D02-CMD",
+            from_component="MCU1",
+            from_terminal="OPTO_TX",
+            via_terminal_block="TB2:6",
+            to_component="BELT_M",
+            to_terminal="EN_PWM_IN",
+            awg=22,
+            circuit_max_current_a=0.05,
+            fuse_id="F4",
+            fuse_rating_a=0.5,
+            insulation_color="Slate Gray (Shielded Twisted Pair)",
+            termination="0.34 mm^2 insulated ferrule + JST-XH",
+            routing_note="Non-safety 5 V LPS command only; zero connection to KSAFE1 or TB3 STO channels.",
+        ),
+    ]
+
+    mechanical_linkages = [
+        _linkage(
+            linkage_id="LK-D02-01",
+            net_id="NET-D02-PASS",
+            from_component="BELT_M",
+            to_component="SPR_BRK",
+            mechanism="8.0 N*m electromagnetic spring-applied fail-safe brake keyed onto rear Ø20 mm 304 SS drive shaft",
+            preload_or_clearance="0.30 mm air gap energized; 8.0 N*m holding torque at 0 V (21.6 mm analytical stop from 0.45 m/s)",
+            tolerance_ref="TS-D02-02",
+            fastener_ref="FJ-D02-01",
+            verification_note="Verify shaft locks solid by hand at 0 V and halts <= 50.0 mm on CTP-03 mains plug pull.",
+        ),
+    ]
+
+    pre_power_safety_gates = [
+        {
+            "gate_id": "PPG-D02-01",
+            "title": "Mains-to-SELV & Chassis Isolation Check (Power OFF)",
+            "instrument": "Calibrated multimeter (Ohm / continuity mode, AC cord unplugged)",
+            "check_procedure": "Measure resistance between TB1:1/TB1:2 (AC-L/N) and TB2:1/TB2:2 (+24 V / 0 V SELV) and aluminum chassis.",
+            "pass_criterion": "Open circuit (> 10 MOhm); zero continuity between mains AC and SELV or chassis.",
+        },
+        {
+            "gate_id": "PPG-D02-02",
+            "title": "Zero MCU1-to-KSAFE1 Wiring Isolation Proof",
+            "instrument": "Multimeter continuity + visual wire-tag trace",
+            "check_procedure": "Verify zero continuity between MCU1 outputs (TB2:6 / W-D02-18) and KSAFE1 terminals A1, A2, S11, S12, S21, S22.",
+            "pass_criterion": "Open circuit (> 1 MOhm); MCU1 has zero electrical path to energize or bypass KSAFE1.",
+        },
+        {
+            "gate_id": "PPG-D02-03",
+            "title": "Dual-Channel OCC1 & PAW1 NC Interlock Open-on-Trip Check",
+            "instrument": "Multimeter continuity across TB3:1-TB3:2 (Ch1) and TB3:1-TB3:4 (Ch2)",
+            "check_procedure": "Confirm < 1.0 Ohm closed when unloaded; place 5.0 kg ballast on deck (OCC1) and press E-stop/apron (PAW1) individually.",
+            "pass_criterion": "Both Ch1 and Ch2 open cleanly (> 1 MOhm) under 5.0 kg deck ballast or E-stop/apron trip.",
+        },
+        {
+            "gate_id": "PPG-D02-04",
+            "title": "Series 40 C Mechanical TFUSE1 Continuity & Non-Bypass Audit",
+            "instrument": "Multimeter continuity + physical trace of W-D02-15/W-D02-16",
+            "check_procedure": "Unplug TFUSE1 quick-disconnect and check continuity from TB4:5 (KSAFE1:34) to WASH_V:+24V.",
+            "pass_criterion": "Open circuit when TFUSE1 is lifted; confirms rinse heater cannot bypass mechanical thermal cutoff.",
+        },
+        {
+            "gate_id": "PPG-D02-05",
+            "title": "Fuse Rating & Polarity Pre-Energization Audit",
+            "instrument": "Visual inspection + multimeter diode/ohm check across TB2/TB4",
+            "check_procedure": "Verify F1=5A, F2=15A, F3=3A, F4=0.5A, F5=1A, F6=10A, F7=5A, F8=10A seated and > 100 Ohm between +24V and 0V rails.",
+            "pass_criterion": "All 8 branch fuses match schedule and zero dead-short on +24 V SELV or switched actuator buses.",
+        },
+    ]
+
+    assembly_stages = [
+        {
+            "stage_num": 1,
+            "stage_id": "STG-D02-01",
+            "title": "Chassis Skirts, Sloped 304 SS Sump Pan & Rev C Under-Belt Rail Frame",
+            "dxf_plates": ["d02_side_chassis_plate", "d02_sump_drip_pan"],
+            "printable_parts": ["d02_underbelt_glide_rail_clip"],
+            "fastener_joints": [_joint_ref(joints_by_id, "FJ-D02-01")],
+            "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D02-06")],
+            "instructions": [
+                "Inspect both 6 mm 6061-T6 side chassis skirts (d02_side_chassis_plate.dxf) for clean 1118.0 mm-spaced Ø47 mm H7 drum bores and Y=-64 (Z=34..118 mm) drawer cutout.",
+                "Bolt skirts to the 2 mm 304 SS sloped sump pan (d02_sump_drip_pan.dxf) and Rev C full-width rail crossbars (648 mm span at X=-420, +550) using FJ-D02-01 M6x20 A4 hardware torqued to 6.5 N*m.",
+                "Mount the 6x d02_underbelt_glide_rail_clip saddles along twin longitudinal rails (Y=+/-93.35 mm, 186.7 mm clear span) and verify overall width <= 720 mm (+9 mm hardware) clears a 760 mm doorway (TS-D02-06).",
+            ],
+        },
+        {
+            "stage_num": 2,
+            "stage_id": "STG-D02-02",
+            "title": "6204-2RS Drum Rollers, 29 Perforated Slats & Forward Suction Baffle",
+            "dxf_plates": ["d02_perforated_slat_profile"],
+            "printable_parts": [],
+            "fastener_joints": [],
+            "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D02-02"), _stack_ref(stacks_by_id, "TS-D02-01")],
+            "instructions": [
+                "Slip-fit 4x waterproof 6204-2RS bearings into the unilateral H7 Ø47 mm chassis bores (0.000..+0.036 mm fit, TS-D02-02) and seat external stainless circlips.",
+                "Install the 4 mm stainless under-deck forward suction baffle (X=-120..+555 mm, Z=222..226 mm) so 55 CFM negative pressure focuses strictly on the 8 rear relief slats.",
+                "Fit Ø20 mm 304 SS shafts, 8.0 N*m fail-safe spring brake (LK-D02-01), 24 V belt drive, and 29 POM-C drainage slats; verify every inter-slat gap <= 3.0 mm nominal (<= 3.45 mm WC, TS-D02-01).",
+            ],
+        },
+        {
+            "stage_num": 3,
+            "stage_id": "STG-D02-03",
+            "title": "Under-Deck Scraper Bar, Wash/Air-Knife Manifold & 80 mm Waste Drawer",
+            "dxf_plates": ["d02_scraper_blade_bar"],
+            "printable_parts": ["d02_wash_nozzle_manifold_block"],
+            "fastener_joints": [_joint_ref(joints_by_id, "FJ-D02-04")],
+            "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D02-03"), _stack_ref(stacks_by_id, "TS-D02-04")],
+            "instructions": [
+                "Clamp the Shore-60A silicone wiper lip onto d02_scraper_blade_bar.dxf using FJ-D02-04 M5x14 A4 hardware at 3.5 N*m and adjust slotted mounts for 1.20 mm preload against return slats at Z=167 mm (TS-D02-03).",
+                "Install 2x d02_wash_nozzle_manifold_block assemblies beneath the belt return path with 40 C mechanical bimetallic TFUSE1 thermally bonded to the heater block.",
+                "Seat the 80 mm HDPE dual-compartment waste drawer on stainless slides at Rev C datum Z=36..116 mm inside the Z=34..118 mm bay (2.00 mm top/bottom clearance, TS-D02-04).",
+            ],
+        },
+        {
+            "stage_num": 4,
+            "stage_id": "STG-D02-04",
+            "title": "Rear Carbon Plenum, 55 CFM Radial Impeller & 1.8 kg Carbon Bed",
+            "dxf_plates": ["d02_carbon_baffle_plate"],
+            "printable_parts": ["d02_radial_impeller_176mm"],
+            "fastener_joints": [],
+            "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D02-05")],
+            "instructions": [
+                "Bolt d02_carbon_baffle_plate.dxf (Ø188 mm intake port) to the rear plenum box with closed-cell EPDM perimeter gasket.",
+                "Mount the balanced PETG-CF d02_radial_impeller_176mm on the 24 V brushless blower shaft and spin by hand to verify 6.00 mm radial tip clearance (5.10..6.90 mm WC, TS-D02-05).",
+                "Load the 1.8 kg pelletized activated-carbon bed (340 x 220 x 48 mm, 0.138 s EBCT) + washable mesh pre-filter cartridge.",
+            ],
+        },
+        {
+            "stage_num": 5,
+            "stage_id": "STG-D02-05",
+            "title": "Perimeter Stanchions, Stepped Splash Guards & Rear Anti-Tip Anchors",
+            "dxf_plates": ["d02_splash_guard_panel"],
+            "printable_parts": ["d02_load_cell_isolation_mount"],
+            "fastener_joints": [
+                _joint_ref(joints_by_id, "FJ-D02-02"),
+                _joint_ref(joints_by_id, "FJ-D02-03"),
+                _joint_ref(joints_by_id, "FJ-D02-05"),
+            ],
+            "tolerance_checks": [],
+            "instructions": [
+                "Install the 4x splash-shielded d02_load_cell_isolation_mount corner feet housing OCC1 deck load-cell safety switches.",
+                "Torque perimeter 28 mm stanchions & upper guard rails to side skirts using FJ-D02-02 M6x20 A4 hardware at 6.0 N*m.",
+                "Fasten both stepped 6 mm polycarbonate splash guards (d02_splash_guard_panel.dxf) with EPDM bonded washers using FJ-D02-03 at 2.8 N*m (avoid over-torquing polycarbonate).",
+                "Anchor ASTM-F2057 rear wall anti-tip brackets using FJ-D02-05 M8x60 A4 structural anchors at 12.0 N*m prior to any static proof loading.",
+            ],
+        },
+        {
+            "stage_num": 6,
+            "stage_id": "STG-D02-06",
+            "title": "DIN Rail Enclosure, TB1-TB4 Terminal Strips, IEC Class II PSU & KSAFE1",
+            "dxf_plates": [],
+            "printable_parts": [],
+            "fastener_joints": [],
+            "tolerance_checks": [],
+            "instructions": [
+                "Mount IP54 rear electrical enclosure completely outside and above the washdown splash plane with downward cable-gland drip loops.",
+                "Snap TB1 (barriered AC mains), TB2 (24 V SELV main), TB3 (red STO safety), TB4 (sky-blue switched actuators), IEC Class II 24 V 12 A SELV PSU, and force-guided KSAFE1 relay onto 35 mm DIN rail.",
+                "Install clear polycarbonate touch-safe barrier over TB1 mains terminals and affix qualified-review AC shock warning label.",
+            ],
+        },
+        {
+            "stage_num": 7,
+            "stage_id": "STG-D02-07",
+            "title": "Point-to-Point Harness Termination (W-D02-01..W-D02-18) & Ferrule Tug Test",
+            "dxf_plates": [],
+            "printable_parts": [],
+            "fastener_joints": [],
+            "tolerance_checks": [],
+            "instructions": [
+                "Crimp color-coded UL 1015/2464 wires W-D02-01 through W-D02-18 with properly sized bootlace ferrules (high-temp PTFE ferrules on W-D02-15..17) and perform a firm 20 N tug check on every terminal.",
+                "Keep red STO harness (W-D02-07..10) routed in dedicated conduit separated from 120 V AC mains (TB1) and 5 V non-safety logic (W-D02-18).",
+                "Verify W-D02-16 feeds WASH_V strictly from TFUSE1:OUT and confirm MCU1 connects exclusively to TB2:6 -> BELT_M:EN_PWM_IN (zero KSAFE1 access).",
+            ],
+        },
+        {
+            "stage_num": 8,
+            "stage_id": "STG-D02-08",
+            "title": "Pre-Power Multimeter Gates (PPG-D02-01..05) & Unmanned CTP-01..CTP-06 Qualification",
+            "dxf_plates": [],
+            "printable_parts": [],
+            "fastener_joints": [],
+            "tolerance_checks": [],
+            "instructions": [
+                "With AC cord unplugged, pass all 5 Pre-Power Multimeter Safety Gates (PPG-D02-01 through PPG-D02-05) and record readings.",
+                "Energize via residential GFCI outlet only after qualified owner inspection; verify 24.0 V DC on TB2 and 0.0 V on TB4 while 5.0 kg dummy ballast rests on deck.",
+                "Execute unmanned CTP-01 through CTP-06 using docs/D02_SHOP_CHECKLIST.md and grade via python3 -m dog_machines.bench_intake --grade (zero live dogs).",
+            ],
+        },
+    ]
+
+    return {
+        "schema": BUILD_MANUAL_SCHEMA,
+        "schema_version": 1,
+        "machine_id": "d02",
+        "code": "D02",
+        "display_name": pack["display_name"],
+        "cad_revision": pack["cad_revision"],
+        "power_architecture": "120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 12 A (288 W) SELV + Dual-Channel Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1",
+        "mains_safety_warning": "QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and must be reviewed and tested by a qualified person before energization. All deck/sump circuits operate strictly at <= 24 V DC SELV.",
+        "diagram_svg_path": "docs/manuals/d02_harness_diagram.svg",
+        "manual_md_path": "docs/D02_BUILD_AND_WIRING_MANUAL.md",
+        "shop_checklist_md_path": "docs/D02_SHOP_CHECKLIST.md",
+        "status_boundary": dict(REQUIRED_STATUS_BOUNDARY),
+        "hardware_status": "unmeasured",
+        "bench_measurements": [],
+        "source_artifacts": {
+            "sub_bom": "machines/d02/sub-bom.json",
+            "safety_wiring": "machines/d02/safety-wiring.json",
+            "dxf_pack": "machines/d02/dxf-pack.json",
+            "bench_pack": "machines/d02/bench-prototype-pack.json",
+            "printable_stl_pack": "machines/printable-stl-pack.json",
+            "ctp_template": "bench_logs/d02_ctp_template.json",
+            "dxf_plate_ids": [p["plate_id"] for p in dxf["plates"]],
+            "printable_part_names": printables,
+            "cad_part_count": int(sub_bom["cad_bom_totals"]["part_count"]),
+            "safety_net_count": len(safety["nets"]),
+        },
+        "electrical_wire_count": len(wiring_harness),
+        "terminal_blocks": terminal_blocks,
+        "wiring_harness": wiring_harness,
+        "mechanical_linkages": mechanical_linkages,
+        "pre_power_safety_gates": pre_power_safety_gates,
+        "assembly_stages": assembly_stages,
+        "shop_checklist": _build_shop_checklist_data("d02", intake),
+    }
+
+
+def _build_d05_manual(ctx: dict[str, Any]) -> dict[str, Any]:
+    pack = ctx["packs_all"]["d05"]
+    safety = ctx["safety_all"]["d05"]
+    dxf = ctx["dxf_all"]["d05"]
+    sub_bom = ctx["sub_boms"]["d05"]
+    printables = [p["part_name"] for p in ctx["printables"]["parts"] if p["machine_id"] == "d05"]
+    intake = ctx["intake_templates"]["d05"]
+
+    joints_by_id = {j["joint_id"]: j for j in pack["fastener_joints"]}
+    stacks_by_id = {s["stack_id"]: s for s in pack["tolerance_stackups"]}
+
+    mechanical_linkages = [
+        _linkage(
+            linkage_id="LK-D05-01",
+            net_id="NET-D05-K1",
+            from_component="PAW_DRV",
+            to_component="EDDY1",
+            mechanism="Dog-paced curved walking slats drive front Ø96 mm aluminum roller stepped hub (Ø15->Ø20 mm) bolted to Ø190 x 6 mm C110 copper flywheel",
+            preload_or_clearance="0.000..+0.036 mm H7 6202-2RS bearing slip fit inside flanged steel sleeves; zero belt motor",
+            tolerance_ref="TS-D05-02",
+            fastener_ref="FJ-D05-03",
+            verification_note="Spin deck by hand; slats coast smoothly (~42 dBA) and stop immediately when push ceases.",
+        ),
+        _linkage(
+            linkage_id="LK-D05-02",
+            net_id="NET-D05-K1",
+            from_component="EDDY1",
+            to_component="EDDY1",
+            mechanism="Dual-Halbach neodymium magnet caliper (d05_eddy_caliper_magnet_carrier) straddling C110 copper disc with thumb-screw drag adjuster",
+            preload_or_clearance="2.00 mm nominal per-side air gap (1.60..2.40 mm WC); zero mechanical rub",
+            tolerance_ref="TS-D05-03",
+            fastener_ref="FJ-D05-03",
+            verification_note="Verify 1.6 mm feeler passes freely on both copper faces across full 360 deg rotation.",
+        ),
+        _linkage(
+            linkage_id="LK-D05-03",
+            net_id="NET-D05-M1",
+            from_component="PAW_DRV",
+            to_component="WT_SPR",
+            mechanism="4x 25 N stainless compression springs under curved walking deck rail frame sensing canine occupancy mechanically",
+            preload_or_clearance="100 N total spring stack preload; deflects deck yoke cleanly under >= 4.0 kg (5.0 kg CTP-01 ballast)",
+            tolerance_ref="TS-D05-04",
+            fastener_ref="FJ-D05-01",
+            verification_note="Confirm full deck rebound to unloaded stop when 5.0 kg ballast is lifted.",
+        ),
+        _linkage(
+            linkage_id="LK-D05-04",
+            net_id="NET-D05-M2",
+            from_component="WT_SPR",
+            to_component="CAM_LCK",
+            mechanism="Deck deflection pushrod pivots POM-C mechanical latch cam (10 mm CNC plate or 14 mm FDM prototype w/ +4 mm clevis spacer) on flanged bronze bushing",
+            preload_or_clearance="Free pivot clearance 0.15 mm on M6 shoulder bolt; zero binding across 12 deg engagement arc",
+            tolerance_ref="TS-D05-04",
+            fastener_ref="FJ-D05-04",
+            verification_note="Verify latch drops smoothly into engagement under 5.0 kg deck ballast and retracts cleanly unloaded.",
+        ),
+        _linkage(
+            linkage_id="LK-D05-05",
+            net_id="NET-D05-M3",
+            from_component="CAM_LCK",
+            to_component="PEDAL1",
+            mechanism="16 mm-neck POM-C latch hook positively engages keyed Ø90 mm (r=45 mm) steel stop collar on continuous Ø18 mm rotary pedal shaft at Z=152 mm",
+            preload_or_clearance="9.00 mm nominal radial cam overlap (7.60..10.40 mm WC); resists 150 N foot abuse (13.8x shear SF)",
+            tolerance_ref="TS-D05-04",
+            fastener_ref="FJ-D05-04",
+            verification_note="Under 5.0 kg ballast, apply 150 N via pedal_abuse_load_adapter; drum rotation must stay <= 1.0 deg (CTP-01).",
+        ),
+        _linkage(
+            linkage_id="LK-D05-06",
+            net_id="NET-D05-W1",
+            from_component="PEDAL1",
+            to_component="DRUM1",
+            mechanism="Outboard 8 mm 6061-T6 foot-pedal crank arm (d05_pedal_crank_arm.dxf) keyed to continuous Ø18 mm shaft rotating rear odor drum",
+            preload_or_clearance="Outboard treadle clears 18 mm inset birch cheek within <= 680 mm doorway width (68 mm margin)",
+            tolerance_ref="TS-D05-06",
+            fastener_ref="FJ-D05-04",
+            verification_note="With deck unloaded, confirm smooth 90 deg manual pedal dump stroke with zero cheek scrape.",
+        ),
+        _linkage(
+            linkage_id="LK-D05-07",
+            net_id="NET-D05-W1",
+            from_component="DRUM1",
+            to_component="DRUM1",
+            mechanism="Dual stainless torsion return springs closing rotary waste drum flush against 6 mm Shore-50A EPDM D-profile perimeter gasket",
+            preload_or_clearance="2.20 mm nominal EPDM compression (36.7%; 1.45..2.95 mm WC); <= 0.5 s snapback on release",
+            tolerance_ref="TS-D05-05",
+            fastener_ref="FJ-D05-05",
+            verification_note="Release pedal from full stroke; confirm <= 0.5 s return and uniform EPDM pinch on paper strip (CTP-03).",
+        ),
+        _linkage(
+            linkage_id="LK-D05-08",
+            net_id="NET-D05-W2",
+            from_component="DRUM1",
+            to_component="CHAR1",
+            mechanism="Sealed waste drop chute into HDPE charcoal bin paired with 35 mm water-head gravity urine U-trap siphon and tool-free 0.9 kg charcoal chimney",
+            preload_or_clearance="35.0 mm nominal water seal (343.2 Pa barrier, >= 30 mm CTP-05 min); 0 W / 0 CFM passive diffusion",
+            tolerance_ref="TS-D05-05",
+            fastener_ref="FJ-D05-05",
+            verification_note="Prime urine siphon with 150 mL water, measure >= 30 mm seal head, and lift/reseat charcoal cassette tool-free.",
+        ),
+    ]
+
+    pre_power_safety_gates = [
+        {
+            "gate_id": "PPG-D05-01",
+            "title": "Zero-Electronics / 0 W Configuration Confirmation",
+            "instrument": "Visual inspection across entire chassis",
+            "check_procedure": "Confirm zero mains cords, zero batteries, zero electrical wires, zero motors, and zero heaters exist on unit.",
+            "pass_criterion": "0 electrical wires and 0 W power draw confirmed.",
+        },
+        {
+            "gate_id": "PPG-D05-02",
+            "title": "Ventilated Flywheel Shroud & Pinch-Guard Clearance Audit",
+            "instrument": "12 mm probe spine (paw_pinch_go_nogo_gauge) + visual check",
+            "check_procedure": "Confirm ventilated mesh flywheel guard is bolted solid clear of front stanchion (X=712 vs 596) and probe cannot touch copper disc or rollers.",
+            "pass_criterion": "Zero exposed roller or flywheel nip points; open mesh preserves vented h=38 W/m^2K cooling.",
+        },
+        {
+            "gate_id": "PPG-D05-03",
+            "title": "Keyed Ø90 mm Stop Collar & Latch Neck Inspection",
+            "instrument": "Vernier caliper + feeler gauge",
+            "check_procedure": "Verify stop-collar keyway set screws seated with threadlocker, latch neck >= 14.0 mm (16 mm Rev B), and radial overlap >= 7.6 mm under 5.0 kg ballast.",
+            "pass_criterion": "Positive mechanical lockout verified before applying 150 N pedal test load.",
+        },
+        {
+            "gate_id": "PPG-D05-04",
+            "title": "Marine Varnish Seal & Drip-Tray Seam Check",
+            "instrument": "Visual inspection + food-safe silicone bead check",
+            "check_procedure": "Inspect all 18 mm Baltic birch edges around rear relief grate and drip tray for continuous marine polyurethane + silicone perimeter bead.",
+            "pass_criterion": "Zero unsealed exposed end-grain near washdown / urine drainage zone.",
+        },
+    ]
+
+    assembly_stages = [
+        {
+            "stage_num": 1,
+            "stage_id": "STG-D05-01",
+            "title": "Sealed 18 mm Baltic Birch Cheeks, Crossbars & Rev C Transverse Rail Tie-Bars",
+            "dxf_plates": ["d05_birch_side_cheek"],
+            "printable_parts": [],
+            "fastener_joints": [_joint_ref(joints_by_id, "FJ-D05-01")],
+            "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D05-06")],
+            "instructions": [
+                "Inspect both CNC 18 mm marine-sealed Baltic birch side cheeks (d05_birch_side_cheek.dxf) for Ø42 mm flanged-sleeve bores at 772.0 mm spacing (Y=+49 / Z=169) and Ø28 mm rotary bore (Y=+32 / Z=152).",
+                "Install brass M6 threaded wood inserts and bolt cheeks to floor crossbars, timber guide arch, and Rev C transverse rail tie-bars (X=-125, +545; Z=174 mm between belt runs) via FJ-D05-01 at 4.5 N*m.",
+                "Verify total assembled chassis width <= 680 mm (68 mm doorway pass-through margin, TS-D05-06).",
+            ],
+        },
+        {
+            "stage_num": 2,
+            "stage_id": "STG-D05-02",
+            "title": "Flanged Steel H7 Bearing Sleeves (6202-2RS) & Curved Under-Slat POM-C Glide Rails",
+            "dxf_plates": [],
+            "printable_parts": ["d05_curved_glide_rail_segment"],
+            "fastener_joints": [_joint_ref(joints_by_id, "FJ-D05-02")],
+            "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D05-02")],
+            "instructions": [
+                "Bolt flanged steel H7 sleeves into the Ø42 mm birch counterbores using FJ-D05-02 M5x25 bolts + oversized backing washers + nylocs at 3.5 N*m.",
+                "Slip-fit 6202-2RS ABEC-5 low-noise bearings into the steel H7 bores (0.000..+0.036 mm fit, isolated from birch moisture swell, TS-D05-02).",
+                "Mount the 6x d05_curved_glide_rail_segment units along Y=+/-90 mm bolted to the Rev C Z=174 mm tie-bars (180 mm clear slat span, SF=3.77x).",
+            ],
+        },
+        {
+            "stage_num": 3,
+            "stage_id": "STG-D05-03",
+            "title": "Curved Elastomer Walking Slats & C110 Copper Eddy-Current Flywheel Hub",
+            "dxf_plates": ["d05_eddy_flywheel_disc"],
+            "printable_parts": [],
+            "fastener_joints": [_joint_ref(joints_by_id, "FJ-D05-03")],
+            "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D05-01")],
+            "instructions": [
+                "Seat front/rear Ø96 mm passive aluminum drum rollers (stepped Ø15->Ø20 mm front hub) and wrap the 20 curved TPE-over-birch walking slats.",
+                "Check inter-slat spacing along the entire curved deck with the stepped gauge (<= 3.5 mm nominal, <= 3.90 mm WC, TS-D05-01).",
+                "Bolt the Ø190 x 6 mm vented C110 copper flywheel (d05_eddy_flywheel_disc.dxf) to the front roller hub flange using FJ-D05-03 M5x16 socket caps + medium threadlocker at 4.0 N*m (LK-D05-01).",
+            ],
+        },
+        {
+            "stage_num": 4,
+            "stage_id": "STG-D05-04",
+            "title": "Dual-Halbach Magnet Caliper 2.0 mm Air-Gap Calibration & Ventilated Shroud",
+            "dxf_plates": [],
+            "printable_parts": ["d05_eddy_caliper_magnet_carrier"],
+            "fastener_joints": [],
+            "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D05-03")],
+            "instructions": [
+                "Seat opposing neodymium magnet blocks into d05_eddy_caliper_magnet_carrier (verify attracting N-S polarity across the 10.0 mm yoke gap before clamping).",
+                "Shim caliper symmetrically across the 6 mm copper disc to set 2.00 mm nominal per-side air gap (1.60..2.40 mm WC, TS-D05-03; LK-D05-02) and confirm zero scrape over 10 full turns.",
+                "Install the ventilated slotted flywheel shroud clear of the front stanchion; never block ventilation slots (required to hold <= 45 C during 20 min CTP-06 spin).",
+            ],
+        },
+        {
+            "stage_num": 5,
+            "stage_id": "STG-D05-05",
+            "title": "25 N Deck-Weight Springs, Keyed Ø90 mm Stop Collar & POM-C Latch Cam Rigging",
+            "dxf_plates": ["d05_weight_interlock_latch", "d05_pedal_crank_arm"],
+            "printable_parts": ["d05_weight_interlock_latch_14mm"],
+            "fastener_joints": [_joint_ref(joints_by_id, "FJ-D05-04")],
+            "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D05-04")],
+            "instructions": [
+                "Install the 4x 25 N compression deck-weight springs (LK-D05-03) and route the continuous Ø18 mm rotary shaft through both birch cheeks at Z=152 mm with the keyed Ø90 mm steel stop collar aligned to the latch plane.",
+                "Mount the POM-C interlock latch cam (10 mm CNC d05_weight_interlock_latch.dxf or 14 mm FDM d05_weight_interlock_latch_14mm with +4.0 mm clevis spacer stack) and outboard 6061 crank arm (d05_pedal_crank_arm.dxf) via FJ-D05-04 M6 shoulder bolts + bronze bushings at 4.2 N*m.",
+                "Place 5.0 kg dummy ballast on deck and verify >= 7.60 mm (9.00 mm nominal, TS-D05-04) positive hook engagement on the Ø90 mm stop collar (LK-D05-04/05).",
+            ],
+        },
+        {
+            "stage_num": 6,
+            "stage_id": "STG-D05-06",
+            "title": "Spring-Closed EPDM Rotary Odor Drum, Gravity Siphon & Passive Charcoal Chimney",
+            "dxf_plates": [],
+            "printable_parts": ["d05_charcoal_chimney_cartridge"],
+            "fastener_joints": [],
+            "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D05-05")],
+            "instructions": [
+                "Bond 6 mm Shore-50A EPDM D-profile seal around the rotary odor drum seat, wind dual stainless torsion return springs, and verify 2.20 mm (36.7%) compression and <= 0.5 s fail-closed return (TS-D05-05; LK-D05-06/07).",
+                "Install slide-out charcoal drop bin, prime the gravity urine U-trap siphon (>= 35 mm water head), and drop in the filled 0.9 kg d05_charcoal_chimney_cartridge (LK-D05-08).",
+                "Mount the manual T-handle squeegee wash cassette on rear drip-tray rails.",
+            ],
+        },
+        {
+            "stage_num": 7,
+            "stage_id": "STG-D05-07",
+            "title": "Rear Relief Grate, 590 mm Splash Shields & Unmanned CTP-01..CTP-06 Qualification",
+            "dxf_plates": ["d05_grate_support_frame", "d05_splash_guard_panel"],
+            "printable_parts": [],
+            "fastener_joints": [_joint_ref(joints_by_id, "FJ-D05-05")],
+            "tolerance_checks": [],
+            "instructions": [
+                "Seat the 3 mm 304 SS slotted rear relief grate (d05_grate_support_frame.dxf) on alignment dowels and fasten both 590 mm polycarbonate splash guards (d05_splash_guard_panel.dxf) with EPDM washers via FJ-D05-05 at 2.8 N*m.",
+                "Pass all 4 Pre-Test Mechanical Safety Gates (PPG-D05-01 through PPG-D05-04).",
+                "Execute unmanned CTP-01 through CTP-06 using docs/D05_SHOP_CHECKLIST.md and grade via python3 -m dog_machines.bench_intake --grade (zero live dogs).",
+            ],
+        },
+    ]
+
+    return {
+        "schema": BUILD_MANUAL_SCHEMA,
+        "schema_version": 1,
+        "machine_id": "d05",
+        "code": "D05",
+        "display_name": pack["display_name"],
+        "cad_revision": pack["cad_revision"],
+        "power_architecture": "0 W Zero-Electronics Pure Mechanical Architecture (Dog-Paced Curved Slat-Mill + C110 Copper Eddy Brake + Deck-Weight POM-C Stop-Collar Lockout)",
+        "mains_safety_warning": "ZERO ELECTRICAL CIRCUITS (0 V, 0 W): No mains wiring, batteries, or motors exist on D05. Mechanical pinch, torsion-spring snapback, and 67.5 kg deadweight handling still require eye/hand protection and human review.",
+        "diagram_svg_path": "docs/manuals/d05_linkage_diagram.svg",
+        "manual_md_path": "docs/D05_BUILD_AND_WIRING_MANUAL.md",
+        "shop_checklist_md_path": "docs/D05_SHOP_CHECKLIST.md",
+        "status_boundary": dict(REQUIRED_STATUS_BOUNDARY),
+        "hardware_status": "unmeasured",
+        "bench_measurements": [],
+        "source_artifacts": {
+            "sub_bom": "machines/d05/sub-bom.json",
+            "safety_wiring": "machines/d05/safety-wiring.json",
+            "dxf_pack": "machines/d05/dxf-pack.json",
+            "bench_pack": "machines/d05/bench-prototype-pack.json",
+            "printable_stl_pack": "machines/printable-stl-pack.json",
+            "ctp_template": "bench_logs/d05_ctp_template.json",
+            "dxf_plate_ids": [p["plate_id"] for p in dxf["plates"]],
+            "printable_part_names": printables,
+            "cad_part_count": int(sub_bom["cad_bom_totals"]["part_count"]),
+            "safety_net_count": len(safety["nets"]),
+        },
+        "electrical_wire_count": 0,
+        "terminal_blocks": [],
+        "wiring_harness": [],
+        "mechanical_linkages": mechanical_linkages,
+        "pre_power_safety_gates": pre_power_safety_gates,
+        "assembly_stages": assembly_stages,
+        "shop_checklist": _build_shop_checklist_data("d05", intake),
+    }
+
+
+def build_machine_manual(
+    machine_id: str,
+    repo_root: Path | None = None,
+    *,
+    ctx: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    if machine_id not in BUILD_MANUAL_MACHINES:
+        raise SchemaValidationError(f"Unsupported build manual machine_id: {machine_id!r}")
+    root = repo_root or repo_root_from_module()
+    shared = ctx if ctx is not None else _load_shared_context(root)
+    if machine_id == "d02":
+        manual = _build_d02_manual(shared)
+    else:
+        manual = _build_d05_manual(shared)
+    return validate_build_manual(manual, machine_id, root, ctx=shared)
+
+
+def validate_build_manual(
+    payload: dict[str, Any],
+    expected_machine_id: str,
+    repo_root: Path | None = None,
+    *,
+    ctx: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Fail-closed validation of build-manual.json safety, ampacity, net & torque parity."""
+    if expected_machine_id not in BUILD_MANUAL_MACHINES:
+        raise SchemaValidationError(f"Unsupported build manual machine_id: {expected_machine_id!r}")
+    root = repo_root or repo_root_from_module()
+    shared = ctx if ctx is not None else _load_shared_context(root)
+    src = f"machines/{expected_machine_id}/build-manual.json"
+
+    if not isinstance(payload, dict):
+        raise SchemaValidationError(f"{src}: payload must be a JSON object")
+    if payload.get("schema") != BUILD_MANUAL_SCHEMA:
+        raise SchemaValidationError(f"{src}: unexpected schema {payload.get('schema')!r}")
+    if require_strict_int(payload.get("schema_version"), f"{src}.schema_version") != 1:
+        raise SchemaValidationError(f"{src}: schema_version must be 1")
+    if payload.get("machine_id") != expected_machine_id:
+        raise SchemaValidationError(f"{src}: machine_id mismatch")
+    if payload.get("code") != expected_machine_id.upper():
+        raise SchemaValidationError(f"{src}: code mismatch")
+
+    validate_status_boundary(payload.get("status_boundary"), src)
+    validate_no_host_paths(payload, src)
+    validate_no_currency(payload, src)
+
+    if payload.get("hardware_status") != "unmeasured":
+        raise SchemaValidationError(f"{src}: hardware_status must remain 'unmeasured'")
+    if payload.get("bench_measurements") != []:
+        raise SchemaValidationError(f"{src}: bench_measurements must remain []")
+
+    safety = shared["safety_all"][expected_machine_id]
+    pack = shared["packs_all"][expected_machine_id]
+    intake = shared["intake_templates"][expected_machine_id]
+
+    if payload.get("cad_revision") != pack["cad_revision"]:
+        raise SchemaValidationError(f"{src}: cad_revision drifted from bench-prototype-pack.json")
+
+    wire_count = require_strict_int(payload.get("electrical_wire_count"), f"{src}.electrical_wire_count")
+    wires = payload.get("wiring_harness")
+    tbs = payload.get("terminal_blocks")
+    links = payload.get("mechanical_linkages")
+    if not isinstance(wires, list) or not isinstance(tbs, list) or not isinstance(links, list):
+        raise SchemaValidationError(f"{src}: wiring_harness, terminal_blocks, mechanical_linkages must be lists")
+    if wire_count != len(wires):
+        raise SchemaValidationError(f"{src}: electrical_wire_count ({wire_count}) != len(wiring_harness) ({len(wires)})")
+
+    safety_nets = {n["net_id"]: n for n in safety["nets"]}
+    covered_nets: set[str] = set()
+
+    if expected_machine_id == "d05":
+        if wire_count != 0 or len(wires) != 0 or len(tbs) != 0:
+            raise SchemaValidationError(
+                f"{src}: D05 is strictly 0 W zero-electronics (must have 0 electrical wires and 0 terminal blocks)"
+            )
+    else:
+        if wire_count < 1 or len(tbs) != 4:
+            raise SchemaValidationError(f"{src}: D02 requires 4 DIN terminal blocks (TB1-TB4) and >= 1 wire")
+        seen_wire_ids: set[str] = set()
+        wash_v_supply_seen = False
+        for w in wires:
+            if not isinstance(w, dict):
+                raise SchemaValidationError(f"{src}: wire entry must be an object")
+            wid = str(w.get("wire_id", ""))
+            if not wid or wid in seen_wire_ids:
+                raise SchemaValidationError(f"{src}: missing or duplicate wire_id {wid!r}")
+            seen_wire_ids.add(wid)
+
+            nid = str(w.get("net_id", ""))
+            if nid not in safety_nets:
+                raise SchemaValidationError(f"{src}.{wid}: unknown net_id {nid!r} not in safety-wiring.json")
+            covered_nets.add(nid)
+
+            fcomp = str(w.get("from_component", ""))
+            tcomp = str(w.get("to_component", ""))
+            via_tb = str(w.get("via_terminal_block", ""))
+
+            # Strict MCU1 coil / STO isolation
+            if "MCU1" in (fcomp, tcomp):
+                forbidden = {"KSAFE1", "OCC1", "PAW1", "TFUSE1"}
+                if fcomp in forbidden or tcomp in forbidden or via_tb.startswith("TB3"):
+                    raise SchemaValidationError(
+                        f"{src}.{wid}: MCU1 wire MUST NOT connect to KSAFE1/STO components or TB3"
+                    )
+
+            # Strict WASH_V thermal cutoff enforcement
+            if tcomp == "WASH_V":
+                wash_v_supply_seen = True
+                if fcomp != "TFUSE1":
+                    raise SchemaValidationError(
+                        f"{src}.{wid}: WASH_V power feed MUST originate strictly downstream of TFUSE1 (got {fcomp!r})"
+                    )
+
+            # Strict AWG ampacity margin (>= 1.25x circuit load AND >= upstream branch fuse)
+            awg = require_strict_int(w.get("awg"), f"{src}.{wid}.awg")
+            if awg not in AWG_AMPACITY_A:
+                raise SchemaValidationError(f"{src}.{wid}: unsupported AWG {awg}")
+            amp = require_finite_num(w.get("ampacity_a"), f"{src}.{wid}.ampacity_a")
+            if abs(amp - AWG_AMPACITY_A[awg]) > 1e-6:
+                raise SchemaValidationError(
+                    f"{src}.{wid}: ampacity_a {amp} does not match AWG {awg} rating {AWG_AMPACITY_A[awg]}"
+                )
+            imax = require_finite_num(w.get("circuit_max_current_a"), f"{src}.{wid}.circuit_max_current_a")
+            fuse_a = require_finite_num(w.get("fuse_rating_a"), f"{src}.{wid}.fuse_rating_a")
+            if imax <= 0.0 or fuse_a <= 0.0:
+                raise SchemaValidationError(f"{src}.{wid}: current and fuse ratings must be > 0")
+            if amp + 1e-6 < 1.25 * imax:
+                raise SchemaValidationError(
+                    f"{src}.{wid}: AWG {awg} ampacity ({amp} A) < 1.25x load ({1.25 * imax:.2f} A)"
+                )
+            if amp + 1e-6 < fuse_a:
+                raise SchemaValidationError(
+                    f"{src}.{wid}: AWG {awg} ampacity ({amp} A) < branch fuse rating ({fuse_a} A)"
+                )
+        if not wash_v_supply_seen:
+            raise SchemaValidationError(f"{src}: missing WASH_V thermal-protected supply wire")
+
+    seen_link_ids: set[str] = set()
+    for lk in links:
+        if not isinstance(lk, dict):
+            raise SchemaValidationError(f"{src}: mechanical_linkages entry must be an object")
+        lid = str(lk.get("linkage_id", ""))
+        if not lid or lid in seen_link_ids:
+            raise SchemaValidationError(f"{src}: missing or duplicate linkage_id {lid!r}")
+        seen_link_ids.add(lid)
+        nid = str(lk.get("net_id", ""))
+        if nid not in safety_nets:
+            raise SchemaValidationError(f"{src}.{lid}: unknown net_id {nid!r} not in safety-wiring.json")
+        covered_nets.add(nid)
+
+    # 1:1 net coverage against safety-wiring.json
+    missing_nets = sorted(set(safety_nets.keys()) - covered_nets)
+    if missing_nets:
+        raise SchemaValidationError(
+            f"{src}: safety-wiring.json nets uncovered in build manual: {missing_nets}"
+        )
+
+    # Exact fastener torque & tolerance stack-up coverage across assembly stages
+    pack_joints = {j["joint_id"]: j for j in pack["fastener_joints"]}
+    pack_stacks = {s["stack_id"]: s for s in pack["tolerance_stackups"]}
+    seen_joints: set[str] = set()
+    seen_stacks: set[str] = set()
+    stages = payload.get("assembly_stages", [])
+    if not isinstance(stages, list) or len(stages) < 6:
+        raise SchemaValidationError(f"{src}: assembly_stages must contain >= 6 stages")
+
+    for stg in stages:
+        for jr in stg.get("fastener_joints", []):
+            jid = str(jr.get("joint_id", ""))
+            if jid not in pack_joints:
+                raise SchemaValidationError(f"{src}: unknown fastener joint {jid!r}")
+            exp_t = float(pack_joints[jid]["recommended_torque_nm"])
+            act_t = require_finite_num(jr.get("recommended_torque_nm"), f"{src}.{jid}.torque")
+            if abs(act_t - exp_t) > 1e-6:
+                raise SchemaValidationError(
+                    f"{src}.{jid}: torque {act_t} N*m drifted from bench-prototype-pack.json ({exp_t} N*m)"
+                )
+            exp_q = int(pack_joints[jid]["qty"])
+            act_q = require_strict_int(jr.get("qty"), f"{src}.{jid}.qty")
+            if act_q != exp_q:
+                raise SchemaValidationError(f"{src}.{jid}: qty {act_q} != {exp_q}")
+            seen_joints.add(jid)
+
+        for sr in stg.get("tolerance_checks", []):
+            sid = str(sr.get("stack_id", ""))
+            if sid not in pack_stacks:
+                raise SchemaValidationError(f"{src}: unknown tolerance stack {sid!r}")
+            seen_stacks.add(sid)
+
+    if seen_joints != set(pack_joints.keys()):
+        raise SchemaValidationError(
+            f"{src}: assembly stages missing fastener joints {sorted(set(pack_joints) - seen_joints)}"
+        )
+    if seen_stacks != set(pack_stacks.keys()):
+        raise SchemaValidationError(
+            f"{src}: assembly stages missing tolerance checks {sorted(set(pack_stacks) - seen_stacks)}"
+        )
+
+    # Shop checklist parity against bench_logs/{d02,d05}_ctp_template.json
+    checklist = payload.get("shop_checklist", [])
+    if len(checklist) != len(intake["protocols"]):
+        raise SchemaValidationError(f"{src}: shop_checklist protocol count mismatch")
+    for c_row, i_row in zip(checklist, intake["protocols"]):
+        if c_row.get("test_id") != i_row["test_id"]:
+            raise SchemaValidationError(f"{src}: shop_checklist test_id mismatch")
+        if c_row.get("hardware_status") != "unmeasured":
+            raise SchemaValidationError(f"{src}: shop_checklist row must remain unmeasured")
+        c_metrics = [(m["metric_id"], m["kind"], m["unit"], m["limit"]) for m in c_row.get("metrics", [])]
+        i_metrics = [(m["metric_id"], m["kind"], m["unit"], m["limit"]) for m in i_row["metrics"]]
+        if c_metrics != i_metrics:
+            raise SchemaValidationError(
+                f"{src}.{i_row['test_id']}: shop_checklist metrics drifted from bench_logs template"
+            )
+
+    return payload
+
+
+def _svg_node_box(
+    *,
+    node_id: str,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    title: str,
+    sub1: str,
+    sub2: str,
+    fill: str,
+    stroke: str,
+    dashed: bool = False,
+) -> list[str]:
+    dash = ' stroke-dasharray="6 4"' if dashed else ""
+    cx = x + w / 2.0
+    return [
+        f'<rect data-role="node-box" data-id="{html.escape(node_id)}" x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="8" fill="{fill}" stroke="{stroke}" stroke-width="2.0"{dash}/>',
+        f'<text x="{cx:.1f}" y="{y + 22:.1f}" text-anchor="middle" fill="{stroke}" font-family="ui-monospace,monospace" font-size="11" font-weight="700">{html.escape(node_id)}</text>',
+        f'<text x="{cx:.1f}" y="{y + 42:.1f}" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">{html.escape(title)}</text>',
+        f'<text x="{cx:.1f}" y="{y + 60:.1f}" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">{html.escape(sub1)}</text>',
+        f'<text x="{cx:.1f}" y="{y + 76:.1f}" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">{html.escape(sub2)}</text>',
+    ]
+
+
+def _svg_wire_tag(
+    *,
+    tag_id: str,
+    cx: float,
+    cy: float,
+    text: str,
+    stroke: str,
+) -> list[str]:
+    w = max(84.0, len(text) * 5.8 + 14.0)
+    h = 18.0
+    x = cx - w / 2.0
+    y = cy - h / 2.0
+    return [
+        f'<rect data-role="wire-tag" data-id="{html.escape(tag_id)}" x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="4" fill="#0b111b" fill-opacity="0.96" stroke="{stroke}" stroke-width="1.1"/>',
+        f'<text x="{cx:.1f}" y="{cy + 3.5:.1f}" text-anchor="middle" fill="{stroke}" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">{html.escape(text)}</text>',
+    ]
+
+
+def render_harness_or_linkage_svg(manual: dict[str, Any]) -> str:
+    """Render clean, zero-overlap vector SVG diagram for D02 (harness) or D05 (linkage)."""
+    mid = manual["machine_id"]
+    W, H = 1320, 780
+    svg: list[str] = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">',
+        "<defs>",
+        '<marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/></marker>',
+        '<marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/></marker>',
+        '<marker id="arr-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/></marker>',
+        '<marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/></marker>',
+        '<marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>',
+        "</defs>",
+        f'<rect width="{W}" height="{H}" fill="#0b111b"/>',
+        f'<rect x="16" y="14" width="{W - 32}" height="64" rx="10" fill="#131c2c" stroke="#334155" stroke-width="1.4"/>',
+    ]
+
+    if mid == "d02":
+        svg.append(
+            '<text x="32" y="40" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="18" font-weight="700">D02 Point-to-Point Wiring Harness &amp; DIN Terminal Strip Map (W-D02-01..18 | TB1-TB4)</text>'
+        )
+        svg.append(
+            '<text x="32" y="62" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">120V GFCI -&gt; IEC Class II 24V 12A SELV PSU | Zero-Software Dual-Ch KSAFE1 STO | Series 40 C Mechanical TFUSE1 | Rev C</text>'
+        )
+        # 4 Zone columns
+        zones = [
+            (20, 296, "ZONE 1: MAINS (TB1) &amp; 24V SELV (TB2)", "#172033", "#f59e0b"),
+            (348, 296, "ZONE 2: HARDWARE STO (TB3) &amp; LOGIC", "#23151c", "#ef4444"),
+            (676, 296, "ZONE 3: KSAFE1 RELAY, TB4 &amp; TFUSE1", "#122230", "#38bdf8"),
+            (1004, 296, "ZONE 4: SWITCHED ACTUATORS &amp; BRAKE", "#12241d", "#22c55e"),
+        ]
+        for zx, zw, zlbl, zfill, zcol in zones:
+            svg.append(
+                f'<rect x="{zx}" y="92" width="{zw}" height="540" rx="10" fill="{zfill}" stroke="{zcol}" stroke-opacity="0.55" stroke-width="1.4"/>'
+            )
+            svg.append(
+                f'<text x="{zx + 14}" y="114" fill="{zcol}" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700">{zlbl}</text>'
+            )
+
+        # Wires (drawn behind nodes, orthogonal routes)
+        routes = [
+            # AC_GFCI -> PSU1 (vertical)
+            ("M 168 214 L 168 252", "#f59e0b", "2.2", "", "arr-amber"),
+            # PSU1 -> TB2 (vertical)
+            ("M 168 340 L 168 378", "#f59e0b", "2.4", "", "arr-amber"),
+            # TB2 -> FAN1 (vertical)
+            ("M 168 466 L 168 504", "#f59e0b", "2.0", "", "arr-amber"),
+            # TB2 -> TB3 (horizontal across gutter 1->2)
+            ("M 300 422 L 364 422", "#ef4444", "2.0", "", "arr-red"),
+            # OCC1 -> PAW1 -> TB3 (vertical inside zone 2)
+            ("M 496 214 L 496 252", "#ef4444", "2.2", "", "arr-red"),
+            ("M 496 340 L 496 378", "#ef4444", "2.2", "", "arr-red"),
+            # TB2 (+24V Main) -> KSAFE1 (routed along clean upper corridor y=85 above zone banners)
+            ("M 300 400 L 332 400 L 332 85 L 660 85 L 660 220 L 692 220", "#f59e0b", "2.4", "", "arr-amber"),
+            # TB3 -> KSAFE1 (horizontal + step up across gutter 2->3)
+            ("M 628 422 L 658 422 L 658 264 L 692 264", "#ef4444", "2.4", "", "arr-red"),
+            # KSAFE1 -> TB4 (vertical)
+            ("M 824 294 L 824 366", "#38bdf8", "2.4", "", "arr-sky"),
+            # TB4 -> TFUSE1 (vertical)
+            ("M 824 466 L 824 514", "#ef4444", "2.4", "", "arr-red"),
+            # TB4 -> BELT_M (gutter 3->4 up)
+            ("M 956 392 L 982 392 L 982 170 L 1020 170", "#38bdf8", "2.2", "", "arr-sky"),
+            # BELT_M -> SPR_BRK (vertical mechanical)
+            ("M 1152 214 L 1152 252", "#22c55e", "2.2", "", "arr-green"),
+            # TB4 -> SCRP_M (horizontal gutter 3->4)
+            ("M 956 422 L 1020 422", "#38bdf8", "2.2", "", "arr-sky"),
+            # TFUSE1 -> WASH_V (horizontal gutter 3->4 bottom)
+            ("M 956 558 L 1020 558", "#ef4444", "2.4", "", "arr-red"),
+            # MCU1 -> BELT_M (dashed non-safety command along bottom corridor y=618 -> right margin x=1308 -> BELT_M)
+            ("M 628 558 L 660 558 L 660 618 L 1308 618 L 1308 170 L 1284 170", "#94a3b8", "1.6", ' stroke-dasharray="6 4"', "arr-slate"),
+        ]
+        for d_path, col, sw, dash, mk in routes:
+            svg.append(
+                f'<path d="{d_path}" fill="none" stroke="{col}" stroke-width="{sw}"{dash} marker-end="url(#{mk})"/>'
+            )
+
+        # Nodes (strictly non-overlapping, 264x88 or 264x100)
+        nodes = [
+            # Zone 1
+            ("AC_GFCI", 36, 126, 264, 88, "120 V AC GFCI + TB1 (F1 5A)", "W-D02-01/02 | 16 AWG (16A)", "Barriered AC Mains Input", "#1e293b", "#f59e0b", False),
+            ("PSU1", 36, 252, 264, 88, "IEC Class II 24 V 12 A PSU", "288 W SELV (UL 62368-1 ES1)", "Peak Load <= 225 W (78%)", "#1e293b", "#f59e0b", False),
+            ("TB2", 36, 378, 264, 88, "DIN Strip TB2 (Unswitched 24V)", "F2 15A | F3 3A | F4 0.5A | F5 1A", "W-D02-03/04 (14 AWG 20A)", "#1e293b", "#f59e0b", False),
+            ("FAN1", 36, 504, 264, 88, "55 CFM Carbon Sump Blower", "W-D02-05/06 | 18 AWG (12A)", "Continuous 28 W Odor Rail", "#132920", "#22c55e", False),
+            # Zone 2
+            ("OCC1", 364, 126, 264, 88, "4x NC Deck Load-Cell Relays", "W-D02-07/08/09 | 20 AWG", "Dual-Ch Open on >= 5 kg Dog", "#2c161b", "#ef4444", False),
+            ("PAW1", 364, 252, 264, 88, "Roller Apron NC + E-Stop", "W-D02-10 | 20 AWG (7.5A)", "Series Hardware Trip Chain", "#2c161b", "#ef4444", False),
+            ("TB3", 364, 378, 264, 88, "DIN Strip TB3 (Safety STO)", "Ch1 S11/S12 | Ch2 S21/S22", "Zero MCU1 Connections", "#2c161b", "#ef4444", False),
+            ("MCU1", 364, 514, 264, 88, "Non-Safety 5 V Cycle MCU", "W-D02-18 | 22 AWG Opto PWM", "ISOLATED: NO KSAFE1 ACCESS", "#1e2430", "#94a3b8", True),
+            # Zone 3
+            ("KSAFE1", 692, 194, 264, 100, "Force-Guided STO Relay", "13/14, 23/24, 33/34 NO Cut", "Drop <= 25 ms | 0 V on Trip", "#2c161b", "#ef4444", False),
+            ("TB4", 692, 366, 264, 100, "DIN Strip TB4 (Switched 24V)", "F6 10A | F7 5A | F8 10A", "De-Energized by KSAFE1", "#132638", "#38bdf8", False),
+            ("TFUSE1", 692, 514, 264, 88, "40 C Mechanical Thermal Fuse", "W-D02-15/16 | 16 AWG PTFE", "Series Bimetallic Heater Cut", "#2c161b", "#ef4444", False),
+            # Zone 4
+            ("BELT_M", 1020, 126, 264, 88, "24 V Soft-Start Belt Motor", "W-D02-11/12 | 16 AWG (16A)", "Max 6.0 A Walk / 2.0 A Wash", "#132638", "#38bdf8", False),
+            ("SPR_BRK", 1020, 252, 264, 88, "8.0 N*m Spring-Applied Brake", "LK-D02-01 (Mechanical Shaft)", "Locks 0.0 m/s on Power Loss", "#132920", "#22c55e", False),
+            ("SCRP_M", 1020, 378, 264, 88, "Under-Deck Scraper Actuator", "W-D02-13/14 | 18 AWG (12A)", "Max 2.5 A | 0 kg Overhead", "#132638", "#38bdf8", False),
+            ("WASH_V", 1020, 514, 264, 88, "Warm Rinse Heater + Solenoid", "W-D02-16/17 | 16 AWG PTFE", "Strictly Downstream TFUSE1", "#132638", "#38bdf8", False),
+        ]
+        for nid, x, y, w, h, title, s1, s2, fill, stroke, dashed in nodes:
+            svg.extend(_svg_node_box(node_id=nid, x=x, y=y, w=w, h=h, title=title, sub1=s1, sub2=s2, fill=fill, stroke=stroke, dashed=dashed))
+
+        # Wire tags positioned in guaranteed clear vertical gaps (zero overlap with nodes or other tags)
+        tags = [
+            ("TAG-W01", 168, 233, "W-D02-01/02 (16AWG)", "#f59e0b"),
+            ("TAG-W03", 168, 359, "W-D02-03/04 (14AWG)", "#f59e0b"),
+            ("TAG-W05", 168, 485, "W-D02-05/06 (18AWG)", "#22c55e"),
+            ("TAG-W08", 496, 233, "W-D02-08/09 (20AWG)", "#ef4444"),
+            ("TAG-W10", 496, 359, "W-D02-10 STO Coil", "#ef4444"),
+            ("TAG-W11", 824, 330, "KSAFE1 -> TB4 Bus", "#38bdf8"),
+            ("TAG-W15", 824, 490, "W-D02-15 (16AWG)", "#ef4444"),
+            ("TAG-LK01", 1152, 233, "LK-D02-01 Fail-Safe", "#22c55e"),
+            ("TAG-W18", 824, 618, "W-D02-18 (22AWG Non-Safety)", "#94a3b8"),
+        ]
+        for tid, cx, cy, txt, col in tags:
+            svg.extend(_svg_wire_tag(tag_id=tid, cx=cx, cy=cy, text=txt, stroke=col))
+
+        # Footer
+        svg.append(f'<rect x="16" y="642" width="{W - 32}" height="122" rx="10" fill="#131c2c" stroke="#334155" stroke-width="1.4"/>')
+        svg.append('<text x="32" y="666" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="700">Ampacity Margin Rule: Every Wire >= 1.25x Max Circuit Load AND >= Branch Fuse Rating (UL 1015/2464 40 C)</text>')
+        svg.append('<text x="32" y="688" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10.5">14 AWG = 20.0 A (F2 15A) | 16 AWG = 16.0 A (F1 5A, F6/F8 10A) | 18 AWG = 12.0 A (F3 3A, F7 5A) | 20 AWG = 7.5 A (F5 1A) | 22 AWG = 5.0 A (F4 0.5A)</text>')
+        svg.append('<text x="32" y="712" fill="#fca5a5" font-family="ui-monospace,monospace" font-size="10.5">WARNING: 120 V AC GFCI mains work upstream of IEC Class II PSU1 requires qualified human review prior to energization.</text>')
+        svg.append('<text x="32" y="738" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">STATUS BOUNDARY: simulation_only=true | physical_operation_authorized=false | manufacturing_release=false | veterinary_or_animal_tested=false | hardware_status=unmeasured</text>')
+    else:
+        # D05 0 W pure mechanical linkage & stop-collar diagram
+        svg.append(
+            '<text x="32" y="40" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="18" font-weight="700">D05 Zero-Electronics Mechanical Linkage &amp; Stop-Collar Lockout Map (LK-D05-01..08 | 0 W)</text>'
+        )
+        svg.append(
+            '<text x="32" y="62" fill="#86efac" font-family="ui-monospace,monospace" font-size="11">0 ELECTRICAL WIRES | 0 MOTORS | 0 FIRMWARE | Pure Mechanical Dog-Paced Slat-Mill + Keyed Ø90 mm Stop-Collar Lockout | Rev C</text>'
+        )
+        zones = [
+            (20, 296, "ZONE 1: KINETIC SLAT DRIVE (0 W)", "#12241d", "#22c55e"),
+            (348, 296, "ZONE 2: WEIGHT INTERLOCK &amp; EDDY", "#23151c", "#ef4444"),
+            (676, 296, "ZONE 3: Ø90 COLLAR &amp; PEDAL CRANK", "#1e1b2e", "#f59e0b"),
+            (1004, 296, "ZONE 4: SEALED PASSIVE ODOR TRAP", "#122230", "#38bdf8"),
+        ]
+        for zx, zw, zlbl, zfill, zcol in zones:
+            svg.append(
+                f'<rect x="{zx}" y="92" width="{zw}" height="500" rx="10" fill="{zfill}" stroke="{zcol}" stroke-opacity="0.55" stroke-width="1.4"/>'
+            )
+            svg.append(
+                f'<text x="{zx + 14}" y="114" fill="{zcol}" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700">{zlbl}</text>'
+            )
+
+        routes = [
+            ("M 168 232 L 168 282", "#22c55e", "2.2", "", "arr-green"),
+            ("M 168 378 L 168 428", "#22c55e", "2.2", "", "arr-green"),
+            ("M 300 184 L 364 184", "#ef4444", "2.4", "", "arr-red"),
+            ("M 496 232 L 496 282", "#ef4444", "2.4", "", "arr-red"),
+            ("M 300 476 L 364 476", "#22c55e", "2.2", "", "arr-green"),
+            ("M 628 330 L 656 330 L 656 184 L 692 184", "#ef4444", "2.6", "", "arr-red"),
+            ("M 824 232 L 824 282", "#f59e0b", "2.4", "", "arr-amber"),
+            ("M 824 428 L 824 378", "#f59e0b", "2.2", "", "arr-amber"),
+            ("M 956 330 L 982 330 L 982 184 L 1020 184", "#38bdf8", "2.4", "", "arr-sky"),
+            ("M 1152 232 L 1152 282", "#38bdf8", "2.2", "", "arr-sky"),
+            ("M 1152 378 L 1152 428", "#38bdf8", "2.2", "", "arr-sky"),
+        ]
+        for d_path, col, sw, dash, mk in routes:
+            svg.append(
+                f'<path d="{d_path}" fill="none" stroke="{col}" stroke-width="{sw}"{dash} marker-end="url(#{mk})"/>'
+            )
+
+        nodes = [
+            # Zone 1
+            ("PAW_DRV", 36, 136, 264, 96, "Dog-Paced Curved Slat Deck", "20 TPE-Birch Slats (<= 3.5 mm)", "0 Motors | Instant Stop", "#132920", "#22c55e", False),
+            ("GLIDE_R", 36, 282, 264, 96, "Twin Curved POM-C Rails", "180 mm Span (SF = 3.77x)", "Rev C Z=174 mm Tie-Bars", "#132920", "#22c55e", False),
+            ("EDDY1", 36, 428, 264, 96, "C110 Copper Eddy Flywheel", "Ø190 x 6 mm | FJ-D05-03 4.0 Nm", "2.0 mm Caliper Air Gap", "#132920", "#22c55e", False),
+            # Zone 2
+            ("WT_SPR", 364, 136, 264, 96, "4x 25 N Deck-Weight Springs", "100 N Preload | >= 4 kg Trip", "Zero-Electronics Occupancy", "#2c161b", "#ef4444", False),
+            ("CAM_LCK", 364, 282, 264, 96, "POM-C Interlock Latch Cam", "16 mm Neck | 10 CNC / 14 FDM", "FJ-D05-04 M6 @ 4.2 Nm", "#2c161b", "#ef4444", False),
+            ("SHROUD1", 364, 428, 264, 96, "Vented Mesh Flywheel Shroud", "h=38 W/m^2K | <= 45 C @ 45 W", "Clears Stanchion (X=712)", "#1e293b", "#22c55e", False),
+            # Zone 3
+            ("COLLAR1", 692, 136, 264, 96, "Keyed Ø90 mm Stop Collar", "r=45 mm | 9.0 mm Overlap", "13.8x Shear SF @ 150 N", "#2b2113", "#f59e0b", False),
+            ("PEDAL1", 692, 282, 264, 96, "Outboard 6061 Pedal Crank", "Ø18 mm Shaft at Z=152 mm", "Blocked <= 1 deg Occupied", "#2b2113", "#f59e0b", False),
+            ("TORSION1", 692, 428, 264, 96, "Dual SS Torsion Return Springs", "Fail-Closed Snap <= 0.5 s", "Auto-Seals on Pedal Release", "#2b2113", "#f59e0b", False),
+            # Zone 4
+            ("DRUM1", 1020, 136, 264, 96, "Spring-Closed Rotary Drum", "6 mm EPDM Seal (36.7% Comp)", "TS-D05-05 Airtight Seat", "#132638", "#38bdf8", False),
+            ("SIPHON1", 1020, 282, 264, 96, "Gravity Urine U-Trap Siphon", "35 mm Water Seal (343 Pa)", ">= 30 mm CTP-05 Min Head", "#132638", "#38bdf8", False),
+            ("CHAR1", 1020, 428, 264, 96, "0.9 kg Charcoal Chimney", "0 CFM Passive Diffusion", "Tool-Free Cassette Swap", "#132638", "#38bdf8", False),
+        ]
+        for nid, x, y, w, h, title, s1, s2, fill, stroke, dashed in nodes:
+            svg.extend(_svg_node_box(node_id=nid, x=x, y=y, w=w, h=h, title=title, sub1=s1, sub2=s2, fill=fill, stroke=stroke, dashed=dashed))
+
+        tags = [
+            ("TAG-LK01", 168, 257, "LK-D05-01 Slat Support", "#22c55e"),
+            ("TAG-LK02", 168, 403, "LK-D05-01/02 Eddy Hub", "#22c55e"),
+            ("TAG-LK04", 496, 257, "LK-D05-03/04 Latch Arc", "#ef4444"),
+            ("TAG-LK05", 824, 257, "LK-D05-05 150N Lockout", "#f59e0b"),
+            ("TAG-LK07", 824, 403, "LK-D05-07 <=0.5s Return", "#f59e0b"),
+            ("TAG-LK08", 1152, 257, "LK-D05-08 Siphon Trap", "#38bdf8"),
+            ("TAG-LK09", 1152, 403, "LK-D05-08 Charcoal Vent", "#38bdf8"),
+        ]
+        for tid, cx, cy, txt, col in tags:
+            svg.extend(_svg_wire_tag(tag_id=tid, cx=cx, cy=cy, text=txt, stroke=col))
+
+        svg.append(f'<rect x="16" y="608" width="{W - 32}" height="156" rx="10" fill="#131c2c" stroke="#334155" stroke-width="1.4"/>')
+        svg.append('<text x="32" y="636" fill="#86efac" font-family="ui-sans-serif,system-ui,sans-serif" font-size="13" font-weight="700">ZERO-ELECTRONICS CONFIRMATION: 0 W | 0 Electrical Wires | 0 Batteries | 0 Firmware Failure Modes</text>')
+        svg.append('<text x="32" y="662" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10.5">Fastener Torques: FJ-D05-01 4.5 Nm (Birch) | FJ-D05-02 3.5 Nm (H7 Sleeves) | FJ-D05-03 4.0 Nm (Flywheel) | FJ-D05-04 4.2 Nm (Latch) | FJ-D05-05 2.8 Nm (Guards)</text>')
+        svg.append('<text x="32" y="688" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10.5">FDM vs CNC Fit Note: d05_weight_interlock_latch_14mm (FDM PETG-CF) uses +4.0 mm wider clevis stack vs 10.0 mm CNC POM-C DXF plate.</text>')
+        svg.append('<text x="32" y="714" fill="#fca5a5" font-family="ui-monospace,monospace" font-size="10.5">MECHANICAL SAFETY NOTE: Torsion-spring drum snapback &amp; 67.5 kg proof deadweights still require hand/eye protection &amp; human review.</text>')
+        svg.append('<text x="32" y="742" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">STATUS BOUNDARY: simulation_only=true | physical_operation_authorized=false | manufacturing_release=false | veterinary_or_animal_tested=false | hardware_status=unmeasured</text>')
+
+    svg.append("</svg>\n")
+    xml_text = "\n".join(svg)
+    ET.fromstring(xml_text)
+    validate_no_host_paths(xml_text, manual["diagram_svg_path"])
+    validate_no_currency(xml_text, manual["diagram_svg_path"])
+    return xml_text
+
+
+def render_build_manual_markdown(manual: dict[str, Any]) -> str:
+    code = manual["code"]
+    mid = manual["machine_id"]
+    rel_svg = manual["diagram_svg_path"].replace("docs/", "")
+    lines = [
+        f"# {code} Step-by-Step Build & {'Wiring Harness' if mid == 'd02' else 'Mechanical Rigging'} Manual (`{manual['cad_revision']}` / Rev C)",
+        "",
+        f"> **Honest Status Boundary:** Personal hobby and learning concept study developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: unmeasured`, `bench_measurements: []`). This manual is an auditable engineering guide compiled directly from [`machines/{mid}/build-manual.json`](../machines/{mid}/build-manual.json) pending owner review.",
+        "",
+        f"> **Safety Warning:** {manual['mains_safety_warning']}",
+        "",
+        f"- **Power Architecture:** `{manual['power_architecture']}`",
+        f"- **Electrical Wires:** **`{manual['electrical_wire_count']}`** · **Mechanical Linkages:** **`{len(manual['mechanical_linkages'])}`** · **Assembly Stages:** **`{len(manual['assembly_stages'])}`**",
+        f"- **Printable Qualification Runbook:** [`{Path(manual['shop_checklist_md_path']).name}`]({Path(manual['shop_checklist_md_path']).name})",
+        "",
+        f"![{code} Harness & Linkage Diagram]({rel_svg})",
+        "",
+    ]
+
+    if mid == "d02":
+        lines.extend(
+            [
+                "## 1. DIN Rail Terminal Block Map (`TB1`–`TB4`)",
+                "",
+                "| Block | Domain | Voltage Rating | Color Code | Terminals |",
+                "|---|---|---|---|---|",
+            ]
+        )
+        for tb in manual["terminal_blocks"]:
+            tlist = ", ".join(f"`{t['terminal']}` ({t['signal']})" for t in tb["terminals"])
+            lines.append(
+                f"| **{tb['block_id']}** | `{tb['domain_id']}` | {tb['voltage_rating']} | {tb['color_code']} | {tlist} |"
+            )
+
+        lines.extend(
+            [
+                "",
+                "## 2. Point-to-Point Wiring Harness Schedule (`W-D02-01`–`W-D02-18`)",
+                "",
+                "Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity >=` upstream branch fuse**, zero `MCU1` contact with `KSAFE1`/`TB3`, and `WASH_V` strictly downstream of `TFUSE1`.",
+                "",
+                "| Wire ID | Net ID | From | Via | To | AWG (Ampacity) | Max I / Fuse | Color & Termination | Routing Note |",
+                "|---|---|---|---|---|---|---:|---|---|",
+            ]
+        )
+        for w in manual["wiring_harness"]:
+            lines.append(
+                f"| `{w['wire_id']}` | `{w['net_id']}` | `{w['from_component']}:{w['from_terminal']}` | `{w['via_terminal_block']}` | "
+                f"`{w['to_component']}:{w['to_terminal']}` | `{w['awg']} AWG` (`{w['ampacity_a']:.1f} A`) | "
+                f"`{w['circuit_max_current_a']:.2f} A` / `{w['fuse_id']} {w['fuse_rating_a']:.1f} A` | "
+                f"{w['insulation_color']} · {w['termination']} | {w['routing_note']} |"
+            )
+    else:
+        lines.extend(
+            [
+                "## 1. Zero-Electronics Confirmation (`0 W` / `0` Electrical Wires)",
+                "",
+                "- **`electrical_wire_count: 0`**, **`terminal_blocks: []`**, **`wiring_harness: []`** — verified fail-closed by `dog_machines.build_manual --check`.",
+                "- All speed regulation, occupancy lockout, waste drum sealing, and odor trapping rely strictly on passive mechanical hardware.",
+                "",
+            ]
+        )
+
+    sec_lk = "3" if mid == "d02" else "2"
+    lines.extend(
+        [
+            "",
+            f"## {sec_lk}. Mechanical Linkage & Preload Schedule",
+            "",
+            "| Linkage ID | Net ID | From -> To | Mechanism | Preload / Clearance | Tol / Joint | Verification |",
+            "|---|---|---|---|---|---|---|",
+        ]
+    )
+    for lk in manual["mechanical_linkages"]:
+        lines.append(
+            f"| `{lk['linkage_id']}` | `{lk['net_id']}` | `{lk['from_component']} -> {lk['to_component']}` | {lk['mechanism']} | "
+            f"{lk['preload_or_clearance']} | `{lk['tolerance_ref']}` / `{lk['fastener_ref']}` | {lk['verification_note']} |"
+        )
+
+    sec_ppg = "4" if mid == "d02" else "3"
+    lines.extend(
+        [
+            "",
+            f"## {sec_ppg}. Pre-{'Power Multimeter' if mid == 'd02' else 'Test Mechanical'} Safety Gates",
+            "",
+            "| Gate ID | Gate Title | Instrument | Procedure | Pass Criterion |",
+            "|---|---|---|---|---|",
+        ]
+    )
+    for g in manual["pre_power_safety_gates"]:
+        lines.append(
+            f"| **{g['gate_id']}** | {g['title']} | {g['instrument']} | {g['check_procedure']} | {g['pass_criterion']} |"
+        )
+
+    sec_asm = "5" if mid == "d02" else "4"
+    lines.extend(
+        [
+            "",
+            f"## {sec_asm}. Step-by-Step Assembly Sequence ({len(manual['assembly_stages'])} Stages)",
+            "",
+        ]
+    )
+    for stg in manual["assembly_stages"]:
+        lines.append(f"### Stage {stg['stage_num']} (`{stg['stage_id']}`): {stg['title']}")
+        lines.append("")
+        has_meta = False
+        if stg["dxf_plates"]:
+            lines.append("- **DXF Plates:** " + ", ".join(f"`{p}.dxf`" for p in stg["dxf_plates"]))
+            has_meta = True
+        if stg["printable_parts"]:
+            lines.append("- **Desktop-FDM STLs:** " + ", ".join(f"`{p}.stl`" for p in stg["printable_parts"]))
+            has_meta = True
+        if stg["fastener_joints"]:
+            jtxt = "; ".join(
+                f"**{j['joint_id']}** (`{j['qty']}x` {j['fastener_callout']} @ **`{j['recommended_torque_nm']:.1f} N·m`**)"
+                for j in stg["fastener_joints"]
+            )
+            lines.append(f"- **Fastener Torques (synced to `bench-prototype-pack.json`):** {jtxt}")
+            has_meta = True
+        if stg["tolerance_checks"]:
+            ttxt = "; ".join(
+                f"**{t['stack_id']}** (nom `{t['nominal_mm']:.3f} mm`, WC `[{t['wc_range_mm'][0]:.3f}, {t['wc_range_mm'][1]:.3f}] mm`)"
+                for t in stg["tolerance_checks"]
+            )
+            lines.append(f"- **Tolerance Checks:** {ttxt}")
+            has_meta = True
+        if has_meta:
+            lines.append("")
+        for idx, step in enumerate(stg["instructions"], start=1):
+            lines.append(f"{idx}. {step}")
+        lines.append("")
+
+    lines.extend(
+        [
+            "## Verification Command",
+            "",
+            "```bash",
+            "PYTHONPATH=src python3 -m dog_machines.build_manual --check",
+            "```",
+            "",
+        ]
+    )
+    out = "\n".join(lines)
+    validate_no_host_paths(out, manual["manual_md_path"])
+    validate_no_currency(out, manual["manual_md_path"])
+    return out
+
+
+def render_shop_checklist_markdown(manual: dict[str, Any]) -> str:
+    code = manual["code"]
+    mid = manual["machine_id"]
+    lines = [
+        f"# {code} Printable Shop Qualification Checklist (`CTP-01`–`CTP-06`, Unmanned Bench Only)",
+        "",
+        f"> **Honest Status Boundary:** Unmanned bench qualification runbook only (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: unmeasured`). Even a `6/6 PASS` bench run **never** authorizes live-animal operation.",
+        "",
+        "## Pre-Run Sign-Off Header",
+        "",
+        "- [ ] **Zero live dogs present** in test area (`zero_live_dogs_confirmed: true`)",
+        f"- [ ] All Pre-{'Power Multimeter' if mid == 'd02' else 'Test Mechanical'} Safety Gates passed (`{manual['pre_power_safety_gates'][0]['gate_id']}`..`{manual['pre_power_safety_gates'][-1]['gate_id']}`)",
+        "- **Operator ID:** `____________________` · **Date (UTC):** `____-__-__` · **Build Serial:** `____________`",
+        "- **Calibrated Instruments Used:** `____________________________________________________________`",
+        "",
+        "## `CTP-01`–`CTP-06` Unmanned Bench Protocols (Synced to `bench_logs/" + f"{mid}_ctp_template.json`)",
+        "",
+    ]
+
+    for proto in manual["shop_checklist"]:
+        fx = ", ".join(f"`{f}`" for f in proto["rig_fixtures"]) if proto["rig_fixtures"] else "none"
+        lines.extend(
+            [
+                f"### [ ] {proto['test_id']}: {proto['title']}",
+                "",
+                f"- **Target Criteria:** {proto['target_criteria']}",
+                f"- **Verified Components:** " + ", ".join(f"`{c}`" for c in proto["verified_components"]),
+                f"- **OpenSCAD Bench Rig Fixtures:** {fx}",
+                f"- **Calibrated Instruments:** {proto['calibrated_instruments']}",
+                "",
+                "| Check | Metric ID | Rule & Limit | Unit | Measured Value | Pass/Fail |",
+                "|---|---|---|---|---|---|",
+            ]
+        )
+        for m in proto["metrics"]:
+            lim = str(m["limit"])
+            lines.append(
+                f"| `[ ]` | `{m['metric_id']}` ({m['label']}) | `{m['kind']}` `{lim}` | `{m['unit']}` | `________` | `[ ] P / [ ] F` |"
+            )
+        lines.append("")
+
+    lines.extend(
+        [
+            "## Deterministic Fail-Closed Grading Command",
+            "",
+            "Copy the blank template, enter your measured bench values and instrument serials, and grade:",
+            "",
+            "```bash",
+            f"PYTHONPATH=src python3 -m dog_machines.bench_intake --template --machine {mid} --out /tmp/{mid}_bench_run1.json",
+            f"PYTHONPATH=src python3 -m dog_machines.bench_intake --grade /tmp/{mid}_bench_run1.json",
+            "# Exit codes: 0 = PASS (6/6), 2 = FAIL (>= 1 limit missed), 3 = INCOMPLETE (blank metrics remain)",
+            "```",
+            "",
+        ]
+    )
+    out = "\n".join(lines)
+    validate_no_host_paths(out, manual["shop_checklist_md_path"])
+    validate_no_currency(out, manual["shop_checklist_md_path"])
+    return out
+
+
+def write_all_build_manuals(repo_root: Path | None = None) -> dict[str, dict[str, Any]]:
+    root = repo_root or repo_root_from_module()
+    ctx = _load_shared_context(root)
+    out: dict[str, dict[str, Any]] = {}
+    (root / "docs" / "manuals").mkdir(parents=True, exist_ok=True)
+    for mid in BUILD_MANUAL_MACHINES:
+        manual = build_machine_manual(mid, root, ctx=ctx)
+        write_json_clean(root / "machines" / mid / "build-manual.json", manual)
+        (root / manual["diagram_svg_path"]).write_text(
+            render_harness_or_linkage_svg(manual), encoding="utf-8"
+        )
+        (root / manual["manual_md_path"]).write_text(
+            render_build_manual_markdown(manual), encoding="utf-8"
+        )
+        (root / manual["shop_checklist_md_path"]).write_text(
+            render_shop_checklist_markdown(manual), encoding="utf-8"
+        )
+        out[mid] = manual
+    return out
+
+
+def validate_all_build_manuals(repo_root: Path | None = None) -> dict[str, dict[str, Any]]:
+    root = repo_root or repo_root_from_module()
+    ctx = _load_shared_context(root)
+    out: dict[str, dict[str, Any]] = {}
+    for mid in BUILD_MANUAL_MACHINES:
+        jpath = root / "machines" / mid / "build-manual.json"
+        if not jpath.exists():
+            raise SchemaValidationError(f"Missing machines/{mid}/build-manual.json")
+        actual = validate_build_manual(loads_strict_json(jpath), mid, root, ctx=ctx)
+        expected = build_machine_manual(mid, root, ctx=ctx)
+        if actual != expected:
+            raise SchemaValidationError(f"machines/{mid}/build-manual.json drifted from canonical generator")
+
+        svg_path = root / actual["diagram_svg_path"]
+        exp_svg = render_harness_or_linkage_svg(actual)
+        if not svg_path.exists() or svg_path.read_text(encoding="utf-8") != exp_svg:
+            raise SchemaValidationError(f"{actual['diagram_svg_path']} drifted from build-manual.json")
+        ET.fromstring(exp_svg)
+
+        md_path = root / actual["manual_md_path"]
+        exp_md = render_build_manual_markdown(actual)
+        if not md_path.exists() or md_path.read_text(encoding="utf-8") != exp_md:
+            raise SchemaValidationError(f"{actual['manual_md_path']} drifted from build-manual.json")
+
+        chk_path = root / actual["shop_checklist_md_path"]
+        exp_chk = render_shop_checklist_markdown(actual)
+        if not chk_path.exists() or chk_path.read_text(encoding="utf-8") != exp_chk:
+            raise SchemaValidationError(f"{actual['shop_checklist_md_path']} drifted from build-manual.json")
+
+        out[mid] = actual
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Build or verify D02 & D05 step-by-step build manuals, harness/linkage SVGs, and shop checklists."
+    )
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--build", action="store_true", help="Generate build-manual.json, SVGs, manuals & checklists.")
+    mode.add_argument("--check", action="store_true", help="Fail-closed verification of all build-manual artifacts.")
+    args = parser.parse_args(argv)
+
+    root = repo_root_from_module()
+    if args.build:
+        ms = write_all_build_manuals(root)
+        print(
+            f"Generated D02 ({ms['d02']['electrical_wire_count']} wires, {len(ms['d02']['assembly_stages'])} stages) "
+            f"& D05 ({ms['d05']['electrical_wire_count']} wires, {len(ms['d05']['mechanical_linkages'])} linkages, "
+            f"{len(ms['d05']['assembly_stages'])} stages) build manuals, SVGs, and shop checklists"
+        )
+        return 0
+    ms = validate_all_build_manuals(root)
+    print(
+        f"Build manuals, harness/linkage SVGs & shop checklists parity PASS "
+        f"(D02: {ms['d02']['electrical_wire_count']} wires/4 TBs/8 stages; "
+        f"D05: 0 wires/{len(ms['d05']['mechanical_linkages'])} linkages/7 stages; hardware unmeasured)"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

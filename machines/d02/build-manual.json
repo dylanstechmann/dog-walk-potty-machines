@@ -1,0 +1,1035 @@
+{
+  "schema": "dog-walk-potty-machines/build-manual/1",
+  "schema_version": 1,
+  "machine_id": "d02",
+  "code": "D02",
+  "display_name": "D02 Under-Deck Washdown Belt (Home Flagship)",
+  "cad_revision": "rev_b",
+  "power_architecture": "120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 12 A (288 W) SELV + Dual-Channel Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1",
+  "mains_safety_warning": "QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and must be reviewed and tested by a qualified person before energization. All deck/sump circuits operate strictly at <= 24 V DC SELV.",
+  "diagram_svg_path": "docs/manuals/d02_harness_diagram.svg",
+  "manual_md_path": "docs/D02_BUILD_AND_WIRING_MANUAL.md",
+  "shop_checklist_md_path": "docs/D02_SHOP_CHECKLIST.md",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "hardware_status": "unmeasured",
+  "bench_measurements": [],
+  "source_artifacts": {
+    "sub_bom": "machines/d02/sub-bom.json",
+    "safety_wiring": "machines/d02/safety-wiring.json",
+    "dxf_pack": "machines/d02/dxf-pack.json",
+    "bench_pack": "machines/d02/bench-prototype-pack.json",
+    "printable_stl_pack": "machines/printable-stl-pack.json",
+    "ctp_template": "bench_logs/d02_ctp_template.json",
+    "dxf_plate_ids": [
+      "d02_side_chassis_plate",
+      "d02_sump_drip_pan",
+      "d02_perforated_slat_profile",
+      "d02_scraper_blade_bar",
+      "d02_carbon_baffle_plate",
+      "d02_splash_guard_panel"
+    ],
+    "printable_part_names": [
+      "d02_radial_impeller_176mm",
+      "d02_underbelt_glide_rail_clip",
+      "d02_wash_nozzle_manifold_block",
+      "d02_load_cell_isolation_mount"
+    ],
+    "cad_part_count": 48,
+    "safety_net_count": 10
+  },
+  "electrical_wire_count": 18,
+  "terminal_blocks": [
+    {
+      "block_id": "TB1",
+      "title": "Isolated Mains AC Input Strip (IP54 Barriered, Qualified Review Required)",
+      "domain_id": "DOM-SUPPLY",
+      "voltage_rating": "120 V AC GFCI-protected upstream only -> F1 5 A fuse -> IEC Class II PSU",
+      "color_code": "Gray / Barriered AC Cover",
+      "terminals": [
+        {
+          "terminal": "TB1:1",
+          "signal": "AC-L (via F1 5 A slow-blow)",
+          "connected_wires": [
+            "W-D02-01"
+          ]
+        },
+        {
+          "terminal": "TB1:2",
+          "signal": "AC-N (return to GFCI cord)",
+          "connected_wires": [
+            "W-D02-02"
+          ]
+        }
+      ]
+    },
+    {
+      "block_id": "TB2",
+      "title": "Unswitched 24 V DC SELV Main Bus, Continuous Odor Rail & LPS Logic Feed",
+      "domain_id": "DOM-SUPPLY",
+      "voltage_rating": "24 V DC SELV (UL 62368-1 ES1, 12 A max) + < 100 VA UL Class 2 / LPS 5 V logic tap",
+      "color_code": "Amber (+24 V) / Blue (0 V)",
+      "terminals": [
+        {
+          "terminal": "TB2:1",
+          "signal": "+24 V Main Bus (via F2 15 A)",
+          "connected_wires": [
+            "W-D02-03"
+          ]
+        },
+        {
+          "terminal": "TB2:2",
+          "signal": "0 V SELV Common",
+          "connected_wires": [
+            "W-D02-04"
+          ]
+        },
+        {
+          "terminal": "TB2:3",
+          "signal": "+24 V Continuous Odor Fan (via F3 3 A)",
+          "connected_wires": [
+            "W-D02-05"
+          ]
+        },
+        {
+          "terminal": "TB2:4",
+          "signal": "0 V Odor Fan Return",
+          "connected_wires": [
+            "W-D02-06"
+          ]
+        },
+        {
+          "terminal": "TB2:5",
+          "signal": "+24 V Hardware-STO Chain Supply (via F5 1 A)",
+          "connected_wires": [
+            "W-D02-07"
+          ]
+        },
+        {
+          "terminal": "TB2:6",
+          "signal": "Isolated 5 V LPS Command Bus (via F4 0.5 A)",
+          "connected_wires": [
+            "W-D02-18"
+          ]
+        }
+      ]
+    },
+    {
+      "block_id": "TB3",
+      "title": "Zero-Software Hardware-STO Dual-Channel Interlock Strip (OCC1 + PAW1 -> KSAFE1)",
+      "domain_id": "DOM-STO",
+      "voltage_rating": "24 V DC 1 A fused dual-channel NC safety loop (strictly isolated from MCU1)",
+      "color_code": "Crimson / Safety Red",
+      "terminals": [
+        {
+          "terminal": "TB3:1",
+          "signal": "STO +24 V Feed -> OCC1 Ch1/Ch2 NC In",
+          "connected_wires": [
+            "W-D02-07"
+          ]
+        },
+        {
+          "terminal": "TB3:2",
+          "signal": "OCC1 Ch1 NC Return -> KSAFE1 S11/S12",
+          "connected_wires": [
+            "W-D02-08"
+          ]
+        },
+        {
+          "terminal": "TB3:3",
+          "signal": "OCC1 Ch2 NC Return -> KSAFE1 S21",
+          "connected_wires": [
+            "W-D02-09"
+          ]
+        },
+        {
+          "terminal": "TB3:4",
+          "signal": "PAW1 Apron/E-Stop NC Series -> KSAFE1 S22/A1",
+          "connected_wires": [
+            "W-D02-10"
+          ]
+        }
+      ]
+    },
+    {
+      "block_id": "TB4",
+      "title": "KSAFE1-Switched Actuator & TFUSE1-Protected Washdown Bus (DOM-ACT)",
+      "domain_id": "DOM-ACT",
+      "voltage_rating": "24 V DC SELV switched upstream by KSAFE1 NO contacts (0 V when OCC1/PAW1 open)",
+      "color_code": "Sky Blue (+24 V Switched) / Dark Blue (0 V)",
+      "terminals": [
+        {
+          "terminal": "TB4:1",
+          "signal": "Switched Belt +24 V (via F6 10 A)",
+          "connected_wires": [
+            "W-D02-11"
+          ]
+        },
+        {
+          "terminal": "TB4:2",
+          "signal": "Belt 0 V Return",
+          "connected_wires": [
+            "W-D02-12"
+          ]
+        },
+        {
+          "terminal": "TB4:3",
+          "signal": "Switched Scraper +24 V (via F7 5 A)",
+          "connected_wires": [
+            "W-D02-13"
+          ]
+        },
+        {
+          "terminal": "TB4:4",
+          "signal": "Scraper 0 V Return",
+          "connected_wires": [
+            "W-D02-14"
+          ]
+        },
+        {
+          "terminal": "TB4:5",
+          "signal": "Switched Wash Feed -> TFUSE1 40 C Cutoff (via F8 10 A)",
+          "connected_wires": [
+            "W-D02-15"
+          ]
+        },
+        {
+          "terminal": "TB4:6",
+          "signal": "Wash Heater/Solenoid 0 V Return",
+          "connected_wires": [
+            "W-D02-17"
+          ]
+        }
+      ]
+    }
+  ],
+  "wiring_harness": [
+    {
+      "wire_id": "W-D02-01",
+      "net_id": "NET-D02-PWR",
+      "from_component": "AC_GFCI",
+      "from_terminal": "L",
+      "via_terminal_block": "TB1:1",
+      "to_component": "PSU1",
+      "to_terminal": "AC-L",
+      "awg": 16,
+      "ampacity_a": 16.0,
+      "circuit_max_current_a": 2.5,
+      "fuse_id": "F1",
+      "fuse_rating_a": 5.0,
+      "insulation_color": "Black (UL 1015 600V)",
+      "termination": "1.5 mm^2 insulated bootlace ferrule",
+      "routing_note": "Keep strictly inside IP54 barriered mains compartment; >= 8 mm creepage from SELV."
+    },
+    {
+      "wire_id": "W-D02-02",
+      "net_id": "NET-D02-PWR",
+      "from_component": "AC_GFCI",
+      "from_terminal": "N",
+      "via_terminal_block": "TB1:2",
+      "to_component": "PSU1",
+      "to_terminal": "AC-N",
+      "awg": 16,
+      "ampacity_a": 16.0,
+      "circuit_max_current_a": 2.5,
+      "fuse_id": "F1",
+      "fuse_rating_a": 5.0,
+      "insulation_color": "White (UL 1015 600V)",
+      "termination": "1.5 mm^2 insulated bootlace ferrule",
+      "routing_note": "Route paired with W-D02-01 inside strain-relieved mains gland."
+    },
+    {
+      "wire_id": "W-D02-03",
+      "net_id": "NET-D02-PWR",
+      "from_component": "PSU1",
+      "from_terminal": "+24V",
+      "via_terminal_block": "TB2:1",
+      "to_component": "KSAFE1",
+      "to_terminal": "13/23/33",
+      "awg": 14,
+      "ampacity_a": 20.0,
+      "circuit_max_current_a": 12.0,
+      "fuse_id": "F2",
+      "fuse_rating_a": 15.0,
+      "insulation_color": "Brown/Red (SELV +24V)",
+      "termination": "2.5 mm^2 insulated bootlace ferrule + bridge bar",
+      "routing_note": "Main SELV feeder sized >= 1.25x 12 A PSU rating (20 A ampacity) and >= 15 A F2 fuse."
+    },
+    {
+      "wire_id": "W-D02-04",
+      "net_id": "NET-D02-PWR",
+      "from_component": "PSU1",
+      "from_terminal": "0V",
+      "via_terminal_block": "TB2:2",
+      "to_component": "KSAFE1",
+      "to_terminal": "A2",
+      "awg": 14,
+      "ampacity_a": 20.0,
+      "circuit_max_current_a": 12.0,
+      "fuse_id": "F2",
+      "fuse_rating_a": 15.0,
+      "insulation_color": "Blue (SELV 0V)",
+      "termination": "2.5 mm^2 insulated bootlace ferrule",
+      "routing_note": "Star-point 0 V common return tying PSU1 to TB2 distribution rail and KSAFE1 A2."
+    },
+    {
+      "wire_id": "W-D02-05",
+      "net_id": "NET-D02-FAN",
+      "from_component": "PSU1",
+      "from_terminal": "+24V_BUS",
+      "via_terminal_block": "TB2:3",
+      "to_component": "FAN1",
+      "to_terminal": "+24V",
+      "awg": 18,
+      "ampacity_a": 12.0,
+      "circuit_max_current_a": 1.2,
+      "fuse_id": "F3",
+      "fuse_rating_a": 3.0,
+      "insulation_color": "Orange (Continuous Odor)",
+      "termination": "1.0 mm^2 insulated ferrule + IP67 Deutsch DT-2",
+      "routing_note": "Unswitched continuous 28 W odor rail; remains active when KSAFE1 opens on occupancy."
+    },
+    {
+      "wire_id": "W-D02-06",
+      "net_id": "NET-D02-FAN",
+      "from_component": "FAN1",
+      "from_terminal": "0V",
+      "via_terminal_block": "TB2:4",
+      "to_component": "PSU1",
+      "to_terminal": "0V_BUS",
+      "awg": 18,
+      "ampacity_a": 12.0,
+      "circuit_max_current_a": 1.2,
+      "fuse_id": "F3",
+      "fuse_rating_a": 3.0,
+      "insulation_color": "Blue/White",
+      "termination": "1.0 mm^2 insulated ferrule + IP67 Deutsch DT-2",
+      "routing_note": "Route along rear dry cable duct clear of washdown spray zone."
+    },
+    {
+      "wire_id": "W-D02-07",
+      "net_id": "NET-D02-OCC",
+      "from_component": "PSU1",
+      "from_terminal": "+24V_STO",
+      "via_terminal_block": "TB3:1",
+      "to_component": "OCC1",
+      "to_terminal": "CH1_CH2_NC_IN",
+      "awg": 20,
+      "ampacity_a": 7.5,
+      "circuit_max_current_a": 0.2,
+      "fuse_id": "F5",
+      "fuse_rating_a": 1.0,
+      "insulation_color": "Red/Yellow (STO Feed)",
+      "termination": "0.5 mm^2 insulated ferrule + splash-sealed 4-pin M12",
+      "routing_note": "Feeds all 4 corner load-cell NC safety relays inside d02_load_cell_isolation_mount."
+    },
+    {
+      "wire_id": "W-D02-08",
+      "net_id": "NET-D02-OCC",
+      "from_component": "OCC1",
+      "from_terminal": "CH1_NC_OUT",
+      "via_terminal_block": "TB3:2",
+      "to_component": "KSAFE1",
+      "to_terminal": "S11/S12",
+      "awg": 20,
+      "ampacity_a": 7.5,
+      "circuit_max_current_a": 0.2,
+      "fuse_id": "F5",
+      "fuse_rating_a": 1.0,
+      "insulation_color": "Red/Yellow (STO Ch1)",
+      "termination": "0.5 mm^2 insulated ferrule",
+      "routing_note": "Redundant STO channel 1; opens passively whenever >= 5 kg dog stands on deck."
+    },
+    {
+      "wire_id": "W-D02-09",
+      "net_id": "NET-D02-OCC",
+      "from_component": "OCC1",
+      "from_terminal": "CH2_NC_OUT",
+      "via_terminal_block": "TB3:3",
+      "to_component": "KSAFE1",
+      "to_terminal": "S21",
+      "awg": 20,
+      "ampacity_a": 7.5,
+      "circuit_max_current_a": 0.2,
+      "fuse_id": "F5",
+      "fuse_rating_a": 1.0,
+      "insulation_color": "Red/Violet (STO Ch2)",
+      "termination": "0.5 mm^2 insulated ferrule",
+      "routing_note": "Cross-fault monitored second NC channel; physically separated from Ch1 sleeve."
+    },
+    {
+      "wire_id": "W-D02-10",
+      "net_id": "NET-D02-INT2",
+      "from_component": "PAW1",
+      "from_terminal": "ESTOP_APRON_NC",
+      "via_terminal_block": "TB3:4",
+      "to_component": "KSAFE1",
+      "to_terminal": "S22/A1",
+      "awg": 20,
+      "ampacity_a": 7.5,
+      "circuit_max_current_a": 0.2,
+      "fuse_id": "F5",
+      "fuse_rating_a": 1.0,
+      "insulation_color": "Red/Black (E-Stop/Apron)",
+      "termination": "0.5 mm^2 insulated ferrule",
+      "routing_note": "Series front/rear roller apron NC + latching E-stop mushroom dropping KSAFE1 coil."
+    },
+    {
+      "wire_id": "W-D02-11",
+      "net_id": "NET-D02-ACT1",
+      "from_component": "KSAFE1",
+      "from_terminal": "14",
+      "via_terminal_block": "TB4:1",
+      "to_component": "BELT_M",
+      "to_terminal": "+24V",
+      "awg": 16,
+      "ampacity_a": 16.0,
+      "circuit_max_current_a": 6.0,
+      "fuse_id": "F6",
+      "fuse_rating_a": 10.0,
+      "insulation_color": "Sky Blue (Switched Belt)",
+      "termination": "1.5 mm^2 insulated ferrule + IP67 XT60/Deutsch",
+      "routing_note": "STO-gated belt motor & spring-brake release supply; reads 0 V when KSAFE1 drops."
+    },
+    {
+      "wire_id": "W-D02-12",
+      "net_id": "NET-D02-ACT1",
+      "from_component": "BELT_M",
+      "from_terminal": "0V",
+      "via_terminal_block": "TB4:2",
+      "to_component": "PSU1",
+      "to_terminal": "0V_BUS",
+      "awg": 16,
+      "ampacity_a": 16.0,
+      "circuit_max_current_a": 6.0,
+      "fuse_id": "F6",
+      "fuse_rating_a": 10.0,
+      "insulation_color": "Dark Blue (Actuator 0V)",
+      "termination": "1.5 mm^2 insulated ferrule",
+      "routing_note": "Twisted with W-D02-11 to minimize brushless EMI."
+    },
+    {
+      "wire_id": "W-D02-13",
+      "net_id": "NET-D02-ACT2",
+      "from_component": "KSAFE1",
+      "from_terminal": "24",
+      "via_terminal_block": "TB4:3",
+      "to_component": "SCRP_M",
+      "to_terminal": "+24V",
+      "awg": 18,
+      "ampacity_a": 12.0,
+      "circuit_max_current_a": 2.5,
+      "fuse_id": "F7",
+      "fuse_rating_a": 5.0,
+      "insulation_color": "Cyan (Switched Scraper)",
+      "termination": "1.0 mm^2 insulated ferrule + IP67 2-pin",
+      "routing_note": "STO-gated under-deck solid-waste scraper supply; 0 V whenever deck occupied."
+    },
+    {
+      "wire_id": "W-D02-14",
+      "net_id": "NET-D02-ACT2",
+      "from_component": "SCRP_M",
+      "from_terminal": "0V",
+      "via_terminal_block": "TB4:4",
+      "to_component": "PSU1",
+      "to_terminal": "0V_BUS",
+      "awg": 18,
+      "ampacity_a": 12.0,
+      "circuit_max_current_a": 2.5,
+      "fuse_id": "F7",
+      "fuse_rating_a": 5.0,
+      "insulation_color": "Dark Blue (Actuator 0V)",
+      "termination": "1.0 mm^2 insulated ferrule",
+      "routing_note": "Drip-loop before entering dry side wiring channel."
+    },
+    {
+      "wire_id": "W-D02-15",
+      "net_id": "NET-D02-THERM",
+      "from_component": "KSAFE1",
+      "from_terminal": "34",
+      "via_terminal_block": "TB4:5",
+      "to_component": "TFUSE1",
+      "to_terminal": "IN",
+      "awg": 16,
+      "ampacity_a": 16.0,
+      "circuit_max_current_a": 6.5,
+      "fuse_id": "F8",
+      "fuse_rating_a": 10.0,
+      "insulation_color": "Crimson (Heater Feed)",
+      "termination": "1.5 mm^2 high-temp PTFE ferrule + ceramic crimp",
+      "routing_note": "Feeds series 40 C mechanical bimetallic cutoff clamped directly to wash manifold."
+    },
+    {
+      "wire_id": "W-D02-16",
+      "net_id": "NET-D02-ACT3",
+      "from_component": "TFUSE1",
+      "from_terminal": "OUT",
+      "via_terminal_block": "TB4:5",
+      "to_component": "WASH_V",
+      "to_terminal": "+24V_HEATER_SOL",
+      "awg": 16,
+      "ampacity_a": 16.0,
+      "circuit_max_current_a": 6.5,
+      "fuse_id": "F8",
+      "fuse_rating_a": 10.0,
+      "insulation_color": "Crimson/White (Thermal-Gated)",
+      "termination": "1.5 mm^2 high-temp PTFE ferrule + IP67 2-pin",
+      "routing_note": "Strictly downstream of TFUSE1; mechanical bimetallic open kills 140 W heater <= 40 C."
+    },
+    {
+      "wire_id": "W-D02-17",
+      "net_id": "NET-D02-ACT3",
+      "from_component": "WASH_V",
+      "from_terminal": "0V",
+      "via_terminal_block": "TB4:6",
+      "to_component": "PSU1",
+      "to_terminal": "0V_BUS",
+      "awg": 16,
+      "ampacity_a": 16.0,
+      "circuit_max_current_a": 6.5,
+      "fuse_id": "F8",
+      "fuse_rating_a": 10.0,
+      "insulation_color": "Dark Blue (Actuator 0V)",
+      "termination": "1.5 mm^2 high-temp PTFE ferrule",
+      "routing_note": "Route inside silicone sleeve above sloped sump pan rim."
+    },
+    {
+      "wire_id": "W-D02-18",
+      "net_id": "NET-D02-CMD",
+      "from_component": "MCU1",
+      "from_terminal": "OPTO_TX",
+      "via_terminal_block": "TB2:6",
+      "to_component": "BELT_M",
+      "to_terminal": "EN_PWM_IN",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.05,
+      "fuse_id": "F4",
+      "fuse_rating_a": 0.5,
+      "insulation_color": "Slate Gray (Shielded Twisted Pair)",
+      "termination": "0.34 mm^2 insulated ferrule + JST-XH",
+      "routing_note": "Non-safety 5 V LPS command only; zero connection to KSAFE1 or TB3 STO channels."
+    }
+  ],
+  "mechanical_linkages": [
+    {
+      "linkage_id": "LK-D02-01",
+      "net_id": "NET-D02-PASS",
+      "from_component": "BELT_M",
+      "to_component": "SPR_BRK",
+      "mechanism": "8.0 N*m electromagnetic spring-applied fail-safe brake keyed onto rear \u00d820 mm 304 SS drive shaft",
+      "preload_or_clearance": "0.30 mm air gap energized; 8.0 N*m holding torque at 0 V (21.6 mm analytical stop from 0.45 m/s)",
+      "tolerance_ref": "TS-D02-02",
+      "fastener_ref": "FJ-D02-01",
+      "verification_note": "Verify shaft locks solid by hand at 0 V and halts <= 50.0 mm on CTP-03 mains plug pull."
+    }
+  ],
+  "pre_power_safety_gates": [
+    {
+      "gate_id": "PPG-D02-01",
+      "title": "Mains-to-SELV & Chassis Isolation Check (Power OFF)",
+      "instrument": "Calibrated multimeter (Ohm / continuity mode, AC cord unplugged)",
+      "check_procedure": "Measure resistance between TB1:1/TB1:2 (AC-L/N) and TB2:1/TB2:2 (+24 V / 0 V SELV) and aluminum chassis.",
+      "pass_criterion": "Open circuit (> 10 MOhm); zero continuity between mains AC and SELV or chassis."
+    },
+    {
+      "gate_id": "PPG-D02-02",
+      "title": "Zero MCU1-to-KSAFE1 Wiring Isolation Proof",
+      "instrument": "Multimeter continuity + visual wire-tag trace",
+      "check_procedure": "Verify zero continuity between MCU1 outputs (TB2:6 / W-D02-18) and KSAFE1 terminals A1, A2, S11, S12, S21, S22.",
+      "pass_criterion": "Open circuit (> 1 MOhm); MCU1 has zero electrical path to energize or bypass KSAFE1."
+    },
+    {
+      "gate_id": "PPG-D02-03",
+      "title": "Dual-Channel OCC1 & PAW1 NC Interlock Open-on-Trip Check",
+      "instrument": "Multimeter continuity across TB3:1-TB3:2 (Ch1) and TB3:1-TB3:4 (Ch2)",
+      "check_procedure": "Confirm < 1.0 Ohm closed when unloaded; place 5.0 kg ballast on deck (OCC1) and press E-stop/apron (PAW1) individually.",
+      "pass_criterion": "Both Ch1 and Ch2 open cleanly (> 1 MOhm) under 5.0 kg deck ballast or E-stop/apron trip."
+    },
+    {
+      "gate_id": "PPG-D02-04",
+      "title": "Series 40 C Mechanical TFUSE1 Continuity & Non-Bypass Audit",
+      "instrument": "Multimeter continuity + physical trace of W-D02-15/W-D02-16",
+      "check_procedure": "Unplug TFUSE1 quick-disconnect and check continuity from TB4:5 (KSAFE1:34) to WASH_V:+24V.",
+      "pass_criterion": "Open circuit when TFUSE1 is lifted; confirms rinse heater cannot bypass mechanical thermal cutoff."
+    },
+    {
+      "gate_id": "PPG-D02-05",
+      "title": "Fuse Rating & Polarity Pre-Energization Audit",
+      "instrument": "Visual inspection + multimeter diode/ohm check across TB2/TB4",
+      "check_procedure": "Verify F1=5A, F2=15A, F3=3A, F4=0.5A, F5=1A, F6=10A, F7=5A, F8=10A seated and > 100 Ohm between +24V and 0V rails.",
+      "pass_criterion": "All 8 branch fuses match schedule and zero dead-short on +24 V SELV or switched actuator buses."
+    }
+  ],
+  "assembly_stages": [
+    {
+      "stage_num": 1,
+      "stage_id": "STG-D02-01",
+      "title": "Chassis Skirts, Sloped 304 SS Sump Pan & Rev C Under-Belt Rail Frame",
+      "dxf_plates": [
+        "d02_side_chassis_plate",
+        "d02_sump_drip_pan"
+      ],
+      "printable_parts": [
+        "d02_underbelt_glide_rail_clip"
+      ],
+      "fastener_joints": [
+        {
+          "joint_id": "FJ-D02-01",
+          "fastener_callout": "M6x20 ISO 7380 A4-70 stainless + serrated flanged locknuts",
+          "qty": 20,
+          "recommended_torque_nm": 6.5,
+          "location": "6 mm 6061-T6 side chassis skirts to sloped 304 SS sump pan & cross-ties"
+        }
+      ],
+      "tolerance_checks": [
+        {
+          "stack_id": "TS-D02-06",
+          "title": "Residential 760 mm Doorway Pass-Through Width Margin",
+          "nominal_mm": 31.0,
+          "wc_range_mm": [
+            25.0,
+            37.0
+          ],
+          "allowed_range_mm": [
+            15.0,
+            null
+          ]
+        }
+      ],
+      "instructions": [
+        "Inspect both 6 mm 6061-T6 side chassis skirts (d02_side_chassis_plate.dxf) for clean 1118.0 mm-spaced \u00d847 mm H7 drum bores and Y=-64 (Z=34..118 mm) drawer cutout.",
+        "Bolt skirts to the 2 mm 304 SS sloped sump pan (d02_sump_drip_pan.dxf) and Rev C full-width rail crossbars (648 mm span at X=-420, +550) using FJ-D02-01 M6x20 A4 hardware torqued to 6.5 N*m.",
+        "Mount the 6x d02_underbelt_glide_rail_clip saddles along twin longitudinal rails (Y=+/-93.35 mm, 186.7 mm clear span) and verify overall width <= 720 mm (+9 mm hardware) clears a 760 mm doorway (TS-D02-06)."
+      ]
+    },
+    {
+      "stage_num": 2,
+      "stage_id": "STG-D02-02",
+      "title": "6204-2RS Drum Rollers, 29 Perforated Slats & Forward Suction Baffle",
+      "dxf_plates": [
+        "d02_perforated_slat_profile"
+      ],
+      "printable_parts": [],
+      "fastener_joints": [],
+      "tolerance_checks": [
+        {
+          "stack_id": "TS-D02-02",
+          "title": "6204-2RS Bearing OD in 6 mm 6061-T6 Side Chassis Unilateral ISO 286 H7 Bore",
+          "nominal_mm": 0.018,
+          "wc_range_mm": [
+            0.0,
+            0.036
+          ],
+          "allowed_range_mm": [
+            0.0,
+            0.05
+          ]
+        },
+        {
+          "stack_id": "TS-D02-01",
+          "title": "Perforated Walking Slat Paw-Pinch Gap (vs 4.0 mm Max Claw Limit)",
+          "nominal_mm": 3.0,
+          "wc_range_mm": [
+            2.55,
+            3.45
+          ],
+          "allowed_range_mm": [
+            1.5,
+            4.0
+          ]
+        }
+      ],
+      "instructions": [
+        "Slip-fit 4x waterproof 6204-2RS bearings into the unilateral H7 \u00d847 mm chassis bores (0.000..+0.036 mm fit, TS-D02-02) and seat external stainless circlips.",
+        "Install the 4 mm stainless under-deck forward suction baffle (X=-120..+555 mm, Z=222..226 mm) so 55 CFM negative pressure focuses strictly on the 8 rear relief slats.",
+        "Fit \u00d820 mm 304 SS shafts, 8.0 N*m fail-safe spring brake (LK-D02-01), 24 V belt drive, and 29 POM-C drainage slats; verify every inter-slat gap <= 3.0 mm nominal (<= 3.45 mm WC, TS-D02-01)."
+      ]
+    },
+    {
+      "stage_num": 3,
+      "stage_id": "STG-D02-03",
+      "title": "Under-Deck Scraper Bar, Wash/Air-Knife Manifold & 80 mm Waste Drawer",
+      "dxf_plates": [
+        "d02_scraper_blade_bar"
+      ],
+      "printable_parts": [
+        "d02_wash_nozzle_manifold_block"
+      ],
+      "fastener_joints": [
+        {
+          "joint_id": "FJ-D02-04",
+          "fastener_callout": "M5x14 ISO 7380 A4-70 stainless + nyloc nuts",
+          "qty": 8,
+          "recommended_torque_nm": 3.5,
+          "location": "Under-deck stainless scraper bar & silicone lip clamping strip"
+        }
+      ],
+      "tolerance_checks": [
+        {
+          "stack_id": "TS-D02-03",
+          "title": "Under-Deck Silicone Scraper Lip Preload Against Belt Return Slats (Z = 167 mm)",
+          "nominal_mm": 1.2,
+          "wc_range_mm": [
+            0.55,
+            1.85
+          ],
+          "allowed_range_mm": [
+            0.3,
+            2.5
+          ]
+        },
+        {
+          "stack_id": "TS-D02-04",
+          "title": "Slide-Out Waste Drawer (80 mm Production Body) Clearance in 84 mm Side Chassis Bay",
+          "nominal_mm": 2.0,
+          "wc_range_mm": [
+            1.3,
+            2.7
+          ],
+          "allowed_range_mm": [
+            0.8,
+            4.0
+          ]
+        }
+      ],
+      "instructions": [
+        "Clamp the Shore-60A silicone wiper lip onto d02_scraper_blade_bar.dxf using FJ-D02-04 M5x14 A4 hardware at 3.5 N*m and adjust slotted mounts for 1.20 mm preload against return slats at Z=167 mm (TS-D02-03).",
+        "Install 2x d02_wash_nozzle_manifold_block assemblies beneath the belt return path with 40 C mechanical bimetallic TFUSE1 thermally bonded to the heater block.",
+        "Seat the 80 mm HDPE dual-compartment waste drawer on stainless slides at Rev C datum Z=36..116 mm inside the Z=34..118 mm bay (2.00 mm top/bottom clearance, TS-D02-04)."
+      ]
+    },
+    {
+      "stage_num": 4,
+      "stage_id": "STG-D02-04",
+      "title": "Rear Carbon Plenum, 55 CFM Radial Impeller & 1.8 kg Carbon Bed",
+      "dxf_plates": [
+        "d02_carbon_baffle_plate"
+      ],
+      "printable_parts": [
+        "d02_radial_impeller_176mm"
+      ],
+      "fastener_joints": [],
+      "tolerance_checks": [
+        {
+          "stack_id": "TS-D02-05",
+          "title": "Rear Carbon Baffle \u00d8188 mm Port to \u00d8176 mm Radial Impeller Tip Clearance",
+          "nominal_mm": 6.0,
+          "wc_range_mm": [
+            5.1,
+            6.9
+          ],
+          "allowed_range_mm": [
+            3.0,
+            9.0
+          ]
+        }
+      ],
+      "instructions": [
+        "Bolt d02_carbon_baffle_plate.dxf (\u00d8188 mm intake port) to the rear plenum box with closed-cell EPDM perimeter gasket.",
+        "Mount the balanced PETG-CF d02_radial_impeller_176mm on the 24 V brushless blower shaft and spin by hand to verify 6.00 mm radial tip clearance (5.10..6.90 mm WC, TS-D02-05).",
+        "Load the 1.8 kg pelletized activated-carbon bed (340 x 220 x 48 mm, 0.138 s EBCT) + washable mesh pre-filter cartridge."
+      ]
+    },
+    {
+      "stage_num": 5,
+      "stage_id": "STG-D02-05",
+      "title": "Perimeter Stanchions, Stepped Splash Guards & Rear Anti-Tip Anchors",
+      "dxf_plates": [
+        "d02_splash_guard_panel"
+      ],
+      "printable_parts": [
+        "d02_load_cell_isolation_mount"
+      ],
+      "fastener_joints": [
+        {
+          "joint_id": "FJ-D02-02",
+          "fastener_callout": "M6x20 ISO 7380 A4-70 stainless + A4 fender washers",
+          "qty": 16,
+          "recommended_torque_nm": 6.0,
+          "location": "Perimeter 28 mm vertical stanchions & upper guard rails to side chassis"
+        },
+        {
+          "joint_id": "FJ-D02-03",
+          "fastener_callout": "M6x20 ISO 7380 A4-70 + EPDM bonded sealing washers",
+          "qty": 16,
+          "recommended_torque_nm": 2.8,
+          "location": "Stepped 6 mm polycarbonate splash guards to stanchions & drip curb"
+        },
+        {
+          "joint_id": "FJ-D02-05",
+          "fastener_callout": "M8x60 A4-70 structural stud/masonry anchors + M6 chassis bolts",
+          "qty": 4,
+          "recommended_torque_nm": 12.0,
+          "location": "ASTM-F2057 rear wall anti-tip stainless brackets to chassis & wall studs"
+        }
+      ],
+      "tolerance_checks": [],
+      "instructions": [
+        "Install the 4x splash-shielded d02_load_cell_isolation_mount corner feet housing OCC1 deck load-cell safety switches.",
+        "Torque perimeter 28 mm stanchions & upper guard rails to side skirts using FJ-D02-02 M6x20 A4 hardware at 6.0 N*m.",
+        "Fasten both stepped 6 mm polycarbonate splash guards (d02_splash_guard_panel.dxf) with EPDM bonded washers using FJ-D02-03 at 2.8 N*m (avoid over-torquing polycarbonate).",
+        "Anchor ASTM-F2057 rear wall anti-tip brackets using FJ-D02-05 M8x60 A4 structural anchors at 12.0 N*m prior to any static proof loading."
+      ]
+    },
+    {
+      "stage_num": 6,
+      "stage_id": "STG-D02-06",
+      "title": "DIN Rail Enclosure, TB1-TB4 Terminal Strips, IEC Class II PSU & KSAFE1",
+      "dxf_plates": [],
+      "printable_parts": [],
+      "fastener_joints": [],
+      "tolerance_checks": [],
+      "instructions": [
+        "Mount IP54 rear electrical enclosure completely outside and above the washdown splash plane with downward cable-gland drip loops.",
+        "Snap TB1 (barriered AC mains), TB2 (24 V SELV main), TB3 (red STO safety), TB4 (sky-blue switched actuators), IEC Class II 24 V 12 A SELV PSU, and force-guided KSAFE1 relay onto 35 mm DIN rail.",
+        "Install clear polycarbonate touch-safe barrier over TB1 mains terminals and affix qualified-review AC shock warning label."
+      ]
+    },
+    {
+      "stage_num": 7,
+      "stage_id": "STG-D02-07",
+      "title": "Point-to-Point Harness Termination (W-D02-01..W-D02-18) & Ferrule Tug Test",
+      "dxf_plates": [],
+      "printable_parts": [],
+      "fastener_joints": [],
+      "tolerance_checks": [],
+      "instructions": [
+        "Crimp color-coded UL 1015/2464 wires W-D02-01 through W-D02-18 with properly sized bootlace ferrules (high-temp PTFE ferrules on W-D02-15..17) and perform a firm 20 N tug check on every terminal.",
+        "Keep red STO harness (W-D02-07..10) routed in dedicated conduit separated from 120 V AC mains (TB1) and 5 V non-safety logic (W-D02-18).",
+        "Verify W-D02-16 feeds WASH_V strictly from TFUSE1:OUT and confirm MCU1 connects exclusively to TB2:6 -> BELT_M:EN_PWM_IN (zero KSAFE1 access)."
+      ]
+    },
+    {
+      "stage_num": 8,
+      "stage_id": "STG-D02-08",
+      "title": "Pre-Power Multimeter Gates (PPG-D02-01..05) & Unmanned CTP-01..CTP-06 Qualification",
+      "dxf_plates": [],
+      "printable_parts": [],
+      "fastener_joints": [],
+      "tolerance_checks": [],
+      "instructions": [
+        "With AC cord unplugged, pass all 5 Pre-Power Multimeter Safety Gates (PPG-D02-01 through PPG-D02-05) and record readings.",
+        "Energize via residential GFCI outlet only after qualified owner inspection; verify 24.0 V DC on TB2 and 0.0 V on TB4 while 5.0 kg dummy ballast rests on deck.",
+        "Execute unmanned CTP-01 through CTP-06 using docs/D02_SHOP_CHECKLIST.md and grade via python3 -m dog_machines.bench_intake --grade (zero live dogs)."
+      ]
+    }
+  ],
+  "shop_checklist": [
+    {
+      "test_id": "CTP-01",
+      "title": "Occupancy Interlock Zero-Motion Proof",
+      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash",
+      "verified_components": [
+        "OCC1",
+        "KSAFE1"
+      ],
+      "rig_fixtures": [
+        "occupancy_dummy_ballast_cradle",
+        "sto_drop_timer_mount"
+      ],
+      "calibrated_instruments": "2-channel digital storage oscilloscope or optical drop timer (<= 1 ms res), True-RMS multimeter, calibrated 5.0 kg deadweight",
+      "metrics": [
+        {
+          "metric_id": "sto_drop_time_ms",
+          "label": "Hardware STO relay drop time (OCC1 -> KSAFE1)",
+          "kind": "max",
+          "unit": "ms",
+          "limit": 25.0
+        },
+        {
+          "metric_id": "dom_act_residual_v",
+          "label": "Residual DOM-ACT rail voltage under forced MCU wash command",
+          "kind": "max",
+          "unit": "V",
+          "limit": 0.5
+        },
+        {
+          "metric_id": "ballast_mass_kg",
+          "label": "4-paw dummy occupancy trip ballast applied",
+          "kind": "range",
+          "unit": "kg",
+          "limit": [
+            5.0,
+            6.0
+          ]
+        }
+      ],
+      "hardware_status": "unmeasured"
+    },
+    {
+      "test_id": "CTP-02",
+      "title": "Paw/Tail Pinch & Slat-Gap Gauge Proof",
+      "target_criteria": "<= 3.0 mm slat gap gauge pass + covered roller apron probe clearance",
+      "verified_components": [
+        "PAW1",
+        "BELT_M"
+      ],
+      "rig_fixtures": [
+        "paw_pinch_go_nogo_gauge"
+      ],
+      "calibrated_instruments": "Stepped 3.0/3.5/4.0 mm paw-pinch gauge + 12 mm probe spine (paw_pinch_go_nogo_gauge), feeler gauge set",
+      "metrics": [
+        {
+          "metric_id": "max_slat_gap_mm",
+          "label": "Maximum measured drainage slat gap along belt",
+          "kind": "max",
+          "unit": "mm",
+          "limit": 3.0
+        },
+        {
+          "metric_id": "nogo_4mm_probe_blocked",
+          "label": "4.0 mm paw-pinch no-go blade rejected across all gaps",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true
+        },
+        {
+          "metric_id": "roller_apron_probe_blocked",
+          "label": "12 mm roller-apron probe blocked at front/rear pinch points",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true
+        }
+      ],
+      "hardware_status": "unmeasured"
+    },
+    {
+      "test_id": "CTP-03",
+      "title": "Mains Power-Loss Safe-Stop Proof",
+      "target_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
+      "verified_components": [
+        "PSU1",
+        "SPR_BRK"
+      ],
+      "rig_fixtures": [
+        "sto_drop_timer_mount"
+      ],
+      "calibrated_instruments": "Chalk/tape belt-travel index scale (1 mm res), high-speed phone/optical timer, GFCI switched outlet",
+      "metrics": [
+        {
+          "metric_id": "sto_stopping_distance_mm",
+          "label": "Belt travel after mains AC plug pull from 0.45 m/s wash index",
+          "kind": "max",
+          "unit": "mm",
+          "limit": 50.0
+        },
+        {
+          "metric_id": "unintended_coast_zero",
+          "label": "Zero unintended crush/coast motion after power loss",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true
+        }
+      ],
+      "hardware_status": "unmeasured"
+    },
+    {
+      "test_id": "CTP-04",
+      "title": "40 C Thermal Cutoff & Splash Barrier Proof",
+      "target_criteria": "Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay",
+      "verified_components": [
+        "TFUSE1",
+        "WASH_V"
+      ],
+      "rig_fixtures": [
+        "thermal_and_splash_probe_bracket"
+      ],
+      "calibrated_instruments": "Calibrated K-type thermocouple meter (+/- 0.5 C), 500 mL graduated cylinder + saline water, cobalt-chloride moisture strips in PSU bay",
+      "metrics": [
+        {
+          "metric_id": "thermal_cutoff_trip_c",
+          "label": "Series mechanical bimetallic TFUSE1 cutoff trip temperature",
+          "kind": "max",
+          "unit": "C",
+          "limit": 40.0
+        },
+        {
+          "metric_id": "splash_test_volume_ml",
+          "label": "Calibrated funnel saline splash volume poured over deck/curb",
+          "kind": "min",
+          "unit": "mL",
+          "limit": 500.0
+        },
+        {
+          "metric_id": "psu_bay_liquid_ingress_zero",
+          "label": "Zero moisture ingress detected in 24 V SELV PSU & STO bay",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true
+        }
+      ],
+      "hardware_status": "unmeasured"
+    },
+    {
+      "test_id": "CTP-05",
+      "title": "Negative-Pressure Odor Capture Proof",
+      "target_criteria": "Inward smoke-tracer draw into carbon plenum at rated 55 CFM target",
+      "verified_components": [
+        "FAN1"
+      ],
+      "rig_fixtures": [
+        "smoke_tracer_plenum_shroud"
+      ],
+      "calibrated_instruments": "Calibrated vane/hot-wire anemometer (0.05 m/s res), theatrical/HVAC smoke pencil",
+      "metrics": [
+        {
+          "metric_id": "inward_face_velocity_mps",
+          "label": "Anemometer inward capture draw across baffled rear relief slots",
+          "kind": "min",
+          "unit": "m/s",
+          "limit": 0.25
+        },
+        {
+          "metric_id": "smoke_backflow_zero",
+          "label": "Zero visible smoke-tracer escape outside rear capture plenum",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true
+        }
+      ],
+      "hardware_status": "unmeasured"
+    },
+    {
+      "test_id": "CTP-06",
+      "title": "Tip/Slide & Anchor Structural Load Proof",
+      "target_criteria": "Static 1.5x max dog load (67.5 kg) with < 3 deg tilt (antislip_leveling_feet_and_rear_wall_antitip_brackets)",
+      "verified_components": [
+        "SPR_BRK"
+      ],
+      "rig_fixtures": [
+        "occupancy_dummy_ballast_cradle"
+      ],
+      "calibrated_instruments": "Calibrated 67.5 kg deadweights (1.5x max dog mass), digital inclinometer (+/- 0.1 deg), 150 N push-pull force gauge, straightedge",
+      "metrics": [
+        {
+          "metric_id": "static_proof_mass_kg",
+          "label": "Static 1.5x max-dog ballast deadweight on 4-paw cradle",
+          "kind": "min",
+          "unit": "kg",
+          "limit": 67.5
+        },
+        {
+          "metric_id": "tilt_angle_deg",
+          "label": "Measured chassis tilt angle under static proof + lateral push",
+          "kind": "max",
+          "unit": "deg",
+          "limit": 2.99
+        },
+        {
+          "metric_id": "permanent_deformation_zero",
+          "label": "Zero permanent slat/rail/chassis deformation after unload",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true
+        }
+      ],
+      "hardware_status": "unmeasured"
+    }
+  ]
+}

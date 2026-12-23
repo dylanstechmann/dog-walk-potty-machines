@@ -1,0 +1,194 @@
+"""Unit tests for D02 & D05 build manuals, wiring harness/linkage schedules & shop checklists."""
+
+from __future__ import annotations
+
+import copy
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+from dog_machines.build_manual import (
+    BUILD_MANUAL_MACHINES,
+    _load_shared_context,
+    build_machine_manual,
+    render_harness_or_linkage_svg,
+    validate_all_build_manuals,
+    validate_build_manual,
+)
+from dog_machines.schemas import BUILD_MANUAL_SCHEMA, SchemaValidationError
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _check_svg_no_box_overlap(svg_text: str) -> tuple[int, int]:
+    root = ET.fromstring(svg_text)
+    boxes: list[tuple[float, float, float, float, str, str]] = []
+    for elem in root.iter():
+        role = elem.attrib.get("data-role")
+        if elem.tag.endswith("rect") and role in ("node-box", "wire-tag"):
+            x = float(elem.attrib["x"])
+            y = float(elem.attrib["y"])
+            w = float(elem.attrib["width"])
+            h = float(elem.attrib["height"])
+            boxes.append((x, y, x + w, y + h, role, elem.attrib.get("data-id", "")))
+    for i in range(len(boxes)):
+        ax0, ay0, ax1, ay1, arole, aid = boxes[i]
+        for j in range(i + 1, len(boxes)):
+            bx0, by0, bx1, by1, brole, bid = boxes[j]
+            if ax0 < bx1 and ax1 > bx0 and ay0 < by1 and ay1 > by0:
+                raise AssertionError(
+                    f"Overlapping SVG boxes ({arole}:{aid} vs {brole}:{bid})"
+                )
+    nodes = sum(1 for b in boxes if b[4] == "node-box")
+    tags = sum(1 for b in boxes if b[4] == "wire-tag")
+    return nodes, tags
+
+
+class TestBuildManual(unittest.TestCase):
+    ctx: dict[str, object]
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.ctx = _load_shared_context(REPO_ROOT)
+
+    def test_tracked_d02_and_d05_build_manuals_svgs_and_checklists_pass_parity(self) -> None:
+        manuals = validate_all_build_manuals(REPO_ROOT)
+        self.assertEqual(tuple(sorted(manuals.keys())), BUILD_MANUAL_MACHINES)
+
+        d02 = manuals["d02"]
+        self.assertEqual(d02["schema"], BUILD_MANUAL_SCHEMA)
+        self.assertEqual(d02["hardware_status"], "unmeasured")
+        self.assertEqual(d02["bench_measurements"], [])
+        self.assertEqual(d02["electrical_wire_count"], 18)
+        self.assertEqual(len(d02["wiring_harness"]), 18)
+        self.assertEqual(len(d02["terminal_blocks"]), 4)
+        self.assertEqual(len(d02["assembly_stages"]), 8)
+        self.assertGreaterEqual(len(d02["pre_power_safety_gates"]), 5)
+
+        d05 = manuals["d05"]
+        self.assertEqual(d05["schema"], BUILD_MANUAL_SCHEMA)
+        self.assertEqual(d05["hardware_status"], "unmeasured")
+        self.assertEqual(d05["bench_measurements"], [])
+        self.assertEqual(d05["electrical_wire_count"], 0)
+        self.assertEqual(d05["wiring_harness"], [])
+        self.assertEqual(d05["terminal_blocks"], [])
+        self.assertEqual(len(d05["mechanical_linkages"]), 8)
+        self.assertEqual(len(d05["assembly_stages"]), 7)
+
+        for mid, manual in manuals.items():
+            svg_path = REPO_ROOT / manual["diagram_svg_path"]
+            md_path = REPO_ROOT / manual["manual_md_path"]
+            chk_path = REPO_ROOT / manual["shop_checklist_md_path"]
+            for p in (svg_path, md_path, chk_path):
+                self.assertTrue(p.exists(), f"Missing generated artifact: {p}")
+            svg_txt = svg_path.read_text(encoding="utf-8")
+            node_count, tag_count = _check_svg_no_box_overlap(svg_txt)
+            self.assertGreaterEqual(node_count, 10)
+            self.assertGreaterEqual(tag_count, 6)
+            self.assertEqual(svg_txt, render_harness_or_linkage_svg(manual))
+
+    def test_d02_validator_fails_closed_on_safety_ampacity_torque_and_boundary_tamper(self) -> None:
+        ctx = self.ctx
+        base = build_machine_manual("d02", REPO_ROOT, ctx=ctx)
+
+        # 1. Missing coverage of a safety-wiring.json net
+        missing_net = copy.deepcopy(base)
+        missing_net["wiring_harness"] = [
+            w for w in missing_net["wiring_harness"] if w["net_id"] != "NET-D02-OCC"
+        ]
+        missing_net["electrical_wire_count"] = len(missing_net["wiring_harness"])
+        with self.assertRaises(SchemaValidationError):
+            validate_build_manual(missing_net, "d02", REPO_ROOT, ctx=ctx)
+
+        # 2. MCU1 wire touching KSAFE1 coil / safety channel
+        mcu_to_ksafe = copy.deepcopy(base)
+        for w in mcu_to_ksafe["wiring_harness"]:
+            if w["from_component"] == "MCU1":
+                w["to_component"] = "KSAFE1"
+                w["to_terminal"] = "A1"
+                break
+        with self.assertRaises(SchemaValidationError):
+            validate_build_manual(mcu_to_ksafe, "d02", REPO_ROOT, ctx=ctx)
+
+        # 3. WASH_V supply wire bypassing 40 C mechanical TFUSE1
+        wash_bypass = copy.deepcopy(base)
+        for w in wash_bypass["wiring_harness"]:
+            if w["to_component"] == "WASH_V":
+                w["from_component"] = "KSAFE1"
+                w["from_terminal"] = "34"
+                break
+        with self.assertRaises(SchemaValidationError):
+            validate_build_manual(wash_bypass, "d02", REPO_ROOT, ctx=ctx)
+
+        # 4. Undersized AWG wire ampacity (< 1.25x load or < branch fuse rating)
+        undersized_awg = copy.deepcopy(base)
+        undersized_awg["wiring_harness"][2]["awg"] = 24
+        undersized_awg["wiring_harness"][2]["ampacity_a"] = 2.5
+        with self.assertRaises(SchemaValidationError):
+            validate_build_manual(undersized_awg, "d02", REPO_ROOT, ctx=ctx)
+
+        # 5. Fastener torque drift against bench-prototype-pack.json
+        torque_drift = copy.deepcopy(base)
+        torque_drift["assembly_stages"][0]["fastener_joints"][0]["recommended_torque_nm"] = 99.0
+        with self.assertRaises(SchemaValidationError):
+            validate_build_manual(torque_drift, "d02", REPO_ROOT, ctx=ctx)
+
+        # 6. Flipped status boundary, currency string, host path, and bool-as-int
+        for mutate in (
+            lambda d: d["status_boundary"].__setitem__("physical_operation_authorized", True),
+            lambda d: d.__setitem__("hardware_status", "measured"),
+            lambda d: d["assembly_stages"][0].__setitem__("title", "Chassis ($250 kit)"),
+            lambda d: d["assembly_stages"][0].__setitem__("title", "Load /home/vscode/d02.json"),
+            lambda d: d.__setitem__("electrical_wire_count", True),
+        ):
+            bad = copy.deepcopy(base)
+            mutate(bad)
+            with self.assertRaises(SchemaValidationError):
+                validate_build_manual(bad, "d02", REPO_ROOT, ctx=ctx)
+
+    def test_d05_validator_fails_closed_on_nonzero_wires_missing_linkage_and_torque_drift(self) -> None:
+        ctx = self.ctx
+        base = build_machine_manual("d05", REPO_ROOT, ctx=ctx)
+
+        # 1. Any electrical wire injected into 0 W D05 must fail closed
+        injected_wire = copy.deepcopy(base)
+        injected_wire["electrical_wire_count"] = 1
+        injected_wire["wiring_harness"] = [
+            {
+                "wire_id": "W-D05-BAD",
+                "net_id": "NET-D05-K1",
+                "from_component": "PAW_DRV",
+                "from_terminal": "+24V",
+                "via_terminal_block": "TB1",
+                "to_component": "EDDY1",
+                "to_terminal": "+24V",
+                "awg": 18,
+                "ampacity_a": 12.0,
+                "circuit_max_current_a": 1.0,
+                "fuse_id": "F1",
+                "fuse_rating_a": 2.0,
+                "insulation_color": "Red",
+                "termination": "Ferrule",
+                "routing_note": "Forbidden on 0 W unit",
+            }
+        ]
+        with self.assertRaises(SchemaValidationError):
+            validate_build_manual(injected_wire, "d05", REPO_ROOT, ctx=ctx)
+
+        # 2. Missing mechanical net coverage
+        missing_link = copy.deepcopy(base)
+        missing_link["mechanical_linkages"] = [
+            lk for lk in missing_link["mechanical_linkages"] if lk["net_id"] != "NET-D05-M3"
+        ]
+        with self.assertRaises(SchemaValidationError):
+            validate_build_manual(missing_link, "d05", REPO_ROOT, ctx=ctx)
+
+        # 3. Torque drift on FJ-D05-01
+        torque_drift = copy.deepcopy(base)
+        torque_drift["assembly_stages"][0]["fastener_joints"][0]["recommended_torque_nm"] = 1.1
+        with self.assertRaises(SchemaValidationError):
+            validate_build_manual(torque_drift, "d05", REPO_ROOT, ctx=ctx)
+
+
+if __name__ == "__main__":
+    unittest.main()
