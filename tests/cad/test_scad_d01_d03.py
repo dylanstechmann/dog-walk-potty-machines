@@ -65,6 +65,16 @@ class TestOpenScadD01ToD03(unittest.TestCase):
                             f"{mid}: moving parts {p1} and {p2} overlap by {ov:.1f} mm",
                         )
 
+                    # D02 Rev B: production HDPE waste drawer shrunk to 80 mm height (TS-D02-04)
+                    if mid == "d02":
+                        drawer_h = pb["waste_drawer"]["max"][2] - pb["waste_drawer"]["min"][2]
+                        self.assertAlmostEqual(
+                            drawer_h,
+                            80.0,
+                            delta=1.0,
+                            msg=f"D02 Rev B waste_drawer height expected 80 mm, got {drawer_h:.1f} mm",
+                        )
+
                     # D03 potty_gate and belt must clear the rear wall cabinet (X >= -360 mm)
                     if mid == "d03":
                         self.assertGreaterEqual(pb["potty_gate"]["min"][0], -360.0)

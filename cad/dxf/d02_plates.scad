@@ -9,19 +9,22 @@ module rounded_rect(w, h, r = 8) {
 }
 
 module d02_side_chassis_plate() {
-    // 1350 x 232 mm, 6 mm 6061-T6 aluminum lower side skirt (15 disjoint closed loops)
+    // Rev B: 1350 x 232 mm, 6 mm 6061-T6 aluminum lower side skirt (15 disjoint closed loops)
+    // Drum bores reconciled to exact 1118.0 mm spacing (X = -494, +624; Y = +77 -> Z = 217 mm)
     difference() {
         rounded_rect(1350, 232, 10);
-        // Front & rear 6204-2RS drum bearing bores (Ø47 mm, Y = +52 clears drawer bay by 42.5 mm)
-        translate([595, 52]) circle(d = 47);
-        translate([-465, 52]) circle(d = 47);
+        // Front & rear 6204-2RS drum bearing bores (Ø47 mm, unilateral ISO 286 H7 ream)
+        translate([624, 77]) circle(d = 47);
+        translate([-494, 77]) circle(d = 47);
         // Under-deck washdown sump service hatch cutout (X = -40..+280, Y = -70..+42)
         translate([120, -14]) rounded_rect(320, 112, 12);
-        // Drawer bay slide-out aperture (X = -495..-185, Y = -98..-14 -> matches Z = 24..108 mm)
-        translate([-340, -56]) rounded_rect(310, 84, 8);
-        // Perimeter M6 stanchion & foot mounting holes cleanly outside all cutouts
-        for (px = [-635, -525, -145, 340, 635]) {
+        // Drawer bay slide-out aperture (X = -495..-185, Y = -100..-16 -> 84 mm bay for 80 mm drawer)
+        translate([-340, -58]) rounded_rect(310, 84, 8);
+        // Perimeter M6 stanchion & foot mounting holes cleanly outside all bores & cutouts
+        for (px = [-635, -390, -145, 340, 550]) {
             translate([px, 98]) circle(d = 6.5);
+        }
+        for (px = [-635, -525, -145, 340, 635]) {
             translate([px, -98]) circle(d = 6.5);
         }
     }

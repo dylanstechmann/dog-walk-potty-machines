@@ -30,7 +30,7 @@
       "expected_loop_count": 13,
       "closed_loop_count": 13,
       "entity_count": 320,
-      "description": "Sculpted birch side frame with lightening cutout and bearing bores"
+      "description": "Rev B sculpted birch side cheek with \u00d842 mm flanged steel H7 sleeve bores and Z=152 mm rotary bore"
     },
     {
       "plate_id": "d05_eddy_flywheel_disc",
@@ -77,8 +77,8 @@
       "compiled_height_mm": 80.0,
       "expected_loop_count": 3,
       "closed_loop_count": 3,
-      "entity_count": 85,
-      "description": "0 W deck-weight occupancy latch blocking pedal shaft whenever dog stands on deck"
+      "entity_count": 96,
+      "description": "Rev B 0 W deck-weight latch cam (>= 14 mm reinforced neck engaging keyed \u00d890 mm stop collar)"
     },
     {
       "plate_id": "d05_grate_support_frame",

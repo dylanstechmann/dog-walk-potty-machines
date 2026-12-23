@@ -1,6 +1,7 @@
 {
   "schema": "dog-walk-potty-machines/bench-prototype-pack/1",
   "schema_version": 1,
+  "cad_revision": "rev_b",
   "machine_id": "d02",
   "code": "D02",
   "display_name": "D02 Under-Deck Washdown Belt (Home Flagship)",
@@ -491,8 +492,28 @@
     }
   ],
   "cad_to_prototype_redlines": [
-    "Add twin longitudinal 304 SS / UHMW under-belt slide rails (186.7 mm clear span) before cutting hardware; unsupported 560 mm POM-C slats are REJECTED (SF=0.90x).",
-    "Add an under-deck stainless suction baffle masking forward walking slats (X > -120 mm) so 55 CFM radial blower concentrates >= 0.46 m/s draw on the 8 rear relief slats.",
-    "Reconcile drum bore center spacing between d02_side_chassis_plate.dxf (1060 mm) and 3D concept d02_underdeck_washdown.scad (1118 mm) and shrink production HDPE drawer height from 84 mm concept stub to 80 mm before CNC release."
+    "[CLOSED in Rev B] Twin longitudinal 304 SS / UHMW under-belt slide rails (186.7 mm clear span) modeled in d02_underdeck_washdown.scad (unsupported 560 mm slats remain REJECTED at SF=0.90x).",
+    "[CLOSED in Rev B] Under-deck stainless suction baffle masking forward walking slats (X > -120 mm) modeled in d02_underdeck_washdown.scad for >= 0.46 m/s draw on the 8 rear relief slats.",
+    "[CLOSED in Rev B] Reconciled drum bore spacing in d02_side_chassis_plate.dxf to exact 1118.0 mm (X=-494, +624) matching 3D d02_underdeck_washdown.scad and shrunk HDPE drawer height to 80 mm (TS-D02-04)."
+  ],
+  "rev_b_redline_closures": [
+    {
+      "redline_id": "RL-D02-01",
+      "status": "closed_in_rev_b_cad_and_dxf",
+      "summary": "Twin 304 SS / UHMW under-belt glide rails (186.7 mm clear span at Y=+/-93.35 mm, Z=226..245 mm) added to d02_frame().",
+      "artifact_ref": "cad/machines/d02_underdeck_washdown.scad"
+    },
+    {
+      "redline_id": "RL-D02-02",
+      "status": "closed_in_rev_b_cad_and_dxf",
+      "summary": "Under-deck 4 mm stainless forward suction baffle (X=-120..+555 mm, Z=222..226 mm) added to d02_frame().",
+      "artifact_ref": "cad/machines/d02_underdeck_washdown.scad"
+    },
+    {
+      "redline_id": "RL-D02-03",
+      "status": "closed_in_rev_b_cad_and_dxf",
+      "summary": "d02_side_chassis_plate.dxf \u00d847 mm drum bores reconciled to exact 1118.0 mm spacing (X=-494, +624; Y=+77) and d02_waste_drawer shrunk to 80 mm height.",
+      "artifact_ref": "cad/dxf/d02_plates.scad"
+    }
   ]
 }

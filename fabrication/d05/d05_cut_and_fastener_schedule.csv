@@ -1,8 +1,8 @@
 machine_id,record_type,item_id,description,material_or_spec,thickness_mm,qty,cad_modeled,source_or_torque_nm,hardware_status
-D05,cnc_dxf_plate,d05_birch_side_cheek,Sculpted birch side frame with lightening cutout and bearing bores,baltic_birch_18mm_sealed,18.0,2,true,fabrication/d05/d05_birch_side_cheek.dxf,unmeasured
+D05,cnc_dxf_plate,d05_birch_side_cheek,Rev B sculpted birch side cheek with Ø42 mm flanged steel H7 sleeve bores and Z=152 mm rotary bore,baltic_birch_18mm_sealed,18.0,2,true,fabrication/d05/d05_birch_side_cheek.dxf,unmeasured
 D05,cnc_dxf_plate,d05_eddy_flywheel_disc,Ø190 mm passive magnetic eddy-current drag disc with radial vent slots,copper_c110_6mm,6.0,1,true,fabrication/d05/d05_eddy_flywheel_disc.dxf,unmeasured
 D05,cnc_dxf_plate,d05_pedal_crank_arm,Mechanical crank linkage driving spring-closed rotary odor trapdoor,aluminum_6061_t6,8.0,1,true,fabrication/d05/d05_pedal_crank_arm.dxf,unmeasured
-D05,cnc_dxf_plate,d05_weight_interlock_latch,0 W deck-weight occupancy latch blocking pedal shaft whenever dog stands on deck,pom_c_acetal,10.0,1,true,fabrication/d05/d05_weight_interlock_latch.dxf,unmeasured
+D05,cnc_dxf_plate,d05_weight_interlock_latch,Rev B 0 W deck-weight latch cam (>= 14 mm reinforced neck engaging keyed Ø90 mm stop collar),pom_c_acetal,10.0,1,true,fabrication/d05/d05_weight_interlock_latch.dxf,unmeasured
 D05,cnc_dxf_plate,d05_grate_support_frame,6-slot 304 stainless rear relief grate with corner alignment bores,stainless_304,3.0,1,true,fabrication/d05/d05_grate_support_frame.dxf,unmeasured
 D05,cnc_dxf_plate,d05_splash_guard_panel,590 mm polycarbonate rear leg-lift splash panel with curb slots,polycarbonate_6mm,6.0,2,true,fabrication/d05/d05_splash_guard_panel.dxf,unmeasured
 D05,cots_fastener,COTS-D05-01,M6x40 stainless barrel bolts + threaded wood inserts (18 mm Baltic birch joints),cots_unmodeled,,44,false,sub-bom.json,unmeasured

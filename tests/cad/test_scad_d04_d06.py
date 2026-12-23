@@ -64,6 +64,17 @@ class TestOpenScadD04ToD06(unittest.TestCase):
                             f"{mid}: moving parts {p1} and {p2} overlap by {ov:.1f} mm",
                         )
 
+                    # D05 Rev B: keyed Ø90 mm stop collar on rotary shaft at Z=152 clears drawer (Z<=104) & grate (Z>=198)
+                    if mid == "d05":
+                        gate_z_span = pb["potty_gate"]["max"][2] - pb["potty_gate"]["min"][2]
+                        self.assertGreaterEqual(
+                            gate_z_span,
+                            88.0,
+                            f"D05 Rev B potty_gate must include keyed Ø90 mm stop collar, got Z span {gate_z_span:.1f} mm",
+                        )
+                        self.assertGreaterEqual(pb["potty_gate"]["min"][2], 106.0)
+                        self.assertLessEqual(pb["potty_gate"]["max"][2], 198.0)
+
                     # Spinning odor_fan impeller must stay compact (< 280 mm max span),
                     # never bundling a huge rectangular HVAC housing box (Critical #2)
                     fan_span = [

@@ -17,7 +17,7 @@
 
 | DXF Plate | Material | Thickness | Qty | Compiled Size (`W × H` mm) | Closed Loops | Description |
 |---|---|---:|---:|---|---:|---|
-| [`d02_side_chassis_plate.dxf`](../fabrication/d02/d02_side_chassis_plate.dxf) | `aluminum_6061_t6` | `6.0 mm` | `2` | `1350.0 × 232.0` | `15` | Lower washdown chassis side plate with 6204-2RS drum bores and sump hatch |
+| [`d02_side_chassis_plate.dxf`](../fabrication/d02/d02_side_chassis_plate.dxf) | `aluminum_6061_t6` | `6.0 mm` | `2` | `1350.0 × 232.0` | `15` | Rev B lower washdown chassis side plate with 1118 mm-spaced Ø47 mm H7 drum bores and 84 mm drawer bay |
 | [`d02_sump_drip_pan.dxf`](../fabrication/d02/d02_sump_drip_pan.dxf) | `stainless_304` | `2.0 mm` | `1` | `1260.0 × 648.0` | `11` | Under-deck washdown sump pan blank with Ø60 mm graywater drain port |
 | [`d02_perforated_slat_profile.dxf`](../fabrication/d02/d02_perforated_slat_profile.dxf) | `pom_c_acetal` | `14.0 mm` | `29` | `560.0 × 35.0` | `6` | Drainage walking slat template with 3 longitudinal urine channels |
 | [`d02_scraper_blade_bar.dxf`](../fabrication/d02/d02_scraper_blade_bar.dxf) | `stainless_304` | `3.0 mm` | `1` | `536.0 × 120.0` | `9` | Solid-waste scraper bar with silicone wiper holes and pivot slots |
@@ -34,10 +34,10 @@
 
 | DXF Plate | Material | Thickness | Qty | Compiled Size (`W × H` mm) | Closed Loops | Description |
 |---|---|---:|---:|---|---:|---|
-| [`d05_birch_side_cheek.dxf`](../fabrication/d05/d05_birch_side_cheek.dxf) | `baltic_birch_18mm_sealed` | `18.0 mm` | `2` | `1460.0 × 196.0` | `13` | Sculpted birch side frame with lightening cutout and bearing bores |
+| [`d05_birch_side_cheek.dxf`](../fabrication/d05/d05_birch_side_cheek.dxf) | `baltic_birch_18mm_sealed` | `18.0 mm` | `2` | `1460.0 × 196.0` | `13` | Rev B sculpted birch side cheek with Ø42 mm flanged steel H7 sleeve bores and Z=152 mm rotary bore |
 | [`d05_eddy_flywheel_disc.dxf`](../fabrication/d05/d05_eddy_flywheel_disc.dxf) | `copper_c110_6mm` | `6.0 mm` | `1` | `190.0 × 190.0` | `12` | Ø190 mm passive magnetic eddy-current drag disc with radial vent slots |
 | [`d05_pedal_crank_arm.dxf`](../fabrication/d05/d05_pedal_crank_arm.dxf) | `aluminum_6061_t6` | `8.0 mm` | `1` | `160.0 × 44.0` | `5` | Mechanical crank linkage driving spring-closed rotary odor trapdoor |
-| [`d05_weight_interlock_latch.dxf`](../fabrication/d05/d05_weight_interlock_latch.dxf) | `pom_c_acetal` | `10.0 mm` | `1` | `140.0 × 80.0` | `3` | 0 W deck-weight occupancy latch blocking pedal shaft whenever dog stands on deck |
+| [`d05_weight_interlock_latch.dxf`](../fabrication/d05/d05_weight_interlock_latch.dxf) | `pom_c_acetal` | `10.0 mm` | `1` | `140.0 × 80.0` | `3` | Rev B 0 W deck-weight latch cam (>= 14 mm reinforced neck engaging keyed Ø90 mm stop collar) |
 | [`d05_grate_support_frame.dxf`](../fabrication/d05/d05_grate_support_frame.dxf) | `stainless_304` | `3.0 mm` | `1` | `526.0 × 300.0` | `11` | 6-slot 304 stainless rear relief grate with corner alignment bores |
 | [`d05_splash_guard_panel.dxf`](../fabrication/d05/d05_splash_guard_panel.dxf) | `polycarbonate_6mm` | `6.0 mm` | `2` | `450.0 × 590.0` | `7` | 590 mm polycarbonate rear leg-lift splash panel with curb slots |
 

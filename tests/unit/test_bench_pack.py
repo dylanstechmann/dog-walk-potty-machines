@@ -125,6 +125,15 @@ class TestBenchPack(unittest.TestCase):
         self.assertEqual(odor_ids["unbaffled_full_deck_55_cfm"]["verdict"], "REJECTED")
         self.assertLess(odor_ids["unbaffled_full_deck_55_cfm"]["face_velocity_mps"], 0.25)
 
+        # D02 & D05 Rev B CAD/DXF redline closure tracking
+        for mid in ("d02", "d05"):
+            self.assertEqual(packs[mid].get("cad_revision"), "rev_b")
+            closures = packs[mid].get("rev_b_redline_closures", [])
+            self.assertEqual(len(closures), 3)
+            for item in closures:
+                self.assertEqual(item.get("status"), "closed_in_rev_b_cad_and_dxf")
+                self.assertTrue(item.get("artifact_ref"))
+
         # D05 0 W copper eddy-current thermal + POM-C pedal-latch mechanical lockout checks
         d05 = packs["d05"]
         self.assertLessEqual(d05["drive_and_safety_screening"]["eddy_steady_temp_c"], 45.0)

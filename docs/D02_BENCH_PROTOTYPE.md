@@ -67,11 +67,13 @@ Governing canine envelope: **`45.0 kg`** max dog (`441.3 N` static, **`882.6 N`*
 | **FJ-D02-04** | Under-deck stainless scraper bar & silicone lip clamping strip | M5x14 ISO 7380 A4-70 stainless + nyloc nuts | 8 | 280.0 | 35.0 | **`88.6x`** | 3.5 | `unmeasured` |
 | **FJ-D02-05** | ASTM-F2057 rear wall anti-tip stainless brackets to chassis & wall studs | M8x60 A4-70 structural stud/masonry anchors + M6 chassis bolts | 4 | 662.0 | 165.5 | **`15.7x`** | 12.0 | `unmeasured` |
 
-## 6. Concept-CAD to Physical-Prototype Redlines (Required Before Any Fabrication)
+## 6. Rev B CAD & DXF Redline Closures (Still `manufacturing_release: false` / `unmeasured`)
 
-- Add twin longitudinal 304 SS / UHMW under-belt slide rails (186.7 mm clear span) before cutting hardware; unsupported 560 mm POM-C slats are REJECTED (SF=0.90x).
-- Add an under-deck stainless suction baffle masking forward walking slats (X > -120 mm) so 55 CFM radial blower concentrates >= 0.46 m/s draw on the 8 rear relief slats.
-- Reconcile drum bore center spacing between d02_side_chassis_plate.dxf (1060 mm) and 3D concept d02_underdeck_washdown.scad (1118 mm) and shrink production HDPE drawer height from 84 mm concept stub to 80 mm before CNC release.
+| Redline ID | Status | Rev B Closure Summary | Updated Artifact |
+|---|---|---|---|
+| **RL-D02-01** | `closed_in_rev_b_cad_and_dxf` | Twin 304 SS / UHMW under-belt glide rails (186.7 mm clear span at Y=+/-93.35 mm, Z=226..245 mm) added to d02_frame(). | `cad/machines/d02_underdeck_washdown.scad` |
+| **RL-D02-02** | `closed_in_rev_b_cad_and_dxf` | Under-deck 4 mm stainless forward suction baffle (X=-120..+555 mm, Z=222..226 mm) added to d02_frame(). | `cad/machines/d02_underdeck_washdown.scad` |
+| **RL-D02-03** | `closed_in_rev_b_cad_and_dxf` | d02_side_chassis_plate.dxf Ø47 mm drum bores reconciled to exact 1118.0 mm spacing (X=-494, +624; Y=+77) and d02_waste_drawer shrunk to 80 mm height. | `cad/dxf/d02_plates.scad` |
 
 ## 7. Linked Hardware Safety Chain (`D02`, Zero-Software Cutoff)
 

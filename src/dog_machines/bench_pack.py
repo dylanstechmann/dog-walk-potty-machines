@@ -562,14 +562,35 @@ def _build_d02_pack(
     ]
 
     redlines = [
-        "Add twin longitudinal 304 SS / UHMW under-belt slide rails (186.7 mm clear span) before cutting hardware; unsupported 560 mm POM-C slats are REJECTED (SF=0.90x).",
-        "Add an under-deck stainless suction baffle masking forward walking slats (X > -120 mm) so 55 CFM radial blower concentrates >= 0.46 m/s draw on the 8 rear relief slats.",
-        "Reconcile drum bore center spacing between d02_side_chassis_plate.dxf (1060 mm) and 3D concept d02_underdeck_washdown.scad (1118 mm) and shrink production HDPE drawer height from 84 mm concept stub to 80 mm before CNC release.",
+        "[CLOSED in Rev B] Twin longitudinal 304 SS / UHMW under-belt slide rails (186.7 mm clear span) modeled in d02_underdeck_washdown.scad (unsupported 560 mm slats remain REJECTED at SF=0.90x).",
+        "[CLOSED in Rev B] Under-deck stainless suction baffle masking forward walking slats (X > -120 mm) modeled in d02_underdeck_washdown.scad for >= 0.46 m/s draw on the 8 rear relief slats.",
+        "[CLOSED in Rev B] Reconciled drum bore spacing in d02_side_chassis_plate.dxf to exact 1118.0 mm (X=-494, +624) matching 3D d02_underdeck_washdown.scad and shrunk HDPE drawer height to 80 mm (TS-D02-04).",
+    ]
+    rev_b_closures = [
+        {
+            "redline_id": "RL-D02-01",
+            "status": "closed_in_rev_b_cad_and_dxf",
+            "summary": "Twin 304 SS / UHMW under-belt glide rails (186.7 mm clear span at Y=+/-93.35 mm, Z=226..245 mm) added to d02_frame().",
+            "artifact_ref": "cad/machines/d02_underdeck_washdown.scad",
+        },
+        {
+            "redline_id": "RL-D02-02",
+            "status": "closed_in_rev_b_cad_and_dxf",
+            "summary": "Under-deck 4 mm stainless forward suction baffle (X=-120..+555 mm, Z=222..226 mm) added to d02_frame().",
+            "artifact_ref": "cad/machines/d02_underdeck_washdown.scad",
+        },
+        {
+            "redline_id": "RL-D02-03",
+            "status": "closed_in_rev_b_cad_and_dxf",
+            "summary": "d02_side_chassis_plate.dxf Ø47 mm drum bores reconciled to exact 1118.0 mm spacing (X=-494, +624; Y=+77) and d02_waste_drawer shrunk to 80 mm height.",
+            "artifact_ref": "cad/dxf/d02_plates.scad",
+        },
     ]
 
     return {
         "schema": BENCH_PROTOTYPE_PACK_SCHEMA,
         "schema_version": 1,
+        "cad_revision": "rev_b",
         "machine_id": "d02",
         "code": "D02",
         "display_name": profile["display_name"],
@@ -602,6 +623,7 @@ def _build_d02_pack(
         "odor_and_airflow_screening": odor_screening,
         "fastener_joints": joints,
         "cad_to_prototype_redlines": redlines,
+        "rev_b_redline_closures": rev_b_closures,
     }
 
 
@@ -882,14 +904,35 @@ def _build_d05_pack(
     ]
 
     redlines = [
-        "Add twin curved under-slat POM-C glide rails (180 mm clear span) before fabrication; unsupported 540 mm birch slats are REJECTED (SF=0.75x).",
-        "Mount a keyed Ø90 mm (r=45 mm) steel stop collar on the Ø18 mm rotary pedal shaft for POM-C latch engagement (direct engagement on bare Ø18 mm shaft amplifies 150 N pedal load 5x to 1,900 N).",
-        "Before CNC cutting, enlarge d05_birch_side_cheek.dxf Ø35 mm bearing bores to accept flanged steel H7 sleeves, step the front roller hub from Ø15 mm bearing shaft to the Ø20 mm flywheel bore, offset the foot treadle outboard of the birch cheek, and use a ventilated mesh flywheel shroud.",
+        "[CLOSED in Rev B] Twin curved under-slat POM-C glide rails (180 mm clear span at Y=+/-90 mm) modeled in d05_passive_gravity_slat.scad (unsupported 540 mm slats remain REJECTED at SF=0.75x).",
+        "[CLOSED in Rev B] Keyed Ø90 mm (r=45 mm) steel stop collar modeled on Ø18 mm rotary shaft (Z=152 mm) in d05_potty_gate() paired with widened >= 14 mm POM-C latch neck in d05_weight_interlock_latch.dxf.",
+        "[CLOSED in Rev B] d05_birch_side_cheek.dxf bearing bores enlarged to Ø42 mm for flanged steel H7 sleeves (rotary shaft bore at Y=+32 / Z=152 mm), front hub stepped Ø15->Ø20 mm, foot treadle offset outboard of inset 18 mm birch cheek, and ventilated slotted flywheel shroud added inside 680 mm doorway width.",
+    ]
+    rev_b_closures = [
+        {
+            "redline_id": "RL-D05-01",
+            "status": "closed_in_rev_b_cad_and_dxf",
+            "summary": "Twin curved POM-C under-slat glide rails (180 mm clear span at Y=+/-90 mm) added to d05_frame().",
+            "artifact_ref": "cad/machines/d05_passive_gravity_slat.scad",
+        },
+        {
+            "redline_id": "RL-D05-02",
+            "status": "closed_in_rev_b_cad_and_dxf",
+            "summary": "Keyed Ø90 mm steel stop collar at Z=152 mm added to d05_potty_gate() and d05_weight_interlock_latch.dxf neck reinforced to 16 mm (>= 14 mm spec).",
+            "artifact_ref": "cad/dxf/d05_plates.scad",
+        },
+        {
+            "redline_id": "RL-D05-03",
+            "status": "closed_in_rev_b_cad_and_dxf",
+            "summary": "d05_birch_side_cheek.dxf bearing bores enlarged to Ø42 mm for flanged H7 steel sleeves, rotary bore aligned to Y=+32 (Z=152 mm), stepped hub + ventilated mesh flywheel shroud + outboard foot treadle modeled within 680 mm width.",
+            "artifact_ref": "cad/dxf/d05_plates.scad",
+        },
     ]
 
     return {
         "schema": BENCH_PROTOTYPE_PACK_SCHEMA,
         "schema_version": 1,
+        "cad_revision": "rev_b",
         "machine_id": "d05",
         "code": "D05",
         "display_name": profile["display_name"],
@@ -922,6 +965,7 @@ def _build_d05_pack(
         "odor_and_airflow_screening": odor_screening,
         "fastener_joints": joints,
         "cad_to_prototype_redlines": redlines,
+        "rev_b_redline_closures": rev_b_closures,
     }
 
 
@@ -962,6 +1006,16 @@ def validate_bench_pack(
         raise SchemaValidationError(f"{src}: hardware_status must remain 'unmeasured'")
     if payload.get("bench_measurements") != []:
         raise SchemaValidationError(f"{src}: bench_measurements must remain []")
+    if payload.get("cad_revision") != "rev_b":
+        raise SchemaValidationError(f"{src}: cad_revision must be 'rev_b'")
+    closures = payload.get("rev_b_redline_closures", [])
+    if len(closures) != 3:
+        raise SchemaValidationError(f"{src}: expected 3 rev_b_redline_closures, got {len(closures)}")
+    for cl in closures:
+        if cl.get("status") != "closed_in_rev_b_cad_and_dxf":
+            raise SchemaValidationError(f"{src}: unexpected redline closure status {cl.get('status')!r}")
+        if not cl.get("artifact_ref"):
+            raise SchemaValidationError(f"{src}: missing artifact_ref in rev_b_redline_closures")
 
     rec = payload.get("reconciled_summary", {})
     prof_mass = float(profile["dimensions"]["estimated_mass_kg"])
@@ -1257,12 +1311,16 @@ def render_bench_pack_markdown(
     lines.extend(
         [
             "",
-            "## 6. Concept-CAD to Physical-Prototype Redlines (Required Before Any Fabrication)",
+            "## 6. Rev B CAD & DXF Redline Closures (Still `manufacturing_release: false` / `unmeasured`)",
             "",
+            "| Redline ID | Status | Rev B Closure Summary | Updated Artifact |",
+            "|---|---|---|---|",
         ]
     )
-    for rl in pack["cad_to_prototype_redlines"]:
-        lines.append(f"- {rl}")
+    for cl in pack["rev_b_redline_closures"]:
+        lines.append(
+            f"| **{cl['redline_id']}** | `{cl['status']}` | {cl['summary']} | `{cl['artifact_ref']}` |"
+        )
 
     lines.extend(
         [

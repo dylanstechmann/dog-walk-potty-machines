@@ -9,16 +9,16 @@ module rounded_rect(w, h, r = 8) {
 }
 
 module d05_birch_side_cheek() {
-    // 1460 x 196 mm, 18 mm marine-sealed Baltic birch side frame cheek (qty 2)
+    // Rev B: 1460 x 196 mm, 18 mm marine-sealed Baltic birch side frame cheek (qty 2, 13 loops)
     difference() {
         rounded_rect(1460, 196, 12);
         // Sculptural weight-saving central cutout
         translate([190, -10]) rounded_rect(540, 88, 14);
-        // Front & rear 6202-2RS slat-mill drum bores (Ø35 mm)
-        translate([580, 20]) circle(d = 35);
-        translate([-180, 20]) circle(d = 35);
-        // Rear rotary odor trapdoor shaft bore (Ø28 mm)
-        translate([-440, 16]) circle(d = 28);
+        // Rev B: Ø42 mm bores accepting flanged steel ISO 286 H7 sleeves for 6202-2RS bearings
+        translate([580, 20]) circle(d = 42);
+        translate([-180, 20]) circle(d = 42);
+        // Rev B: rear rotary odor trapdoor shaft bore (Ø28 mm at Y = +32 -> Z = 152 mm)
+        translate([-440, 32]) circle(d = 28);
         // Crossbar barrel-bolt holes
         for (px = [-690, -210, 240, 690], py = [-68, 68]) {
             translate([px, py]) circle(d = 6.5);
@@ -58,15 +58,15 @@ module d05_pedal_crank_arm() {
 }
 
 module d05_weight_interlock_latch() {
-    // 140 x 80 mm, 10 mm CNC POM-C zero-electronics deck-weight occupancy latch cam (3 loops)
+    // Rev B: 140 x 80 mm, 10 mm CNC POM-C latch cam with >= 16 mm reinforced neck for keyed Ø90 mm stop collar (3 loops)
     difference() {
         rounded_rect(140, 80, 10);
-        // Hooked locking notch extends cleanly past Y = -40 so slot walls exit cleanly at 90 deg
-        translate([54, -26]) rounded_rect(36, 44, 6);
+        // Hooked locking notch leaves 16 mm reinforced outer neck (X = 54..70 mm) & exits Y = -40 cleanly at 90 deg
+        translate([42, -26]) rounded_rect(24, 44, 5);
         // Main pivot bushing bore
         translate([-44, 0]) circle(d = 14);
         // Deck-weight plunger guide slot
-        translate([0, 16]) rounded_rect(48, 12, 5);
+        translate([-6, 16]) rounded_rect(44, 12, 5);
     }
 }
 

@@ -1,6 +1,7 @@
 {
   "schema": "dog-walk-potty-machines/bench-prototype-pack/1",
   "schema_version": 1,
+  "cad_revision": "rev_b",
   "machine_id": "d05",
   "code": "D05",
   "display_name": "D05 Zero-Electronics Passive Gravity-Slat Unit",
@@ -457,8 +458,28 @@
     }
   ],
   "cad_to_prototype_redlines": [
-    "Add twin curved under-slat POM-C glide rails (180 mm clear span) before fabrication; unsupported 540 mm birch slats are REJECTED (SF=0.75x).",
-    "Mount a keyed \u00d890 mm (r=45 mm) steel stop collar on the \u00d818 mm rotary pedal shaft for POM-C latch engagement (direct engagement on bare \u00d818 mm shaft amplifies 150 N pedal load 5x to 1,900 N).",
-    "Before CNC cutting, enlarge d05_birch_side_cheek.dxf \u00d835 mm bearing bores to accept flanged steel H7 sleeves, step the front roller hub from \u00d815 mm bearing shaft to the \u00d820 mm flywheel bore, offset the foot treadle outboard of the birch cheek, and use a ventilated mesh flywheel shroud."
+    "[CLOSED in Rev B] Twin curved under-slat POM-C glide rails (180 mm clear span at Y=+/-90 mm) modeled in d05_passive_gravity_slat.scad (unsupported 540 mm slats remain REJECTED at SF=0.75x).",
+    "[CLOSED in Rev B] Keyed \u00d890 mm (r=45 mm) steel stop collar modeled on \u00d818 mm rotary shaft (Z=152 mm) in d05_potty_gate() paired with widened >= 14 mm POM-C latch neck in d05_weight_interlock_latch.dxf.",
+    "[CLOSED in Rev B] d05_birch_side_cheek.dxf bearing bores enlarged to \u00d842 mm for flanged steel H7 sleeves (rotary shaft bore at Y=+32 / Z=152 mm), front hub stepped \u00d815->\u00d820 mm, foot treadle offset outboard of inset 18 mm birch cheek, and ventilated slotted flywheel shroud added inside 680 mm doorway width."
+  ],
+  "rev_b_redline_closures": [
+    {
+      "redline_id": "RL-D05-01",
+      "status": "closed_in_rev_b_cad_and_dxf",
+      "summary": "Twin curved POM-C under-slat glide rails (180 mm clear span at Y=+/-90 mm) added to d05_frame().",
+      "artifact_ref": "cad/machines/d05_passive_gravity_slat.scad"
+    },
+    {
+      "redline_id": "RL-D05-02",
+      "status": "closed_in_rev_b_cad_and_dxf",
+      "summary": "Keyed \u00d890 mm steel stop collar at Z=152 mm added to d05_potty_gate() and d05_weight_interlock_latch.dxf neck reinforced to 16 mm (>= 14 mm spec).",
+      "artifact_ref": "cad/dxf/d05_plates.scad"
+    },
+    {
+      "redline_id": "RL-D05-03",
+      "status": "closed_in_rev_b_cad_and_dxf",
+      "summary": "d05_birch_side_cheek.dxf bearing bores enlarged to \u00d842 mm for flanged H7 steel sleeves, rotary bore aligned to Y=+32 (Z=152 mm), stepped hub + ventilated mesh flywheel shroud + outboard foot treadle modeled within 680 mm width.",
+      "artifact_ref": "cad/dxf/d05_plates.scad"
+    }
   ]
 }

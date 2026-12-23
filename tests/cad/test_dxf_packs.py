@@ -152,6 +152,64 @@ class TestDxfPacks(unittest.TestCase):
         with self.assertRaises(SchemaValidationError):
             validate_dxf_pack_manifest(bad_dup, "d02", REPO_ROOT)
 
+    def test_rev_b_d02_and_d05_dxf_bore_parity(self) -> None:
+        from collections import defaultdict
+
+        def _loop_boxes(dxf_path: Path) -> list[tuple[float, float, float, float]]:
+            stats = parse_dxf_geometry(dxf_path)
+            adj: dict[tuple[int, int], list[tuple[int, int]]] = defaultdict(list)
+            for x0, y0, x1, y1 in stats.segments:
+                p0 = (round(x0 * 100), round(y0 * 100))
+                p1 = (round(x1 * 100), round(y1 * 100))
+                if p0 != p1:
+                    adj[p0].append(p1)
+                    adj[p1].append(p0)
+            visited: set[tuple[int, int]] = set()
+            boxes: list[tuple[float, float, float, float]] = []
+            for node in adj:
+                if node in visited:
+                    continue
+                stack, comp = [node], []
+                while stack:
+                    cur = stack.pop()
+                    if cur in visited:
+                        continue
+                    visited.add(cur)
+                    comp.append(cur)
+                    stack.extend(nb for nb in adj[cur] if nb not in visited)
+                xs = [p[0] / 100.0 for p in comp]
+                ys = [p[1] / 100.0 for p in comp]
+                boxes.append((min(xs), min(ys), max(xs), max(ys)))
+            return boxes
+
+        # D02 side chassis Ø47 mm drum bores must reconcile to 1118.0 mm spacing (matching 3D d02_belt)
+        d02_boxes = _loop_boxes(REPO_ROOT / "fabrication" / "d02" / "d02_side_chassis_plate.dxf")
+        d02_47 = [
+            ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
+            for b in d02_boxes
+            if 45.5 <= (b[2] - b[0]) <= 48.5 and 45.5 <= (b[3] - b[1]) <= 48.5
+        ]
+        self.assertEqual(len(d02_47), 2, f"Expected 2 Ø47 mm drum bores on D02 side plate, got {d02_47}")
+        d02_spacing = abs(d02_47[0][0] - d02_47[1][0])
+        self.assertAlmostEqual(d02_spacing, 1118.0, delta=1.0)
+
+        # D05 birch side cheek bearing sleeve bores must be Ø42 mm (enlarged from Ø35 mm)
+        d05_boxes = _loop_boxes(REPO_ROOT / "fabrication" / "d05" / "d05_birch_side_cheek.dxf")
+        d05_42 = [
+            ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
+            for b in d05_boxes
+            if 40.5 <= (b[2] - b[0]) <= 43.5 and 40.5 <= (b[3] - b[1]) <= 43.5
+        ]
+        self.assertEqual(len(d05_42), 2, f"Expected 2 Ø42 mm flanged-sleeve bores on D05 cheek, got {d05_42}")
+        # D05 rotary shaft Ø28 mm bore centered at Y = +32 mm (Z = 152 mm)
+        d05_28 = [
+            ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
+            for b in d05_boxes
+            if 26.5 <= (b[2] - b[0]) <= 29.5 and 26.5 <= (b[3] - b[1]) <= 29.5
+        ]
+        self.assertEqual(len(d05_28), 1)
+        self.assertAlmostEqual(d05_28[0][1], 32.0, delta=1.0)
+
 
 if __name__ == "__main__":
     unittest.main()

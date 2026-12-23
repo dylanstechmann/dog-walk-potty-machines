@@ -46,6 +46,18 @@ module d02_frame() {
     }
     translate([-645, 0, 906])
         cube([28, W - 20, 28], center = true);
+    // Rev B: twin longitudinal 304 SS / UHMW under-belt glide rails (186.7 mm clear span)
+    for (sy = [-1, 1]) {
+        translate([65, sy * 93.35, 235.5])
+            cube([990, 20, 19], center = true);
+    }
+    for (px = [-420, 550]) {
+        translate([px, 0, 234])
+            cube([18, INNER_W - 16, 16], center = true);
+    }
+    // Rev B: under-deck stainless suction baffle masking forward walking slats (X > -120 mm)
+    translate([217.5, 0, 224])
+        cube([675, INNER_W - 12, 4], center = true);
 }
 
 module d02_belt() {
@@ -65,8 +77,9 @@ module d02_potty_gate() {
 }
 
 module d02_waste_drawer() {
+    // Rev B: production HDPE waste drawer shrunk to 80 mm height (TS-D02-04: 4 mm bay clearance)
     translate([-340, 0, 0])
-        sealed_waste_drawer(len_x = 320, wid_y = INNER_W - 28, height_z = 84, z_bottom = 24);
+        sealed_waste_drawer(len_x = 320, wid_y = INNER_W - 28, height_z = 80, z_bottom = 24);
 }
 
 module d02_wash_bar() {

@@ -61,11 +61,13 @@ Governing canine envelope: **`45.0 kg`** max dog (`441.3 N` static, **`882.6 N`*
 | **FJ-D05-04** | POM-C weight-interlock latch pivot & 6061 foot-pedal crank clevis | M6 hardened stainless shoulder bolt + flanged bronze sleeve bushing | 4 | 380.0 | 95.0 | **`15.8x`** | 4.2 | `unmeasured` |
 | **FJ-D05-05** | Rear 590 mm polycarbonate splash guards & stainless grate alignment dowels | M6x25 A4 button-head screws + EPDM sealing washers + birch inserts | 12 | 320.0 | 26.7 | **`52.5x`** | 2.8 | `unmeasured` |
 
-## 6. Concept-CAD to Physical-Prototype Redlines (Required Before Any Fabrication)
+## 6. Rev B CAD & DXF Redline Closures (Still `manufacturing_release: false` / `unmeasured`)
 
-- Add twin curved under-slat POM-C glide rails (180 mm clear span) before fabrication; unsupported 540 mm birch slats are REJECTED (SF=0.75x).
-- Mount a keyed Ø90 mm (r=45 mm) steel stop collar on the Ø18 mm rotary pedal shaft for POM-C latch engagement (direct engagement on bare Ø18 mm shaft amplifies 150 N pedal load 5x to 1,900 N).
-- Before CNC cutting, enlarge d05_birch_side_cheek.dxf Ø35 mm bearing bores to accept flanged steel H7 sleeves, step the front roller hub from Ø15 mm bearing shaft to the Ø20 mm flywheel bore, offset the foot treadle outboard of the birch cheek, and use a ventilated mesh flywheel shroud.
+| Redline ID | Status | Rev B Closure Summary | Updated Artifact |
+|---|---|---|---|
+| **RL-D05-01** | `closed_in_rev_b_cad_and_dxf` | Twin curved POM-C under-slat glide rails (180 mm clear span at Y=+/-90 mm) added to d05_frame(). | `cad/machines/d05_passive_gravity_slat.scad` |
+| **RL-D05-02** | `closed_in_rev_b_cad_and_dxf` | Keyed Ø90 mm steel stop collar at Z=152 mm added to d05_potty_gate() and d05_weight_interlock_latch.dxf neck reinforced to 16 mm (>= 14 mm spec). | `cad/dxf/d05_plates.scad` |
+| **RL-D05-03** | `closed_in_rev_b_cad_and_dxf` | d05_birch_side_cheek.dxf bearing bores enlarged to Ø42 mm for flanged H7 steel sleeves, rotary bore aligned to Y=+32 (Z=152 mm), stepped hub + ventilated mesh flywheel shroud + outboard foot treadle modeled within 680 mm width. | `cad/dxf/d05_plates.scad` |
 
 ## 7. Linked Hardware Safety Chain (`D05`, Zero-Software Cutoff)
 
