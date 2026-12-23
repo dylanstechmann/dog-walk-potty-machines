@@ -2,7 +2,7 @@
 
 > **Honest Status Boundary:** Personal hobby concept study developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: unmeasured`). Print profiles and mechanical tolerances are pre-prototype guidance pending owner review.
 
-All **8** binary `.stl` files are compiled directly from [`cad/printables/d02_d05_printables.scad`](../cad/printables/d02_d05_printables.scad), verified as single connected manifold bodies (`connected_components == 1`), seated flat at `Z = 0.0 mm`, and sized strictly within a **`250 × 210 × 210 mm`** desktop FDM build volume.
+All **8** binary `.stl` files are compiled directly from [`cad/printables/d02_d05_printables.scad`](../cad/printables/d02_d05_printables.scad), verified as single connected manifold bodies (`connected_components == 1`), seated flat at `Z = 0.0 mm`, sized strictly within a **`250 × 210 × 210 mm`** desktop FDM build volume, and packed into an interactive multi-node PBR platter [`godot/assets/models/printable_stls_kit.glb`](../godot/assets/models/printable_stls_kit.glb) viewable in Godot 4.7.2 via **Print Kit (`P`)**.
 
 ![Desktop-FDM 8-Part Printable STL Kit](../renders/printable_stls_kit.png)
 

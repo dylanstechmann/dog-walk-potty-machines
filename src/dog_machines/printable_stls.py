@@ -9,7 +9,10 @@ volume and passes vertex-welded single-body topology checks.
 from __future__ import annotations
 
 import argparse
+import json
+import re
 import shutil
+import struct
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -31,11 +34,19 @@ from dog_machines.schemas import (
     require_strict_int,
     validate_status_boundary,
 )
-from dog_machines.stl_to_glb import parse_binary_stl
+from dog_machines.stl_to_glb import (
+    GLB_MAGIC,
+    GLB_VERSION,
+    PartSpec,
+    build_glb_from_parts,
+    parse_binary_stl,
+    scad_mm_to_godot_m,
+)
 from dog_machines.test_rig import count_mesh_connected_components
 
 FDM_BUILD_VOLUME_MM: tuple[float, float, float] = (250.0, 210.0, 210.0)
 PRINTABLES_SCAD_REL = "cad/printables/d02_d05_printables.scad"
+PRINTABLE_KIT_GLB_REL = "godot/assets/models/printable_stls_kit.glb"
 
 
 @dataclass(frozen=True)
@@ -50,6 +61,8 @@ class PrintablePartSpec:
     infill_pct: int
     supports_required: bool
     purpose: str
+    platter_offset_mm: tuple[float, float, float]
+    rgba: tuple[float, float, float, float]
 
 
 PRINTABLE_PART_SPECS: tuple[PrintablePartSpec, ...] = (
@@ -64,6 +77,8 @@ PRINTABLE_PART_SPECS: tuple[PrintablePartSpec, ...] = (
         infill_pct=40,
         supports_required=True,
         purpose="Balanced 6-blade backward-curved shrouded radial rotor drawing 55 CFM through D02 rear relief slots (use light build-plate tree supports under upper shroud ring).",
+        platter_offset_mm=(-260.0, -135.0, 0.0),
+        rgba=(0.16, 0.62, 0.86, 1.0),
     ),
     PrintablePartSpec(
         part_name="d02_underbelt_glide_rail_clip",
@@ -76,6 +91,8 @@ PRINTABLE_PART_SPECS: tuple[PrintablePartSpec, ...] = (
         infill_pct=50,
         supports_required=False,
         purpose="Modular UHMW wear-strip saddle supporting twin longitudinal under-belt rails (186.7 mm span).",
+        platter_offset_mm=(-40.0, -135.0, 0.0),
+        rgba=(0.24, 0.72, 0.56, 1.0),
     ),
     PrintablePartSpec(
         part_name="d02_wash_nozzle_manifold_block",
@@ -88,6 +105,8 @@ PRINTABLE_PART_SPECS: tuple[PrintablePartSpec, ...] = (
         infill_pct=60,
         supports_required=False,
         purpose="Quick-disconnect under-deck rinse spray boss + horizontal air-knife slot plenum.",
+        platter_offset_mm=(145.0, -135.0, 0.0),
+        rgba=(0.20, 0.54, 0.78, 1.0),
     ),
     PrintablePartSpec(
         part_name="d02_load_cell_isolation_mount",
@@ -100,6 +119,8 @@ PRINTABLE_PART_SPECS: tuple[PrintablePartSpec, ...] = (
         infill_pct=50,
         supports_required=False,
         purpose="Splash-shielded corner mount isolating OCC1 occupancy sensors from sump moisture.",
+        platter_offset_mm=(295.0, -135.0, 0.0),
+        rgba=(0.36, 0.44, 0.54, 1.0),
     ),
     PrintablePartSpec(
         part_name="d05_weight_interlock_latch_14mm",
@@ -112,6 +133,8 @@ PRINTABLE_PART_SPECS: tuple[PrintablePartSpec, ...] = (
         infill_pct=100,
         supports_required=False,
         purpose="Reinforced 14 mm-thick (16 mm neck) zero-electronics latch engaging the keyed Ø90 mm stop collar.",
+        platter_offset_mm=(-245.0, 135.0, 0.0),
+        rgba=(0.88, 0.54, 0.18, 1.0),
     ),
     PrintablePartSpec(
         part_name="d05_curved_glide_rail_segment",
@@ -124,6 +147,8 @@ PRINTABLE_PART_SPECS: tuple[PrintablePartSpec, ...] = (
         infill_pct=50,
         supports_required=False,
         purpose="Modular contoured support segment maintaining 180 mm slat span under D05 curved deck.",
+        platter_offset_mm=(-45.0, 135.0, 0.0),
+        rgba=(0.78, 0.62, 0.36, 1.0),
     ),
     PrintablePartSpec(
         part_name="d05_eddy_caliper_magnet_carrier",
@@ -136,6 +161,8 @@ PRINTABLE_PART_SPECS: tuple[PrintablePartSpec, ...] = (
         infill_pct=60,
         supports_required=False,
         purpose="Adjustable U-yoke holding opposing neodymium blocks across the 6 mm C110 copper flywheel.",
+        platter_offset_mm=(135.0, 135.0, 0.0),
+        rgba=(0.62, 0.44, 0.78, 1.0),
     ),
     PrintablePartSpec(
         part_name="d05_charcoal_chimney_cartridge",
@@ -148,6 +175,8 @@ PRINTABLE_PART_SPECS: tuple[PrintablePartSpec, ...] = (
         infill_pct=25,
         supports_required=False,
         purpose="Tool-free louvered cassette tray holding mesh-screened granular activated carbon in D05 chimney.",
+        platter_offset_mm=(290.0, 135.0, 0.0),
+        rgba=(0.46, 0.52, 0.58, 1.0),
     ),
 )
 
@@ -244,6 +273,7 @@ def _inspect_stl_file(stl_path: Path, spec: PrintablePartSpec, rel_stl_path: str
             "size_y": sy,
             "size_z": sz,
         },
+        "platter_offset_mm": [float(v) for v in spec.platter_offset_mm],
         "print_profile": {
             "layer_height_mm": spec.layer_height_mm,
             "perimeters": spec.perimeters,
@@ -255,13 +285,32 @@ def _inspect_stl_file(stl_path: Path, spec: PrintablePartSpec, rel_stl_path: str
     }
 
 
+def _pack_printable_kit_glb(stl_paths_by_name: dict[str, Path], out_glb: Path) -> int:
+    """Pack all 8 desktop-FDM STLs into a multi-node PBR glTF 2.0 platter .glb."""
+    part_specs: list[PartSpec] = []
+    for spec in PRINTABLE_PART_SPECS:
+        part_specs.append(
+            PartSpec(
+                name=spec.part_name,
+                stl_path=stl_paths_by_name[spec.part_name],
+                rgba=spec.rgba,
+                metallic=0.15,
+                roughness=0.52,
+                pivot_mm=(0.0, 0.0, 0.0),
+                node_offset_mm=spec.platter_offset_mm,
+            )
+        )
+    report = build_glb_from_parts(part_specs, out_glb, root_name="printable_kit_root")
+    return report.file_size_bytes
+
+
 def compile_printable_stls(
     *,
     repo_root: Path | None = None,
     output_dir: Path | None = None,
     render_png: bool = True,
 ) -> dict[str, Any]:
-    """Compile all 8 printable STLs (non-mutating when output_dir is given)."""
+    """Compile all 8 printable STLs + multi-node printable_stls_kit.glb."""
     root = repo_root or repo_root_from_module()
     scad_path = root / PRINTABLES_SCAD_REL
     if not scad_path.exists():
@@ -271,11 +320,20 @@ def compile_printable_stls(
     dest_dir.mkdir(parents=True, exist_ok=True)
 
     parts_out: list[dict[str, Any]] = []
+    stl_paths_by_name: dict[str, Path] = {}
     for spec in PRINTABLE_PART_SPECS:
         stl_path = dest_dir / f"{spec.part_name}.stl"
         export_printable_stl(scad_path, spec.part_name, stl_path)
+        stl_paths_by_name[spec.part_name] = stl_path
         rel_path = f"fabrication/printables/{spec.part_name}.stl"
         parts_out.append(_inspect_stl_file(stl_path, spec, rel_path))
+
+    kit_glb_out = (
+        (output_dir / "printable_stls_kit.glb")
+        if output_dir is not None
+        else (root / PRINTABLE_KIT_GLB_REL)
+    )
+    kit_glb_size = _pack_printable_kit_glb(stl_paths_by_name, kit_glb_out)
 
     if render_png:
         png_path = (output_dir / "printable_stls_kit.png") if output_dir is not None else (root / "renders" / "printable_stls_kit.png")
@@ -285,6 +343,8 @@ def compile_printable_stls(
         "schema": PRINTABLE_STL_PACK_SCHEMA,
         "schema_version": 1,
         "scad_source": PRINTABLES_SCAD_REL,
+        "kit_glb_path": PRINTABLE_KIT_GLB_REL,
+        "kit_glb_size_bytes": kit_glb_size,
         "fdm_build_volume_mm": list(FDM_BUILD_VOLUME_MM),
         "status_boundary": dict(REQUIRED_STATUS_BOUNDARY),
         "hardware_status": "unmeasured",
@@ -298,6 +358,42 @@ def compile_printable_stls(
         md_text = render_printable_pack_markdown(manifest)
         (root / "docs" / "PRINTABLE_STL_PACK.md").write_text(md_text, encoding="utf-8")
     return manifest
+
+
+def _validate_printable_kit_glb(
+    glb_path: Path,
+    expected_size_bytes: int,
+    src: str,
+) -> None:
+    if not glb_path.exists():
+        raise SchemaValidationError(f"{src}: missing packed printable kit GLB {glb_path.name}")
+    glb_bytes = glb_path.read_bytes()
+    if len(glb_bytes) != expected_size_bytes:
+        raise SchemaValidationError(
+            f"{src}: tracked GLB size {len(glb_bytes)} != manifest kit_glb_size_bytes {expected_size_bytes}"
+        )
+    if len(glb_bytes) < 28:
+        raise SchemaValidationError(f"{src}: printable_stls_kit.glb truncated ({len(glb_bytes)} bytes)")
+    magic, version, total_len = struct.unpack_from("<III", glb_bytes, 0)
+    if magic != GLB_MAGIC or version != GLB_VERSION or total_len != len(glb_bytes):
+        raise SchemaValidationError(f"{src}: invalid glTF 2.0 header in {glb_path.name}")
+    json_len, _ = struct.unpack_from("<II", glb_bytes, 12)
+    raw_json = glb_bytes[20 : 20 + json_len].decode("utf-8")
+    if re.search(r"-0\.0(?![0-9])", raw_json):
+        raise SchemaValidationError(f"{src}: {glb_path.name} contains IEEE -0.0 in JSON chunk")
+    gltf = json.loads(raw_json)
+    mesh_nodes = {n["name"]: n for n in gltf.get("nodes", []) if "mesh" in n}
+    if tuple(mesh_nodes.keys()) != PRINTABLE_PART_NAMES:
+        raise SchemaValidationError(
+            f"{src}: {glb_path.name} node order/set {tuple(mesh_nodes.keys())} != {PRINTABLE_PART_NAMES}"
+        )
+    for spec in PRINTABLE_PART_SPECS:
+        expected_trans = list(scad_mm_to_godot_m(spec.platter_offset_mm))
+        actual_trans = mesh_nodes[spec.part_name].get("translation", [])
+        if len(actual_trans) != 3 or any(abs(a - e) > 1e-6 for a, e in zip(actual_trans, expected_trans)):
+            raise SchemaValidationError(
+                f"{src}: {glb_path.name} node {spec.part_name!r} translation {actual_trans} != {expected_trans}"
+            )
 
 
 def validate_printable_stl_pack(payload: dict[str, Any], repo_root: Path) -> dict[str, Any]:
@@ -316,6 +412,12 @@ def validate_printable_stl_pack(payload: dict[str, Any], repo_root: Path) -> dic
     scad_path = repo_root / str(payload.get("scad_source", ""))
     if not scad_path.exists():
         raise SchemaValidationError(f"{src}: missing scad_source {payload.get('scad_source')!r}")
+    if payload.get("kit_glb_path") != PRINTABLE_KIT_GLB_REL:
+        raise SchemaValidationError(
+            f"{src}: expected kit_glb_path {PRINTABLE_KIT_GLB_REL!r}, got {payload.get('kit_glb_path')!r}"
+        )
+    kit_glb_size = require_strict_int(payload.get("kit_glb_size_bytes"), f"{src}.kit_glb_size_bytes")
+    _validate_printable_kit_glb(repo_root / PRINTABLE_KIT_GLB_REL, kit_glb_size, src)
 
     parts = payload.get("parts", [])
     if require_strict_int(payload.get("part_count"), f"{src}.part_count") != len(PRINTABLE_PART_SPECS):
@@ -327,6 +429,7 @@ def validate_printable_stl_pack(payload: dict[str, Any], repo_root: Path) -> dic
 
     bx, by, bz = FDM_BUILD_VOLUME_MM
     tri_sum = 0
+    platter_boxes: list[tuple[str, float, float, float, float]] = []
     for spec, part in zip(PRINTABLE_PART_SPECS, parts):
         pname = spec.part_name
         if part.get("hardware_status") != "unmeasured":
@@ -340,6 +443,18 @@ def validate_printable_stl_pack(payload: dict[str, Any], repo_root: Path) -> dic
         expected_rel = f"fabrication/printables/{pname}.stl"
         if part.get("stl_path") != expected_rel:
             raise SchemaValidationError(f"{src}.{pname}: unexpected stl_path {part.get('stl_path')!r}")
+        raw_offset = part.get("platter_offset_mm")
+        if (
+            not isinstance(raw_offset, list)
+            or len(raw_offset) != 3
+            or any(
+                abs(require_finite_num(v, f"{src}.{pname}.platter_offset_mm") - exp) > 1e-6
+                for v, exp in zip(raw_offset, spec.platter_offset_mm)
+            )
+        ):
+            raise SchemaValidationError(
+                f"{src}.{pname}: platter_offset_mm {raw_offset!r} != {list(spec.platter_offset_mm)}"
+            )
         expected_prof = {
             "layer_height_mm": spec.layer_height_mm,
             "perimeters": spec.perimeters,
@@ -412,6 +527,17 @@ def validate_printable_stl_pack(payload: dict[str, Any], repo_root: Path) -> dic
             raise SchemaValidationError(
                 f"{src}.{pname}: tracked STL contains {live_degen} degenerate zero-area triangles"
             )
+        ox, oy, _oz = spec.platter_offset_mm
+        platter_boxes.append((pname, min_x + ox, min_y + oy, min_x + sx + ox, min_y + sy + oy))
+
+    for i in range(len(platter_boxes)):
+        aname, ax0, ay0, ax1, ay1 = platter_boxes[i]
+        for j in range(i + 1, len(platter_boxes)):
+            bname, bx0, by0, bx1, by1 = platter_boxes[j]
+            if ax0 < bx1 and ax1 > bx0 and ay0 < by1 and ay1 > by0:
+                raise SchemaValidationError(
+                    f"{src}: platter AABB overlap between {aname!r} and {bname!r}"
+                )
 
     if require_strict_int(payload.get("total_triangles"), f"{src}.total_triangles") != tri_sum:
         raise SchemaValidationError(f"{src}: total_triangles mismatch")
@@ -425,7 +551,7 @@ def render_printable_pack_markdown(manifest: dict[str, Any]) -> str:
         "",
         "> **Honest Status Boundary:** Personal hobby concept study developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: unmeasured`). Print profiles and mechanical tolerances are pre-prototype guidance pending owner review.",
         "",
-        f"All **{manifest['part_count']}** binary `.stl` files are compiled directly from [`{manifest['scad_source']}`](../{manifest['scad_source']}), verified as single connected manifold bodies (`connected_components == 1`), seated flat at `Z = 0.0 mm`, and sized strictly within a **`{bx:.0f} × {by:.0f} × {bz:.0f} mm`** desktop FDM build volume.",
+        f"All **{manifest['part_count']}** binary `.stl` files are compiled directly from [`{manifest['scad_source']}`](../{manifest['scad_source']}), verified as single connected manifold bodies (`connected_components == 1`), seated flat at `Z = 0.0 mm`, sized strictly within a **`{bx:.0f} × {by:.0f} × {bz:.0f} mm`** desktop FDM build volume, and packed into an interactive multi-node PBR platter [`{manifest['kit_glb_path']}`](../{manifest['kit_glb_path']}) viewable in Godot 4.7.2 via **Print Kit (`P`)**.",
         "",
         "![Desktop-FDM 8-Part Printable STL Kit](../renders/printable_stls_kit.png)",
         "",

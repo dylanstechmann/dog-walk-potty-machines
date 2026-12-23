@@ -58,6 +58,24 @@ func focus_test_rig(standalone: bool = true, snap: bool = false) -> void:
 		snap_to_target()
 
 
+func focus_build_guide(machine_height_m: float = 0.95, snap: bool = false) -> void:
+	_target_pos = Vector3(0.0, machine_height_m * 0.42, 0.02)
+	_target_yaw = 0.72
+	_target_pitch = 0.34
+	_target_distance = clampf(machine_height_m * 2.25 + 0.48, 2.25, 3.35)
+	if snap:
+		snap_to_target()
+
+
+func focus_printable_kit(snap: bool = false) -> void:
+	_target_pos = Vector3(0.03, 0.06, 0.0)
+	_target_yaw = 1.24
+	_target_pitch = 0.62
+	_target_distance = 1.28
+	if snap:
+		snap_to_target()
+
+
 func snap_to_target() -> void:
 	yaw = _target_yaw
 	pitch = _target_pitch

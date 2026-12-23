@@ -1646,8 +1646,8 @@ def render_harness_or_linkage_svg(manual: dict[str, Any]) -> str:
             ("M 168 340 L 168 378", "#f59e0b", "2.4", "", "arr-amber"),
             # TB2 -> FAN1 (vertical)
             ("M 168 466 L 168 504", "#f59e0b", "2.0", "", "arr-amber"),
-            # TB2 -> TB3 (horizontal across gutter 1->2)
-            ("M 300 422 L 364 422", "#ef4444", "2.0", "", "arr-red"),
+            # TB2 -> TB3 (routed cleanly via Zone 2 clear gap y=490 for TAG-TB23 pill)
+            ("M 300 448 L 332 448 L 332 490 L 496 490 L 496 466", "#ef4444", "2.0", "", "arr-red"),
             # OCC1 -> PAW1 -> TB3 (vertical inside zone 2)
             ("M 496 214 L 496 252", "#ef4444", "2.2", "", "arr-red"),
             ("M 496 340 L 496 378", "#ef4444", "2.2", "", "arr-red"),
@@ -1707,6 +1707,7 @@ def render_harness_or_linkage_svg(manual: dict[str, Any]) -> str:
             ("TAG-W07", 168, 485, "W-D02-07/08 (18AWG)", "#22c55e"),
             ("TAG-W10", 496, 233, "W-D02-10/13 Series STO", "#ef4444"),
             ("TAG-W11", 496, 359, "W-D02-11/14 -> S12/S22", "#ef4444"),
+            ("TAG-TB23", 496, 490, "W-D02-05/06 TB2->TB3", "#ef4444"),
             ("TAG-W15", 824, 330, "KSAFE1 -> TB4 Bus", "#38bdf8"),
             ("TAG-W19", 824, 490, "TB4:5 W-D02-19 (16AWG)", "#ef4444"),
             ("TAG-LK01", 1152, 233, "LK-D02-01 Fail-Safe", "#22c55e"),
@@ -1717,7 +1718,7 @@ def render_harness_or_linkage_svg(manual: dict[str, Any]) -> str:
 
         # Footer
         svg.append(f'<rect x="16" y="642" width="{W - 32}" height="122" rx="10" fill="#131c2c" stroke="#334155" stroke-width="1.4"/>')
-        svg.append('<text x="32" y="666" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="700">Ampacity Margin Rule: Every Wire >= 1.25x Max Circuit Load AND >= Branch Fuse Rating (UL 1015/2464 40 C)</text>')
+        svg.append('<text x="32" y="666" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="700">Ampacity Margin Rule: Every Wire &gt;= 1.25x Max Circuit Load AND &gt;= Branch Fuse Rating (75 C DIN Terminal / 105 C UL 1015 @ 40 C Ambient)</text>')
         svg.append('<text x="32" y="688" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10.5">14 AWG = 20.0 A (F2 15A) | 16 AWG = 16.0 A (F1 5A, F6/F8 10A) | 18 AWG = 12.0 A (F3 3A, F7 5A) | 20 AWG = 7.5 A (F5 1A) | 22 AWG = 5.0 A (F4 0.5A)</text>')
         svg.append('<text x="32" y="712" fill="#fca5a5" font-family="ui-monospace,monospace" font-size="10.5">WARNING: 120 V AC GFCI mains work upstream of IEC Class II PSU1 requires qualified human review prior to energization.</text>')
         svg.append('<text x="32" y="738" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">STATUS BOUNDARY: simulation_only=true | physical_operation_authorized=false | manufacturing_release=false | veterinary_or_animal_tested=false | hardware_status=unmeasured</text>')
@@ -1745,7 +1746,7 @@ def render_harness_or_linkage_svg(manual: dict[str, Any]) -> str:
 
         routes = [
             ("M 168 232 L 168 282", "#22c55e", "2.2", "", "arr-green"),
-            ("M 168 378 L 168 428", "#22c55e", "2.2", "", "arr-green"),
+            ("M 36 184 L 26 184 L 26 403 L 168 403 L 168 428", "#22c55e", "2.2", "", "arr-green"),
             ("M 300 184 L 364 184", "#ef4444", "2.4", "", "arr-red"),
             ("M 496 232 L 496 282", "#ef4444", "2.4", "", "arr-red"),
             ("M 300 476 L 364 476", "#22c55e", "2.2", "", "arr-green"),
@@ -1783,8 +1784,8 @@ def render_harness_or_linkage_svg(manual: dict[str, Any]) -> str:
             svg.extend(_svg_node_box(node_id=nid, x=x, y=y, w=w, h=h, title=title, sub1=s1, sub2=s2, fill=fill, stroke=stroke, dashed=dashed))
 
         tags = [
-            ("TAG-LK01", 168, 257, "LK-D05-01 Slat Support", "#22c55e"),
-            ("TAG-LK02", 168, 403, "LK-D05-01/02 Eddy Hub", "#22c55e"),
+            ("TAG-LK01", 168, 257, "Slat Deck Support", "#22c55e"),
+            ("TAG-LK02", 168, 403, "LK-D05-01 Roller->Eddy", "#22c55e"),
             ("TAG-LK04", 496, 257, "LK-D05-03/04 Latch Arc", "#ef4444"),
             ("TAG-LK05", 824, 257, "LK-D05-05 150N Lockout", "#f59e0b"),
             ("TAG-LK07", 824, 403, "LK-D05-07 <=0.5s Return", "#f59e0b"),

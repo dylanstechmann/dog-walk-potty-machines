@@ -440,7 +440,8 @@
           ],
           "hardware_status": "unmeasured"
         }
-      }
+      },
+      "build_guide": {}
     },
     {
       "machine_id": "d02",
@@ -817,6 +818,391 @@
           ],
           "hardware_status": "unmeasured"
         }
+      },
+      "build_guide": {
+        "cad_revision": "rev_b",
+        "power_architecture": "120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 12 A (288 W) SELV + Dual-Channel Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1",
+        "mains_safety_warning": "QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and must be reviewed and tested by a qualified person before energization. All deck/sump circuits operate strictly at <= 24 V DC SELV.",
+        "electrical_wire_count": 24,
+        "mechanical_linkage_count": 1,
+        "stage_count": 8,
+        "pre_power_safety_gates": [
+          {
+            "gate_id": "PPG-D02-01",
+            "title": "Mains-to-SELV & Chassis Isolation Check (Power OFF)",
+            "instrument": "Calibrated multimeter (Ohm / continuity mode, AC cord unplugged)",
+            "check_procedure": "Measure resistance between TB1:1/TB1:2 (AC-L/N) and TB2:1/TB2:2 (+24 V / 0 V SELV) and aluminum chassis.",
+            "pass_criterion": "Open circuit (> 10 MOhm); zero continuity between mains AC and SELV or chassis."
+          },
+          {
+            "gate_id": "PPG-D02-02",
+            "title": "Zero MCU1-to-KSAFE1 Wiring Isolation Proof",
+            "instrument": "Multimeter continuity + visual wire-tag trace",
+            "check_procedure": "Verify zero continuity between MCU1 signal/supply terminals (TB2:7/TB2:9, W-D02-22..24) and KSAFE1 terminals A1, A2, S11, S12, S21, S22.",
+            "pass_criterion": "Open circuit (> 1 MOhm); MCU1 has zero electrical path to energize or bypass KSAFE1."
+          },
+          {
+            "gate_id": "PPG-D02-03",
+            "title": "Dual-Channel Series OCC1 + PAW1 NC Interlock Open-on-Trip Check",
+            "instrument": "Multimeter continuity across TB3:1-TB3:3 (Ch1: S11-S12) and TB3:4-TB3:6 (Ch2: S21-S22)",
+            "check_procedure": "Confirm < 1.0 Ohm closed across BOTH Ch1 and Ch2 when unloaded; then place 5.0 kg ballast on deck (OCC1) and press E-stop/apron (PAW1) individually.",
+            "pass_criterion": "BOTH Ch1 (TB3:1-TB3:3) and Ch2 (TB3:4-TB3:6) open cleanly (> 1 MOhm) under EITHER 5.0 kg ballast OR PAW1/E-stop trip."
+          },
+          {
+            "gate_id": "PPG-D02-04",
+            "title": "Series 40 C Mechanical TFUSE1 Continuity & Non-Bypass Audit",
+            "instrument": "Multimeter continuity + physical trace of TB4:5 (W-D02-19) vs TB4:6 (W-D02-20)",
+            "check_procedure": "Unplug TFUSE1 quick-disconnect and check continuity from TB4:5 (KSAFE1:34) to TB4:6 / WASH_V:+24V_HEATER_SOL.",
+            "pass_criterion": "Open circuit (> 1 MOhm) between TB4:5 and TB4:6 when TFUSE1 is lifted; confirms zero bypass of mechanical thermal cutoff."
+          },
+          {
+            "gate_id": "PPG-D02-05",
+            "title": "Fuse Rating & Polarity Pre-Energization Audit",
+            "instrument": "Visual inspection + multimeter diode/ohm check across TB2/TB4",
+            "check_procedure": "Verify F1=5A, F2=15A, F3=3A, F4=0.5A, F5=1A, F6=10A, F7=5A, F8=10A seated and > 100 Ohm between +24V and 0V rails.",
+            "pass_criterion": "All 8 branch fuses match schedule and zero dead-short on +24 V SELV or switched actuator buses."
+          }
+        ],
+        "stages": [
+          {
+            "stage_num": 1,
+            "stage_id": "STG-D02-01",
+            "title": "Chassis Skirts, Sloped 304 SS Sump Pan & Rev C Under-Belt Rail Frame",
+            "active_parts": [
+              "frame"
+            ],
+            "completed_parts": [],
+            "dxf_plates": [
+              "d02_side_chassis_plate",
+              "d02_sump_drip_pan"
+            ],
+            "printable_parts": [
+              "d02_underbelt_glide_rail_clip"
+            ],
+            "fastener_joints": [
+              {
+                "joint_id": "FJ-D02-01",
+                "fastener_callout": "M6x20 ISO 7380 A4-70 stainless + serrated flanged locknuts",
+                "qty": 20,
+                "recommended_torque_nm": 6.5,
+                "location": "6 mm 6061-T6 side chassis skirts to sloped 304 SS sump pan & cross-ties"
+              }
+            ],
+            "tolerance_checks": [
+              {
+                "stack_id": "TS-D02-06",
+                "title": "Residential 760 mm Doorway Pass-Through Width Margin",
+                "nominal_mm": 31.0,
+                "wc_range_mm": [
+                  25.0,
+                  37.0
+                ],
+                "allowed_range_mm": [
+                  15.0,
+                  null
+                ]
+              }
+            ],
+            "instructions": [
+              "Inspect both 6 mm 6061-T6 side chassis skirts (d02_side_chassis_plate.dxf) for clean 1118.0 mm-spaced \u00d847 mm H7 drum bores and Y=-64 (Z=34..118 mm) drawer cutout.",
+              "Bolt skirts to the 2 mm 304 SS sloped sump pan (d02_sump_drip_pan.dxf, Z=24..34 mm leaving +2.0 mm below drawer) and Rev C rail crossbars (560 mm INNER_W span at X=-420, +550 clearing belt side rails) using FJ-D02-01 M6x20 A4 hardware torqued to 6.5 N*m.",
+              "Mount the 6x d02_underbelt_glide_rail_clip saddles along twin longitudinal rails (Y=+/-93.35 mm, 186.7 mm clear span) and verify overall width <= 720 mm (+9 mm hardware) clears a 760 mm doorway (TS-D02-06)."
+            ]
+          },
+          {
+            "stage_num": 2,
+            "stage_id": "STG-D02-02",
+            "title": "6204-2RS Drum Rollers, 29 Perforated Slats & Forward Suction Baffle",
+            "active_parts": [
+              "belt"
+            ],
+            "completed_parts": [
+              "frame"
+            ],
+            "dxf_plates": [
+              "d02_perforated_slat_profile"
+            ],
+            "printable_parts": [],
+            "fastener_joints": [],
+            "tolerance_checks": [
+              {
+                "stack_id": "TS-D02-02",
+                "title": "6204-2RS Bearing OD in 6 mm 6061-T6 Side Chassis Unilateral ISO 286 H7 Bore",
+                "nominal_mm": 0.018,
+                "wc_range_mm": [
+                  0.0,
+                  0.036
+                ],
+                "allowed_range_mm": [
+                  0.0,
+                  0.05
+                ]
+              },
+              {
+                "stack_id": "TS-D02-01",
+                "title": "Perforated Walking Slat Paw-Pinch Gap (vs 4.0 mm Max Claw Limit)",
+                "nominal_mm": 3.0,
+                "wc_range_mm": [
+                  2.55,
+                  3.45
+                ],
+                "allowed_range_mm": [
+                  1.5,
+                  4.0
+                ]
+              }
+            ],
+            "instructions": [
+              "Slip-fit 4x waterproof 6204-2RS bearings into the unilateral H7 \u00d847 mm chassis bores (0.000..+0.036 mm fit, TS-D02-02) and seat external stainless circlips.",
+              "Install the 4 mm stainless under-deck forward suction baffle (X=-120..+555 mm, Z=222..226 mm) so 55 CFM negative pressure focuses strictly on the 8 rear relief slats.",
+              "Fit \u00d820 mm 304 SS shafts, 8.0 N*m fail-safe spring brake (LK-D02-01), 24 V belt drive, and 29 POM-C drainage slats; verify every inter-slat gap <= 3.0 mm nominal (<= 3.45 mm WC, TS-D02-01)."
+            ]
+          },
+          {
+            "stage_num": 3,
+            "stage_id": "STG-D02-03",
+            "title": "Under-Deck Scraper Bar, Wash/Air-Knife Manifold & 80 mm Waste Drawer",
+            "active_parts": [
+              "potty_gate",
+              "wash_bar",
+              "waste_drawer"
+            ],
+            "completed_parts": [
+              "frame",
+              "belt"
+            ],
+            "dxf_plates": [
+              "d02_scraper_blade_bar"
+            ],
+            "printable_parts": [
+              "d02_wash_nozzle_manifold_block"
+            ],
+            "fastener_joints": [
+              {
+                "joint_id": "FJ-D02-04",
+                "fastener_callout": "M5x14 ISO 7380 A4-70 stainless + nyloc nuts",
+                "qty": 8,
+                "recommended_torque_nm": 3.5,
+                "location": "Under-deck stainless scraper bar & silicone lip clamping strip"
+              }
+            ],
+            "tolerance_checks": [
+              {
+                "stack_id": "TS-D02-03",
+                "title": "Under-Deck Silicone Scraper Lip Preload Against Belt Return Slats (Z = 167 mm)",
+                "nominal_mm": 1.2,
+                "wc_range_mm": [
+                  0.55,
+                  1.85
+                ],
+                "allowed_range_mm": [
+                  0.3,
+                  2.5
+                ]
+              },
+              {
+                "stack_id": "TS-D02-04",
+                "title": "Slide-Out Waste Drawer (80 mm Production Body) Clearance in 84 mm Side Chassis Bay",
+                "nominal_mm": 2.0,
+                "wc_range_mm": [
+                  1.3,
+                  2.7
+                ],
+                "allowed_range_mm": [
+                  0.8,
+                  4.0
+                ]
+              }
+            ],
+            "instructions": [
+              "Clamp the Shore-60A silicone wiper lip onto d02_scraper_blade_bar.dxf using FJ-D02-04 M5x14 A4 hardware at 3.5 N*m and adjust slotted mounts for 1.20 mm preload against return slats at Z=167 mm (TS-D02-03).",
+              "Install 2x d02_wash_nozzle_manifold_block assemblies beneath the belt return path with 40 C mechanical bimetallic TFUSE1 thermally bonded to the heater block.",
+              "Seat the 80 mm HDPE dual-compartment waste drawer on stainless slides at Rev C datum Z=36..116 mm inside the Z=34..118 mm bay (2.00 mm top/bottom clearance, TS-D02-04)."
+            ]
+          },
+          {
+            "stage_num": 4,
+            "stage_id": "STG-D02-04",
+            "title": "Rear Carbon Plenum, 55 CFM Radial Impeller & 1.8 kg Carbon Bed",
+            "active_parts": [
+              "odor_fan"
+            ],
+            "completed_parts": [
+              "frame",
+              "belt",
+              "potty_gate",
+              "wash_bar",
+              "waste_drawer"
+            ],
+            "dxf_plates": [
+              "d02_carbon_baffle_plate"
+            ],
+            "printable_parts": [
+              "d02_radial_impeller_176mm"
+            ],
+            "fastener_joints": [],
+            "tolerance_checks": [
+              {
+                "stack_id": "TS-D02-05",
+                "title": "Rear Carbon Baffle \u00d8188 mm Port to \u00d8176 mm Radial Impeller Tip Clearance",
+                "nominal_mm": 6.0,
+                "wc_range_mm": [
+                  5.1,
+                  6.9
+                ],
+                "allowed_range_mm": [
+                  3.0,
+                  9.0
+                ]
+              }
+            ],
+            "instructions": [
+              "Bolt d02_carbon_baffle_plate.dxf (\u00d8188 mm intake port) to the rear plenum box with closed-cell EPDM perimeter gasket.",
+              "Mount the balanced PETG-CF d02_radial_impeller_176mm on the 24 V brushless blower shaft and spin by hand to verify 6.00 mm radial tip clearance (5.10..6.90 mm WC, TS-D02-05).",
+              "Load the 1.8 kg pelletized activated-carbon bed (340 x 220 x 48 mm, 0.138 s EBCT) + washable mesh pre-filter cartridge."
+            ]
+          },
+          {
+            "stage_num": 5,
+            "stage_id": "STG-D02-05",
+            "title": "Perimeter Stanchions, Stepped Splash Guards & Rear Anti-Tip Anchors",
+            "active_parts": [
+              "safety_guard"
+            ],
+            "completed_parts": [
+              "frame",
+              "belt",
+              "potty_gate",
+              "wash_bar",
+              "waste_drawer",
+              "odor_fan"
+            ],
+            "dxf_plates": [
+              "d02_splash_guard_panel"
+            ],
+            "printable_parts": [
+              "d02_load_cell_isolation_mount"
+            ],
+            "fastener_joints": [
+              {
+                "joint_id": "FJ-D02-02",
+                "fastener_callout": "M6x20 ISO 7380 A4-70 stainless + A4 fender washers",
+                "qty": 16,
+                "recommended_torque_nm": 6.0,
+                "location": "Perimeter 28 mm vertical stanchions & upper guard rails to side chassis"
+              },
+              {
+                "joint_id": "FJ-D02-03",
+                "fastener_callout": "M6x20 ISO 7380 A4-70 + EPDM bonded sealing washers",
+                "qty": 16,
+                "recommended_torque_nm": 2.8,
+                "location": "Stepped 6 mm polycarbonate splash guards to stanchions & drip curb"
+              },
+              {
+                "joint_id": "FJ-D02-05",
+                "fastener_callout": "M8x60 A4-70 structural stud/masonry anchors + M6 chassis bolts",
+                "qty": 4,
+                "recommended_torque_nm": 12.0,
+                "location": "ASTM-F2057 rear wall anti-tip stainless brackets to chassis & wall studs"
+              }
+            ],
+            "tolerance_checks": [],
+            "instructions": [
+              "Install the 4x splash-shielded d02_load_cell_isolation_mount corner feet housing OCC1 deck load-cell safety switches.",
+              "Torque perimeter 28 mm stanchions & upper guard rails to side skirts using FJ-D02-02 M6x20 A4 hardware at 6.0 N*m.",
+              "Fasten both stepped 6 mm polycarbonate splash guards (d02_splash_guard_panel.dxf) with EPDM bonded washers using FJ-D02-03 at 2.8 N*m (avoid over-torquing polycarbonate).",
+              "Anchor ASTM-F2057 rear wall anti-tip brackets using FJ-D02-05 M8x60 A4 structural anchors at 12.0 N*m prior to any static proof loading."
+            ]
+          },
+          {
+            "stage_num": 6,
+            "stage_id": "STG-D02-06",
+            "title": "DIN Rail Enclosure, TB1-TB4 Terminal Strips, IEC Class II PSU & KSAFE1",
+            "active_parts": [
+              "frame"
+            ],
+            "completed_parts": [
+              "frame",
+              "belt",
+              "potty_gate",
+              "wash_bar",
+              "waste_drawer",
+              "odor_fan",
+              "safety_guard"
+            ],
+            "dxf_plates": [],
+            "printable_parts": [],
+            "fastener_joints": [],
+            "tolerance_checks": [],
+            "instructions": [
+              "Mount IP54 rear electrical enclosure completely outside and above the washdown splash plane with downward cable-gland drip loops.",
+              "Snap TB1 (barriered AC mains), TB2 (24 V SELV main), TB3 (red STO safety), TB4 (sky-blue switched actuators), IEC Class II 24 V 12 A SELV PSU, and force-guided KSAFE1 relay onto 35 mm DIN rail.",
+              "Install clear polycarbonate touch-safe barrier over TB1 mains terminals and affix qualified-review AC shock warning label."
+            ]
+          },
+          {
+            "stage_num": 7,
+            "stage_id": "STG-D02-07",
+            "title": "Point-to-Point Harness Termination (W-D02-01..W-D02-24) & Ferrule Tug Test",
+            "active_parts": [
+              "belt",
+              "potty_gate",
+              "wash_bar",
+              "odor_fan"
+            ],
+            "completed_parts": [
+              "frame",
+              "belt",
+              "potty_gate",
+              "wash_bar",
+              "waste_drawer",
+              "odor_fan",
+              "safety_guard"
+            ],
+            "dxf_plates": [],
+            "printable_parts": [],
+            "fastener_joints": [],
+            "tolerance_checks": [],
+            "instructions": [
+              "Crimp color-coded UL 1015/2464 wires W-D02-01 through W-D02-24 with properly sized bootlace ferrules (high-temp PTFE ferrules on W-D02-19..21) and perform a firm 20 N tug check on every terminal.",
+              "Wire red dual-channel series STO loops cleanly through TB3:1..6 (S11->OCC1:CH1->PAW1:CH1->S12 and S21->OCC1:CH2->PAW1:CH2->S22) separated from 120 V AC mains (TB1) and 5 V LPS logic (TB2:7..9).",
+              "Verify TB4:5 (W-D02-19 -> TFUSE1:IN) and TB4:6 (TFUSE1:OUT -> W-D02-20 -> WASH_V) have ZERO bridge jumper, and confirm MCU1 connects exclusively via TB2:7..9 (zero KSAFE1/TB3 access)."
+            ]
+          },
+          {
+            "stage_num": 8,
+            "stage_id": "STG-D02-08",
+            "title": "Pre-Power Multimeter Gates (PPG-D02-01..05) & Unmanned CTP-01..CTP-06 Qualification",
+            "active_parts": [
+              "frame",
+              "belt",
+              "potty_gate",
+              "waste_drawer",
+              "wash_bar",
+              "odor_fan",
+              "safety_guard"
+            ],
+            "completed_parts": [
+              "frame",
+              "belt",
+              "potty_gate",
+              "waste_drawer",
+              "wash_bar",
+              "odor_fan",
+              "safety_guard"
+            ],
+            "dxf_plates": [],
+            "printable_parts": [],
+            "fastener_joints": [],
+            "tolerance_checks": [],
+            "instructions": [
+              "With AC cord unplugged, pass all 5 Pre-Power Multimeter Safety Gates (PPG-D02-01 through PPG-D02-05) and record readings.",
+              "Energize via residential GFCI outlet only after qualified owner inspection; verify 24.0 V DC on TB2 and 0.0 V on TB4 while 5.0 kg dummy ballast rests on deck.",
+              "Execute unmanned CTP-01 through CTP-06 using docs/D02_SHOP_CHECKLIST.md and grade via python3 -m dog_machines.bench_intake --grade (zero live dogs)."
+            ]
+          }
+        ],
+        "hardware_status": "unmeasured"
       }
     },
     {
@@ -1200,7 +1586,8 @@
           ],
           "hardware_status": "unmeasured"
         }
-      }
+      },
+      "build_guide": {}
     },
     {
       "machine_id": "d04",
@@ -1575,7 +1962,8 @@
           ],
           "hardware_status": "unmeasured"
         }
-      }
+      },
+      "build_guide": {}
     },
     {
       "machine_id": "d05",
@@ -1954,6 +2342,339 @@
           ],
           "hardware_status": "unmeasured"
         }
+      },
+      "build_guide": {
+        "cad_revision": "rev_b",
+        "power_architecture": "0 W Zero-Electronics Pure Mechanical Architecture (Dog-Paced Curved Slat-Mill + C110 Copper Eddy Brake + Deck-Weight POM-C Stop-Collar Lockout)",
+        "mains_safety_warning": "ZERO ELECTRICAL CIRCUITS (0 V, 0 W): No mains wiring, batteries, or motors exist on D05. Mechanical pinch, torsion-spring snapback, and 67.5 kg deadweight handling still require eye/hand protection and human review.",
+        "electrical_wire_count": 0,
+        "mechanical_linkage_count": 8,
+        "stage_count": 7,
+        "pre_power_safety_gates": [
+          {
+            "gate_id": "PPG-D05-01",
+            "title": "Zero-Electronics / 0 W Configuration Confirmation",
+            "instrument": "Visual inspection across entire chassis",
+            "check_procedure": "Confirm zero mains cords, zero batteries, zero electrical wires, zero motors, and zero heaters exist on unit.",
+            "pass_criterion": "0 electrical wires and 0 W power draw confirmed."
+          },
+          {
+            "gate_id": "PPG-D05-02",
+            "title": "Ventilated Flywheel Shroud & Pinch-Guard Clearance Audit",
+            "instrument": "12 mm probe spine (paw_pinch_go_nogo_gauge) + visual check",
+            "check_procedure": "Confirm ventilated mesh flywheel guard is bolted solid clear of front stanchion (X=712 vs 596) and probe cannot touch copper disc or rollers.",
+            "pass_criterion": "Zero exposed roller or flywheel nip points; open mesh preserves vented h=38 W/m^2K cooling."
+          },
+          {
+            "gate_id": "PPG-D05-03",
+            "title": "Keyed \u00d890 mm Stop Collar & Latch Neck Inspection",
+            "instrument": "Vernier caliper + feeler gauge",
+            "check_procedure": "Verify stop-collar keyway set screws seated with threadlocker, latch neck >= 14.0 mm (16 mm Rev B), and radial overlap >= 7.6 mm under 5.0 kg ballast.",
+            "pass_criterion": "Positive mechanical lockout verified before applying 150 N pedal test load."
+          },
+          {
+            "gate_id": "PPG-D05-04",
+            "title": "Marine Varnish Seal & Drip-Tray Seam Check",
+            "instrument": "Visual inspection + food-safe silicone bead check",
+            "check_procedure": "Inspect all 18 mm Baltic birch edges around rear relief grate and drip tray for continuous marine polyurethane + silicone perimeter bead.",
+            "pass_criterion": "Zero unsealed exposed end-grain near washdown / urine drainage zone."
+          }
+        ],
+        "stages": [
+          {
+            "stage_num": 1,
+            "stage_id": "STG-D05-01",
+            "title": "Sealed 18 mm Baltic Birch Cheeks, Crossbars & Rev C Transverse Rail Tie-Bars",
+            "active_parts": [
+              "frame"
+            ],
+            "completed_parts": [],
+            "dxf_plates": [
+              "d05_birch_side_cheek"
+            ],
+            "printable_parts": [],
+            "fastener_joints": [
+              {
+                "joint_id": "FJ-D05-01",
+                "fastener_callout": "M6x40 A4 stainless barrel bolts + brass M6 threaded wood inserts",
+                "qty": 16,
+                "recommended_torque_nm": 4.5,
+                "location": "18 mm sealed Baltic birch side cheeks to floor crossbars & timber guide arch"
+              }
+            ],
+            "tolerance_checks": [
+              {
+                "stack_id": "TS-D05-06",
+                "title": "Residential 760 mm Doorway Pass-Through Width Margin",
+                "nominal_mm": 68.0,
+                "wc_range_mm": [
+                  61.0,
+                  75.0
+                ],
+                "allowed_range_mm": [
+                  15.0,
+                  null
+                ]
+              }
+            ],
+            "instructions": [
+              "Inspect both CNC 18 mm marine-sealed Baltic birch side cheeks (d05_birch_side_cheek.dxf) for \u00d842 mm flanged-sleeve bores at 772.0 mm spacing (Y=+49 / Z=169) and \u00d828 mm rotary bore (Y=+32 / Z=152).",
+              "Install brass M6 threaded wood inserts and bolt cheeks to floor crossbars, timber guide arch, and Rev C transverse rail tie-bars (544 mm span at X=-125, +545, Z=174 mm with front Z=180..198 mm riser pedestals seating rising rails) via FJ-D05-01 at 4.5 N*m.",
+              "Verify total assembled chassis width <= 680 mm (68 mm doorway pass-through margin, TS-D05-06)."
+            ]
+          },
+          {
+            "stage_num": 2,
+            "stage_id": "STG-D05-02",
+            "title": "Flanged Steel H7 Bearing Sleeves (6202-2RS) & Curved Under-Slat POM-C Glide Rails",
+            "active_parts": [
+              "frame"
+            ],
+            "completed_parts": [
+              "frame"
+            ],
+            "dxf_plates": [],
+            "printable_parts": [
+              "d05_curved_glide_rail_segment"
+            ],
+            "fastener_joints": [
+              {
+                "joint_id": "FJ-D05-02",
+                "fastener_callout": "M5x25 A4 stainless bolts + oversized backing washers + nyloc nuts",
+                "qty": 12,
+                "recommended_torque_nm": 3.5,
+                "location": "Flanged 6202-2RS steel bearing housings to 18 mm birch side cheeks"
+              }
+            ],
+            "tolerance_checks": [
+              {
+                "stack_id": "TS-D05-02",
+                "title": "6202-2RS Bearing OD in Unilateral H7 Flanged Steel Sleeve (18 mm Birch Cheek)",
+                "nominal_mm": 0.018,
+                "wc_range_mm": [
+                  0.0,
+                  0.036
+                ],
+                "allowed_range_mm": [
+                  0.0,
+                  0.05
+                ]
+              }
+            ],
+            "instructions": [
+              "Bolt flanged steel H7 sleeves into the \u00d842 mm birch counterbores using FJ-D05-02 M5x25 bolts + oversized backing washers + nylocs at 3.5 N*m.",
+              "Slip-fit 6202-2RS ABEC-5 low-noise bearings into the steel H7 bores (0.000..+0.036 mm fit, isolated from birch moisture swell, TS-D05-02).",
+              "Mount the 6x d05_curved_glide_rail_segment units along Y=+/-90 mm bolted to the Rev C Z=174 mm tie-bars (180 mm clear slat span, SF=3.77x)."
+            ]
+          },
+          {
+            "stage_num": 3,
+            "stage_id": "STG-D05-03",
+            "title": "Curved Elastomer Walking Slats & C110 Copper Eddy-Current Flywheel Hub",
+            "active_parts": [
+              "belt"
+            ],
+            "completed_parts": [
+              "frame"
+            ],
+            "dxf_plates": [
+              "d05_eddy_flywheel_disc"
+            ],
+            "printable_parts": [],
+            "fastener_joints": [
+              {
+                "joint_id": "FJ-D05-03",
+                "fastener_callout": "M5x16 ISO 4762 A4-70 socket cap screws + medium threadlocker",
+                "qty": 4,
+                "recommended_torque_nm": 4.0,
+                "location": "C110 copper eddy-current flywheel disc to front roller hub flange"
+              }
+            ],
+            "tolerance_checks": [
+              {
+                "stack_id": "TS-D05-01",
+                "title": "Curved Elastomer Walking Slat Paw-Pinch Gap (vs 4.0 mm Max Claw Limit)",
+                "nominal_mm": 3.5,
+                "wc_range_mm": [
+                  3.1,
+                  3.9
+                ],
+                "allowed_range_mm": [
+                  1.5,
+                  4.0
+                ]
+              }
+            ],
+            "instructions": [
+              "Seat front/rear \u00d896 mm passive aluminum drum rollers (stepped \u00d815->\u00d820 mm front hub) and wrap the 20 curved TPE-over-birch walking slats.",
+              "Check inter-slat spacing along the entire curved deck with the stepped gauge (<= 3.5 mm nominal, <= 3.90 mm WC, TS-D05-01).",
+              "Bolt the \u00d8190 x 6 mm vented C110 copper flywheel (d05_eddy_flywheel_disc.dxf) to the front roller hub flange using FJ-D05-03 M5x16 socket caps + medium threadlocker at 4.0 N*m (LK-D05-01)."
+            ]
+          },
+          {
+            "stage_num": 4,
+            "stage_id": "STG-D05-04",
+            "title": "Dual-Halbach Magnet Caliper 2.0 mm Air-Gap Calibration & Ventilated Shroud",
+            "active_parts": [
+              "frame",
+              "belt"
+            ],
+            "completed_parts": [
+              "frame",
+              "belt"
+            ],
+            "dxf_plates": [],
+            "printable_parts": [
+              "d05_eddy_caliper_magnet_carrier"
+            ],
+            "fastener_joints": [],
+            "tolerance_checks": [
+              {
+                "stack_id": "TS-D05-03",
+                "title": "C110 Copper Eddy-Current Flywheel Per-Side Air Gap in Dual Magnet Caliper",
+                "nominal_mm": 2.0,
+                "wc_range_mm": [
+                  1.6,
+                  2.4
+                ],
+                "allowed_range_mm": [
+                  0.8,
+                  3.5
+                ]
+              }
+            ],
+            "instructions": [
+              "Seat opposing neodymium magnet blocks into d05_eddy_caliper_magnet_carrier (verify attracting N-S polarity across the 10.0 mm yoke gap before clamping).",
+              "Shim caliper symmetrically across the 6 mm copper disc to set 2.00 mm nominal per-side air gap (1.60..2.40 mm WC, TS-D05-03; LK-D05-02) and confirm zero scrape over 10 full turns.",
+              "Install the ventilated slotted flywheel shroud clear of the front stanchion; never block ventilation slots (required to hold <= 45 C during 20 min CTP-06 spin)."
+            ]
+          },
+          {
+            "stage_num": 5,
+            "stage_id": "STG-D05-05",
+            "title": "25 N Deck-Weight Springs, Keyed \u00d890 mm Stop Collar & POM-C Latch Cam Rigging",
+            "active_parts": [
+              "potty_gate"
+            ],
+            "completed_parts": [
+              "frame",
+              "belt"
+            ],
+            "dxf_plates": [
+              "d05_weight_interlock_latch",
+              "d05_pedal_crank_arm"
+            ],
+            "printable_parts": [
+              "d05_weight_interlock_latch_14mm"
+            ],
+            "fastener_joints": [
+              {
+                "joint_id": "FJ-D05-04",
+                "fastener_callout": "M6 hardened stainless shoulder bolt + flanged bronze sleeve bushing",
+                "qty": 4,
+                "recommended_torque_nm": 4.2,
+                "location": "POM-C weight-interlock latch pivot & 6061 foot-pedal crank clevis"
+              }
+            ],
+            "tolerance_checks": [
+              {
+                "stack_id": "TS-D05-04",
+                "title": "0 W POM-C Latch Cam Radial Overlap on Keyed \u00d890 mm Pedal-Shaft Stop Collar",
+                "nominal_mm": 9.0,
+                "wc_range_mm": [
+                  7.6,
+                  10.4
+                ],
+                "allowed_range_mm": [
+                  5.0,
+                  14.0
+                ]
+              }
+            ],
+            "instructions": [
+              "Install the 4x 25 N compression deck-weight springs (LK-D05-03) and route the continuous \u00d818 mm rotary shaft through both birch cheeks at Z=152 mm with the keyed \u00d890 mm steel stop collar aligned to the latch plane.",
+              "Mount the POM-C interlock latch cam (10 mm CNC d05_weight_interlock_latch.dxf or 14 mm FDM d05_weight_interlock_latch_14mm with +4.0 mm clevis spacer stack) and outboard 6061 crank arm (d05_pedal_crank_arm.dxf) via FJ-D05-04 M6 shoulder bolts + bronze bushings at 4.2 N*m.",
+              "Place 5.0 kg dummy ballast on deck and verify >= 7.60 mm (9.00 mm nominal, TS-D05-04) positive hook engagement on the \u00d890 mm stop collar (LK-D05-04/05)."
+            ]
+          },
+          {
+            "stage_num": 6,
+            "stage_id": "STG-D05-06",
+            "title": "Spring-Closed EPDM Rotary Odor Drum, Gravity Siphon & Passive Charcoal Chimney",
+            "active_parts": [
+              "waste_drawer",
+              "wash_bar",
+              "odor_fan"
+            ],
+            "completed_parts": [
+              "frame",
+              "belt",
+              "potty_gate"
+            ],
+            "dxf_plates": [],
+            "printable_parts": [
+              "d05_charcoal_chimney_cartridge"
+            ],
+            "fastener_joints": [],
+            "tolerance_checks": [
+              {
+                "stack_id": "TS-D05-05",
+                "title": "Spring-Closed Rotary Odor Drum 6 mm Shore-50A EPDM Lip-Seal Compression",
+                "nominal_mm": 2.2,
+                "wc_range_mm": [
+                  1.45,
+                  2.95
+                ],
+                "allowed_range_mm": [
+                  0.8,
+                  3.6
+                ]
+              }
+            ],
+            "instructions": [
+              "Bond 6 mm Shore-50A EPDM D-profile seal around the rotary odor drum seat, wind dual stainless torsion return springs, and verify 2.20 mm (36.7%) compression and <= 0.5 s fail-closed return (TS-D05-05; LK-D05-06/07).",
+              "Install slide-out charcoal drop bin, prime the gravity urine U-trap siphon (>= 35 mm water head), and drop in the filled 0.9 kg d05_charcoal_chimney_cartridge (LK-D05-08).",
+              "Mount the manual T-handle squeegee wash cassette on rear drip-tray rails."
+            ]
+          },
+          {
+            "stage_num": 7,
+            "stage_id": "STG-D05-07",
+            "title": "Rear Relief Grate, 590 mm Splash Shields & Unmanned CTP-01..CTP-06 Qualification",
+            "active_parts": [
+              "safety_guard"
+            ],
+            "completed_parts": [
+              "frame",
+              "belt",
+              "potty_gate",
+              "waste_drawer",
+              "wash_bar",
+              "odor_fan"
+            ],
+            "dxf_plates": [
+              "d05_grate_support_frame",
+              "d05_splash_guard_panel"
+            ],
+            "printable_parts": [],
+            "fastener_joints": [
+              {
+                "joint_id": "FJ-D05-05",
+                "fastener_callout": "M6x25 A4 button-head screws + EPDM sealing washers + birch inserts",
+                "qty": 12,
+                "recommended_torque_nm": 2.8,
+                "location": "Rear 590 mm polycarbonate splash guards & stainless grate alignment dowels"
+              }
+            ],
+            "tolerance_checks": [],
+            "instructions": [
+              "Seat the 3 mm 304 SS slotted rear relief grate (d05_grate_support_frame.dxf) on alignment dowels and fasten both 590 mm polycarbonate splash guards (d05_splash_guard_panel.dxf) with EPDM washers via FJ-D05-05 at 2.8 N*m.",
+              "Pass all 4 Pre-Test Mechanical Safety Gates (PPG-D05-01 through PPG-D05-04).",
+              "Execute unmanned CTP-01 through CTP-06 using docs/D05_SHOP_CHECKLIST.md and grade via python3 -m dog_machines.bench_intake --grade (zero live dogs)."
+            ]
+          }
+        ],
+        "hardware_status": "unmeasured"
       }
     },
     {
@@ -2312,7 +3033,8 @@
           ],
           "hardware_status": "unmeasured"
         }
-      }
+      },
+      "build_guide": {}
     }
   ],
   "ctp_test_rig": {
@@ -2572,5 +3294,275 @@
       }
     ],
     "hardware_status": "unmeasured"
+  },
+  "printable_kit": {
+    "model_res_path": "res://assets/models/printable_stls_kit.glb",
+    "fdm_build_volume_mm": [
+      250.0,
+      210.0,
+      210.0
+    ],
+    "part_count": 8,
+    "total_triangles": 8860,
+    "hardware_status": "unmeasured",
+    "fdm_vs_cnc_fit_note": "D05 latch clevis note: d05_weight_interlock_latch_14mm (PETG-CF FDM prototype) is 14.0 mm thick and requires a +4.0 mm wider clevis spacer stack (>= 14.5 mm jaw) vs the 10.0 mm CNC POM-C DXF plate.",
+    "parts": [
+      {
+        "part_name": "d02_radial_impeller_176mm",
+        "machine_id": "d02",
+        "title": "D02 55 CFM Radial Carbon Blower Impeller",
+        "material": "petg_cf",
+        "qty_per_unit": 1,
+        "stl_path": "fabrication/printables/d02_radial_impeller_176mm.stl",
+        "triangle_count": 964,
+        "degenerate_triangle_count": 0,
+        "connected_components": 1,
+        "bounds_mm": {
+          "min_x": -88.0,
+          "min_y": -88.0,
+          "min_z": 0.0,
+          "size_x": 176.0,
+          "size_y": 176.0,
+          "size_z": 34.0
+        },
+        "platter_offset_mm": [
+          -260.0,
+          -135.0,
+          0.0
+        ],
+        "print_profile": {
+          "layer_height_mm": 0.2,
+          "perimeters": 4,
+          "infill_pct": 40,
+          "supports_required": true
+        },
+        "purpose": "Balanced 6-blade backward-curved shrouded radial rotor drawing 55 CFM through D02 rear relief slots (use light build-plate tree supports under upper shroud ring).",
+        "hardware_status": "unmeasured"
+      },
+      {
+        "part_name": "d02_underbelt_glide_rail_clip",
+        "machine_id": "d02",
+        "title": "D02 Under-Belt Glide Rail Saddle (Rev B)",
+        "material": "pom_c_or_petg_cf",
+        "qty_per_unit": 6,
+        "stl_path": "fabrication/printables/d02_underbelt_glide_rail_clip.stl",
+        "triangle_count": 932,
+        "degenerate_triangle_count": 0,
+        "connected_components": 1,
+        "bounds_mm": {
+          "min_x": -80.0,
+          "min_y": -23.0,
+          "min_z": 0.0,
+          "size_x": 160.0,
+          "size_y": 46.0,
+          "size_z": 28.0
+        },
+        "platter_offset_mm": [
+          -40.0,
+          -135.0,
+          0.0
+        ],
+        "print_profile": {
+          "layer_height_mm": 0.2,
+          "perimeters": 4,
+          "infill_pct": 50,
+          "supports_required": false
+        },
+        "purpose": "Modular UHMW wear-strip saddle supporting twin longitudinal under-belt rails (186.7 mm span).",
+        "hardware_status": "unmeasured"
+      },
+      {
+        "part_name": "d02_wash_nozzle_manifold_block",
+        "machine_id": "d02",
+        "title": "D02 Warm-Rinse & Air-Knife Nozzle Block",
+        "material": "petg_cf",
+        "qty_per_unit": 2,
+        "stl_path": "fabrication/printables/d02_wash_nozzle_manifold_block.stl",
+        "triangle_count": 1716,
+        "degenerate_triangle_count": 0,
+        "connected_components": 1,
+        "bounds_mm": {
+          "min_x": -70.0,
+          "min_y": -22.0,
+          "min_z": 0.0,
+          "size_x": 140.0,
+          "size_y": 44.0,
+          "size_z": 36.0
+        },
+        "platter_offset_mm": [
+          145.0,
+          -135.0,
+          0.0
+        ],
+        "print_profile": {
+          "layer_height_mm": 0.16,
+          "perimeters": 5,
+          "infill_pct": 60,
+          "supports_required": false
+        },
+        "purpose": "Quick-disconnect under-deck rinse spray boss + horizontal air-knife slot plenum.",
+        "hardware_status": "unmeasured"
+      },
+      {
+        "part_name": "d02_load_cell_isolation_mount",
+        "machine_id": "d02",
+        "title": "D02 OCC1 Deck Load-Cell Isolation Mount",
+        "material": "petg_cf",
+        "qty_per_unit": 4,
+        "stl_path": "fabrication/printables/d02_load_cell_isolation_mount.stl",
+        "triangle_count": 1240,
+        "degenerate_triangle_count": 0,
+        "connected_components": 1,
+        "bounds_mm": {
+          "min_x": -46.0,
+          "min_y": -32.0,
+          "min_z": 0.0,
+          "size_x": 92.0,
+          "size_y": 64.0,
+          "size_z": 28.0
+        },
+        "platter_offset_mm": [
+          295.0,
+          -135.0,
+          0.0
+        ],
+        "print_profile": {
+          "layer_height_mm": 0.2,
+          "perimeters": 4,
+          "infill_pct": 50,
+          "supports_required": false
+        },
+        "purpose": "Splash-shielded corner mount isolating OCC1 occupancy sensors from sump moisture.",
+        "hardware_status": "unmeasured"
+      },
+      {
+        "part_name": "d05_weight_interlock_latch_14mm",
+        "machine_id": "d05",
+        "title": "D05 Rev B 14 mm Deck-Weight Interlock Latch Cam",
+        "material": "pom_c_or_petg_cf",
+        "qty_per_unit": 1,
+        "stl_path": "fabrication/printables/d05_weight_interlock_latch_14mm.stl",
+        "triangle_count": 500,
+        "degenerate_triangle_count": 0,
+        "connected_components": 1,
+        "bounds_mm": {
+          "min_x": -70.0,
+          "min_y": -40.0,
+          "min_z": 0.0,
+          "size_x": 140.0,
+          "size_y": 80.0,
+          "size_z": 14.0
+        },
+        "platter_offset_mm": [
+          -245.0,
+          135.0,
+          0.0
+        ],
+        "print_profile": {
+          "layer_height_mm": 0.16,
+          "perimeters": 6,
+          "infill_pct": 100,
+          "supports_required": false
+        },
+        "purpose": "Reinforced 14 mm-thick (16 mm neck) zero-electronics latch engaging the keyed \u00d890 mm stop collar.",
+        "hardware_status": "unmeasured"
+      },
+      {
+        "part_name": "d05_curved_glide_rail_segment",
+        "machine_id": "d05",
+        "title": "D05 Curved Under-Slat Glide Rail Segment (Rev B)",
+        "material": "pom_c_or_petg_cf",
+        "qty_per_unit": 6,
+        "stl_path": "fabrication/printables/d05_curved_glide_rail_segment.stl",
+        "triangle_count": 1244,
+        "degenerate_triangle_count": 0,
+        "connected_components": 1,
+        "bounds_mm": {
+          "min_x": -95.0,
+          "min_y": -19.0,
+          "min_z": 0.0,
+          "size_x": 190.0,
+          "size_y": 38.0,
+          "size_z": 32.0
+        },
+        "platter_offset_mm": [
+          -45.0,
+          135.0,
+          0.0
+        ],
+        "print_profile": {
+          "layer_height_mm": 0.2,
+          "perimeters": 4,
+          "infill_pct": 50,
+          "supports_required": false
+        },
+        "purpose": "Modular contoured support segment maintaining 180 mm slat span under D05 curved deck.",
+        "hardware_status": "unmeasured"
+      },
+      {
+        "part_name": "d05_eddy_caliper_magnet_carrier",
+        "machine_id": "d05",
+        "title": "D05 Dual-Halbach Eddy-Brake Magnet Caliper",
+        "material": "petg_cf",
+        "qty_per_unit": 1,
+        "stl_path": "fabrication/printables/d05_eddy_caliper_magnet_carrier.stl",
+        "triangle_count": 972,
+        "degenerate_triangle_count": 0,
+        "connected_components": 1,
+        "bounds_mm": {
+          "min_x": -62.0,
+          "min_y": -34.0,
+          "min_z": 0.0,
+          "size_x": 124.0,
+          "size_y": 68.0,
+          "size_z": 46.0
+        },
+        "platter_offset_mm": [
+          135.0,
+          135.0,
+          0.0
+        ],
+        "print_profile": {
+          "layer_height_mm": 0.2,
+          "perimeters": 5,
+          "infill_pct": 60,
+          "supports_required": false
+        },
+        "purpose": "Adjustable U-yoke holding opposing neodymium blocks across the 6 mm C110 copper flywheel.",
+        "hardware_status": "unmeasured"
+      },
+      {
+        "part_name": "d05_charcoal_chimney_cartridge",
+        "machine_id": "d05",
+        "title": "D05 Refillable 0.9 kg Charcoal Chimney Cassette",
+        "material": "petg_cf",
+        "qty_per_unit": 1,
+        "stl_path": "fabrication/printables/d05_charcoal_chimney_cartridge.stl",
+        "triangle_count": 1292,
+        "degenerate_triangle_count": 0,
+        "connected_components": 1,
+        "bounds_mm": {
+          "min_x": -64.0,
+          "min_y": -96.0,
+          "min_z": 0.0,
+          "size_x": 128.0,
+          "size_y": 192.0,
+          "size_z": 134.0
+        },
+        "platter_offset_mm": [
+          290.0,
+          135.0,
+          0.0
+        ],
+        "print_profile": {
+          "layer_height_mm": 0.24,
+          "perimeters": 3,
+          "infill_pct": 25,
+          "supports_required": false
+        },
+        "purpose": "Tool-free louvered cassette tray holding mesh-screened granular activated carbon in D05 chimney.",
+        "hardware_status": "unmeasured"
+      }
+    ]
   }
 }

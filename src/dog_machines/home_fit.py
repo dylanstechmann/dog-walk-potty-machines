@@ -261,6 +261,28 @@ DXF_PLATE_TO_PART: dict[str, str] = {
     "d05_splash_guard_panel": "safety_guard",
 }
 
+BUILD_GUIDE_STAGE_PARTS: dict[str, dict[str, tuple[list[str], list[str]]]] = {
+    "d02": {
+        "STG-D02-01": (["frame"], []),
+        "STG-D02-02": (["belt"], ["frame"]),
+        "STG-D02-03": (["potty_gate", "wash_bar", "waste_drawer"], ["frame", "belt"]),
+        "STG-D02-04": (["odor_fan"], ["frame", "belt", "potty_gate", "wash_bar", "waste_drawer"]),
+        "STG-D02-05": (["safety_guard"], ["frame", "belt", "potty_gate", "wash_bar", "waste_drawer", "odor_fan"]),
+        "STG-D02-06": (["frame"], ["frame", "belt", "potty_gate", "wash_bar", "waste_drawer", "odor_fan", "safety_guard"]),
+        "STG-D02-07": (["belt", "potty_gate", "wash_bar", "odor_fan"], ["frame", "belt", "potty_gate", "wash_bar", "waste_drawer", "odor_fan", "safety_guard"]),
+        "STG-D02-08": (["frame", "belt", "potty_gate", "waste_drawer", "wash_bar", "odor_fan", "safety_guard"], ["frame", "belt", "potty_gate", "waste_drawer", "wash_bar", "odor_fan", "safety_guard"]),
+    },
+    "d05": {
+        "STG-D05-01": (["frame"], []),
+        "STG-D05-02": (["frame"], ["frame"]),
+        "STG-D05-03": (["belt"], ["frame"]),
+        "STG-D05-04": (["frame", "belt"], ["frame", "belt"]),
+        "STG-D05-05": (["potty_gate"], ["frame", "belt"]),
+        "STG-D05-06": (["waste_drawer", "wash_bar", "odor_fan"], ["frame", "belt", "potty_gate"]),
+        "STG-D05-07": (["safety_guard"], ["frame", "belt", "potty_gate", "waste_drawer", "wash_bar", "odor_fan"]),
+    },
+}
+
 # Analytical electrical power draw profiles (W, hardware_status="unmeasured")
 # D02 & D05 match Wave 3 bench_pack.py budgets (D02: 288 W PSU, 225 W wash peak; D05: 0 W)
 MACHINE_POWER_PROFILES_W: dict[str, dict[str, Any]] = {
@@ -462,6 +484,79 @@ def _build_part_inspector(
     return inspector
 
 
+def _build_machine_build_guide(mid: str, root: Path) -> dict[str, Any]:
+    manual_path = root / "machines" / mid / "build-manual.json"
+    if not manual_path.exists():
+        return {}
+    manual = loads_strict_json(manual_path)
+    stage_map = BUILD_GUIDE_STAGE_PARTS.get(mid, {})
+    stages_out: list[dict[str, Any]] = []
+    for stg in manual.get("assembly_stages", []):
+        sid = str(stg["stage_id"])
+        active_parts, completed_parts = stage_map.get(sid, (["frame"], []))
+        stages_out.append(
+            {
+                "stage_num": int(stg["stage_num"]),
+                "stage_id": sid,
+                "title": str(stg["title"]),
+                "active_parts": list(active_parts),
+                "completed_parts": list(completed_parts),
+                "dxf_plates": list(stg.get("dxf_plates", [])),
+                "printable_parts": list(stg.get("printable_parts", [])),
+                "fastener_joints": list(stg.get("fastener_joints", [])),
+                "tolerance_checks": list(stg.get("tolerance_checks", [])),
+                "instructions": list(stg.get("instructions", [])),
+            }
+        )
+    return {
+        "cad_revision": str(manual.get("cad_revision", "")),
+        "power_architecture": str(manual.get("power_architecture", "")),
+        "mains_safety_warning": str(manual.get("mains_safety_warning", "")),
+        "electrical_wire_count": int(manual.get("electrical_wire_count", 0)),
+        "mechanical_linkage_count": len(manual.get("mechanical_linkages", [])),
+        "stage_count": len(stages_out),
+        "pre_power_safety_gates": list(manual.get("pre_power_safety_gates", [])),
+        "stages": stages_out,
+        "hardware_status": "unmeasured",
+    }
+
+
+def _build_printable_kit_catalog(root: Path) -> dict[str, Any]:
+    pack = loads_strict_json(root / "machines" / "printable-stl-pack.json")
+    parts_out: list[dict[str, Any]] = []
+    for p in pack.get("parts", []):
+        parts_out.append(
+            {
+                "part_name": str(p["part_name"]),
+                "machine_id": str(p["machine_id"]),
+                "title": str(p["title"]),
+                "material": str(p["material"]),
+                "qty_per_unit": int(p["qty_per_unit"]),
+                "stl_path": str(p["stl_path"]),
+                "triangle_count": int(p["triangle_count"]),
+                "degenerate_triangle_count": int(p["degenerate_triangle_count"]),
+                "connected_components": int(p["connected_components"]),
+                "bounds_mm": dict(p["bounds_mm"]),
+                "platter_offset_mm": list(p["platter_offset_mm"]),
+                "print_profile": dict(p["print_profile"]),
+                "purpose": str(p["purpose"]),
+                "hardware_status": "unmeasured",
+            }
+        )
+    return {
+        "model_res_path": "res://assets/models/printable_stls_kit.glb",
+        "fdm_build_volume_mm": list(pack["fdm_build_volume_mm"]),
+        "part_count": int(pack["part_count"]),
+        "total_triangles": int(pack["total_triangles"]),
+        "hardware_status": "unmeasured",
+        "fdm_vs_cnc_fit_note": (
+            "D05 latch clevis note: d05_weight_interlock_latch_14mm (PETG-CF FDM prototype) is 14.0 mm thick "
+            "and requires a +4.0 mm wider clevis spacer stack (>= 14.5 mm jaw) vs the 10.0 mm CNC POM-C DXF plate."
+        ),
+        "parts": parts_out,
+    }
+
+
 def build_godot_catalog(
     profiles: dict[str, dict[str, Any]],
     envelopes: dict[str, DogEnvelope],
@@ -514,6 +609,7 @@ def build_godot_catalog(
                 "sim_tuning": p["sim_tuning"],
                 "power_profile_w": dict(MACHINE_POWER_PROFILES_W[mid]),
                 "part_inspector": _build_part_inspector(mid, p, sub_bom, safety, dxf_pack),
+                "build_guide": _build_machine_build_guide(mid, root),
             }
         )
 
@@ -538,6 +634,7 @@ def build_godot_catalog(
         "dog_envelopes": {k: envelopes[k].to_dict() for k in ("small_8kg", "medium_22kg", "large_38kg")},
         "machines": machines_out,
         "ctp_test_rig": ctp_test_rig,
+        "printable_kit": _build_printable_kit_catalog(root),
     }
 
 

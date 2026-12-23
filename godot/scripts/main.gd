@@ -10,6 +10,7 @@ const CycleControllerScript := preload("res://scripts/cycle_controller.gd")
 const AirflowVisualizerScript := preload("res://scripts/airflow_visualizer.gd")
 const FluidVisualizerScript := preload("res://scripts/fluid_visualizer.gd")
 const TestRigViewerScript := preload("res://scripts/test_rig_viewer.gd")
+const PrintableKitViewerScript := preload("res://scripts/printable_kit_viewer.gd")
 const CameraRigScript := preload("res://scripts/camera_rig.gd")
 const HUDControllerScript := preload("res://scripts/hud_controller.gd")
 
@@ -30,17 +31,22 @@ var active_dog_size: String = "medium_22kg"
 var showroom_mode: bool = false
 var test_rig_mode: bool = false
 var test_rig_layout: String = "standalone"
+var build_guide_mode: bool = false
+var build_guide_stage_index: int = 0
+var print_kit_mode: bool = false
 var exploded_amount: float = 0.0
 var cutaway_enabled: bool = false
 var envelope_visible: bool = true
 var inspected_part_name: String = ""
 var inspected_fixture_name: String = ""
+var inspected_printable_name: String = ""
 
 var _rigs: Dictionary = {}
 var _cycle: CycleControllerScript
 var _airflow: AirflowVisualizerScript
 var _fluid: FluidVisualizerScript
 var _test_rig: TestRigViewerScript
+var _printable_kit: PrintableKitViewerScript
 var _camera_rig: CameraRigScript
 var _hud: HUDControllerScript
 var _stage: Node3D
@@ -57,6 +63,7 @@ func _ready() -> void:
 	_airflow = get_node("AirflowVisualizer") as AirflowVisualizerScript
 	_fluid = get_node("FluidVisualizer") as FluidVisualizerScript
 	_test_rig = get_node("TestRigViewer") as TestRigViewerScript
+	_printable_kit = get_node("PrintableKitViewer") as PrintableKitViewerScript
 	_camera_rig = get_node("CameraRig") as CameraRigScript
 	_hud = get_node("HUDController") as HUDControllerScript
 
@@ -74,6 +81,8 @@ func _ready() -> void:
 
 	_test_rig.load_rig(catalog.get("ctp_test_rig", {}), machines_by_id)
 	_test_rig.visible = false
+	_printable_kit.load_kit(catalog.get("printable_kit", {}))
+	_printable_kit.visible = false
 
 	_hud.build_ui(machines)
 	_connect_hud()
@@ -113,8 +122,14 @@ func _connect_hud() -> void:
 	_hud.showroom_toggled.connect(func(on: bool): set_showroom_mode(on))
 	_hud.test_rig_toggled.connect(func(on: bool): set_test_rig_mode(on, test_rig_layout, false))
 	_hud.test_rig_layout_selected.connect(func(mode: String): set_test_rig_mode(true, mode, false))
+	_hud.build_guide_toggled.connect(func(on: bool): set_build_guide_mode(on, false))
+	_hud.build_guide_stepped.connect(func(delta: int): step_build_guide_stage(delta))
+	_hud.build_guide_machine_selected.connect(func(mid: String): select_machine(mid, false))
+	_hud.print_kit_toggled.connect(func(on: bool): set_print_kit_mode(on, false))
 	_hud.inspector_cleared.connect(func():
-		if test_rig_mode:
+		if print_kit_mode:
+			select_inspected_printable("")
+		elif test_rig_mode:
 			select_inspected_fixture("")
 		else:
 			select_inspected_part("")
@@ -124,7 +139,12 @@ func _connect_hud() -> void:
 
 
 func _reset_camera(snap: bool) -> void:
-	if test_rig_mode:
+	if print_kit_mode:
+		_camera_rig.focus_printable_kit(snap)
+	elif build_guide_mode:
+		var fp: Array = machines_by_id[active_machine_id]["deployed_footprint_mm"]
+		_camera_rig.focus_build_guide(float(fp[2]) * 0.001, snap)
+	elif test_rig_mode:
 		_camera_rig.focus_test_rig(test_rig_layout == "standalone", snap)
 	elif showroom_mode:
 		_camera_rig.focus_showroom(snap)
@@ -190,6 +210,35 @@ func _setup_studio_environment() -> void:
 	add_child(grid_mi)
 
 
+func _clear_all_build_guide_rigs() -> void:
+	for r in _rigs.values():
+		(r as MachineRigScript).set_build_guide_stage(false, [], [])
+
+
+func _active_build_guide_stages() -> Array:
+	var mdata: Dictionary = machines_by_id.get(active_machine_id, {})
+	var bg: Dictionary = mdata.get("build_guide", {})
+	return bg.get("stages", [])
+
+
+func _apply_build_guide_stage() -> void:
+	_clear_all_build_guide_rigs()
+	if not build_guide_mode:
+		return
+	var stages := _active_build_guide_stages()
+	if stages.is_empty():
+		build_guide_mode = false
+		return
+	build_guide_stage_index = clampi(build_guide_stage_index, 0, stages.size() - 1)
+	var stg: Dictionary = stages[build_guide_stage_index]
+	var rig: MachineRigScript = _rigs[active_machine_id]
+	rig.set_build_guide_stage(
+		true,
+		stg.get("active_parts", []),
+		stg.get("completed_parts", [])
+	)
+
+
 func select_machine(mid: String, snap_camera: bool = false) -> void:
 	if not machines_by_id.has(mid):
 		return
@@ -198,10 +247,24 @@ func select_machine(mid: String, snap_camera: bool = false) -> void:
 	for r in _rigs.values():
 		(r as MachineRigScript).set_selected_part("")
 	_cycle.configure_machine(machines_by_id[mid])
+	if build_guide_mode:
+		if _active_build_guide_stages().is_empty():
+			build_guide_mode = false
+			_clear_all_build_guide_rigs()
+		else:
+			build_guide_stage_index = 0
+			_cycle.set_auto_cycle(false)
+			for fkey in _cycle.faults.keys():
+				_cycle.set_fault(fkey, false)
+			_cycle.request_phase("IDLE")
+			_cycle.dog_present = false
+			_apply_build_guide_stage()
 	_apply_layout()
 	var active_rig: MachineRigScript = _rigs[active_machine_id]
 	_airflow.set_origin(active_rig.position + active_rig.get_odor_origin_local())
-	if not showroom_mode and not test_rig_mode:
+	if build_guide_mode:
+		_reset_camera(snap_camera)
+	elif not showroom_mode and not test_rig_mode and not print_kit_mode:
 		var fp: Array = machines_by_id[mid]["deployed_footprint_mm"]
 		_camera_rig.focus_single(float(fp[2]) * 0.001, snap_camera)
 	_sync_hud()
@@ -211,12 +274,18 @@ func set_showroom_mode(enabled: bool, snap_camera: bool = false) -> void:
 	showroom_mode = enabled
 	if enabled:
 		test_rig_mode = false
+		build_guide_mode = false
+		print_kit_mode = false
+		_clear_all_build_guide_rigs()
 		inspected_part_name = ""
 		inspected_fixture_name = ""
+		inspected_printable_name = ""
 		for r in _rigs.values():
 			(r as MachineRigScript).set_selected_part("")
 		if _test_rig != null:
 			_test_rig.set_selected_fixture("")
+		if _printable_kit != null:
+			_printable_kit.set_selected_part("")
 	_apply_layout()
 	_reset_camera(snap_camera)
 	_sync_hud()
@@ -228,9 +297,15 @@ func set_test_rig_mode(enabled: bool, layout: String = "standalone", snap_camera
 		test_rig_layout = layout
 	if test_rig_mode:
 		showroom_mode = false
+		build_guide_mode = false
+		print_kit_mode = false
+		_clear_all_build_guide_rigs()
 		inspected_part_name = ""
+		inspected_printable_name = ""
 		for r in _rigs.values():
 			(r as MachineRigScript).set_selected_part("")
+		if _printable_kit != null:
+			_printable_kit.set_selected_part("")
 		if test_rig_layout == "d02_overlay" and active_machine_id != "d02":
 			active_machine_id = "d02"
 			_cycle.configure_machine(machines_by_id["d02"])
@@ -250,6 +325,89 @@ func set_test_rig_mode(enabled: bool, layout: String = "standalone", snap_camera
 	_apply_layout()
 	_reset_camera(snap_camera)
 	_sync_hud()
+
+
+func set_build_guide_mode(enabled: bool, snap_camera: bool = false) -> void:
+	build_guide_mode = enabled
+	if build_guide_mode:
+		showroom_mode = false
+		test_rig_mode = false
+		print_kit_mode = false
+		inspected_part_name = ""
+		inspected_fixture_name = ""
+		inspected_printable_name = ""
+		for r in _rigs.values():
+			(r as MachineRigScript).set_selected_part("")
+		if _test_rig != null:
+			_test_rig.set_selected_fixture("")
+		if _printable_kit != null:
+			_printable_kit.set_selected_part("")
+		if _active_build_guide_stages().is_empty():
+			active_machine_id = "d02"
+			_cycle.configure_machine(machines_by_id["d02"])
+		exploded_amount = 0.0
+		for r in _rigs.values():
+			(r as MachineRigScript).set_exploded(0.0)
+		_cycle.set_auto_cycle(false)
+		for fkey in _cycle.faults.keys():
+			_cycle.set_fault(fkey, false)
+		_cycle.request_phase("IDLE")
+		_cycle.dog_present = false
+		build_guide_stage_index = 0
+		_apply_build_guide_stage()
+	else:
+		_clear_all_build_guide_rigs()
+	_apply_layout()
+	_reset_camera(snap_camera)
+	_sync_hud()
+
+
+func step_build_guide_stage(delta: int) -> void:
+	if not build_guide_mode:
+		return
+	var stages := _active_build_guide_stages()
+	if stages.is_empty():
+		return
+	build_guide_stage_index = clampi(build_guide_stage_index + delta, 0, stages.size() - 1)
+	_apply_build_guide_stage()
+	_sync_hud()
+
+
+func set_print_kit_mode(enabled: bool, snap_camera: bool = false) -> void:
+	print_kit_mode = enabled
+	if print_kit_mode:
+		showroom_mode = false
+		test_rig_mode = false
+		build_guide_mode = false
+		_clear_all_build_guide_rigs()
+		inspected_part_name = ""
+		inspected_fixture_name = ""
+		for r in _rigs.values():
+			(r as MachineRigScript).set_selected_part("")
+		if _test_rig != null:
+			_test_rig.set_selected_fixture("")
+		_cycle.set_auto_cycle(false)
+		for fkey in _cycle.faults.keys():
+			_cycle.set_fault(fkey, false)
+		_cycle.request_phase("IDLE")
+		_cycle.dog_present = false
+		if _printable_kit != null:
+			_printable_kit.set_exploded(exploded_amount)
+	else:
+		inspected_printable_name = ""
+		if _printable_kit != null:
+			_printable_kit.set_selected_part("")
+	_apply_layout()
+	_reset_camera(snap_camera)
+	_sync_hud()
+
+
+func select_inspected_printable(part_name: String) -> void:
+	if _printable_kit == null:
+		return
+	_printable_kit.set_selected_part(part_name)
+	inspected_printable_name = _printable_kit.selected_part_name
+	_sync_inspector_hud()
 
 
 func select_inspected_part(part_name: String) -> void:
@@ -280,6 +438,8 @@ func set_exploded(amount: float) -> void:
 		(rig as MachineRigScript).set_exploded(exploded_amount)
 	if _test_rig != null:
 		_test_rig.set_exploded(exploded_amount)
+	if _printable_kit != null:
+		_printable_kit.set_exploded(exploded_amount)
 	_sync_hud()
 
 
@@ -298,11 +458,24 @@ func set_envelope_visible(enabled: bool) -> void:
 func _apply_layout() -> void:
 	if _test_rig != null:
 		_test_rig.visible = test_rig_mode
+	if _printable_kit != null:
+		_printable_kit.visible = print_kit_mode
 
 	for i in range(machine_order.size()):
 		var mid: String = machine_order[i]
 		var rig: MachineRigScript = _rigs[mid]
-		if test_rig_mode:
+		if print_kit_mode:
+			rig.visible = false
+			rig.set_plaque_visible(false)
+			rig.set_envelope_visible(false)
+			rig.set_dog_hidden_for_test_rig(false)
+		elif build_guide_mode:
+			rig.visible = (mid == active_machine_id)
+			rig.position = Vector3.ZERO
+			rig.set_plaque_visible(false)
+			rig.set_envelope_visible(false)
+			rig.set_dog_hidden_for_test_rig(false)
+		elif test_rig_mode:
 			var show_this_host: bool = (
 				(test_rig_layout == "d02_overlay" and mid == "d02")
 				or (test_rig_layout == "d05_overlay" and mid == "d05")
@@ -325,7 +498,7 @@ func _apply_layout() -> void:
 			rig.set_envelope_visible(envelope_visible)
 			rig.set_dog_hidden_for_test_rig(false)
 
-	var active_sim_fx: bool = (not showroom_mode) and (not test_rig_mode)
+	var active_sim_fx: bool = (not showroom_mode) and (not test_rig_mode) and (not build_guide_mode) and (not print_kit_mode)
 	_airflow.visible = active_sim_fx and _airflow._enabled
 	_fluid.visible = active_sim_fx and _fluid._enabled
 
@@ -336,7 +509,10 @@ func _on_viewport_clicked(screen_pos: Vector2) -> void:
 		return
 	var origin := cam.project_ray_origin(screen_pos)
 	var dir := cam.project_ray_normal(screen_pos)
-	if test_rig_mode:
+	if print_kit_mode:
+		var picked_pk := _printable_kit.pick_part_by_ray(origin, dir)
+		select_inspected_printable(picked_pk)
+	elif test_rig_mode:
 		var picked_fix := _test_rig.pick_fixture_by_ray(origin, dir)
 		select_inspected_fixture(picked_fix)
 	elif showroom_mode:
@@ -344,7 +520,7 @@ func _on_viewport_clicked(screen_pos: Vector2) -> void:
 		if not picked_m.is_empty():
 			set_showroom_mode(false)
 			select_machine(picked_m, false)
-	else:
+	elif not build_guide_mode:
 		var active_rig: MachineRigScript = _rigs[active_machine_id]
 		var picked_p := active_rig.pick_part_by_ray(origin, dir)
 		select_inspected_part(picked_p)
@@ -371,7 +547,17 @@ func pick_showroom_machine_by_ray(ray_origin: Vector3, ray_dir: Vector3) -> Stri
 func _sync_inspector_hud() -> void:
 	if _hud == null:
 		return
-	if test_rig_mode:
+	if print_kit_mode:
+		var pkit_meta: Dictionary = catalog.get("printable_kit", {})
+		var pinfo: Dictionary = _printable_kit.get_part_info(inspected_printable_name)
+		_hud.update_inspector_printable_part(pinfo, pkit_meta)
+	elif build_guide_mode:
+		var mdata: Dictionary = machines_by_id.get(active_machine_id, {})
+		var bg_meta: Dictionary = mdata.get("build_guide", {})
+		var stages: Array = bg_meta.get("stages", [])
+		var stg: Dictionary = stages[clampi(build_guide_stage_index, 0, stages.size() - 1)] if not stages.is_empty() else {}
+		_hud.update_inspector_build_guide(stg, bg_meta, str(mdata.get("code", "D02")))
+	elif test_rig_mode:
 		var rig_meta: Dictionary = catalog.get("ctp_test_rig", {})
 		var finfo: Dictionary = _test_rig.get_fixture_info(inspected_fixture_name)
 		_hud.update_inspector_fixture(finfo, rig_meta, test_rig_layout)
@@ -387,6 +573,7 @@ func _sync_hud() -> void:
 		return
 	var rig: MachineRigScript = _rigs[active_machine_id]
 	var max_spd: float = float(machines_by_id[active_machine_id].get("max_belt_speed_mps", 1.6))
+	var bg_total: int = _active_build_guide_stages().size()
 	_hud.sync_controls(
 		active_machine_id,
 		active_dog_size,
@@ -398,7 +585,11 @@ func _sync_hud() -> void:
 		_cycle.target_walk_speed_mps,
 		_cycle.faults,
 		test_rig_mode,
-		test_rig_layout
+		test_rig_layout,
+		build_guide_mode,
+		build_guide_stage_index,
+		bg_total,
+		print_kit_mode
 	)
 	_hud.update_state(
 		machines_by_id[active_machine_id],
@@ -406,7 +597,11 @@ func _sync_hud() -> void:
 		_cycle,
 		showroom_mode,
 		test_rig_mode,
-		test_rig_layout
+		test_rig_layout,
+		build_guide_mode,
+		print_kit_mode,
+		build_guide_stage_index,
+		bg_total
 	)
 	_sync_inspector_hud()
 
@@ -420,6 +615,14 @@ func _switch_to_single_machine(mid: String, snap_camera: bool = false) -> void:
 		inspected_fixture_name = ""
 		if _test_rig != null:
 			_test_rig.set_selected_fixture("")
+	if build_guide_mode:
+		build_guide_mode = false
+		_clear_all_build_guide_rigs()
+	if print_kit_mode:
+		print_kit_mode = false
+		inspected_printable_name = ""
+		if _printable_kit != null:
+			_printable_kit.set_selected_part("")
 	select_machine(mid, snap_camera)
 
 
@@ -446,13 +649,25 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			set_showroom_mode(not showroom_mode)
 		KEY_T:
 			set_test_rig_mode(not test_rig_mode, test_rig_layout, false)
+		KEY_B:
+			set_build_guide_mode(not build_guide_mode, false)
+		KEY_P:
+			set_print_kit_mode(not print_kit_mode, false)
+		KEY_BRACKETLEFT:
+			if build_guide_mode:
+				step_build_guide_stage(-1)
+		KEY_BRACKETRIGHT:
+			if build_guide_mode:
+				step_build_guide_stage(1)
 		KEY_ESCAPE:
-			if test_rig_mode:
+			if print_kit_mode:
+				select_inspected_printable("")
+			elif test_rig_mode:
 				select_inspected_fixture("")
 			else:
 				select_inspected_part("")
 		KEY_SPACE:
-			if not test_rig_mode:
+			if not test_rig_mode and not build_guide_mode and not print_kit_mode:
 				_cycle.set_auto_cycle(not _cycle.auto_cycle)
 				_sync_hud()
 		KEY_E:
@@ -467,12 +682,13 @@ func _process(dt: float) -> void:
 	if _cycle == null or not _rigs.has(active_machine_id):
 		return
 	var active_rig: MachineRigScript = _rigs[active_machine_id]
-	if not test_rig_mode:
+	var static_mode: bool = test_rig_mode or build_guide_mode or print_kit_mode
+	if not static_mode:
 		_cycle.step(dt)
 	if showroom_mode:
 		for rig in _rigs.values():
 			(rig as MachineRigScript).apply_cycle_state(_cycle, dt)
-	elif not test_rig_mode:
+	elif not static_mode:
 		active_rig.apply_cycle_state(_cycle, dt)
 		_airflow.set_origin(active_rig.position + active_rig.get_odor_origin_local())
 		_airflow.update_flow(_cycle, dt)
@@ -490,5 +706,9 @@ func _process(dt: float) -> void:
 		_cycle,
 		showroom_mode,
 		test_rig_mode,
-		test_rig_layout
+		test_rig_layout,
+		build_guide_mode,
+		print_kit_mode,
+		build_guide_stage_index,
+		_active_build_guide_stages().size()
 	)

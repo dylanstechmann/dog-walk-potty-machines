@@ -107,6 +107,13 @@ class TestBuildManual(unittest.TestCase):
             self.assertGreaterEqual(node_count, 10)
             self.assertGreaterEqual(tag_count, 6)
             self.assertEqual(svg_txt, render_harness_or_linkage_svg(manual))
+            if mid == "d02":
+                self.assertIn("75 C DIN Terminal", svg_txt)
+                self.assertIn("105 C UL 1015", svg_txt)
+                self.assertIn('data-id="TAG-TB23"', svg_txt)
+            else:
+                self.assertIn("Roller-&gt;Eddy", svg_txt)
+                self.assertNotIn('d="M 168 378 L 168 428"', svg_txt)
 
     def test_d02_validator_fails_closed_on_safety_ampacity_torque_and_boundary_tamper(self) -> None:
         ctx = self.ctx

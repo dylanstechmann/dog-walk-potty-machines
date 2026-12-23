@@ -33,6 +33,7 @@ class PartSpec:
     pivot_mm: tuple[float, float, float] = (0.0, 0.0, 0.0)
     explode_dir_mm: tuple[float, float, float] = (0.0, 0.0, 0.0)
     double_sided: bool = False
+    node_offset_mm: tuple[float, float, float] = (0.0, 0.0, 0.0)
 
 
 @dataclass(frozen=True)
@@ -153,17 +154,34 @@ def build_glb_from_parts(
     for idx, spec in enumerate(parts):
         stl = parse_binary_stl(spec.stl_path)
         total_triangles += stl.triangle_count
+        ox, oy, oz = spec.node_offset_mm
+        world_min_mm = (
+            stl.bounds_min_mm[0] + ox,
+            stl.bounds_min_mm[1] + oy,
+            stl.bounds_min_mm[2] + oz,
+        )
+        world_max_mm = (
+            stl.bounds_max_mm[0] + ox,
+            stl.bounds_max_mm[1] + oy,
+            stl.bounds_max_mm[2] + oz,
+        )
         part_bounds_mm[spec.name] = {
-            "min": [round(v, 3) for v in stl.bounds_min_mm],
-            "max": [round(v, 3) for v in stl.bounds_max_mm],
+            "min": [round(v, 3) for v in world_min_mm],
+            "max": [round(v, 3) for v in world_max_mm],
         }
         for axis in range(3):
-            if stl.bounds_min_mm[axis] < overall_min[axis]:
-                overall_min[axis] = stl.bounds_min_mm[axis]
-            if stl.bounds_max_mm[axis] > overall_max[axis]:
-                overall_max[axis] = stl.bounds_max_mm[axis]
+            if world_min_mm[axis] < overall_min[axis]:
+                overall_min[axis] = world_min_mm[axis]
+            if world_max_mm[axis] > overall_max[axis]:
+                overall_max[axis] = world_max_mm[axis]
 
         pivot_m = scad_mm_to_godot_m(spec.pivot_mm)
+        offset_m = scad_mm_to_godot_m(spec.node_offset_mm)
+        node_trans_m = (
+            round(pivot_m[0] + offset_m[0], 7) + 0.0,
+            round(pivot_m[1] + offset_m[1], 7) + 0.0,
+            round(pivot_m[2] + offset_m[2], 7) + 0.0,
+        )
         explode_m = scad_mm_to_godot_m(spec.explode_dir_mm)
 
         pos_bytes = bytearray()
@@ -300,7 +318,7 @@ def build_glb_from_parts(
         node_obj: dict[str, Any] = {
             "name": spec.name,
             "mesh": mesh_idx,
-            "translation": [float(pivot_m[0]), float(pivot_m[1]), float(pivot_m[2])],
+            "translation": [float(node_trans_m[0]), float(node_trans_m[1]), float(node_trans_m[2])],
             "extras": {
                 "explode_offset_m": [float(explode_m[0]), float(explode_m[1]), float(explode_m[2])],
                 "bounds_mm": part_bounds_mm[spec.name],

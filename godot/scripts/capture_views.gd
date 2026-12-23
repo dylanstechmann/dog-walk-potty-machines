@@ -1,12 +1,14 @@
 extends SceneTree
 ## Graphical smoke test & showcase screenshot capture script for Godot 4.7.2 (xvfb-run + opengl3).
-## Saves 6 showcase screenshots into ../renders/:
+## Saves 8 showcase screenshots into ../renders/:
 ## 1. godot_showroom.png        — 6-Machine Interactive Showroom with articulated dogs
 ## 2. godot_d02_walk.png        — D02 Flagship active walk + articulated dog + cyan airflow + sparklines
 ## 3. godot_d02_exploded.png    — D02 Exploded + X-Ray cutaway + warm-rinse spray droplets
 ## 4. godot_d03_large_warning.png — D03 Large dog out-of-envelope red wireframe + rising odor plume & sparkline
 ## 5. godot_d02_inspector.png   — D02 clicked wash_bar highlighted + Sub-BOM & Hardware-STO Inspector card
 ## 6. godot_ctp_test_rig.png    — CTP-01..06 Bench Test-Rig seated on D02 (zero live dogs) + fixture inspector
+## 7. godot_d02_build_guide.png — D02 Interactive Build Guide (Stage 3/8 active scraper/wash/drawer + ghost guards)
+## 8. godot_printable_kit.png   — 8-Part Desktop-FDM Printable Kit + 250x210x210 mm FDM cage + 14 mm latch card
 
 var _main: Node = null
 var _frame: int = 0
@@ -103,7 +105,27 @@ func _process(_dt: float) -> bool:
 		_main._sync_hud()
 	elif _frame == 50:
 		_save_shot("godot_ctp_test_rig.png")
-		print("GODOT CAPTURE VIEWS PASS: saved 6 showcase screenshots.")
+
+	# Shot 7: D02 Interactive Build Guide Stage 3/8 (active scraper/wash/drawer highlighted over solid frame+belt & ghosted guards)
+	elif _frame == 52:
+		_main.set_test_rig_mode(false, "standalone", true)
+		_main.select_machine("d02", true)
+		_main.set_build_guide_mode(true, true)
+		_main.step_build_guide_stage(1)
+		_main.step_build_guide_stage(1)
+		_main._sync_hud()
+	elif _frame == 58:
+		_save_shot("godot_d02_build_guide.png")
+
+	# Shot 8: 8-Part Desktop-FDM Printable Kit + 250x210x210 mm wireframe cage + selected D05 14 mm latch card
+	elif _frame == 60:
+		_main.set_build_guide_mode(false, true)
+		_main.set_print_kit_mode(true, true)
+		_main.select_inspected_printable("d05_weight_interlock_latch_14mm")
+		_main._sync_hud()
+	elif _frame == 66:
+		_save_shot("godot_printable_kit.png")
+		print("GODOT CAPTURE VIEWS PASS: saved 8 showcase screenshots.")
 		quit(0)
 
 	return false

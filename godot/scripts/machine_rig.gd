@@ -53,6 +53,9 @@ var _exploded_amount: float = 0.0
 var _cutaway_enabled: bool = false
 var _envelope_visible: bool = true
 var _hide_dog_for_test_rig: bool = false
+var _build_guide_active: bool = false
+var _bg_active_parts: Array[String] = []
+var _bg_completed_parts: Array[String] = []
 var _anim_phase: float = 0.0
 var _fan_angle: float = 0.0
 var _gate_angle: float = 0.0
@@ -127,7 +130,7 @@ func has_part(part_name: String) -> bool:
 
 
 func is_animated_dog_active() -> bool:
-	return (not _hide_dog_for_test_rig) and (_exploded_amount < 0.20) and (_dog_anim != null)
+	return (not _hide_dog_for_test_rig) and (not _build_guide_active) and (_exploded_amount < 0.20) and (_dog_anim != null)
 
 
 func set_dog_hidden_for_test_rig(hidden: bool) -> void:
@@ -136,6 +139,23 @@ func set_dog_hidden_for_test_rig(hidden: bool) -> void:
 		_dog_anim.visible = false
 	if _parts.has("dog_proxy") and hidden:
 		(_parts["dog_proxy"] as Node3D).visible = false
+
+
+func set_build_guide_stage(enabled: bool, active_parts: Array, completed_parts: Array) -> void:
+	_build_guide_active = enabled
+	_bg_active_parts.clear()
+	_bg_completed_parts.clear()
+	if enabled:
+		for p in active_parts:
+			_bg_active_parts.append(str(p))
+		for p in completed_parts:
+			_bg_completed_parts.append(str(p))
+		if _dog_anim != null:
+			_dog_anim.visible = false
+		if _parts.has("dog_proxy"):
+			(_parts["dog_proxy"] as Node3D).visible = false
+	_refresh_part_materials()
+	_apply_part_transforms()
 
 
 func _cache_part_materials() -> void:
@@ -292,11 +312,20 @@ func set_selected_part(part_name: String) -> void:
 
 func _refresh_part_materials() -> void:
 	if _dog_anim != null:
-		_dog_anim.set_highlighted(selected_part_name == "dog_proxy")
+		_dog_anim.set_highlighted((not _build_guide_active) and selected_part_name == "dog_proxy")
 	for pname in _orig_part_mats.keys():
 		var mats: Dictionary = _orig_part_mats[pname]
 		var is_sel: bool = (pname == selected_part_name)
 		var is_xray: bool = (pname == "frame" and _cutaway_enabled)
+		var is_bg_active: bool = _build_guide_active and (pname in _bg_active_parts)
+		var is_bg_done: bool = _build_guide_active and (pname in _bg_completed_parts)
+		var is_bg_future: bool = _build_guide_active and (pname != "dog_proxy") and (not is_bg_active) and (not is_bg_done)
+		var auto_bg_xray: bool = (
+			_build_guide_active
+			and pname == "frame"
+			and (not is_bg_active)
+			and (("wash_bar" in _bg_active_parts) or ("potty_gate" in _bg_active_parts) or ("waste_drawer" in _bg_active_parts))
+		)
 		for mi in mats.keys():
 			if not is_instance_valid(mi):
 				continue
@@ -304,15 +333,30 @@ func _refresh_part_materials() -> void:
 			if not (orig is StandardMaterial3D):
 				mi.set_surface_override_material(0, orig)
 				continue
-			if not is_sel and not is_xray:
+			if is_bg_future:
+				var ghost := (orig as StandardMaterial3D).duplicate() as StandardMaterial3D
+				ghost.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				ghost.albedo_color = Color(0.32, 0.68, 0.96, 0.16)
+				ghost.emission_enabled = true
+				ghost.emission = Color(0.18, 0.50, 0.84)
+				ghost.emission_energy_multiplier = 0.20
+				ghost.cull_mode = BaseMaterial3D.CULL_DISABLED
+				ghost.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+				mi.set_surface_override_material(0, ghost)
+				continue
+			if not is_sel and not is_xray and not is_bg_active and not auto_bg_xray:
 				mi.set_surface_override_material(0, orig)
 				continue
 			var mat := (orig as StandardMaterial3D).duplicate() as StandardMaterial3D
-			if is_xray:
+			if is_xray or auto_bg_xray:
 				mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-				mat.albedo_color.a = 0.22
+				mat.albedo_color.a = 0.22 if is_xray else 0.30
 				mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-			if is_sel:
+			if is_bg_active:
+				mat.emission_enabled = true
+				mat.emission = Color(1.0, 0.78, 0.22) if is_sel else Color(0.14, 0.88, 1.0)
+				mat.emission_energy_multiplier = 0.82 if is_sel else 0.68
+			elif is_sel:
 				mat.emission_enabled = true
 				mat.emission = Color(0.16, 0.88, 1.0)
 				mat.emission_energy_multiplier = 0.78
@@ -517,14 +561,21 @@ func _apply_part_transforms(ctrl: CycleControllerScript = null) -> void:
 		var dyn_rot := Vector3.ZERO
 
 		if part_name == "dog_proxy":
-			if _hide_dog_for_test_rig or use_anim_dog:
+			if _hide_dog_for_test_rig or _build_guide_active or use_anim_dog:
 				n3.visible = false
 			elif ctrl != null:
 				n3.visible = ctrl.dog_present or exp_scale >= 0.20
 			else:
 				n3.visible = exp_scale >= 0.20
 
-		if ctrl != null:
+		if _build_guide_active:
+			if part_name in _bg_active_parts and part_name != "frame" and _bg_active_parts.size() < 6:
+				dyn_pos.y += 0.045
+				if part_name == "waste_drawer":
+					dyn_pos.z += 0.30
+				elif part_name == "wash_bar":
+					dyn_pos.z -= 0.14
+		elif ctrl != null:
 			match part_name:
 				"belt":
 					if ctrl.belt_speed_mps > 0.01:

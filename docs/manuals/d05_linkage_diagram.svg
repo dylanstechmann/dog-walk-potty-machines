@@ -19,7 +19,7 @@
 <rect x="1004" y="92" width="296" height="500" rx="10" fill="#122230" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.4"/>
 <text x="1018" y="114" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700">ZONE 4: SEALED PASSIVE ODOR TRAP</text>
 <path d="M 168 232 L 168 282" fill="none" stroke="#22c55e" stroke-width="2.2" marker-end="url(#arr-green)"/>
-<path d="M 168 378 L 168 428" fill="none" stroke="#22c55e" stroke-width="2.2" marker-end="url(#arr-green)"/>
+<path d="M 36 184 L 26 184 L 26 403 L 168 403 L 168 428" fill="none" stroke="#22c55e" stroke-width="2.2" marker-end="url(#arr-green)"/>
 <path d="M 300 184 L 364 184" fill="none" stroke="#ef4444" stroke-width="2.4" marker-end="url(#arr-red)"/>
 <path d="M 496 232 L 496 282" fill="none" stroke="#ef4444" stroke-width="2.4" marker-end="url(#arr-red)"/>
 <path d="M 300 476 L 364 476" fill="none" stroke="#22c55e" stroke-width="2.2" marker-end="url(#arr-green)"/>
@@ -89,10 +89,10 @@
 <text x="1152.0" y="470.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">0.9 kg Charcoal Chimney</text>
 <text x="1152.0" y="488.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">0 CFM Passive Diffusion</text>
 <text x="1152.0" y="504.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">Tool-Free Cassette Swap</text>
-<rect data-role="wire-tag" data-id="TAG-LK01" x="97.2" y="248.0" width="141.6" height="18.0" rx="4" fill="#0b111b" fill-opacity="0.96" stroke="#22c55e" stroke-width="1.1"/>
-<text x="168.0" y="260.5" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">LK-D05-01 Slat Support</text>
-<rect data-role="wire-tag" data-id="TAG-LK02" x="100.1" y="394.0" width="135.8" height="18.0" rx="4" fill="#0b111b" fill-opacity="0.96" stroke="#22c55e" stroke-width="1.1"/>
-<text x="168.0" y="406.5" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">LK-D05-01/02 Eddy Hub</text>
+<rect data-role="wire-tag" data-id="TAG-LK01" x="111.7" y="248.0" width="112.6" height="18.0" rx="4" fill="#0b111b" fill-opacity="0.96" stroke="#22c55e" stroke-width="1.1"/>
+<text x="168.0" y="260.5" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">Slat Deck Support</text>
+<rect data-role="wire-tag" data-id="TAG-LK02" x="97.2" y="394.0" width="141.6" height="18.0" rx="4" fill="#0b111b" fill-opacity="0.96" stroke="#22c55e" stroke-width="1.1"/>
+<text x="168.0" y="406.5" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">LK-D05-01 Roller-&gt;Eddy</text>
 <rect data-role="wire-tag" data-id="TAG-LK04" x="425.2" y="248.0" width="141.6" height="18.0" rx="4" fill="#0b111b" fill-opacity="0.96" stroke="#ef4444" stroke-width="1.1"/>
 <text x="496.0" y="260.5" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">LK-D05-03/04 Latch Arc</text>
 <rect data-role="wire-tag" data-id="TAG-LK05" x="753.2" y="248.0" width="141.6" height="18.0" rx="4" fill="#0b111b" fill-opacity="0.96" stroke="#f59e0b" stroke-width="1.1"/>

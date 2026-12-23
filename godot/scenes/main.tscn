@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/cycle_controller.gd" id="2_cycle"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/hud_controller.gd" id="5_hud"]
 [ext_resource type="Script" path="res://scripts/fluid_visualizer.gd" id="6_fluid"]
 [ext_resource type="Script" path="res://scripts/test_rig_viewer.gd" id="7_trig"]
+[ext_resource type="Script" path="res://scripts/printable_kit_viewer.gd" id="8_pkit"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -30,6 +31,9 @@ script = ExtResource("6_fluid")
 
 [node name="TestRigViewer" type="Node3D" parent="."]
 script = ExtResource("7_trig")
+
+[node name="PrintableKitViewer" type="Node3D" parent="."]
+script = ExtResource("8_pkit")
 
 [node name="CameraRig" type="Node3D" parent="."]
 script = ExtResource("4_cam")

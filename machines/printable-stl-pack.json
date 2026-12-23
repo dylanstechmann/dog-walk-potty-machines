@@ -2,6 +2,8 @@
   "schema": "dog-walk-potty-machines/printable-stl-pack/1",
   "schema_version": 1,
   "scad_source": "cad/printables/d02_d05_printables.scad",
+  "kit_glb_path": "godot/assets/models/printable_stls_kit.glb",
+  "kit_glb_size_bytes": 645020,
   "fdm_build_volume_mm": [
     250.0,
     210.0,
@@ -37,6 +39,11 @@
         "size_y": 176.0,
         "size_z": 34.0
       },
+      "platter_offset_mm": [
+        -260.0,
+        -135.0,
+        0.0
+      ],
       "print_profile": {
         "layer_height_mm": 0.2,
         "perimeters": 4,
@@ -65,6 +72,11 @@
         "size_y": 46.0,
         "size_z": 28.0
       },
+      "platter_offset_mm": [
+        -40.0,
+        -135.0,
+        0.0
+      ],
       "print_profile": {
         "layer_height_mm": 0.2,
         "perimeters": 4,
@@ -93,6 +105,11 @@
         "size_y": 44.0,
         "size_z": 36.0
       },
+      "platter_offset_mm": [
+        145.0,
+        -135.0,
+        0.0
+      ],
       "print_profile": {
         "layer_height_mm": 0.16,
         "perimeters": 5,
@@ -121,6 +138,11 @@
         "size_y": 64.0,
         "size_z": 28.0
       },
+      "platter_offset_mm": [
+        295.0,
+        -135.0,
+        0.0
+      ],
       "print_profile": {
         "layer_height_mm": 0.2,
         "perimeters": 4,
@@ -149,6 +171,11 @@
         "size_y": 80.0,
         "size_z": 14.0
       },
+      "platter_offset_mm": [
+        -245.0,
+        135.0,
+        0.0
+      ],
       "print_profile": {
         "layer_height_mm": 0.16,
         "perimeters": 6,
@@ -177,6 +204,11 @@
         "size_y": 38.0,
         "size_z": 32.0
       },
+      "platter_offset_mm": [
+        -45.0,
+        135.0,
+        0.0
+      ],
       "print_profile": {
         "layer_height_mm": 0.2,
         "perimeters": 4,
@@ -205,6 +237,11 @@
         "size_y": 68.0,
         "size_z": 46.0
       },
+      "platter_offset_mm": [
+        135.0,
+        135.0,
+        0.0
+      ],
       "print_profile": {
         "layer_height_mm": 0.2,
         "perimeters": 5,
@@ -233,6 +270,11 @@
         "size_y": 192.0,
         "size_z": 134.0
       },
+      "platter_offset_mm": [
+        290.0,
+        135.0,
+        0.0
+      ],
       "print_profile": {
         "layer_height_mm": 0.24,
         "perimeters": 3,

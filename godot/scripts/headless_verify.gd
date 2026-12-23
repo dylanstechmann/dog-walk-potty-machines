@@ -362,7 +362,82 @@ func _init() -> void:
 	_assert_true(not pick_rig._dog_anim.is_highlighted, "Selecting wash_bar must clear DogAnimator highlight")
 	_assert_true(pick_rig.selected_part_name == "wash_bar", "set_selected_part tracks selection")
 	pick_rig.set_selected_part("")
+
+	# Wave 7A: MachineRig Build Guide progressive stage highlighting & clean exit restoration
+	_assert_true(
+		pick_rig.has_method("set_build_guide_stage"),
+		"MachineRig must implement set_build_guide_stage()"
+	)
+	if pick_rig.has_method("set_build_guide_stage"):
+		var wash_base_y: float = pick_rig._base_pos["wash_bar"].y
+		pick_rig.set_build_guide_stage(
+			true,
+			["potty_gate", "wash_bar", "waste_drawer"],
+			["frame", "belt"]
+		)
+		_assert_true(
+			not pick_rig.is_animated_dog_active(),
+			"Build Guide mode must hide animated dog"
+		)
+		_assert_true(
+			pick_rig._parts["wash_bar"].position.y > wash_base_y + 0.025,
+			"Build Guide active part wash_bar must lift >= 0.025 m"
+		)
+		var guard_mis: Array = pick_rig._collect_mesh_instances(pick_rig._parts["safety_guard"])
+		_assert_true(not guard_mis.is_empty(), "safety_guard has MeshInstance3D")
+		if not guard_mis.is_empty():
+			var gmat = guard_mis[0].get_surface_override_material(0)
+			_assert_true(
+				gmat is StandardMaterial3D and (gmat as StandardMaterial3D).albedo_color.a < 0.30,
+				"Build Guide upcoming safety_guard must render translucent blueprint ghost (alpha < 0.30)"
+			)
+		pick_rig.set_build_guide_stage(false, [], [])
+		_assert_true(
+			is_equal_approx(pick_rig._parts["wash_bar"].position.y, wash_base_y),
+			"Exiting Build Guide must restore wash_bar Y transform cleanly"
+		)
+		_assert_true(
+			pick_rig.is_animated_dog_active(),
+			"Exiting Build Guide must restore animated dog visibility"
+		)
+		if not guard_mis.is_empty():
+			var orig_gmat = guard_mis[0].get_surface_override_material(0)
+			_assert_true(
+				orig_gmat is StandardMaterial3D and (orig_gmat as StandardMaterial3D).albedo_color.a > 0.30,
+				"Exiting Build Guide must restore safety_guard original material (no orphaned ghost)"
+			)
+
 	pick_rig.queue_free()
+
+	# Wave 7A: PrintableKitViewer (8-part printable_stls_kit.glb + 250x210x210 mm FDM cage)
+	var pkit_script = load("res://scripts/printable_kit_viewer.gd")
+	_assert_true(pkit_script != null, "res://scripts/printable_kit_viewer.gd must exist")
+	if pkit_script != null:
+		var pv = pkit_script.new()
+		root.add_child(pv)
+		var loaded_pkit: bool = pv.load_kit(catalog.get("printable_kit", {}))
+		_assert_true(loaded_pkit, "PrintableKitViewer must load printable_stls_kit.glb")
+		_assert_true(pv.get_part_count() == 8, "PrintableKitViewer must bind all 8 desktop-FDM parts")
+		_assert_true(pv.has_build_volume_cage(), "PrintableKitViewer must render 250x210x210 mm FDM cage")
+		var latch_box: AABB = pv.get_part_aabb_world("d05_weight_interlock_latch_14mm")
+		_assert_true(
+			absf(latch_box.position.y) < 0.005,
+			"d05_weight_interlock_latch_14mm must sit on Y=0 build plate, got %.4f" % latch_box.position.y
+		)
+		var hit_part: String = pv.pick_part_by_ray(
+			Vector3(-0.245, 2.0, -0.135),
+			Vector3(0.0, -1.0, 0.0)
+		)
+		_assert_true(
+			hit_part == "d05_weight_interlock_latch_14mm",
+			"PrintableKitViewer ray-pick expected d05_weight_interlock_latch_14mm, got '%s'" % hit_part
+		)
+		pv.set_selected_part("d05_weight_interlock_latch_14mm")
+		_assert_true(
+			pv.selected_part_name == "d05_weight_interlock_latch_14mm",
+			"PrintableKitViewer set_selected_part tracks selected part"
+		)
+		pv.queue_free()
 
 	ctrl.free()
 
@@ -486,6 +561,59 @@ func _process(_dt: float) -> bool:
 		"TelemetryGraph must redraw when interior STO band scrolls at steady tail (n==120)"
 	)
 
+	# Wave 7A: MainSimulator Build Guide (B) & Print Kit (P) mode exclusivity & state restoration
+	_assert_true(
+		_main_node.has_method("set_build_guide_mode"),
+		"MainSimulator must implement set_build_guide_mode()"
+	)
+	_assert_true(
+		_main_node.has_method("set_print_kit_mode"),
+		"MainSimulator must implement set_print_kit_mode()"
+	)
+	if _main_node.has_method("set_build_guide_mode") and _main_node.has_method("set_print_kit_mode"):
+		_main_node._switch_to_single_machine("d02", true)
+		_main_node._cycle.request_phase("WASH_AND_DRY")
+		_main_node.set_build_guide_mode(true, true)
+		_assert_true(_main_node.build_guide_mode, "Build Guide mode active on D02")
+		_assert_true(not _main_node.showroom_mode and not _main_node.test_rig_mode and not _main_node.print_kit_mode, "Build Guide mutually exclusive with other modes")
+		_assert_true(_main_node._cycle.phase == "IDLE", "Build Guide pauses wash cycle to IDLE")
+		_assert_true(_main_node.build_guide_stage_index == 0, "Build Guide starts at stage 1 (index 0)")
+		_main_node.step_build_guide_stage(1)
+		_main_node.step_build_guide_stage(1)
+		_assert_true(_main_node.build_guide_stage_index == 2, "Build Guide stepped to Stage 3 (index 2)")
+		var bg_txt: String = _main_node._hud._inspector_body.text
+		_assert_true(bg_txt.contains("STG-D02-03"), "Build Guide HUD displays STG-D02-03, got: %s" % bg_txt)
+		_assert_true(bg_txt.contains("FJ-D02-04"), "Build Guide HUD displays synced fastener FJ-D02-04")
+		_assert_true(bg_txt.contains("d02_wash_nozzle_manifold_block"), "Build Guide HUD displays printable STL")
+
+		# Switch to D05 in Build Guide mode -> 7 stages, starts at Stage 1
+		_main_node.select_machine("d05", true)
+		_assert_true(_main_node.build_guide_mode, "Switching D02 -> D05 keeps Build Guide mode active")
+		_assert_true(_main_node.build_guide_stage_index == 0, "Switching to D05 resets stage index to 0")
+		_assert_true(_main_node._hud._inspector_body.text.contains("STG-D05-01"), "D05 Build Guide shows STG-D05-01")
+		for _s in range(10):
+			_main_node.step_build_guide_stage(1)
+		_assert_true(_main_node.build_guide_stage_index == 6, "D05 Build Guide clamps cleanly at Stage 7 (index 6)")
+
+		# Transition directly Build Guide -> Print Kit (P)
+		_main_node.set_print_kit_mode(true, true)
+		_assert_true(_main_node.print_kit_mode, "Print Kit mode active")
+		_assert_true(not _main_node.build_guide_mode, "Print Kit cleanly exits Build Guide mode")
+		_assert_true(_main_node._printable_kit.visible, "PrintableKitViewer visible in Print Kit mode")
+		_assert_true(not _main_node._rigs["d05"].visible, "Machine rigs hidden in Print Kit mode")
+		_main_node.select_inspected_printable("d05_weight_interlock_latch_14mm")
+		var pk_txt: String = _main_node._hud._inspector_body.text
+		_assert_true(pk_txt.contains("d05_weight_interlock_latch_14mm"), "Print Kit HUD displays selected part name")
+		_assert_true(pk_txt.contains("100%"), "Print Kit HUD displays 100% infill")
+		_assert_true(pk_txt.contains("+4.0 mm"), "Print Kit HUD displays +4.0 mm FDM-vs-CNC latch clevis note")
+
+		# Transition Print Kit -> Single D02 restores rig cleanly (no ghost materials, dog active)
+		_main_node._switch_to_single_machine("d02", true)
+		_assert_true(not _main_node.print_kit_mode and not _main_node.build_guide_mode, "Returned to Single Machine mode cleanly")
+		_assert_true(not _main_node._printable_kit.visible, "PrintableKitViewer hidden on exit")
+		_assert_true(_main_node._rigs["d02"].visible, "D02 rig visible again")
+		_assert_true(_main_node._rigs["d02"].is_animated_dog_active(), "D02 animated dog restored cleanly")
+
 	_main_node.queue_free()
 	_finish()
 	return false
@@ -493,7 +621,7 @@ func _process(_dt: float) -> bool:
 
 func _finish() -> void:
 	if _failures.is_empty():
-		print("GODOT HEADLESS VERIFY PASS: 6/6 GLBs loaded, 48/48 articulated parts bound, all cycle, safety interlock, HUD & ray-pick assertions passed.")
+		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures + 8 FDM printables bound, all cycle, safety interlock, Build Guide, Print Kit, HUD & ray-pick assertions passed.")
 		quit(0)
 	else:
 		printerr("GODOT HEADLESS VERIFY FAILED (%d failures)" % _failures.size())

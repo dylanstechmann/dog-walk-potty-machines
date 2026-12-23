@@ -103,11 +103,11 @@ func _attach_protocol_label(pname: String, node: Node3D) -> void:
 	lbl.modulate = Color(0.45, 0.90, 0.98, 1.0)
 	var extra_h: float = 0.0
 	if pname == "sto_drop_timer_mount":
-		extra_h = 0.125
-	elif pname == "thermal_and_splash_probe_bracket":
 		extra_h = 0.145
+	elif pname == "thermal_and_splash_probe_bracket":
+		extra_h = 0.090
 	elif pname == "smoke_tracer_plenum_shroud":
-		extra_h = 0.030
+		extra_h = 0.065
 	lbl.position = Vector3(0.0, h_m + extra_h, 0.0)
 	node.add_child(lbl)
 	_labels[pname] = lbl
@@ -162,11 +162,11 @@ func _apply_layout() -> void:
 			)
 		# Arrange the other 5 bench fixtures cleanly on the inspection mat with non-overlapping badge lanes
 		var side_positions := {
-			"paw_pinch_go_nogo_gauge": Vector3(0.64, 0.0, side_z),
-			"sto_drop_timer_mount": Vector3(0.34, 0.0, side_z + 0.09),
-			"pedal_abuse_load_adapter": Vector3(0.02, 0.0, side_z),
-			"thermal_and_splash_probe_bracket": Vector3(-0.36, 0.0, side_z + 0.12),
-			"smoke_tracer_plenum_shroud": Vector3(-0.82, 0.0, side_z + 0.02),
+			"paw_pinch_go_nogo_gauge": Vector3(0.72, 0.0, side_z - 0.02),
+			"sto_drop_timer_mount": Vector3(0.44, 0.0, side_z + 0.13),
+			"pedal_abuse_load_adapter": Vector3(-0.04, 0.0, side_z - 0.02),
+			"thermal_and_splash_probe_bracket": Vector3(-0.34, 0.0, side_z + 0.08),
+			"smoke_tracer_plenum_shroud": Vector3(-0.88, 0.0, side_z + 0.02),
 		}
 		for pname in side_positions.keys():
 			if _fixtures.has(pname):

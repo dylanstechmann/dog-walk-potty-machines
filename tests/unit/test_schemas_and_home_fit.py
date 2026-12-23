@@ -149,6 +149,43 @@ class TestSchemasAndHomeFit(unittest.TestCase):
         self.assertTrue(by_id["d02"]["part_inspector"]["frame"]["dxf_plates"])
         self.assertTrue(by_id["d05"]["part_inspector"]["potty_gate"]["dxf_plates"])
 
+    def test_godot_catalog_includes_wave7_build_guide_and_printable_kit(self) -> None:
+        from dog_machines.ledger import loads_strict_json
+        from dog_machines.printable_stls import FDM_BUILD_VOLUME_MM, PRINTABLE_PART_NAMES
+        from dog_machines.scad_pipeline import REQUIRED_PART_NAMES
+
+        cat = loads_strict_json(REPO_ROOT / "godot" / "data" / "catalog.json")
+        self.assertIn("printable_kit", cat)
+        pkit = cat["printable_kit"]
+        self.assertEqual(pkit["model_res_path"], "res://assets/models/printable_stls_kit.glb")
+        self.assertEqual(pkit["fdm_build_volume_mm"], list(FDM_BUILD_VOLUME_MM))
+        self.assertEqual(pkit["part_count"], 8)
+        self.assertEqual(pkit["hardware_status"], "unmeasured")
+        self.assertIn("+4.0 mm", pkit["fdm_vs_cnc_fit_note"])
+        self.assertEqual(tuple(p["part_name"] for p in pkit["parts"]), PRINTABLE_PART_NAMES)
+
+        valid_rig_parts = set(REQUIRED_PART_NAMES) - {"dog_proxy"}
+        by_id = {m["machine_id"]: m for m in cat["machines"]}
+        for mid, expected_stages, expected_wires in (("d02", 8, 24), ("d05", 7, 0)):
+            bg = by_id[mid].get("build_guide", {})
+            self.assertEqual(bg.get("stage_count"), expected_stages)
+            self.assertEqual(bg.get("electrical_wire_count"), expected_wires)
+            self.assertEqual(len(bg.get("stages", [])), expected_stages)
+            for stg in bg["stages"]:
+                active = stg.get("active_parts", [])
+                completed = stg.get("completed_parts", [])
+                self.assertTrue(active, f"{mid} stage {stg['stage_num']} must have non-empty active_parts")
+                self.assertTrue(
+                    set(active).issubset(valid_rig_parts),
+                    f"{mid} stage {stg['stage_num']} invalid active_parts: {active}",
+                )
+                self.assertTrue(
+                    set(completed).issubset(valid_rig_parts),
+                    f"{mid} stage {stg['stage_num']} invalid completed_parts: {completed}",
+                )
+        for mid in ("d01", "d03", "d04", "d06"):
+            self.assertEqual(by_id[mid].get("build_guide", {}), {})
+
     def test_part_inspector_safety_notes_match_safety_wiring_components(self) -> None:
         cat = json.loads((REPO_ROOT / "godot" / "data" / "catalog.json").read_text(encoding="utf-8"))
         by_id = {m["machine_id"]: m for m in cat["machines"]}

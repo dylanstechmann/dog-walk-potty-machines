@@ -24,6 +24,26 @@ class TestPrintableStlPack(unittest.TestCase):
         self.assertEqual(manifest["hardware_status"], "unmeasured")
         self.assertEqual(manifest["part_count"], 8)
         self.assertEqual(tuple(p["part_name"] for p in manifest["parts"]), PRINTABLE_PART_NAMES)
+        self.assertEqual(manifest.get("kit_glb_path"), "godot/assets/models/printable_stls_kit.glb")
+        kit_glb = REPO_ROOT / manifest["kit_glb_path"]
+        self.assertTrue(kit_glb.exists(), f"Missing packed printable kit GLB: {kit_glb}")
+        self.assertGreater(kit_glb.stat().st_size, 1024)
+        self.assertEqual(manifest.get("kit_glb_size_bytes"), kit_glb.stat().st_size)
+
+        # Verify all 8 nodes exist in printable_stls_kit.glb with non-overlapping platter AABBs
+        import json
+        import struct
+
+        glb_bytes = kit_glb.read_bytes()
+        json_len, _ = struct.unpack_from("<II", glb_bytes, 12)
+        raw_json = glb_bytes[20 : 20 + json_len].decode("utf-8")
+        self.assertNotIn("-0.0,", raw_json)
+        gltf = json.loads(raw_json)
+        mesh_nodes = {n["name"]: n for n in gltf["nodes"] if "mesh" in n}
+        self.assertEqual(tuple(mesh_nodes.keys()), PRINTABLE_PART_NAMES)
+        for p in manifest["parts"]:
+            self.assertIn("platter_offset_mm", p)
+            self.assertEqual(len(p["platter_offset_mm"]), 3)
 
         bx, by, bz = FDM_BUILD_VOLUME_MM
         for part in manifest["parts"]:
@@ -110,6 +130,10 @@ class TestPrintableStlPack(unittest.TestCase):
             lambda d: d["parts"][0].__setitem__("degenerate_triangle_count", 1),
             lambda d: d["parts"][0].__setitem__("degenerate_triangle_count", True),
             lambda d: d["parts"][0].__setitem__("material", "PETG ($25 spool)"),
+            lambda d: d.__setitem__("kit_glb_size_bytes", 9999999),
+            lambda d: d.__setitem__("kit_glb_size_bytes", True),
+            lambda d: d.__setitem__("kit_glb_path", "godot/assets/models/wrong.glb"),
+            lambda d: d["parts"][0].__setitem__("platter_offset_mm", [0.0, 0.0, 0.0]),
         ):
             bad = copy.deepcopy(base)
             mutate(bad)

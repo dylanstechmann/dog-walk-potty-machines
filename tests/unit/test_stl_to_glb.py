@@ -238,6 +238,39 @@ class TestStlToGlb(unittest.TestCase):
             self.assertAlmostEqual(pos_acc["min"][1], -0.05, places=5)
             self.assertAlmostEqual(pos_acc["max"][1], 0.05, places=5)
 
+    def test_node_offset_mm_translates_centered_part_on_platter(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            stl_path = tmp_path / "impeller.stl"
+            glb_path = tmp_path / "platter.glb"
+            _write_box_binary_stl(stl_path, -50.0, 50.0, -50.0, 50.0, 0.0, 40.0)
+
+            report = build_glb_from_parts(
+                [
+                    PartSpec(
+                        name="impeller",
+                        stl_path=stl_path,
+                        rgba=(0.2, 0.6, 0.9, 1.0),
+                        node_offset_mm=(-260.0, -135.0, 0.0),
+                    )
+                ],
+                glb_path,
+                root_name="printable_kit_root",
+            )
+            gltf, _ = _parse_glb(glb_path.read_bytes())
+            node = gltf["nodes"][1]
+            self.assertEqual(node["name"], "impeller")
+            # (-260, -135, 0) mm -> (-0.26, 0.0, +0.135) m in Godot Y-up
+            self.assertEqual(node["translation"], [-0.26, 0.0, 0.135])
+            # Local mesh stays centered at origin with Y=0 floor contact
+            pos_acc = gltf["accessors"][0]
+            self.assertAlmostEqual(pos_acc["min"][0], -0.05, places=5)
+            self.assertAlmostEqual(pos_acc["min"][1], 0.0, places=5)
+            self.assertAlmostEqual(pos_acc["max"][1], 0.04, places=5)
+            # World part_bounds_mm reflects platter offset
+            self.assertEqual(report.part_bounds_mm["impeller"]["min"], [-310.0, -185.0, 0.0])
+            self.assertEqual(report.part_bounds_mm["impeller"]["max"], [-210.0, -85.0, 40.0])
+
     def test_empty_or_truncated_stl_fails_closed(self) -> None:
         # Review Focus #4: 0-triangle or corrupt STL must fail closed
         with tempfile.TemporaryDirectory() as tmp:
