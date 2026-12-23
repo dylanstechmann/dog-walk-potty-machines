@@ -162,9 +162,9 @@ func _apply_layout() -> void:
 			)
 		# Arrange the other 5 bench fixtures cleanly on the inspection mat with non-overlapping badge lanes
 		var side_positions := {
-			"paw_pinch_go_nogo_gauge": Vector3(0.72, 0.0, side_z - 0.02),
-			"sto_drop_timer_mount": Vector3(0.44, 0.0, side_z + 0.13),
-			"pedal_abuse_load_adapter": Vector3(-0.04, 0.0, side_z - 0.02),
+			"paw_pinch_go_nogo_gauge": Vector3(0.74, 0.0, side_z - 0.02),
+			"sto_drop_timer_mount": Vector3(0.48, 0.0, side_z + 0.13),
+			"pedal_abuse_load_adapter": Vector3(-0.06, 0.0, side_z - 0.02),
 			"thermal_and_splash_probe_bracket": Vector3(-0.34, 0.0, side_z + 0.08),
 			"smoke_tracer_plenum_shroud": Vector3(-0.88, 0.0, side_z + 0.02),
 		}

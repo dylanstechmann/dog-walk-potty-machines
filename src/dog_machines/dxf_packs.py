@@ -36,7 +36,7 @@ from dog_machines.schemas import (
 from dog_machines.sub_bom import validate_all_sub_boms
 
 DXF_PACK_SCHEMA = "dog-walk-potty-machines/dxf-fabrication-pack/1"
-DXF_PACK_MACHINES: tuple[str, ...] = ("d02", "d05")
+DXF_PACK_MACHINES: tuple[str, ...] = ("d02", "d03", "d05")
 BOUNDS_TOLERANCE_MM = 1.5
 
 DXF_PLATE_CATALOG: dict[str, dict[str, Any]] = {
@@ -49,6 +49,17 @@ DXF_PLATE_CATALOG: dict[str, dict[str, Any]] = {
             {"plate_id": "d02_scraper_blade_bar", "title": "Under-Deck Scraper Bar", "material": "stainless_304", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 536.0, "nominal_height_mm": 120.0, "expected_loop_count": 9, "description": "Solid-waste scraper bar with silicone wiper holes and pivot slots"},
             {"plate_id": "d02_carbon_baffle_plate", "title": "Carbon Plenum Baffle", "material": "aluminum_5052", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 380.0, "nominal_height_mm": 260.0, "expected_loop_count": 10, "description": "Rear carbon filter baffle with Ø188 mm 55 CFM impeller intake port"},
             {"plate_id": "d02_splash_guard_panel", "title": "Stepped Splash Guard", "material": "polycarbonate_6mm", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 1230.0, "nominal_height_mm": 600.0, "expected_loop_count": 9, "description": "Stepped 600 mm rear leg-lift / 260 mm forward pinch guard contour"},
+        ],
+    },
+    "d03": {
+        "scad_source": "cad/dxf/d03_plates.scad",
+        "plates": [
+            {"plate_id": "d03_wall_cabinet_side_panel", "title": "Wall Cabinet Side Panel", "material": "baltic_birch_18mm_sealed", "thickness_mm": 18.0, "qty": 2, "nominal_width_mm": 1280.0, "nominal_height_mm": 280.0, "expected_loop_count": 11, "description": "280 mm stowed-depth wall cabinet side panel with upper carbon scrubber bay and hinge gusset bores"},
+            {"plate_id": "d03_french_cleat_wall_bar", "title": "French-Cleat Wall Bar", "material": "aluminum_6061_t6", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 620.0, "nominal_height_mm": 70.0, "expected_loop_count": 9, "description": "Wall-stud French-cleat rail with 406.4 mm (16 in) stud-center M8 lag-bolt slots"},
+            {"plate_id": "d03_fold_deck_side_rail", "title": "Hinged Fold-Deck Rail", "material": "aluminum_6061_t6", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 726.0, "nominal_height_mm": 72.0, "expected_loop_count": 9, "description": "726 mm fold-away deck side rail with Ø12 mm hinge pivot bore, gas-strut boss, and 540 mm roller bores"},
+            {"plate_id": "d03_relief_grate_compact", "title": "Compact Relief Grate", "material": "stainless_304", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 464.0, "nominal_height_mm": 200.0, "expected_loop_count": 11, "description": "6-slot 304 stainless compact rear relief grate with corner alignment dowel bores"},
+            {"plate_id": "d03_carbon_tower_baffle", "title": "Carbon Tower Baffle", "material": "aluminum_5052", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 330.0, "nominal_height_mm": 310.0, "expected_loop_count": 10, "description": "Upper wall-cabinet carbon baffle with Ø204 mm 40 CFM impeller intake port"},
+            {"plate_id": "d03_telescoping_splash_wing", "title": "Telescoping Splash Wing", "material": "polycarbonate_6mm", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 740.0, "nominal_height_mm": 500.0, "expected_loop_count": 7, "description": "500 mm clear polycarbonate side splash wing stowing flat inside folded deck"},
         ],
     },
     "d05": {
@@ -360,15 +371,17 @@ def render_engineering_packs_markdown(
     netlists: dict[str, dict[str, Any]],
 ) -> str:
     d02_bom = boms["d02"]["cad_bom_totals"]
+    d03_bom = boms["d03"]["cad_bom_totals"]
     d05_bom = boms["d05"]["cad_bom_totals"]
     lines = [
-        "# `D02` & `D05` Parametric 2D DXF Fabrication & Engineering Packs",
+        "# `D02`, `D03` & `D05` Parametric 2D DXF Fabrication & Engineering Packs",
         "",
         "> **Honest Status Boundary:** Personal hobby and learning concept packs developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `veterinary_or_animal_tested: false`, `hardware_status: \"unmeasured\"`). DXF plates are conceptual laser/CNC study profiles pending owner engineering review.",
         "",
-        "## 1. Track Champions Covered",
+        "## 1. Tier A Home Concepts Covered",
         "",
-        f"- **Track 1 Automated Home Champion — `D02` Under-Deck Washdown Belt (`Tier A`):** `{d02_bom['total_estimated_mass_kg']:.1f} kg` reconciled sub-BOM (`{d02_bom['part_count']}` CAD parts), dual-channel 24 V DC Hardware-STO safety schematic (`docs/schematics/d02_safety_schematic.svg`), and `{manifests['d02']['plate_count']}` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d02/`).",
+        f"- **Track 1 Automated Home Flagship — `D02` Under-Deck Washdown Belt (`Tier A`):** `{d02_bom['total_estimated_mass_kg']:.1f} kg` reconciled sub-BOM (`{d02_bom['part_count']}` CAD parts), dual-channel 24 V DC Hardware-STO safety schematic (`docs/schematics/d02_safety_schematic.svg`), and `{manifests['d02']['plate_count']}` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d02/`).",
+        f"- **Track 1 Compact Apartment Champion — `D03` Wall-Mount Fold-Away Station (`Tier A`):** `{d03_bom['total_estimated_mass_kg']:.1f} kg` reconciled sub-BOM (`{d03_bom['part_count']}` CAD parts, folds to `280 mm` wall depth for dogs `<= 26 kg`), dual-channel 24 V DC Hardware-STO + `STOW1` fold-interlock schematic (`docs/schematics/d03_safety_schematic.svg`), and `{manifests['d03']['plate_count']}` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d03/`).",
         f"- **Track 2 Zero-Electronics Champion — `D05` Passive Gravity-Slat Unit (`Tier A`, `0 W`):** `{d05_bom['total_estimated_mass_kg']:.1f} kg` reconciled sub-BOM (`{d05_bom['part_count']}` CAD parts), `0 W` purely mechanical deck-weight interlock schematic (`docs/schematics/d05_safety_schematic.svg`), and `{manifests['d05']['plate_count']}` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d05/`).",
         "",
     ]
@@ -620,7 +633,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         mans = write_all_dxf_packs()
         total = sum(m["plate_count"] for m in mans.values())
-        print(f"Compiled {total} OpenSCAD 2D DXF plates, 2 cut-sheet SVGs, and docs/D02_D05_ENGINEERING_PACKS.md")
+        print(f"Compiled {total} OpenSCAD 2D DXF plates, {len(mans)} cut-sheet SVGs, and docs/D02_D05_ENGINEERING_PACKS.md")
     return 0
 
 

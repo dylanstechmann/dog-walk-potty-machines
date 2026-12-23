@@ -1,10 +1,11 @@
-# `D02` & `D05` Parametric 2D DXF Fabrication & Engineering Packs
+# `D02`, `D03` & `D05` Parametric 2D DXF Fabrication & Engineering Packs
 
 > **Honest Status Boundary:** Personal hobby and learning concept packs developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `veterinary_or_animal_tested: false`, `hardware_status: "unmeasured"`). DXF plates are conceptual laser/CNC study profiles pending owner engineering review.
 
-## 1. Track Champions Covered
+## 1. Tier A Home Concepts Covered
 
-- **Track 1 Automated Home Champion — `D02` Under-Deck Washdown Belt (`Tier A`):** `72.0 kg` reconciled sub-BOM (`48` CAD parts), dual-channel 24 V DC Hardware-STO safety schematic (`docs/schematics/d02_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d02/`).
+- **Track 1 Automated Home Flagship — `D02` Under-Deck Washdown Belt (`Tier A`):** `72.0 kg` reconciled sub-BOM (`48` CAD parts), dual-channel 24 V DC Hardware-STO safety schematic (`docs/schematics/d02_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d02/`).
+- **Track 1 Compact Apartment Champion — `D03` Wall-Mount Fold-Away Station (`Tier A`):** `48.0 kg` reconciled sub-BOM (`34` CAD parts, folds to `280 mm` wall depth for dogs `<= 26 kg`), dual-channel 24 V DC Hardware-STO + `STOW1` fold-interlock schematic (`docs/schematics/d03_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d03/`).
 - **Track 2 Zero-Electronics Champion — `D05` Passive Gravity-Slat Unit (`Tier A`, `0 W`):** `52.0 kg` reconciled sub-BOM (`38` CAD parts), `0 W` purely mechanical deck-weight interlock schematic (`docs/schematics/d05_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d05/`).
 
 ## D02 Under-Deck Washdown Belt (Home Flagship)
@@ -23,6 +24,23 @@
 | [`d02_scraper_blade_bar.dxf`](../fabrication/d02/d02_scraper_blade_bar.dxf) | `stainless_304` | `3.0 mm` | `1` | `536.0 × 120.0` | `9` | Solid-waste scraper bar with silicone wiper holes and pivot slots |
 | [`d02_carbon_baffle_plate.dxf`](../fabrication/d02/d02_carbon_baffle_plate.dxf) | `aluminum_5052` | `3.0 mm` | `1` | `380.0 × 260.0` | `10` | Rear carbon filter baffle with Ø188 mm 55 CFM impeller intake port |
 | [`d02_splash_guard_panel.dxf`](../fabrication/d02/d02_splash_guard_panel.dxf) | `polycarbonate_6mm` | `6.0 mm` | `2` | `1230.0 × 600.0` | `9` | Stepped 600 mm rear leg-lift / 260 mm forward pinch guard contour |
+
+## D03 Wall-Mount Fold-Away Apartment Station
+
+- **OpenSCAD 2D Source:** [`cad/dxf/d03_plates.scad`](../cad/dxf/d03_plates.scad)
+- **Reconciled Sub-BOM:** [`machines/d03/sub-bom.json`](../machines/d03/sub-bom.json) (`34` CAD parts, `48.0 kg`)
+- **Hardware Safety Netlist:** [`machines/d03/safety-wiring.json`](../machines/d03/safety-wiring.json) (`5` single-fault FMEAs, `hardware_status: unmeasured`)
+
+![D03 2D DXF Cut Sheet](dxf_previews/d03_plates_sheet.svg)
+
+| DXF Plate | Material | Thickness | Qty | Compiled Size (`W × H` mm) | Closed Loops | Description |
+|---|---|---:|---:|---|---:|---|
+| [`d03_wall_cabinet_side_panel.dxf`](../fabrication/d03/d03_wall_cabinet_side_panel.dxf) | `baltic_birch_18mm_sealed` | `18.0 mm` | `2` | `1280.0 × 280.0` | `11` | 280 mm stowed-depth wall cabinet side panel with upper carbon scrubber bay and hinge gusset bores |
+| [`d03_french_cleat_wall_bar.dxf`](../fabrication/d03/d03_french_cleat_wall_bar.dxf) | `aluminum_6061_t6` | `6.0 mm` | `2` | `620.0 × 70.0` | `9` | Wall-stud French-cleat rail with 406.4 mm (16 in) stud-center M8 lag-bolt slots |
+| [`d03_fold_deck_side_rail.dxf`](../fabrication/d03/d03_fold_deck_side_rail.dxf) | `aluminum_6061_t6` | `6.0 mm` | `2` | `726.0 × 72.0` | `9` | 726 mm fold-away deck side rail with Ø12 mm hinge pivot bore, gas-strut boss, and 540 mm roller bores |
+| [`d03_relief_grate_compact.dxf`](../fabrication/d03/d03_relief_grate_compact.dxf) | `stainless_304` | `3.0 mm` | `1` | `464.0 × 200.0` | `11` | 6-slot 304 stainless compact rear relief grate with corner alignment dowel bores |
+| [`d03_carbon_tower_baffle.dxf`](../fabrication/d03/d03_carbon_tower_baffle.dxf) | `aluminum_5052` | `3.0 mm` | `1` | `330.0 × 310.0` | `10` | Upper wall-cabinet carbon baffle with Ø204 mm 40 CFM impeller intake port |
+| [`d03_telescoping_splash_wing.dxf`](../fabrication/d03/d03_telescoping_splash_wing.dxf) | `polycarbonate_6mm` | `6.0 mm` | `2` | `740.0 × 500.0` | `7` | 500 mm clear polycarbonate side splash wing stowing flat inside folded deck |
 
 ## D05 Zero-Electronics Passive Gravity-Slat Unit
 

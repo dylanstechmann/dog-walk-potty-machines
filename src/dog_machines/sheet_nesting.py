@@ -41,7 +41,7 @@ from dog_machines.schemas import (
     validate_status_boundary,
 )
 
-NESTING_MACHINES: tuple[str, ...] = ("d02", "d05")
+NESTING_MACHINES: tuple[str, ...] = ("d02", "d03", "d05")
 DEFAULT_EDGE_MARGIN_MM: float = 12.0
 
 
@@ -64,6 +64,12 @@ STOCK_CATALOG: dict[tuple[str, str, float], StockSheetSpec] = {
     ("d02", "stainless_304", 3.0): StockSheetSpec("2x4 ft 304 SS Sheet (1220 x 610 x 3 mm)", 1220.0, 610.0, "fiber_laser", 2.0),
     ("d02", "aluminum_5052", 3.0): StockSheetSpec("2x4 ft 5052-H32 Sheet (1220 x 610 x 3 mm)", 1220.0, 610.0, "fiber_laser", 2.0),
     ("d02", "polycarbonate_6mm", 6.0): StockSheetSpec("4x8 ft Polycarbonate Sheet (2440 x 1220 x 6 mm)", 2440.0, 1220.0, "cnc_router_1_4in_o_flute", 6.35),
+    # D03 stock sheets (compact apartment fold-away: 5x5 ft birch, 2x4 ft 6061/304/5052, 4x4 ft PC half-sheet)
+    ("d03", "baltic_birch_18mm_sealed", 18.0): StockSheetSpec("5x5 ft European Baltic Birch (1525 x 1525 x 18 mm)", 1525.0, 1525.0, "cnc_router_1_4in_compression", 6.35),
+    ("d03", "aluminum_6061_t6", 6.0): StockSheetSpec("2x4 ft 6061-T6 Sheet (1220 x 610 x 6 mm)", 1220.0, 610.0, "waterjet_or_cnc_mill", 2.0),
+    ("d03", "stainless_304", 3.0): StockSheetSpec("2x4 ft 304 SS Sheet (1220 x 610 x 3 mm)", 1220.0, 610.0, "fiber_laser", 2.0),
+    ("d03", "aluminum_5052", 3.0): StockSheetSpec("2x4 ft 5052-H32 Sheet (1220 x 610 x 3 mm)", 1220.0, 610.0, "fiber_laser", 2.0),
+    ("d03", "polycarbonate_6mm", 6.0): StockSheetSpec("4x4 ft Polycarbonate Half-Sheet (1220 x 1220 x 6 mm)", 1220.0, 1220.0, "cnc_router_1_4in_o_flute", 6.35),
     # D05 stock sheets (authentic 5x5 ft Baltic birch, 12x12 in billets, 4x4 ft PC half-sheet)
     ("d05", "baltic_birch_18mm_sealed", 18.0): StockSheetSpec("5x5 ft European Baltic Birch (1525 x 1525 x 18 mm)", 1525.0, 1525.0, "cnc_router_1_4in_compression", 6.35),
     ("d05", "copper_c110_6mm", 6.0): StockSheetSpec("12x12 in C110 Copper Plate (305 x 305 x 6 mm)", 305.0, 305.0, "waterjet", 2.0),
@@ -133,21 +139,25 @@ def _nest_group_shelf(
             for sh in shelves:
                 sy, sh_h, cx = sh
                 for pw, ph, rot in orientations:
-                    nx = m if cx == m else (cx + k)
+                    nx = m if cx == m else round(cx + k, 2)
                     if nx + pw <= max_x + 1e-6 and ph <= sh_h + 1e-6:
+                        rx = round(nx, 2)
+                        ry = round(sy, 2)
+                        rpw = round(pw, 2)
+                        rph = round(ph, 2)
                         sheets_raw[s_idx].append(
                             {
                                 "plate_id": item["plate_id"],
                                 "instance_num": int(item["instance_idx"]),
                                 "dxf_path": item["dxf_path"],
-                                "x_mm": round(nx, 2),
-                                "y_mm": round(sy, 2),
-                                "placed_width_mm": round(pw, 2),
-                                "placed_height_mm": round(ph, 2),
+                                "x_mm": rx,
+                                "y_mm": ry,
+                                "placed_width_mm": rpw,
+                                "placed_height_mm": rph,
                                 "rotated_90": rot,
                             }
                         )
-                        sh[2] = nx + pw
+                        sh[2] = round(rx + rpw, 2)
                         placed = True
                         break
                 if placed:
@@ -155,19 +165,23 @@ def _nest_group_shelf(
             if placed:
                 break
             # Try opening a new shelf on this existing sheet
-            next_y = m if not shelves else (shelves[-1][0] + shelves[-1][1] + k)
+            next_y = m if not shelves else round(shelves[-1][0] + shelves[-1][1] + k, 2)
             for pw, ph, rot in orientations:
                 if next_y + ph <= max_y + 1e-6 and m + pw <= max_x + 1e-6:
-                    shelves.append([next_y, ph, m + pw])
+                    rm = round(m, 2)
+                    ry = round(next_y, 2)
+                    rpw = round(pw, 2)
+                    rph = round(ph, 2)
+                    shelves.append([ry, rph, round(rm + rpw, 2)])
                     sheets_raw[s_idx].append(
                         {
                             "plate_id": item["plate_id"],
                             "instance_num": int(item["instance_idx"]),
                             "dxf_path": item["dxf_path"],
-                            "x_mm": round(m, 2),
-                            "y_mm": round(next_y, 2),
-                            "placed_width_mm": round(pw, 2),
-                            "placed_height_mm": round(ph, 2),
+                            "x_mm": rm,
+                            "y_mm": ry,
+                            "placed_width_mm": rpw,
+                            "placed_height_mm": rph,
                             "rotated_90": rot,
                         }
                     )
@@ -178,17 +192,20 @@ def _nest_group_shelf(
 
         if not placed:
             pw, ph, rot = orientations[0]
-            sheet_shelves.append([[m, ph, m + pw]])
+            rm = round(m, 2)
+            rpw = round(pw, 2)
+            rph = round(ph, 2)
+            sheet_shelves.append([[rm, rph, round(rm + rpw, 2)]])
             sheets_raw.append(
                 [
                     {
                         "plate_id": item["plate_id"],
                         "instance_num": int(item["instance_idx"]),
                         "dxf_path": item["dxf_path"],
-                        "x_mm": round(m, 2),
-                        "y_mm": round(m, 2),
-                        "placed_width_mm": round(pw, 2),
-                        "placed_height_mm": round(ph, 2),
+                        "x_mm": rm,
+                        "y_mm": rm,
+                        "placed_width_mm": rpw,
+                        "placed_height_mm": rph,
                         "rotated_90": rot,
                     }
                 ]
@@ -498,12 +515,14 @@ def render_nesting_svg(
         "copper_c110_6mm": ("#451e16", "#fb923c"),
     }
 
+    margins_str = "/".join(f"{v:.1f}" for v in sorted({float(s["edge_margin_mm"]) for s in sheets}))
+    kerfs_str = "/".join(f"{v:.2f}" for v in sorted({float(s["kerf_mm"]) for s in sheets}))
     svg: list[str] = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">',
         f'<rect width="{W}" height="{H}" fill="#0b111b"/>',
         f'<rect x="16" y="14" width="{W - 32}" height="60" rx="10" fill="#131c2c" stroke="#334155" stroke-width="1.4"/>',
         f'<text x="32" y="39" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="17" font-weight="700">{code} CNC / Laser Stock Sheet Nesting Cut-Sheets ({payload["total_sheet_count"]} Sheets, {payload["total_part_instances"]} Part Instances)</text>',
-        f'<text x="32" y="60" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">Overall BBox Utilization: {payload["overall_bbox_utilization_pct"]:.1f}% | Edge Margin: 12.0 mm | Kerf: 2.0 mm laser/WJ, 6.35 mm CNC router | manufacturing_release=false</text>',
+        f'<text x="32" y="60" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">Overall BBox Utilization: {payload["overall_bbox_utilization_pct"]:.1f}% | Edge Margin: {margins_str} mm | Kerf: {kerfs_str} mm | manufacturing_release=false</text>',
     ]
 
     for idx, sh in enumerate(sheets):
@@ -598,11 +617,11 @@ def render_nesting_svg(
 
 def render_nesting_markdown(nested_by_id: dict[str, dict[str, Any]]) -> str:
     lines = [
-        "# CNC / Laser Stock Sheet Nesting & Material Utilization (`D02` & `D05`)",
+        "# CNC / Laser Stock Sheet Nesting & Material Utilization (`D02`, `D03` & `D05`)",
         "",
         "> **Honest Status Boundary:** Personal hobby concept study developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: unmeasured`, zero pricing/currency). Sheet counts and nesting layouts are pre-prototype planning estimates pending owner review.",
         "",
-        "Every tracked 2D DXF plate in `fabrication/d02/` and `fabrication/d05/` is expanded by its exact per-unit `qty` and deterministically bin-packed onto standard stock sheets enforcing **`12.0 mm` edge margins** and process kerf (**`2.0 mm`** fiber laser/waterjet for metals, **`6.35 mm`** 1/4-in CNC router for Baltic birch, POM-C, and polycarbonate).",
+        "Every tracked 2D DXF plate in `fabrication/d02/`, `fabrication/d03/`, and `fabrication/d05/` is expanded by its exact per-unit `qty` and deterministically bin-packed onto standard stock sheets enforcing **`12.0 mm` edge margins** and process kerf (**`2.0 mm`** fiber laser/waterjet for metals, **`6.35 mm`** 1/4-in CNC router for Baltic birch, POM-C, and polycarbonate).",
         "",
     ]
     for mid in NESTING_MACHINES:
@@ -628,6 +647,10 @@ def render_nesting_markdown(nested_by_id: dict[str, dict[str, Any]]) -> str:
 
     lines.extend(
         [
+            "## Shop Planning Notes",
+            "",
+            "- **`D02` Polycarbonate Splash Guards (`2× 1230 × 600 mm`):** Under the conservative `12.0 mm` perimeter clamp margin (`1196.0 mm` usable width on a `1220 mm` sheet), two `600 mm` panels plus `6.35 mm` CNC router kerf total `1206.35 mm > 1196.0 mm`, splitting cleanly onto two sheets. On a vacuum-table router where perimeter margin can safely drop to `<= 6.8 mm` (`1220 - 1206.35 = 13.65 mm`, i.e., `6.82 mm`/edge), both `D02` guards fit on a single `4×8 ft` sheet.",
+            "",
             "## Verification Command",
             "",
             "```bash",
@@ -698,17 +721,18 @@ def main(argv: list[str] | None = None) -> int:
     root = repo_root_from_module()
     if args.build:
         res = write_all_sheet_nesting(root)
-        print(
-            f"Generated D02 ({res['d02']['total_sheet_count']} sheets, {res['d02']['total_part_instances']} parts, "
-            f"{res['d02']['overall_bbox_utilization_pct']:.1f}% util) & D05 ({res['d05']['total_sheet_count']} sheets, "
-            f"{res['d05']['total_part_instances']} parts, {res['d05']['overall_bbox_utilization_pct']:.1f}% util) stock nesting"
+        summary = "; ".join(
+            f"{m.upper()} ({res[m]['total_sheet_count']} sheets/{res[m]['total_part_instances']} parts, {res[m]['overall_bbox_utilization_pct']:.1f}% util)"
+            for m in NESTING_MACHINES
         )
+        print(f"Generated stock nesting: {summary}")
         return 0
     res = validate_all_sheet_nesting(root)
-    print(
-        f"Stock sheet nesting parity PASS (D02: {res['d02']['total_sheet_count']} sheets/{res['d02']['total_part_instances']} parts; "
-        f"D05: {res['d05']['total_sheet_count']} sheets/{res['d05']['total_part_instances']} parts; 0 overlaps, kerf & margins verified)"
+    summary = "; ".join(
+        f"{m.upper()}: {res[m]['total_sheet_count']} sheets/{res[m]['total_part_instances']} parts"
+        for m in NESTING_MACHINES
     )
+    print(f"Stock sheet nesting parity PASS ({summary}; 0 overlaps, kerf & margins verified)")
     return 0
 
 

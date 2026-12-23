@@ -1,0 +1,198 @@
+{
+  "schema": "dog-walk-potty-machines/sheet-nesting/1",
+  "schema_version": 1,
+  "machine_id": "d03",
+  "code": "D03",
+  "display_name": "D03 Wall-Mount Fold-Away Apartment Station",
+  "dxf_pack_source": "machines/d03/dxf-pack.json",
+  "nesting_svg_path": "docs/nesting/d03_stock_nesting.svg",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "hardware_status": "unmeasured",
+  "bench_measurements": [],
+  "total_sheet_count": 5,
+  "total_part_instances": 10,
+  "overall_bbox_utilization_pct": 30.48,
+  "sheets": [
+    {
+      "sheet_id": "NEST-D03-G01-S01",
+      "stock_label": "5x5 ft European Baltic Birch (1525 x 1525 x 18 mm)",
+      "material": "baltic_birch_18mm_sealed",
+      "thickness_mm": 18.0,
+      "process": "cnc_router_1_4in_compression",
+      "sheet_width_mm": 1525.0,
+      "sheet_height_mm": 1525.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 6.35,
+      "part_count": 2,
+      "bbox_utilization_pct": 30.82,
+      "placements": [
+        {
+          "plate_id": "d03_wall_cabinet_side_panel",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d03/d03_wall_cabinet_side_panel.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 1280.0,
+          "placed_height_mm": 280.0,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d03_wall_cabinet_side_panel",
+          "instance_num": 2,
+          "dxf_path": "fabrication/d03/d03_wall_cabinet_side_panel.dxf",
+          "x_mm": 12.0,
+          "y_mm": 298.35,
+          "placed_width_mm": 1280.0,
+          "placed_height_mm": 280.0,
+          "rotated_90": false
+        }
+      ]
+    },
+    {
+      "sheet_id": "NEST-D03-G02-S01",
+      "stock_label": "2x4 ft 6061-T6 Sheet (1220 x 610 x 6 mm)",
+      "material": "aluminum_6061_t6",
+      "thickness_mm": 6.0,
+      "process": "waterjet_or_cnc_mill",
+      "sheet_width_mm": 1220.0,
+      "sheet_height_mm": 610.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 2.0,
+      "part_count": 4,
+      "bbox_utilization_pct": 25.71,
+      "placements": [
+        {
+          "plate_id": "d03_fold_deck_side_rail",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d03/d03_fold_deck_side_rail.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 726.0,
+          "placed_height_mm": 72.0,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d03_fold_deck_side_rail",
+          "instance_num": 2,
+          "dxf_path": "fabrication/d03/d03_fold_deck_side_rail.dxf",
+          "x_mm": 12.0,
+          "y_mm": 86.0,
+          "placed_width_mm": 726.0,
+          "placed_height_mm": 72.0,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d03_french_cleat_wall_bar",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d03/d03_french_cleat_wall_bar.dxf",
+          "x_mm": 12.0,
+          "y_mm": 160.0,
+          "placed_width_mm": 620.0,
+          "placed_height_mm": 70.0,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d03_french_cleat_wall_bar",
+          "instance_num": 2,
+          "dxf_path": "fabrication/d03/d03_french_cleat_wall_bar.dxf",
+          "x_mm": 12.0,
+          "y_mm": 232.0,
+          "placed_width_mm": 620.0,
+          "placed_height_mm": 70.0,
+          "rotated_90": false
+        }
+      ]
+    },
+    {
+      "sheet_id": "NEST-D03-G03-S01",
+      "stock_label": "2x4 ft 304 SS Sheet (1220 x 610 x 3 mm)",
+      "material": "stainless_304",
+      "thickness_mm": 3.0,
+      "process": "fiber_laser",
+      "sheet_width_mm": 1220.0,
+      "sheet_height_mm": 610.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 2.0,
+      "part_count": 1,
+      "bbox_utilization_pct": 12.47,
+      "placements": [
+        {
+          "plate_id": "d03_relief_grate_compact",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d03/d03_relief_grate_compact.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 200.0,
+          "placed_height_mm": 464.0,
+          "rotated_90": true
+        }
+      ]
+    },
+    {
+      "sheet_id": "NEST-D03-G04-S01",
+      "stock_label": "2x4 ft 5052-H32 Sheet (1220 x 610 x 3 mm)",
+      "material": "aluminum_5052",
+      "thickness_mm": 3.0,
+      "process": "fiber_laser",
+      "sheet_width_mm": 1220.0,
+      "sheet_height_mm": 610.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 2.0,
+      "part_count": 1,
+      "bbox_utilization_pct": 13.75,
+      "placements": [
+        {
+          "plate_id": "d03_carbon_tower_baffle",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d03/d03_carbon_tower_baffle.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 330.0,
+          "placed_height_mm": 310.0,
+          "rotated_90": false
+        }
+      ]
+    },
+    {
+      "sheet_id": "NEST-D03-G05-S01",
+      "stock_label": "4x4 ft Polycarbonate Half-Sheet (1220 x 1220 x 6 mm)",
+      "material": "polycarbonate_6mm",
+      "thickness_mm": 6.0,
+      "process": "cnc_router_1_4in_o_flute",
+      "sheet_width_mm": 1220.0,
+      "sheet_height_mm": 1220.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 6.35,
+      "part_count": 2,
+      "bbox_utilization_pct": 49.72,
+      "placements": [
+        {
+          "plate_id": "d03_telescoping_splash_wing",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d03/d03_telescoping_splash_wing.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 740.0,
+          "placed_height_mm": 500.0,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d03_telescoping_splash_wing",
+          "instance_num": 2,
+          "dxf_path": "fabrication/d03/d03_telescoping_splash_wing.dxf",
+          "x_mm": 12.0,
+          "y_mm": 518.35,
+          "placed_width_mm": 740.0,
+          "placed_height_mm": 500.0,
+          "rotated_90": false
+        }
+      ]
+    }
+  ]
+}

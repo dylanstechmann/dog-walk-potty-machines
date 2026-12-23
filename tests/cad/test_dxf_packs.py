@@ -68,8 +68,8 @@ class TestDxfPacks(unittest.TestCase):
                     self.assertTrue(root.tag.endswith("svg"))
 
     def test_invalid_plate_name_fails_closed(self) -> None:
-        # Review Focus #1 (Wave 2): unknown -D plate= must fail closed on both D02 & D05
-        for scad_name in ("d02_plates.scad", "d05_plates.scad"):
+        # Unknown -D plate= must fail closed on D02, D03 & D05
+        for scad_name in ("d02_plates.scad", "d03_plates.scad", "d05_plates.scad"):
             scad_path = REPO_ROOT / "cad" / "dxf" / scad_name
             self.assertTrue(scad_path.exists(), f"Missing {scad_path}")
             with tempfile.TemporaryDirectory() as tmp:
@@ -220,6 +220,25 @@ class TestDxfPacks(unittest.TestCase):
         ]
         self.assertEqual(len(d05_28), 1)
         self.assertAlmostEqual(d05_28[0][1], 32.0, delta=1.0)
+
+        # Wave 8A: D03 French-cleat bar has 406.4 mm (16 in) wall-stud slot spacing & fold rail has Ø12 hinge + 2x Ø35 roller bores
+        self.assertEqual(DXF_PACK_MACHINES, ("d02", "d03", "d05"))
+        d03_cleat_boxes = _loop_boxes(REPO_ROOT / "fabrication" / "d03" / "d03_french_cleat_wall_bar.dxf")
+        stud_slots = [
+            ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
+            for b in d03_cleat_boxes
+            if 22.0 <= (b[2] - b[0]) <= 26.0 and 8.0 <= (b[3] - b[1]) <= 10.5
+        ]
+        self.assertEqual(len(stud_slots), 4, f"Expected 4 wall-stud M8 slots (2 per stud) on D03 cleat, got {stud_slots}")
+        xs_unique = sorted({round(x, 1) for x, _ in stud_slots})
+        self.assertEqual(len(xs_unique), 2)
+        self.assertAlmostEqual(xs_unique[1] - xs_unique[0], 406.4, delta=0.8)
+
+        d03_rail_boxes = _loop_boxes(REPO_ROOT / "fabrication" / "d03" / "d03_fold_deck_side_rail.dxf")
+        d03_12 = [b for b in d03_rail_boxes if 11.2 <= (b[2] - b[0]) <= 12.8 and 11.2 <= (b[3] - b[1]) <= 12.8]
+        d03_35 = [b for b in d03_rail_boxes if 33.8 <= (b[2] - b[0]) <= 36.2 and 33.8 <= (b[3] - b[1]) <= 36.2]
+        self.assertGreaterEqual(len(d03_12), 1, f"Missing Ø12 mm hinge pivot bore on D03 fold rail: {d03_rail_boxes}")
+        self.assertEqual(len(d03_35), 2, f"Expected 2x Ø35 mm roller bores on D03 fold rail, got {len(d03_35)}")
 
 
 if __name__ == "__main__":

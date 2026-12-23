@@ -500,6 +500,10 @@ func sync_controls(
 		_machine_details_box.visible = not print_kit_on
 	_explode_slider.set_value_no_signal(exploded_val)
 	_cutaway_btn.set_pressed_no_signal(cutaway_val)
+	_cutaway_btn.disabled = print_kit_on
+	_envelope_btn.disabled = static_mode
+	_airflow_btn.disabled = static_mode
+	_fit_banner.visible = not (build_guide_on or print_kit_on)
 	_auto_btn.set_pressed_no_signal(auto_val)
 	_auto_btn.disabled = static_mode
 	_speed_slider.max_value = max_speed_mps

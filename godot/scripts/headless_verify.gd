@@ -621,15 +621,27 @@ func _process(_dt: float) -> bool:
 		_assert_true(_main_node._cycle.auto_cycle, "Critical #1: exiting Print Kit -> Single must restore _cycle.auto_cycle=true")
 		_assert_true(_main_node._rigs["d02"]._dog_anim.visible, "Critical #1: DogAnimator must remain visible after 1.2 s post-exit")
 
-		# Direct toggle exits: Build Guide -> off, chained Build Guide -> Print Kit -> off, and Test Rig -> off
+		# Direct toggle exits: Build Guide -> off, Esc exits Build Guide, chained Build Guide -> Print Kit -> off, and Test Rig -> off
 		_main_node.set_build_guide_mode(true, true)
-		_main_node.set_build_guide_mode(false, true)
+		_assert_true(_main_node._hud._envelope_btn.disabled, "Wave 7A Minor #7: Build Guide disables Dog Clearance toggle")
+		_assert_true(_main_node._hud._airflow_btn.disabled, "Wave 7A Minor #7: Build Guide disables Airflow toggle")
+		_assert_true(not _main_node._hud._fit_banner.visible, "Wave 7A Minor #7: Build Guide hides stale Envelope Fit banner")
+		_assert_true(not _main_node._hud._cutaway_btn.disabled, "Build Guide keeps X-Ray Cutaway usable")
+		var esc_ev := InputEventKey.new()
+		esc_ev.keycode = KEY_ESCAPE
+		esc_ev.pressed = true
+		_main_node._unhandled_key_input(esc_ev)
+		_assert_true(not _main_node.build_guide_mode, "Wave 7A Minor #8: Esc exits Build Guide cleanly")
 		for _step_i in range(12):
 			_main_node._process(0.1)
-		_assert_true(_main_node._cycle.dog_present and _main_node._rigs["d02"]._dog_anim.visible, "Critical #1: toggling Build Guide off restores visible dog")
+		_assert_true(_main_node._cycle.dog_present and _main_node._rigs["d02"]._dog_anim.visible, "Critical #1: exiting Build Guide via Esc restores visible dog")
 
 		_main_node.set_build_guide_mode(true, true)
 		_main_node.set_print_kit_mode(true, true)
+		_assert_true(_main_node._hud._cutaway_btn.disabled, "Wave 7A Minor #7: Print Kit disables X-Ray toggle")
+		_assert_true(_main_node._hud._envelope_btn.disabled, "Wave 7A Minor #7: Print Kit disables Dog Clearance toggle")
+		_assert_true(_main_node._hud._airflow_btn.disabled, "Wave 7A Minor #7: Print Kit disables Airflow toggle")
+		_assert_true(not _main_node._hud._fit_banner.visible, "Wave 7A Minor #7: Print Kit hides stale Envelope Fit banner")
 		_main_node.set_print_kit_mode(false, true)
 		for _step_i in range(12):
 			_main_node._process(0.1)

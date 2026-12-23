@@ -2,7 +2,7 @@
 <rect width="1308" height="1142" fill="#0b111b"/>
 <rect x="16" y="14" width="1276" height="60" rx="10" fill="#131c2c" stroke="#334155" stroke-width="1.4"/>
 <text x="32" y="39" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="17" font-weight="700">D05 CNC / Laser Stock Sheet Nesting Cut-Sheets (6 Sheets, 8 Part Instances)</text>
-<text x="32" y="60" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">Overall BBox Utilization: 27.2% | Edge Margin: 12.0 mm | Kerf: 2.0 mm laser/WJ, 6.35 mm CNC router | manufacturing_release=false</text>
+<text x="32" y="60" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">Overall BBox Utilization: 27.2% | Edge Margin: 12.0 mm | Kerf: 2.00/6.35 mm | manufacturing_release=false</text>
 <rect data-role="sheet-frame" data-id="NEST-D05-G01-S01" x="24.0" y="96.0" width="620.0" height="310.0" rx="8" fill="#111927" stroke="#334155" stroke-width="1.3"/>
 <text x="38.0" y="118.0" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">NEST-D05-G01-S01: 5x5 ft European Baltic Birch (1525 x 1525 x 18 mm)</text>
 <text x="38.0" y="135.0" fill="#eab308" font-family="ui-monospace,monospace" font-size="10">Parts: 2 | Kerf: 6.35 mm | Margin: 12 mm | Util: 24.6% (cnc_router_1_4in_compression)</text>

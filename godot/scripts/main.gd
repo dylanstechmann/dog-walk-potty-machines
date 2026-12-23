@@ -687,6 +687,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_ESCAPE:
 			if print_kit_mode:
 				select_inspected_printable("")
+			elif build_guide_mode:
+				set_build_guide_mode(false, false)
 			elif test_rig_mode:
 				select_inspected_fixture("")
 			else:
