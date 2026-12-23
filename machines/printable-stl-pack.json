@@ -1,0 +1,238 @@
+{
+  "schema": "dog-walk-potty-machines/printable-stl-pack/1",
+  "schema_version": 1,
+  "scad_source": "cad/printables/d02_d05_printables.scad",
+  "fdm_build_volume_mm": [
+    250.0,
+    210.0,
+    210.0
+  ],
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "hardware_status": "unmeasured",
+  "part_count": 8,
+  "total_triangles": 9074,
+  "parts": [
+    {
+      "part_name": "d02_radial_impeller_176mm",
+      "machine_id": "d02",
+      "title": "D02 55 CFM Radial Carbon Blower Impeller",
+      "material": "petg_cf",
+      "qty_per_unit": 1,
+      "stl_path": "fabrication/printables/d02_radial_impeller_176mm.stl",
+      "file_size_bytes": 48284,
+      "triangle_count": 964,
+      "connected_components": 1,
+      "bounds_mm": {
+        "min_x": -88.0,
+        "min_y": -88.0,
+        "min_z": 0.0,
+        "size_x": 176.0,
+        "size_y": 176.0,
+        "size_z": 34.0
+      },
+      "print_profile": {
+        "layer_height_mm": 0.2,
+        "perimeters": 4,
+        "infill_pct": 40,
+        "supports_required": true
+      },
+      "purpose": "Balanced 6-blade backward-curved shrouded radial rotor drawing 55 CFM through D02 rear relief slots (use light build-plate tree supports under upper shroud ring).",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "part_name": "d02_underbelt_glide_rail_clip",
+      "machine_id": "d02",
+      "title": "D02 Under-Belt Glide Rail Saddle (Rev B)",
+      "material": "pom_c_or_petg_cf",
+      "qty_per_unit": 6,
+      "stl_path": "fabrication/printables/d02_underbelt_glide_rail_clip.stl",
+      "file_size_bytes": 49684,
+      "triangle_count": 992,
+      "connected_components": 1,
+      "bounds_mm": {
+        "min_x": -80.0,
+        "min_y": -18.0,
+        "min_z": 0.0,
+        "size_x": 160.0,
+        "size_y": 36.0,
+        "size_z": 28.0
+      },
+      "print_profile": {
+        "layer_height_mm": 0.2,
+        "perimeters": 4,
+        "infill_pct": 50,
+        "supports_required": false
+      },
+      "purpose": "Modular UHMW wear-strip saddle supporting twin longitudinal under-belt rails (186.7 mm span).",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "part_name": "d02_wash_nozzle_manifold_block",
+      "machine_id": "d02",
+      "title": "D02 Warm-Rinse & Air-Knife Nozzle Block",
+      "material": "petg_cf",
+      "qty_per_unit": 2,
+      "stl_path": "fabrication/printables/d02_wash_nozzle_manifold_block.stl",
+      "file_size_bytes": 85884,
+      "triangle_count": 1716,
+      "connected_components": 1,
+      "bounds_mm": {
+        "min_x": -70.0,
+        "min_y": -22.0,
+        "min_z": 0.0,
+        "size_x": 140.0,
+        "size_y": 44.0,
+        "size_z": 36.0
+      },
+      "print_profile": {
+        "layer_height_mm": 0.16,
+        "perimeters": 5,
+        "infill_pct": 60,
+        "supports_required": false
+      },
+      "purpose": "Quick-disconnect under-deck rinse spray boss + horizontal air-knife slot plenum.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "part_name": "d02_load_cell_isolation_mount",
+      "machine_id": "d02",
+      "title": "D02 OCC1 Deck Load-Cell Isolation Mount",
+      "material": "petg_cf",
+      "qty_per_unit": 4,
+      "stl_path": "fabrication/printables/d02_load_cell_isolation_mount.stl",
+      "file_size_bytes": 62084,
+      "triangle_count": 1240,
+      "connected_components": 1,
+      "bounds_mm": {
+        "min_x": -46.0,
+        "min_y": -32.0,
+        "min_z": 0.0,
+        "size_x": 92.0,
+        "size_y": 64.0,
+        "size_z": 28.0
+      },
+      "print_profile": {
+        "layer_height_mm": 0.2,
+        "perimeters": 4,
+        "infill_pct": 50,
+        "supports_required": false
+      },
+      "purpose": "Splash-shielded corner mount isolating OCC1 occupancy sensors from sump moisture.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "part_name": "d05_weight_interlock_latch_14mm",
+      "machine_id": "d05",
+      "title": "D05 Rev B 14 mm Deck-Weight Interlock Latch Cam",
+      "material": "pom_c_or_petg_cf",
+      "qty_per_unit": 1,
+      "stl_path": "fabrication/printables/d05_weight_interlock_latch_14mm.stl",
+      "file_size_bytes": 25084,
+      "triangle_count": 500,
+      "connected_components": 1,
+      "bounds_mm": {
+        "min_x": -70.0,
+        "min_y": -40.0,
+        "min_z": 0.0,
+        "size_x": 140.0,
+        "size_y": 80.0,
+        "size_z": 14.0
+      },
+      "print_profile": {
+        "layer_height_mm": 0.16,
+        "perimeters": 6,
+        "infill_pct": 100,
+        "supports_required": false
+      },
+      "purpose": "Reinforced 14 mm-thick (16 mm neck) zero-electronics latch engaging the keyed \u00d890 mm stop collar.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "part_name": "d05_curved_glide_rail_segment",
+      "machine_id": "d05",
+      "title": "D05 Curved Under-Slat Glide Rail Segment (Rev B)",
+      "material": "pom_c_or_petg_cf",
+      "qty_per_unit": 6,
+      "stl_path": "fabrication/printables/d05_curved_glide_rail_segment.stl",
+      "file_size_bytes": 63784,
+      "triangle_count": 1274,
+      "connected_components": 1,
+      "bounds_mm": {
+        "min_x": -95.0,
+        "min_y": -17.0,
+        "min_z": 0.0,
+        "size_x": 190.0,
+        "size_y": 35.0,
+        "size_z": 32.0
+      },
+      "print_profile": {
+        "layer_height_mm": 0.2,
+        "perimeters": 4,
+        "infill_pct": 50,
+        "supports_required": false
+      },
+      "purpose": "Modular contoured support segment maintaining 180 mm slat span under D05 curved deck.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "part_name": "d05_eddy_caliper_magnet_carrier",
+      "machine_id": "d05",
+      "title": "D05 Dual-Halbach Eddy-Brake Magnet Caliper",
+      "material": "petg_cf",
+      "qty_per_unit": 1,
+      "stl_path": "fabrication/printables/d05_eddy_caliper_magnet_carrier.stl",
+      "file_size_bytes": 47084,
+      "triangle_count": 940,
+      "connected_components": 1,
+      "bounds_mm": {
+        "min_x": -56.0,
+        "min_y": -34.0,
+        "min_z": 0.0,
+        "size_x": 112.0,
+        "size_y": 68.0,
+        "size_z": 46.0
+      },
+      "print_profile": {
+        "layer_height_mm": 0.2,
+        "perimeters": 5,
+        "infill_pct": 60,
+        "supports_required": false
+      },
+      "purpose": "Adjustable U-yoke holding opposing neodymium blocks across the 6 mm C110 copper flywheel.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "part_name": "d05_charcoal_chimney_cartridge",
+      "machine_id": "d05",
+      "title": "D05 Refillable 0.9 kg Charcoal Chimney Cassette",
+      "material": "petg_cf",
+      "qty_per_unit": 1,
+      "stl_path": "fabrication/printables/d05_charcoal_chimney_cartridge.stl",
+      "file_size_bytes": 72484,
+      "triangle_count": 1448,
+      "connected_components": 1,
+      "bounds_mm": {
+        "min_x": -60.0,
+        "min_y": -90.0,
+        "min_z": 0.0,
+        "size_x": 120.0,
+        "size_y": 180.0,
+        "size_z": 140.0
+      },
+      "print_profile": {
+        "layer_height_mm": 0.24,
+        "perimeters": 3,
+        "infill_pct": 25,
+        "supports_required": false
+      },
+      "purpose": "Tool-free louvered cassette tray holding mesh-screened granular activated carbon in D05 chimney.",
+      "hardware_status": "unmeasured"
+    }
+  ]
+}
