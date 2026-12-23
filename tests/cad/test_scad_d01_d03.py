@@ -65,6 +65,41 @@ class TestOpenScadD01ToD03(unittest.TestCase):
                             f"{mid}: moving parts {p1} and {p2} overlap by {ov:.1f} mm",
                         )
 
+                    # D01 Rev C: twin curved under-slat POM-C glide rails (Y=+/-93.35 mm, 186.7 mm span)
+                    # must exist inside d01_frame without piercing d01_belt side shrouds or return slats
+                    if mid == "d01":
+                        from dog_machines.stl_to_glb import parse_binary_stl
+
+                        d01_frame_stl = out_dir / "d01_frame_chk.stl"
+                        export_scad_part_stl(
+                            REPO_ROOT / "cad" / "machines" / "d01_rear_dock_mill.scad",
+                            "frame",
+                            d01_frame_stl,
+                        )
+                        fmesh1 = parse_binary_stl(d01_frame_stl)
+                        rail_hits = 0
+                        for (v0, v1, v2) in fmesh1.triangles:
+                            tx0, tx1 = min(v0[0], v1[0], v2[0]), max(v0[0], v1[0], v2[0])
+                            ty0, ty1 = min(v0[1], v1[1], v2[1]), max(v0[1], v1[1], v2[1])
+                            tz0, tz1 = min(v0[2], v1[2], v2[2]), max(v0[2], v1[2], v2[2])
+                            if tx1 > -135.0 and tx0 < 555.0 and tz1 > 190.0 and tz0 < 218.0:
+                                if (ty1 > 82.0 and ty0 < 105.0) or (ty1 > -105.0 and ty0 < -82.0):
+                                    rail_hits += 1
+                            if tx1 > -145.0 and tx0 < 565.0 and tz1 > 147.0 and tz0 < 213.0:
+                                if (ty1 > 283.5 and ty0 < 296.5) or (ty1 > -296.5 and ty0 < -283.5):
+                                    self.fail(
+                                        f"D01 frame rail/tie-bar pierces d01_belt side shroud: X=[{tx0:.1f},{tx1:.1f}] Y=[{ty0:.1f},{ty1:.1f}] Z=[{tz0:.1f},{tz1:.1f}]"
+                                    )
+                            if tx1 > -145.0 and tx0 < 565.0 and ty1 > -274.0 and ty0 < 274.0 and tz1 > 133.5 and tz0 < 143.0:
+                                self.fail(
+                                    f"D01 frame intrudes into return slats: X=[{tx0:.1f},{tx1:.1f}] Y=[{ty0:.1f},{ty1:.1f}] Z=[{tz0:.1f},{tz1:.1f}]"
+                                )
+                        self.assertGreaterEqual(
+                            rail_hits,
+                            20,
+                            f"D01 Rev C under-slat POM-C glide rails missing in d01_frame (hits={rail_hits})",
+                        )
+
                     # D02 Rev B/C: production HDPE waste drawer is 80 mm tall at Z=36..116 mm (aligned to DXF bay Z=34..118),
                     # clears d02_frame sump pan (Z<=34 mm), and rail crossbars clear d02_belt side rails (|Y|>=282 mm)
                     if mid == "d02":

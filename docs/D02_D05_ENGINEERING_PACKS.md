@@ -1,12 +1,30 @@
-# `D02`, `D03` & `D05` Parametric 2D DXF Fabrication & Engineering Packs
+# `D01`, `D02`, `D03` & `D05` Parametric 2D DXF Fabrication & Engineering Packs (All 4 Tier A Concepts)
 
 > **Honest Status Boundary:** Personal hobby and learning concept packs developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `veterinary_or_animal_tested: false`, `hardware_status: "unmeasured"`). DXF plates are conceptual laser/CNC study profiles pending owner engineering review.
 
-## 1. Tier A Home Concepts Covered
+## 1. Tier A Home Concepts Covered (4/4 Complete)
 
+- **Track 1 Dog-Paced Slat-Mill — `D01` Rear Potty-Dock Slat-Mill (`Tier A`):** `68.5 kg` reconciled sub-BOM (`39` CAD parts, `0 W` dog-paced slat deck + `45 CFM` rear carbon dock), dual-channel 24 V DC Hardware-STO schematic (`docs/schematics/d01_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d01/`).
 - **Track 1 Automated Home Flagship — `D02` Under-Deck Washdown Belt (`Tier A`):** `72.0 kg` reconciled sub-BOM (`48` CAD parts), dual-channel 24 V DC Hardware-STO safety schematic (`docs/schematics/d02_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d02/`).
 - **Track 1 Compact Apartment Champion — `D03` Wall-Mount Fold-Away Station (`Tier A`):** `48.0 kg` reconciled sub-BOM (`34` CAD parts, folds to `280 mm` wall depth for dogs `<= 26 kg`), dual-channel 24 V DC Hardware-STO + `STOW1` fold-interlock schematic (`docs/schematics/d03_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d03/`).
 - **Track 2 Zero-Electronics Champion — `D05` Passive Gravity-Slat Unit (`Tier A`, `0 W`):** `52.0 kg` reconciled sub-BOM (`38` CAD parts), `0 W` purely mechanical deck-weight interlock schematic (`docs/schematics/d05_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d05/`).
+
+## D01 Rear Potty-Dock Slat-Mill
+
+- **OpenSCAD 2D Source:** [`cad/dxf/d01_plates.scad`](../cad/dxf/d01_plates.scad)
+- **Reconciled Sub-BOM:** [`machines/d01/sub-bom.json`](../machines/d01/sub-bom.json) (`39` CAD parts, `68.5 kg`)
+- **Hardware Safety Netlist:** [`machines/d01/safety-wiring.json`](../machines/d01/safety-wiring.json) (`5` single-fault FMEAs, `hardware_status: unmeasured`)
+
+![D01 2D DXF Cut Sheet](dxf_previews/d01_plates_sheet.svg)
+
+| DXF Plate | Material | Thickness | Qty | Compiled Size (`W × H` mm) | Closed Loops | Description |
+|---|---|---:|---:|---|---:|---|
+| [`d01_chassis_side_rail_plate.dxf`](../fabrication/d01/d01_chassis_side_rail_plate.dxf) | `aluminum_6061_t6` | `6.0 mm` | `2` | `1484.0 × 196.0` | `13` | Rev C lower slat-mill chassis side rail with 782 mm-spaced Ø35 mm H7 6202-2RS drum bores and rear drawer bay |
+| [`d01_rear_sump_funnel_blank.dxf`](../fabrication/d01/d01_rear_sump_funnel_blank.dxf) | `stainless_304` | `2.0 mm` | `1` | `560.0 × 360.0` | `10` | Sloped rear under-dock 304 stainless funnel blank with Ø48 mm sealed urine-bottle quick-disconnect port |
+| [`d01_rear_potty_relief_grate.dxf`](../fabrication/d01/d01_rear_potty_relief_grate.dxf) | `stainless_304` | `3.0 mm` | `1` | `548.0 × 320.0` | `11` | 6-slot 304 stainless stationary rear relief grate (0.069 m^2 open area for 0.308 m/s inward capture draw at 45 CFM) |
+| [`d01_carbon_plenum_baffle.dxf`](../fabrication/d01/d01_carbon_plenum_baffle.dxf) | `aluminum_5052` | `3.0 mm` | `1` | `320.0 × 260.0` | `10` | Rear carbon filter bulkhead baffle with Ø180 mm 45 CFM radial impeller intake port |
+| [`d01_tpe_birch_slat_core.dxf`](../fabrication/d01/d01_tpe_birch_slat_core.dxf) | `baltic_birch_12mm_sealed` | `12.0 mm` | `20` | `560.0 × 38.5` | `5` | 12 mm sealed Baltic birch walking slat core (2 mm vulcanized TPE tread; 3.5 mm nominal gap on 42 mm pitch) |
+| [`d01_rear_splash_guard_panel.dxf`](../fabrication/d01/d01_rear_splash_guard_panel.dxf) | `polycarbonate_6mm` | `6.0 mm` | `2` | `600.0 × 460.0` | `7` | Removable 600 mm-tall polycarbonate side leg-lift splash panel with bottom curb mounting slots |
 
 ## D02 Under-Deck Washdown Belt (Home Flagship)
 

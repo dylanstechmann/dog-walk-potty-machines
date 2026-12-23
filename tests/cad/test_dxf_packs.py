@@ -68,8 +68,8 @@ class TestDxfPacks(unittest.TestCase):
                     self.assertTrue(root.tag.endswith("svg"))
 
     def test_invalid_plate_name_fails_closed(self) -> None:
-        # Unknown -D plate= must fail closed on D02, D03 & D05
-        for scad_name in ("d02_plates.scad", "d03_plates.scad", "d05_plates.scad"):
+        # Unknown -D plate= must fail closed on D01, D02, D03 & D05
+        for scad_name in ("d01_plates.scad", "d02_plates.scad", "d03_plates.scad", "d05_plates.scad"):
             scad_path = REPO_ROOT / "cad" / "dxf" / scad_name
             self.assertTrue(scad_path.exists(), f"Missing {scad_path}")
             with tempfile.TemporaryDirectory() as tmp:
@@ -221,8 +221,28 @@ class TestDxfPacks(unittest.TestCase):
         self.assertEqual(len(d05_28), 1)
         self.assertAlmostEqual(d05_28[0][1], 32.0, delta=1.0)
 
-        # Wave 8A: D03 French-cleat bar has 406.4 mm (16 in) wall-stud slot spacing & fold rail has Ø12 hinge + 2x Ø35 roller bores
-        self.assertEqual(DXF_PACK_MACHINES, ("d02", "d03", "d05"))
+        # Wave 8A/9A: all 4 Tier A machines have tracked 2D DXF packs
+        self.assertEqual(DXF_PACK_MACHINES, ("d01", "d02", "d03", "d05"))
+
+        # Wave 9A: D01 side chassis has 2x Ø35 mm drum bores at 782 mm spacing + 1x Ø35 mm rotary drum bore,
+        # and carbon plenum baffle has central Ø180 mm 45 CFM intake port
+        d01_side_boxes = _loop_boxes(REPO_ROOT / "fabrication" / "d01" / "d01_chassis_side_rail_plate.dxf")
+        d01_35 = [
+            ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
+            for b in d01_side_boxes
+            if 33.8 <= (b[2] - b[0]) <= 36.2 and 33.8 <= (b[3] - b[1]) <= 36.2
+        ]
+        self.assertEqual(len(d01_35), 3, f"Expected 3x Ø35 mm 6202-2RS bores on D01 side rail, got {d01_35}")
+        d01_35_xs = sorted(x for x, _ in d01_35)
+        self.assertAlmostEqual(d01_35_xs[2] - d01_35_xs[1], 782.0, delta=1.0)
+
+        d01_baffle_boxes = _loop_boxes(REPO_ROOT / "fabrication" / "d01" / "d01_carbon_plenum_baffle.dxf")
+        d01_180 = [
+            b for b in d01_baffle_boxes
+            if 178.0 <= (b[2] - b[0]) <= 182.0 and 178.0 <= (b[3] - b[1]) <= 182.0
+        ]
+        self.assertEqual(len(d01_180), 1, f"Expected central Ø180 mm intake port on D01 baffle, got {d01_baffle_boxes}")
+
         d03_cleat_boxes = _loop_boxes(REPO_ROOT / "fabrication" / "d03" / "d03_french_cleat_wall_bar.dxf")
         stud_slots = [
             ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)

@@ -57,10 +57,16 @@ def _check_svg_no_box_overlap(svg_text: str) -> int:
 
 
 class TestSheetNesting(unittest.TestCase):
-    def test_tracked_d02_d03_and_d05_sheet_nesting_and_svgs_pass_parity(self) -> None:
-        self.assertEqual(NESTING_MACHINES, ("d02", "d03", "d05"))
+    def test_tracked_d01_d02_d03_and_d05_sheet_nesting_and_svgs_pass_parity(self) -> None:
+        self.assertEqual(NESTING_MACHINES, ("d01", "d02", "d03", "d05"))
         nested = validate_all_sheet_nesting(REPO_ROOT)
         self.assertEqual(tuple(sorted(nested.keys())), NESTING_MACHINES)
+
+        d01 = nested["d01"]
+        self.assertEqual(d01["schema"], SHEET_NESTING_SCHEMA)
+        self.assertEqual(d01["hardware_status"], "unmeasured")
+        self.assertEqual(d01["total_part_instances"], 27)  # 2+1+1+1+20+2
+        self.assertEqual(d01["total_sheet_count"], 6)
 
         d02 = nested["d02"]
         self.assertEqual(d02["schema"], SHEET_NESTING_SCHEMA)
@@ -92,6 +98,7 @@ class TestSheetNesting(unittest.TestCase):
 
         md_txt = (REPO_ROOT / "docs" / "D02_D05_STOCK_NESTING.md").read_text(encoding="utf-8")
         self.assertIn("6.8 mm", md_txt)
+        self.assertIn("D01", md_txt)
         self.assertIn("D03", md_txt)
 
         for mid, payload in nested.items():
@@ -165,6 +172,18 @@ class TestSheetNesting(unittest.TestCase):
             mutate(bad)
             with self.assertRaises(SchemaValidationError):
                 validate_sheet_nesting(bad, "d02", REPO_ROOT)
+
+
+        # 6. D01 fail-closed overlap check on 20-slat birch core sheet
+        d01_base = build_sheet_nesting("d01", REPO_ROOT)
+        d01_slat_idx = next(
+            idx for idx, s in enumerate(d01_base["sheets"]) if s["material"] == "baltic_birch_12mm_sealed"
+        )
+        d01_ov = copy.deepcopy(d01_base)
+        d01_ov["sheets"][d01_slat_idx]["placements"][1]["x_mm"] = d01_ov["sheets"][d01_slat_idx]["placements"][0]["x_mm"]
+        d01_ov["sheets"][d01_slat_idx]["placements"][1]["y_mm"] = d01_ov["sheets"][d01_slat_idx]["placements"][0]["y_mm"]
+        with self.assertRaises(SchemaValidationError):
+            validate_sheet_nesting(d01_ov, "d01", REPO_ROOT)
 
 
 if __name__ == "__main__":

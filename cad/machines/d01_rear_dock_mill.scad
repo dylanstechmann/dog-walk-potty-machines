@@ -56,6 +56,29 @@ module d01_frame() {
     // Exit paw-rinse grate lip
     translate([-265, 0, DECK_Z - 6])
         cube([42, INNER_W - 20, 12], center = true);
+    // Rev C: twin curved under-slat POM-C glide rails (Y = +/-93.35 mm, 186.7 mm clear span)
+    // supported by two transverse 6061-T6 tie-bars (|Y| <= 280 mm, clearing d01_belt side shrouds at |Y| = 283..297 mm
+    // and return slats at Z <= 143.6 mm) plus front riser pedestals bridging the curved nose rise.
+    for (px = [-125, 545]) {
+        translate([px, 0, 184])
+            cube([20, INNER_W, 16], center = true);
+    }
+    for (sy = [-1, 1]) {
+        translate([545, sy * 93.35, 198])
+            cube([20, 20, 16], center = true);
+        for (i = [0 : 12]) {
+            x0 = -130 + i * 52;
+            x1 = x0 + 52;
+            u0 = (x0 + 215) / 850;
+            u1 = (x1 + 215) / 850;
+            z0 = 198 + 20 * pow(max(0, (u0 - 0.55) / 0.45), 2);
+            z1 = 198 + 20 * pow(max(0, (u1 - 0.55) / 0.45), 2);
+            hull() {
+                translate([x0, sy * 93.35, z0]) cube([10, 18, 14], center = true);
+                translate([x1, sy * 93.35, z1]) cube([10, 18, 14], center = true);
+            }
+        }
+    }
 }
 
 module d01_belt() {

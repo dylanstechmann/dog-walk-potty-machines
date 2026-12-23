@@ -1,0 +1,383 @@
+{
+  "schema": "dog-walk-potty-machines/sheet-nesting/1",
+  "schema_version": 1,
+  "machine_id": "d01",
+  "code": "D01",
+  "display_name": "D01 Rear Potty-Dock Slat-Mill",
+  "dxf_pack_source": "machines/d01/dxf-pack.json",
+  "nesting_svg_path": "docs/nesting/d01_stock_nesting.svg",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "hardware_status": "unmeasured",
+  "bench_measurements": [],
+  "total_sheet_count": 6,
+  "total_part_instances": 27,
+  "overall_bbox_utilization_pct": 22.44,
+  "sheets": [
+    {
+      "sheet_id": "NEST-D01-G01-S01",
+      "stock_label": "4x8 ft 6061-T6 Sheet (2440 x 1220 x 6 mm)",
+      "material": "aluminum_6061_t6",
+      "thickness_mm": 6.0,
+      "process": "waterjet_or_cnc_mill",
+      "sheet_width_mm": 2440.0,
+      "sheet_height_mm": 1220.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 2.0,
+      "part_count": 2,
+      "bbox_utilization_pct": 19.54,
+      "placements": [
+        {
+          "plate_id": "d01_chassis_side_rail_plate",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d01/d01_chassis_side_rail_plate.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 1484.0,
+          "placed_height_mm": 196.0,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_chassis_side_rail_plate",
+          "instance_num": 2,
+          "dxf_path": "fabrication/d01/d01_chassis_side_rail_plate.dxf",
+          "x_mm": 12.0,
+          "y_mm": 210.0,
+          "placed_width_mm": 1484.0,
+          "placed_height_mm": 196.0,
+          "rotated_90": false
+        }
+      ]
+    },
+    {
+      "sheet_id": "NEST-D01-G02-S01",
+      "stock_label": "2x4 ft 304 SS Sheet (1220 x 610 x 2 mm)",
+      "material": "stainless_304",
+      "thickness_mm": 2.0,
+      "process": "fiber_laser",
+      "sheet_width_mm": 1220.0,
+      "sheet_height_mm": 610.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 2.0,
+      "part_count": 1,
+      "bbox_utilization_pct": 27.09,
+      "placements": [
+        {
+          "plate_id": "d01_rear_sump_funnel_blank",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d01/d01_rear_sump_funnel_blank.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 360.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        }
+      ]
+    },
+    {
+      "sheet_id": "NEST-D01-G03-S01",
+      "stock_label": "2x4 ft 304 SS Sheet (1220 x 610 x 3 mm)",
+      "material": "stainless_304",
+      "thickness_mm": 3.0,
+      "process": "fiber_laser",
+      "sheet_width_mm": 1220.0,
+      "sheet_height_mm": 610.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 2.0,
+      "part_count": 1,
+      "bbox_utilization_pct": 23.56,
+      "placements": [
+        {
+          "plate_id": "d01_rear_potty_relief_grate",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d01/d01_rear_potty_relief_grate.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 320.0,
+          "placed_height_mm": 548.0,
+          "rotated_90": true
+        }
+      ]
+    },
+    {
+      "sheet_id": "NEST-D01-G04-S01",
+      "stock_label": "2x4 ft 5052-H32 Sheet (1220 x 610 x 3 mm)",
+      "material": "aluminum_5052",
+      "thickness_mm": 3.0,
+      "process": "fiber_laser",
+      "sheet_width_mm": 1220.0,
+      "sheet_height_mm": 610.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 2.0,
+      "part_count": 1,
+      "bbox_utilization_pct": 11.18,
+      "placements": [
+        {
+          "plate_id": "d01_carbon_plenum_baffle",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d01/d01_carbon_plenum_baffle.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 320.0,
+          "placed_height_mm": 260.0,
+          "rotated_90": false
+        }
+      ]
+    },
+    {
+      "sheet_id": "NEST-D01-G05-S01",
+      "stock_label": "5x5 ft European Baltic Birch (1525 x 1525 x 12 mm)",
+      "material": "baltic_birch_12mm_sealed",
+      "thickness_mm": 12.0,
+      "process": "cnc_router_1_4in_compression",
+      "sheet_width_mm": 1525.0,
+      "sheet_height_mm": 1525.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 6.35,
+      "part_count": 20,
+      "bbox_utilization_pct": 18.54,
+      "placements": [
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 2,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 578.35,
+          "y_mm": 12.0,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 3,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 12.0,
+          "y_mm": 56.85,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 4,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 578.35,
+          "y_mm": 56.85,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 5,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 12.0,
+          "y_mm": 101.7,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 6,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 578.35,
+          "y_mm": 101.7,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 7,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 12.0,
+          "y_mm": 146.55,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 8,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 578.35,
+          "y_mm": 146.55,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 9,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 12.0,
+          "y_mm": 191.4,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 10,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 578.35,
+          "y_mm": 191.4,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 11,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 12.0,
+          "y_mm": 236.25,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 12,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 578.35,
+          "y_mm": 236.25,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 13,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 12.0,
+          "y_mm": 281.1,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 14,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 578.35,
+          "y_mm": 281.1,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 15,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 12.0,
+          "y_mm": 325.95,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 16,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 578.35,
+          "y_mm": 325.95,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 17,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 12.0,
+          "y_mm": 370.8,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 18,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 578.35,
+          "y_mm": 370.8,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 19,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 12.0,
+          "y_mm": 415.65,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_tpe_birch_slat_core",
+          "instance_num": 20,
+          "dxf_path": "fabrication/d01/d01_tpe_birch_slat_core.dxf",
+          "x_mm": 578.35,
+          "y_mm": 415.65,
+          "placed_width_mm": 560.0,
+          "placed_height_mm": 38.5,
+          "rotated_90": false
+        }
+      ]
+    },
+    {
+      "sheet_id": "NEST-D01-G06-S01",
+      "stock_label": "4x4 ft Polycarbonate Half-Sheet (1220 x 1220 x 6 mm)",
+      "material": "polycarbonate_6mm",
+      "thickness_mm": 6.0,
+      "process": "cnc_router_1_4in_o_flute",
+      "sheet_width_mm": 1220.0,
+      "sheet_height_mm": 1220.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 6.35,
+      "part_count": 2,
+      "bbox_utilization_pct": 37.09,
+      "placements": [
+        {
+          "plate_id": "d01_rear_splash_guard_panel",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d01/d01_rear_splash_guard_panel.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 600.0,
+          "placed_height_mm": 460.0,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d01_rear_splash_guard_panel",
+          "instance_num": 2,
+          "dxf_path": "fabrication/d01/d01_rear_splash_guard_panel.dxf",
+          "x_mm": 12.0,
+          "y_mm": 478.35,
+          "placed_width_mm": 600.0,
+          "placed_height_mm": 460.0,
+          "rotated_90": false
+        }
+      ]
+    }
+  ]
+}
