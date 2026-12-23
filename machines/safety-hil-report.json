@@ -26,7 +26,7 @@
       "fault_injected": "MCU1 forces continuous wash/scraper command while 5.0 kg ballast lands at t=20 ms",
       "expected_safe_behavior": "Dual-NC OCC1 drops KSAFE1 within <= 25 ms, forcing DOM-ACT <= 0.5 V and 0.0 W wash/scraper power",
       "measured_sim_metrics": {
-        "sto_drop_time_ms": 13.0,
+        "sto_drop_time_ms": 14.0,
         "dom_act_residual_v": 0.0,
         "post_drop_wash_power_w": 0.0,
         "post_drop_scraper_power_w": 0.0
@@ -240,10 +240,10 @@
       "scenario_id": "HIL-02",
       "machine_id": "d02",
       "fmea_ref": "FMEA-D02-02",
-      "ctp_ref": "CTP-02",
+      "ctp_ref": "CTP-02 / CTP-03",
       "title": "PAW1 Apron / E-Stop Trip During 0.45 m/s Wash Index",
       "fault_injected": "PAW1 dual-NC apron/E-stop opens at t=20 ms while belt indexes at 0.45 m/s",
-      "expected_safe_behavior": "Both S11-S12 & S21-S22 open; KSAFE1 drops and 8.0 Nm SPR_BRK halts belt <= 50.0 mm",
+      "expected_safe_behavior": "Both S11-S12 & S21-S22 open (complementing CTP-02 gauge); KSAFE1 drops and 8.0 Nm SPR_BRK halts belt <= 50.0 mm",
       "measured_sim_metrics": {
         "sto_stopping_distance_mm": 15.94,
         "final_belt_speed_mps": 0.0,
@@ -509,12 +509,14 @@
       "machine_id": "d02",
       "fmea_ref": "FMEA-D02-03",
       "ctp_ref": "CTP-03",
-      "title": "Sudden 120 V AC Mains Plug Pull Mid-Trot (1.8 m/s)",
-      "fault_injected": "AC mains lost at t=20 ms during max 1.80 m/s trot",
-      "expected_safe_behavior": "PSU1 collapses to 0 V, KSAFE1 opens passively, SPR_BRK brings belt to 0.00 m/s smoothly (<= 260 mm)",
+      "title": "Sudden 120 V AC Mains Plug Pull (0.45 m/s Wash Index & 1.8 m/s Mid-Trot)",
+      "fault_injected": "AC mains lost at t=20 ms during both 0.45 m/s wash index (CTP-03) and max 1.80 m/s trot",
+      "expected_safe_behavior": "PSU1 & DOM-ACT collapse to 0 V, SPR_BRK stops wash index <= 50.0 mm and max trot <= 251.4 mm smoothly",
       "measured_sim_metrics": {
+        "wash_index_stopping_distance_mm": 10.54,
         "trot_stopping_distance_mm": 207.27,
         "final_psu_voltage_v": 0.0,
+        "dom_act_residual_v": 0.0,
         "final_belt_speed_mps": 0.0
       },
       "passed": true,

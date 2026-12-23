@@ -50,6 +50,10 @@ var _printable_kit: PrintableKitViewerScript
 var _camera_rig: CameraRigScript
 var _hud: HUDControllerScript
 var _stage: Node3D
+var _has_saved_live_cycle: bool = false
+var _saved_auto_cycle: bool = true
+var _saved_phase: String = "WALK"
+var _saved_faults: Dictionary = {}
 
 
 func _ready() -> void:
@@ -210,6 +214,36 @@ func _setup_studio_environment() -> void:
 	add_child(grid_mi)
 
 
+func _is_static_mode() -> bool:
+	return test_rig_mode or build_guide_mode or print_kit_mode
+
+
+func _enter_static_cycle_pause() -> void:
+	if not _has_saved_live_cycle:
+		_has_saved_live_cycle = true
+		_saved_auto_cycle = _cycle.auto_cycle
+		_saved_phase = _cycle.phase
+		_saved_faults = _cycle.faults.duplicate()
+	_cycle.set_auto_cycle(false)
+	for fkey in _cycle.faults.keys():
+		_cycle.set_fault(fkey, false)
+	_cycle.request_phase("IDLE")
+	_cycle.dog_present = false
+
+
+func _restore_live_cycle_if_needed() -> void:
+	if _is_static_mode() or not _has_saved_live_cycle:
+		return
+	_has_saved_live_cycle = false
+	for fkey in _saved_faults.keys():
+		_cycle.set_fault(fkey, bool(_saved_faults[fkey]))
+	var target_phase: String = _saved_phase
+	if target_phase.is_empty() or target_phase == "FAULT_STOP":
+		target_phase = "WALK" if _saved_auto_cycle else "IDLE"
+	_cycle.request_phase(target_phase)
+	_cycle.set_auto_cycle(_saved_auto_cycle)
+
+
 func _clear_all_build_guide_rigs() -> void:
 	for r in _rigs.values():
 		(r as MachineRigScript).set_build_guide_stage(false, [], [])
@@ -251,14 +285,13 @@ func select_machine(mid: String, snap_camera: bool = false) -> void:
 		if _active_build_guide_stages().is_empty():
 			build_guide_mode = false
 			_clear_all_build_guide_rigs()
+			_restore_live_cycle_if_needed()
 		else:
 			build_guide_stage_index = 0
-			_cycle.set_auto_cycle(false)
-			for fkey in _cycle.faults.keys():
-				_cycle.set_fault(fkey, false)
-			_cycle.request_phase("IDLE")
-			_cycle.dog_present = false
+			_enter_static_cycle_pause()
 			_apply_build_guide_stage()
+	elif not _is_static_mode():
+		_restore_live_cycle_if_needed()
 	_apply_layout()
 	var active_rig: MachineRigScript = _rigs[active_machine_id]
 	_airflow.set_origin(active_rig.position + active_rig.get_odor_origin_local())
@@ -286,6 +319,7 @@ func set_showroom_mode(enabled: bool, snap_camera: bool = false) -> void:
 			_test_rig.set_selected_fixture("")
 		if _printable_kit != null:
 			_printable_kit.set_selected_part("")
+		_restore_live_cycle_if_needed()
 	_apply_layout()
 	_reset_camera(snap_camera)
 	_sync_hud()
@@ -313,15 +347,12 @@ func set_test_rig_mode(enabled: bool, layout: String = "standalone", snap_camera
 			active_machine_id = "d05"
 			_cycle.configure_machine(machines_by_id["d05"])
 		# Pause live animal cycle and enforce Zero Live Dogs state while bench rig is mounted
-		_cycle.set_auto_cycle(false)
-		for fkey in _cycle.faults.keys():
-			_cycle.set_fault(fkey, false)
-		_cycle.request_phase("IDLE")
-		_cycle.dog_present = false
+		_enter_static_cycle_pause()
 		_test_rig.set_layout_mode(test_rig_layout)
 	else:
 		inspected_fixture_name = ""
 		_test_rig.set_selected_fixture("")
+		_restore_live_cycle_if_needed()
 	_apply_layout()
 	_reset_camera(snap_camera)
 	_sync_hud()
@@ -348,15 +379,12 @@ func set_build_guide_mode(enabled: bool, snap_camera: bool = false) -> void:
 		exploded_amount = 0.0
 		for r in _rigs.values():
 			(r as MachineRigScript).set_exploded(0.0)
-		_cycle.set_auto_cycle(false)
-		for fkey in _cycle.faults.keys():
-			_cycle.set_fault(fkey, false)
-		_cycle.request_phase("IDLE")
-		_cycle.dog_present = false
+		_enter_static_cycle_pause()
 		build_guide_stage_index = 0
 		_apply_build_guide_stage()
 	else:
 		_clear_all_build_guide_rigs()
+		_restore_live_cycle_if_needed()
 	_apply_layout()
 	_reset_camera(snap_camera)
 	_sync_hud()
@@ -386,17 +414,14 @@ func set_print_kit_mode(enabled: bool, snap_camera: bool = false) -> void:
 			(r as MachineRigScript).set_selected_part("")
 		if _test_rig != null:
 			_test_rig.set_selected_fixture("")
-		_cycle.set_auto_cycle(false)
-		for fkey in _cycle.faults.keys():
-			_cycle.set_fault(fkey, false)
-		_cycle.request_phase("IDLE")
-		_cycle.dog_present = false
+		_enter_static_cycle_pause()
 		if _printable_kit != null:
 			_printable_kit.set_exploded(exploded_amount)
 	else:
 		inspected_printable_name = ""
 		if _printable_kit != null:
 			_printable_kit.set_selected_part("")
+		_restore_live_cycle_if_needed()
 	_apply_layout()
 	_reset_camera(snap_camera)
 	_sync_hud()

@@ -320,6 +320,13 @@ def validate_sheet_nesting(
         raise SchemaValidationError(f"{src}: bench_measurements must remain []")
 
     pack = dxf_pack if dxf_pack is not None else loads_strict_json(root / "machines" / expected_machine_id / "dxf-pack.json")
+    if payload.get("display_name") != str(pack["display_name"]):
+        raise SchemaValidationError(f"{src}: display_name drifted from dxf-pack.json")
+    if payload.get("dxf_pack_source") != f"machines/{expected_machine_id}/dxf-pack.json":
+        raise SchemaValidationError(f"{src}: unexpected dxf_pack_source {payload.get('dxf_pack_source')!r}")
+    if payload.get("nesting_svg_path") != f"docs/nesting/{expected_machine_id}_stock_nesting.svg":
+        raise SchemaValidationError(f"{src}: unexpected nesting_svg_path {payload.get('nesting_svg_path')!r}")
+
     plates_by_id = {str(p["plate_id"]): p for p in pack["plates"]}
     expected_qty = {str(p["plate_id"]): int(p["qty"]) for p in pack["plates"]}
 
@@ -330,6 +337,7 @@ def validate_sheet_nesting(
         raise SchemaValidationError(f"{src}: total_sheet_count mismatch")
 
     actual_qty: dict[str, int] = {pid: 0 for pid in plates_by_id}
+    seen_instances: set[tuple[str, int]] = set()
     seen_sheet_ids: set[str] = set()
     total_instances = 0
     total_sheet_area = 0.0
@@ -343,12 +351,31 @@ def validate_sheet_nesting(
             raise SchemaValidationError(f"{src}: missing or duplicate sheet_id {sid!r}")
         seen_sheet_ids.add(sid)
 
+        sh_mat = str(sh.get("material", ""))
+        sh_thk = require_finite_num(sh.get("thickness_mm"), f"{src}.{sid}.thickness_mm")
+        cat_spec = STOCK_CATALOG.get((expected_machine_id, sh_mat, sh_thk))
+        if cat_spec is None:
+            raise SchemaValidationError(
+                f"{src}.{sid}: unknown (material, thickness_mm)={(sh_mat, sh_thk)!r} not in STOCK_CATALOG"
+            )
+
         sw = require_finite_num(sh.get("sheet_width_mm"), f"{src}.{sid}.sheet_width_mm")
         sh_h = require_finite_num(sh.get("sheet_height_mm"), f"{src}.{sid}.sheet_height_mm")
         margin = require_finite_num(sh.get("edge_margin_mm"), f"{src}.{sid}.edge_margin_mm")
         kerf = require_finite_num(sh.get("kerf_mm"), f"{src}.{sid}.kerf_mm")
         if sw <= 0 or sh_h <= 0 or margin < 0 or kerf <= 0:
             raise SchemaValidationError(f"{src}.{sid}: invalid sheet geometry or kerf")
+        if (
+            abs(sw - cat_spec.width_mm) > 1e-6
+            or abs(sh_h - cat_spec.height_mm) > 1e-6
+            or abs(margin - cat_spec.edge_margin_mm) > 1e-6
+            or abs(kerf - cat_spec.kerf_mm) > 1e-6
+            or sh.get("stock_label") != cat_spec.stock_label
+            or sh.get("process") != cat_spec.process
+        ):
+            raise SchemaValidationError(
+                f"{src}.{sid}: stock sheet spec drifted from STOCK_CATALOG for {(expected_machine_id, sh_mat, sh_thk)}"
+            )
 
         placements = sh.get("placements")
         if not isinstance(placements, list) or not placements:
@@ -359,11 +386,23 @@ def validate_sheet_nesting(
         rects: list[tuple[float, float, float, float, str]] = []
         used_area = 0.0
         for pl in placements:
+            if not isinstance(pl, dict):
+                raise SchemaValidationError(f"{src}.{sid}: placement entry must be an object")
             pid = str(pl.get("plate_id", ""))
             if pid not in plates_by_id:
                 raise SchemaValidationError(f"{src}.{sid}: unknown plate_id {pid!r}")
             pmeta = plates_by_id[pid]
-            if str(sh.get("material")) != str(pmeta["material"]) or abs(float(sh.get("thickness_mm", -1)) - float(pmeta["thickness_mm"])) > 1e-6:
+            if pl.get("dxf_path") != str(pmeta["dxf_path"]):
+                raise SchemaValidationError(
+                    f"{src}.{sid}.{pid}: dxf_path {pl.get('dxf_path')!r} != {pmeta['dxf_path']!r}"
+                )
+            inst_num = require_strict_int(pl.get("instance_num"), f"{src}.{sid}.{pid}.instance_num")
+            if not (1 <= inst_num <= expected_qty[pid]) or (pid, inst_num) in seen_instances:
+                raise SchemaValidationError(
+                    f"{src}.{sid}.{pid}: invalid or duplicate instance_num {inst_num} (expected unique 1..{expected_qty[pid]})"
+                )
+            seen_instances.add((pid, inst_num))
+            if sh_mat != str(pmeta["material"]) or abs(sh_thk - float(pmeta["thickness_mm"])) > 1e-6:
                 raise SchemaValidationError(f"{src}.{sid}: plate {pid} material/thickness mismatch with sheet")
 
             x0 = require_finite_num(pl.get("x_mm"), f"{src}.{sid}.{pid}.x_mm")

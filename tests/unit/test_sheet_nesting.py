@@ -102,13 +102,25 @@ class TestSheetNesting(unittest.TestCase):
         with self.assertRaises(SchemaValidationError):
             validate_sheet_nesting(missing_slat, "d02", REPO_ROOT)
 
-        # 5. Status boundary, hardware_status, currency, host path, bool-as-int
+        # 5. Status boundary, hardware_status, currency, host path, bool-as-int, and Review Important #5 checks
         for mutate in (
             lambda d: d["status_boundary"].__setitem__("manufacturing_release", True),
             lambda d: d.__setitem__("hardware_status", "measured"),
             lambda d: d["sheets"][0].__setitem__("stock_label", "Sheet ($85)"),
             lambda d: d["sheets"][0].__setitem__("stock_label", "/home/vscode/sheet.dxf"),
             lambda d: d.__setitem__("total_sheet_count", True),
+            lambda d: d["sheets"][0]["placements"].__setitem__(0, "not_a_dict"),
+            lambda d: d["sheets"][slat_sheet_idx]["placements"][1].__setitem__(
+                "instance_num", d["sheets"][slat_sheet_idx]["placements"][0]["instance_num"]
+            ),
+            lambda d: d["sheets"][0]["placements"][0].__setitem__("instance_num", 99),
+            lambda d: d["sheets"][0]["placements"][0].__setitem__("dxf_path", "fabrication/d02/wrong.dxf"),
+            lambda d: d["sheets"][0].__setitem__("kerf_mm", 0.001),
+            lambda d: d["sheets"][0].__setitem__("edge_margin_mm", 0.0),
+            lambda d: d["sheets"][0].__setitem__("sheet_width_mm", 9999.0),
+            lambda d: d["sheets"][0].__setitem__("process", "hand_scissors"),
+            lambda d: d.__setitem__("nesting_svg_path", "docs/nesting/wrong.svg"),
+            lambda d: d.__setitem__("dxf_pack_source", "machines/d02/wrong.json"),
         ):
             bad = copy.deepcopy(base)
             mutate(bad)

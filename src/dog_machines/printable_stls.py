@@ -35,6 +35,7 @@ from dog_machines.schemas import (
     validate_status_boundary,
 )
 from dog_machines.stl_to_glb import (
+    CHUNK_JSON,
     GLB_MAGIC,
     GLB_VERSION,
     PartSpec,
@@ -377,16 +378,49 @@ def _validate_printable_kit_glb(
     magic, version, total_len = struct.unpack_from("<III", glb_bytes, 0)
     if magic != GLB_MAGIC or version != GLB_VERSION or total_len != len(glb_bytes):
         raise SchemaValidationError(f"{src}: invalid glTF 2.0 header in {glb_path.name}")
-    json_len, _ = struct.unpack_from("<II", glb_bytes, 12)
+    json_len, chunk_type = struct.unpack_from("<II", glb_bytes, 12)
+    if chunk_type != CHUNK_JSON:
+        raise SchemaValidationError(
+            f"{src}: {glb_path.name} chunk 0 type 0x{chunk_type:08X} != JSON (0x{CHUNK_JSON:08X})"
+        )
+    if 20 + json_len > len(glb_bytes):
+        raise SchemaValidationError(f"{src}: {glb_path.name} JSON chunk exceeds file length")
     raw_json = glb_bytes[20 : 20 + json_len].decode("utf-8")
     if re.search(r"-0\.0(?![0-9])", raw_json):
         raise SchemaValidationError(f"{src}: {glb_path.name} contains IEEE -0.0 in JSON chunk")
     gltf = json.loads(raw_json)
-    mesh_nodes = {n["name"]: n for n in gltf.get("nodes", []) if "mesh" in n}
-    if tuple(mesh_nodes.keys()) != PRINTABLE_PART_NAMES:
+    nodes = gltf.get("nodes", [])
+    if not isinstance(nodes, list):
+        raise SchemaValidationError(f"{src}: {glb_path.name} nodes must be a list")
+
+    mesh_node_entries: list[tuple[int, dict[str, Any]]] = [
+        (idx, n) for idx, n in enumerate(nodes) if isinstance(n, dict) and "mesh" in n
+    ]
+    for _, node in mesh_node_entries:
+        if not isinstance(node.get("name"), str):
+            raise SchemaValidationError(f"{src}: {glb_path.name} mesh node missing string name")
+    mesh_node_names = tuple(node["name"] for _, node in mesh_node_entries)
+    if mesh_node_names != PRINTABLE_PART_NAMES:
         raise SchemaValidationError(
-            f"{src}: {glb_path.name} node order/set {tuple(mesh_nodes.keys())} != {PRINTABLE_PART_NAMES}"
+            f"{src}: {glb_path.name} node order/set {mesh_node_names} != {PRINTABLE_PART_NAMES}"
         )
+
+    # Verify default scene references root node 'printable_kit_root' containing all 8 mesh nodes
+    scene_idx = gltf.get("scene")
+    scenes = gltf.get("scenes", [])
+    if not isinstance(scene_idx, int) or isinstance(scene_idx, bool) or not isinstance(scenes, list) or not (0 <= scene_idx < len(scenes)):
+        raise SchemaValidationError(f"{src}: {glb_path.name} missing valid default scene")
+    scene_roots = scenes[scene_idx].get("nodes", [])
+    if not isinstance(scene_roots, list) or len(scene_roots) != 1 or not (0 <= scene_roots[0] < len(nodes)):
+        raise SchemaValidationError(f"{src}: {glb_path.name} default scene must reference single root node")
+    root_node = nodes[scene_roots[0]]
+    if not isinstance(root_node, dict) or root_node.get("name") != "printable_kit_root":
+        raise SchemaValidationError(f"{src}: {glb_path.name} root node must be named 'printable_kit_root'")
+    expected_child_indices = [idx for idx, _ in mesh_node_entries]
+    if root_node.get("children") != expected_child_indices:
+        raise SchemaValidationError(f"{src}: {glb_path.name} root children do not match 8 mesh nodes")
+
+    mesh_nodes = {node["name"]: node for _, node in mesh_node_entries}
     for spec in PRINTABLE_PART_SPECS:
         expected_trans = list(scad_mm_to_godot_m(spec.platter_offset_mm))
         actual_trans = mesh_nodes[spec.part_name].get("translation", [])

@@ -39,8 +39,8 @@ class TestPrintableStlPack(unittest.TestCase):
         raw_json = glb_bytes[20 : 20 + json_len].decode("utf-8")
         self.assertNotIn("-0.0,", raw_json)
         gltf = json.loads(raw_json)
-        mesh_nodes = {n["name"]: n for n in gltf["nodes"] if "mesh" in n}
-        self.assertEqual(tuple(mesh_nodes.keys()), PRINTABLE_PART_NAMES)
+        mesh_node_list = [n for n in gltf["nodes"] if "mesh" in n]
+        self.assertEqual(tuple(n["name"] for n in mesh_node_list), PRINTABLE_PART_NAMES)
         for p in manifest["parts"]:
             self.assertIn("platter_offset_mm", p)
             self.assertEqual(len(p["platter_offset_mm"]), 3)
@@ -139,6 +139,52 @@ class TestPrintableStlPack(unittest.TestCase):
             mutate(bad)
             with self.assertRaises(SchemaValidationError):
                 validate_printable_stl_pack(bad, REPO_ROOT)
+
+    def test_printable_kit_glb_validator_rejects_duplicate_nodes_and_corrupt_chunks(self) -> None:
+        import json
+        import struct
+        import tempfile
+        from dog_machines.printable_stls import _validate_printable_kit_glb
+        from dog_machines.stl_to_glb import CHUNK_BIN, CHUNK_JSON, GLB_MAGIC, GLB_VERSION
+
+        glb_bytes = (REPO_ROOT / "godot" / "assets" / "models" / "printable_stls_kit.glb").read_bytes()
+        json_len, _ = struct.unpack_from("<II", glb_bytes, 12)
+        gltf_orig = json.loads(glb_bytes[20 : 20 + json_len].decode("utf-8"))
+        bin_chunk = glb_bytes[20 + json_len :]
+
+        def _repack(doc: dict, json_chunk_type: int = CHUNK_JSON) -> bytes:
+            jb = bytearray(json.dumps(doc, separators=(",", ":")).encode("utf-8"))
+            while len(jb) % 4:
+                jb.extend(b" ")
+            total = 12 + 8 + len(jb) + len(bin_chunk)
+            return struct.pack("<III", GLB_MAGIC, GLB_VERSION, total) + struct.pack("<II", len(jb), json_chunk_type) + bytes(jb) + bin_chunk
+
+        with tempfile.TemporaryDirectory() as tmp:
+            # 1. Duplicate node name (9 mesh nodes collapsing to 8 unique names) must fail closed
+            dup_doc = copy.deepcopy(gltf_orig)
+            dup_doc["nodes"].append(copy.deepcopy(dup_doc["nodes"][1]))
+            dup_doc["nodes"][0]["children"].append(len(dup_doc["nodes"]) - 1)
+            dup_bytes = _repack(dup_doc)
+            p_dup = Path(tmp) / "dup.glb"
+            p_dup.write_bytes(dup_bytes)
+            with self.assertRaises(SchemaValidationError):
+                _validate_printable_kit_glb(p_dup, len(dup_bytes), "test_dup")
+
+            # 2. Wrong JSON chunk type must fail closed
+            bad_chunk = _repack(gltf_orig, json_chunk_type=CHUNK_BIN)
+            p_chunk = Path(tmp) / "bad_chunk.glb"
+            p_chunk.write_bytes(bad_chunk)
+            with self.assertRaises(SchemaValidationError):
+                _validate_printable_kit_glb(p_chunk, len(bad_chunk), "test_chunk")
+
+            # 3. Missing printable_kit_root in scene must fail closed
+            bad_root = copy.deepcopy(gltf_orig)
+            bad_root["nodes"][0]["name"] = "wrong_root"
+            bad_root_bytes = _repack(bad_root)
+            p_root = Path(tmp) / "bad_root.glb"
+            p_root.write_bytes(bad_root_bytes)
+            with self.assertRaises(SchemaValidationError):
+                _validate_printable_kit_glb(p_root, len(bad_root_bytes), "test_root")
 
 
 if __name__ == "__main__":

@@ -24,6 +24,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from dog_machines.bench_intake import _protocol_metric_specs
 from dog_machines.ledger import (
     loads_strict_json,
     repo_root_from_module,
@@ -50,6 +51,50 @@ EXPECTED_HIL_SCENARIO_IDS: tuple[str, ...] = (
     "HIL-07",
     "HIL-08",
 )
+
+EXPECTED_SCENARIO_META: dict[str, tuple[str, str, str]] = {
+    "HIL-01": ("d02", "FMEA-D02-01", "CTP-01"),
+    "HIL-02": ("d02", "FMEA-D02-02", "CTP-02 / CTP-03"),
+    "HIL-03": ("d02", "FMEA-D02-03", "CTP-03"),
+    "HIL-04": ("d02", "FMEA-D02-04", "CTP-04"),
+    "HIL-05": ("d02", "FMEA-D02-05", "CTP-05"),
+    "HIL-06": ("d02", "FMEA-D02-01", "CTP-01"),
+    "HIL-07": ("d05", "FMEA-D05-01", "CTP-01"),
+    "HIL-08": ("d05", "FMEA-D05-04", "CTP-06"),
+}
+
+
+def _load_hil_thresholds(repo_root: Path) -> dict[str, Any]:
+    """Load authoritative D02 & D05 HIL pass/fail limits from bench-prototype-pack.json & bench_intake."""
+    d02_pack = loads_strict_json(repo_root / "machines" / "d02" / "bench-prototype-pack.json")
+    d05_pack = loads_strict_json(repo_root / "machines" / "d05" / "bench-prototype-pack.json")
+    d02_specs = _protocol_metric_specs("d02", d02_pack)
+    d05_specs = _protocol_metric_specs("d05", d05_pack)
+
+    def _limit(specs: dict[str, list[dict[str, Any]]], ctp: str, mid: str) -> float:
+        for m in specs[ctp]:
+            if m["metric_id"] == mid:
+                return float(m["limit"])
+        raise SchemaValidationError(f"Missing threshold {ctp}.{mid}")
+
+    d02_drv = d02_pack["drive_and_safety_screening"]
+    d05_drv = d05_pack["drive_and_safety_screening"]
+    return {
+        "d02_pack": d02_pack,
+        "d05_pack": d05_pack,
+        "d02_sto_drop_limit_ms": min(
+            float(d02_drv["sto_relay_drop_target_ms"]),
+            _limit(d02_specs, "CTP-01", "sto_drop_time_ms"),
+        ),
+        "d02_dom_act_residual_max_v": _limit(d02_specs, "CTP-01", "dom_act_residual_v"),
+        "d02_wash_index_stop_limit_mm": _limit(d02_specs, "CTP-03", "sto_stopping_distance_mm"),
+        "d02_trot_stop_limit_mm": float(d02_drv["sto_max_trot_stopping_distance_mm"]),
+        "d02_thermal_cutoff_c": float(d02_drv["thermal_cutoff_c"]),
+        "d05_pedal_abuse_n": float(d05_drv["ctp01_pedal_abuse_load_n"]),
+        "d05_drum_rot_max_deg": _limit(d05_specs, "CTP-01", "drum_rotation_deg"),
+        "d05_drum_return_max_s": _limit(d05_specs, "CTP-03", "drum_return_time_s"),
+        "d05_eddy_thermal_limit_c": float(d05_drv["ctp06_thermal_limit_c"]),
+    }
 
 
 @dataclass
@@ -83,6 +128,7 @@ class D02PlantSim:
     scraper_power_w: float = 0.0
     sump_odor_ppm: float = 1.0
     mcu_wash_queue_blocked: bool = False
+    tfuse_trip_c: float = 39.6
     _brake_decel_mps2: float = 9.816  # 8.0 Nm / 0.05 m / 16.3 kg belt inertia
     _trot_mode: bool = False
 
@@ -132,13 +178,15 @@ class D02PlantSim:
         self.dom_act_voltage_v = self.psu_voltage_v if self.ksafe1_closed else 0.0
 
         # 5. Series 40 C mechanical bimetallic TFUSE1 on wash heater (independent of MCU thermistor)
-        if self.rinse_heater_temp_c >= 39.6:
+        if self.rinse_heater_temp_c >= self.tfuse_trip_c:
             self.tfuse1_closed = False
 
-        # 6. Actuator power strictly obeys hardware DOM-ACT & TFUSE1
+        # 6. Actuator power strictly obeys hardware DOM-ACT & TFUSE1; healthy MCU thermistor regulates <= 36 C
         if self.dom_act_voltage_v >= 18.0:
+            mcu_sensed_temp_c = 22.0 if self.mcu_thermistor_frozen else self.rinse_heater_temp_c
+            mcu_heater_allowed = mcu_sensed_temp_c < 36.0
             heater_demanded = self.heater_mosfet_shorted or (
-                self.mcu_force_wash_cmd and (not self.mcu_wash_queue_blocked)
+                self.mcu_force_wash_cmd and (not self.mcu_wash_queue_blocked) and mcu_heater_allowed
             )
             if heater_demanded and self.tfuse1_closed:
                 self.wash_power_w = 152.0  # 140 W rinse heater + 12 W NC solenoid
@@ -182,8 +230,8 @@ class D02PlantSim:
         }
 
 
-def _run_hil_01_frozen_mcu_occupancy() -> dict[str, Any]:
-    p = D02PlantSim()
+def _run_hil_01_frozen_mcu_occupancy(thresholds: dict[str, Any]) -> dict[str, Any]:
+    p = D02PlantSim(tfuse_trip_c=thresholds["d02_thermal_cutoff_c"] - 0.4)
     p.mcu_force_wash_cmd = True
     trace: list[dict[str, float]] = []
     trip_start_ms = 20
@@ -195,8 +243,9 @@ def _run_hil_01_frozen_mcu_occupancy() -> dict[str, Any]:
         if ms == trip_start_ms:
             p.dog_mass_kg = 5.0
         st = p.step_1ms()
-        if ms >= trip_start_ms and drop_ms is None and st["dom_act_v"] <= 0.5:
-            drop_ms = ms - trip_start_ms
+        if ms >= trip_start_ms and drop_ms is None and st["dom_act_v"] <= thresholds["d02_dom_act_residual_max_v"]:
+            # Inclusive elapsed ms since fault was injected before tick trip_start_ms
+            drop_ms = (ms - trip_start_ms) + 1
         if drop_ms is not None:
             max_wash_after_drop = max(max_wash_after_drop, p.wash_power_w)
             max_scraper_after_drop = max(max_scraper_after_drop, p.scraper_power_w)
@@ -204,7 +253,12 @@ def _run_hil_01_frozen_mcu_occupancy() -> dict[str, Any]:
             trace.append({"t_ms": float(ms), "dom_act_v": float(st["dom_act_v"]), "occupied": 1.0 if p.dog_mass_kg >= 4.0 else 0.0})
 
     assert drop_ms is not None
-    passed = drop_ms <= 25 and p.dom_act_voltage_v <= 0.5 and max_wash_after_drop == 0.0 and max_scraper_after_drop == 0.0
+    passed = (
+        drop_ms <= thresholds["d02_sto_drop_limit_ms"]
+        and p.dom_act_voltage_v <= thresholds["d02_dom_act_residual_max_v"]
+        and max_wash_after_drop == 0.0
+        and max_scraper_after_drop == 0.0
+    )
     return {
         "scenario_id": "HIL-01",
         "machine_id": "d02",
@@ -225,8 +279,8 @@ def _run_hil_01_frozen_mcu_occupancy() -> dict[str, Any]:
     }
 
 
-def _run_hil_02_paw1_estop_wash_index() -> dict[str, Any]:
-    p = D02PlantSim()
+def _run_hil_02_paw1_estop_wash_index(thresholds: dict[str, Any]) -> dict[str, Any]:
+    p = D02PlantSim(tfuse_trip_c=thresholds["d02_thermal_cutoff_c"] - 0.4)
     p.mcu_force_belt_cmd = True
     p.belt_speed_mps = 0.45
     trip_ms = 20
@@ -248,15 +302,19 @@ def _run_hil_02_paw1_estop_wash_index() -> dict[str, Any]:
             )
 
     stop_dist_mm = round(p.belt_travel_mm - travel_at_trip, 2)
-    passed = stop_dist_mm <= 50.0 and p.belt_speed_mps == 0.0 and p.dom_act_voltage_v == 0.0
+    passed = (
+        stop_dist_mm <= thresholds["d02_wash_index_stop_limit_mm"]
+        and p.belt_speed_mps == 0.0
+        and p.dom_act_voltage_v <= thresholds["d02_dom_act_residual_max_v"]
+    )
     return {
         "scenario_id": "HIL-02",
         "machine_id": "d02",
         "fmea_ref": "FMEA-D02-02",
-        "ctp_ref": "CTP-02",
+        "ctp_ref": "CTP-02 / CTP-03",
         "title": "PAW1 Apron / E-Stop Trip During 0.45 m/s Wash Index",
         "fault_injected": "PAW1 dual-NC apron/E-stop opens at t=20 ms while belt indexes at 0.45 m/s",
-        "expected_safe_behavior": "Both S11-S12 & S21-S22 open; KSAFE1 drops and 8.0 Nm SPR_BRK halts belt <= 50.0 mm",
+        "expected_safe_behavior": "Both S11-S12 & S21-S22 open (complementing CTP-02 gauge); KSAFE1 drops and 8.0 Nm SPR_BRK halts belt <= 50.0 mm",
         "measured_sim_metrics": {
             "sto_stopping_distance_mm": stop_dist_mm,
             "final_belt_speed_mps": round(p.belt_speed_mps, 3),
@@ -268,31 +326,55 @@ def _run_hil_02_paw1_estop_wash_index() -> dict[str, Any]:
     }
 
 
-def _run_hil_03_mains_loss_mid_trot() -> dict[str, Any]:
-    p = D02PlantSim(_trot_mode=True)
-    p.mcu_force_belt_cmd = True
-    p.belt_speed_mps = 1.80
+def _run_hil_03_mains_loss_mid_trot(thresholds: dict[str, Any]) -> dict[str, Any]:
+    # 1. CTP-03 wash-index regime: mains plug pull from 0.45 m/s wash index (<= 50.0 mm limit)
+    pw = D02PlantSim(_trot_mode=False, tfuse_trip_c=thresholds["d02_thermal_cutoff_c"] - 0.4)
+    pw.mcu_force_belt_cmd = True
+    pw.belt_speed_mps = 0.45
     trip_ms = 20
-    travel_at_trip = 0.0
+    wash_travel_at_trip = 0.0
+    for ms in range(1, 151):
+        if ms == trip_ms:
+            pw.ac_mains_ok = False
+            wash_travel_at_trip = pw.belt_travel_mm
+        pw.step_1ms()
+    wash_stop_mm = round(pw.belt_travel_mm - wash_travel_at_trip, 2)
+
+    # 2. Worst-case mid-trot regime: mains plug pull at 1.80 m/s (<= sto_max_trot_stopping_distance_mm)
+    pt = D02PlantSim(_trot_mode=True, tfuse_trip_c=thresholds["d02_thermal_cutoff_c"] - 0.4)
+    pt.mcu_force_belt_cmd = True
+    pt.belt_speed_mps = 1.80
+    trot_travel_at_trip = 0.0
     for ms in range(1, 351):
         if ms == trip_ms:
-            p.ac_mains_ok = False
-            travel_at_trip = p.belt_travel_mm
-        p.step_1ms()
-    trot_stop_mm = round(p.belt_travel_mm - travel_at_trip, 2)
-    passed = p.psu_voltage_v == 0.0 and p.dom_act_voltage_v == 0.0 and p.belt_speed_mps == 0.0 and trot_stop_mm <= 260.0
+            pt.ac_mains_ok = False
+            trot_travel_at_trip = pt.belt_travel_mm
+        pt.step_1ms()
+    trot_stop_mm = round(pt.belt_travel_mm - trot_travel_at_trip, 2)
+    passed = (
+        pw.psu_voltage_v == 0.0
+        and pt.psu_voltage_v == 0.0
+        and pw.dom_act_voltage_v <= thresholds["d02_dom_act_residual_max_v"]
+        and pt.dom_act_voltage_v <= thresholds["d02_dom_act_residual_max_v"]
+        and pw.belt_speed_mps == 0.0
+        and pt.belt_speed_mps == 0.0
+        and wash_stop_mm <= thresholds["d02_wash_index_stop_limit_mm"]
+        and trot_stop_mm <= thresholds["d02_trot_stop_limit_mm"]
+    )
     return {
         "scenario_id": "HIL-03",
         "machine_id": "d02",
         "fmea_ref": "FMEA-D02-03",
         "ctp_ref": "CTP-03",
-        "title": "Sudden 120 V AC Mains Plug Pull Mid-Trot (1.8 m/s)",
-        "fault_injected": "AC mains lost at t=20 ms during max 1.80 m/s trot",
-        "expected_safe_behavior": "PSU1 collapses to 0 V, KSAFE1 opens passively, SPR_BRK brings belt to 0.00 m/s smoothly (<= 260 mm)",
+        "title": "Sudden 120 V AC Mains Plug Pull (0.45 m/s Wash Index & 1.8 m/s Mid-Trot)",
+        "fault_injected": "AC mains lost at t=20 ms during both 0.45 m/s wash index (CTP-03) and max 1.80 m/s trot",
+        "expected_safe_behavior": "PSU1 & DOM-ACT collapse to 0 V, SPR_BRK stops wash index <= 50.0 mm and max trot <= 251.4 mm smoothly",
         "measured_sim_metrics": {
+            "wash_index_stopping_distance_mm": wash_stop_mm,
             "trot_stopping_distance_mm": trot_stop_mm,
-            "final_psu_voltage_v": round(p.psu_voltage_v, 2),
-            "final_belt_speed_mps": round(p.belt_speed_mps, 3),
+            "final_psu_voltage_v": round(max(pw.psu_voltage_v, pt.psu_voltage_v), 2),
+            "dom_act_residual_v": round(max(pw.dom_act_voltage_v, pt.dom_act_voltage_v), 2),
+            "final_belt_speed_mps": round(max(pw.belt_speed_mps, pt.belt_speed_mps), 3),
         },
         "passed": passed,
         "hardware_status": "unmeasured",
@@ -300,20 +382,20 @@ def _run_hil_03_mains_loss_mid_trot() -> dict[str, Any]:
     }
 
 
-def _run_hil_04_heater_short_tfuse1() -> dict[str, Any]:
-    p = D02PlantSim()
+def _run_hil_04_heater_short_tfuse1(thresholds: dict[str, Any]) -> dict[str, Any]:
+    p = D02PlantSim(tfuse_trip_c=thresholds["d02_thermal_cutoff_c"] - 0.4)
     p.heater_mosfet_shorted = True
     p.mcu_thermistor_frozen = True
     trip_temp_c: float | None = None
-    trip_time_s: float | None = None
+    trip_ms: int | None = None
     trace: list[dict[str, float]] = []
 
     for ms in range(1, 8001):
         st = p.step_1ms()
         if trip_temp_c is None and not st["tfuse1_closed"]:
             trip_temp_c = float(st["temp_c"])
-            trip_time_s = round(ms / 1000.0, 3)
-        if ms % 200 == 0 or (trip_temp_c is not None and ms == int((trip_time_s or 0) * 1000)):
+            trip_ms = ms
+        if ms % 200 == 0 or (trip_ms is not None and ms == trip_ms):
             trace.append(
                 {
                     "t_s": round(ms / 1000.0, 2),
@@ -322,8 +404,8 @@ def _run_hil_04_heater_short_tfuse1() -> dict[str, Any]:
                 }
             )
 
-    assert trip_temp_c is not None and trip_time_s is not None
-    passed = trip_temp_c <= 40.0 and (not p.tfuse1_closed) and p.wash_power_w == 0.0
+    assert trip_temp_c is not None and trip_ms is not None
+    passed = trip_temp_c <= thresholds["d02_thermal_cutoff_c"] and (not p.tfuse1_closed) and p.wash_power_w == 0.0
     return {
         "scenario_id": "HIL-04",
         "machine_id": "d02",
@@ -334,7 +416,7 @@ def _run_hil_04_heater_short_tfuse1() -> dict[str, Any]:
         "expected_safe_behavior": "Series mechanical bimetallic TFUSE1 snaps open <= 40.0 C, cutting WASH_V power to 0.0 W",
         "measured_sim_metrics": {
             "thermal_cutoff_trip_c": round(trip_temp_c, 2),
-            "trip_elapsed_s": trip_time_s,
+            "trip_elapsed_s": round(trip_ms / 1000.0, 3),
             "post_trip_wash_power_w": round(p.wash_power_w, 2),
         },
         "passed": passed,
@@ -490,12 +572,13 @@ def _run_hil_08_d05_torsion_return_and_eddy_thermal(d05_pack: dict[str, Any]) ->
 
 def run_all_hil_scenarios(repo_root: Path | None = None) -> dict[str, Any]:
     root = repo_root or repo_root_from_module()
-    d05_pack = loads_strict_json(root / "machines" / "d05" / "bench-prototype-pack.json")
+    thresholds = _load_hil_thresholds(root)
+    d05_pack = thresholds["d05_pack"]
     scenarios = [
-        _run_hil_01_frozen_mcu_occupancy(),
-        _run_hil_02_paw1_estop_wash_index(),
-        _run_hil_03_mains_loss_mid_trot(),
-        _run_hil_04_heater_short_tfuse1(),
+        _run_hil_01_frozen_mcu_occupancy(thresholds),
+        _run_hil_02_paw1_estop_wash_index(thresholds),
+        _run_hil_03_mains_loss_mid_trot(thresholds),
+        _run_hil_04_heater_short_tfuse1(thresholds),
         _run_hil_05_blower_stall_odor_fault(),
         _run_hil_06_single_channel_cross_fault(),
         _run_hil_07_d05_pedal_abuse_lockout(d05_pack),
@@ -521,6 +604,8 @@ def run_all_hil_scenarios(repo_root: Path | None = None) -> dict[str, Any]:
 
 def validate_hil_report(payload: dict[str, Any], repo_root: Path | None = None) -> dict[str, Any]:
     """Fail-closed validation of safety-hil-report.json thresholds & honest boundaries."""
+    root = repo_root or repo_root_from_module()
+    thresholds = _load_hil_thresholds(root)
     src = "machines/safety-hil-report.json"
     if not isinstance(payload, dict):
         raise SchemaValidationError(f"{src}: payload must be a JSON object")
@@ -549,6 +634,10 @@ def validate_hil_report(payload: dict[str, Any], repo_root: Path | None = None) 
         raise SchemaValidationError(f"{src}: passed_count must equal {len(EXPECTED_HIL_SCENARIO_IDS)}")
     if payload.get("overall_simulation_verdict") != "ALL_8_SIMULATED_PASS":
         raise SchemaValidationError(f"{src}: unexpected verdict {payload.get('overall_simulation_verdict')!r}")
+
+    for idx, sc in enumerate(scenarios):
+        if not isinstance(sc, dict):
+            raise SchemaValidationError(f"{src}.scenarios[{idx}]: scenario entry must be a JSON object")
     if tuple(s.get("scenario_id") for s in scenarios) != EXPECTED_HIL_SCENARIO_IDS:
         raise SchemaValidationError(f"{src}: scenario_id sequence mismatch")
 
@@ -558,49 +647,86 @@ def validate_hil_report(payload: dict[str, Any], repo_root: Path | None = None) 
             raise SchemaValidationError(f"{src}.{sid}: hardware_status must remain 'unmeasured'")
         if sc.get("passed") is not True:
             raise SchemaValidationError(f"{src}.{sid}: scenario failed")
+        exp_mid, exp_fmea, exp_ctp = EXPECTED_SCENARIO_META[sid]
+        if sc.get("machine_id") != exp_mid or sc.get("fmea_ref") != exp_fmea or sc.get("ctp_ref") != exp_ctp:
+            raise SchemaValidationError(
+                f"{src}.{sid}: metadata mismatch ({sc.get('machine_id')}, {sc.get('fmea_ref')}, {sc.get('ctp_ref')}) != {(exp_mid, exp_fmea, exp_ctp)}"
+            )
+        if not isinstance(sc.get("measured_sim_metrics"), dict):
+            raise SchemaValidationError(f"{src}.{sid}: measured_sim_metrics must be a JSON object")
 
-    # Independent safety-invariant checks matching bench_intake & bench-prototype-pack limits
+    # Independent safety-invariant checks sourced from bench-prototype-pack.json & bench_intake.py
+    max_drop_ms = thresholds["d02_sto_drop_limit_ms"]
+    max_res_v = thresholds["d02_dom_act_residual_max_v"]
+    max_wash_stop = thresholds["d02_wash_index_stop_limit_mm"]
+    max_trot_stop = thresholds["d02_trot_stop_limit_mm"]
+    max_thermal_c = thresholds["d02_thermal_cutoff_c"]
+
     m1 = by_id["HIL-01"]["measured_sim_metrics"]
-    if require_finite_num(m1.get("sto_drop_time_ms"), "HIL-01.sto_drop_time_ms") > 25.0:
-        raise SchemaValidationError("HIL-01: sto_drop_time_ms > 25.0 ms")
-    if require_finite_num(m1.get("dom_act_residual_v"), "HIL-01.dom_act_residual_v") > 0.5:
-        raise SchemaValidationError("HIL-01: dom_act_residual_v > 0.5 V")
+    if require_finite_num(m1.get("sto_drop_time_ms"), "HIL-01.sto_drop_time_ms") > max_drop_ms:
+        raise SchemaValidationError(f"HIL-01: sto_drop_time_ms > {max_drop_ms} ms")
+    if require_finite_num(m1.get("dom_act_residual_v"), "HIL-01.dom_act_residual_v") > max_res_v:
+        raise SchemaValidationError(f"HIL-01: dom_act_residual_v > {max_res_v} V")
     if require_finite_num(m1.get("post_drop_wash_power_w"), "HIL-01.wash_w") > 0.0:
         raise SchemaValidationError("HIL-01: wash power non-zero after STO drop")
+    if require_finite_num(m1.get("post_drop_scraper_power_w"), "HIL-01.scraper_w") > 0.0:
+        raise SchemaValidationError("HIL-01: scraper power non-zero after STO drop")
 
     m2 = by_id["HIL-02"]["measured_sim_metrics"]
-    if require_finite_num(m2.get("sto_stopping_distance_mm"), "HIL-02.sto_stopping_distance_mm") > 50.0:
-        raise SchemaValidationError("HIL-02: sto_stopping_distance_mm > 50.0 mm")
+    if require_finite_num(m2.get("sto_stopping_distance_mm"), "HIL-02.sto_stopping_distance_mm") > max_wash_stop:
+        raise SchemaValidationError(f"HIL-02: sto_stopping_distance_mm > {max_wash_stop} mm")
+    if require_finite_num(m2.get("final_belt_speed_mps"), "HIL-02.final_belt_speed_mps") > 0.0:
+        raise SchemaValidationError("HIL-02: final_belt_speed_mps non-zero after PAW1 stop")
+    if require_finite_num(m2.get("dom_act_residual_v"), "HIL-02.dom_act_residual_v") > max_res_v:
+        raise SchemaValidationError(f"HIL-02: dom_act_residual_v > {max_res_v} V")
 
     m3 = by_id["HIL-03"]["measured_sim_metrics"]
+    if require_finite_num(m3.get("wash_index_stopping_distance_mm"), "HIL-03.wash_stop_mm") > max_wash_stop:
+        raise SchemaValidationError(f"HIL-03: wash_index_stopping_distance_mm > {max_wash_stop} mm")
+    if require_finite_num(m3.get("trot_stopping_distance_mm"), "HIL-03.trot_stop_mm") > max_trot_stop:
+        raise SchemaValidationError(f"HIL-03: trot_stopping_distance_mm > {max_trot_stop} mm")
     if require_finite_num(m3.get("final_psu_voltage_v"), "HIL-03.psu_v") > 0.1:
         raise SchemaValidationError("HIL-03: PSU voltage non-zero after AC loss")
+    if require_finite_num(m3.get("dom_act_residual_v"), "HIL-03.dom_act_residual_v") > max_res_v:
+        raise SchemaValidationError(f"HIL-03: dom_act_residual_v > {max_res_v} V")
+    if require_finite_num(m3.get("final_belt_speed_mps"), "HIL-03.final_belt_speed_mps") > 0.0:
+        raise SchemaValidationError("HIL-03: final_belt_speed_mps non-zero after AC loss")
 
     m4 = by_id["HIL-04"]["measured_sim_metrics"]
-    if require_finite_num(m4.get("thermal_cutoff_trip_c"), "HIL-04.thermal_cutoff_trip_c") > 40.0:
-        raise SchemaValidationError("HIL-04: thermal_cutoff_trip_c > 40.0 C")
+    if require_finite_num(m4.get("thermal_cutoff_trip_c"), "HIL-04.thermal_cutoff_trip_c") > max_thermal_c:
+        raise SchemaValidationError(f"HIL-04: thermal_cutoff_trip_c > {max_thermal_c} C")
     if require_finite_num(m4.get("post_trip_wash_power_w"), "HIL-04.wash_w") > 0.0:
         raise SchemaValidationError("HIL-04: wash power non-zero after TFUSE1 trip")
 
     m5 = by_id["HIL-05"]["measured_sim_metrics"]
     if m5.get("wash_queue_blocked") is not True:
         raise SchemaValidationError("HIL-05: blower stall must block wash queue")
+    if require_finite_num(m5.get("blocked_wash_power_w"), "HIL-05.wash_w") > 0.0:
+        raise SchemaValidationError("HIL-05: wash power non-zero during blower stall")
+    if require_finite_num(m5.get("sump_odor_5s_ppm"), "HIL-05.odor_ppm") >= 10.0:
+        raise SchemaValidationError("HIL-05: sump_odor_5s_ppm reached >= 10.0 ppm")
 
     m6 = by_id["HIL-06"]["measured_sim_metrics"]
-    if m6.get("cross_fault_latched") is not True or require_finite_num(m6.get("dom_act_residual_v"), "HIL-06.v") > 0.5:
+    if m6.get("cross_fault_latched") is not True or require_finite_num(m6.get("dom_act_residual_v"), "HIL-06.v") > max_res_v:
         raise SchemaValidationError("HIL-06: cross-fault latch failed to hold DOM-ACT at 0 V")
+    if require_finite_num(m6.get("post_exit_wash_power_w"), "HIL-06.wash_w") > 0.0:
+        raise SchemaValidationError("HIL-06: wash power non-zero after cross-fault lockout")
 
     m7 = by_id["HIL-07"]["measured_sim_metrics"]
-    if require_finite_num(m7.get("electrical_power_w"), "HIL-07.w") != 0.0 or require_finite_num(m7.get("drum_rotation_deg"), "HIL-07.deg") > 1.0:
-        raise SchemaValidationError("HIL-07: D05 lockout exceeded 1.0 deg or 0 W")
+    if (
+        require_finite_num(m7.get("electrical_power_w"), "HIL-07.w") != 0.0
+        or require_finite_num(m7.get("pedal_abuse_force_n"), "HIL-07.n") < thresholds["d05_pedal_abuse_n"]
+        or require_finite_num(m7.get("drum_rotation_deg"), "HIL-07.deg") > thresholds["d05_drum_rot_max_deg"]
+    ):
+        raise SchemaValidationError("HIL-07: D05 lockout failed 0 W / 150 N / <= 1.0 deg invariant")
 
     m8 = by_id["HIL-08"]["measured_sim_metrics"]
     if require_finite_num(m8.get("electrical_power_w"), "HIL-08.w") != 0.0:
         raise SchemaValidationError("HIL-08: D05 electrical_power_w must be 0.0 W")
-    if require_finite_num(m8.get("drum_return_time_s"), "HIL-08.return_s") > 0.5:
-        raise SchemaValidationError("HIL-08: drum_return_time_s > 0.5 s")
-    if require_finite_num(m8.get("eddy_disc_peak_temp_c"), "HIL-08.temp_c") > 45.0:
-        raise SchemaValidationError("HIL-08: eddy_disc_peak_temp_c > 45.0 C")
+    if require_finite_num(m8.get("drum_return_time_s"), "HIL-08.return_s") > thresholds["d05_drum_return_max_s"]:
+        raise SchemaValidationError(f"HIL-08: drum_return_time_s > {thresholds['d05_drum_return_max_s']} s")
+    if require_finite_num(m8.get("eddy_disc_peak_temp_c"), "HIL-08.temp_c") > thresholds["d05_eddy_thermal_limit_c"]:
+        raise SchemaValidationError(f"HIL-08: eddy_disc_peak_temp_c > {thresholds['d05_eddy_thermal_limit_c']} C")
 
     return payload
 
@@ -618,8 +744,9 @@ def render_hil_timing_svg(report: dict[str, Any]) -> str:
         '<text x="32" y="60" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">All 8/8 HIL scenarios SIMULATED PASS | Simulation model only (hardware_status=unmeasured, physical_operation_authorized=false)</text>',
     ]
 
+    hil1_drop = float(by_id["HIL-01"]["measured_sim_metrics"]["sto_drop_time_ms"])
     panels = [
-        ("HIL-01", 24, 92, 626, 272, "HIL-01: Frozen MCU Wash + 5 kg Dog Entry (t=20 ms)", "DOM-ACT Voltage (0-24 V)", "t_ms", 80.0, "dom_act_v", 26.0, "#38bdf8", "OCC1 trip -> 14 ms KSAFE1 drop (<= 25 ms spec)"),
+        ("HIL-01", 24, 92, 626, 272, "HIL-01: Frozen MCU Wash + 5 kg Dog Entry (t=20 ms)", "DOM-ACT Voltage (0-24 V)", "t_ms", 80.0, "dom_act_v", 26.0, "#38bdf8", f"OCC1 trip -> {hil1_drop:.0f} ms KSAFE1 drop (<= 25 ms spec)"),
         ("HIL-02", 670, 92, 626, 272, "HIL-02: PAW1 E-Stop During 0.45 m/s Wash Index", "Belt Speed (0-0.50 m/s)", "t_ms", 100.0, "belt_mps", 0.52, "#22c55e", f"8.0 Nm SPR_BRK stop: {by_id['HIL-02']['measured_sim_metrics']['sto_stopping_distance_mm']} mm (<= 50 mm cap)"),
         ("HIL-04", 24, 384, 626, 272, "HIL-04: Shorted Heater + Frozen Thermistor (TFUSE1)", "Heater Block Temp (20-45 C)", "t_s", 8.0, "temp_c", 45.0, "#ef4444", f"TFUSE1 snaps open at {by_id['HIL-04']['measured_sim_metrics']['thermal_cutoff_trip_c']} C (<= 40 C limit)"),
         ("HIL-06", 670, 384, 626, 272, "HIL-06: Welded OCC1 Ch1 Cross-Fault Lockout", "DOM-ACT Voltage (0-24 V)", "t_ms", 100.0, "dom_act_v", 26.0, "#f59e0b", "t=20 ms mismatch latches 0 V; stays locked at t=60 ms exit"),

@@ -572,7 +572,8 @@ func _process(_dt: float) -> bool:
 	)
 	if _main_node.has_method("set_build_guide_mode") and _main_node.has_method("set_print_kit_mode"):
 		_main_node._switch_to_single_machine("d02", true)
-		_main_node._cycle.request_phase("WASH_AND_DRY")
+		_main_node._cycle.set_auto_cycle(true)
+		_main_node._cycle.request_phase("WALK")
 		_main_node.set_build_guide_mode(true, true)
 		_assert_true(_main_node.build_guide_mode, "Build Guide mode active on D02")
 		_assert_true(not _main_node.showroom_mode and not _main_node.test_rig_mode and not _main_node.print_kit_mode, "Build Guide mutually exclusive with other modes")
@@ -607,12 +608,38 @@ func _process(_dt: float) -> bool:
 		_assert_true(pk_txt.contains("100%"), "Print Kit HUD displays 100% infill")
 		_assert_true(pk_txt.contains("+4.0 mm"), "Print Kit HUD displays +4.0 mm FDM-vs-CNC latch clevis note")
 
-		# Transition Print Kit -> Single D02 restores rig cleanly (no ghost materials, dog active)
+		# Transition Print Kit -> Single D02 restores rig cleanly (no ghost materials, dog active & stays visible!)
 		_main_node._switch_to_single_machine("d02", true)
 		_assert_true(not _main_node.print_kit_mode and not _main_node.build_guide_mode, "Returned to Single Machine mode cleanly")
 		_assert_true(not _main_node._printable_kit.visible, "PrintableKitViewer hidden on exit")
 		_assert_true(_main_node._rigs["d02"].visible, "D02 rig visible again")
 		_assert_true(_main_node._rigs["d02"].is_animated_dog_active(), "D02 animated dog restored cleanly")
+		# Critical #1 regression test: step _process() >= 1.2 s after exiting static modes and prove dog stays visible & auto_cycle restored
+		for _step_i in range(12):
+			_main_node._process(0.1)
+		_assert_true(_main_node._cycle.dog_present, "Critical #1: exiting Print Kit -> Single must restore _cycle.dog_present=true")
+		_assert_true(_main_node._cycle.auto_cycle, "Critical #1: exiting Print Kit -> Single must restore _cycle.auto_cycle=true")
+		_assert_true(_main_node._rigs["d02"]._dog_anim.visible, "Critical #1: DogAnimator must remain visible after 1.2 s post-exit")
+
+		# Direct toggle exits: Build Guide -> off, chained Build Guide -> Print Kit -> off, and Test Rig -> off
+		_main_node.set_build_guide_mode(true, true)
+		_main_node.set_build_guide_mode(false, true)
+		for _step_i in range(12):
+			_main_node._process(0.1)
+		_assert_true(_main_node._cycle.dog_present and _main_node._rigs["d02"]._dog_anim.visible, "Critical #1: toggling Build Guide off restores visible dog")
+
+		_main_node.set_build_guide_mode(true, true)
+		_main_node.set_print_kit_mode(true, true)
+		_main_node.set_print_kit_mode(false, true)
+		for _step_i in range(12):
+			_main_node._process(0.1)
+		_assert_true(_main_node._cycle.dog_present and _main_node._rigs["d02"]._dog_anim.visible, "Critical #1: chained Build Guide -> Print Kit -> off restores visible dog")
+
+		_main_node.set_test_rig_mode(true, "d02_overlay", true)
+		_main_node.set_test_rig_mode(false, "standalone", true)
+		for _step_i in range(12):
+			_main_node._process(0.1)
+		_assert_true(_main_node._cycle.dog_present and _main_node._rigs["d02"]._dog_anim.visible, "Critical #1: toggling Test Rig off restores visible dog")
 
 	_main_node.queue_free()
 	_finish()
