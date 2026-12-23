@@ -1,0 +1,488 @@
+{
+  "schema": "dog-walk-potty-machines/sheet-nesting/1",
+  "schema_version": 1,
+  "machine_id": "d02",
+  "code": "D02",
+  "display_name": "D02 Under-Deck Washdown Belt (Home Flagship)",
+  "dxf_pack_source": "machines/d02/dxf-pack.json",
+  "nesting_svg_path": "docs/nesting/d02_stock_nesting.svg",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "hardware_status": "unmeasured",
+  "bench_measurements": [],
+  "total_sheet_count": 7,
+  "total_part_instances": 36,
+  "overall_bbox_utilization_pct": 25.82,
+  "sheets": [
+    {
+      "sheet_id": "NEST-D02-G01-S01",
+      "stock_label": "4x8 ft 6061-T6 Sheet (2440 x 1220 x 6 mm)",
+      "material": "aluminum_6061_t6",
+      "thickness_mm": 6.0,
+      "process": "waterjet_or_cnc_mill",
+      "sheet_width_mm": 2440.0,
+      "sheet_height_mm": 1220.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 2.0,
+      "part_count": 2,
+      "bbox_utilization_pct": 21.04,
+      "placements": [
+        {
+          "plate_id": "d02_side_chassis_plate",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d02/d02_side_chassis_plate.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 1350.0,
+          "placed_height_mm": 232.0,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d02_side_chassis_plate",
+          "instance_num": 2,
+          "dxf_path": "fabrication/d02/d02_side_chassis_plate.dxf",
+          "x_mm": 12.0,
+          "y_mm": 246.0,
+          "placed_width_mm": 1350.0,
+          "placed_height_mm": 232.0,
+          "rotated_90": false
+        }
+      ]
+    },
+    {
+      "sheet_id": "NEST-D02-G02-S01",
+      "stock_label": "4x8 ft 304 SS Sheet (2440 x 1220 x 2 mm)",
+      "material": "stainless_304",
+      "thickness_mm": 2.0,
+      "process": "fiber_laser",
+      "sheet_width_mm": 2440.0,
+      "sheet_height_mm": 1220.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 2.0,
+      "part_count": 1,
+      "bbox_utilization_pct": 27.43,
+      "placements": [
+        {
+          "plate_id": "d02_sump_drip_pan",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d02/d02_sump_drip_pan.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 1260.0,
+          "placed_height_mm": 648.0,
+          "rotated_90": false
+        }
+      ]
+    },
+    {
+      "sheet_id": "NEST-D02-G03-S01",
+      "stock_label": "2x4 ft POM-C Plate (1220 x 610 x 14 mm)",
+      "material": "pom_c_acetal",
+      "thickness_mm": 14.0,
+      "process": "cnc_router_1_4in_endmill",
+      "sheet_width_mm": 1220.0,
+      "sheet_height_mm": 610.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 6.35,
+      "part_count": 29,
+      "bbox_utilization_pct": 76.38,
+      "placements": [
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 2,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 53.35,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 3,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 94.7,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 4,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 136.05,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 5,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 177.4,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 6,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 218.75,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 7,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 260.1,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 8,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 301.45,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 9,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 342.8,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 10,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 384.15,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 11,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 425.5,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 12,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 466.85,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 13,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 508.2,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 14,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 549.55,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 15,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 590.9,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 16,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 632.25,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 17,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 673.6,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 18,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 714.95,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 19,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 756.3,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 20,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 797.65,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 21,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 839.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 22,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 880.35,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 23,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 921.7,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 24,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 963.05,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 25,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 1004.4,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 26,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 1045.75,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 27,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 1087.1,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 28,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 1128.45,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d02_perforated_slat_profile",
+          "instance_num": 29,
+          "dxf_path": "fabrication/d02/d02_perforated_slat_profile.dxf",
+          "x_mm": 1169.8,
+          "y_mm": 12.0,
+          "placed_width_mm": 35.0,
+          "placed_height_mm": 560.0,
+          "rotated_90": true
+        }
+      ]
+    },
+    {
+      "sheet_id": "NEST-D02-G04-S01",
+      "stock_label": "2x4 ft 304 SS Sheet (1220 x 610 x 3 mm)",
+      "material": "stainless_304",
+      "thickness_mm": 3.0,
+      "process": "fiber_laser",
+      "sheet_width_mm": 1220.0,
+      "sheet_height_mm": 610.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 2.0,
+      "part_count": 1,
+      "bbox_utilization_pct": 8.64,
+      "placements": [
+        {
+          "plate_id": "d02_scraper_blade_bar",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d02/d02_scraper_blade_bar.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 120.0,
+          "placed_height_mm": 536.0,
+          "rotated_90": true
+        }
+      ]
+    },
+    {
+      "sheet_id": "NEST-D02-G05-S01",
+      "stock_label": "2x4 ft 5052-H32 Sheet (1220 x 610 x 3 mm)",
+      "material": "aluminum_5052",
+      "thickness_mm": 3.0,
+      "process": "fiber_laser",
+      "sheet_width_mm": 1220.0,
+      "sheet_height_mm": 610.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 2.0,
+      "part_count": 1,
+      "bbox_utilization_pct": 13.28,
+      "placements": [
+        {
+          "plate_id": "d02_carbon_baffle_plate",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d02/d02_carbon_baffle_plate.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 380.0,
+          "placed_height_mm": 260.0,
+          "rotated_90": false
+        }
+      ]
+    },
+    {
+      "sheet_id": "NEST-D02-G06-S01",
+      "stock_label": "4x8 ft Polycarbonate Sheet (2440 x 1220 x 6 mm)",
+      "material": "polycarbonate_6mm",
+      "thickness_mm": 6.0,
+      "process": "cnc_router_1_4in_o_flute",
+      "sheet_width_mm": 2440.0,
+      "sheet_height_mm": 1220.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 6.35,
+      "part_count": 1,
+      "bbox_utilization_pct": 24.79,
+      "placements": [
+        {
+          "plate_id": "d02_splash_guard_panel",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d02/d02_splash_guard_panel.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 1230.0,
+          "placed_height_mm": 600.0,
+          "rotated_90": false
+        }
+      ]
+    },
+    {
+      "sheet_id": "NEST-D02-G06-S02",
+      "stock_label": "4x8 ft Polycarbonate Sheet (2440 x 1220 x 6 mm)",
+      "material": "polycarbonate_6mm",
+      "thickness_mm": 6.0,
+      "process": "cnc_router_1_4in_o_flute",
+      "sheet_width_mm": 2440.0,
+      "sheet_height_mm": 1220.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 6.35,
+      "part_count": 1,
+      "bbox_utilization_pct": 24.79,
+      "placements": [
+        {
+          "plate_id": "d02_splash_guard_panel",
+          "instance_num": 2,
+          "dxf_path": "fabrication/d02/d02_splash_guard_panel.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 1230.0,
+          "placed_height_mm": 600.0,
+          "rotated_90": false
+        }
+      ]
+    }
+  ]
+}

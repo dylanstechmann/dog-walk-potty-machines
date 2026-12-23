@@ -43,6 +43,8 @@ CTP_TEST_RIG_SCHEMA = "dog-walk-potty-machines/ctp-test-rig/1"
 PRINTABLE_STL_PACK_SCHEMA = "dog-walk-potty-machines/printable-stl-pack/1"
 BENCH_INTAKE_SCHEMA = "dog-walk-potty-machines/bench-measurement-intake/1"
 BUILD_MANUAL_SCHEMA = "dog-walk-potty-machines/build-manual/1"
+SHEET_NESTING_SCHEMA = "dog-walk-potty-machines/sheet-nesting/1"
+SAFETY_HIL_SCHEMA = "dog-walk-potty-machines/safety-hil/1"
 
 
 def validate_status_boundary(obj: Any, source: str) -> None:

@@ -1,0 +1,193 @@
+{
+  "schema": "dog-walk-potty-machines/sheet-nesting/1",
+  "schema_version": 1,
+  "machine_id": "d05",
+  "code": "D05",
+  "display_name": "D05 Zero-Electronics Passive Gravity-Slat Unit",
+  "dxf_pack_source": "machines/d05/dxf-pack.json",
+  "nesting_svg_path": "docs/nesting/d05_stock_nesting.svg",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "hardware_status": "unmeasured",
+  "bench_measurements": [],
+  "total_sheet_count": 6,
+  "total_part_instances": 8,
+  "overall_bbox_utilization_pct": 27.19,
+  "sheets": [
+    {
+      "sheet_id": "NEST-D05-G01-S01",
+      "stock_label": "5x5 ft European Baltic Birch (1525 x 1525 x 18 mm)",
+      "material": "baltic_birch_18mm_sealed",
+      "thickness_mm": 18.0,
+      "process": "cnc_router_1_4in_compression",
+      "sheet_width_mm": 1525.0,
+      "sheet_height_mm": 1525.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 6.35,
+      "part_count": 2,
+      "bbox_utilization_pct": 24.61,
+      "placements": [
+        {
+          "plate_id": "d05_birch_side_cheek",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d05/d05_birch_side_cheek.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 1460.0,
+          "placed_height_mm": 196.0,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d05_birch_side_cheek",
+          "instance_num": 2,
+          "dxf_path": "fabrication/d05/d05_birch_side_cheek.dxf",
+          "x_mm": 12.0,
+          "y_mm": 214.35,
+          "placed_width_mm": 1460.0,
+          "placed_height_mm": 196.0,
+          "rotated_90": false
+        }
+      ]
+    },
+    {
+      "sheet_id": "NEST-D05-G02-S01",
+      "stock_label": "12x12 in C110 Copper Plate (305 x 305 x 6 mm)",
+      "material": "copper_c110_6mm",
+      "thickness_mm": 6.0,
+      "process": "waterjet",
+      "sheet_width_mm": 305.0,
+      "sheet_height_mm": 305.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 2.0,
+      "part_count": 1,
+      "bbox_utilization_pct": 38.81,
+      "placements": [
+        {
+          "plate_id": "d05_eddy_flywheel_disc",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d05/d05_eddy_flywheel_disc.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 190.0,
+          "placed_height_mm": 190.0,
+          "rotated_90": false
+        }
+      ]
+    },
+    {
+      "sheet_id": "NEST-D05-G03-S01",
+      "stock_label": "12x12 in 6061-T6 Plate (305 x 305 x 8 mm)",
+      "material": "aluminum_6061_t6",
+      "thickness_mm": 8.0,
+      "process": "waterjet_or_cnc_mill",
+      "sheet_width_mm": 305.0,
+      "sheet_height_mm": 305.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 2.0,
+      "part_count": 1,
+      "bbox_utilization_pct": 7.57,
+      "placements": [
+        {
+          "plate_id": "d05_pedal_crank_arm",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d05/d05_pedal_crank_arm.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 160.0,
+          "placed_height_mm": 44.0,
+          "rotated_90": false
+        }
+      ]
+    },
+    {
+      "sheet_id": "NEST-D05-G04-S01",
+      "stock_label": "12x12 in POM-C Plate (305 x 305 x 10 mm)",
+      "material": "pom_c_acetal",
+      "thickness_mm": 10.0,
+      "process": "cnc_router_1_4in_endmill",
+      "sheet_width_mm": 305.0,
+      "sheet_height_mm": 305.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 6.35,
+      "part_count": 1,
+      "bbox_utilization_pct": 12.04,
+      "placements": [
+        {
+          "plate_id": "d05_weight_interlock_latch",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d05/d05_weight_interlock_latch.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 140.0,
+          "placed_height_mm": 80.0,
+          "rotated_90": false
+        }
+      ]
+    },
+    {
+      "sheet_id": "NEST-D05-G05-S01",
+      "stock_label": "2x4 ft 304 SS Sheet (1220 x 610 x 3 mm)",
+      "material": "stainless_304",
+      "thickness_mm": 3.0,
+      "process": "fiber_laser",
+      "sheet_width_mm": 1220.0,
+      "sheet_height_mm": 610.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 2.0,
+      "part_count": 1,
+      "bbox_utilization_pct": 21.2,
+      "placements": [
+        {
+          "plate_id": "d05_grate_support_frame",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d05/d05_grate_support_frame.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 300.0,
+          "placed_height_mm": 526.0,
+          "rotated_90": true
+        }
+      ]
+    },
+    {
+      "sheet_id": "NEST-D05-G06-S01",
+      "stock_label": "4x4 ft Polycarbonate Half-Sheet (1220 x 1220 x 6 mm)",
+      "material": "polycarbonate_6mm",
+      "thickness_mm": 6.0,
+      "process": "cnc_router_1_4in_o_flute",
+      "sheet_width_mm": 1220.0,
+      "sheet_height_mm": 1220.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 6.35,
+      "part_count": 2,
+      "bbox_utilization_pct": 35.68,
+      "placements": [
+        {
+          "plate_id": "d05_splash_guard_panel",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d05/d05_splash_guard_panel.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 590.0,
+          "placed_height_mm": 450.0,
+          "rotated_90": true
+        },
+        {
+          "plate_id": "d05_splash_guard_panel",
+          "instance_num": 2,
+          "dxf_path": "fabrication/d05/d05_splash_guard_panel.dxf",
+          "x_mm": 608.35,
+          "y_mm": 12.0,
+          "placed_width_mm": 590.0,
+          "placed_height_mm": 450.0,
+          "rotated_90": true
+        }
+      ]
+    }
+  ]
+}
