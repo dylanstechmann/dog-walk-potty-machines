@@ -163,7 +163,7 @@ def _analyze_contour_topology(
 
 
 def parse_dxf_geometry(path: Path) -> DxfGeometryStats:
-    """Parse ASCII DXF LINE/LWPOLYLINE/CIRCLE entities to extract segments, bounds & topology."""
+    """Parse ASCII DXF LINE/LWPOLYLINE/CIRCLE/ARC entities to extract segments, bounds & topology."""
     if not path.exists():
         raise ValueError(f"DXF missing: {path}")
     raw_lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -191,7 +191,7 @@ def parse_dxf_geometry(path: Path) -> DxfGeometryStats:
             continue
         if in_entities and code == 0 and val == "ENDSEC":
             break
-        if in_entities and code == 0 and val in ("LINE", "LWPOLYLINE", "CIRCLE"):
+        if in_entities and code == 0 and val in ("LINE", "LWPOLYLINE", "CIRCLE", "ARC"):
             etype = val
             entity_count += 1
             i += 1
@@ -211,7 +211,7 @@ def parse_dxf_geometry(path: Path) -> DxfGeometryStats:
                         poly_pts.append((pending_x, float(v)))
                         pending_x = None
                 else:
-                    if c in (10, 20, 11, 21, 40):
+                    if c in (10, 20, 11, 21, 40, 50, 51):
                         attrs[c] = float(v)
             if etype == "LINE" and all(k in attrs for k in (10, 20, 11, 21)):
                 segments.append((attrs[10], attrs[20], attrs[11], attrs[21]))
@@ -230,6 +230,20 @@ def parse_dxf_geometry(path: Path) -> DxfGeometryStats:
                 for s in range(steps):
                     a0 = 2.0 * math.pi * s / steps
                     a1 = 2.0 * math.pi * ((s + 1) % steps) / steps
+                    segments.append(
+                        (cx + r * math.cos(a0), cy + r * math.sin(a0), cx + r * math.cos(a1), cy + r * math.sin(a1))
+                    )
+            elif etype == "ARC" and all(k in attrs for k in (10, 20, 40, 50, 51)):
+                cx, cy, r = attrs[10], attrs[20], attrs[40]
+                start_deg = attrs[50] % 360.0
+                end_deg = attrs[51] % 360.0
+                sweep_deg = (end_deg - start_deg) % 360.0
+                if sweep_deg <= 0.0:
+                    sweep_deg = 360.0
+                steps = max(8, int(math.ceil(sweep_deg / 15.0)))
+                for s in range(steps):
+                    a0 = math.radians(start_deg + sweep_deg * s / steps)
+                    a1 = math.radians(start_deg + sweep_deg * (s + 1) / steps)
                     segments.append(
                         (cx + r * math.cos(a0), cy + r * math.sin(a0), cx + r * math.cos(a1), cy + r * math.sin(a1))
                     )

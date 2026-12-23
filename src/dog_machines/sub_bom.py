@@ -22,6 +22,7 @@ from dog_machines.ledger import (
     validate_no_host_paths,
     write_json_clean,
 )
+from dog_machines.scad_pipeline import REQUIRED_PART_NAMES
 from dog_machines.schemas import (
     REQUIRED_STATUS_BOUNDARY,
     SchemaValidationError,
@@ -391,6 +392,11 @@ def validate_sub_bom(
         g_count = 0
         g_mass = 0.0
         for p in parts:
+            sp = p.get("scad_part")
+            if sp not in REQUIRED_PART_NAMES:
+                raise SchemaValidationError(
+                    f"{src}.groups.{cat}.{p.get('name')}: invalid scad_part {sp!r} (must be in {REQUIRED_PART_NAMES})"
+                )
             qty = p.get("qty")
             if isinstance(qty, bool) or not isinstance(qty, int) or qty <= 0:
                 raise SchemaValidationError(f"{src}.groups.{cat}: invalid qty {qty!r}")
@@ -414,10 +420,26 @@ def validate_sub_bom(
         recomputed_mass += round(g_mass, 3)
 
     totals = payload.get("cad_bom_totals", {})
-    if totals.get("part_count") != recomputed_parts:
+    if not isinstance(totals, dict):
+        raise SchemaValidationError(f"{src}: cad_bom_totals must be an object")
+    expected_cat_keys = {
+        "fabricated_part_count": "fabricated_structural",
+        "printable_part_count": "printable_petg_pom",
+        "cots_modeled_part_count": "cots_hardware_and_drive",
+        "soft_consumable_part_count": "soft_contact_and_consumables",
+    }
+    for tkey, cat_key in expected_cat_keys.items():
+        tval = totals.get(tkey)
+        if isinstance(tval, bool) or not isinstance(tval, int) or tval != groups[cat_key]["part_count"]:
+            raise SchemaValidationError(f"{src}: {tkey} mismatch (got {tval!r})")
+    tot_parts = totals.get("part_count")
+    if isinstance(tot_parts, bool) or not isinstance(tot_parts, int) or tot_parts != recomputed_parts:
         raise SchemaValidationError(f"{src}: total part_count mismatch")
+    tot_mass = totals.get("total_estimated_mass_kg")
+    if isinstance(tot_mass, bool) or not isinstance(tot_mass, (int, float)):
+        raise SchemaValidationError(f"{src}: invalid total_estimated_mass_kg")
     profile_mass = float(profile["dimensions"]["estimated_mass_kg"])
-    if abs(round(recomputed_mass, 3) - float(totals.get("total_estimated_mass_kg", -1))) > 0.01:
+    if abs(round(recomputed_mass, 3) - float(tot_mass)) > 0.01:
         raise SchemaValidationError(f"{src}: total_estimated_mass_kg mismatch")
     if abs(recomputed_mass - profile_mass) > MASS_RECONCILIATION_TOLERANCE_KG:
         raise SchemaValidationError(

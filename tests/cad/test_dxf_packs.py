@@ -68,12 +68,33 @@ class TestDxfPacks(unittest.TestCase):
                     self.assertTrue(root.tag.endswith("svg"))
 
     def test_invalid_plate_name_fails_closed(self) -> None:
-        # Review Focus #1 (Wave 2): unknown -D plate= must fail closed via OpenSCAD assert(false)
-        scad_path = REPO_ROOT / "cad" / "dxf" / "d02_plates.scad"
-        self.assertTrue(scad_path.exists(), f"Missing {scad_path}")
+        # Review Focus #1 (Wave 2): unknown -D plate= must fail closed on both D02 & D05
+        for scad_name in ("d02_plates.scad", "d05_plates.scad"):
+            scad_path = REPO_ROOT / "cad" / "dxf" / scad_name
+            self.assertTrue(scad_path.exists(), f"Missing {scad_path}")
+            with tempfile.TemporaryDirectory() as tmp:
+                with self.assertRaises((ValueError, RuntimeError)):
+                    export_scad_plate_dxf(scad_path, "nonexistent_plate", Path(tmp) / "bad.dxf")
+
+    def test_parse_dxf_geometry_supports_arc_entities(self) -> None:
+        # Stadium slot built from 2 LINEs + 2 semicircular ARCs (width=100, height=20)
+        dxf_text = "\n".join([
+            "0", "SECTION", "2", "ENTITIES",
+            "0", "LINE", "10", "0.0", "20", "10.0", "11", "80.0", "21", "10.0",
+            "0", "LINE", "10", "80.0", "20", "-10.0", "11", "0.0", "21", "-10.0",
+            "0", "ARC", "10", "80.0", "20", "0.0", "40", "10.0", "50", "270.0", "51", "90.0",
+            "0", "ARC", "10", "0.0", "20", "0.0", "40", "10.0", "50", "90.0", "51", "270.0",
+            "0", "ENDSEC", "0", "EOF", "",
+        ])
         with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaises((ValueError, RuntimeError)):
-                export_scad_plate_dxf(scad_path, "nonexistent_plate", Path(tmp) / "bad.dxf")
+            p = Path(tmp) / "arc_slot.dxf"
+            p.write_text(dxf_text, encoding="utf-8")
+            stats = parse_dxf_geometry(p)
+            self.assertEqual(stats.entity_count, 4)
+            self.assertAlmostEqual(stats.width_mm, 100.0, delta=0.5)
+            self.assertAlmostEqual(stats.height_mm, 20.0, delta=0.5)
+            self.assertEqual(stats.open_endpoint_count, 0)
+            self.assertEqual(stats.closed_loop_count, 1)
 
     def test_tracked_dxf_packs_and_manifest_tamper_rejected(self) -> None:
         import copy

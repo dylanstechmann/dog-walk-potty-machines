@@ -71,10 +71,22 @@ def _powered_blueprint(
     fmea_extra: dict[str, str],
 ) -> dict[str, Any]:
     code = profile["code"]
+    is_commercial = "commercial" in str(profile["mechanics"]["power_class"]).lower()
+    supply_domain_name = (
+        "Commercial 240 V AC GFCI & Isolated Safety PSU"
+        if is_commercial
+        else "Isolated Mains & Class-II Power Input"
+    )
+    psu_label = "240V Commercial GFCI PSU" if is_commercial else "GFCI + Class-II PSU"
+    mains_loss_scenario = (
+        "Sudden 240 V commercial mains power loss mid-cycle"
+        if is_commercial
+        else "Sudden household mains power loss mid-cycle"
+    )
     domains = [
         {
             "domain_id": "DOM-SUPPLY",
-            "name": "Isolated Mains & Class-II Power Input",
+            "name": supply_domain_name,
             "nominal_rating": supply_spec,
             "safety_isolated": True,
         },
@@ -105,7 +117,7 @@ def _powered_blueprint(
     ]
 
     components: list[dict[str, Any]] = [
-        {"id": "PSU1", "label": "GFCI + Class-II PSU", "domain": "DOM-SUPPLY", "safety_role": "power_source", "spec": supply_spec, "hardware_status": "unmeasured"},
+        {"id": "PSU1", "label": psu_label, "domain": "DOM-SUPPLY", "safety_role": "power_source", "spec": supply_spec, "hardware_status": "unmeasured"},
         {"id": "OCC1", "label": "Dual-NC Occupancy Pad", "domain": "DOM-STO", "safety_role": "hardware_cutoff", "spec": occupancy_spec, "hardware_status": "unmeasured"},
         {"id": extra_interlock[0], "label": extra_interlock[1], "domain": "DOM-STO", "safety_role": "hardware_cutoff", "spec": extra_interlock[2], "hardware_status": "unmeasured"},
         {"id": "KSAFE1", "label": "Force-Guided STO Relay", "domain": "DOM-STO", "safety_role": "hardware_cutoff", "spec": "Dual-channel redundant NO contactors cutting actuator bus independently of MCU", "hardware_status": "unmeasured"},
@@ -157,7 +169,7 @@ def _powered_blueprint(
         },
         {
             "fault_id": f"FMEA-{code}-03",
-            "scenario": "Sudden household mains power loss mid-cycle",
+            "scenario": mains_loss_scenario,
             "affected_components": ["PSU1", "KSAFE1", passive_element[0]],
             "hardware_mitigation": f"KSAFE1 drops open passively; {passive_element[1]} engages mechanical safe state with zero stored downward crush hazard.",
             "residual_risk": "low_pending_bench_proof",

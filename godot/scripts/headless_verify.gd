@@ -197,6 +197,22 @@ func _init() -> void:
 		not ctrl.interlock_blocked,
 		"D05 0W passive unit must not enter electrical interlock halt on power_loss"
 	)
+	_assert_true(
+		ctrl.passive_notice.contains("0 W PASSIVE"),
+		"D05 power_loss must populate passive_notice, got '%s'" % ctrl.passive_notice
+	)
+	# Verify passive D05 ODOR_PURGE lowers odor_index_ppm via passive charcoal decay (0 CFM)
+	ctrl.request_phase("POTTY_PAUSE")
+	for _i in range(20):
+		ctrl.step(0.1)
+	var d05_ppm_peak: float = ctrl.odor_index_ppm
+	ctrl.request_phase("ODOR_PURGE")
+	for _i in range(30):
+		ctrl.step(0.1)
+	_assert_true(
+		ctrl.odor_index_ppm < d05_ppm_peak - 0.5,
+		"D05 passive ODOR_PURGE must lower odor ppm (peak=%.2f now=%.2f)" % [d05_ppm_peak, ctrl.odor_index_ppm]
+	)
 	ctrl.set_fault("power_loss", false)
 
 	# Review Focus #4 (Wave 2): D03 wall-cabinet fan must explode outward (+X), not through wall

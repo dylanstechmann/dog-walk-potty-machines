@@ -21,7 +21,8 @@ Deepen [dog-walk-potty-machines](README.md) with a Wave 2 engineering release mo
 > [!IMPORTANT]
 > **Please confirm before execution starts:**
 > 1. **Branch & Push Strategy:** Work on a feature branch `wave/wave2-engineering-packs` and push + open a PR (or push straight to `main` after local verification)? Plan defaults to pushing directly to `main` (matching Wave 1 solo hobby workflow) unless you prefer a PR first.
-> 2. **Tracked DXF & SVG Artifacts:** Plan commits the 12 lightweight generated `.dxf` plates (`fabrication/{d02,d05}/*.dxf`, ~30 KiB total), 6 vector safety schematics (`docs/schematics/*.svg`), and 2 DXF cut-sheet preview SVGs (`docs/dxf_previews/*.svg`) so everything renders directly on GitHub without running OpenSCAD first, gated by `--check` parity in CI.
+> **Archive Note:** Executed and merged to `main` in Wave 2 (`8765150`..`304e840`); retained as historical planning record.
+> 2. **Tracked DXF & SVG Artifacts:** Plan commits the 12 generated `.dxf` plates (`fabrication/{d02,d05}/*.dxf`, ~192 KiB total), 6 vector safety schematics (`docs/schematics/*.svg`), and 2 DXF cut-sheet preview SVGs (`docs/dxf_previews/*.svg`) so everything renders directly on GitHub without running OpenSCAD first, gated by `--check` parity in CI.
 > 3. **Execution Approach:** **Native** in this session + fresh whole-branch reviewer at the end (recommended — the Python schemas, OpenSCAD 2D/3D contracts, Godot `catalog.json`, and CI checks are tightly interconnected across 5 tasks) vs. **Subagent-driven**.
 
 ## Open Questions

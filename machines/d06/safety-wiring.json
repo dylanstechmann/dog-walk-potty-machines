@@ -18,7 +18,7 @@
   "power_domains": [
     {
       "domain_id": "DOM-SUPPLY",
-      "name": "Isolated Mains & Class-II Power Input",
+      "name": "Commercial 240 V AC GFCI & Isolated Safety PSU",
       "nominal_rating": "240 V AC commercial GFCI washdown breaker -> isolated 48 V / 24 V industrial safety PSU",
       "safety_isolated": true
     },
@@ -50,7 +50,7 @@
   "components": [
     {
       "id": "PSU1",
-      "label": "GFCI + Class-II PSU",
+      "label": "240V Commercial GFCI PSU",
       "domain": "DOM-SUPPLY",
       "safety_role": "power_source",
       "spec": "240 V AC commercial GFCI washdown breaker -> isolated 48 V / 24 V industrial safety PSU",
@@ -236,7 +236,7 @@
     },
     {
       "fault_id": "FMEA-D06-03",
-      "scenario": "Sudden household mains power loss mid-cycle",
+      "scenario": "Sudden 240 V commercial mains power loss mid-cycle",
       "affected_components": [
         "PSU1",
         "KSAFE1",

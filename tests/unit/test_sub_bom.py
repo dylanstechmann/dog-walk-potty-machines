@@ -56,11 +56,31 @@ class TestSubBom(unittest.TestCase):
         with self.assertRaises(SchemaValidationError):
             validate_sub_bom(bad_fastener, "d02", profiles["d02"])
 
-        # Mass drift > 0.20 kg from profile must fail
+        # Mass drift > 0.20 kg from profile (consistent line + group + totals) must hit profile delta check
         bad_mass = copy.deepcopy(base)
+        bad_mass["groups"]["fabricated_structural"]["parts"][0]["unit_mass_kg"] += 5.0
         bad_mass["groups"]["fabricated_structural"]["parts"][0]["est_mass_kg"] += 5.0
-        with self.assertRaises(SchemaValidationError):
+        bad_mass["groups"]["fabricated_structural"]["est_mass_kg"] += 5.0
+        bad_mass["cad_bom_totals"]["total_estimated_mass_kg"] += 5.0
+        with self.assertRaisesRegex(SchemaValidationError, "differs from profile"):
             validate_sub_bom(bad_mass, "d02", profiles["d02"])
+
+        # Unknown scad_part must fail closed
+        bad_scad_part = copy.deepcopy(base)
+        bad_scad_part["groups"]["fabricated_structural"]["parts"][0]["scad_part"] = "mystery_part"
+        with self.assertRaisesRegex(SchemaValidationError, "scad_part"):
+            validate_sub_bom(bad_scad_part, "d02", profiles["d02"])
+
+        # Bool totals or mismatched per-category counts must fail closed
+        bad_bool_total = copy.deepcopy(base)
+        bad_bool_total["cad_bom_totals"]["part_count"] = True
+        with self.assertRaises(SchemaValidationError):
+            validate_sub_bom(bad_bool_total, "d02", profiles["d02"])
+
+        bad_cat_total = copy.deepcopy(base)
+        bad_cat_total["cad_bom_totals"]["fabricated_part_count"] = 999
+        with self.assertRaisesRegex(SchemaValidationError, "fabricated_part_count"):
+            validate_sub_bom(bad_cat_total, "d02", profiles["d02"])
 
         # Currency string in description must fail
         bad_currency = copy.deepcopy(base)

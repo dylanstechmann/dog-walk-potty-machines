@@ -124,6 +124,12 @@ class TestSafetyWiring(unittest.TestCase):
             self.assertEqual(len(pass_nets), 1)
             self.assertEqual(pass_nets[0]["from_id"], expected_from)
 
+        # D06 commercial 240 V AC power supply copy must not say Class-II or household mains
+        d06_nl = build_safety_wiring("d06", profiles["d06"])
+        d06_blob = str(d06_nl)
+        self.assertNotIn("Class-II", d06_blob)
+        self.assertNotIn("household mains", d06_blob)
+
         # SVG visual hygiene: no component title overflows its 248px box & labels render cleanly
         for mid in EXPECTED_MACHINE_IDS:
             nl = build_safety_wiring(mid, profiles[mid])
