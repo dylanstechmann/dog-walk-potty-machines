@@ -11,4 +11,5 @@ __all__ = [
     "schemas",
     "stl_to_glb",
     "sub_bom",
+    "test_rig",
 ]

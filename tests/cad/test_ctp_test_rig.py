@@ -1,0 +1,92 @@
+"""OpenSCAD compilation, floor-contact, separation, deck-fit & fail-closed tests for CTP-01..06 test rig."""
+
+from __future__ import annotations
+
+import copy
+import re
+import struct
+import tempfile
+import unittest
+from pathlib import Path
+
+from dog_machines.schemas import CTP_TEST_RIG_SCHEMA, SchemaValidationError
+from dog_machines.test_rig import (
+    RIG_PART_NAMES,
+    compile_ctp_test_rig,
+    export_scad_rig_part,
+    validate_ctp_test_rig,
+    validate_test_rig_summary,
+)
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+class TestCtpTestRig(unittest.TestCase):
+    def test_compile_ctp_test_rig_non_mutating_and_separated(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp)
+            summary = compile_ctp_test_rig(repo_root=REPO_ROOT, output_dir=out_dir)
+            self.assertEqual(summary["schema"], CTP_TEST_RIG_SCHEMA)
+            self.assertEqual(summary["hardware_status"], "unmeasured")
+            self.assertEqual(summary["bench_measurements"], [])
+            self.assertIs(summary["simulation_rehearsal_only"], True)
+            self.assertEqual(summary["rig_cad_summary"]["interference_count"], 0)
+            self.assertEqual(summary["rig_cad_summary"]["floor_clip_count"], 0)
+            self.assertEqual(summary["rig_cad_summary"]["fixture_count"], len(RIG_PART_NAMES))
+
+            fixtures = {f["part_name"]: f for f in summary["fixtures"]}
+            self.assertEqual(tuple(fixtures.keys()), RIG_PART_NAMES)
+            for pname, f in fixtures.items():
+                self.assertGreaterEqual(f["triangle_count"], 12, f"{pname}: too few triangles")
+                self.assertLessEqual(abs(f["bounds_mm"]["min_z"]), 1.0, f"{pname}: not seated on Z=0")
+                self.assertGreater(f["bounds_mm"]["size_x"], 20.0)
+                self.assertGreater(f["bounds_mm"]["size_y"], 20.0)
+                self.assertGreater(f["bounds_mm"]["size_z"], 10.0)
+
+            for mid in ("d02", "d05"):
+                fit = summary["deck_fit_verification"][mid]
+                self.assertIs(fit["fit_pass"], True, f"CTP rig deck fit failed on {mid}")
+                self.assertGreater(fit["width_clearance_mm"], 50.0)
+                self.assertGreater(fit["length_clearance_mm"], 200.0)
+
+            glb_path = out_dir / "ctp_test_rig.glb"
+            self.assertTrue(glb_path.exists())
+            glb_bytes = glb_path.read_bytes()
+            json_len, _ = struct.unpack_from("<II", glb_bytes, 12)
+            raw_json = glb_bytes[20 : 20 + json_len].decode("utf-8")
+            self.assertIsNone(re.search(r"-0\.0(?![0-9])", raw_json))
+
+    def test_invalid_rig_part_fails_closed(self) -> None:
+        scad_path = REPO_ROOT / "cad" / "test_rig" / "ctp_test_rig.scad"
+        self.assertTrue(scad_path.exists(), f"Missing {scad_path}")
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises((ValueError, RuntimeError)):
+                export_scad_rig_part(scad_path, "nonexistent_fixture", Path(tmp) / "bad.stl")
+
+    def test_tracked_test_rig_summary_and_tamper_rejected(self) -> None:
+        summary = validate_ctp_test_rig(REPO_ROOT)
+        self.assertEqual(summary["schema"], CTP_TEST_RIG_SCHEMA)
+
+        bad_measured = copy.deepcopy(summary)
+        bad_measured["hardware_status"] = "measured"
+        with self.assertRaises(SchemaValidationError):
+            validate_test_rig_summary(bad_measured, REPO_ROOT)
+
+        bad_meas_list = copy.deepcopy(summary)
+        bad_meas_list["bench_measurements"] = [{"test_id": "CTP-01", "pass": True}]
+        with self.assertRaises(SchemaValidationError):
+            validate_test_rig_summary(bad_meas_list, REPO_ROOT)
+
+        bad_overlap = copy.deepcopy(summary)
+        bad_overlap["rig_cad_summary"]["interference_count"] = 1
+        with self.assertRaises(SchemaValidationError):
+            validate_test_rig_summary(bad_overlap, REPO_ROOT)
+
+        bad_fit = copy.deepcopy(summary)
+        bad_fit["deck_fit_verification"]["d02"]["fit_pass"] = False
+        with self.assertRaises(SchemaValidationError):
+            validate_test_rig_summary(bad_fit, REPO_ROOT)
+
+
+if __name__ == "__main__":
+    unittest.main()
