@@ -17,7 +17,7 @@ Six parametric indoor dog walk, odor-controlled potty, and washdown machine conc
 | **D05** | Zero-Electronics Passive Gravity-Slat Unit | Track 2 (`0 W`) / **Tier A** | PASS (`680 mm`) | `1480 × 680 × 900 mm` (`1.01 m²`) | `0.00 kg` | Medium (`0 CFM`, foot-pedal rotary trapdoor + charcoal bin) | Small, Medium, Large | [`d05_passive_gravity_slat.scad`](cad/machines/d05_passive_gravity_slat.scad) | [PNG](renders/d05.png) |
 | **D06** | Commercial Multi-Dog Washdown Tunnel | Commercial / **Tier C** | FAIL (`940 mm`) | `2100 × 940 × 1340 mm` (`1.97 m²`) | `4.20 kg` | High (`120 CFM`, plumbed hot flush + macerator) | Small, Medium, Large (`<= 65 kg`) | [`d06_commercial_tunnel.scad`](cad/machines/d06_commercial_tunnel.scad) | [PNG](renders/d06.png) |
 
-See the full published gate rules and side-by-side comparison in [`docs/HOME_FIT.md`](docs/HOME_FIT.md), technical pipeline details in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), canine mechanical safety & odor-control notes in [`docs/SAFETY_AND_ODOR_DESIGN.md`](docs/SAFETY_AND_ODOR_DESIGN.md), zero-software hardware safety schematics & sub-BOMs in [`docs/SAFETY_SCHEMATICS_AND_SUB_BOMS.md`](docs/SAFETY_SCHEMATICS_AND_SUB_BOMS.md), and the `D02`/`D05` 2D CNC/laser DXF packs in [`docs/D02_D05_ENGINEERING_PACKS.md`](docs/D02_D05_ENGINEERING_PACKS.md).
+See the full published gate rules and side-by-side comparison in [`docs/HOME_FIT.md`](docs/HOME_FIT.md), technical pipeline details in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), canine mechanical safety & odor-control notes in [`docs/SAFETY_AND_ODOR_DESIGN.md`](docs/SAFETY_AND_ODOR_DESIGN.md), zero-software hardware safety schematics & sub-BOMs in [`docs/SAFETY_SCHEMATICS_AND_SUB_BOMS.md`](docs/SAFETY_SCHEMATICS_AND_SUB_BOMS.md), the `D02`/`D05` 2D CNC/laser DXF packs in [`docs/D02_D05_ENGINEERING_PACKS.md`](docs/D02_D05_ENGINEERING_PACKS.md), the closed-form bench-prototype packages in [`docs/D02_BENCH_PROTOTYPE.md`](docs/D02_BENCH_PROTOTYPE.md) & [`docs/D05_BENCH_PROTOTYPE.md`](docs/D05_BENCH_PROTOTYPE.md), and the zero-live-dog qualification kit in [`docs/CTP_BENCH_TEST_RIG.md`](docs/CTP_BENCH_TEST_RIG.md).
 
 ## Engineering Packs, Safety Schematics & Sub-BOMs (Wave 2)
 
@@ -32,6 +32,13 @@ See the full published gate rules and side-by-side comparison in [`docs/HOME_FIT
 | `D02` 2D CNC/Laser DXF Cut Sheet (6 Plates) | `D05` 2D CNC/Laser DXF Cut Sheet (6 Plates) |
 |---|---|
 | ![D02 DXF Sheet](docs/dxf_previews/d02_plates_sheet.svg) | ![D05 DXF Sheet](docs/dxf_previews/d05_plates_sheet.svg) |
+
+## Bench-Prototype Packs (`D02`, `D05`) & `CTP-01`–`CTP-06` Test Rig (Wave 3)
+
+- **Closed-Form Bench-Prototype Packages (`D02` & `D05`):** [`docs/D02_BENCH_PROTOTYPE.md`](docs/D02_BENCH_PROTOTYPE.md) and [`docs/D05_BENCH_PROTOTYPE.md`](docs/D05_BENCH_PROTOTYPE.md) (generated from `machines/{d02,d05}/bench-prototype-pack.json`) add `12` worst-case & 3-sigma RSS 1D tolerance stack-ups (`TS-D02-01..06`, `TS-D05-01..06`), `45 kg` dynamic `2g` canine trot slat-bending screening (explicitly rejecting unsupported full-width slats in favor of twin under-belt glide rails), drum-shaft & ISO 281 bearing $L_{10h}$ life, tip-stability thresholds, fastener joint stress/torque schedules + machine-readable cut/fastener CSVs (`fabrication/{d02,d05}/*_cut_and_fastener_schedule.csv`), and active carbon breakthrough (`D02`) vs. `0 W` copper eddy-brake thermal & POM-C latch lockout (`D05`) analyses.
+- **Parametric OpenSCAD `CTP-01`–`CTP-06` Bench Qualification Test-Rig Kit:** [`cad/test_rig/ctp_test_rig.scad`](cad/test_rig/ctp_test_rig.scad) models `6` zero-live-dog bench qualification fixtures (ballast cradle up to `67.5 kg`, stepped `3.0/3.5/4.0 mm` paw-pinch go/no-go gauge, STO voltage/optical drop-timer clamp, `D05` `150 N` foot-pedal abuse load adapter, `500 mL` splash-funnel + thermocouple stand, and anemometer/smoke-tracer plenum shroud), packed into [`godot/assets/models/ctp_test_rig.glb`](godot/assets/models/ctp_test_rig.glb) and verified for `D02` & `D05` deck fit in [`docs/CTP_BENCH_TEST_RIG.md`](docs/CTP_BENCH_TEST_RIG.md).
+
+![CTP-01..06 OpenSCAD Bench Qualification Test-Rig Kit](renders/ctp_test_rig.png)
 
 ## Interactive Godot 4.7.2 Simulator
 
@@ -54,19 +61,22 @@ Open [`godot/project.godot`](godot/project.godot) in **Godot 4.7+** and press **
 All Python scripts use strictly **stock Python 3.11+ stdlib** (zero third-party pip dependencies):
 
 ```bash
-# 1. Zero-dependency Python unit tests (schemas, envelopes, STL->GLB, sub-BOMs, safety schematics)
+# 1. Zero-dependency Python unit tests (schemas, envelopes, STL->GLB, sub-BOMs, safety schematics, bench packs)
 PYTHONPATH=src python3 -m unittest discover -s tests/unit -v
 
-# 2. Validate machine profiles, Home-Fit scorecard, sub-BOMs, safety schematics, DXF packs & Godot catalog parity
+# 2. Validate machine profiles, Home-Fit, sub-BOMs, safety schematics, DXF packs, bench packs & CTP test-rig parity
 PYTHONPATH=src python3 -m dog_machines.ledger --check
 PYTHONPATH=src python3 -m dog_machines.home_fit --check
 PYTHONPATH=src python3 -m dog_machines.sub_bom --check
 PYTHONPATH=src python3 -m dog_machines.safety_wiring --check
 PYTHONPATH=src python3 -m dog_machines.dxf_packs --check
+PYTHONPATH=src python3 -m dog_machines.bench_pack --check
+PYTHONPATH=src python3 -m dog_machines.test_rig --check
 
-# 3. Recompile all 6 OpenSCAD 3D models + 12 2D DXF plates and run non-mutating CAD tests
+# 3. Recompile OpenSCAD 3D models, 12 2D DXF plates & 6 CTP-01..06 test-rig fixtures and run non-mutating CAD tests
 PYTHONPATH=src python3 -m dog_machines.scad_pipeline --machine all --render-png
 PYTHONPATH=src python3 -m dog_machines.dxf_packs --build
+PYTHONPATH=src python3 -m dog_machines.test_rig --build
 PYTHONPATH=src python3 -m unittest discover -s tests/cad -v
 
 # 4. Godot 4.7+ headless verification suite (works on a clean clone with no .godot/ cache)

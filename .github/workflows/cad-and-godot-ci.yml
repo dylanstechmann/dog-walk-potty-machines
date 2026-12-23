@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   python-unit-and-scorecards:
-    name: Stock Python Unit Tests, Profiles, Sub-BOMs, Safety Schematics & DXF Parity
+    name: Stock Python Unit Tests, Profiles, Sub-BOMs, Safety Schematics, Bench Packs & Test Rig Parity
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -20,13 +20,15 @@ jobs:
           persist-credentials: false
       - name: Run zero-dependency stdlib unit tests
         run: PYTHONPATH=src python3 -m unittest discover -s tests/unit -v
-      - name: Verify profiles, Home-Fit, sub-BOMs, safety schematics, DXF packs & Godot catalog parity
+      - name: Verify profiles, Home-Fit, sub-BOMs, safety schematics, DXF packs, bench packs & test rig parity
         run: |
           PYTHONPATH=src python3 -m dog_machines.ledger --check
           PYTHONPATH=src python3 -m dog_machines.home_fit --check
           PYTHONPATH=src python3 -m dog_machines.sub_bom --check
           PYTHONPATH=src python3 -m dog_machines.safety_wiring --check
           PYTHONPATH=src python3 -m dog_machines.dxf_packs --check
+          PYTHONPATH=src python3 -m dog_machines.bench_pack --check
+          PYTHONPATH=src python3 -m dog_machines.test_rig --check
 
   openscad-cad-validation:
     name: OpenSCAD 3D Models, 2D DXF Plates, Bounds & Fail-Closed Tests
@@ -40,7 +42,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends openscad xvfb libgl1-mesa-dri
-      - name: Run non-mutating OpenSCAD 3D CAD + 2D DXF tests (D01-D06 + 12 DXF plates)
+      - name: Run non-mutating OpenSCAD 3D CAD, 2D DXF & CTP-01..06 test-rig tests
         run: PYTHONPATH=src python3 -m unittest discover -s tests/cad -v
 
   godot-headless-verification:
