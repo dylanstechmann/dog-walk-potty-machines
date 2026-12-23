@@ -3,7 +3,7 @@
   "schema_version": 1,
   "machine_id": "d05",
   "code": "D05",
-  "cad_revision": "rev_b",
+  "cad_revision": "rev_c",
   "status_boundary": {
     "simulation_only": true,
     "physical_operation_authorized": false,

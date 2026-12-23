@@ -22,7 +22,7 @@ class TestPrintableStlPack(unittest.TestCase):
         manifest = validate_tracked_printable_pack(REPO_ROOT)
         self.assertEqual(manifest["schema"], PRINTABLE_STL_PACK_SCHEMA)
         self.assertEqual(manifest["hardware_status"], "unmeasured")
-        self.assertEqual(manifest["part_count"], 8)
+        self.assertEqual(manifest["part_count"], 12)
         self.assertEqual(tuple(p["part_name"] for p in manifest["parts"]), PRINTABLE_PART_NAMES)
         self.assertEqual(manifest.get("kit_glb_path"), "godot/assets/models/printable_stls_kit.glb")
         kit_glb = REPO_ROOT / manifest["kit_glb_path"]
@@ -90,6 +90,9 @@ class TestPrintableStlPack(unittest.TestCase):
 
         for pname in (
             "d02_underbelt_glide_rail_clip",
+            "d03_stow_interlock_cam_bracket",
+            "d03_compact_mist_nozzle_block",
+            "d03_fold_latch_detent_housing",
             "d05_curved_glide_rail_segment",
             "d05_eddy_caliper_magnet_carrier",
             "d05_charcoal_chimney_cartridge",
@@ -185,6 +188,17 @@ class TestPrintableStlPack(unittest.TestCase):
             p_root.write_bytes(bad_root_bytes)
             with self.assertRaises(SchemaValidationError):
                 _validate_printable_kit_glb(p_root, len(bad_root_bytes), "test_root")
+
+    def test_repack_printable_kit_glb_from_tracked_stls_without_openscad(self) -> None:
+        import tempfile
+        from dog_machines.printable_stls import repack_printable_kit_glb
+
+        tracked = validate_tracked_printable_pack(REPO_ROOT)
+        with tempfile.TemporaryDirectory() as tmp:
+            out_glb = Path(tmp) / "repacked.glb"
+            manifest = repack_printable_kit_glb(repo_root=REPO_ROOT, output_glb=out_glb)
+            self.assertEqual(manifest["part_count"], 12)
+            self.assertEqual(out_glb.stat().st_size, tracked["kit_glb_size_bytes"])
 
 
 if __name__ == "__main__":

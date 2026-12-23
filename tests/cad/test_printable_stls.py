@@ -27,7 +27,7 @@ class TestPrintableStlsCad(unittest.TestCase):
                 output_dir=out_dir,
                 render_png=True,
             )
-            self.assertEqual(compiled["part_count"], 8)
+            self.assertEqual(compiled["part_count"], 12)
             self.assertEqual(tuple(p["part_name"] for p in compiled["parts"]), PRINTABLE_PART_NAMES)
             self.assertTrue((out_dir / "printable_stls_kit.png").exists())
             self.assertTrue((out_dir / "printable_stls_kit.glb").exists())

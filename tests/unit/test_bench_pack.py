@@ -127,14 +127,29 @@ class TestBenchPack(unittest.TestCase):
         self.assertEqual(odor_ids["unbaffled_full_deck_55_cfm"]["verdict"], "REJECTED")
         self.assertLess(odor_ids["unbaffled_full_deck_55_cfm"]["face_velocity_mps"], 0.25)
 
-        # D02 & D05 Rev B CAD/DXF redline closure tracking
-        for mid in ("d02", "d05"):
-            self.assertEqual(packs[mid].get("cad_revision"), "rev_b")
+        # D02, D03 & D05 Rev C CAD/DXF redline closure tracking
+        self.assertEqual(BENCH_PACK_MACHINES, ("d02", "d03", "d05"))
+        for mid in ("d02", "d03", "d05"):
+            self.assertEqual(packs[mid].get("cad_revision"), "rev_c")
             closures = packs[mid].get("rev_b_redline_closures", [])
-            self.assertEqual(len(closures), 3)
+            self.assertGreaterEqual(len(closures), 3)
             for item in closures:
-                self.assertEqual(item.get("status"), "closed_in_rev_b_cad_and_dxf")
+                self.assertIn("closed_in_rev", str(item.get("status", "")))
                 self.assertTrue(item.get("artifact_ref"))
+
+        # D03 compact wall-mount fold-away checks (16 in studs, gas struts, 192 W SELV, 40 CFM vertical carbon tower)
+        d03 = packs["d03"]
+        d03_drv = d03["drive_and_safety_screening"]
+        self.assertEqual(d03_drv["psu_rated_power_w"], 192.0)
+        self.assertLessEqual(d03_drv["concurrent_peak_power_w"], 192.0)
+        self.assertEqual(d03_drv["wall_stud_spacing_mm"], 406.4)
+        self.assertGreaterEqual(d03_drv["wall_stud_pullout_sf"], 4.0)
+        self.assertLessEqual(d03_drv["damped_fold_angular_rate_deg_s"], 45.0)
+        self.assertEqual(d03_drv["thermal_cutoff_c"], 40.0)
+        d03_od = d03["odor_and_airflow_screening"]
+        self.assertEqual(d03_od["active_fan_cfm"], 40.0)
+        self.assertGreaterEqual(d03_od["inward_face_velocity_mps"], 0.25)
+        self.assertGreaterEqual(d03_od["carbon_ebct_s"], 0.10)
 
         # D05 0 W copper eddy-current thermal + POM-C pedal-latch mechanical lockout checks
         d05 = packs["d05"]

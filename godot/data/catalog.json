@@ -820,7 +820,7 @@
         }
       },
       "build_guide": {
-        "cad_revision": "rev_b",
+        "cad_revision": "rev_c",
         "power_architecture": "120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 12 A (288 W) SELV + Dual-Channel Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1",
         "mains_safety_warning": "QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and must be reviewed and tested by a qualified person before energization. All deck/sump circuits operate strictly at <= 24 V DC SELV.",
         "electrical_wire_count": 24,
@@ -2344,7 +2344,7 @@
         }
       },
       "build_guide": {
-        "cad_revision": "rev_b",
+        "cad_revision": "rev_c",
         "power_architecture": "0 W Zero-Electronics Pure Mechanical Architecture (Dog-Paced Curved Slat-Mill + C110 Copper Eddy Brake + Deck-Weight POM-C Stop-Collar Lockout)",
         "mains_safety_warning": "ZERO ELECTRICAL CIRCUITS (0 V, 0 W): No mains wiring, batteries, or motors exist on D05. Mechanical pinch, torsion-spring snapback, and 67.5 kg deadweight handling still require eye/hand protection and human review.",
         "electrical_wire_count": 0,
@@ -3302,8 +3302,8 @@
       210.0,
       210.0
     ],
-    "part_count": 8,
-    "total_triangles": 8860,
+    "part_count": 12,
+    "total_triangles": 15008,
     "hardware_status": "unmeasured",
     "fdm_vs_cnc_fit_note": "D05 latch clevis note: d05_weight_interlock_latch_14mm (PETG-CF FDM prototype) is 14.0 mm thick and requires a +4.0 mm wider clevis spacer stack (>= 14.5 mm jaw) vs the 10.0 mm CNC POM-C DXF plate.",
     "parts": [
@@ -3326,8 +3326,8 @@
           "size_z": 34.0
         },
         "platter_offset_mm": [
-          -260.0,
-          -135.0,
+          -275.0,
+          -200.0,
           0.0
         ],
         "print_profile": {
@@ -3358,8 +3358,8 @@
           "size_z": 28.0
         },
         "platter_offset_mm": [
-          -40.0,
-          -135.0,
+          -50.0,
+          -200.0,
           0.0
         ],
         "print_profile": {
@@ -3390,8 +3390,8 @@
           "size_z": 36.0
         },
         "platter_offset_mm": [
-          145.0,
-          -135.0,
+          140.0,
+          -200.0,
           0.0
         ],
         "print_profile": {
@@ -3423,7 +3423,7 @@
         },
         "platter_offset_mm": [
           295.0,
-          -135.0,
+          -200.0,
           0.0
         ],
         "print_profile": {
@@ -3433,6 +3433,134 @@
           "supports_required": false
         },
         "purpose": "Splash-shielded corner mount isolating OCC1 occupancy sensors from sump moisture.",
+        "hardware_status": "unmeasured"
+      },
+      {
+        "part_name": "d03_40cfm_radial_impeller_190mm",
+        "machine_id": "d03",
+        "title": "D03 40 CFM Vertical Carbon Tower Impeller",
+        "material": "petg_cf",
+        "qty_per_unit": 1,
+        "stl_path": "fabrication/printables/d03_40cfm_radial_impeller_190mm.stl",
+        "triangle_count": 2136,
+        "degenerate_triangle_count": 0,
+        "connected_components": 1,
+        "bounds_mm": {
+          "min_x": -95.0,
+          "min_y": -95.0,
+          "min_z": 0.0,
+          "size_x": 190.0,
+          "size_y": 190.0,
+          "size_z": 32.0
+        },
+        "platter_offset_mm": [
+          -270.0,
+          0.0,
+          0.0
+        ],
+        "print_profile": {
+          "layer_height_mm": 0.2,
+          "perimeters": 4,
+          "infill_pct": 40,
+          "supports_required": true
+        },
+        "purpose": "Balanced 6-blade \u00d8190 mm backward-curved shrouded rotor drawing 40 CFM through D03 upper wall-cabinet carbon bed (light build-plate tree supports under upper shroud ring).",
+        "hardware_status": "unmeasured"
+      },
+      {
+        "part_name": "d03_stow_interlock_cam_bracket",
+        "machine_id": "d03",
+        "title": "D03 STOW1 Positive-Opening Hinge Cam Bracket",
+        "material": "petg_cf",
+        "qty_per_unit": 1,
+        "stl_path": "fabrication/printables/d03_stow_interlock_cam_bracket.stl",
+        "triangle_count": 1404,
+        "degenerate_triangle_count": 0,
+        "connected_components": 1,
+        "bounds_mm": {
+          "min_x": -48.0,
+          "min_y": -32.0,
+          "min_z": 0.0,
+          "size_x": 96.0,
+          "size_y": 64.0,
+          "size_z": 28.0
+        },
+        "platter_offset_mm": [
+          -60.0,
+          0.0,
+          0.0
+        ],
+        "print_profile": {
+          "layer_height_mm": 0.16,
+          "perimeters": 5,
+          "infill_pct": 60,
+          "supports_required": false
+        },
+        "purpose": "Self-supporting cam ramp bracket actuating the dual-channel STOW1 positive-opening NC switch at the D03 deck hinge.",
+        "hardware_status": "unmeasured"
+      },
+      {
+        "part_name": "d03_compact_mist_nozzle_block",
+        "machine_id": "d03",
+        "title": "D03 Compact Mist-Rinse & Wipe Nozzle Block",
+        "material": "petg_cf",
+        "qty_per_unit": 1,
+        "stl_path": "fabrication/printables/d03_compact_mist_nozzle_block.stl",
+        "triangle_count": 1652,
+        "degenerate_triangle_count": 0,
+        "connected_components": 1,
+        "bounds_mm": {
+          "min_x": -60.0,
+          "min_y": -20.0,
+          "min_z": 0.0,
+          "size_x": 120.0,
+          "size_y": 40.0,
+          "size_z": 32.0
+        },
+        "platter_offset_mm": [
+          115.0,
+          0.0,
+          0.0
+        ],
+        "print_profile": {
+          "layer_height_mm": 0.16,
+          "perimeters": 5,
+          "infill_pct": 60,
+          "supports_required": false
+        },
+        "purpose": "Compact 5-port mist-rinse manifold with self-supporting 45-deg teardrop feed gallery for D03 rear potty dock.",
+        "hardware_status": "unmeasured"
+      },
+      {
+        "part_name": "d03_fold_latch_detent_housing",
+        "machine_id": "d03",
+        "title": "D03 Fold-Deck Mechanical Floor-Latch Housing",
+        "material": "pom_c_or_petg_cf",
+        "qty_per_unit": 2,
+        "stl_path": "fabrication/printables/d03_fold_latch_detent_housing.stl",
+        "triangle_count": 956,
+        "degenerate_triangle_count": 0,
+        "connected_components": 1,
+        "bounds_mm": {
+          "min_x": -44.0,
+          "min_y": -28.0,
+          "min_z": 0.0,
+          "size_x": 88.0,
+          "size_y": 56.0,
+          "size_z": 34.0
+        },
+        "platter_offset_mm": [
+          285.0,
+          0.0,
+          0.0
+        ],
+        "print_profile": {
+          "layer_height_mm": 0.16,
+          "perimeters": 5,
+          "infill_pct": 80,
+          "supports_required": false
+        },
+        "purpose": "Self-centering open-throat mechanical latch detent guide securing D03 hinged deck during walking and stowage.",
         "hardware_status": "unmeasured"
       },
       {
@@ -3454,8 +3582,8 @@
           "size_z": 14.0
         },
         "platter_offset_mm": [
-          -245.0,
-          135.0,
+          -250.0,
+          200.0,
           0.0
         ],
         "print_profile": {
@@ -3487,7 +3615,7 @@
         },
         "platter_offset_mm": [
           -45.0,
-          135.0,
+          200.0,
           0.0
         ],
         "print_profile": {
@@ -3519,7 +3647,7 @@
         },
         "platter_offset_mm": [
           135.0,
-          135.0,
+          200.0,
           0.0
         ],
         "print_profile": {
@@ -3550,8 +3678,8 @@
           "size_z": 134.0
         },
         "platter_offset_mm": [
-          290.0,
-          135.0,
+          295.0,
+          200.0,
           0.0
         ],
         "print_profile": {

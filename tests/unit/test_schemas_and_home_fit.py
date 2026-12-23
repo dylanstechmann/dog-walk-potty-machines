@@ -159,7 +159,7 @@ class TestSchemasAndHomeFit(unittest.TestCase):
         pkit = cat["printable_kit"]
         self.assertEqual(pkit["model_res_path"], "res://assets/models/printable_stls_kit.glb")
         self.assertEqual(pkit["fdm_build_volume_mm"], list(FDM_BUILD_VOLUME_MM))
-        self.assertEqual(pkit["part_count"], 8)
+        self.assertEqual(pkit["part_count"], 12)
         self.assertEqual(pkit["hardware_status"], "unmeasured")
         self.assertIn("+4.0 mm", pkit["fdm_vs_cnc_fit_note"])
         self.assertEqual(tuple(p["part_name"] for p in pkit["parts"]), PRINTABLE_PART_NAMES)

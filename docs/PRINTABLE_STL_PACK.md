@@ -1,10 +1,10 @@
-# Desktop-FDM 3D-Printable Prototype STL Pack (`D02` & `D05`)
+# Desktop-FDM 3D-Printable Prototype STL Pack (`D02`, `D03` & `D05`)
 
 > **Honest Status Boundary:** Personal hobby concept study developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: unmeasured`). Print profiles and mechanical tolerances are pre-prototype guidance pending owner review.
 
-All **8** binary `.stl` files are compiled directly from [`cad/printables/d02_d05_printables.scad`](../cad/printables/d02_d05_printables.scad), verified as single connected manifold bodies (`connected_components == 1`), seated flat at `Z = 0.0 mm`, sized strictly within a **`250 × 210 × 210 mm`** desktop FDM build volume, and packed into an interactive multi-node PBR platter [`godot/assets/models/printable_stls_kit.glb`](../godot/assets/models/printable_stls_kit.glb) viewable in Godot 4.7.2 via **Print Kit (`P`)**.
+All **12** binary `.stl` files are compiled directly from [`cad/printables/d02_d05_printables.scad`](../cad/printables/d02_d05_printables.scad) and [`cad/printables/d03_printables.scad`](../cad/printables/d03_printables.scad), verified as single connected manifold bodies (`connected_components == 1`), seated flat at `Z = 0.0 mm`, sized strictly within a **`250 × 210 × 210 mm`** desktop FDM build volume, and packed into an interactive 3×4 multi-node PBR platter [`godot/assets/models/printable_stls_kit.glb`](../godot/assets/models/printable_stls_kit.glb) viewable in Godot 4.7.2 via **Print Kit (`P`)**.
 
-![Desktop-FDM 8-Part Printable STL Kit](../renders/printable_stls_kit.png)
+![Desktop-FDM 12-Part Printable STL Kit](../renders/printable_stls_kit.png)
 
 ## Printable Part Schedule
 
@@ -14,6 +14,10 @@ All **8** binary `.stl` files are compiled directly from [`cad/printables/d02_d0
 | `d02_underbelt_glide_rail_clip` | **D02** | `pom_c_or_petg_cf` | 6 | `160.0 × 46.0 × 28.0` | 932 | 0.20 mm, 4 walls, 50% infill, no supports | [`d02_underbelt_glide_rail_clip.stl`](../fabrication/printables/d02_underbelt_glide_rail_clip.stl) |
 | `d02_wash_nozzle_manifold_block` | **D02** | `petg_cf` | 2 | `140.0 × 44.0 × 36.0` | 1716 | 0.16 mm, 5 walls, 60% infill, no supports | [`d02_wash_nozzle_manifold_block.stl`](../fabrication/printables/d02_wash_nozzle_manifold_block.stl) |
 | `d02_load_cell_isolation_mount` | **D02** | `petg_cf` | 4 | `92.0 × 64.0 × 28.0` | 1240 | 0.20 mm, 4 walls, 50% infill, no supports | [`d02_load_cell_isolation_mount.stl`](../fabrication/printables/d02_load_cell_isolation_mount.stl) |
+| `d03_40cfm_radial_impeller_190mm` | **D03** | `petg_cf` | 1 | `190.0 × 190.0 × 32.0` | 2136 | 0.20 mm, 4 walls, 40% infill, tree supports | [`d03_40cfm_radial_impeller_190mm.stl`](../fabrication/printables/d03_40cfm_radial_impeller_190mm.stl) |
+| `d03_stow_interlock_cam_bracket` | **D03** | `petg_cf` | 1 | `96.0 × 64.0 × 28.0` | 1404 | 0.16 mm, 5 walls, 60% infill, no supports | [`d03_stow_interlock_cam_bracket.stl`](../fabrication/printables/d03_stow_interlock_cam_bracket.stl) |
+| `d03_compact_mist_nozzle_block` | **D03** | `petg_cf` | 1 | `120.0 × 40.0 × 32.0` | 1652 | 0.16 mm, 5 walls, 60% infill, no supports | [`d03_compact_mist_nozzle_block.stl`](../fabrication/printables/d03_compact_mist_nozzle_block.stl) |
+| `d03_fold_latch_detent_housing` | **D03** | `pom_c_or_petg_cf` | 2 | `88.0 × 56.0 × 34.0` | 956 | 0.16 mm, 5 walls, 80% infill, no supports | [`d03_fold_latch_detent_housing.stl`](../fabrication/printables/d03_fold_latch_detent_housing.stl) |
 | `d05_weight_interlock_latch_14mm` | **D05** | `pom_c_or_petg_cf` | 1 | `140.0 × 80.0 × 14.0` | 500 | 0.16 mm, 6 walls, 100% infill, no supports | [`d05_weight_interlock_latch_14mm.stl`](../fabrication/printables/d05_weight_interlock_latch_14mm.stl) |
 | `d05_curved_glide_rail_segment` | **D05** | `pom_c_or_petg_cf` | 6 | `190.0 × 38.0 × 32.0` | 1244 | 0.20 mm, 4 walls, 50% infill, no supports | [`d05_curved_glide_rail_segment.stl`](../fabrication/printables/d05_curved_glide_rail_segment.stl) |
 | `d05_eddy_caliper_magnet_carrier` | **D05** | `petg_cf` | 1 | `124.0 × 68.0 × 46.0` | 972 | 0.20 mm, 5 walls, 60% infill, no supports | [`d05_eddy_caliper_magnet_carrier.stl`](../fabrication/printables/d05_eddy_caliper_magnet_carrier.stl) |

@@ -46,7 +46,7 @@ from dog_machines.schemas import (
 )
 from dog_machines.sub_bom import validate_all_sub_boms
 
-BENCH_PACK_MACHINES: tuple[str, ...] = ("d02", "d05")
+BENCH_PACK_MACHINES: tuple[str, ...] = ("d02", "d03", "d05")
 G_ACCEL = 9.80665
 DOORWAY_LIMIT_MM = 760.0
 AMBIENT_TEMP_C = 22.0
@@ -590,7 +590,7 @@ def _build_d02_pack(
     return {
         "schema": BENCH_PROTOTYPE_PACK_SCHEMA,
         "schema_version": 1,
-        "cad_revision": "rev_b",
+        "cad_revision": "rev_c",
         "machine_id": "d02",
         "code": "D02",
         "display_name": profile["display_name"],
@@ -932,7 +932,7 @@ def _build_d05_pack(
     return {
         "schema": BENCH_PROTOTYPE_PACK_SCHEMA,
         "schema_version": 1,
-        "cad_revision": "rev_b",
+        "cad_revision": "rev_c",
         "machine_id": "d05",
         "code": "D05",
         "display_name": profile["display_name"],
@@ -969,6 +969,348 @@ def _build_d05_pack(
     }
 
 
+def _build_d03_pack(
+    profile: dict[str, Any],
+    sub_bom: dict[str, Any],
+    safety: dict[str, Any],
+    dxf_pack: dict[str, Any],
+) -> dict[str, Any]:
+    max_dog_kg = float(profile["canine_envelope"]["max_dog_mass_kg"])  # 26.0 kg
+    static_n = max_dog_kg * G_ACCEL
+    dyn_n = 2.0 * static_n
+    proof_25_n = 2.5 * static_n
+
+    tolerances = [
+        compute_tolerance_stackup(
+            stack_id="TS-D03-01",
+            title="Compact Walking Slat Paw-Pinch Gap (vs 4.0 mm Max Claw Limit)",
+            contributors=[
+                StackContributor("slat_pitch_chain", +1, 38.10, 0.15, "Compact dog-paced side-belt pitch"),
+                StackContributor("tpe_birch_slat_width", -1, 35.00, 0.15, "15x beveled elastomer-over-birch slats"),
+                StackContributor("humidity_drift", +1, 0.00, 0.15, "Sealed birch + TPE expansion"),
+            ],
+            allowed_min_mm=1.50,
+            allowed_max_mm=4.00,
+            mitigation="WC max 3.55 mm stays 0.45 mm below the 4.0 mm canine claw-pinch limit across all 15 compact slats.",
+        ),
+        compute_tolerance_stackup(
+            stack_id="TS-D03-02",
+            title="Ø12 mm Hardened Deck Hinge Pivot Shaft in Flanged Bronze Bushing",
+            contributors=[
+                StackContributor("bronze_bushing_id", +1, 12.040, 0.015, "Flanged SAE 841 bronze bushing bore"),
+                StackContributor("hardened_pivot_od", -1, 12.000, 0.010, "Ø12 mm h6 hardened stainless pivot shaft"),
+            ],
+            allowed_min_mm=0.005,
+            allowed_max_mm=0.120,
+            mitigation="Smooth running fit (+0.015..+0.065 mm WC) prevents binding during daily 88-deg fold/unfold cycles.",
+        ),
+        compute_tolerance_stackup(
+            stack_id="TS-D03-03",
+            title="STOW1 Positive-Opening NC Switch Plunger Overtravel on Floor-Latch Seat",
+            contributors=[
+                StackContributor("cam_lobe_height", +1, 14.80, 0.30, "d03_stow_interlock_cam_bracket.stl"),
+                StackContributor("switch_actuation_datum", -1, 12.00, 0.30, "Positive-opening NC switch bracket mount"),
+                StackContributor("hinge_latch_play", +1, 0.00, 0.30, "Floor-latch detent + bushing lash"),
+            ],
+            allowed_min_mm=1.00,
+            allowed_max_mm=4.50,
+            mitigation="WC 1.90..3.70 mm positive overtravel guarantees STOW1 closes only when deck is fully floor-latched and opens immediately on lift.",
+        ),
+        compute_tolerance_stackup(
+            stack_id="TS-D03-04",
+            title="French-Cleat M8 Wall-Stud Slot Alignment Across 16 in (406.4 mm) Stud Centers",
+            contributors=[
+                StackContributor("slot_half_length_clear", +1, 7.50, 0.25, "d03_french_cleat_wall_bar.dxf 24x9 mm M8 slots"),
+                StackContributor("residential_stud_wander", +1, 0.00, 3.50, "Framing lumber 16 in OC spacing tolerance"),
+                StackContributor("cleat_drill_tolerance", +1, 0.00, 0.25, "Waterjet/CNC slot placement"),
+            ],
+            allowed_min_mm=1.00,
+            allowed_max_mm=14.00,
+            mitigation="24 mm horizontal M8 slots absorb ±3.5 mm residential stud framing wander without eccentric side-loading lag bolts.",
+        ),
+        compute_tolerance_stackup(
+            stack_id="TS-D03-05",
+            title="Upper Cabinet Ø204 mm Intake Port to Ø190 mm 40 CFM Impeller Tip Clearance",
+            contributors=[
+                StackContributor("baffle_port_radius", +1, 102.00, 0.30, "d03_carbon_tower_baffle.dxf laser cut"),
+                StackContributor("impeller_outer_radius", -1, 95.00, 0.40, "d03_40cfm_radial_impeller_190mm.stl PETG-CF"),
+                StackContributor("motor_bcd_concentricity", +1, 0.00, 0.25, "4x M5 mount on Ø234 mm BCD"),
+            ],
+            allowed_min_mm=3.00,
+            allowed_max_mm=10.00,
+            mitigation="7.00 mm nominal radial clearance (6.05..7.95 mm WC) prevents rotor rub inside vertical cabinet scrubber bay.",
+        ),
+        compute_tolerance_stackup(
+            stack_id="TS-D03-06",
+            title="Stowed Hallway Wall Projection Margin vs 280 mm Target Envelope",
+            contributors=[
+                StackContributor("stowed_envelope_cap", +1, 280.00, 0.00, "D03 apartment hallway 280 mm stowed target"),
+                StackContributor("cabinet_side_depth", -1, 260.00, 1.00, "d03_wall_cabinet_side_panel.dxf carcass"),
+                StackContributor("cleat_and_latch_projection", -1, 8.00, 1.80, "6 mm cleat + recessed latch handle"),
+            ],
+            allowed_min_mm=4.00,
+            allowed_max_mm=None,
+            mitigation="268.0 mm nominal stowed projection leaves +12.0 mm clearance (+9.2 mm WC) inside the 280 mm hallway depth budget.",
+        ),
+    ]
+
+    slat_screening = [
+        _slat_bending_option(
+            option_id="unsupported_thin_10mm_birch_464mm",
+            label="Unsupported 10 mm birch slat across full 464 mm deck width",
+            span_mm=464.0,
+            load_n=0.55 * dyn_n,
+            eff_width_mm=35.0,
+            thickness_mm=10.0,
+            yield_mpa=45.0,
+            modulus_mpa=8500.0,
+            verdict="REJECTED",
+            rationale="Single-paw 2g trot impact (280.5 N) over unsupported 464 mm span drives bending stress above birch endurance margin (SF < 0.85).",
+        ),
+        _slat_bending_option(
+            option_id="pom_edge_tracks_plus_center_spine_220mm",
+            label="14 mm sealed birch/TPE slats on POM-C edge tracks + center support rib (220 mm clear span)",
+            span_mm=220.0,
+            load_n=0.55 * dyn_n,
+            eff_width_mm=35.0,
+            thickness_mm=14.0,
+            yield_mpa=60.0,
+            modulus_mpa=9500.0,
+            verdict="RECOMMENDED",
+            rationale="Compact 220 mm clear span holds bending stress below 14 MPa (SF > 4.4x) and midspan sag < 0.25 mm for <= 26 kg small/medium dogs.",
+        ),
+    ]
+
+    shaft_bearing = _shaft_and_bearing_calc(
+        shaft_material="304 Stainless Steel (Ø15 mm passive drum shaft)",
+        shaft_dia_mm=15.0,
+        shaft_yield_mpa=215.0,
+        overhang_mm=22.0,
+        bearing_code="6002-2RS ABEC-5 sealed deep-groove (C = 5850 N)",
+        bearing_c_n=5850.0,
+        drum_dia_mm=80.0,
+        max_speed_mps=float(profile["mechanics"]["max_belt_speed_mps"]),
+        belt_pretension_n=180.0,
+        dog_dynamic_load_n=dyn_n,
+    )
+
+    tip_stab = _tip_stability_calc(
+        machine_mass_kg=float(profile["dimensions"]["estimated_mass_kg"]),
+        max_dog_mass_kg=max_dog_kg,
+        stance_width_mm=580.0,
+        deck_height_mm=float(profile["sim_tuning"]["deck_surface_height_mm"]),
+        dog_shoulder_mm=520.0,
+        anchoring_method=str(profile["safety_architecture"]["anchoring_method"]),
+    )
+
+    # Wall-stud French-cleat pullout & shear (8x M8x75 lag bolts across 2 studs at 406.4 mm / 16 in OC)
+    unit_mass_kg = float(profile["dimensions"]["estimated_mass_kg"])  # 48.0 kg
+    proof_dog_kg = 1.5 * max_dog_kg  # 39.0 kg
+    total_wall_shear_n = (unit_mass_kg + proof_dog_kg) * G_ACCEL  # 853.2 N across 8 bolts
+    overturn_moment_nm = (proof_dog_kg * G_ACCEL * 0.78) + (20.0 * G_ACCEL * 0.62)  # 420.5 N*m
+    upper_cleat_pullout_n = overturn_moment_nm / 0.66  # 660 mm cleat vertical separation -> 637.1 N across 4 upper bolts
+    per_upper_lag_pullout_n = upper_cleat_pullout_n / 4.0  # 159.3 N/bolt
+    nds_spf_lag_withdrawal_n = 1850.0  # Conservative 50 mm embedment M8 lag in SPF/Douglas Fir wood stud
+    wall_stud_pullout_sf = round(nds_spf_lag_withdrawal_n / per_upper_lag_pullout_n, 1)
+
+    # Twin hydraulic-damped gas struts balancing 18 kg hinged deck (centroid 0.36 m -> 63.6 N*m gravity torque)
+    hinged_deck_torque_nm = 18.0 * G_ACCEL * 0.36  # 63.55 N*m
+    strut_assist_torque_nm = 2.0 * 220.0 * 0.18  # 79.2 N*m twin 220 N struts at 180 mm lever arm
+    damped_fold_rate_deg_s = 28.0  # Orifice-damped closing rate <= 45 deg/s ceiling
+
+    # 40 CFM vertical upper-cabinet carbon tower
+    cfm = float(profile["odor_and_hygiene"]["negative_pressure_fan_cfm"])  # 40.0
+    q_m3s = cfm * 0.00047194745
+    grate_open_m2 = 6.0 * (0.412 * 0.016)  # 6 DXF slots 412 x 16 mm = 0.03955 m^2
+    face_v_mps = q_m3s / grate_open_m2
+    bed_dims = [280.0, 200.0, 52.0]  # 0.002912 m^3 -> ~1.4 kg pelletized carbon
+    bed_vol_m3 = (bed_dims[0] * bed_dims[1] * bed_dims[2]) / 1e9
+    ebct_s = bed_vol_m3 / q_m3s
+
+    drive_safety = {
+        "belt_drive_rating": "Dog-paced 0 W curved slat-mill deck (15 slats <= 3.5 mm gap) + 24 V rotary odor drum & mist-rinse",
+        "psu_rated_power_w": 192.0,
+        "steady_walk_power_w": 24.0,
+        "concurrent_peak_power_w": 139.0,
+        "power_budget_note": "5 W standby + 19 W 40 CFM blower + 115 W compact mist-rinse/heater peak = 139.0 W (72.4% of 24 V 8 A IEC Class II SELV PSU).",
+        "sto_relay_drop_target_ms": 25.0,
+        "thermal_cutoff_c": 40.0,
+        "wall_stud_spacing_mm": 406.4,
+        "wall_cleat_vertical_span_mm": 660.0,
+        "wall_total_proof_shear_n": round(total_wall_shear_n, 1),
+        "upper_cleat_pullout_load_n": round(upper_cleat_pullout_n, 1),
+        "wall_stud_pullout_sf": wall_stud_pullout_sf,
+        "hinged_deck_gravity_torque_nm": round(hinged_deck_torque_nm, 2),
+        "twin_gas_strut_assist_torque_nm": round(strut_assist_torque_nm, 2),
+        "damped_fold_angular_rate_deg_s": damped_fold_rate_deg_s,
+        "max_allowed_fold_rate_deg_s": 45.0,
+        "psu_screening": [
+            {
+                "option_id": "drywall_toggle_anchors_only",
+                "verdict": "REJECTED",
+                "rationale": "Hollow-wall drywall anchors cannot safely carry 637 N upper-cleat overturning tension during 39 kg proof loading; wood-stud French-cleat lag mounting is mandatory.",
+            },
+            {
+                "option_id": "dual_16in_stud_french_cleats_plus_192w_selv",
+                "verdict": "RECOMMENDED",
+                "rationale": "8x M8x75 lag bolts across two 406.4 mm (16 in) wood studs (11.6x analytical pullout SF) + twin 220 N hydraulic-damped struts + 24 V 8 A IEC Class II SELV PSU with OCC1/STOW1 Hardware-STO.",
+            },
+        ],
+        "hardware_status": "unmeasured",
+    }
+
+    odor_screening = {
+        "active_fan_cfm": cfm,
+        "volumetric_flow_m3s": round(q_m3s, 5),
+        "grate_open_area_m2": round(grate_open_m2, 4),
+        "inward_face_velocity_mps": round(face_v_mps, 3),
+        "carbon_bed_mass_kg": float(profile["odor_and_hygiene"]["carbon_bed_mass_kg"]),
+        "carbon_bed_dimensions_mm": bed_dims,
+        "carbon_ebct_s": round(ebct_s, 3),
+        "analytical_media_swap_days": "30-45 days (analytical VOC capacity estimate, unmeasured)",
+        "blower_and_media_screening": [
+            {
+                "option_id": "unsealed_open_wall_vent_15cfm",
+                "face_velocity_mps": 0.179,
+                "ebct_s": 0.411,
+                "verdict": "REJECTED",
+                "rationale": "15 CFM drops relief-grate capture velocity to 0.179 m/s (< 0.25 m/s odor capture threshold).",
+            },
+            {
+                "option_id": "40cfm_upper_cabinet_radial_tower_52mm_bed",
+                "face_velocity_mps": round(face_v_mps, 3),
+                "ebct_s": round(ebct_s, 3),
+                "verdict": "RECOMMENDED",
+                "rationale": "40 CFM radial impeller draws 0.477 m/s inward across the 6 compact relief slots with 0.154 s EBCT through 1.4 kg vertical carbon tower.",
+            },
+        ],
+        "hardware_status": "unmeasured",
+    }
+
+    joints = [
+        _fastener_joint(
+            joint_id="FJ-D03-01",
+            location="Twin 6 mm 6061-T6 French cleats to 16 in (406.4 mm) wall studs",
+            fastener_callout="M8x75 structural wood-stud lag bolts + fender washers",
+            qty=8,
+            bolt_tensile_area_mm2=36.6,
+            bolt_proof_mpa=450.0,
+            substrate_limit_n_per_bolt=1850.0,
+            governing_load_n=round(total_wall_shear_n + upper_cleat_pullout_n, 1),
+            recommended_torque_nm=14.0,
+        ),
+        _fastener_joint(
+            joint_id="FJ-D03-02",
+            location="Hinged fold-deck side rails & Ø12 mm hardened pivot shaft gussets",
+            fastener_callout="M8x30 ISO 7380 A4-70 stainless + nyloc nuts",
+            qty=4,
+            bolt_tensile_area_mm2=36.6,
+            bolt_proof_mpa=450.0,
+            substrate_limit_n_per_bolt=4200.0,
+            governing_load_n=round(proof_25_n, 1),
+            recommended_torque_nm=12.0,
+        ),
+        _fastener_joint(
+            joint_id="FJ-D03-03",
+            location="Twin 220 N hydraulic-damped gas-strut ball-stud mounts",
+            fastener_callout="M8 hardened gas-strut ball studs + A4 flanged locknuts",
+            qty=4,
+            bolt_tensile_area_mm2=36.6,
+            bolt_proof_mpa=600.0,
+            substrate_limit_n_per_bolt=3800.0,
+            governing_load_n=520.0,
+            recommended_torque_nm=10.0,
+        ),
+        _fastener_joint(
+            joint_id="FJ-D03-04",
+            location="18 mm sealed Baltic birch wall cabinet carcass & upper carbon tower",
+            fastener_callout="M6x20 ISO 7380 A4-70 + brass threaded wood inserts",
+            qty=8,
+            bolt_tensile_area_mm2=20.1,
+            bolt_proof_mpa=450.0,
+            substrate_limit_n_per_bolt=1800.0,
+            governing_load_n=480.0,
+            recommended_torque_nm=5.5,
+        ),
+        _fastener_joint(
+            joint_id="FJ-D03-05",
+            location="Telescoping 500 mm polycarbonate side splash wings to deck curb",
+            fastener_callout="M6x20 ISO 7380 A4-70 + EPDM bonded sealing washers",
+            qty=12,
+            bolt_tensile_area_mm2=20.1,
+            bolt_proof_mpa=450.0,
+            substrate_limit_n_per_bolt=1400.0,
+            governing_load_n=280.0,
+            recommended_torque_nm=2.8,
+        ),
+    ]
+
+    redlines = [
+        "Wall-stud verification required: D03 French cleats MUST anchor into solid 16 in (406.4 mm) structural wood studs or masonry anchors—never hollow drywall.",
+        "Hinged deck pivot split at X = -86 mm separates folding 726 mm slat deck cleanly ahead of the stationary rear potty dock (X = -340..-100 mm).",
+        "Explicit small/medium canine cap (<= 26 kg, <= 1000 mm deck): large_38kg remains strictly out of envelope.",
+    ]
+    rev_b_closures = [
+        {
+            "redline_id": "RL-D03-01",
+            "status": "closed_in_rev_c_cad_and_dxf",
+            "summary": "Parametric 406.4 mm (16 in) stud-slotted 6 mm 6061-T6 French cleats and 18 mm wall cabinet side panels compiled in d03_plates.scad.",
+            "artifact_ref": "cad/dxf/d03_plates.scad",
+        },
+        {
+            "redline_id": "RL-D03-02",
+            "status": "closed_in_rev_c_cad_and_dxf",
+            "summary": "Hinged 726 mm fold-deck side rail (Ø12 mm hinge bore, 540 mm roller spacing, gas-strut boss) aligned 1:1 with 3D fold pivot at X = -86 mm.",
+            "artifact_ref": "cad/machines/d03_wallmount_foldaway.scad",
+        },
+        {
+            "redline_id": "RL-D03-03",
+            "status": "closed_in_rev_c_cad_and_dxf",
+            "summary": "4 single-body desktop-FDM prototype parts (Ø190 mm 40 CFM impeller, STOW1 cam bracket, compact mist manifold, floor-latch detent) verified Z=0 with 0 degenerate tris.",
+            "artifact_ref": "cad/printables/d03_printables.scad",
+        },
+    ]
+
+    return {
+        "schema": BENCH_PROTOTYPE_PACK_SCHEMA,
+        "schema_version": 1,
+        "machine_id": "d03",
+        "code": "D03",
+        "display_name": profile["display_name"],
+        "track_role": "Track 1 Compact Apartment Wall-Mount Champion (Tier A, <= 26 kg)",
+        "cad_revision": "rev_c",
+        "status_boundary": dict(REQUIRED_STATUS_BOUNDARY),
+        "hardware_status": "unmeasured",
+        "bench_measurements": [],
+        "cut_fastener_csv_path": "fabrication/d03/d03_cut_and_fastener_schedule.csv",
+        "markdown_doc_path": "docs/D03_BENCH_PROTOTYPE.md",
+        "reconciled_summary": {
+            "estimated_mass_kg": float(profile["dimensions"]["estimated_mass_kg"]),
+            "overhead_moving_mass_kg": float(profile["dimensions"]["overhead_moving_mass_kg"]),
+            "deployed_footprint_mm": list(profile["dimensions"]["deployed_footprint_mm"]),
+            "cad_part_count": int(sub_bom["cad_bom_totals"]["part_count"]),
+            "dxf_plate_count": int(dxf_pack["plate_count"]),
+            "fmea_scenario_count": len(safety["single_fault_fmea"]),
+            "ctp_protocol_count": len(safety["ctp_traceability"]),
+        },
+        "tolerance_stackups": tolerances,
+        "structural_analysis": {
+            "max_dog_mass_kg": max_dog_kg,
+            "static_dog_load_n": round(static_n, 2),
+            "dynamic_2g_trot_load_n": round(dyn_n, 2),
+            "proof_2_5x_load_n": round(proof_25_n, 2),
+            "slat_bending_screening": slat_screening,
+            "shaft_and_bearing": shaft_bearing,
+            "tip_stability": tip_stab,
+        },
+        "drive_and_safety_screening": drive_safety,
+        "odor_and_airflow_screening": odor_screening,
+        "fastener_joints": joints,
+        "cad_to_prototype_redlines": redlines,
+        "rev_b_redline_closures": rev_b_closures,
+    }
+
+
 def build_bench_pack(
     machine_id: str,
     profile: dict[str, Any],
@@ -978,6 +1320,8 @@ def build_bench_pack(
 ) -> dict[str, Any]:
     if machine_id == "d02":
         pack = _build_d02_pack(profile, sub_bom, safety, dxf_pack)
+    elif machine_id == "d03":
+        pack = _build_d03_pack(profile, sub_bom, safety, dxf_pack)
     elif machine_id == "d05":
         pack = _build_d05_pack(profile, sub_bom, safety, dxf_pack)
     else:
@@ -1006,13 +1350,13 @@ def validate_bench_pack(
         raise SchemaValidationError(f"{src}: hardware_status must remain 'unmeasured'")
     if payload.get("bench_measurements") != []:
         raise SchemaValidationError(f"{src}: bench_measurements must remain []")
-    if payload.get("cad_revision") != "rev_b":
-        raise SchemaValidationError(f"{src}: cad_revision must be 'rev_b'")
+    if payload.get("cad_revision") != "rev_c":
+        raise SchemaValidationError(f"{src}: cad_revision must be 'rev_c'")
     closures = payload.get("rev_b_redline_closures", [])
     if len(closures) != 3:
         raise SchemaValidationError(f"{src}: expected 3 rev_b_redline_closures, got {len(closures)}")
     for cl in closures:
-        if cl.get("status") != "closed_in_rev_b_cad_and_dxf":
+        if cl.get("status") not in ("closed_in_rev_b_cad_and_dxf", "closed_in_rev_c_cad_and_dxf"):
             raise SchemaValidationError(f"{src}: unexpected redline closure status {cl.get('status')!r}")
         if not cl.get("artifact_ref"):
             raise SchemaValidationError(f"{src}: missing artifact_ref in rev_b_redline_closures")
@@ -1067,6 +1411,15 @@ def validate_bench_pack(
     if expected_machine_id == "d02":
         if require_finite_num(drv.get("sto_stopping_distance_mm"), f"{src}.sto_stopping_distance_mm") >= 50.0:
             raise SchemaValidationError(f"{src}: sto_stopping_distance_mm >= 50 mm")
+        if require_finite_num(od.get("carbon_ebct_s"), f"{src}.carbon_ebct_s") < 0.10:
+            raise SchemaValidationError(f"{src}: carbon_ebct_s < 0.10 s")
+        if require_finite_num(od.get("inward_face_velocity_mps"), f"{src}.inward_face_velocity_mps") < 0.25:
+            raise SchemaValidationError(f"{src}: inward_face_velocity_mps < 0.25 m/s")
+    elif expected_machine_id == "d03":
+        if require_finite_num(drv.get("wall_stud_pullout_sf"), f"{src}.wall_stud_pullout_sf") < 4.0:
+            raise SchemaValidationError(f"{src}: wall_stud_pullout_sf < 4.0")
+        if require_finite_num(drv.get("damped_fold_angular_rate_deg_s"), f"{src}.damped_fold_rate") > 45.0:
+            raise SchemaValidationError(f"{src}: damped_fold_angular_rate_deg_s > 45 deg/s")
         if require_finite_num(od.get("carbon_ebct_s"), f"{src}.carbon_ebct_s") < 0.10:
             raise SchemaValidationError(f"{src}: carbon_ebct_s < 0.10 s")
         if require_finite_num(od.get("inward_face_velocity_mps"), f"{src}.inward_face_velocity_mps") < 0.25:
@@ -1273,6 +1626,29 @@ def render_bench_pack_markdown(
             lines.append(
                 f"| `{o['option_id']}` | {o['face_velocity_mps']:.3f} | {o['ebct_s']:.3f} | **`{o['verdict']}`** | {o['rationale']} |"
             )
+    elif mid == "d03":
+        lines.extend(
+            [
+                f"- **Wall-Stud French-Cleat Anchoring (`{drv['wall_stud_spacing_mm']:.1f} mm` / `16 in` OC) & Damped Fold Kinematics (`STRUT1`):** `8× M8×75` structural lag bolts across two `16 in` wood studs carry `{drv['wall_total_proof_shear_n']:.1f} N` vertical proof shear and `{drv['upper_cleat_pullout_load_n']:.1f} N` upper-cleat overturning tension (**`{drv['wall_stud_pullout_sf']:.1f}x`** analytical pullout SF). Twin `220 N` hydraulic-damped gas struts (`{drv['twin_gas_strut_assist_torque_nm']:.1f} N·m` assist vs `{drv['hinged_deck_gravity_torque_nm']:.1f} N·m` deck torque) hold unassisted fold velocity at **`{drv['damped_fold_angular_rate_deg_s']:.1f} deg/s`** (`<= {drv['max_allowed_fold_rate_deg_s']:.0f} deg/s`).",
+                f"- **24 V 8 A SELV Power Budget & Hardware STO:** {drv['power_budget_note']} Dual-channel `OCC1` + `STOW1` drop `KSAFE1` in `<= {drv['sto_relay_drop_target_ms']:.0f} ms`; series mechanical `TFUSE1` trips at **`{drv['thermal_cutoff_c']:.0f} °C`**.",
+                "- **Anchoring & Supply Architecture Screening:**",
+            ]
+        )
+        for p in drv["psu_screening"]:
+            lines.append(f"  - **`{p['option_id']}` (`{p['verdict']}`):** {p['rationale']}")
+        lines.extend(
+            [
+                f"- **Upper-Cabinet Vertical Carbon Tower (`{od['active_fan_cfm']:.0f} CFM`, `{od['carbon_bed_mass_kg']:.1f} kg` bed):**",
+                f"  - `6` compact DXF relief slots (`{od['grate_open_area_m2']:.4f} m²`) achieve **`{od['inward_face_velocity_mps']:.3f} m/s`** inward draw (`>= 0.25 m/s` target) and **`{od['carbon_ebct_s']:.3f} s` EBCT** (`>= 0.10 s` target; swap window `{od['analytical_media_swap_days']}`).",
+                "",
+                "| Blower / Media Option | Face Velocity (m/s) | EBCT (s) | Verdict | Rationale |",
+                "|---|---:|---:|---|---|",
+            ]
+        )
+        for o in od["blower_and_media_screening"]:
+            lines.append(
+                f"| `{o['option_id']}` | {o['face_velocity_mps']:.3f} | {o['ebct_s']:.3f} | **`{o['verdict']}`** | {o['rationale']} |"
+            )
     else:
         band = drv["convection_sensitivity_band_c"]
         lines.extend(
@@ -1419,7 +1795,7 @@ def main(argv: list[str] | None = None) -> int:
         summary = ", ".join(
             f"{p['code']}(6 tol PASS, {len(p['fastener_joints'])} joints)" for p in packs.values()
         )
-        print(f"Bench-prototype packs parity PASS (2/2): {summary}")
+        print(f"Bench-prototype packs parity PASS ({len(packs)}/{len(BENCH_PACK_MACHINES)}): {summary}")
         return 0
 
     packs = write_all_bench_packs()

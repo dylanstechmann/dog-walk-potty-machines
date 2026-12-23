@@ -2,8 +2,12 @@
   "schema": "dog-walk-potty-machines/printable-stl-pack/1",
   "schema_version": 1,
   "scad_source": "cad/printables/d02_d05_printables.scad",
+  "scad_sources": [
+    "cad/printables/d02_d05_printables.scad",
+    "cad/printables/d03_printables.scad"
+  ],
   "kit_glb_path": "godot/assets/models/printable_stls_kit.glb",
-  "kit_glb_size_bytes": 645020,
+  "kit_glb_size_bytes": 1091068,
   "fdm_build_volume_mm": [
     250.0,
     210.0,
@@ -17,12 +21,13 @@
     "veterinary_or_animal_tested": false
   },
   "hardware_status": "unmeasured",
-  "part_count": 8,
-  "total_triangles": 8860,
+  "part_count": 12,
+  "total_triangles": 15008,
   "parts": [
     {
       "part_name": "d02_radial_impeller_176mm",
       "machine_id": "d02",
+      "scad_source": "cad/printables/d02_d05_printables.scad",
       "title": "D02 55 CFM Radial Carbon Blower Impeller",
       "material": "petg_cf",
       "qty_per_unit": 1,
@@ -40,8 +45,8 @@
         "size_z": 34.0
       },
       "platter_offset_mm": [
-        -260.0,
-        -135.0,
+        -275.0,
+        -200.0,
         0.0
       ],
       "print_profile": {
@@ -56,6 +61,7 @@
     {
       "part_name": "d02_underbelt_glide_rail_clip",
       "machine_id": "d02",
+      "scad_source": "cad/printables/d02_d05_printables.scad",
       "title": "D02 Under-Belt Glide Rail Saddle (Rev B)",
       "material": "pom_c_or_petg_cf",
       "qty_per_unit": 6,
@@ -73,8 +79,8 @@
         "size_z": 28.0
       },
       "platter_offset_mm": [
-        -40.0,
-        -135.0,
+        -50.0,
+        -200.0,
         0.0
       ],
       "print_profile": {
@@ -89,6 +95,7 @@
     {
       "part_name": "d02_wash_nozzle_manifold_block",
       "machine_id": "d02",
+      "scad_source": "cad/printables/d02_d05_printables.scad",
       "title": "D02 Warm-Rinse & Air-Knife Nozzle Block",
       "material": "petg_cf",
       "qty_per_unit": 2,
@@ -106,8 +113,8 @@
         "size_z": 36.0
       },
       "platter_offset_mm": [
-        145.0,
-        -135.0,
+        140.0,
+        -200.0,
         0.0
       ],
       "print_profile": {
@@ -122,6 +129,7 @@
     {
       "part_name": "d02_load_cell_isolation_mount",
       "machine_id": "d02",
+      "scad_source": "cad/printables/d02_d05_printables.scad",
       "title": "D02 OCC1 Deck Load-Cell Isolation Mount",
       "material": "petg_cf",
       "qty_per_unit": 4,
@@ -140,7 +148,7 @@
       },
       "platter_offset_mm": [
         295.0,
-        -135.0,
+        -200.0,
         0.0
       ],
       "print_profile": {
@@ -153,8 +161,145 @@
       "hardware_status": "unmeasured"
     },
     {
+      "part_name": "d03_40cfm_radial_impeller_190mm",
+      "machine_id": "d03",
+      "scad_source": "cad/printables/d03_printables.scad",
+      "title": "D03 40 CFM Vertical Carbon Tower Impeller",
+      "material": "petg_cf",
+      "qty_per_unit": 1,
+      "stl_path": "fabrication/printables/d03_40cfm_radial_impeller_190mm.stl",
+      "file_size_bytes": 106884,
+      "triangle_count": 2136,
+      "degenerate_triangle_count": 0,
+      "connected_components": 1,
+      "bounds_mm": {
+        "min_x": -95.0,
+        "min_y": -95.0,
+        "min_z": 0.0,
+        "size_x": 190.0,
+        "size_y": 190.0,
+        "size_z": 32.0
+      },
+      "platter_offset_mm": [
+        -270.0,
+        0.0,
+        0.0
+      ],
+      "print_profile": {
+        "layer_height_mm": 0.2,
+        "perimeters": 4,
+        "infill_pct": 40,
+        "supports_required": true
+      },
+      "purpose": "Balanced 6-blade \u00d8190 mm backward-curved shrouded rotor drawing 40 CFM through D03 upper wall-cabinet carbon bed (light build-plate tree supports under upper shroud ring).",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "part_name": "d03_stow_interlock_cam_bracket",
+      "machine_id": "d03",
+      "scad_source": "cad/printables/d03_printables.scad",
+      "title": "D03 STOW1 Positive-Opening Hinge Cam Bracket",
+      "material": "petg_cf",
+      "qty_per_unit": 1,
+      "stl_path": "fabrication/printables/d03_stow_interlock_cam_bracket.stl",
+      "file_size_bytes": 70284,
+      "triangle_count": 1404,
+      "degenerate_triangle_count": 0,
+      "connected_components": 1,
+      "bounds_mm": {
+        "min_x": -48.0,
+        "min_y": -32.0,
+        "min_z": 0.0,
+        "size_x": 96.0,
+        "size_y": 64.0,
+        "size_z": 28.0
+      },
+      "platter_offset_mm": [
+        -60.0,
+        0.0,
+        0.0
+      ],
+      "print_profile": {
+        "layer_height_mm": 0.16,
+        "perimeters": 5,
+        "infill_pct": 60,
+        "supports_required": false
+      },
+      "purpose": "Self-supporting cam ramp bracket actuating the dual-channel STOW1 positive-opening NC switch at the D03 deck hinge.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "part_name": "d03_compact_mist_nozzle_block",
+      "machine_id": "d03",
+      "scad_source": "cad/printables/d03_printables.scad",
+      "title": "D03 Compact Mist-Rinse & Wipe Nozzle Block",
+      "material": "petg_cf",
+      "qty_per_unit": 1,
+      "stl_path": "fabrication/printables/d03_compact_mist_nozzle_block.stl",
+      "file_size_bytes": 82684,
+      "triangle_count": 1652,
+      "degenerate_triangle_count": 0,
+      "connected_components": 1,
+      "bounds_mm": {
+        "min_x": -60.0,
+        "min_y": -20.0,
+        "min_z": 0.0,
+        "size_x": 120.0,
+        "size_y": 40.0,
+        "size_z": 32.0
+      },
+      "platter_offset_mm": [
+        115.0,
+        0.0,
+        0.0
+      ],
+      "print_profile": {
+        "layer_height_mm": 0.16,
+        "perimeters": 5,
+        "infill_pct": 60,
+        "supports_required": false
+      },
+      "purpose": "Compact 5-port mist-rinse manifold with self-supporting 45-deg teardrop feed gallery for D03 rear potty dock.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "part_name": "d03_fold_latch_detent_housing",
+      "machine_id": "d03",
+      "scad_source": "cad/printables/d03_printables.scad",
+      "title": "D03 Fold-Deck Mechanical Floor-Latch Housing",
+      "material": "pom_c_or_petg_cf",
+      "qty_per_unit": 2,
+      "stl_path": "fabrication/printables/d03_fold_latch_detent_housing.stl",
+      "file_size_bytes": 47884,
+      "triangle_count": 956,
+      "degenerate_triangle_count": 0,
+      "connected_components": 1,
+      "bounds_mm": {
+        "min_x": -44.0,
+        "min_y": -28.0,
+        "min_z": 0.0,
+        "size_x": 88.0,
+        "size_y": 56.0,
+        "size_z": 34.0
+      },
+      "platter_offset_mm": [
+        285.0,
+        0.0,
+        0.0
+      ],
+      "print_profile": {
+        "layer_height_mm": 0.16,
+        "perimeters": 5,
+        "infill_pct": 80,
+        "supports_required": false
+      },
+      "purpose": "Self-centering open-throat mechanical latch detent guide securing D03 hinged deck during walking and stowage.",
+      "hardware_status": "unmeasured"
+    },
+    {
       "part_name": "d05_weight_interlock_latch_14mm",
       "machine_id": "d05",
+      "scad_source": "cad/printables/d02_d05_printables.scad",
       "title": "D05 Rev B 14 mm Deck-Weight Interlock Latch Cam",
       "material": "pom_c_or_petg_cf",
       "qty_per_unit": 1,
@@ -172,8 +317,8 @@
         "size_z": 14.0
       },
       "platter_offset_mm": [
-        -245.0,
-        135.0,
+        -250.0,
+        200.0,
         0.0
       ],
       "print_profile": {
@@ -188,6 +333,7 @@
     {
       "part_name": "d05_curved_glide_rail_segment",
       "machine_id": "d05",
+      "scad_source": "cad/printables/d02_d05_printables.scad",
       "title": "D05 Curved Under-Slat Glide Rail Segment (Rev B)",
       "material": "pom_c_or_petg_cf",
       "qty_per_unit": 6,
@@ -206,7 +352,7 @@
       },
       "platter_offset_mm": [
         -45.0,
-        135.0,
+        200.0,
         0.0
       ],
       "print_profile": {
@@ -221,6 +367,7 @@
     {
       "part_name": "d05_eddy_caliper_magnet_carrier",
       "machine_id": "d05",
+      "scad_source": "cad/printables/d02_d05_printables.scad",
       "title": "D05 Dual-Halbach Eddy-Brake Magnet Caliper",
       "material": "petg_cf",
       "qty_per_unit": 1,
@@ -239,7 +386,7 @@
       },
       "platter_offset_mm": [
         135.0,
-        135.0,
+        200.0,
         0.0
       ],
       "print_profile": {
@@ -254,6 +401,7 @@
     {
       "part_name": "d05_charcoal_chimney_cartridge",
       "machine_id": "d05",
+      "scad_source": "cad/printables/d02_d05_printables.scad",
       "title": "D05 Refillable 0.9 kg Charcoal Chimney Cassette",
       "material": "petg_cf",
       "qty_per_unit": 1,
@@ -271,8 +419,8 @@
         "size_z": 134.0
       },
       "platter_offset_mm": [
-        290.0,
-        135.0,
+        295.0,
+        200.0,
         0.0
       ],
       "print_profile": {

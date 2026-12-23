@@ -1,6 +1,7 @@
-// Desktop-FDM 3D-Printable Prototype Parts Kit (D02 & D05, 8 Single-Body Parts)
+// Desktop-FDM 3D-Printable Prototype Parts Kit (D02 & D05 + D03 assembly preview, 12 Single-Body Parts)
 // Every part sits flat at Z = 0, is a single connected manifold body, and fits within 250 x 210 x 210 mm.
 // Status boundary: simulation_only=true, manufacturing_release=false, hardware_status=unmeasured
+use <d03_printables.scad>;
 $fn = 32;
 
 part = "assembly";
@@ -241,16 +242,18 @@ module d05_charcoal_chimney_cartridge() {
 }
 
 module printables_assembly_kit() {
-    // 2x4 arranged studio build-plate preview (all Z = 0, zero overlap)
-    color([0.16, 0.62, 0.86]) translate([-260, -135, 0]) d02_radial_impeller_176mm();
-    color([0.24, 0.72, 0.56]) translate([ -40, -135, 0]) d02_underbelt_glide_rail_clip();
-    color([0.20, 0.54, 0.78]) translate([ 145, -135, 0]) d02_wash_nozzle_manifold_block();
-    color([0.36, 0.44, 0.54]) translate([ 295, -135, 0]) d02_load_cell_isolation_mount();
+    // 3x4 arranged studio build-plate preview for D02, D03, and D05 (all Z = 0, zero overlap)
+    color([0.16, 0.62, 0.86]) translate([-275, -200, 0]) d02_radial_impeller_176mm();
+    color([0.24, 0.72, 0.56]) translate([ -50, -200, 0]) d02_underbelt_glide_rail_clip();
+    color([0.20, 0.54, 0.78]) translate([ 140, -200, 0]) d02_wash_nozzle_manifold_block();
+    color([0.36, 0.44, 0.54]) translate([ 295, -200, 0]) d02_load_cell_isolation_mount();
 
-    color([0.88, 0.54, 0.18]) translate([-245,  135, 0]) d05_weight_interlock_latch_14mm();
-    color([0.78, 0.62, 0.36]) translate([ -45,  135, 0]) d05_curved_glide_rail_segment();
-    color([0.62, 0.44, 0.78]) translate([ 135,  135, 0]) d05_eddy_caliper_magnet_carrier();
-    color([0.46, 0.52, 0.58]) translate([ 290,  135, 0]) d05_charcoal_chimney_cartridge();
+    d03_printables_kit();
+
+    color([0.88, 0.54, 0.18]) translate([-250,  200, 0]) d05_weight_interlock_latch_14mm();
+    color([0.78, 0.62, 0.36]) translate([ -45,  200, 0]) d05_curved_glide_rail_segment();
+    color([0.62, 0.44, 0.78]) translate([ 135,  200, 0]) d05_eddy_caliper_magnet_carrier();
+    color([0.46, 0.52, 0.58]) translate([ 295,  200, 0]) d05_charcoal_chimney_cartridge();
 }
 
 if (part == "d02_radial_impeller_176mm") d02_radial_impeller_176mm();

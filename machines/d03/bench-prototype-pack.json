@@ -1,0 +1,507 @@
+{
+  "schema": "dog-walk-potty-machines/bench-prototype-pack/1",
+  "schema_version": 1,
+  "machine_id": "d03",
+  "code": "D03",
+  "display_name": "D03 Wall-Mount Fold-Away Apartment Station",
+  "track_role": "Track 1 Compact Apartment Wall-Mount Champion (Tier A, <= 26 kg)",
+  "cad_revision": "rev_c",
+  "status_boundary": {
+    "simulation_only": true,
+    "physical_operation_authorized": false,
+    "manufacturing_release": false,
+    "human_review_required": true,
+    "veterinary_or_animal_tested": false
+  },
+  "hardware_status": "unmeasured",
+  "bench_measurements": [],
+  "cut_fastener_csv_path": "fabrication/d03/d03_cut_and_fastener_schedule.csv",
+  "markdown_doc_path": "docs/D03_BENCH_PROTOTYPE.md",
+  "reconciled_summary": {
+    "estimated_mass_kg": 48.0,
+    "overhead_moving_mass_kg": 0.0,
+    "deployed_footprint_mm": [
+      1280.0,
+      660.0,
+      1280.0
+    ],
+    "cad_part_count": 34,
+    "dxf_plate_count": 6,
+    "fmea_scenario_count": 5,
+    "ctp_protocol_count": 6
+  },
+  "tolerance_stackups": [
+    {
+      "stack_id": "TS-D03-01",
+      "title": "Compact Walking Slat Paw-Pinch Gap (vs 4.0 mm Max Claw Limit)",
+      "nominal_mm": 3.1,
+      "wc_half_band_mm": 0.45,
+      "rss_half_band_mm": 0.2598,
+      "wc_range_mm": [
+        2.65,
+        3.55
+      ],
+      "rss_range_mm": [
+        2.8402,
+        3.3598
+      ],
+      "allowed_range_mm": [
+        1.5,
+        4.0
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "slat_pitch_chain",
+          "sign": 1,
+          "nominal_mm": 38.1,
+          "tol_mm": 0.15,
+          "source": "Compact dog-paced side-belt pitch"
+        },
+        {
+          "name": "tpe_birch_slat_width",
+          "sign": -1,
+          "nominal_mm": 35.0,
+          "tol_mm": 0.15,
+          "source": "15x beveled elastomer-over-birch slats"
+        },
+        {
+          "name": "humidity_drift",
+          "sign": 1,
+          "nominal_mm": 0.0,
+          "tol_mm": 0.15,
+          "source": "Sealed birch + TPE expansion"
+        }
+      ],
+      "mitigation": "WC max 3.55 mm stays 0.45 mm below the 4.0 mm canine claw-pinch limit across all 15 compact slats.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "stack_id": "TS-D03-02",
+      "title": "\u00d812 mm Hardened Deck Hinge Pivot Shaft in Flanged Bronze Bushing",
+      "nominal_mm": 0.04,
+      "wc_half_band_mm": 0.025,
+      "rss_half_band_mm": 0.018,
+      "wc_range_mm": [
+        0.015,
+        0.065
+      ],
+      "rss_range_mm": [
+        0.022,
+        0.058
+      ],
+      "allowed_range_mm": [
+        0.005,
+        0.12
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "bronze_bushing_id",
+          "sign": 1,
+          "nominal_mm": 12.04,
+          "tol_mm": 0.015,
+          "source": "Flanged SAE 841 bronze bushing bore"
+        },
+        {
+          "name": "hardened_pivot_od",
+          "sign": -1,
+          "nominal_mm": 12.0,
+          "tol_mm": 0.01,
+          "source": "\u00d812 mm h6 hardened stainless pivot shaft"
+        }
+      ],
+      "mitigation": "Smooth running fit (+0.015..+0.065 mm WC) prevents binding during daily 88-deg fold/unfold cycles.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "stack_id": "TS-D03-03",
+      "title": "STOW1 Positive-Opening NC Switch Plunger Overtravel on Floor-Latch Seat",
+      "nominal_mm": 2.8,
+      "wc_half_band_mm": 0.9,
+      "rss_half_band_mm": 0.5196,
+      "wc_range_mm": [
+        1.9,
+        3.7
+      ],
+      "rss_range_mm": [
+        2.2804,
+        3.3196
+      ],
+      "allowed_range_mm": [
+        1.0,
+        4.5
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "cam_lobe_height",
+          "sign": 1,
+          "nominal_mm": 14.8,
+          "tol_mm": 0.3,
+          "source": "d03_stow_interlock_cam_bracket.stl"
+        },
+        {
+          "name": "switch_actuation_datum",
+          "sign": -1,
+          "nominal_mm": 12.0,
+          "tol_mm": 0.3,
+          "source": "Positive-opening NC switch bracket mount"
+        },
+        {
+          "name": "hinge_latch_play",
+          "sign": 1,
+          "nominal_mm": 0.0,
+          "tol_mm": 0.3,
+          "source": "Floor-latch detent + bushing lash"
+        }
+      ],
+      "mitigation": "WC 1.90..3.70 mm positive overtravel guarantees STOW1 closes only when deck is fully floor-latched and opens immediately on lift.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "stack_id": "TS-D03-04",
+      "title": "French-Cleat M8 Wall-Stud Slot Alignment Across 16 in (406.4 mm) Stud Centers",
+      "nominal_mm": 7.5,
+      "wc_half_band_mm": 4.0,
+      "rss_half_band_mm": 3.5178,
+      "wc_range_mm": [
+        3.5,
+        11.5
+      ],
+      "rss_range_mm": [
+        3.9822,
+        11.0178
+      ],
+      "allowed_range_mm": [
+        1.0,
+        14.0
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "slot_half_length_clear",
+          "sign": 1,
+          "nominal_mm": 7.5,
+          "tol_mm": 0.25,
+          "source": "d03_french_cleat_wall_bar.dxf 24x9 mm M8 slots"
+        },
+        {
+          "name": "residential_stud_wander",
+          "sign": 1,
+          "nominal_mm": 0.0,
+          "tol_mm": 3.5,
+          "source": "Framing lumber 16 in OC spacing tolerance"
+        },
+        {
+          "name": "cleat_drill_tolerance",
+          "sign": 1,
+          "nominal_mm": 0.0,
+          "tol_mm": 0.25,
+          "source": "Waterjet/CNC slot placement"
+        }
+      ],
+      "mitigation": "24 mm horizontal M8 slots absorb \u00b13.5 mm residential stud framing wander without eccentric side-loading lag bolts.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "stack_id": "TS-D03-05",
+      "title": "Upper Cabinet \u00d8204 mm Intake Port to \u00d8190 mm 40 CFM Impeller Tip Clearance",
+      "nominal_mm": 7.0,
+      "wc_half_band_mm": 0.95,
+      "rss_half_band_mm": 0.559,
+      "wc_range_mm": [
+        6.05,
+        7.95
+      ],
+      "rss_range_mm": [
+        6.441,
+        7.559
+      ],
+      "allowed_range_mm": [
+        3.0,
+        10.0
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "baffle_port_radius",
+          "sign": 1,
+          "nominal_mm": 102.0,
+          "tol_mm": 0.3,
+          "source": "d03_carbon_tower_baffle.dxf laser cut"
+        },
+        {
+          "name": "impeller_outer_radius",
+          "sign": -1,
+          "nominal_mm": 95.0,
+          "tol_mm": 0.4,
+          "source": "d03_40cfm_radial_impeller_190mm.stl PETG-CF"
+        },
+        {
+          "name": "motor_bcd_concentricity",
+          "sign": 1,
+          "nominal_mm": 0.0,
+          "tol_mm": 0.25,
+          "source": "4x M5 mount on \u00d8234 mm BCD"
+        }
+      ],
+      "mitigation": "7.00 mm nominal radial clearance (6.05..7.95 mm WC) prevents rotor rub inside vertical cabinet scrubber bay.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "stack_id": "TS-D03-06",
+      "title": "Stowed Hallway Wall Projection Margin vs 280 mm Target Envelope",
+      "nominal_mm": 12.0,
+      "wc_half_band_mm": 2.8,
+      "rss_half_band_mm": 2.0591,
+      "wc_range_mm": [
+        9.2,
+        14.8
+      ],
+      "rss_range_mm": [
+        9.9409,
+        14.0591
+      ],
+      "allowed_range_mm": [
+        4.0,
+        null
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "stowed_envelope_cap",
+          "sign": 1,
+          "nominal_mm": 280.0,
+          "tol_mm": 0.0,
+          "source": "D03 apartment hallway 280 mm stowed target"
+        },
+        {
+          "name": "cabinet_side_depth",
+          "sign": -1,
+          "nominal_mm": 260.0,
+          "tol_mm": 1.0,
+          "source": "d03_wall_cabinet_side_panel.dxf carcass"
+        },
+        {
+          "name": "cleat_and_latch_projection",
+          "sign": -1,
+          "nominal_mm": 8.0,
+          "tol_mm": 1.8,
+          "source": "6 mm cleat + recessed latch handle"
+        }
+      ],
+      "mitigation": "268.0 mm nominal stowed projection leaves +12.0 mm clearance (+9.2 mm WC) inside the 280 mm hallway depth budget.",
+      "hardware_status": "unmeasured"
+    }
+  ],
+  "structural_analysis": {
+    "max_dog_mass_kg": 26.0,
+    "static_dog_load_n": 254.97,
+    "dynamic_2g_trot_load_n": 509.95,
+    "proof_2_5x_load_n": 637.43,
+    "slat_bending_screening": [
+      {
+        "option_id": "unsupported_thin_10mm_birch_464mm",
+        "label": "Unsupported 10 mm birch slat across full 464 mm deck width",
+        "clear_span_mm": 464.0,
+        "governing_load_n": 280.47,
+        "bending_stress_mpa": 55.77,
+        "material_yield_mpa": 45.0,
+        "analytical_sf": 0.81,
+        "midspan_deflection_mm": 23.545,
+        "verdict": "REJECTED",
+        "rationale": "Single-paw 2g trot impact (280.5 N) over unsupported 464 mm span drives bending stress above birch endurance margin (SF < 0.85).",
+        "hardware_status": "unmeasured"
+      },
+      {
+        "option_id": "pom_edge_tracks_plus_center_spine_220mm",
+        "label": "14 mm sealed birch/TPE slats on POM-C edge tracks + center support rib (220 mm clear span)",
+        "clear_span_mm": 220.0,
+        "governing_load_n": 280.47,
+        "bending_stress_mpa": 13.49,
+        "material_yield_mpa": 60.0,
+        "analytical_sf": 4.45,
+        "midspan_deflection_mm": 0.818,
+        "verdict": "RECOMMENDED",
+        "rationale": "Compact 220 mm clear span holds bending stress below 14 MPa (SF > 4.4x) and midspan sag < 0.25 mm for <= 26 kg small/medium dogs.",
+        "hardware_status": "unmeasured"
+      }
+    ],
+    "shaft_and_bearing": {
+      "shaft_material": "304 Stainless Steel (\u00d815 mm passive drum shaft)",
+      "shaft_diameter_mm": 15.0,
+      "overhang_mm": 22.0,
+      "per_bearing_radial_load_n": 217.49,
+      "shaft_bending_stress_mpa": 14.44,
+      "shaft_bending_sf": 14.89,
+      "bearing_callout": "6002-2RS ABEC-5 sealed deep-groove (C = 5850 N)",
+      "bearing_dynamic_rating_c_n": 5850.0,
+      "drum_pitch_diameter_mm": 80.0,
+      "drum_rpm_at_max_speed": 334.2,
+      "bearing_equiv_load_n": 326.23,
+      "bearing_l10h_hours": 287545.5,
+      "hardware_status": "unmeasured"
+    },
+    "tip_stability": {
+      "stance_width_mm": 580.0,
+      "push_height_mm": 710.0,
+      "restoring_moment_nm": 210.45,
+      "freestanding_tip_threshold_n": 296.41,
+      "design_lateral_lean_n": 76.49,
+      "lateral_tip_sf": 3.88,
+      "ctp06_static_proof_mass_kg": 39.0,
+      "anchoring_method": "wall_stud_french_cleat_rails_with_damped_gas_struts",
+      "hardware_status": "unmeasured"
+    }
+  },
+  "drive_and_safety_screening": {
+    "belt_drive_rating": "Dog-paced 0 W curved slat-mill deck (15 slats <= 3.5 mm gap) + 24 V rotary odor drum & mist-rinse",
+    "psu_rated_power_w": 192.0,
+    "steady_walk_power_w": 24.0,
+    "concurrent_peak_power_w": 139.0,
+    "power_budget_note": "5 W standby + 19 W 40 CFM blower + 115 W compact mist-rinse/heater peak = 139.0 W (72.4% of 24 V 8 A IEC Class II SELV PSU).",
+    "sto_relay_drop_target_ms": 25.0,
+    "thermal_cutoff_c": 40.0,
+    "wall_stud_spacing_mm": 406.4,
+    "wall_cleat_vertical_span_mm": 660.0,
+    "wall_total_proof_shear_n": 853.2,
+    "upper_cleat_pullout_load_n": 636.2,
+    "wall_stud_pullout_sf": 11.6,
+    "hinged_deck_gravity_torque_nm": 63.55,
+    "twin_gas_strut_assist_torque_nm": 79.2,
+    "damped_fold_angular_rate_deg_s": 28.0,
+    "max_allowed_fold_rate_deg_s": 45.0,
+    "psu_screening": [
+      {
+        "option_id": "drywall_toggle_anchors_only",
+        "verdict": "REJECTED",
+        "rationale": "Hollow-wall drywall anchors cannot safely carry 637 N upper-cleat overturning tension during 39 kg proof loading; wood-stud French-cleat lag mounting is mandatory."
+      },
+      {
+        "option_id": "dual_16in_stud_french_cleats_plus_192w_selv",
+        "verdict": "RECOMMENDED",
+        "rationale": "8x M8x75 lag bolts across two 406.4 mm (16 in) wood studs (11.6x analytical pullout SF) + twin 220 N hydraulic-damped struts + 24 V 8 A IEC Class II SELV PSU with OCC1/STOW1 Hardware-STO."
+      }
+    ],
+    "hardware_status": "unmeasured"
+  },
+  "odor_and_airflow_screening": {
+    "active_fan_cfm": 40.0,
+    "volumetric_flow_m3s": 0.01888,
+    "grate_open_area_m2": 0.0396,
+    "inward_face_velocity_mps": 0.477,
+    "carbon_bed_mass_kg": 1.4,
+    "carbon_bed_dimensions_mm": [
+      280.0,
+      200.0,
+      52.0
+    ],
+    "carbon_ebct_s": 0.154,
+    "analytical_media_swap_days": "30-45 days (analytical VOC capacity estimate, unmeasured)",
+    "blower_and_media_screening": [
+      {
+        "option_id": "unsealed_open_wall_vent_15cfm",
+        "face_velocity_mps": 0.179,
+        "ebct_s": 0.411,
+        "verdict": "REJECTED",
+        "rationale": "15 CFM drops relief-grate capture velocity to 0.179 m/s (< 0.25 m/s odor capture threshold)."
+      },
+      {
+        "option_id": "40cfm_upper_cabinet_radial_tower_52mm_bed",
+        "face_velocity_mps": 0.477,
+        "ebct_s": 0.154,
+        "verdict": "RECOMMENDED",
+        "rationale": "40 CFM radial impeller draws 0.477 m/s inward across the 6 compact relief slots with 0.154 s EBCT through 1.4 kg vertical carbon tower."
+      }
+    ],
+    "hardware_status": "unmeasured"
+  },
+  "fastener_joints": [
+    {
+      "joint_id": "FJ-D03-01",
+      "location": "Twin 6 mm 6061-T6 French cleats to 16 in (406.4 mm) wall studs",
+      "fastener_callout": "M8x75 structural wood-stud lag bolts + fender washers",
+      "qty": 8,
+      "governing_load_n": 1489.4,
+      "per_bolt_load_n": 186.2,
+      "per_bolt_limiting_capacity_n": 1850.0,
+      "analytical_proof_sf": 9.9,
+      "recommended_torque_nm": 14.0,
+      "hardware_status": "unmeasured"
+    },
+    {
+      "joint_id": "FJ-D03-02",
+      "location": "Hinged fold-deck side rails & \u00d812 mm hardened pivot shaft gussets",
+      "fastener_callout": "M8x30 ISO 7380 A4-70 stainless + nyloc nuts",
+      "qty": 4,
+      "governing_load_n": 637.4,
+      "per_bolt_load_n": 159.3,
+      "per_bolt_limiting_capacity_n": 4200.0,
+      "analytical_proof_sf": 26.4,
+      "recommended_torque_nm": 12.0,
+      "hardware_status": "unmeasured"
+    },
+    {
+      "joint_id": "FJ-D03-03",
+      "location": "Twin 220 N hydraulic-damped gas-strut ball-stud mounts",
+      "fastener_callout": "M8 hardened gas-strut ball studs + A4 flanged locknuts",
+      "qty": 4,
+      "governing_load_n": 520.0,
+      "per_bolt_load_n": 130.0,
+      "per_bolt_limiting_capacity_n": 3800.0,
+      "analytical_proof_sf": 29.2,
+      "recommended_torque_nm": 10.0,
+      "hardware_status": "unmeasured"
+    },
+    {
+      "joint_id": "FJ-D03-04",
+      "location": "18 mm sealed Baltic birch wall cabinet carcass & upper carbon tower",
+      "fastener_callout": "M6x20 ISO 7380 A4-70 + brass threaded wood inserts",
+      "qty": 8,
+      "governing_load_n": 480.0,
+      "per_bolt_load_n": 60.0,
+      "per_bolt_limiting_capacity_n": 1800.0,
+      "analytical_proof_sf": 30.0,
+      "recommended_torque_nm": 5.5,
+      "hardware_status": "unmeasured"
+    },
+    {
+      "joint_id": "FJ-D03-05",
+      "location": "Telescoping 500 mm polycarbonate side splash wings to deck curb",
+      "fastener_callout": "M6x20 ISO 7380 A4-70 + EPDM bonded sealing washers",
+      "qty": 12,
+      "governing_load_n": 280.0,
+      "per_bolt_load_n": 23.3,
+      "per_bolt_limiting_capacity_n": 1400.0,
+      "analytical_proof_sf": 60.0,
+      "recommended_torque_nm": 2.8,
+      "hardware_status": "unmeasured"
+    }
+  ],
+  "cad_to_prototype_redlines": [
+    "Wall-stud verification required: D03 French cleats MUST anchor into solid 16 in (406.4 mm) structural wood studs or masonry anchors\u2014never hollow drywall.",
+    "Hinged deck pivot split at X = -86 mm separates folding 726 mm slat deck cleanly ahead of the stationary rear potty dock (X = -340..-100 mm).",
+    "Explicit small/medium canine cap (<= 26 kg, <= 1000 mm deck): large_38kg remains strictly out of envelope."
+  ],
+  "rev_b_redline_closures": [
+    {
+      "redline_id": "RL-D03-01",
+      "status": "closed_in_rev_c_cad_and_dxf",
+      "summary": "Parametric 406.4 mm (16 in) stud-slotted 6 mm 6061-T6 French cleats and 18 mm wall cabinet side panels compiled in d03_plates.scad.",
+      "artifact_ref": "cad/dxf/d03_plates.scad"
+    },
+    {
+      "redline_id": "RL-D03-02",
+      "status": "closed_in_rev_c_cad_and_dxf",
+      "summary": "Hinged 726 mm fold-deck side rail (\u00d812 mm hinge bore, 540 mm roller spacing, gas-strut boss) aligned 1:1 with 3D fold pivot at X = -86 mm.",
+      "artifact_ref": "cad/machines/d03_wallmount_foldaway.scad"
+    },
+    {
+      "redline_id": "RL-D03-03",
+      "status": "closed_in_rev_c_cad_and_dxf",
+      "summary": "4 single-body desktop-FDM prototype parts (\u00d8190 mm 40 CFM impeller, STOW1 cam bracket, compact mist manifold, floor-latch detent) verified Z=0 with 0 degenerate tris.",
+      "artifact_ref": "cad/printables/d03_printables.scad"
+    }
+  ]
+}

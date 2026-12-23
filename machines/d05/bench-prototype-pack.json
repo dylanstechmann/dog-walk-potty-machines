@@ -1,7 +1,7 @@
 {
   "schema": "dog-walk-potty-machines/bench-prototype-pack/1",
   "schema_version": 1,
-  "cad_revision": "rev_b",
+  "cad_revision": "rev_c",
   "machine_id": "d05",
   "code": "D05",
   "display_name": "D05 Zero-Electronics Passive Gravity-Slat Unit",

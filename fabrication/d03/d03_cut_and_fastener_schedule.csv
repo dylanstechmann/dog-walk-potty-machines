@@ -1,0 +1,16 @@
+machine_id,record_type,item_id,description,material_or_spec,thickness_mm,qty,cad_modeled,source_or_torque_nm,hardware_status
+D03,cnc_dxf_plate,d03_wall_cabinet_side_panel,280 mm stowed-depth wall cabinet side panel with upper carbon scrubber bay and hinge gusset bores,baltic_birch_18mm_sealed,18.0,2,true,fabrication/d03/d03_wall_cabinet_side_panel.dxf,unmeasured
+D03,cnc_dxf_plate,d03_french_cleat_wall_bar,Wall-stud French-cleat rail with 406.4 mm (16 in) stud-center M8 lag-bolt slots,aluminum_6061_t6,6.0,2,true,fabrication/d03/d03_french_cleat_wall_bar.dxf,unmeasured
+D03,cnc_dxf_plate,d03_fold_deck_side_rail,"726 mm fold-away deck side rail with Ø12 mm hinge pivot bore, gas-strut boss, and 540 mm roller bores",aluminum_6061_t6,6.0,2,true,fabrication/d03/d03_fold_deck_side_rail.dxf,unmeasured
+D03,cnc_dxf_plate,d03_relief_grate_compact,6-slot 304 stainless compact rear relief grate with corner alignment dowel bores,stainless_304,3.0,1,true,fabrication/d03/d03_relief_grate_compact.dxf,unmeasured
+D03,cnc_dxf_plate,d03_carbon_tower_baffle,Upper wall-cabinet carbon baffle with Ø204 mm 40 CFM impeller intake port,aluminum_5052,3.0,1,true,fabrication/d03/d03_carbon_tower_baffle.dxf,unmeasured
+D03,cnc_dxf_plate,d03_telescoping_splash_wing,500 mm clear polycarbonate side splash wing stowing flat inside folded deck,polycarbonate_6mm,6.0,2,true,fabrication/d03/d03_telescoping_splash_wing.dxf,unmeasured
+D03,cots_fastener,COTS-D03-01,M8x75 structural wood-stud lag bolts + washers (French-cleat wall anchors),cots_unmodeled,,8,false,sub-bom.json,unmeasured
+D03,cots_fastener,COTS-D03-02,10 mm gas-strut ball-stud pins + retaining clips,cots_unmodeled,,4,false,sub-bom.json,unmeasured
+D03,cots_fastener,COTS-D03-03,12 mm hardened deck pivot shaft + flanged bronze sleeve bushings,cots_unmodeled,,2,false,sub-bom.json,unmeasured
+D03,cots_fastener,COTS-D03-04,Positive mechanical floor-latch detent + stow-interlock NC limit switch,cots_unmodeled,,2,false,sub-bom.json,unmeasured
+D03,joint_torque_spec,FJ-D03-01,Twin 6 mm 6061-T6 French cleats to 16 in (406.4 mm) wall studs,M8x75 structural wood-stud lag bolts + fender washers,,8,false,14.0,unmeasured
+D03,joint_torque_spec,FJ-D03-02,Hinged fold-deck side rails & Ø12 mm hardened pivot shaft gussets,M8x30 ISO 7380 A4-70 stainless + nyloc nuts,,4,false,12.0,unmeasured
+D03,joint_torque_spec,FJ-D03-03,Twin 220 N hydraulic-damped gas-strut ball-stud mounts,M8 hardened gas-strut ball studs + A4 flanged locknuts,,4,false,10.0,unmeasured
+D03,joint_torque_spec,FJ-D03-04,18 mm sealed Baltic birch wall cabinet carcass & upper carbon tower,M6x20 ISO 7380 A4-70 + brass threaded wood inserts,,8,false,5.5,unmeasured
+D03,joint_torque_spec,FJ-D03-05,Telescoping 500 mm polycarbonate side splash wings to deck curb,M6x20 ISO 7380 A4-70 + EPDM bonded sealing washers,,12,false,2.8,unmeasured

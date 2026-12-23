@@ -4,7 +4,7 @@
   "machine_id": "d05",
   "code": "D05",
   "display_name": "D05 Zero-Electronics Passive Gravity-Slat Unit",
-  "cad_revision": "rev_b",
+  "cad_revision": "rev_c",
   "power_architecture": "0 W Zero-Electronics Pure Mechanical Architecture (Dog-Paced Curved Slat-Mill + C110 Copper Eddy Brake + Deck-Weight POM-C Stop-Collar Lockout)",
   "mains_safety_warning": "ZERO ELECTRICAL CIRCUITS (0 V, 0 W): No mains wiring, batteries, or motors exist on D05. Mechanical pinch, torsion-spring snapback, and 67.5 kg deadweight handling still require eye/hand protection and human review.",
   "diagram_svg_path": "docs/manuals/d05_linkage_diagram.svg",

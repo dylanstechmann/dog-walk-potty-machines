@@ -1,4 +1,4 @@
-# D05 Step-by-Step Build & Mechanical Rigging Manual (`rev_b` / Rev C)
+# D05 Step-by-Step Build & Mechanical Rigging Manual (`rev_c` / Rev C)
 
 > **Honest Status Boundary:** Personal hobby and learning concept study developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: unmeasured`, `bench_measurements: []`). This manual is an auditable engineering guide compiled directly from [`machines/d05/build-manual.json`](../machines/d05/build-manual.json) pending owner review.
 

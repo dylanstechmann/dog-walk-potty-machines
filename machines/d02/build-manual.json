@@ -4,7 +4,7 @@
   "machine_id": "d02",
   "code": "D02",
   "display_name": "D02 Under-Deck Washdown Belt (Home Flagship)",
-  "cad_revision": "rev_b",
+  "cad_revision": "rev_c",
   "power_architecture": "120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 12 A (288 W) SELV + Dual-Channel Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1",
   "mains_safety_warning": "QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and must be reviewed and tested by a qualified person before energization. All deck/sump circuits operate strictly at <= 24 V DC SELV.",
   "diagram_svg_path": "docs/manuals/d02_harness_diagram.svg",
