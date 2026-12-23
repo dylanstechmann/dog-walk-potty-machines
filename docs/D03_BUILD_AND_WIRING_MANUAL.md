@@ -1,0 +1,139 @@
+# D03 Step-by-Step Build & Wiring Harness Manual (`rev_c` / Rev C)
+
+> **Honest Status Boundary:** Personal hobby and learning concept study developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: unmeasured`, `bench_measurements: []`). This manual is an auditable engineering guide compiled directly from [`machines/d03/build-manual.json`](../machines/d03/build-manual.json) pending owner review.
+
+> **Safety Warning:** QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and wall-stud French-cleat anchors carry structural load—both require qualified review before energization or loading. All deck/dock circuits run strictly at <= 24 V DC SELV.
+
+- **Power Architecture:** `120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 8 A (192 W) SELV + Dual-Channel OCC1/STOW1 Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1`
+- **Electrical Wires:** **`22`** · **Mechanical Linkages:** **`4`** · **Assembly Stages:** **`7`**
+- **Printable Qualification Runbook:** [`D03_SHOP_CHECKLIST.md`](D03_SHOP_CHECKLIST.md)
+
+![D03 Harness & Linkage Diagram](manuals/d03_harness_diagram.svg)
+
+## 1. DIN Rail Terminal Block Map (`TB1`–`TB4`)
+
+| Block | Domain | Voltage Rating | Color Code | Terminals |
+|---|---|---|---|---|
+| **TB1** | `DOM-SUPPLY` | 120 V AC GFCI-protected upstream only -> F1 5 A DIN fuse holder -> IEC Class II 192 W PSU | Gray / Barriered AC Cover | `TB1:1` (AC-L (via F1 5 A DIN fuse holder)), `TB1:2` (AC-N (return to GFCI cord)) |
+| **TB2** | `DOM-SUPPLY` | 24 V DC SELV (UL 62368-1 ES1, 8 A / 192 W max) + isolated < 100 VA UL Class 2 / LPS 5 V buck | Amber (+24 V) / Blue (0 V Star-Point) / Slate (5 V LPS) | `TB2:1` (+24 V Main Power Bus (via F2 10 A DIN fuse)), `TB2:2` (0 V SELV Star-Point Bus (16 AWG trunk from TB4:0V bar)), `TB2:3` (+24 V KSAFE1 Relay Coil Supply A1 (via F5 1 A DIN fuse)), `TB2:4` (0 V KSAFE1 Relay Coil Return A2), `TB2:5` (+24 V Continuous 40 CFM Carbon Tower Blower (via F3 3 A DIN fuse)), `TB2:6` (0 V Continuous Blower Return), `TB2:7` (+24 V -> 5 V UL Class 2 / LPS Buck Supply In (via F4 0.5 A)), `TB2:8` (0 V Isolated 5 V LPS Buck Return), `TB2:9` (Isolated Optocoupled MCU1 -> GATE_M EN_PWM Signal Pair (non-safety)) |
+| **TB3** | `DOM-STO` | 24 V DC cross-fault monitored dual-channel NC safety loop (strictly isolated from MCU1) | Crimson / Safety Red | `TB3:1` (STO Ch1 Pulse Out (KSAFE1:S11 -> OCC1:CH1_NC_IN)), `TB3:2` (STO Ch1 Mid-Series (OCC1:CH1_NC_OUT -> STOW1:CH1_NC_IN)), `TB3:3` (STO Ch1 Monitor Return (STOW1:CH1_NC_OUT -> KSAFE1:S12)), `TB3:4` (STO Ch2 Pulse Out (KSAFE1:S21 -> OCC1:CH2_NC_IN)), `TB3:5` (STO Ch2 Mid-Series (OCC1:CH2_NC_OUT -> STOW1:CH2_NC_IN)), `TB3:6` (STO Ch2 Monitor Return (STOW1:CH2_NC_OUT -> KSAFE1:S22)) |
+| **TB4** | `DOM-ACT` | 24 V DC SELV switched upstream by KSAFE1 NO contacts (0 V when OCC1 or STOW1 opens) | Sky Blue (+24 V Switched) / Crimson (TFUSE1) / Dark Blue (0 V Bridged) | `TB4:1` (Switched Rotary Gate +24 V (via F6 5 A DIN fuse)), `TB4:2` (Rotary Gate 0 V Return (bridged to TB4 0 V comb bar)), `TB4:3` (Switched Mist-Rinse Feed Upstream of TFUSE1 ONLY (via F7 8 A DIN fuse)), `TB4:4` (Thermal-Gated Mist-Rinse Supply Strictly Downstream of TFUSE1:OUT), `TB4:5` (Mist-Rinse Heater/Valve 0 V Return (bridged to TB4 0 V comb bar)) |
+
+## 2. Point-to-Point Wiring Harness Schedule (`W-D03-01`–`W-D03-22`)
+
+Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity >=` upstream branch fuse**, zero `MCU1` contact with `KSAFE1`/`TB3`, and `MIST_V` strictly downstream of `TFUSE1`.
+
+| Wire ID | Net ID | From | Via | To | AWG (Ampacity) | Max I / Fuse | Color & Termination | Routing Note |
+|---|---|---|---|---|---|---:|---|---|
+| `W-D03-01` | `NET-D03-PWR` | `AC_GFCI:L` | `TB1:1` | `PSU1:AC_L` | `16 AWG` (`16.0 A`) | `1.80 A` / `F1 5.0 A` | Black (AC Hot) · Insulated bootlace ferrule | Barriered AC channel in upper wall cabinet; qualified review required |
+| `W-D03-02` | `NET-D03-PWR` | `PSU1:AC_N` | `TB1:2` | `AC_GFCI:N` | `16 AWG` (`16.0 A`) | `1.80 A` / `F1 5.0 A` | White (AC Neutral) · Insulated bootlace ferrule | Paired in strain-relieved upper cabinet grommet |
+| `W-D03-03` | `NET-D03-PWR` | `PSU1:+24V` | `TB2:1` | `KSAFE1:13/23` | `16 AWG` (`16.0 A`) | `8.00 A` / `F2 10.0 A` | Amber (+24 V SELV) · Bootlace ferrule | 192 W SELV main feed via F2 10 A DIN fuse into KSAFE1 NO common inputs |
+| `W-D03-04` | `NET-D03-PWR` | `TB4:0V_BAR` | `TB2:2` | `PSU1:0V` | `16 AWG` (`16.0 A`) | `8.00 A` / `F2 10.0 A` | Dark Blue (0 V SELV) · Bootlace ferrule | Star-point 0 V trunk from TB4 bridged comb bar back to PSU1 0 V |
+| `W-D03-05` | `NET-D03-PWR` | `PSU1:+24V` | `TB2:3` | `KSAFE1:A1` | `20 AWG` (`7.5 A`) | `0.30 A` / `F5 1.0 A` | Amber/White (+24 V Coil) · Bootlace ferrule | Dedicated KSAFE1 A1 relay coil power via F5 1 A DIN fuse (separate from S11/S21) |
+| `W-D03-06` | `NET-D03-PWR` | `KSAFE1:A2` | `TB2:4` | `PSU1:0V` | `20 AWG` (`7.5 A`) | `0.30 A` / `F5 1.0 A` | Blue/White (0 V Coil) · Bootlace ferrule | Dedicated KSAFE1 A2 relay coil return |
+| `W-D03-07` | `NET-D03-FAN` | `PSU1:+24V` | `TB2:5` | `FAN1:+24V` | `18 AWG` (`12.0 A`) | `0.90 A` / `F3 3.0 A` | Green (+24 V Odor Rail) · Bootlace ferrule + IP65 plug | Unswitched continuous 40 CFM vertical carbon tower blower feed (19 W) |
+| `W-D03-08` | `NET-D03-FAN` | `FAN1:0V` | `TB2:6` | `PSU1:0V` | `18 AWG` (`12.0 A`) | `0.90 A` / `F3 3.0 A` | Green/Black (0 V Odor) · Bootlace ferrule + IP65 plug | Continuous 40 CFM blower return |
+| `W-D03-09` | `NET-D03-OCC` | `KSAFE1:S11` | `TB3:1` | `OCC1:CH1_NC_IN` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red (STO Ch1) · Bootlace ferrule + IP67 M8 | Dual-channel STO Ch1 pulse out to OCC1 deck occupancy NC switch |
+| `W-D03-10` | `NET-D03-OCC` | `OCC1:CH1_NC_OUT` | `TB3:2` | `STOW1:CH1_NC_IN` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red/Orange (STO Ch1 Mid) · Bootlace ferrule + hinge flex loop | Series Ch1 link from OCC1 into STOW1 hinge fold-interlock NC switch |
+| `W-D03-11` | `NET-D03-INT2` | `STOW1:CH1_NC_OUT` | `TB3:3` | `KSAFE1:S12` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red/White (STO Ch1 Ret) · Bootlace ferrule | STO Ch1 monitor return strictly to KSAFE1:S12 (zero MCU1 tap) |
+| `W-D03-12` | `NET-D03-OCC` | `KSAFE1:S21` | `TB3:4` | `OCC1:CH2_NC_IN` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red/Black (STO Ch2) · Bootlace ferrule + IP67 M8 | Independent STO Ch2 pulse out to redundant OCC1 Ch2 NC switch |
+| `W-D03-13` | `NET-D03-OCC` | `OCC1:CH2_NC_OUT` | `TB3:5` | `STOW1:CH2_NC_IN` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red/Yellow (STO Ch2 Mid) · Bootlace ferrule + hinge flex loop | Series Ch2 link from OCC1 Ch2 into redundant STOW1 Ch2 NC contact |
+| `W-D03-14` | `NET-D03-INT2` | `STOW1:CH2_NC_OUT` | `TB3:6` | `KSAFE1:S22` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red/Blue (STO Ch2 Ret) · Bootlace ferrule | STO Ch2 cross-fault monitored return to KSAFE1:S22 |
+| `W-D03-15` | `NET-D03-ACT1` | `KSAFE1:14` | `TB4:1` | `GATE_M:+24V` | `18 AWG` (`12.0 A`) | `1.50 A` / `F6 5.0 A` | Sky Blue (Switched Gate) · Bootlace ferrule + IP65 plug | STO-gated 24 V rotary odor-drum gearmotor supply (32 W peak) |
+| `W-D03-16` | `NET-D03-ACT1` | `GATE_M:0V` | `TB4:2` | `TB4:0V_BAR` | `18 AWG` (`12.0 A`) | `1.50 A` / `F6 5.0 A` | Dark Blue (0 V Gate) · Bootlace ferrule | Rotary drum gearmotor 0 V return to TB4 bridged 0 V comb bar |
+| `W-D03-17` | `NET-D03-THERM` | `KSAFE1:24` | `TB4:3` | `TFUSE1:IN` | `16 AWG` (`16.0 A`) | `5.00 A` / `F7 8.0 A` | Red/Sky (Switched Mist Pre-TFUSE) · High-temp PTFE crimp ferrule | Upstream of 40 C mechanical bimetallic TFUSE1 ONLY (disjoint from TB4:4) |
+| `W-D03-18` | `NET-D03-ACT2` | `TFUSE1:OUT` | `TB4:4` | `MIST_V:+24V` | `16 AWG` (`16.0 A`) | `5.00 A` / `F7 8.0 A` | Orange (Thermal-Protected Mist) · High-temp PTFE crimp + IP67 plug | Strictly downstream of TFUSE1:OUT on isolated TB4:4 feeding 115 W mist heater/valve |
+| `W-D03-19` | `NET-D03-ACT2` | `MIST_V:0V` | `TB4:5` | `TB4:0V_BAR` | `16 AWG` (`16.0 A`) | `5.00 A` / `F7 8.0 A` | Dark Blue (0 V Mist) · High-temp PTFE crimp ferrule | Mist-rinse 0 V return to TB4 bridged 0 V comb bar |
+| `W-D03-20` | `NET-D03-CMD` | `PSU1:+24V` | `TB2:7` | `MCU1:5V_BUCK_IN` | `22 AWG` (`5.0 A`) | `0.25 A` / `F4 0.5 A` | Gray (+24V->5V LPS Buck) · Bootlace ferrule | Isolated < 100 VA UL Class 2 / LPS buck feed powering non-safety MCU1 |
+| `W-D03-21` | `NET-D03-CMD` | `MCU1:5V_BUCK_0V` | `TB2:8` | `PSU1:0V` | `22 AWG` (`5.0 A`) | `0.25 A` / `F4 0.5 A` | Gray/Black (0 V LPS Buck) · Bootlace ferrule | Isolated 5 V LPS buck return |
+| `W-D03-22` | `NET-D03-CMD` | `MCU1:OPTO_TX` | `TB2:9` | `GATE_M:EN_PWM` | `22 AWG` (`5.0 A`) | `0.05 A` / `F4 0.5 A` | Violet/White (Opto Non-Safety) · Shielded twisted pair + ferrule | Optocoupled non-safety phase enable to GATE_M; zero KSAFE1/TB3 access |
+
+## 3. Mechanical Linkage & Preload Schedule
+
+| Linkage ID | Net ID | From -> To | Mechanism | Preload / Clearance | Tol / Joint | Verification |
+|---|---|---|---|---|---|---|
+| `LK-D03-01` | `NET-D03-PASS` | `STOW1 -> STRUT1` | Twin 220 N hydraulic-damped gas struts mounted on M8 ball studs across the Ø12 mm hardened deck pivot shaft at X=-86, Z=152 mm | 0.015..0.065 mm bronze bushing running fit; 79.2 Nm strut assist governs fold angular rate <= 45 deg/s (28 deg/s nominal) | `TS-D03-02` / `FJ-D03-03` | Release deck unassisted through full 88 deg fold/unfold stroke; verify smooth damped rate <= 45 deg/s with zero slam. |
+| `LK-D03-02` | `NET-D03-PASS` | `STOW1 -> STRUT1` | PETG-CF positive-opening hinge cam bracket (d03_stow_interlock_cam_bracket) actuating dual-channel STOW1 NC switch at hinge line | 2.80 mm nominal plunger overtravel (1.90..3.70 mm WC); breaks both NC contacts within <= 5 deg deck lift | `TS-D03-03` / `FJ-D03-02` | Lift deck front edge 10 mm off floor latch; multimeter confirms open circuit on both TB3:2-3 and TB3:5-6. |
+| `LK-D03-03` | `NET-D03-PASS` | `STRUT1 -> STRUT1` | Twin positive mechanical floor-latch detent guides (d03_fold_latch_detent_housing) locking deck level during walk and stowed upright inside 280 mm depth | 268.0 mm nominal stowed projection (+12.0 mm nominal / +9.2 mm WC margin vs 280 mm hallway cap) | `TS-D03-06` / `FJ-D03-02` | Confirm positive audible latch click in both deployed (0 deg) and stowed (+88 deg) postures. |
+| `LK-D03-04` | `NET-D03-PASS` | `STRUT1 -> STRUT1` | Twin 6 mm 6061-T6 interlocking French-cleat wall bars (d03_french_cleat_wall_bar) bolted into two 16 in (406.4 mm) structural wood studs | 24x9 mm horizontal M8 slots absorb +/-3.5 mm framing wander (3.5..11.5 mm WC); 8x M8x75 lag bolts (11.6x pullout SF) | `TS-D03-04` / `FJ-D03-01` | Verify solid wood-stud embedment (never drywall toggles) and torque FJ-D03-01 to 14.0 N*m before hanging cabinet. |
+
+## 4. Pre-Power Multimeter Safety Gates
+
+| Gate ID | Gate Title | Instrument | Procedure | Pass Criterion |
+|---|---|---|---|---|
+| **PPG-D03-01** | 16 in Structural Wall-Stud French-Cleat Anchor Verification | Electronic stud finder + calibrated torque wrench (14.0 N*m) | Confirm all 8x M8x75 lag bolts engage solid wood framing studs at 406.4 mm centers (never hollow drywall) and upper/lower cleats seat flush. | All 8 lag bolts seated at 14.0 N*m in verified structural studs with zero drywall deflection. |
+| **PPG-D03-02** | AC Mains Isolation & Upper-Cabinet Barrier Check (Unplugged) | True-RMS multimeter (continuity & Megaohm range) | With GFCI cord unplugged, verify clear polycarbonate barrier over TB1, > 10 MOhm between TB1 AC pins and TB2/TB3/TB4 24 V SELV rails. | Open circuit (> 10 MOhm) between mains AC and all 24 V SELV terminals. |
+| **PPG-D03-03** | Dual-Channel OCC1 + STOW1 Series STO Continuity & Unlatch Break Check | Multimeter continuity across TB3:1-3 (Ch1) and TB3:4-6 (Ch2) | Verify < 1 Ohm closed when unloaded & floor-latched; verify OL (open) on BOTH channels when 5.0 kg ballast sits on deck OR deck lifts 10 mm. | Both Ch1 & Ch2 open independently on OCC1 load and STOW1 lift; zero wire continuity to MCU1. |
+| **PPG-D03-04** | Isolated TB4:3/4 40 C Mechanical TFUSE1 Series Proof | Multimeter continuity across TB4:3 -> TFUSE1 -> TB4:4 -> MIST_V:+24V | Disconnect TFUSE1:OUT spade and verify infinite resistance (OL) between TB4:3 and TB4:4/MIST_V:+24V (zero bypass jumper). | Removing TFUSE1 completely isolates MIST_V heater/valve supply. |
+| **PPG-D03-05** | Fuse Rating & Polarity Pre-Energization Audit | Visual inspection + multimeter ohm check across TB2/TB4 | Verify F1=5A, F2=10A, F3=3A, F4=0.5A, F5=1A, F6=5A, F7=8A seated and > 100 Ohm between +24 V and 0 V rails. | All 7 branch fuses match schedule and zero dead-short on +24 V SELV or DOM-ACT buses. |
+
+## 5. Step-by-Step Assembly Sequence (7 Stages)
+
+### Stage 1 (`STG-D03-01`): 16 in Wall-Stud French Cleats & 18 mm Sealed Baltic Birch Wall Cabinet
+
+- **DXF Plates:** `d03_french_cleat_wall_bar.dxf`, `d03_wall_cabinet_side_panel.dxf`
+- **Fastener Torques (synced to `bench-prototype-pack.json`):** **FJ-D03-01** (`8x` M8x75 structural wood-stud lag bolts + fender washers @ **`14.0 N·m`**); **FJ-D03-04** (`8x` M6x20 ISO 7380 A4-70 + brass threaded wood inserts @ **`5.5 N·m`**)
+- **Tolerance Checks:** **TS-D03-04** (nom `7.500 mm`, WC `[3.500, 11.500] mm`); **TS-D03-06** (nom `12.000 mm`, WC `[9.200, 14.800] mm`)
+
+1. Locate two solid structural wall studs on 406.4 mm (16 in) centers and lag-bolt both 6 mm 6061-T6 French cleats (d03_french_cleat_wall_bar.dxf) via FJ-D03-01 (8x M8x75 @ 14.0 N*m), confirming 24 mm slots center cleanly on stud framing (TS-D03-04, LK-D03-04).
+2. Assemble the 18 mm marine-sealed Baltic birch wall cabinet side panels (d03_wall_cabinet_side_panel.dxf) with brass threaded inserts using FJ-D03-04 (M6x20 @ 5.5 N*m).
+3. Hang cabinet carcass onto wall cleats and verify stowed wall depth <= 268 mm nominal (+12.0 mm margin inside 280 mm hallway envelope, TS-D03-06).
+
+### Stage 2 (`STG-D03-02`): Hinged 726 mm Fold-Deck Rails, Ø12 mm Pivot Shaft, Gas Struts & 15 Slats
+
+- **DXF Plates:** `d03_fold_deck_side_rail.dxf`
+- **Desktop-FDM STLs:** `d03_fold_latch_detent_housing.stl`
+- **Fastener Torques (synced to `bench-prototype-pack.json`):** **FJ-D03-02** (`4x` M8x30 ISO 7380 A4-70 stainless + nyloc nuts @ **`12.0 N·m`**); **FJ-D03-03** (`4x` M8 hardened gas-strut ball studs + A4 flanged locknuts @ **`10.0 N·m`**)
+- **Tolerance Checks:** **TS-D03-02** (nom `0.040 mm`, WC `[0.015, 0.065] mm`); **TS-D03-01** (nom `3.100 mm`, WC `[2.650, 3.550] mm`)
+
+1. Press flanged SAE 841 bronze bushings into both 6 mm 6061-T6 d03_fold_deck_side_rail.dxf hinge bores at X=-86, Z=152 mm and fit the Ø12 mm hardened pivot shaft (0.015..0.065 mm WC fit, TS-D03-02) secured via FJ-D03-02 at 12.0 N*m.
+2. Mount twin 220 N hydraulic-damped gas struts (STRUT1) on M8 ball studs using FJ-D03-03 at 10.0 N*m (LK-D03-01) and bolt both d03_fold_latch_detent_housing guides (LK-D03-03).
+3. Seat 6002-2RS rollers on Ø15 mm shafts with POM-C edge tracks + center support rib (220 mm clear span, SF=4.45x) and wrap 15 beveled TPE-birch slats (<= 3.10 mm nom / <= 3.55 mm WC gap, TS-D03-01).
+
+### Stage 3 (`STG-D03-03`): Rear Potty Dock Relief Grate, Rotary Drum & Compact Mist-Rinse Manifold
+
+- **DXF Plates:** `d03_relief_grate_compact.dxf`
+- **Desktop-FDM STLs:** `d03_compact_mist_nozzle_block.stl`
+
+1. Install the 3 mm 304 SS slotted rear relief grate (d03_relief_grate_compact.dxf) flush inside the stationary rear potty dock (X=-340..-100 mm) ahead of the wall cabinet.
+2. Seat the 24 V rotary odor-drum gearmotor (GATE_M) and sealed slide-out waste/urine cassette beneath the grate.
+3. Mount d03_compact_mist_nozzle_block (5-port teardrop gallery, zero supports) with 40 C mechanical bimetallic TFUSE1 thermally bonded to the compact mist heater block.
+
+### Stage 4 (`STG-D03-04`): Upper Cabinet 40 CFM Vertical Carbon Tower & Ø190 mm Radial Impeller
+
+- **DXF Plates:** `d03_carbon_tower_baffle.dxf`
+- **Desktop-FDM STLs:** `d03_40cfm_radial_impeller_190mm.stl`
+- **Tolerance Checks:** **TS-D03-05** (nom `7.000 mm`, WC `[6.050, 7.950] mm`)
+
+1. Fasten d03_carbon_tower_baffle.dxf (Ø204 mm intake port) across the upper cabinet vertical scrubber plenum with closed-cell EPDM perimeter seal.
+2. Mount the PETG-CF d03_40cfm_radial_impeller_190mm onto the 24 V brushless blower shaft and spin by hand to verify 7.00 mm radial tip clearance (6.05..7.95 mm WC, TS-D03-05).
+3. Install the 1.4 kg refillable vertical activated-carbon canister (280 x 200 x 52 mm, 0.154 s EBCT, 0.477 m/s relief-grate draw).
+
+### Stage 5 (`STG-D03-05`): STOW1 Positive-Opening Hinge Cam & Telescoping 500 mm Splash Wings
+
+- **DXF Plates:** `d03_telescoping_splash_wing.dxf`
+- **Desktop-FDM STLs:** `d03_stow_interlock_cam_bracket.stl`
+- **Fastener Torques (synced to `bench-prototype-pack.json`):** **FJ-D03-05** (`12x` M6x20 ISO 7380 A4-70 + EPDM bonded sealing washers @ **`2.8 N·m`**)
+- **Tolerance Checks:** **TS-D03-03** (nom `2.800 mm`, WC `[1.900, 3.700] mm`)
+
+1. Bolt d03_stow_interlock_cam_bracket to the hinge pivot gusset and adjust the positive-opening dual-NC STOW1 switch for 2.80 mm nominal overtravel when floor-latched (1.90..3.70 mm WC, TS-D03-03; LK-D03-02).
+2. Fasten both 6 mm polycarbonate telescoping side splash wings (d03_telescoping_splash_wing.dxf) with EPDM sealing washers using FJ-D03-05 at 2.8 N*m.
+3. Fold deck smoothly to +88 deg stowed position and verify splash wings nest cleanly inside the 280 mm hallway depth without pinching hinge cables.
+
+### Stage 6 (`STG-D03-06`): Upper Cabinet IP54 DIN Rail (TB1-TB4), 192 W SELV PSU & 22-Wire Harness
+
+1. Mount IP54 electrical sub-bay in upper wall cabinet above the mist-rinse splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), 192 W IEC Class II PSU, and KSAFE1.
+2. Terminate all 22 UL 1015/2464 wires (W-D03-01..W-D03-22) with ferrules and perform 20 N tug tests, keeping TB3 dual-channel OCC1->STOW1 STO isolated from MCU1 (TB2:7..9) and TFUSE1 isolated across TB4:3/4.
+3. Route hinge STOW1 flex loop (W-D03-10/13) with generous bend radius (> 8x cable OD) clear of the Ø12 mm pivot shaft pinch zone.
+
+### Stage 7 (`STG-D03-07`): Pre-Power Multimeter Gates (PPG-D03-01..05) & Unmanned CTP-01..CTP-06
+
+1. With AC cord unplugged, pass all 5 Pre-Power Safety Gates (PPG-D03-01 through PPG-D03-05) including 16 in wall-stud anchor verification.
+2. Energize via GFCI outlet only after qualified owner review; verify 24.0 V on TB2 and 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR deck unlatches.
+3. Execute unmanned CTP-01 through CTP-06 using docs/D03_SHOP_CHECKLIST.md (strictly <= 26 kg small/medium envelope, 39.0 kg proof load, zero live dogs).
+
+## Verification Command
+
+```bash
+PYTHONPATH=src python3 -m dog_machines.build_manual --check
+```

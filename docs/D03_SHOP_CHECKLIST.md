@@ -1,0 +1,99 @@
+# D03 Printable Shop Qualification Checklist (`CTP-01`–`CTP-06`, Unmanned Bench Only)
+
+> **Honest Status Boundary:** Unmanned bench qualification runbook only (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: unmeasured`). Even a `6/6 PASS` bench run **never** authorizes live-animal operation.
+
+## Pre-Run Sign-Off Header
+
+- [ ] **Zero live dogs present** in test area (`zero_live_dogs_confirmed: true`)
+- [ ] All Pre-Power Multimeter Safety Gates passed (`PPG-D03-01`..`PPG-D03-05`)
+- **Operator ID:** `____________________` · **Date (UTC):** `____-__-__` · **Build Serial:** `____________`
+- **Calibrated Instruments Used:** `____________________________________________________________`
+
+## `CTP-01`–`CTP-06` Unmanned Bench Protocols (Synced to `bench_logs/d03_ctp_template.json`)
+
+### [ ] CTP-01: Occupancy Interlock Zero-Motion Proof
+
+- **Target Criteria:** Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash
+- **Verified Components:** `OCC1`, `KSAFE1`
+- **OpenSCAD Bench Rig Fixtures:** `occupancy_dummy_ballast_cradle`, `sto_drop_timer_mount`
+- **Calibrated Instruments:** 2-channel digital storage oscilloscope or optical drop timer (<= 1 ms res), True-RMS multimeter, calibrated 5.0 kg deadweight
+
+| Check | Metric ID | Rule & Limit | Unit | Measured Value | Pass/Fail |
+|---|---|---|---|---|---|
+| `[ ]` | `sto_drop_time_ms` (Hardware STO relay drop time (OCC1 -> KSAFE1)) | `max` `25.0` | `ms` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `dom_act_residual_v` (Residual DOM-ACT rail voltage under forced MCU wash/gate command) | `max` `0.5` | `V` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `ballast_mass_kg` (4-paw dummy occupancy trip ballast applied to compact deck) | `range` `[5.0, 6.0]` | `kg` | `________` | `[ ] P / [ ] F` |
+
+### [ ] CTP-02: Paw/Tail Pinch & Slat-Gap Gauge Proof
+
+- **Target Criteria:** <= 3.5 mm slat gap gauge pass + covered roller apron probe clearance
+- **Verified Components:** `STOW1`, `GATE_M`
+- **OpenSCAD Bench Rig Fixtures:** `paw_pinch_go_nogo_gauge`
+- **Calibrated Instruments:** Stepped 3.0/3.5/4.0 mm paw-pinch gauge + 12 mm probe spine (paw_pinch_go_nogo_gauge), feeler gauge set
+
+| Check | Metric ID | Rule & Limit | Unit | Measured Value | Pass/Fail |
+|---|---|---|---|---|---|
+| `[ ]` | `max_slat_gap_mm` (Maximum measured compact slat gap along walking deck) | `max` `3.5` | `mm` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `nogo_4mm_probe_blocked` (4.0 mm paw-pinch no-go blade rejected across all gaps) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `roller_apron_probe_blocked` (12 mm roller-apron probe blocked at front/rear pinch points) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
+
+### [ ] CTP-03: Mains Power-Loss Safe-Stop Proof
+
+- **Target Criteria:** Zero unintended coast/crush on AC plug pull; passive brake/seal holds
+- **Verified Components:** `PSU1`, `STRUT1`
+- **OpenSCAD Bench Rig Fixtures:** `sto_drop_timer_mount`
+- **Calibrated Instruments:** Digital angle-rate gauge / smartphone IMU gyro (deg/s), GFCI switched outlet, multimeter on TB4 DOM-ACT bus
+
+| Check | Metric ID | Rule & Limit | Unit | Measured Value | Pass/Fail |
+|---|---|---|---|---|---|
+| `[ ]` | `stow_interlock_drop_ms` (STOW1 positive-opening NC switch drop time on deck unlatch/lift) | `max` `25.0` | `ms` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `damped_fold_rate_deg_s` (Peak hydraulic-damped gas-strut deck lowering angular velocity) | `max` `45.0` | `deg/s` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `unintended_drop_zero` (Zero uncontrolled deck drop or crush on unlatch / mains loss) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
+
+### [ ] CTP-04: 40 C Thermal Cutoff & Splash Barrier Proof
+
+- **Target Criteria:** Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay
+- **Verified Components:** `TFUSE1`, `MIST_V`
+- **OpenSCAD Bench Rig Fixtures:** `thermal_and_splash_probe_bracket`
+- **Calibrated Instruments:** Calibrated K-type thermocouple meter (+/- 0.5 C), 500 mL graduated cylinder + saline water, moisture strips in upper PSU bay
+
+| Check | Metric ID | Rule & Limit | Unit | Measured Value | Pass/Fail |
+|---|---|---|---|---|---|
+| `[ ]` | `thermal_cutoff_trip_c` (Series mechanical bimetallic TFUSE1 cutoff trip temperature) | `max` `40.0` | `C` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `splash_test_volume_ml` (Calibrated funnel saline splash volume poured over relief grate) | `min` `500.0` | `mL` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `psu_bay_liquid_ingress_zero` (Zero moisture ingress detected in upper wall-cabinet 24 V PSU bay) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
+
+### [ ] CTP-05: Negative-Pressure Odor Capture Proof
+
+- **Target Criteria:** Inward smoke-tracer draw into carbon plenum at rated 40 CFM target
+- **Verified Components:** `FAN1`
+- **OpenSCAD Bench Rig Fixtures:** `smoke_tracer_plenum_shroud`
+- **Calibrated Instruments:** Calibrated vane/hot-wire anemometer (0.05 m/s res), theatrical/HVAC smoke pencil
+
+| Check | Metric ID | Rule & Limit | Unit | Measured Value | Pass/Fail |
+|---|---|---|---|---|---|
+| `[ ]` | `inward_face_velocity_mps` (Anemometer inward capture draw across 6 compact relief slots (40 CFM)) | `min` `0.25` | `m/s` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `smoke_backflow_zero` (Zero visible smoke-tracer escape outside upper carbon scrubber tower) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
+
+### [ ] CTP-06: Tip/Slide & Anchor Structural Load Proof
+
+- **Target Criteria:** Static 1.5x max dog load (39.0 kg) with < 3 deg tilt (wall_stud_french_cleat_rails_with_damped_gas_struts)
+- **Verified Components:** `STRUT1`
+- **OpenSCAD Bench Rig Fixtures:** `occupancy_dummy_ballast_cradle`
+- **Calibrated Instruments:** Calibrated 39.0 kg deadweights (1.5x 26 kg cap), digital inclinometer (+/- 0.1 deg), 16 in stud finder + torque wrench
+
+| Check | Metric ID | Rule & Limit | Unit | Measured Value | Pass/Fail |
+|---|---|---|---|---|---|
+| `[ ]` | `static_proof_mass_kg` (Static 1.5x max-dog ballast deadweight on compact deck (39.0 kg)) | `min` `39.0` | `kg` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `tilt_angle_deg` (Measured wall-mounted deck deflection/tilt under static proof load) | `max` `2.99` | `deg` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `wall_cleat_slip_zero` (Zero French-cleat wall-stud slip or pullout after unload) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
+
+## Deterministic Fail-Closed Grading Command
+
+Copy the blank template, enter your measured bench values and instrument serials, and grade:
+
+```bash
+PYTHONPATH=src python3 -m dog_machines.bench_intake --template --machine d03 --out /tmp/d03_bench_run1.json
+PYTHONPATH=src python3 -m dog_machines.bench_intake --grade /tmp/d03_bench_run1.json
+# Exit codes: 0 = PASS (6/6), 2 = FAIL (>= 1 limit missed), 3 = INCOMPLETE (blank metrics remain)
+```

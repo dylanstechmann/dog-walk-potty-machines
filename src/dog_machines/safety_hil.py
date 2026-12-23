@@ -1,10 +1,13 @@
-"""Zero-dependency 1 ms deterministic safety-state & fault-injection HIL verifier (D02 & D05).
+"""Zero-dependency 1 ms deterministic safety-state & fault-injection HIL verifier (D02, D03 & D05).
 
-Simulates discrete-time (1 ms tick) hardware interlocks, thermal cutoffs, passive brakes,
-dual-channel cross-fault latches, and D05 0 W mechanical lockouts across 8 FMEA-linked
-fault-injection scenarios (HIL-01..HIL-08), generating & strictly validating:
+Simulates discrete-time (1 ms tick; plus documented 1 s lumped thermal integration for
+D05's 20 min copper eddy-disc run, tau ~ 501 s) hardware interlocks, thermal cutoffs,
+passive brakes, dual-channel cross-fault latches, D03 STOW1 fold-stow + damped gas-strut
+kinematics, and D05 0 W mechanical lockouts across 11 FMEA-linked fault-injection scenarios
+(HIL-01..HIL-11), generating & strictly validating:
   - machines/safety-hil-report.json
   - docs/manuals/d02_hil_timing_diagram.svg
+  - docs/manuals/d03_hil_timing_diagram.svg
   - docs/SAFETY_HIL_VERIFICATION.md
 
 Honest Status Boundary: strictly simulation_only=true, physical_operation_authorized=false,
@@ -50,6 +53,9 @@ EXPECTED_HIL_SCENARIO_IDS: tuple[str, ...] = (
     "HIL-06",
     "HIL-07",
     "HIL-08",
+    "HIL-09",
+    "HIL-10",
+    "HIL-11",
 )
 
 EXPECTED_SCENARIO_META: dict[str, tuple[str, str, str]] = {
@@ -61,14 +67,19 @@ EXPECTED_SCENARIO_META: dict[str, tuple[str, str, str]] = {
     "HIL-06": ("d02", "FMEA-D02-01", "CTP-01"),
     "HIL-07": ("d05", "FMEA-D05-01", "CTP-01"),
     "HIL-08": ("d05", "FMEA-D05-04", "CTP-06"),
+    "HIL-09": ("d03", "FMEA-D03-01", "CTP-01"),
+    "HIL-10": ("d03", "FMEA-D03-05", "CTP-03"),
+    "HIL-11": ("d03", "FMEA-D03-04", "CTP-04"),
 }
 
 
 def _load_hil_thresholds(repo_root: Path) -> dict[str, Any]:
-    """Load authoritative D02 & D05 HIL pass/fail limits from bench-prototype-pack.json & bench_intake."""
+    """Load authoritative D02, D03 & D05 HIL pass/fail limits from bench-prototype-pack.json & bench_intake."""
     d02_pack = loads_strict_json(repo_root / "machines" / "d02" / "bench-prototype-pack.json")
+    d03_pack = loads_strict_json(repo_root / "machines" / "d03" / "bench-prototype-pack.json")
     d05_pack = loads_strict_json(repo_root / "machines" / "d05" / "bench-prototype-pack.json")
     d02_specs = _protocol_metric_specs("d02", d02_pack)
+    d03_specs = _protocol_metric_specs("d03", d03_pack)
     d05_specs = _protocol_metric_specs("d05", d05_pack)
 
     def _limit(specs: dict[str, list[dict[str, Any]]], ctp: str, mid: str) -> float:
@@ -78,9 +89,11 @@ def _load_hil_thresholds(repo_root: Path) -> dict[str, Any]:
         raise SchemaValidationError(f"Missing threshold {ctp}.{mid}")
 
     d02_drv = d02_pack["drive_and_safety_screening"]
+    d03_drv = d03_pack["drive_and_safety_screening"]
     d05_drv = d05_pack["drive_and_safety_screening"]
     return {
         "d02_pack": d02_pack,
+        "d03_pack": d03_pack,
         "d05_pack": d05_pack,
         "d02_sto_drop_limit_ms": min(
             float(d02_drv["sto_relay_drop_target_ms"]),
@@ -90,6 +103,16 @@ def _load_hil_thresholds(repo_root: Path) -> dict[str, Any]:
         "d02_wash_index_stop_limit_mm": _limit(d02_specs, "CTP-03", "sto_stopping_distance_mm"),
         "d02_trot_stop_limit_mm": float(d02_drv["sto_max_trot_stopping_distance_mm"]),
         "d02_thermal_cutoff_c": float(d02_drv["thermal_cutoff_c"]),
+        "d03_sto_drop_limit_ms": min(
+            float(d03_drv["sto_relay_drop_target_ms"]),
+            _limit(d03_specs, "CTP-01", "sto_drop_time_ms"),
+        ),
+        "d03_dom_act_residual_max_v": _limit(d03_specs, "CTP-01", "dom_act_residual_v"),
+        "d03_thermal_cutoff_c": float(d03_drv["thermal_cutoff_c"]),
+        "d03_max_fold_rate_deg_s": min(
+            float(d03_drv["max_allowed_fold_rate_deg_s"]),
+            _limit(d03_specs, "CTP-03", "damped_fold_rate_deg_s"),
+        ),
         "d05_pedal_abuse_n": float(d05_drv["ctp01_pedal_abuse_load_n"]),
         "d05_drum_rot_max_deg": _limit(d05_specs, "CTP-01", "drum_rotation_deg"),
         "d05_drum_return_max_s": _limit(d05_specs, "CTP-03", "drum_return_time_s"),
@@ -230,27 +253,134 @@ class D02PlantSim:
         }
 
 
+@dataclass
+class D03PlantSim:
+    """Discrete-time (1 ms) deterministic D03 wall-mount fold-away safety plant."""
+
+    t_ms: int = 0
+    ac_mains_ok: bool = True
+    psu_voltage_v: float = 24.0
+    dog_mass_kg: float = 0.0
+    deck_unlatched: bool = False
+    heater_mosfet_shorted: bool = False
+    mcu_force_gate_cmd: bool = False
+    mcu_force_mist_cmd: bool = False
+    mcu_thermistor_frozen: bool = False
+
+    # Internal hardware state
+    ksafe1_closed: bool = True
+    _sto_open_ms: int = 0
+    _ac_loss_ms: int = 0
+    tfuse1_closed: bool = True
+    mist_heater_temp_c: float = 22.0
+    dom_act_voltage_v: float = 24.0
+    gate_power_w: float = 0.0
+    mist_power_w: float = 0.0
+    fold_angle_deg: float = 0.0
+    fold_rate_deg_s: float = 0.0
+    tfuse_trip_c: float = 39.6
+
+    def step_1ms(self) -> dict[str, float | bool | int]:
+        """Advance D03 electrical STO, thermal cutoff & damped gas-strut dynamics by 1 ms."""
+        self.t_ms += 1
+        dt_s = 0.001
+
+        if self.ac_mains_ok:
+            self._ac_loss_ms = 0
+            self.psu_voltage_v = 24.0
+        else:
+            self._ac_loss_ms += 1
+            self.psu_voltage_v = max(0.0, 24.0 * (1.0 - self._ac_loss_ms / 6.0))
+
+        # Dual-channel series STO: S11/S21 -> OCC1 (dog >= 4 kg) -> STOW1 (deck unlatched) -> S12/S22
+        occupied = self.dog_mass_kg >= 4.0
+        stow1_closed = not self.deck_unlatched
+        sto_healthy = (self.psu_voltage_v >= 18.0) and (not occupied) and stow1_closed
+        if not sto_healthy:
+            self._sto_open_ms += 1
+            if self._sto_open_ms >= 14 or self.psu_voltage_v < 12.0:
+                self.ksafe1_closed = False
+        else:
+            self._sto_open_ms = 0
+            self.ksafe1_closed = True
+
+        self.dom_act_voltage_v = self.psu_voltage_v if self.ksafe1_closed else 0.0
+
+        # Series 40 C mechanical bimetallic TFUSE1 on compact mist-rinse heater
+        if self.mist_heater_temp_c >= self.tfuse_trip_c:
+            self.tfuse1_closed = False
+
+        if self.dom_act_voltage_v >= 18.0:
+            mcu_sensed_temp_c = 22.0 if self.mcu_thermistor_frozen else self.mist_heater_temp_c
+            mcu_heater_allowed = mcu_sensed_temp_c < 36.0
+            heater_demanded = self.heater_mosfet_shorted or (self.mcu_force_mist_cmd and mcu_heater_allowed)
+            self.mist_power_w = 115.0 if (heater_demanded and self.tfuse1_closed) else 0.0
+            self.gate_power_w = 32.0 if self.mcu_force_gate_cmd else 0.0
+        else:
+            self.mist_power_w = 0.0
+            self.gate_power_w = 0.0
+
+        # Compact mist-rinse heater thermal model (36 J/K manifold, 105 W heating element)
+        p_heat = 105.0 if self.mist_power_w > 0.0 else 0.0
+        q_loss = 1.2 * (self.mist_heater_temp_c - 22.0)
+        self.mist_heater_temp_c += ((p_heat - q_loss) / 36.0) * dt_s
+
+        # Twin 220 N hydraulic-damped gas struts governing hinged deck fold angular rate (<= 45 deg/s)
+        if self.deck_unlatched and self.fold_angle_deg < 88.0:
+            # Net strut assist torque (~15.65 Nm over 63.55 Nm deck gravity) vs hydraulic orifice damping
+            theta_rad = math.radians(self.fold_angle_deg)
+            omega_rad = math.radians(self.fold_rate_deg_s)
+            t_net = 79.2 - 63.55 * math.cos(theta_rad)
+            # Hydraulic orifice damper c = 110 Nm*s/rad limits terminal rate well below 45 deg/s
+            c_hyd = 110.0
+            i_deck = 3.2
+            alpha_rad = (t_net - c_hyd * omega_rad) / i_deck
+            omega_rad = max(0.0, omega_rad + alpha_rad * dt_s)
+            self.fold_rate_deg_s = math.degrees(omega_rad)
+            self.fold_angle_deg = min(88.0, self.fold_angle_deg + self.fold_rate_deg_s * dt_s)
+            if self.fold_angle_deg >= 88.0:
+                self.fold_rate_deg_s = 0.0
+        else:
+            self.fold_rate_deg_s = 0.0
+
+        return {
+            "t_ms": self.t_ms,
+            "dom_act_v": round(self.dom_act_voltage_v, 2),
+            "temp_c": round(self.mist_heater_temp_c, 2),
+            "fold_angle_deg": round(self.fold_angle_deg, 2),
+            "fold_rate_deg_s": round(self.fold_rate_deg_s, 2),
+            "ksafe1_closed": self.ksafe1_closed,
+            "tfuse1_closed": self.tfuse1_closed,
+        }
+
+
 def _run_hil_01_frozen_mcu_occupancy(thresholds: dict[str, Any]) -> dict[str, Any]:
     p = D02PlantSim(tfuse_trip_c=thresholds["d02_thermal_cutoff_c"] - 0.4)
     p.mcu_force_wash_cmd = True
-    trace: list[dict[str, float]] = []
+    trace: list[dict[str, float]] = [{"t_ms": 0.0, "dom_act_v": 24.0, "occupied": 0.0}]
     trip_start_ms = 20
     drop_ms: int | None = None
     max_wash_after_drop = 0.0
     max_scraper_after_drop = 0.0
+    prev_v = 24.0
 
     for ms in range(1, 81):
         if ms == trip_start_ms:
             p.dog_mass_kg = 5.0
         st = p.step_1ms()
-        if ms >= trip_start_ms and drop_ms is None and st["dom_act_v"] <= thresholds["d02_dom_act_residual_max_v"]:
+        cur_v = float(st["dom_act_v"])
+        if ms >= trip_start_ms and drop_ms is None and cur_v <= thresholds["d02_dom_act_residual_max_v"]:
             # Inclusive elapsed ms since fault was injected before tick trip_start_ms
             drop_ms = (ms - trip_start_ms) + 1
         if drop_ms is not None:
             max_wash_after_drop = max(max_wash_after_drop, p.wash_power_w)
             max_scraper_after_drop = max(max_scraper_after_drop, p.scraper_power_w)
-        if ms % 2 == 0 or ms == trip_start_ms:
-            trace.append({"t_ms": float(ms), "dom_act_v": float(st["dom_act_v"]), "occupied": 1.0 if p.dog_mass_kg >= 4.0 else 0.0})
+        if abs(cur_v - prev_v) > 0.1:
+            trace.append({"t_ms": float(ms - 1), "dom_act_v": prev_v, "occupied": 1.0 if p.dog_mass_kg >= 4.0 else 0.0})
+            trace.append({"t_ms": float(ms), "dom_act_v": cur_v, "occupied": 1.0 if p.dog_mass_kg >= 4.0 else 0.0})
+        elif ms % 2 == 0 or ms == trip_start_ms:
+            trace.append({"t_ms": float(ms), "dom_act_v": cur_v, "occupied": 1.0 if p.dog_mass_kg >= 4.0 else 0.0})
+        prev_v = cur_v
 
     assert drop_ms is not None
     passed = (
@@ -454,7 +584,8 @@ def _run_hil_05_blower_stall_odor_fault() -> dict[str, Any]:
 def _run_hil_06_single_channel_cross_fault() -> dict[str, Any]:
     p = D02PlantSim()
     p.occ1_ch1_welded_closed = True
-    trace: list[dict[str, float]] = []
+    trace: list[dict[str, float]] = [{"t_ms": 0.0, "dom_act_v": 24.0, "cross_fault": 0.0}]
+    prev_v = 24.0
     for ms in range(1, 101):
         if ms == 20:
             p.dog_mass_kg = 5.0
@@ -463,14 +594,14 @@ def _run_hil_06_single_channel_cross_fault() -> dict[str, Any]:
             p.dog_mass_kg = 0.0
             p.mcu_force_wash_cmd = True
         st = p.step_1ms()
-        if ms % 2 == 0 or ms in (20, 60):
-            trace.append(
-                {
-                    "t_ms": float(ms),
-                    "dom_act_v": float(st["dom_act_v"]),
-                    "cross_fault": 1.0 if st["cross_fault"] else 0.0,
-                }
-            )
+        cur_v = float(st["dom_act_v"])
+        cf = 1.0 if st["cross_fault"] else 0.0
+        if abs(cur_v - prev_v) > 0.1:
+            trace.append({"t_ms": float(ms - 1), "dom_act_v": prev_v, "cross_fault": cf})
+            trace.append({"t_ms": float(ms), "dom_act_v": cur_v, "cross_fault": cf})
+        elif ms % 2 == 0 or ms in (20, 60):
+            trace.append({"t_ms": float(ms), "dom_act_v": cur_v, "cross_fault": cf})
+        prev_v = cur_v
     passed = p.ksafe1_cross_fault_latched and (not p.ksafe1_closed) and p.dom_act_voltage_v == 0.0 and p.wash_power_w == 0.0
     return {
         "scenario_id": "HIL-06",
@@ -494,25 +625,46 @@ def _run_hil_06_single_channel_cross_fault() -> dict[str, Any]:
 def _run_hil_07_d05_pedal_abuse_lockout(d05_pack: dict[str, Any]) -> dict[str, Any]:
     drv = d05_pack["drive_and_safety_screening"]
     ballast_kg = 5.0
-    pedal_n = float(drv["ctp01_pedal_abuse_load_n"])  # 150.0 N
-    # 4x 25 N springs deflect deck yoke cleanly under >= 4.0 kg (5.0 kg ballast -> latch engaged 9.0 mm on Ø90 collar)
-    latch_engaged = ballast_kg >= 4.0
-    # Elastic compliance across 10 mm x 14 mm POM-C neck at 380 N contact load (~0.02 mm -> 0.025 deg)
-    drum_rot_deg = 0.03 if latch_engaged else 90.0
+    pedal_target_n = float(drv["ctp01_pedal_abuse_load_n"])  # 150.0 N
+    # 1 ms discrete-time ramp (0..50 ms) + 100 ms peak hold on keyed Ø90 mm (r=45 mm) steel collar
+    # Contact load F_c = F_pedal * (114 / 45); POM-C 10 x 16 mm latch neck axial/shear stiffness k = 16000 N/mm
+    collar_r_mm = 45.0
+    pedal_arm_mm = 114.0
+    k_latch_n_per_mm = 16000.0
+    pom_shear_cap_n = 5240.0
+    max_rot_deg = 0.0
+    min_shear_sf = 999.0
+    latch_engaged = False
+    sim_ms = 150
+    for ms in range(1, sim_ms + 1):
+        latch_engaged = ballast_kg >= 4.0
+        pedal_n = pedal_target_n * min(1.0, ms / 50.0)
+        contact_n = pedal_n * (pedal_arm_mm / collar_r_mm)
+        if latch_engaged:
+            delta_mm = contact_n / k_latch_n_per_mm
+            rot_deg = math.degrees(delta_mm / collar_r_mm)
+        else:
+            rot_deg = 90.0
+        max_rot_deg = max(max_rot_deg, rot_deg)
+        if contact_n > 1.0:
+            min_shear_sf = min(min_shear_sf, pom_shear_cap_n / contact_n)
+
+    drum_rot_deg = round(max_rot_deg, 3)
     passed = latch_engaged and drum_rot_deg <= 1.0 and float(drv["electrical_power_w"]) == 0.0
     return {
         "scenario_id": "HIL-07",
         "machine_id": "d05",
         "fmea_ref": "FMEA-D05-01",
         "ctp_ref": "CTP-01",
-        "title": "D05 0 W Mechanical Weight-Latch Lockout Under 150 N Pedal Abuse",
-        "fault_injected": "150 N downward pedal force applied while 5.0 kg dummy ballast occupies curved slat deck",
-        "expected_safe_behavior": "POM-C latch engages keyed Ø90 mm stop collar with 0 W power, restricting drum rotation <= 1.0 deg",
+        "title": "D05 0 W Mechanical Weight-Latch Lockout Under 150 N Pedal Abuse (1 ms Elastic Loop)",
+        "fault_injected": "150 N pedal force ramped 0->50 ms & held 100 ms while 5.0 kg ballast occupies curved deck",
+        "expected_safe_behavior": "POM-C latch engages keyed Ø90 mm stop collar with 0 W power, restricting elastic drum rotation <= 1.0 deg",
         "measured_sim_metrics": {
             "electrical_power_w": 0.0,
-            "pedal_abuse_force_n": pedal_n,
+            "sim_duration_ms": sim_ms,
+            "pedal_abuse_force_n": pedal_target_n,
             "drum_rotation_deg": drum_rot_deg,
-            "latch_shear_sf": float(drv["latch_shear_sf"]),
+            "latch_shear_sf": round(min_shear_sf, 2),
         },
         "passed": passed,
         "hardware_status": "unmeasured",
@@ -539,7 +691,7 @@ def _run_hil_08_d05_torsion_return_and_eddy_thermal(d05_pack: dict[str, Any]) ->
     assert close_ms is not None
     return_s = round(close_ms / 1000.0, 3)
 
-    # 1 s lumped thermal integration of 6 mm C110 copper flywheel over 20 min (1200 s) at 45 W brisk trot
+    # 1 s lumped thermal integration (thermal time constant tau ~ 501 s) over 20 min (1200 s) at 45 W brisk trot
     m_cu = 2.9
     cp_cu = 385.0
     area_m2 = float(drv["eddy_disc_area_m2"])
@@ -555,8 +707,8 @@ def _run_hil_08_d05_torsion_return_and_eddy_thermal(d05_pack: dict[str, Any]) ->
         "machine_id": "d05",
         "fmea_ref": "FMEA-D05-04",
         "ctp_ref": "CTP-06",
-        "title": "D05 Torsion-Spring Drum Snapback & 20 min Copper Eddy-Brake Thermal Run",
-        "fault_injected": "Abrupt mid-stroke pedal release from 90 deg + sustained 20 min 45 W brisk trot spin",
+        "title": "D05 Torsion-Spring Drum Snapback (1 ms) & 20 min Copper Eddy-Brake Thermal Run (1 s Lumped, tau=501 s)",
+        "fault_injected": "Abrupt mid-stroke pedal release from 90 deg (1 ms loop) + sustained 20 min 45 W spin (1 s thermal cadence)",
         "expected_safe_behavior": "Dual torsion springs reseat drum <= 0.50 s and vented C110 copper disc stays <= 45.0 C at 0 W",
         "measured_sim_metrics": {
             "electrical_power_w": 0.0,
@@ -567,6 +719,159 @@ def _run_hil_08_d05_torsion_return_and_eddy_thermal(d05_pack: dict[str, Any]) ->
         "passed": passed,
         "hardware_status": "unmeasured",
         "trace_samples": [],
+    }
+
+
+def _run_hil_09_d03_occ1_interlock(thresholds: dict[str, Any]) -> dict[str, Any]:
+    p = D03PlantSim(tfuse_trip_c=thresholds["d03_thermal_cutoff_c"] - 0.4)
+    p.mcu_force_gate_cmd = True
+    p.mcu_force_mist_cmd = True
+    trace: list[dict[str, float]] = [{"t_ms": 0.0, "dom_act_v": 24.0}]
+    trip_start_ms = 20
+    drop_ms: int | None = None
+    max_gate_after = 0.0
+    max_mist_after = 0.0
+    prev_v = 24.0
+
+    for ms in range(1, 81):
+        if ms == trip_start_ms:
+            p.dog_mass_kg = 5.0
+        st = p.step_1ms()
+        cur_v = float(st["dom_act_v"])
+        if ms >= trip_start_ms and drop_ms is None and cur_v <= thresholds["d03_dom_act_residual_max_v"]:
+            drop_ms = (ms - trip_start_ms) + 1
+        if drop_ms is not None:
+            max_gate_after = max(max_gate_after, p.gate_power_w)
+            max_mist_after = max(max_mist_after, p.mist_power_w)
+        if abs(cur_v - prev_v) > 0.1:
+            trace.append({"t_ms": float(ms - 1), "dom_act_v": prev_v})
+            trace.append({"t_ms": float(ms), "dom_act_v": cur_v})
+        elif ms % 2 == 0 or ms == trip_start_ms:
+            trace.append({"t_ms": float(ms), "dom_act_v": cur_v})
+        prev_v = cur_v
+
+    assert drop_ms is not None
+    passed = (
+        drop_ms <= thresholds["d03_sto_drop_limit_ms"]
+        and p.dom_act_voltage_v <= thresholds["d03_dom_act_residual_max_v"]
+        and max_gate_after == 0.0
+        and max_mist_after == 0.0
+    )
+    return {
+        "scenario_id": "HIL-09",
+        "machine_id": "d03",
+        "fmea_ref": "FMEA-D03-01",
+        "ctp_ref": "CTP-01",
+        "title": "D03 Frozen MCU1 Gate/Mist Command Under 5.0 kg Deck Occupancy",
+        "fault_injected": "MCU1 forces continuous GATE_M + MIST_V command while 5.0 kg ballast lands on D03 deck at t=20 ms",
+        "expected_safe_behavior": "Dual-NC OCC1 drops KSAFE1 within <= 25 ms, forcing DOM-ACT <= 0.5 V and 0.0 W gate/mist power",
+        "measured_sim_metrics": {
+            "sto_drop_time_ms": float(drop_ms),
+            "dom_act_residual_v": round(p.dom_act_voltage_v, 2),
+            "post_drop_gate_power_w": round(max_gate_after, 2),
+            "post_drop_mist_power_w": round(max_mist_after, 2),
+        },
+        "passed": passed,
+        "hardware_status": "unmeasured",
+        "trace_samples": trace,
+    }
+
+
+def _run_hil_10_d03_stow1_and_damped_fold(thresholds: dict[str, Any]) -> dict[str, Any]:
+    p = D03PlantSim(tfuse_trip_c=thresholds["d03_thermal_cutoff_c"] - 0.4)
+    p.mcu_force_gate_cmd = True
+    p.mcu_force_mist_cmd = True
+    trip_start_ms = 20
+    drop_ms: int | None = None
+    peak_rate = 0.0
+    max_mist_after = 0.0
+    trace: list[dict[str, float]] = [{"t_s": 0.0, "fold_rate_deg_s": 0.0, "dom_act_v": 24.0}]
+
+    for ms in range(1, 3501):
+        if ms == trip_start_ms:
+            p.deck_unlatched = True
+        st = p.step_1ms()
+        if ms >= trip_start_ms and drop_ms is None and float(st["dom_act_v"]) <= thresholds["d03_dom_act_residual_max_v"]:
+            drop_ms = (ms - trip_start_ms) + 1
+        if drop_ms is not None:
+            max_mist_after = max(max_mist_after, p.mist_power_w)
+        peak_rate = max(peak_rate, float(st["fold_rate_deg_s"]))
+        if ms % 100 == 0 or ms in (trip_start_ms, 34):
+            trace.append(
+                {
+                    "t_s": round(ms / 1000.0, 2),
+                    "fold_rate_deg_s": float(st["fold_rate_deg_s"]),
+                    "dom_act_v": float(st["dom_act_v"]),
+                }
+            )
+
+    assert drop_ms is not None
+    passed = (
+        drop_ms <= thresholds["d03_sto_drop_limit_ms"]
+        and p.dom_act_voltage_v <= thresholds["d03_dom_act_residual_max_v"]
+        and max_mist_after == 0.0
+        and 5.0 < peak_rate <= thresholds["d03_max_fold_rate_deg_s"]
+    )
+    return {
+        "scenario_id": "HIL-10",
+        "machine_id": "d03",
+        "fmea_ref": "FMEA-D03-05",
+        "ctp_ref": "CTP-03",
+        "title": "D03 Mid-Rinse Deck Unlatch (STOW1 Hardware-STO + STRUT1 Damped Fold)",
+        "fault_injected": "Hinged walking deck unlatched & folded upward mid-rinse at t=20 ms",
+        "expected_safe_behavior": "Positive-opening STOW1 drops KSAFE1 <= 25 ms (0 W mist) while twin damped struts limit fold rate <= 45 deg/s",
+        "measured_sim_metrics": {
+            "sto_drop_time_ms": float(drop_ms),
+            "dom_act_residual_v": round(p.dom_act_voltage_v, 2),
+            "post_drop_mist_power_w": round(max_mist_after, 2),
+            "peak_fold_rate_deg_s": round(peak_rate, 2),
+        },
+        "passed": passed,
+        "hardware_status": "unmeasured",
+        "trace_samples": trace,
+    }
+
+
+def _run_hil_11_d03_mist_heater_tfuse1(thresholds: dict[str, Any]) -> dict[str, Any]:
+    p = D03PlantSim(tfuse_trip_c=thresholds["d03_thermal_cutoff_c"] - 0.4)
+    p.heater_mosfet_shorted = True
+    p.mcu_thermistor_frozen = True
+    trip_temp_c: float | None = None
+    trip_ms: int | None = None
+    trace: list[dict[str, float]] = [{"t_s": 0.0, "temp_c": 22.0, "mist_w": 115.0}]
+
+    for ms in range(1, 8001):
+        st = p.step_1ms()
+        if trip_temp_c is None and not st["tfuse1_closed"]:
+            trip_temp_c = float(st["temp_c"])
+            trip_ms = ms
+        if ms % 200 == 0 or (trip_ms is not None and ms == trip_ms):
+            trace.append(
+                {
+                    "t_s": round(ms / 1000.0, 2),
+                    "temp_c": float(st["temp_c"]),
+                    "mist_w": round(p.mist_power_w, 1),
+                }
+            )
+
+    assert trip_temp_c is not None and trip_ms is not None
+    passed = trip_temp_c <= thresholds["d03_thermal_cutoff_c"] and (not p.tfuse1_closed) and p.mist_power_w == 0.0
+    return {
+        "scenario_id": "HIL-11",
+        "machine_id": "d03",
+        "fmea_ref": "FMEA-D03-04",
+        "ctp_ref": "CTP-04",
+        "title": "D03 Shorted Mist-Rinse Heater + Frozen MCU1 Thermistor (TFUSE1 Cutoff)",
+        "fault_injected": "105 W D03 mist-rinse heater shorts ON continuously while MCU1 thermistor freezes at 22 C",
+        "expected_safe_behavior": "Series 40 C mechanical bimetallic TFUSE1 snaps open <= 40.0 C, cutting MIST_V power to 0.0 W",
+        "measured_sim_metrics": {
+            "thermal_cutoff_trip_c": round(trip_temp_c, 2),
+            "trip_elapsed_s": round(trip_ms / 1000.0, 3),
+            "post_trip_mist_power_w": round(p.mist_power_w, 2),
+        },
+        "passed": passed,
+        "hardware_status": "unmeasured",
+        "trace_samples": trace,
     }
 
 
@@ -583,6 +888,9 @@ def run_all_hil_scenarios(repo_root: Path | None = None) -> dict[str, Any]:
         _run_hil_06_single_channel_cross_fault(),
         _run_hil_07_d05_pedal_abuse_lockout(d05_pack),
         _run_hil_08_d05_torsion_return_and_eddy_thermal(d05_pack),
+        _run_hil_09_d03_occ1_interlock(thresholds),
+        _run_hil_10_d03_stow1_and_damped_fold(thresholds),
+        _run_hil_11_d03_mist_heater_tfuse1(thresholds),
     ]
     passed_cnt = sum(1 for s in scenarios if s["passed"])
     report: dict[str, Any] = {
@@ -590,13 +898,14 @@ def run_all_hil_scenarios(repo_root: Path | None = None) -> dict[str, Any]:
         "schema_version": 1,
         "tick_resolution_ms": 1,
         "timing_svg_path": "docs/manuals/d02_hil_timing_diagram.svg",
+        "d03_timing_svg_path": "docs/manuals/d03_hil_timing_diagram.svg",
         "markdown_doc_path": "docs/SAFETY_HIL_VERIFICATION.md",
         "status_boundary": dict(REQUIRED_STATUS_BOUNDARY),
         "hardware_status": "unmeasured",
         "bench_measurements": [],
         "scenario_count": len(scenarios),
         "passed_count": passed_cnt,
-        "overall_simulation_verdict": "ALL_8_SIMULATED_PASS" if passed_cnt == len(scenarios) else "SIMULATION_FAIL",
+        "overall_simulation_verdict": "ALL_11_SIMULATED_PASS" if passed_cnt == len(scenarios) else "SIMULATION_FAIL",
         "scenarios": scenarios,
     }
     return validate_hil_report(report, root)
@@ -632,7 +941,7 @@ def validate_hil_report(payload: dict[str, Any], repo_root: Path | None = None) 
         raise SchemaValidationError(f"{src}: scenario_count mismatch")
     if require_strict_int(payload.get("passed_count"), f"{src}.passed_count") != len(EXPECTED_HIL_SCENARIO_IDS):
         raise SchemaValidationError(f"{src}: passed_count must equal {len(EXPECTED_HIL_SCENARIO_IDS)}")
-    if payload.get("overall_simulation_verdict") != "ALL_8_SIMULATED_PASS":
+    if payload.get("overall_simulation_verdict") != "ALL_11_SIMULATED_PASS":
         raise SchemaValidationError(f"{src}: unexpected verdict {payload.get('overall_simulation_verdict')!r}")
 
     for idx, sc in enumerate(scenarios):
@@ -728,6 +1037,37 @@ def validate_hil_report(payload: dict[str, Any], repo_root: Path | None = None) 
     if require_finite_num(m8.get("eddy_disc_peak_temp_c"), "HIL-08.temp_c") > thresholds["d05_eddy_thermal_limit_c"]:
         raise SchemaValidationError(f"HIL-08: eddy_disc_peak_temp_c > {thresholds['d05_eddy_thermal_limit_c']} C")
 
+    d03_drop_lim = thresholds["d03_sto_drop_limit_ms"]
+    d03_res_lim = thresholds["d03_dom_act_residual_max_v"]
+    d03_therm_lim = thresholds["d03_thermal_cutoff_c"]
+    d03_fold_lim = thresholds["d03_max_fold_rate_deg_s"]
+
+    m9 = by_id["HIL-09"]["measured_sim_metrics"]
+    if require_finite_num(m9.get("sto_drop_time_ms"), "HIL-09.sto_drop_time_ms") > d03_drop_lim:
+        raise SchemaValidationError(f"HIL-09: sto_drop_time_ms > {d03_drop_lim} ms")
+    if require_finite_num(m9.get("dom_act_residual_v"), "HIL-09.dom_act_residual_v") > d03_res_lim:
+        raise SchemaValidationError(f"HIL-09: dom_act_residual_v > {d03_res_lim} V")
+    if require_finite_num(m9.get("post_drop_gate_power_w"), "HIL-09.gate_w") > 0.0:
+        raise SchemaValidationError("HIL-09: gate power non-zero after OCC1 STO drop")
+    if require_finite_num(m9.get("post_drop_mist_power_w"), "HIL-09.mist_w") > 0.0:
+        raise SchemaValidationError("HIL-09: mist power non-zero after OCC1 STO drop")
+
+    m10 = by_id["HIL-10"]["measured_sim_metrics"]
+    if require_finite_num(m10.get("sto_drop_time_ms"), "HIL-10.sto_drop_time_ms") > d03_drop_lim:
+        raise SchemaValidationError(f"HIL-10: sto_drop_time_ms > {d03_drop_lim} ms")
+    if require_finite_num(m10.get("dom_act_residual_v"), "HIL-10.dom_act_residual_v") > d03_res_lim:
+        raise SchemaValidationError(f"HIL-10: dom_act_residual_v > {d03_res_lim} V")
+    if require_finite_num(m10.get("post_drop_mist_power_w"), "HIL-10.mist_w") > 0.0:
+        raise SchemaValidationError("HIL-10: mist power non-zero after STOW1 drop")
+    if require_finite_num(m10.get("peak_fold_rate_deg_s"), "HIL-10.fold_rate") > d03_fold_lim:
+        raise SchemaValidationError(f"HIL-10: peak_fold_rate_deg_s > {d03_fold_lim} deg/s")
+
+    m11 = by_id["HIL-11"]["measured_sim_metrics"]
+    if require_finite_num(m11.get("thermal_cutoff_trip_c"), "HIL-11.thermal_cutoff_trip_c") > d03_therm_lim:
+        raise SchemaValidationError(f"HIL-11: thermal_cutoff_trip_c > {d03_therm_lim} C")
+    if require_finite_num(m11.get("post_trip_mist_power_w"), "HIL-11.mist_w") > 0.0:
+        raise SchemaValidationError("HIL-11: mist power non-zero after TFUSE1 trip")
+
     return payload
 
 
@@ -741,7 +1081,7 @@ def render_hil_timing_svg(report: dict[str, Any]) -> str:
         f'<rect width="{W}" height="{H}" fill="#0b111b"/>',
         f'<rect x="16" y="14" width="{W - 32}" height="60" rx="10" fill="#131c2c" stroke="#334155" stroke-width="1.4"/>',
         '<text x="32" y="39" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="17" font-weight="700">D02 Deterministic 1 ms Safety-Interlock &amp; Fault-Injection Waveforms (HIL-01, HIL-02, HIL-04, HIL-06)</text>',
-        '<text x="32" y="60" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">All 8/8 HIL scenarios SIMULATED PASS | Simulation model only (hardware_status=unmeasured, physical_operation_authorized=false)</text>',
+        '<text x="32" y="60" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">All 11/11 HIL scenarios SIMULATED PASS | Simulation model only (hardware_status=unmeasured, physical_operation_authorized=false)</text>',
     ]
 
     hil1_drop = float(by_id["HIL-01"]["measured_sim_metrics"]["sto_drop_time_ms"])
@@ -796,7 +1136,7 @@ def render_hil_timing_svg(report: dict[str, Any]) -> str:
         svg.append(f'<text x="{gx0 + gw / 2:.1f}" y="{gy0 + gh + 16:.1f}" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">{html.escape(ylabel)}</text>')
 
     svg.append(f'<rect x="16" y="672" width="{W - 32}" height="52" rx="8" fill="#131c2c" stroke="#334155" stroke-width="1.2"/>')
-    svg.append('<text x="32" y="694" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10.5">Deterministic 1 ms discrete-time Python stdlib model (src/dog_machines/safety_hil.py) | Verifies FMEA-D02-01..05, cross-fault &amp; D05 0 W.</text>')
+    svg.append('<text x="32" y="694" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10.5">Deterministic 1 ms discrete-time Python stdlib model (src/dog_machines/safety_hil.py) | Verifies D02, D03 &amp; D05 0 W safety invariants.</text>')
     svg.append('<text x="32" y="714" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">STATUS BOUNDARY: simulation_only=true | physical_operation_authorized=false | manufacturing_release=false | veterinary_or_animal_tested=false | hardware_status=unmeasured</text>')
     svg.append("</svg>\n")
     xml_text = "\n".join(svg)
@@ -806,18 +1146,95 @@ def render_hil_timing_svg(report: dict[str, Any]) -> str:
     return xml_text
 
 
+def render_d03_hil_timing_svg(report: dict[str, Any]) -> str:
+    """Render 3-panel non-overlapping vector waveform SVG for D03 (HIL-09, HIL-10, HIL-11)."""
+    W, H = 1320, 460
+    by_id = {s["scenario_id"]: s for s in report["scenarios"]}
+    m9 = by_id["HIL-09"]["measured_sim_metrics"]
+    m10 = by_id["HIL-10"]["measured_sim_metrics"]
+    m11 = by_id["HIL-11"]["measured_sim_metrics"]
+
+    svg: list[str] = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">',
+        f'<rect width="{W}" height="{H}" fill="#0b111b"/>',
+        f'<rect x="16" y="14" width="{W - 32}" height="60" rx="10" fill="#131c2c" stroke="#334155" stroke-width="1.4"/>',
+        '<text x="32" y="39" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="17" font-weight="700">D03 Wall-Mount Fold-Away 1 ms Safety HIL Waveforms (HIL-09 OCC1, HIL-10 STOW1/Struts, HIL-11 TFUSE1)</text>',
+        '<text x="32" y="60" fill="#6ee7b7" font-family="ui-monospace,monospace" font-size="11">All 11/11 HIL scenarios SIMULATED PASS | Simulation model only (hardware_status=unmeasured, physical_operation_authorized=false)</text>',
+    ]
+
+    panels = [
+        ("HIL-09", 24, 92, 408, 286, "HIL-09: OCC1 5 kg Entry (t=20 ms)", "DOM-ACT (0-24 V)", "t_ms", 80.0, "dom_act_v", 0.0, 26.0, "#38bdf8", f"OCC1 -> {float(m9['sto_drop_time_ms']):.0f} ms drop (<= 25 ms)"),
+        ("HIL-10", 456, 92, 408, 286, "HIL-10: STOW1 + STRUT1 Damped Fold", "Fold Rate (deg/s)", "t_s", 3.5, "fold_rate_deg_s", 0.0, 50.0, "#22c55e", f"STOW1 {float(m10['sto_drop_time_ms']):.0f} ms | Peak {float(m10['peak_fold_rate_deg_s']):.1f} deg/s"),
+        ("HIL-11", 888, 92, 408, 286, "HIL-11: Mist Heater TFUSE1 Cutoff", "Heater Temp (20-45 C)", "t_s", 8.0, "temp_c", 20.0, 45.0, "#ef4444", f"TFUSE1 trips @ {float(m11['thermal_cutoff_trip_c']):.2f} C (<= 40 C)"),
+    ]
+
+    for sid, px, py, pw, ph, title, ylabel, xk, xmax, yk, ymin, ymax, col, note in panels:
+        svg.append(
+            f'<rect data-role="hil-panel" data-id="{sid}" x="{px}" y="{py}" width="{pw}" height="{ph}" rx="8" fill="#111927" stroke="#334155" stroke-width="1.3"/>'
+        )
+        svg.append(
+            f'<text x="{px + 12}" y="{py + 24}" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">{html.escape(title)}</text>'
+        )
+        svg.append(
+            f'<text x="{px + 12}" y="{py + 42}" fill="{col}" font-family="ui-monospace,monospace" font-size="9.5">{html.escape(note)}</text>'
+        )
+
+        gx0, gy0 = px + 44.0, py + 58.0
+        gw, gh = pw - 62.0, ph - 98.0
+        svg.append(f'<rect x="{gx0:.1f}" y="{gy0:.1f}" width="{gw:.1f}" height="{gh:.1f}" fill="#0a0f18" stroke="#243044" stroke-width="1"/>')
+        for frac in (0.25, 0.5, 0.75):
+            ly = gy0 + gh * frac
+            svg.append(f'<line x1="{gx0:.1f}" y1="{ly:.1f}" x2="{gx0 + gw:.1f}" y2="{ly:.1f}" stroke="#1e293b" stroke-dasharray="3 3" stroke-width="0.8"/>')
+
+        if sid == "HIL-10":
+            y45 = gy0 + gh * (1.0 - (45.0 - ymin) / (ymax - ymin))
+            svg.append(f'<line x1="{gx0:.1f}" y1="{y45:.1f}" x2="{gx0 + gw:.1f}" y2="{y45:.1f}" stroke="#fbbf24" stroke-dasharray="5 3" stroke-width="1.2"/>')
+            svg.append(f'<text x="{gx0 + gw - 4:.1f}" y="{y45 - 4:.1f}" text-anchor="end" fill="#fbbf24" font-family="ui-monospace,monospace" font-size="8.5">45 deg/s Limit</text>')
+        elif sid == "HIL-11":
+            y40 = gy0 + gh * (1.0 - (40.0 - ymin) / (ymax - ymin))
+            svg.append(f'<line x1="{gx0:.1f}" y1="{y40:.1f}" x2="{gx0 + gw:.1f}" y2="{y40:.1f}" stroke="#fbbf24" stroke-dasharray="5 3" stroke-width="1.2"/>')
+            svg.append(f'<text x="{gx0 + gw - 4:.1f}" y="{y40 - 4:.1f}" text-anchor="end" fill="#fbbf24" font-family="ui-monospace,monospace" font-size="8.5">40.0 C TFUSE1</text>')
+
+        pts: list[str] = []
+        for s in by_id[sid]["trace_samples"]:
+            xv = float(s[xk])
+            yv = float(s[yk])
+            sx = gx0 + (xv / xmax) * gw
+            sy = gy0 + gh * (1.0 - max(0.0, min(1.0, (yv - ymin) / (ymax - ymin))))
+            pts.append(f"{sx:.1f},{sy:.1f}")
+        if pts:
+            svg.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{col}" stroke-width="2.4"/>')
+
+        svg.append(f'<text x="{gx0:.1f}" y="{gy0 + gh + 16:.1f}" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">0</text>')
+        unit_x = "s" if xk == "t_s" else "ms"
+        svg.append(f'<text x="{gx0 + gw:.1f}" y="{gy0 + gh + 16:.1f}" text-anchor="end" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">{xmax:g} {unit_x}</text>')
+        svg.append(f'<text x="{gx0 + gw / 2:.1f}" y="{gy0 + gh + 16:.1f}" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9">{html.escape(ylabel)}</text>')
+
+    svg.append(f'<rect x="16" y="392" width="{W - 32}" height="52" rx="8" fill="#131c2c" stroke="#334155" stroke-width="1.2"/>')
+    svg.append('<text x="32" y="414" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10.5">D03 Wall-Mount Fold-Away 1 ms discrete-time Python stdlib model (src/dog_machines/safety_hil.py) | FMEA-D03-01, FMEA-D03-04 &amp; FMEA-D03-05.</text>')
+    svg.append('<text x="32" y="434" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">STATUS BOUNDARY: simulation_only=true | physical_operation_authorized=false | manufacturing_release=false | veterinary_or_animal_tested=false | hardware_status=unmeasured</text>')
+    svg.append("</svg>\n")
+    xml_text = "\n".join(svg)
+    ET.fromstring(xml_text)
+    validate_no_host_paths(xml_text, report["d03_timing_svg_path"])
+    validate_no_currency(xml_text, report["d03_timing_svg_path"])
+    return xml_text
+
+
 def render_hil_markdown(report: dict[str, Any]) -> str:
     lines = [
-        "# Deterministic `1 ms` Safety-State & Fault-Injection HIL Verification (`D02` & `D05`)",
+        "# Deterministic `1 ms` Safety-State & Fault-Injection HIL Verification (`D02`, `D03` & `D05`)",
         "",
         "> **Honest Status Boundary:** Personal hobby concept study developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: unmeasured`, `bench_measurements: []`). These results prove deterministic software-simulated interlock behavior only and **never** replace unmanned physical `CTP-01`–`CTP-06` bench qualification.",
         "",
-        f"- **Tick Resolution:** `{report['tick_resolution_ms']} ms` · **Scenarios:** **`{report['passed_count']}/{report['scenario_count']}`** (`{report['overall_simulation_verdict']}`)",
+        f"- **Tick Resolution:** `{report['tick_resolution_ms']} ms` (`1 s` lumped thermal cadence on `HIL-08` `20 min` copper eddy-disc run, `tau ≈ 501 s`) · **Scenarios:** **`{report['passed_count']}/{report['scenario_count']}`** (`{report['overall_simulation_verdict']}`)",
         "- **Ledger:** [`machines/safety-hil-report.json`](../machines/safety-hil-report.json)",
         "",
         "![D02 Deterministic 1 ms HIL Timing Waveforms](manuals/d02_hil_timing_diagram.svg)",
         "",
-        "## Fault-Injection Matrix (`HIL-01`–`HIL-08`)",
+        "![D03 Wall-Mount Fold-Away 1 ms HIL Timing Waveforms](manuals/d03_hil_timing_diagram.svg)",
+        "",
+        "## Fault-Injection Matrix (`HIL-01`–`HIL-11`)",
         "",
         "| ID | Machine | FMEA / CTP | Fault Injected | Simulated Metrics (`unmeasured` hardware) | Verdict |",
         "|---|---|---|---|---|---|",
@@ -851,6 +1268,7 @@ def write_hil_report(repo_root: Path | None = None) -> dict[str, Any]:
     write_json_clean(root / "machines" / "safety-hil-report.json", report)
     (root / "docs" / "manuals").mkdir(parents=True, exist_ok=True)
     (root / report["timing_svg_path"]).write_text(render_hil_timing_svg(report), encoding="utf-8")
+    (root / report["d03_timing_svg_path"]).write_text(render_d03_hil_timing_svg(report), encoding="utf-8")
     (root / report["markdown_doc_path"]).write_text(render_hil_markdown(report), encoding="utf-8")
     return report
 
@@ -871,6 +1289,12 @@ def validate_tracked_hil_report(repo_root: Path | None = None) -> dict[str, Any]
         raise SchemaValidationError(f"{actual['timing_svg_path']} drifted from safety-hil-report.json")
     ET.fromstring(exp_svg)
 
+    d03_svg_path = root / actual["d03_timing_svg_path"]
+    exp_d03_svg = render_d03_hil_timing_svg(actual)
+    if not d03_svg_path.exists() or d03_svg_path.read_text(encoding="utf-8") != exp_d03_svg:
+        raise SchemaValidationError(f"{actual['d03_timing_svg_path']} drifted from safety-hil-report.json")
+    ET.fromstring(exp_d03_svg)
+
     md_path = root / actual["markdown_doc_path"]
     exp_md = render_hil_markdown(actual)
     if not md_path.exists() or md_path.read_text(encoding="utf-8") != exp_md:
@@ -879,10 +1303,10 @@ def validate_tracked_hil_report(repo_root: Path | None = None) -> dict[str, Any]
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run or verify D02/D05 deterministic 1 ms safety HIL suite.")
+    parser = argparse.ArgumentParser(description="Run or verify D02/D03/D05 deterministic 1 ms safety HIL suite.")
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--build", action="store_true", help="Run all 8 HIL scenarios and emit JSON, SVG & Markdown.")
-    mode.add_argument("--check", action="store_true", help="Fail-closed verification of HIL report, SVG & Markdown.")
+    mode.add_argument("--build", action="store_true", help="Run all 11 HIL scenarios and emit JSON, SVGs & Markdown.")
+    mode.add_argument("--check", action="store_true", help="Fail-closed verification of HIL report, SVGs & Markdown.")
     args = parser.parse_args(argv)
 
     root = repo_root_from_module()
@@ -896,7 +1320,7 @@ def main(argv: list[str] | None = None) -> int:
     rep = validate_tracked_hil_report(root)
     print(
         f"Deterministic 1 ms safety HIL parity PASS ({rep['passed_count']}/{rep['scenario_count']} scenarios, "
-        f"timing SVG & Markdown synced, hardware_status=unmeasured)"
+        f"D02/D03 timing SVGs & Markdown synced, hardware_status=unmeasured)"
     )
     return 0
 

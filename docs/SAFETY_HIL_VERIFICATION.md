@@ -1,13 +1,15 @@
-# Deterministic `1 ms` Safety-State & Fault-Injection HIL Verification (`D02` & `D05`)
+# Deterministic `1 ms` Safety-State & Fault-Injection HIL Verification (`D02`, `D03` & `D05`)
 
 > **Honest Status Boundary:** Personal hobby concept study developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: unmeasured`, `bench_measurements: []`). These results prove deterministic software-simulated interlock behavior only and **never** replace unmanned physical `CTP-01`–`CTP-06` bench qualification.
 
-- **Tick Resolution:** `1 ms` · **Scenarios:** **`8/8`** (`ALL_8_SIMULATED_PASS`)
+- **Tick Resolution:** `1 ms` (`1 s` lumped thermal cadence on `HIL-08` `20 min` copper eddy-disc run, `tau ≈ 501 s`) · **Scenarios:** **`11/11`** (`ALL_11_SIMULATED_PASS`)
 - **Ledger:** [`machines/safety-hil-report.json`](../machines/safety-hil-report.json)
 
 ![D02 Deterministic 1 ms HIL Timing Waveforms](manuals/d02_hil_timing_diagram.svg)
 
-## Fault-Injection Matrix (`HIL-01`–`HIL-08`)
+![D03 Wall-Mount Fold-Away 1 ms HIL Timing Waveforms](manuals/d03_hil_timing_diagram.svg)
+
+## Fault-Injection Matrix (`HIL-01`–`HIL-11`)
 
 | ID | Machine | FMEA / CTP | Fault Injected | Simulated Metrics (`unmeasured` hardware) | Verdict |
 |---|---|---|---|---|---|
@@ -17,8 +19,11 @@
 | **HIL-04** | **D02** | `FMEA-D02-04` / `CTP-04` | 140 W rinse heater shorts ON continuously while MCU1 thermistor freezes at 22 C | `thermal_cutoff_trip_c=39.6`, `trip_elapsed_s=5.809`, `post_trip_wash_power_w=0.0` | **`SIM_PASS`** |
 | **HIL-05** | **D02** | `FMEA-D02-05` / `CTP-05` | FAN1 tachometer drops to 0 RPM for 5.0 s while wash cycle is requested | `wash_queue_blocked=True`, `blocked_wash_power_w=0.0`, `sump_odor_5s_ppm=1.6` | **`SIM_PASS`** |
 | **HIL-06** | **D02** | `FMEA-D02-01` / `CTP-01` | OCC1 Ch1 welded closed while Ch2 opens on 5.0 kg dog at t=20 ms; dog exits at t=60 ms | `cross_fault_latched=True`, `dom_act_residual_v=0.0`, `post_exit_wash_power_w=0.0` | **`SIM_PASS`** |
-| **HIL-07** | **D05** | `FMEA-D05-01` / `CTP-01` | 150 N downward pedal force applied while 5.0 kg dummy ballast occupies curved slat deck | `electrical_power_w=0.0`, `pedal_abuse_force_n=150.0`, `drum_rotation_deg=0.03`, `latch_shear_sf=13.8` | **`SIM_PASS`** |
-| **HIL-08** | **D05** | `FMEA-D05-04` / `CTP-06` | Abrupt mid-stroke pedal release from 90 deg + sustained 20 min 45 W brisk trot spin | `electrical_power_w=0.0`, `drum_return_time_s=0.232`, `eddy_disc_peak_temp_c=40.37`, `spin_duration_min=20.0` | **`SIM_PASS`** |
+| **HIL-07** | **D05** | `FMEA-D05-01` / `CTP-01` | 150 N pedal force ramped 0->50 ms & held 100 ms while 5.0 kg ballast occupies curved deck | `electrical_power_w=0.0`, `sim_duration_ms=150`, `pedal_abuse_force_n=150.0`, `drum_rotation_deg=0.03`, `latch_shear_sf=13.79` | **`SIM_PASS`** |
+| **HIL-08** | **D05** | `FMEA-D05-04` / `CTP-06` | Abrupt mid-stroke pedal release from 90 deg (1 ms loop) + sustained 20 min 45 W spin (1 s thermal cadence) | `electrical_power_w=0.0`, `drum_return_time_s=0.232`, `eddy_disc_peak_temp_c=40.37`, `spin_duration_min=20.0` | **`SIM_PASS`** |
+| **HIL-09** | **D03** | `FMEA-D03-01` / `CTP-01` | MCU1 forces continuous GATE_M + MIST_V command while 5.0 kg ballast lands on D03 deck at t=20 ms | `sto_drop_time_ms=14.0`, `dom_act_residual_v=0.0`, `post_drop_gate_power_w=0.0`, `post_drop_mist_power_w=0.0` | **`SIM_PASS`** |
+| **HIL-10** | **D03** | `FMEA-D03-05` / `CTP-03` | Hinged walking deck unlatched & folded upward mid-rinse at t=20 ms | `sto_drop_time_ms=14.0`, `dom_act_residual_v=0.0`, `post_drop_mist_power_w=0.0`, `peak_fold_rate_deg_s=13.55` | **`SIM_PASS`** |
+| **HIL-11** | **D03** | `FMEA-D03-04` / `CTP-04` | 105 W D03 mist-rinse heater shorts ON continuously while MCU1 thermistor freezes at 22 C | `thermal_cutoff_trip_c=39.6`, `trip_elapsed_s=6.739`, `post_trip_mist_power_w=0.0` | **`SIM_PASS`** |
 
 ## Verification Command
 

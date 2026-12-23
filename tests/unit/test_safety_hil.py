@@ -1,4 +1,4 @@
-"""Unit tests for deterministic 1 ms safety-state & fault-injection HIL verifier (D02 & D05)."""
+"""Unit tests for deterministic 1 ms safety-state & fault-injection HIL verifier (D02, D03 & D05)."""
 
 from __future__ import annotations
 
@@ -10,6 +10,8 @@ from pathlib import Path
 from dog_machines.safety_hil import (
     EXPECTED_HIL_SCENARIO_IDS,
     D02PlantSim,
+    D03PlantSim,
+    render_d03_hil_timing_svg,
     render_hil_timing_svg,
     run_all_hil_scenarios,
     validate_hil_report,
@@ -22,7 +24,10 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 def _check_svg_no_overlap(svg_text: str) -> int:
     root = ET.fromstring(svg_text)
+    vb = [float(v) for v in root.attrib["viewBox"].split()]
+    vb_w, vb_h = vb[2], vb[3]
     boxes: list[tuple[float, float, float, float, str]] = []
+    text_boxes: list[tuple[float, float, float, float, str]] = []
     for elem in root.iter():
         if elem.tag.endswith("rect") and elem.attrib.get("data-role") == "hil-panel":
             x = float(elem.attrib["x"])
@@ -30,24 +35,46 @@ def _check_svg_no_overlap(svg_text: str) -> int:
             w = float(elem.attrib["width"])
             h = float(elem.attrib["height"])
             boxes.append((x, y, x + w, y + h, elem.attrib.get("data-id", "")))
+        elif elem.tag.endswith("text"):
+            tx = float(elem.attrib.get("x", "0"))
+            ty = float(elem.attrib.get("y", "0"))
+            fs = float(elem.attrib.get("font-size", "10"))
+            txt = (elem.text or "").strip()
+            if not (0.0 <= tx <= vb_w and 0.0 <= ty <= vb_h):
+                raise AssertionError(f"HIL SVG <text> out of viewBox ({tx}, {ty}): {txt!r}")
+            est_w = max(8.0, len(txt) * fs * 0.52)
+            anchor = elem.attrib.get("text-anchor", "start")
+            if anchor == "middle":
+                x0, x1 = tx - est_w / 2.0, tx + est_w / 2.0
+            elif anchor == "end":
+                x0, x1 = tx - est_w, tx
+            else:
+                x0, x1 = tx, tx + est_w
+            text_boxes.append((x0, ty - fs * 0.85, x1, ty + fs * 0.15, txt))
     for i in range(len(boxes)):
         ax0, ay0, ax1, ay1, aid = boxes[i]
         for j in range(i + 1, len(boxes)):
             bx0, by0, bx1, by1, bid = boxes[j]
             if ax0 < bx1 and ax1 > bx0 and ay0 < by1 and ay1 > by0:
                 raise AssertionError(f"Overlapping HIL SVG panels: {aid} vs {bid}")
+    for i in range(len(text_boxes)):
+        ax0, ay0, ax1, ay1, atxt = text_boxes[i]
+        for j in range(i + 1, len(text_boxes)):
+            bx0, by0, bx1, by1, btxt = text_boxes[j]
+            if ax0 < bx1 and ax1 > bx0 and ay0 < by1 and ay1 > by0:
+                raise AssertionError(f"Overlapping HIL SVG text: {atxt!r} vs {btxt!r}")
     return len(boxes)
 
 
 class TestSafetyHil(unittest.TestCase):
-    def test_tracked_hil_report_and_timing_svg_pass_all_8_scenarios(self) -> None:
+    def test_tracked_hil_report_and_timing_svgs_pass_all_11_scenarios(self) -> None:
         report = validate_tracked_hil_report(REPO_ROOT)
         self.assertEqual(report["schema"], SAFETY_HIL_SCHEMA)
         self.assertEqual(report["hardware_status"], "unmeasured")
         self.assertEqual(report["bench_measurements"], [])
-        self.assertEqual(report["scenario_count"], 8)
-        self.assertEqual(report["passed_count"], 8)
-        self.assertEqual(report["overall_simulation_verdict"], "ALL_8_SIMULATED_PASS")
+        self.assertEqual(report["scenario_count"], 11)
+        self.assertEqual(report["passed_count"], 11)
+        self.assertEqual(report["overall_simulation_verdict"], "ALL_11_SIMULATED_PASS")
         self.assertEqual(tuple(s["scenario_id"] for s in report["scenarios"]), EXPECTED_HIL_SCENARIO_IDS)
 
         svg_path = REPO_ROOT / report["timing_svg_path"]
@@ -57,8 +84,18 @@ class TestSafetyHil(unittest.TestCase):
         self.assertEqual(panel_cnt, 4)
         self.assertEqual(svg_txt, render_hil_timing_svg(report))
 
-        # Review Important #2 & #4: exact inclusive 14.0 ms STO drop parity + SVG interpolation + HIL-03 dual speed regimes
+        d03_svg_path = REPO_ROOT / report["d03_timing_svg_path"]
+        self.assertTrue(d03_svg_path.exists())
+        d03_svg_txt = d03_svg_path.read_text(encoding="utf-8")
+        d03_panel_cnt = _check_svg_no_overlap(d03_svg_txt)
+        self.assertEqual(d03_panel_cnt, 3)
+        self.assertEqual(d03_svg_txt, render_d03_hil_timing_svg(report))
+
+        # Review Important #2 & #4 + Wave 7A Minor #9: t=0 anchor, inclusive 14.0 ms STO drop, HIL-03 dual regimes, D03 HIL-09..11
         by_id = {s["scenario_id"]: s for s in report["scenarios"]}
+        self.assertEqual(by_id["HIL-01"]["trace_samples"][0]["t_ms"], 0.0)
+        self.assertEqual(by_id["HIL-06"]["trace_samples"][0]["t_ms"], 0.0)
+        self.assertEqual(by_id["HIL-09"]["trace_samples"][0]["t_ms"], 0.0)
         self.assertEqual(by_id["HIL-01"]["measured_sim_metrics"]["sto_drop_time_ms"], 14.0)
         self.assertIn("14 ms KSAFE1 drop", svg_txt)
         mod_rep = copy.deepcopy(report)
@@ -70,6 +107,46 @@ class TestSafetyHil(unittest.TestCase):
         self.assertLessEqual(m3["wash_index_stopping_distance_mm"], 50.0)
         self.assertLessEqual(m3["trot_stopping_distance_mm"], 260.0)
         self.assertEqual(m3["dom_act_residual_v"], 0.0)
+
+        # HIL-07 1 ms elastic loop verification
+        m7 = by_id["HIL-07"]["measured_sim_metrics"]
+        self.assertEqual(m7["sim_duration_ms"], 150)
+        self.assertLessEqual(m7["drum_rotation_deg"], 1.0)
+
+        # D03 HIL-09..11 verification
+        m9 = by_id["HIL-09"]["measured_sim_metrics"]
+        self.assertLessEqual(m9["sto_drop_time_ms"], 25.0)
+        self.assertEqual(m9["post_drop_gate_power_w"], 0.0)
+        self.assertEqual(m9["post_drop_mist_power_w"], 0.0)
+        m10 = by_id["HIL-10"]["measured_sim_metrics"]
+        self.assertLessEqual(m10["sto_drop_time_ms"], 25.0)
+        self.assertLessEqual(m10["peak_fold_rate_deg_s"], 45.0)
+        self.assertEqual(m10["post_drop_mist_power_w"], 0.0)
+        m11 = by_id["HIL-11"]["measured_sim_metrics"]
+        self.assertLessEqual(m11["thermal_cutoff_trip_c"], 40.0)
+        self.assertEqual(m11["post_trip_mist_power_w"], 0.0)
+
+    def test_d03_plant_enforces_occ1_stow1_damped_fold_and_tfuse1_control(self) -> None:
+        # Healthy MCU thermistor regulates MIST_V heater <= 36.5 C without tripping TFUSE1
+        nom = D03PlantSim(mcu_force_mist_cmd=True, heater_mosfet_shorted=False, mcu_thermistor_frozen=False)
+        for _ in range(8000):
+            nom.step_1ms()
+        self.assertTrue(nom.tfuse1_closed)
+        self.assertLessEqual(nom.mist_heater_temp_c, 36.5)
+
+        # STOW1 open drops DOM-ACT to 0 V within <= 25 ms and limits damped fold rate <= 45 deg/s
+        fold = D03PlantSim(mcu_force_mist_cmd=True, mcu_force_gate_cmd=True)
+        fold.deck_unlatched = True
+        peak_rate = 0.0
+        for _ in range(1500):
+            st = fold.step_1ms()
+            peak_rate = max(peak_rate, float(st["fold_rate_deg_s"]))
+        self.assertFalse(fold.ksafe1_closed)
+        self.assertEqual(fold.dom_act_voltage_v, 0.0)
+        self.assertEqual(fold.mist_power_w, 0.0)
+        self.assertEqual(fold.gate_power_w, 0.0)
+        self.assertGreater(peak_rate, 5.0)
+        self.assertLessEqual(peak_rate, 45.0)
 
     def test_d02_plant_enforces_mcu_isolation_cross_fault_and_thermistor_control(self) -> None:
         # Review Important #3: active MCU thermistor regulates rinse heater <= 36.5 C without tripping TFUSE1;
@@ -141,6 +218,10 @@ class TestSafetyHil(unittest.TestCase):
             lambda d: d["scenarios"][4]["measured_sim_metrics"].__setitem__("blocked_wash_power_w", 152.0),
             lambda d: d["scenarios"][4]["measured_sim_metrics"].__setitem__("sump_odor_5s_ppm", 18.0),
             lambda d: d["scenarios"][5]["measured_sim_metrics"].__setitem__("post_exit_wash_power_w", 152.0),
+            # D03 HIL-09..11 tamper checks:
+            lambda d: d["scenarios"][8]["measured_sim_metrics"].__setitem__("sto_drop_time_ms", 42.0),
+            lambda d: d["scenarios"][9]["measured_sim_metrics"].__setitem__("peak_fold_rate_deg_s", 75.0),
+            lambda d: d["scenarios"][10]["measured_sim_metrics"].__setitem__("thermal_cutoff_trip_c", 48.0),
         ):
             bad = copy.deepcopy(base)
             mutate(bad)

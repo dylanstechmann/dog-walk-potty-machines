@@ -1,4 +1,4 @@
-"""Unit tests for D02 & D05 build manuals, wiring harness/linkage schedules & shop checklists."""
+"""Unit tests for D02, D03 & D05 build manuals, wiring harness/linkage schedules & shop checklists."""
 
 from __future__ import annotations
 
@@ -22,6 +22,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 def _check_svg_no_box_overlap(svg_text: str) -> tuple[int, int]:
     root = ET.fromstring(svg_text)
+    vb = [float(v) for v in root.attrib["viewBox"].split()]
+    vb_w, vb_h = vb[2], vb[3]
     boxes: list[tuple[float, float, float, float, str, str]] = []
     for elem in root.iter():
         role = elem.attrib.get("data-role")
@@ -31,6 +33,11 @@ def _check_svg_no_box_overlap(svg_text: str) -> tuple[int, int]:
             w = float(elem.attrib["width"])
             h = float(elem.attrib["height"])
             boxes.append((x, y, x + w, y + h, role, elem.attrib.get("data-id", "")))
+        elif elem.tag.endswith("text"):
+            tx = float(elem.attrib.get("x", "0"))
+            ty = float(elem.attrib.get("y", "0"))
+            if not (0.0 <= tx <= vb_w and 0.0 <= ty <= vb_h):
+                raise AssertionError(f"SVG <text> out of viewBox ({tx}, {ty}): {elem.text!r}")
     for i in range(len(boxes)):
         ax0, ay0, ax1, ay1, arole, aid = boxes[i]
         for j in range(i + 1, len(boxes)):
@@ -51,7 +58,8 @@ class TestBuildManual(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.ctx = _load_shared_context(REPO_ROOT)
 
-    def test_tracked_d02_and_d05_build_manuals_svgs_and_checklists_pass_parity(self) -> None:
+    def test_tracked_d02_d03_and_d05_build_manuals_svgs_and_checklists_pass_parity(self) -> None:
+        self.assertEqual(BUILD_MANUAL_MACHINES, ("d02", "d03", "d05"))
         manuals = validate_all_build_manuals(REPO_ROOT)
         self.assertEqual(tuple(sorted(manuals.keys())), BUILD_MANUAL_MACHINES)
 
@@ -86,6 +94,25 @@ class TestBuildManual(unittest.TestCase):
         self.assertEqual(mcu_opto_tbs & mcu_pwr_tbs, set(), "MCU1 power rail and OPTO_TX signal must not share a terminal")
         self.assertIn("W-D02-24", wires_by_id)
 
+        d03 = manuals["d03"]
+        self.assertEqual(d03["schema"], BUILD_MANUAL_SCHEMA)
+        self.assertEqual(d03["cad_revision"], "rev_c")
+        self.assertEqual(d03["hardware_status"], "unmeasured")
+        self.assertEqual(d03["bench_measurements"], [])
+        self.assertEqual(d03["electrical_wire_count"], 22)
+        self.assertEqual(len(d03["wiring_harness"]), 22)
+        self.assertEqual(len(d03["terminal_blocks"]), 4)
+        self.assertEqual(len(d03["mechanical_linkages"]), 4)
+        self.assertEqual(len(d03["assembly_stages"]), 7)
+        self.assertGreaterEqual(len(d03["pre_power_safety_gates"]), 5)
+        d03_tf_in = {w["via_terminal_block"] for w in d03["wiring_harness"] if w["to_component"] == "TFUSE1"}
+        d03_tf_out = {w["via_terminal_block"] for w in d03["wiring_harness"] if w["from_component"] == "TFUSE1"}
+        self.assertTrue(d03_tf_in and d03_tf_out and (d03_tf_in & d03_tf_out) == set())
+        stow_in = [w for w in d03["wiring_harness"] if w["to_component"] == "STOW1"]
+        stow_out = [w for w in d03["wiring_harness"] if w["from_component"] == "STOW1"]
+        self.assertEqual(len(stow_in), 2)
+        self.assertEqual({w["to_terminal"] for w in stow_out}, {"S12", "S22"})
+
         d05 = manuals["d05"]
         self.assertEqual(d05["schema"], BUILD_MANUAL_SCHEMA)
         self.assertEqual(d05["hardware_status"], "unmeasured")
@@ -107,7 +134,7 @@ class TestBuildManual(unittest.TestCase):
             self.assertGreaterEqual(node_count, 10)
             self.assertGreaterEqual(tag_count, 6)
             self.assertEqual(svg_txt, render_harness_or_linkage_svg(manual))
-            if mid == "d02":
+            if mid in ("d02", "d03"):
                 self.assertIn("75 C DIN Terminal", svg_txt)
                 self.assertIn("105 C UL 1015", svg_txt)
                 self.assertIn('data-id="TAG-TB23"', svg_txt)
@@ -241,6 +268,21 @@ class TestBuildManual(unittest.TestCase):
         torque_drift["assembly_stages"][0]["fastener_joints"][0]["recommended_torque_nm"] = 1.1
         with self.assertRaises(SchemaValidationError):
             validate_build_manual(torque_drift, "d05", REPO_ROOT, ctx=ctx)
+
+    def test_d03_validator_fails_closed_on_stow1_tfuse1_and_mcu_tamper(self) -> None:
+        ctx = self.ctx
+        base = build_machine_manual("d03", REPO_ROOT, ctx=ctx)
+
+        for mutate in (
+            lambda d: [w.__setitem__("to_component", "KSAFE1") for w in d["wiring_harness"] if w["from_component"] == "MCU1"],
+            lambda d: [w.__setitem__("from_component", "KSAFE1") for w in d["wiring_harness"] if w["to_component"] == "MIST_V"],
+            lambda d: [w.__setitem__("via_terminal_block", "TB4:3") for w in d["wiring_harness"] if w["from_component"] == "TFUSE1"],
+            lambda d: d["assembly_stages"][0]["fastener_joints"][0].__setitem__("recommended_torque_nm", 99.0),
+        ):
+            bad = copy.deepcopy(base)
+            mutate(bad)
+            with self.assertRaises(SchemaValidationError):
+                validate_build_manual(bad, "d03", REPO_ROOT, ctx=ctx)
 
 
 if __name__ == "__main__":
