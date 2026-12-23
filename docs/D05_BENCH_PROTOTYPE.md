@@ -17,9 +17,9 @@ Generated from [`machines/d05/bench-prototype-pack.json`](../machines/d05/bench-
 | ID | Critical Fit / Clearance Loop | Nominal (mm) | WC Range (mm) | 3-Sigma RSS (mm) | Allowed (mm) | Status | Mitigation |
 |---|---|---:|---:|---:|---|---|---|
 | **TS-D05-01** | Curved Elastomer Walking Slat Paw-Pinch Gap (vs 4.0 mm Max Claw Limit) | 3.500 | `[3.100, 3.900]` | `[3.265, 3.735]` | `[1.50, 4.00]` | **`pass`** | WC max 3.90 mm keeps curved walking deck strictly below the 4.0 mm canine claw-pinch ceiling. |
-| **TS-D05-02** | 6202-2RS Bearing OD in Flanged Steel Bearing Sleeve (18 mm Birch Cheek) | 0.006 | `[-0.030, 0.042]` | `[-0.025, 0.037]` | `[-0.045, 0.065]` | **`pass`** | Steel flanged bearing sleeve isolates 6202-2RS ABEC-5 outer race from wood seasonal movement (-0.030..+0.042 mm WC). |
-| **TS-D05-03** | C110 Copper Eddy-Current Flywheel Per-Side Air Gap in Dual Magnet Caliper | 2.000 | `[1.600, 2.400]` | `[1.765, 2.235]` | `[0.80, 3.50]` | **`pass`** | 2.00 mm nominal per-side air gap (1.60..2.40 mm WC) prevents magnet scrape while preserving smooth velocity-proportional drag. |
-| **TS-D05-04** | 0 W POM-C Deck-Weight Latch Cam Radial Overlap on Ø18 mm Pedal Shaft | 9.000 | `[7.600, 10.400]` | `[8.185, 9.815]` | `[5.00, 14.00]` | **`pass`** | 7.60 mm WC minimum positive cam overlap guarantees physical foot-pedal lockout whenever any small/medium/large dog stands on deck. |
+| **TS-D05-02** | 6202-2RS Bearing OD in Unilateral H7 Flanged Steel Sleeve (18 mm Birch Cheek) | 0.018 | `[0.000, 0.036]` | `[0.004, 0.032]` | `[0.000, 0.050]` | **`pass`** | Steel flanged bearing sleeve (counterbored in birch cheek) isolates 6202-2RS outer race from wood humidity shift (0.000..+0.036 mm WC). |
+| **TS-D05-03** | C110 Copper Eddy-Current Flywheel Per-Side Air Gap in Dual Magnet Caliper | 2.000 | `[1.600, 2.400]` | `[1.766, 2.235]` | `[0.80, 3.50]` | **`pass`** | 2.00 mm nominal per-side air gap (1.60..2.40 mm WC) prevents magnet scrape while preserving smooth velocity-proportional drag. |
+| **TS-D05-04** | 0 W POM-C Latch Cam Radial Overlap on Keyed Ø90 mm Pedal-Shaft Stop Collar | 9.000 | `[7.600, 10.400]` | `[8.184, 9.816]` | `[5.00, 14.00]` | **`pass`** | 7.60 mm WC minimum positive cam overlap on the keyed Ø90 mm steel stop collar guarantees physical foot-pedal lockout at r=45 mm without 5x bare-shaft leverage. |
 | **TS-D05-05** | Spring-Closed Rotary Odor Drum 6 mm Shore-50A EPDM Lip-Seal Compression | 2.200 | `[1.450, 2.950]` | `[1.659, 2.741]` | `[0.80, 3.60]` | **`pass`** | 2.20 mm nominal compression (36.7%; 24%..49% WC) seals odor chamber reliably without preventing <= 0.5 s torsion-spring closure. |
 | **TS-D05-06** | Residential 760 mm Doorway Pass-Through Width Margin | 68.000 | `[61.000, 75.000]` | `[63.817, 72.183]` | `[15.00, +inf]` | **`pass`** | 68.0 mm nominal (61.0 mm WC min) doorway clearance makes D05 the easiest full-dog unit to move between rooms. |
 
@@ -37,16 +37,16 @@ Governing canine envelope: **`45.0 kg`** max dog (`441.3 N` static, **`882.6 N`*
 ### 3b. Drum Shaft, ISO 281 Bearing Life & Tip Stability
 
 - **Drum Shaft (`304 stainless steel`, `Ø15.0 mm`, `48.0 mm` overhang):** per-bearing radial load `340.6 N`, peak bending stress `49.35 MPa` (**`4.36x`** yield SF).
-- **Drum Bearings (`6202-2RS low-noise ABEC-5`, $C = 7650\text{ N}$):** at `305.6 RPM` with `1.5×` canine trot shock factor (`P = 511.0 N`), analytical ISO 281 life **$L_{10h} = 183,027\text{ hr}$** (`hardware_status: unmeasured`; washdown sealing/corrosion dominates service intervals).
+- **Drum Bearings (`6202-2RS low-noise ABEC-5`, $C = 7650\text{ N}$):** on `Ø96 mm` drum at `318.3 RPM` with `1.5×` canine trot shock factor (`P = 511.0 N`), analytical ISO 281 life **$L_{10h} = 175,706\text{ hr}$** (`hardware_status: unmeasured`; washdown sealing/corrosion dominates service intervals).
 - **Lateral Tip Stability (`CTP-06`):** `600 mm` foot stance gives `285.4 N·m` restoring moment and **`361.2 N`** freestanding tip threshold at `790 mm` shoulder height (**`2.73x`** vs `132.4 N` lateral dog lean; anchoring: `gravity_antislip_feet_and_floor_levelers`).
 
 ## 4. Drive, Safety Cutoff / Thermal & Odor Containment Screening
 
-- **0 W Copper Eddy-Current Brake Thermal Equilibrium (`CTP-06`):** `Ø190 × 6 mm` C110 copper flywheel (`0.0597 m²` vented surface) dissipating `45 W` sustained trot drag reaches **`41.8 °C`** (`+19.8 °C` over `22 °C` ambient, strictly `<= 45 °C`).
-- **0 W POM-C Mechanical Occupancy Latch Lockout (`CTP-01`):** Under `150 N` foot-pedal abuse force (`380.0 N` cam contact load), the `10 mm` POM-C latch achieves **`17.8x`** shear SF (`2.11 MPa`) and **`21.3x`** bearing SF (`4.22 MPa`).
+- **0 W Copper Eddy-Current Brake Thermal Equilibrium (`CTP-06`):** `Ø190 × 6 mm` vented C110 copper flywheel (`0.0586 m²` net surface after 6 DXF cutouts) dissipating `45 W` brisk trot drag reaches **`42.2 °C`** (`h = 38 W/m²·K`, open-vented guard, `<= 45 °C`). Sensitivity band: `42.2 °C` (`45 W` vented) · `51.2 °C` (`65 W` heavy trot vented) · `64.7 °C` (`45 W` shrouded `h = 18`). 42.2 C assumes an open-vented flywheel guard (h=38 W/m^2K) at 45 W brisk trot; shrouded convection (h=18) reaches 64.6 C and 65 W heavy trot reaches 51.1 C, making ventilated mesh guarding and CTP-06 bench thermocouple verification mandatory.
+- **0 W POM-C Mechanical Occupancy Latch Lockout (`CTP-01`):** Engaging a keyed `Ø90 mm` steel stop collar under `150 N` foot-pedal abuse force (`380.0 N` cam contact load), the `10 mm × 14 mm` POM-C hook neck achieves **`13.8x`** shear SF (`2.71 MPa`) and **`21.3x`** bearing SF (`4.22 MPa`).
 - **Passive Drag Mechanism Screening:**
   - **`friction_felt_brake_pad` (`REJECTED`):** Dry friction pads exhibit stick-slip jerky start-up that spooks dogs, generate wear dust, and drift with indoor humidity.
-  - **`c110_copper_6mm_eddy_current_flywheel` (`RECOMMENDED`):** Zero-contact magnetic eddy drag produces smooth velocity-proportional resistance (~42 dBA), zero wear, and stays ~41.8 C (<= 45 C).
+  - **`c110_copper_6mm_eddy_current_flywheel` (`RECOMMENDED`):** Zero-contact magnetic eddy drag produces smooth velocity-proportional resistance (~42 dBA), zero wear, and stays ~42.2 C at 45 W in a vented guard (pending CTP-06 verification).
 - **0 W Passive Odor Barrier (`0 CFM`, `0.9 kg` charcoal):**
   - Gravity urine U-trap siphon holds **`35.0 mm` water seal** (`343.2 Pa`) paired with `36.7%` EPDM rotary drum gasket compression.
   - Zero electrical draw means no active suction during the brief < 1.5 s manual foot-pedal dump; steady odor isolation relies on the spring-closed EPDM rotary trapdoor, 35 mm water-head urine U-trap siphon, and 0.9 kg passive charcoal chimney. (21-30 days (passive diffusion charcoal chimney estimate, unmeasured)).
@@ -61,7 +61,13 @@ Governing canine envelope: **`45.0 kg`** max dog (`441.3 N` static, **`882.6 N`*
 | **FJ-D05-04** | POM-C weight-interlock latch pivot & 6061 foot-pedal crank clevis | M6 hardened stainless shoulder bolt + flanged bronze sleeve bushing | 4 | 380.0 | 95.0 | **`15.8x`** | 4.2 | `unmeasured` |
 | **FJ-D05-05** | Rear 590 mm polycarbonate splash guards & stainless grate alignment dowels | M6x25 A4 button-head screws + EPDM sealing washers + birch inserts | 12 | 320.0 | 26.7 | **`52.5x`** | 2.8 | `unmeasured` |
 
-## 6. Linked Hardware Safety Chain (`D05`, Zero-Software Cutoff)
+## 6. Concept-CAD to Physical-Prototype Redlines (Required Before Any Fabrication)
+
+- Add twin curved under-slat POM-C glide rails (180 mm clear span) before fabrication; unsupported 540 mm birch slats are REJECTED (SF=0.75x).
+- Mount a keyed Ø90 mm (r=45 mm) steel stop collar on the Ø18 mm rotary pedal shaft for POM-C latch engagement (direct engagement on bare Ø18 mm shaft amplifies 150 N pedal load 5x to 1,900 N).
+- Before CNC cutting, enlarge d05_birch_side_cheek.dxf Ø35 mm bearing bores to accept flanged steel H7 sleeves, step the front roller hub from Ø15 mm bearing shaft to the Ø20 mm flywheel bore, offset the foot treadle outboard of the birch cheek, and use a ventilated mesh flywheel shroud.
+
+## 7. Linked Hardware Safety Chain (`D05`, Zero-Software Cutoff)
 
 Vector schematic: [`docs/schematics/d05_safety_schematic.svg`](schematics/d05_safety_schematic.svg) · Bench qualification fixtures: [`docs/CTP_BENCH_TEST_RIG.md`](CTP_BENCH_TEST_RIG.md).
 
@@ -82,7 +88,7 @@ flowchart LR
     DRUM1 -->|"Sealed Drop & Vent"| CHAR1
 ```
 
-## 7. Verification Commands
+## 8. Verification Commands
 
 ```bash
 PYTHONPATH=src python3 -m dog_machines.bench_pack --check

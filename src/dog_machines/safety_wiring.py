@@ -75,9 +75,9 @@ def _powered_blueprint(
     supply_domain_name = (
         "Commercial 240 V AC GFCI & Isolated Safety PSU"
         if is_commercial
-        else "Isolated Mains & Class-II Power Input"
+        else "Isolated Mains & IEC Class II SELV Power Input"
     )
-    psu_label = "240V Commercial GFCI PSU" if is_commercial else "GFCI + Class-II PSU"
+    psu_label = "240V Commercial GFCI PSU" if is_commercial else "GFCI + IEC Class II PSU"
     mains_loss_scenario = (
         "Sudden 240 V commercial mains power loss mid-cycle"
         if is_commercial
@@ -300,7 +300,7 @@ def build_safety_wiring(machine_id: str, profile: dict[str, Any]) -> dict[str, A
             "d01",
             profile,
             arch_class="dual_channel_24v_sto_rear_dock",
-            supply_spec="120 V AC GFCI outlet -> 5 A fuse -> UL Class-II 24 V DC 10 A isolated PSU",
+            supply_spec="120 V AC GFCI outlet -> 5 A fuse -> IEC Class II 24 V DC 10 A SELV PSU (UL 62368-1 ES1)",
             occupancy_spec="4x NC deck load-cell/reed switches wired in dual series STO channels",
             extra_interlock=("PAW1", "Roller Apron & E-Stop", "Dual-NC covered apron reed + latching E-stop button"),
             actuators=[
@@ -322,7 +322,7 @@ def build_safety_wiring(machine_id: str, profile: dict[str, Any]) -> dict[str, A
             "d02",
             profile,
             arch_class="dual_channel_24v_sto_underdeck_washdown",
-            supply_spec="120 V AC GFCI outlet -> 5 A fuse -> UL Class-II 24 V DC 12 A isolated PSU",
+            supply_spec="120 V AC GFCI outlet -> 5 A fuse -> IEC Class II 24 V DC 12 A SELV PSU (UL 62368-1 ES1)",
             occupancy_spec="4x NC corner load-cell safety relays locking out belt wash & scraper whenever dog is present",
             extra_interlock=("PAW1", "Paw/Tail Apron & E-Stop", "Front/rear roller apron NC switches + latching E-stop mushroom"),
             actuators=[
@@ -345,7 +345,7 @@ def build_safety_wiring(machine_id: str, profile: dict[str, Any]) -> dict[str, A
             "d03",
             profile,
             arch_class="dual_channel_24v_sto_wall_foldaway",
-            supply_spec="120 V AC GFCI outlet -> 5 A fuse -> UL Class-II 24 V DC 8 A wall-cabinet PSU",
+            supply_spec="120 V AC GFCI outlet -> 5 A fuse -> IEC Class II 24 V DC 8 A SELV wall-cabinet PSU (UL 62368-1 ES1)",
             occupancy_spec="Dual-NC deck occupancy switches (< 26 kg cap) wired upstream of STO relay",
             extra_interlock=("STOW1", "Deck Fold-Stow NC Switch", "Positive-opening NC switch cuts rotary gate & rinse whenever deck lifts from floor latch"),
             actuators=[
@@ -367,7 +367,7 @@ def build_safety_wiring(machine_id: str, profile: dict[str, Any]) -> dict[str, A
             "d04",
             profile,
             arch_class="dual_channel_24v_sto_enclosed_pod",
-            supply_spec="120 V AC GFCI outlet -> 6 A fuse -> UL Class-II 24 V DC 12 A isolated PSU",
+            supply_spec="120 V AC GFCI outlet -> 6 A fuse -> IEC Class II 24 V DC 12 A SELV PSU (UL 62368-1 ES1)",
             occupancy_spec="Dual-NC booth deck load-cells + open-portal optical breakbeam wired to KSAFE1",
             extra_interlock=("PORT1", "Open-Portal Guard & E-Stop", "Permanently open walk-in portal (no locking door) + side latching E-stop"),
             actuators=[

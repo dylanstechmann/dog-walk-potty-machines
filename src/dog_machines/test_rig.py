@@ -3,22 +3,26 @@
 Builds and verifies the 6-fixture zero-live-dog bench qualification test-rig kit
 defined in ``cad/test_rig/ctp_test_rig.scad`` for ``D02`` and ``D05``:
   - Exports all 6 OpenSCAD fixtures to binary STLs (in a temp dir)
-  - Verifies non-empty watertight triangles, Z=0 floor contact, and zero AABB overlap
+  - Verifies non-empty watertight triangles, single connected component per fixture,
+    Z=0 floor contact, and zero inter-fixture AABB overlap
   - Packs a multi-node glTF 2.0 inspection bundle ``godot/assets/models/ctp_test_rig.glb``
   - Renders ``renders/ctp_test_rig.png`` (via xvfb-run + openscad when requested)
   - Computes deck-fit verification against D02 & D05 profiles
-  - Writes & validates ``machines/ctp-test-rig-summary.json`` and ``docs/CTP_BENCH_TEST_RIG.md``
+  - Writes & strictly validates ``machines/ctp-test-rig-summary.json`` and ``docs/CTP_BENCH_TEST_RIG.md``
 """
 
 from __future__ import annotations
 
 import argparse
+import json
+import math
 import re
 import shutil
 import struct
 import subprocess
 import sys
 import tempfile
+from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -36,9 +40,24 @@ from dog_machines.schemas import (
     CTP_TEST_RIG_SCHEMA,
     REQUIRED_STATUS_BOUNDARY,
     SchemaValidationError,
+    require_finite_num,
+    require_strict_int,
     validate_status_boundary,
 )
-from dog_machines.stl_to_glb import PartSpec, build_glb_from_parts, parse_binary_stl
+from dog_machines.stl_to_glb import (
+    GLB_MAGIC,
+    GLB_VERSION,
+    PartSpec,
+    StlMesh,
+    build_glb_from_parts,
+    parse_binary_stl,
+)
+
+# Analytical inner capacities matching cad/test_rig/ctp_test_rig.scad geometry
+FUNNEL_INNER_R1_MM = 12.0
+FUNNEL_INNER_R2_MM = 67.0
+FUNNEL_INNER_H_MM = 94.0
+SHROUD_INNER_OPENING_MM = 220.0
 
 
 @dataclass(frozen=True)
@@ -75,55 +94,95 @@ RIG_FIXTURE_SPECS: tuple[RigFixtureSpec, ...] = (
         est_mass_kg=0.14,
         rgba=(0.88, 0.42, 0.16, 1.0),
         explode_offset_m=(0.12, 0.06, -0.06),
-        purpose="Verifies <= 3.0 mm (D02) and <= 3.5 mm (D05) slat gaps, rejects >= 4.0 mm claw gaps, and probes roller aprons with an integral Ø12 mm rod.",
+        purpose="Verifies <= 3.0 mm (D02) and <= 3.5 mm (D05) slat gaps, rejects >= 4.0 mm claw gaps, and probes roller aprons with an integral 12 mm probe spine.",
     ),
     RigFixtureSpec(
         part_name="sto_drop_timer_mount",
         title="STO Voltage-Divider & Optical Drop-Timer Clamp",
         protocols=("CTP-01", "CTP-03"),
         material="petg_fdm",
-        process="FDM 3D print + M5 brass insert",
+        process="FDM 3D print + M5 split-ear through-bolt + 4 mm D02 shim",
         est_mass_kg=0.22,
         rgba=(0.16, 0.62, 0.86, 1.0),
         explode_offset_m=(0.12, 0.08, 0.0),
-        purpose="Clamps onto D02 (28 mm) or D05 (32 mm) stanchions to time <= 25 ms STO voltage drop (D02) and <= 0.5 s rotary drum spring closure (D05).",
+        purpose="Clamps onto D05 (32 mm) or D02 (28 mm with 4 mm shim) stanchions via twin M5 split ears to time <= 25 ms STO drop and <= 0.5 s drum spring closure.",
     ),
     RigFixtureSpec(
         part_name="pedal_abuse_load_adapter",
         title="D05 Foot-Pedal 150 N Lockout Load Adapter",
         protocols=("CTP-01",),
-        material="aluminum_6061_or_petg_cf",
-        process="CNC 6061-T6 or 100%-infill PETG-CF",
+        material="petg_cf_or_6061",
+        process="100%-infill PETG-CF (~0.45 kg) or CNC 6061-T6 (~0.95 kg)",
         est_mass_kg=0.45,
         rgba=(0.66, 0.72, 0.78, 1.0),
         explode_offset_m=(0.12, 0.08, 0.08),
-        purpose="Engages D05's 34x34 mm foot treadle with a crane-scale shackle eye to apply 150 N blocked-pedal force safely during occupied-deck lockout proof.",
+        purpose="Slim 64 mm U-saddle engaging D05's 34x34x14 mm foot treadle (with overhead Z=34 mm locking pin) and crane-scale eye for 150 N lockout proof (requires outboard pedal clearance).",
     ),
     RigFixtureSpec(
         part_name="thermal_and_splash_probe_bracket",
         title="Thermal Probe & 500 mL Splash Funnel Stand",
         protocols=("CTP-04", "CTP-06"),
         material="petg_and_silicone",
-        process="FDM 3D print + K-type thermocouple clip",
-        est_mass_kg=0.38,
+        process="FDM 3D print + slotted Ø6.5 mm K-type thermocouple clip",
+        est_mass_kg=0.52,
         rgba=(0.22, 0.66, 0.48, 1.0),
         explode_offset_m=(-0.08, 0.08, -0.10),
-        purpose="Holds K-type probe and 500 mL calibrated splash funnel for D02 <= 40 C rinse/PSU splash checks and D05 <= 45 C copper eddy-disc thermal tests.",
+        purpose="Holds slotted K-type thermocouple clip and >= 500 mL (535 mL cone) calibrated splash funnel for D02 <= 40 C rinse/PSU splash and D05 <= 45 C eddy-disc tests.",
     ),
     RigFixtureSpec(
         part_name="smoke_tracer_plenum_shroud",
         title="Anemometer & Smoke-Tracer Plenum Capture Shroud",
         protocols=("CTP-05",),
         material="petg_fdm",
-        process="FDM 3D print + EPDM base seal strip",
-        est_mass_kg=0.62,
+        process="FDM 3D print + EPDM base seal + D05 reducer gasket collar",
+        est_mass_kg=0.78,
         rgba=(0.52, 0.44, 0.78, 1.0),
         explode_offset_m=(-0.08, 0.12, 0.10),
-        purpose="Seals over D02 rear relief slots or D05 charcoal chimney with Ø72 mm anemometer collar and Ø22 mm theatrical smoke-wand port.",
+        purpose="220x220 mm inner opening clears D02's Ø188 mm carbon port & rear relief slots (uses removable EPDM reducer gasket on D05's 120 mm charcoal chimney) with Ø72 mm anemometer collar.",
     ),
 )
 
 RIG_PART_NAMES: tuple[str, ...] = tuple(s.part_name for s in RIG_FIXTURE_SPECS)
+
+
+def _funnel_capacity_ml() -> float:
+    vol_mm3 = (
+        math.pi
+        * FUNNEL_INNER_H_MM
+        / 3.0
+        * (FUNNEL_INNER_R1_MM**2 + FUNNEL_INNER_R1_MM * FUNNEL_INNER_R2_MM + FUNNEL_INNER_R2_MM**2)
+    )
+    return round(vol_mm3 / 1000.0, 1)
+
+
+def count_mesh_connected_components(mesh: StlMesh) -> int:
+    """Count vertex-welded connected triangle components (0.05 mm weld tolerance)."""
+    if not mesh.triangles:
+        return 0
+    adj: dict[tuple[int, int, int], set[tuple[int, int, int]]] = defaultdict(set)
+    for v0, v1, v2 in mesh.triangles:
+        k0 = (round(v0[0] * 20), round(v0[1] * 20), round(v0[2] * 20))
+        k1 = (round(v1[0] * 20), round(v1[1] * 20), round(v1[2] * 20))
+        k2 = (round(v2[0] * 20), round(v2[1] * 20), round(v2[2] * 20))
+        adj[k0].update((k1, k2))
+        adj[k1].update((k0, k2))
+        adj[k2].update((k0, k1))
+
+    visited: set[tuple[int, int, int]] = set()
+    comps = 0
+    for node in adj:
+        if node in visited:
+            continue
+        comps += 1
+        stack = [node]
+        visited.add(node)
+        while stack:
+            cur = stack.pop()
+            for nb in adj[cur]:
+                if nb not in visited:
+                    visited.add(nb)
+                    stack.append(nb)
+    return comps
 
 
 def _find_openscad() -> str:
@@ -166,7 +225,7 @@ def render_rig_preview_png(scad_path: Path, out_png: Path) -> Path:
         "--colorscheme=Tomorrow Night",
         "--viewall",
         "--autocenter",
-        "--camera=0,0,0,52,0,38,1100",
+        "--camera=0,0,0,52,0,38,1180",
         "-D",
         'part="assembly"',
         str(scad_path),
@@ -195,8 +254,8 @@ def _compute_deck_fit(
     profiles: dict[str, dict[str, Any]],
     cradle_bounds: dict[str, float],
 ) -> dict[str, dict[str, Any]]:
-    cradle_len = cradle_bounds["size_x"]
-    cradle_wid = cradle_bounds["size_y"]
+    cradle_len = float(cradle_bounds["size_x"])
+    cradle_wid = float(cradle_bounds["size_y"])
     stanchion_by_mid = {"d02": 28.0, "d05": 32.0}
     out: dict[str, dict[str, Any]] = {}
     for mid in ("d02", "d05"):
@@ -206,7 +265,7 @@ def _compute_deck_fit(
         w_clear = deck_w - cradle_wid
         l_clear = deck_l - cradle_len
         stanchion_mm = stanchion_by_mid[mid]
-        clamp_fit = 26.0 <= stanchion_mm <= 34.0
+        clamp_fit = stanchion_mm in (28.0, 32.0)
         fit_pass = w_clear >= 50.0 and l_clear >= 200.0 and clamp_fit
         out[mid] = {
             "usable_deck_length_mm": round(deck_l, 1),
@@ -215,10 +274,29 @@ def _compute_deck_fit(
             "width_clearance_mm": round(w_clear, 1),
             "length_clearance_mm": round(l_clear, 1),
             "stanchion_size_mm": stanchion_mm,
+            "uses_4mm_shim": stanchion_mm == 28.0,
             "timer_clamp_fit": clamp_fit,
             "fit_pass": fit_pass,
         }
     return out
+
+
+def _build_ctp_matrix(safety: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    ctp_matrix: list[dict[str, Any]] = []
+    for row_d02, row_d05 in zip(safety["d02"]["ctp_traceability"], safety["d05"]["ctp_traceability"]):
+        tid = row_d02["test_id"]
+        matched_fixtures = [s.part_name for s in RIG_FIXTURE_SPECS if tid in s.protocols]
+        ctp_matrix.append(
+            {
+                "test_id": tid,
+                "fixtures": matched_fixtures,
+                "d02_criteria": row_d02["target_criteria"],
+                "d05_criteria": row_d05["target_criteria"],
+                "hardware_status": "unmeasured",
+                "bench_measurements": [],
+            }
+        )
+    return ctp_matrix
 
 
 def compile_ctp_test_rig(
@@ -244,6 +322,11 @@ def compile_ctp_test_rig(
         for spec in RIG_FIXTURE_SPECS:
             stl_path = export_scad_rig_part(scad_path, spec.part_name, tmp_path / f"{spec.part_name}.stl")
             mesh = parse_binary_stl(stl_path)
+            comp_count = count_mesh_connected_components(mesh)
+            if comp_count != 1:
+                raise SchemaValidationError(
+                    f"Fixture {spec.part_name!r} has {comp_count} disconnected mesh components (expected 1)"
+                )
             mn_x, mn_y, mn_z = mesh.bounds_min_mm
             mx_x, mx_y, mx_z = mesh.bounds_max_mm
             b = {
@@ -279,13 +362,13 @@ def compile_ctp_test_rig(
                     "process": spec.process,
                     "est_mass_kg": spec.est_mass_kg,
                     "triangle_count": int(mesh.triangle_count),
+                    "connected_components": comp_count,
                     "bounds_mm": b,
                     "purpose": spec.purpose,
                     "hardware_status": "unmeasured",
                 }
             )
 
-        # Check pairwise separation & floor contact across kit layout
         interferences = 0
         for i in range(len(RIG_PART_NAMES)):
             for j in range(i + 1, len(RIG_PART_NAMES)):
@@ -293,11 +376,19 @@ def compile_ctp_test_rig(
                     interferences += 1
         floor_clips = sum(1 for b in bounds_by_name.values() if abs(b["min_z"]) > 1.0)
 
-        glb_dest = (output_dir / "ctp_test_rig.glb") if output_dir is not None else (root / "godot" / "assets" / "models" / "ctp_test_rig.glb")
+        glb_dest = (
+            (output_dir / "ctp_test_rig.glb")
+            if output_dir is not None
+            else (root / "godot" / "assets" / "models" / "ctp_test_rig.glb")
+        )
         glb_report = build_glb_from_parts(part_specs, glb_dest, root_name="ctp_test_rig_root")
 
         if render_png:
-            png_dest = (output_dir / "ctp_test_rig.png") if output_dir is not None else (root / "renders" / "ctp_test_rig.png")
+            png_dest = (
+                (output_dir / "ctp_test_rig.png")
+                if output_dir is not None
+                else (root / "renders" / "ctp_test_rig.png")
+            )
             render_rig_preview_png(scad_path, png_dest)
 
     all_bounds = list(bounds_by_name.values())
@@ -315,21 +406,7 @@ def compile_ctp_test_rig(
     portable_mass_kg = round(sum(s.est_mass_kg for s in RIG_FIXTURE_SPECS), 2)
 
     deck_fit = _compute_deck_fit(profiles, bounds_by_name["occupancy_dummy_ballast_cradle"])
-
-    ctp_matrix: list[dict[str, Any]] = []
-    for row_d02, row_d05 in zip(safety["d02"]["ctp_traceability"], safety["d05"]["ctp_traceability"]):
-        tid = row_d02["test_id"]
-        matched_fixtures = [s.part_name for s in RIG_FIXTURE_SPECS if tid in s.protocols]
-        ctp_matrix.append(
-            {
-                "test_id": tid,
-                "fixtures": matched_fixtures,
-                "d02_criteria": row_d02["target_criteria"],
-                "d05_criteria": row_d05["target_criteria"],
-                "hardware_status": "unmeasured",
-                "bench_measurements": [],
-            }
-        )
+    ctp_matrix = _build_ctp_matrix(safety)
 
     summary = {
         "schema": CTP_TEST_RIG_SCHEMA,
@@ -346,6 +423,8 @@ def compile_ctp_test_rig(
             "total_triangles": int(glb_report.total_triangles),
             "portable_kit_mass_kg": portable_mass_kg,
             "max_ballast_proof_mass_kg": 67.5,
+            "funnel_capacity_ml": _funnel_capacity_ml(),
+            "shroud_inner_opening_mm": SHROUD_INNER_OPENING_MM,
             "bounds_mm": {"min_mm": kit_min, "max_mm": kit_max, "size_mm": kit_size},
             "floor_clip_count": floor_clips,
             "interference_count": interferences,
@@ -379,28 +458,70 @@ def validate_test_rig_summary(payload: dict[str, Any], repo_root: Path | None = 
     if payload.get("bench_measurements") != []:
         raise SchemaValidationError(f"{src}: bench_measurements must remain []")
 
-    cad = payload.get("rig_cad_summary", {})
-    if cad.get("fixture_count") != len(RIG_PART_NAMES):
+    cad = payload.get("rig_cad_summary")
+    if not isinstance(cad, dict):
+        raise SchemaValidationError(f"{src}: rig_cad_summary must be an object")
+    if require_strict_int(cad.get("fixture_count"), f"{src}.fixture_count") != len(RIG_PART_NAMES):
         raise SchemaValidationError(f"{src}: fixture_count mismatch")
-    if cad.get("interference_count") != 0:
-        raise SchemaValidationError(f"{src}: interference_count must be 0, got {cad.get('interference_count')!r}")
-    if cad.get("floor_clip_count") != 0:
-        raise SchemaValidationError(f"{src}: floor_clip_count must be 0, got {cad.get('floor_clip_count')!r}")
+    if require_strict_int(cad.get("interference_count"), f"{src}.interference_count") != 0:
+        raise SchemaValidationError(f"{src}: interference_count must be 0")
+    if require_strict_int(cad.get("floor_clip_count"), f"{src}.floor_clip_count") != 0:
+        raise SchemaValidationError(f"{src}: floor_clip_count must be 0")
+    total_tris = require_strict_int(cad.get("total_triangles"), f"{src}.total_triangles")
+    if require_finite_num(cad.get("funnel_capacity_ml"), f"{src}.funnel_capacity_ml") < 500.0:
+        raise SchemaValidationError(f"{src}: funnel_capacity_ml must be >= 500 mL")
+    if require_finite_num(cad.get("shroud_inner_opening_mm"), f"{src}.shroud_inner_opening_mm") < 200.0:
+        raise SchemaValidationError(f"{src}: shroud_inner_opening_mm must clear D02 Ø188 mm port")
+
+    fixtures = payload.get("fixtures", [])
+    if not isinstance(fixtures, list):
+        raise SchemaValidationError(f"{src}: fixtures must be a list")
+    names = tuple(f.get("part_name") for f in fixtures)
+    if names != RIG_PART_NAMES:
+        raise SchemaValidationError(f"{src}: fixtures must match {RIG_PART_NAMES}")
+
+    bounds_by_name: dict[str, dict[str, float]] = {}
+    sum_tris = 0
+    for f in fixtures:
+        pname = f["part_name"]
+        if f.get("hardware_status") != "unmeasured":
+            raise SchemaValidationError(f"{src}: fixture {pname!r} must remain unmeasured")
+        tcnt = require_strict_int(f.get("triangle_count"), f"{src}.{pname}.triangle_count")
+        if tcnt < 12:
+            raise SchemaValidationError(f"{src}: fixture {pname!r} triangle_count too small")
+        sum_tris += tcnt
+        if require_strict_int(f.get("connected_components"), f"{src}.{pname}.connected_components") != 1:
+            raise SchemaValidationError(f"{src}: fixture {pname!r} must have 1 connected component")
+        b = f.get("bounds_mm", {})
+        parsed_b = {
+            k: require_finite_num(b.get(k), f"{src}.{pname}.bounds_mm.{k}")
+            for k in ("min_x", "max_x", "min_y", "max_y", "min_z", "max_z", "size_x", "size_y", "size_z")
+        }
+        if abs(parsed_b["min_z"]) > 1.0:
+            raise SchemaValidationError(f"{src}: fixture {pname!r} violates Z=0 floor contact")
+        if abs((parsed_b["max_x"] - parsed_b["min_x"]) - parsed_b["size_x"]) > 0.1:
+            raise SchemaValidationError(f"{src}: fixture {pname!r} size_x inconsistent with bounds")
+        if abs((parsed_b["max_y"] - parsed_b["min_y"]) - parsed_b["size_y"]) > 0.1:
+            raise SchemaValidationError(f"{src}: fixture {pname!r} size_y inconsistent with bounds")
+        if abs((parsed_b["max_z"] - parsed_b["min_z"]) - parsed_b["size_z"]) > 0.1:
+            raise SchemaValidationError(f"{src}: fixture {pname!r} size_z inconsistent with bounds")
+        bounds_by_name[pname] = parsed_b
+
+    if sum_tris != total_tris:
+        raise SchemaValidationError(f"{src}: total_triangles ({total_tris}) != sum of fixture triangles ({sum_tris})")
+
+    # Re-verify pairwise AABB separation directly from fixture bounds
+    for i in range(len(RIG_PART_NAMES)):
+        for j in range(i + 1, len(RIG_PART_NAMES)):
+            if _aabbs_overlap(bounds_by_name[RIG_PART_NAMES[i]], bounds_by_name[RIG_PART_NAMES[j]]):
+                raise SchemaValidationError(
+                    f"{src}: fixture AABB overlap between {RIG_PART_NAMES[i]} and {RIG_PART_NAMES[j]}"
+                )
 
     deck_fit = payload.get("deck_fit_verification", {})
     for mid in ("d02", "d05"):
         if mid not in deck_fit or deck_fit[mid].get("fit_pass") is not True:
             raise SchemaValidationError(f"{src}: deck_fit_verification[{mid!r}] must pass")
-
-    fixtures = payload.get("fixtures", [])
-    names = tuple(f.get("part_name") for f in fixtures)
-    if names != RIG_PART_NAMES:
-        raise SchemaValidationError(f"{src}: fixtures must match {RIG_PART_NAMES}")
-    for f in fixtures:
-        if f.get("hardware_status") != "unmeasured":
-            raise SchemaValidationError(f"{src}: fixture {f.get('part_name')!r} must remain unmeasured")
-        if abs(float(f["bounds_mm"]["min_z"])) > 1.0:
-            raise SchemaValidationError(f"{src}: fixture {f.get('part_name')!r} violates Z=0 contact")
 
     matrix = payload.get("ctp_protocol_matrix", [])
     if [m.get("test_id") for m in matrix] != [f"CTP-0{k}" for k in range(1, 7)]:
@@ -412,14 +533,43 @@ def validate_test_rig_summary(payload: dict[str, Any], repo_root: Path | None = 
             raise SchemaValidationError(f"{src}: {m.get('test_id')!r} must remain unmeasured")
 
     if repo_root is not None:
-        glb_path = repo_root / cad["model_glb"]
+        scad_path = repo_root / str(cad.get("scad_source", ""))
+        if not scad_path.exists():
+            raise SchemaValidationError(f"{src}: missing scad_source {scad_path}")
+
+        profiles = validate_all_profiles(repo_root)
+        expected_fit = _compute_deck_fit(profiles, bounds_by_name["occupancy_dummy_ballast_cradle"])
+        if deck_fit != expected_fit:
+            raise SchemaValidationError(f"{src}: deck_fit_verification drifted from profiles/cradle bounds")
+
+        safety = validate_all_safety_wiring(repo_root)
+        expected_matrix = _build_ctp_matrix(safety)
+        if matrix != expected_matrix:
+            raise SchemaValidationError(f"{src}: ctp_protocol_matrix drifted from safety-wiring.json")
+
+        glb_path = repo_root / str(cad.get("model_glb", ""))
         if not glb_path.exists():
             raise SchemaValidationError(f"{src}: missing tracked GLB {glb_path}")
         glb_bytes = glb_path.read_bytes()
+        if len(glb_bytes) < 28:
+            raise SchemaValidationError(f"{glb_path}: truncated GLB")
+        magic, version, _total_len = struct.unpack_from("<III", glb_bytes, 0)
+        if magic != GLB_MAGIC or version != GLB_VERSION:
+            raise SchemaValidationError(f"{glb_path}: invalid GLB header")
         json_len, _ = struct.unpack_from("<II", glb_bytes, 12)
         raw_json = glb_bytes[20 : 20 + json_len].decode("utf-8")
         if re.search(r"-0\.0(?![0-9])", raw_json):
             raise SchemaValidationError(f"{glb_path}: contains non-canonical -0.0 float token")
+        gltf = json.loads(raw_json)
+        node_names = tuple(n.get("name") for n in gltf.get("nodes", [])[1:])
+        if node_names != RIG_PART_NAMES:
+            raise SchemaValidationError(f"{glb_path}: GLB node names {node_names!r} != {RIG_PART_NAMES!r}")
+        glb_tris = sum(
+            gltf["accessors"][m["primitives"][0]["attributes"]["POSITION"]]["count"] // 3
+            for m in gltf.get("meshes", [])
+        )
+        if glb_tris != total_tris:
+            raise SchemaValidationError(f"{glb_path}: GLB triangles ({glb_tris}) != summary ({total_tris})")
 
     return payload
 
@@ -436,9 +586,9 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
         "## 1. Kit CAD Summary",
         "",
         f"- **OpenSCAD Source:** [`{cad['scad_source']}`](../{cad['scad_source']})",
-        f"- **Multi-Node 3D Bundle:** [`{cad['model_glb']}`](../{cad['model_glb']}) (`{cad['fixture_count']}` fixtures, `{cad['total_triangles']}` triangles)",
-        f"- **Portable Unloaded Kit Mass:** **`{cad['portable_kit_mass_kg']:.2f} kg`** (ballast cradle rated up to `{cad['max_ballast_proof_mass_kg']:.1f} kg` `CTP-06` static deadweight)",
-        f"- **Layout Audit:** Kit envelope `{cad['bounds_mm']['size_mm'][0]:.1f} × {cad['bounds_mm']['size_mm'][1]:.1f} × {cad['bounds_mm']['size_mm'][2]:.1f} mm`, **`{cad['floor_clip_count']}`** floor clips (`|min_z| <= 1.0 mm`), **`{cad['interference_count']}`** inter-fixture AABB overlaps",
+        f"- **Multi-Node 3D Bundle:** [`{cad['model_glb']}`](../{cad['model_glb']}) (`{cad['fixture_count']}` single-body fixtures, `{cad['total_triangles']}` triangles)",
+        f"- **Portable Unloaded Kit Mass:** **`{cad['portable_kit_mass_kg']:.2f} kg`** (ballast cradle rated up to `{cad['max_ballast_proof_mass_kg']:.1f} kg` `CTP-06` static deadweight; splash funnel inner cone **`{cad['funnel_capacity_ml']:.1f} mL`**; shroud aperture **`{cad['shroud_inner_opening_mm']:.0f} × {cad['shroud_inner_opening_mm']:.0f} mm`**)",
+        f"- **Layout Audit:** Kit envelope `{cad['bounds_mm']['size_mm'][0]:.1f} × {cad['bounds_mm']['size_mm'][1]:.1f} × {cad['bounds_mm']['size_mm'][2]:.1f} mm`, **`{cad['floor_clip_count']}`** floor clips (`|min_z| <= 1.0 mm`), **`{cad['interference_count']}`** inter-fixture AABB overlaps, `1` connected solid per fixture",
         "",
         "## 2. Six Modular Qualification Fixtures",
         "",
@@ -463,11 +613,12 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
     )
     for mid in ("d02", "d05"):
         df = summary["deck_fit_verification"][mid]
+        shim_note = " + 4 mm shim" if df["uses_4mm_shim"] else " direct"
         lines.append(
             f"| **{mid.upper()}** | `{df['usable_deck_length_mm']:.0f} × {df['usable_deck_width_mm']:.0f}` | "
             f"`{df['cradle_footprint_mm'][0]:.0f} × {df['cradle_footprint_mm'][1]:.0f}` | "
             f"`+{df['width_clearance_mm']:.0f} mm` | `+{df['length_clearance_mm']:.0f} mm` | "
-            f"`{df['stanchion_size_mm']:.0f} mm` (`PASS`) | **`PASS`** |"
+            f"`{df['stanchion_size_mm']:.0f} mm` ({shim_note.strip()}, `PASS`) | **`PASS`** |"
         )
 
     lines.extend(
@@ -535,7 +686,7 @@ def main(argv: list[str] | None = None) -> int:
         summary = validate_ctp_test_rig()
         cad = summary["rig_cad_summary"]
         print(
-            f"CTP-01..06 test-rig parity PASS ({cad['fixture_count']} fixtures, "
+            f"CTP-01..06 test-rig parity PASS ({cad['fixture_count']} single-body fixtures, "
             f"{cad['total_triangles']} tris, 0 clips, 0 overlaps, D02 & D05 deck fit PASS)"
         )
         return 0
@@ -543,7 +694,7 @@ def main(argv: list[str] | None = None) -> int:
     summary = compile_ctp_test_rig(render_png=not args.no_png)
     cad = summary["rig_cad_summary"]
     print(
-        f"Built CTP-01..06 test-rig kit: {cad['fixture_count']} fixtures, "
+        f"Built CTP-01..06 test-rig kit: {cad['fixture_count']} single-body fixtures, "
         f"{cad['total_triangles']} tris, {cad['portable_kit_mass_kg']:.2f} kg portable kit"
     )
     return 0

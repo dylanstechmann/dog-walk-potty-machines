@@ -7,27 +7,27 @@
 ## 1. Kit CAD Summary
 
 - **OpenSCAD Source:** [`cad/test_rig/ctp_test_rig.scad`](../cad/test_rig/ctp_test_rig.scad)
-- **Multi-Node 3D Bundle:** [`godot/assets/models/ctp_test_rig.glb`](../godot/assets/models/ctp_test_rig.glb) (`6` fixtures, `3366` triangles)
-- **Portable Unloaded Kit Mass:** **`6.01 kg`** (ballast cradle rated up to `67.5 kg` `CTP-06` static deadweight)
-- **Layout Audit:** Kit envelope `710.0 × 760.0 × 220.0 mm`, **`0`** floor clips (`|min_z| <= 1.0 mm`), **`0`** inter-fixture AABB overlaps
+- **Multi-Node 3D Bundle:** [`godot/assets/models/ctp_test_rig.glb`](../godot/assets/models/ctp_test_rig.glb) (`6` single-body fixtures, `3394` triangles)
+- **Portable Unloaded Kit Mass:** **`6.31 kg`** (ballast cradle rated up to `67.5 kg` `CTP-06` static deadweight; splash funnel inner cone **`535.2 mL`**; shroud aperture **`220 × 220 mm`**)
+- **Layout Audit:** Kit envelope `720.0 × 886.0 × 220.0 mm`, **`0`** floor clips (`|min_z| <= 1.0 mm`), **`0`** inter-fixture AABB overlaps, `1` connected solid per fixture
 
 ## 2. Six Modular Qualification Fixtures
 
 | Part Name | Protocols | Process / Material | Size (`X × Y × Z` mm) | Est. Mass | Purpose |
 |---|---|---|---|---:|---|
 | `occupancy_dummy_ballast_cradle` | CTP-01, CTP-06 | CNC/bolted frame + rubber foot pads (`aluminum_6061_and_hdpe`) | `420 × 360 × 220` | 4.20 kg | Applies repeatable 5.0 kg occupancy-trip ballast (CTP-01) and stackable 67.5 kg 1.5x tip/load deadweights (CTP-06) with 420x360 mm stance. |
-| `paw_pinch_go_nogo_gauge` | CTP-02 | FDM 3D print (0.2 mm layers, 4 perimeters) (`petg_fdm`) | `210 × 80 × 22` | 0.14 kg | Verifies <= 3.0 mm (D02) and <= 3.5 mm (D05) slat gaps, rejects >= 4.0 mm claw gaps, and probes roller aprons with an integral Ø12 mm rod. |
-| `sto_drop_timer_mount` | CTP-01, CTP-03 | FDM 3D print + M5 brass insert (`petg_fdm`) | `140 × 110 × 95` | 0.22 kg | Clamps onto D02 (28 mm) or D05 (32 mm) stanchions to time <= 25 ms STO voltage drop (D02) and <= 0.5 s rotary drum spring closure (D05). |
-| `pedal_abuse_load_adapter` | CTP-01 | CNC 6061-T6 or 100%-infill PETG-CF (`aluminum_6061_or_petg_cf`) | `160 × 90 × 76` | 0.45 kg | Engages D05's 34x34 mm foot treadle with a crane-scale shackle eye to apply 150 N blocked-pedal force safely during occupied-deck lockout proof. |
-| `thermal_and_splash_probe_bracket` | CTP-04, CTP-06 | FDM 3D print + K-type thermocouple clip (`petg_and_silicone`) | `180 × 120 × 140` | 0.38 kg | Holds K-type probe and 500 mL calibrated splash funnel for D02 <= 40 C rinse/PSU splash checks and D05 <= 45 C copper eddy-disc thermal tests. |
-| `smoke_tracer_plenum_shroud` | CTP-05 | FDM 3D print + EPDM base seal strip (`petg_fdm`) | `220 × 180 × 165` | 0.62 kg | Seals over D02 rear relief slots or D05 charcoal chimney with Ø72 mm anemometer collar and Ø22 mm theatrical smoke-wand port. |
+| `paw_pinch_go_nogo_gauge` | CTP-02 | FDM 3D print (0.2 mm layers, 4 perimeters) (`petg_fdm`) | `210 × 80 × 22` | 0.14 kg | Verifies <= 3.0 mm (D02) and <= 3.5 mm (D05) slat gaps, rejects >= 4.0 mm claw gaps, and probes roller aprons with an integral 12 mm probe spine. |
+| `sto_drop_timer_mount` | CTP-01, CTP-03 | FDM 3D print + M5 split-ear through-bolt + 4 mm D02 shim (`petg_fdm`) | `146 × 110 × 95` | 0.22 kg | Clamps onto D05 (32 mm) or D02 (28 mm with 4 mm shim) stanchions via twin M5 split ears to time <= 25 ms STO drop and <= 0.5 s drum spring closure. |
+| `pedal_abuse_load_adapter` | CTP-01 | 100%-infill PETG-CF (~0.45 kg) or CNC 6061-T6 (~0.95 kg) (`petg_cf_or_6061`) | `160 × 64 × 76` | 0.45 kg | Slim 64 mm U-saddle engaging D05's 34x34x14 mm foot treadle (with overhead Z=34 mm locking pin) and crane-scale eye for 150 N lockout proof (requires outboard pedal clearance). |
+| `thermal_and_splash_probe_bracket` | CTP-04, CTP-06 | FDM 3D print + slotted Ø6.5 mm K-type thermocouple clip (`petg_and_silicone`) | `230 × 170 × 178` | 0.52 kg | Holds slotted K-type thermocouple clip and >= 500 mL (535 mL cone) calibrated splash funnel for D02 <= 40 C rinse/PSU splash and D05 <= 45 C eddy-disc tests. |
+| `smoke_tracer_plenum_shroud` | CTP-05 | FDM 3D print + EPDM base seal + D05 reducer gasket collar (`petg_fdm`) | `256 × 256 × 170` | 0.78 kg | 220x220 mm inner opening clears D02's Ø188 mm carbon port & rear relief slots (uses removable EPDM reducer gasket on D05's 120 mm charcoal chimney) with Ø72 mm anemometer collar. |
 
 ## 3. `D02` & `D05` Deck-Fit Verification
 
 | Machine | Usable Deck (`L × W` mm) | Ballast Cradle (`L × W` mm) | Width Clearance | Length Clearance | Stanchion Clamp Fit | Result |
 |---|---|---|---:|---:|---|---|
-| **D02** | `1190 × 560` | `420 × 360` | `+200 mm` | `+770 mm` | `28 mm` (`PASS`) | **`PASS`** |
-| **D05** | `1280 × 540` | `420 × 360` | `+180 mm` | `+860 mm` | `32 mm` (`PASS`) | **`PASS`** |
+| **D02** | `1190 × 560` | `420 × 360` | `+200 mm` | `+770 mm` | `28 mm` (+ 4 mm shim, `PASS`) | **`PASS`** |
+| **D05** | `1280 × 540` | `420 × 360` | `+180 mm` | `+860 mm` | `32 mm` (direct, `PASS`) | **`PASS`** |
 
 ## 4. `CTP-01`–`CTP-06` Protocol Coverage Matrix (`hardware_status: unmeasured`)
 

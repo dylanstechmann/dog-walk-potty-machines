@@ -2,11 +2,29 @@
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 
 class SchemaValidationError(ValueError):
     """Raised when a machine profile, envelope, or scorecard fails schema checks."""
+
+
+def require_finite_num(val: Any, label: str) -> float:
+    """Reject bool, non-numeric, NaN, and Inf values; return finite float."""
+    if isinstance(val, bool) or not isinstance(val, (int, float)):
+        raise SchemaValidationError(f"{label}: expected finite number, got {val!r}")
+    f = float(val)
+    if not math.isfinite(f):
+        raise SchemaValidationError(f"{label}: expected finite number, got {val!r}")
+    return f
+
+
+def require_strict_int(val: Any, label: str) -> int:
+    """Reject bool and non-int values; return strict int."""
+    if isinstance(val, bool) or not isinstance(val, int):
+        raise SchemaValidationError(f"{label}: expected integer, got {val!r}")
+    return val
 
 
 REQUIRED_STATUS_BOUNDARY: dict[str, bool] = {

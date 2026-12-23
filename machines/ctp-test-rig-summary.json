@@ -16,23 +16,25 @@
     "model_glb": "godot/assets/models/ctp_test_rig.glb",
     "render_png": "renders/ctp_test_rig.png",
     "fixture_count": 6,
-    "total_triangles": 3366,
-    "portable_kit_mass_kg": 6.01,
+    "total_triangles": 3394,
+    "portable_kit_mass_kg": 6.31,
     "max_ballast_proof_mass_kg": 67.5,
+    "funnel_capacity_ml": 535.2,
+    "shroud_inner_opening_mm": 220.0,
     "bounds_mm": {
       "min_mm": [
-        -320.0,
-        -350.0,
+        -330.0,
+        -400.0,
         0.0
       ],
       "max_mm": [
         390.0,
-        410.0,
+        486.0,
         220.0
       ],
       "size_mm": [
-        710.0,
-        760.0,
+        720.0,
+        886.0,
         220.0
       ]
     },
@@ -50,6 +52,7 @@
       "width_clearance_mm": 200.0,
       "length_clearance_mm": 770.0,
       "stanchion_size_mm": 28.0,
+      "uses_4mm_shim": true,
       "timer_clamp_fit": true,
       "fit_pass": true
     },
@@ -63,6 +66,7 @@
       "width_clearance_mm": 180.0,
       "length_clearance_mm": 860.0,
       "stanchion_size_mm": 32.0,
+      "uses_4mm_shim": false,
       "timer_clamp_fit": true,
       "fit_pass": true
     }
@@ -78,7 +82,8 @@
       "material": "aluminum_6061_and_hdpe",
       "process": "CNC/bolted frame + rubber foot pads",
       "est_mass_kg": 4.2,
-      "triangle_count": 1340,
+      "triangle_count": 1164,
+      "connected_components": 1,
       "bounds_mm": {
         "min_x": -320.0,
         "max_x": 100.0,
@@ -103,6 +108,7 @@
       "process": "FDM 3D print (0.2 mm layers, 4 perimeters)",
       "est_mass_kg": 0.14,
       "triangle_count": 184,
+      "connected_components": 1,
       "bounds_mm": {
         "min_x": 180.0,
         "max_x": 390.0,
@@ -114,7 +120,7 @@
         "size_y": 80.0,
         "size_z": 22.0
       },
-      "purpose": "Verifies <= 3.0 mm (D02) and <= 3.5 mm (D05) slat gaps, rejects >= 4.0 mm claw gaps, and probes roller aprons with an integral \u00d812 mm rod.",
+      "purpose": "Verifies <= 3.0 mm (D02) and <= 3.5 mm (D05) slat gaps, rejects >= 4.0 mm claw gaps, and probes roller aprons with an integral 12 mm probe spine.",
       "hardware_status": "unmeasured"
     },
     {
@@ -125,21 +131,22 @@
         "CTP-03"
       ],
       "material": "petg_fdm",
-      "process": "FDM 3D print + M5 brass insert",
+      "process": "FDM 3D print + M5 split-ear through-bolt + 4 mm D02 shim",
       "est_mass_kg": 0.22,
-      "triangle_count": 226,
+      "triangle_count": 354,
+      "connected_components": 1,
       "bounds_mm": {
         "min_x": 180.0,
-        "max_x": 320.0,
+        "max_x": 326.0,
         "min_y": -60.0,
         "max_y": 50.0,
         "min_z": 0.0,
         "max_z": 95.0,
-        "size_x": 140.0,
+        "size_x": 146.0,
         "size_y": 110.0,
         "size_z": 95.0
       },
-      "purpose": "Clamps onto D02 (28 mm) or D05 (32 mm) stanchions to time <= 25 ms STO voltage drop (D02) and <= 0.5 s rotary drum spring closure (D05).",
+      "purpose": "Clamps onto D05 (32 mm) or D02 (28 mm with 4 mm shim) stanchions via twin M5 split ears to time <= 25 ms STO drop and <= 0.5 s drum spring closure.",
       "hardware_status": "unmeasured"
     },
     {
@@ -148,22 +155,23 @@
       "protocols": [
         "CTP-01"
       ],
-      "material": "aluminum_6061_or_petg_cf",
-      "process": "CNC 6061-T6 or 100%-infill PETG-CF",
+      "material": "petg_cf_or_6061",
+      "process": "100%-infill PETG-CF (~0.45 kg) or CNC 6061-T6 (~0.95 kg)",
       "est_mass_kg": 0.45,
-      "triangle_count": 400,
+      "triangle_count": 392,
+      "connected_components": 1,
       "bounds_mm": {
         "min_x": 180.0,
         "max_x": 340.0,
         "min_y": 100.0,
-        "max_y": 190.0,
+        "max_y": 164.0,
         "min_z": 0.0,
         "max_z": 76.0,
         "size_x": 160.0,
-        "size_y": 90.0,
+        "size_y": 64.0,
         "size_z": 76.0
       },
-      "purpose": "Engages D05's 34x34 mm foot treadle with a crane-scale shackle eye to apply 150 N blocked-pedal force safely during occupied-deck lockout proof.",
+      "purpose": "Slim 64 mm U-saddle engaging D05's 34x34x14 mm foot treadle (with overhead Z=34 mm locking pin) and crane-scale eye for 150 N lockout proof (requires outboard pedal clearance).",
       "hardware_status": "unmeasured"
     },
     {
@@ -174,21 +182,22 @@
         "CTP-06"
       ],
       "material": "petg_and_silicone",
-      "process": "FDM 3D print + K-type thermocouple clip",
-      "est_mass_kg": 0.38,
-      "triangle_count": 732,
+      "process": "FDM 3D print + slotted \u00d86.5 mm K-type thermocouple clip",
+      "est_mass_kg": 0.52,
+      "triangle_count": 832,
+      "connected_components": 1,
       "bounds_mm": {
-        "min_x": -320.0,
-        "max_x": -140.0,
-        "min_y": -350.0,
+        "min_x": -330.0,
+        "max_x": -100.0,
+        "min_y": -400.0,
         "max_y": -230.0,
         "min_z": 0.0,
-        "max_z": 140.0,
-        "size_x": 180.0,
-        "size_y": 120.0,
-        "size_z": 140.0
+        "max_z": 178.0,
+        "size_x": 230.0,
+        "size_y": 170.0,
+        "size_z": 178.0
       },
-      "purpose": "Holds K-type probe and 500 mL calibrated splash funnel for D02 <= 40 C rinse/PSU splash checks and D05 <= 45 C copper eddy-disc thermal tests.",
+      "purpose": "Holds slotted K-type thermocouple clip and >= 500 mL (535 mL cone) calibrated splash funnel for D02 <= 40 C rinse/PSU splash and D05 <= 45 C eddy-disc tests.",
       "hardware_status": "unmeasured"
     },
     {
@@ -198,21 +207,22 @@
         "CTP-05"
       ],
       "material": "petg_fdm",
-      "process": "FDM 3D print + EPDM base seal strip",
-      "est_mass_kg": 0.62,
-      "triangle_count": 484,
+      "process": "FDM 3D print + EPDM base seal + D05 reducer gasket collar",
+      "est_mass_kg": 0.78,
+      "triangle_count": 468,
+      "connected_components": 1,
       "bounds_mm": {
-        "min_x": -320.0,
-        "max_x": -100.0,
+        "min_x": -328.0,
+        "max_x": -72.0,
         "min_y": 230.0,
-        "max_y": 410.0,
+        "max_y": 486.0,
         "min_z": 0.0,
-        "max_z": 165.0,
-        "size_x": 220.0,
-        "size_y": 180.0,
-        "size_z": 165.0
+        "max_z": 170.0,
+        "size_x": 256.0,
+        "size_y": 256.0,
+        "size_z": 170.0
       },
-      "purpose": "Seals over D02 rear relief slots or D05 charcoal chimney with \u00d872 mm anemometer collar and \u00d822 mm theatrical smoke-wand port.",
+      "purpose": "220x220 mm inner opening clears D02's \u00d8188 mm carbon port & rear relief slots (uses removable EPDM reducer gasket on D05's 120 mm charcoal chimney) with \u00d872 mm anemometer collar.",
       "hardware_status": "unmeasured"
     }
   ],

@@ -21,7 +21,7 @@ FORBIDDEN_HOST_PATH_RE = re.compile(
     r"(/workspace/|/home/[a-zA-Z0-9._-]+/|C:\\Users\\|/Users/[a-zA-Z0-9._-]+/)"
 )
 FORBIDDEN_CURRENCY_RE = re.compile(
-    r"(\$[0-9]|\bUSD\b|\bEUR\b|\bGBP\b)", re.IGNORECASE
+    r"([\$€£¥][0-9]|\bUSD\b|\bEUR\b|\bGBP\b)", re.IGNORECASE
 )
 
 VALID_ODOR_TIERS = frozenset({"high", "medium", "low"})

@@ -35,14 +35,14 @@
       "title": "Curved Elastomer Walking Slat Paw-Pinch Gap (vs 4.0 mm Max Claw Limit)",
       "nominal_mm": 3.5,
       "wc_half_band_mm": 0.4,
-      "rss_half_band_mm": 0.235,
+      "rss_half_band_mm": 0.2345,
       "wc_range_mm": [
         3.1,
         3.9
       ],
       "rss_range_mm": [
-        3.265,
-        3.735
+        3.2655,
+        3.7345
       ],
       "allowed_range_mm": [
         1.5,
@@ -77,40 +77,40 @@
     },
     {
       "stack_id": "TS-D05-02",
-      "title": "6202-2RS Bearing OD in Flanged Steel Bearing Sleeve (18 mm Birch Cheek)",
-      "nominal_mm": 0.006,
-      "wc_half_band_mm": 0.036,
-      "rss_half_band_mm": 0.031,
+      "title": "6202-2RS Bearing OD in Unilateral H7 Flanged Steel Sleeve (18 mm Birch Cheek)",
+      "nominal_mm": 0.018,
+      "wc_half_band_mm": 0.018,
+      "rss_half_band_mm": 0.0137,
       "wc_range_mm": [
-        -0.03,
-        0.042
+        0.0,
+        0.036
       ],
       "rss_range_mm": [
-        -0.025,
-        0.037
+        0.0043,
+        0.0317
       ],
       "allowed_range_mm": [
-        -0.045,
-        0.065
+        0.0,
+        0.05
       ],
       "status": "pass",
       "contributors": [
         {
-          "name": "flanged_steel_sleeve_bore",
+          "name": "flanged_steel_sleeve_h7",
           "sign": 1,
-          "nominal_mm": 35.0,
-          "tol_mm": 0.03,
-          "source": "Press-fit steel insert in d05_birch_side_cheek.dxf"
+          "nominal_mm": 35.0125,
+          "tol_mm": 0.0125,
+          "source": "ISO 286 H7 steel sleeve (35.000 +0.025/-0.000)"
         },
         {
           "name": "bearing_6202_od",
           "sign": -1,
-          "nominal_mm": 34.994,
-          "tol_mm": 0.006,
+          "nominal_mm": 34.9945,
+          "tol_mm": 0.0055,
           "source": "ISO 492 6202-2RS OD (35.000 +0/-0.011)"
         }
       ],
-      "mitigation": "Steel flanged bearing sleeve isolates 6202-2RS ABEC-5 outer race from wood seasonal movement (-0.030..+0.042 mm WC).",
+      "mitigation": "Steel flanged bearing sleeve (counterbored in birch cheek) isolates 6202-2RS outer race from wood humidity shift (0.000..+0.036 mm WC).",
       "hardware_status": "unmeasured"
     },
     {
@@ -118,14 +118,14 @@
       "title": "C110 Copper Eddy-Current Flywheel Per-Side Air Gap in Dual Magnet Caliper",
       "nominal_mm": 2.0,
       "wc_half_band_mm": 0.4,
-      "rss_half_band_mm": 0.235,
+      "rss_half_band_mm": 0.2345,
       "wc_range_mm": [
         1.6,
         2.4
       ],
       "rss_range_mm": [
-        1.765,
-        2.235
+        1.7655,
+        2.2345
       ],
       "allowed_range_mm": [
         0.8,
@@ -160,17 +160,17 @@
     },
     {
       "stack_id": "TS-D05-04",
-      "title": "0 W POM-C Deck-Weight Latch Cam Radial Overlap on \u00d818 mm Pedal Shaft",
+      "title": "0 W POM-C Latch Cam Radial Overlap on Keyed \u00d890 mm Pedal-Shaft Stop Collar",
       "nominal_mm": 9.0,
       "wc_half_band_mm": 1.4,
-      "rss_half_band_mm": 0.815,
+      "rss_half_band_mm": 0.8155,
       "wc_range_mm": [
         7.6,
         10.4
       ],
       "rss_range_mm": [
-        8.185,
-        9.815
+        8.1845,
+        9.8155
       ],
       "allowed_range_mm": [
         5.0,
@@ -183,7 +183,7 @@
           "sign": 1,
           "nominal_mm": 9.0,
           "tol_mm": 0.45,
-          "source": "d05_weight_interlock_latch.dxf 36 mm notch"
+          "source": "d05_weight_interlock_latch.dxf engaging \u00d890 mm (r=45 mm) collar"
         },
         {
           "name": "deck_spring_travel_var",
@@ -200,7 +200,7 @@
           "source": "CNC pivot-to-shaft center distance"
         }
       ],
-      "mitigation": "7.60 mm WC minimum positive cam overlap guarantees physical foot-pedal lockout whenever any small/medium/large dog stands on deck.",
+      "mitigation": "7.60 mm WC minimum positive cam overlap on the keyed \u00d890 mm steel stop collar guarantees physical foot-pedal lockout at r=45 mm without 5x bare-shaft leverage.",
       "hardware_status": "unmeasured"
     },
     {
@@ -208,14 +208,14 @@
       "title": "Spring-Closed Rotary Odor Drum 6 mm Shore-50A EPDM Lip-Seal Compression",
       "nominal_mm": 2.2,
       "wc_half_band_mm": 0.75,
-      "rss_half_band_mm": 0.541,
+      "rss_half_band_mm": 0.5408,
       "wc_range_mm": [
         1.45,
         2.95
       ],
       "rss_range_mm": [
-        1.659,
-        2.741
+        1.6592,
+        2.7408
       ],
       "allowed_range_mm": [
         0.8,
@@ -246,14 +246,14 @@
       "title": "Residential 760 mm Doorway Pass-Through Width Margin",
       "nominal_mm": 68.0,
       "wc_half_band_mm": 7.0,
-      "rss_half_band_mm": 4.183,
+      "rss_half_band_mm": 4.1833,
       "wc_range_mm": [
         61.0,
         75.0
       ],
       "rss_range_mm": [
-        63.817,
-        72.183
+        63.8167,
+        72.1833
       ],
       "allowed_range_mm": [
         15.0,
@@ -329,9 +329,10 @@
       "shaft_bending_sf": 4.36,
       "bearing_callout": "6202-2RS low-noise ABEC-5",
       "bearing_dynamic_rating_c_n": 7650.0,
-      "drum_rpm_at_max_speed": 305.6,
+      "drum_pitch_diameter_mm": 96.0,
+      "drum_rpm_at_max_speed": 318.3,
       "bearing_equiv_load_n": 510.97,
-      "bearing_l10h_hours": 183026.6,
+      "bearing_l10h_hours": 175705.5,
       "hardware_status": "unmeasured"
     },
     "tip_stability": {
@@ -348,16 +349,24 @@
   },
   "drive_and_safety_screening": {
     "electrical_power_w": 0.0,
-    "drive_architecture": "0 W dog-powered curved slat-mill + C110 copper eddy-current drag + POM-C mechanical occupancy latch",
-    "eddy_disc_area_m2": 0.0597,
+    "drive_architecture": "0 W dog-powered curved slat-mill + C110 copper eddy-current drag + POM-C latch on keyed \u00d890 mm stop collar",
+    "eddy_disc_area_m2": 0.0586,
     "eddy_sustained_drag_w": 45.0,
-    "eddy_temp_rise_c": 19.8,
-    "eddy_steady_temp_c": 41.8,
+    "eddy_temp_rise_c": 20.2,
+    "eddy_steady_temp_c": 42.2,
+    "convection_sensitivity_band_c": {
+      "vented_45w_h38_c": 42.2,
+      "shrouded_45w_h18_c": 64.7,
+      "heavy_trot_65w_h38_c": 51.2
+    },
+    "thermal_sensitivity_note": "42.2 C assumes an open-vented flywheel guard (h=38 W/m^2K) at 45 W brisk trot; shrouded convection (h=18) reaches 64.6 C and 65 W heavy trot reaches 51.1 C, making ventilated mesh guarding and CTP-06 bench thermocouple verification mandatory.",
     "ctp06_thermal_limit_c": 45.0,
     "ctp01_pedal_abuse_load_n": 150.0,
+    "stop_collar_diameter_mm": 90.0,
+    "latch_neck_mm": 14.0,
     "latch_contact_force_n": 380.0,
-    "latch_shear_mpa": 2.11,
-    "latch_shear_sf": 17.8,
+    "latch_shear_mpa": 2.71,
+    "latch_shear_sf": 13.8,
     "latch_bearing_mpa": 4.22,
     "latch_bearing_sf": 21.3,
     "drag_screening": [
@@ -369,7 +378,7 @@
       {
         "option_id": "c110_copper_6mm_eddy_current_flywheel",
         "verdict": "RECOMMENDED",
-        "rationale": "Zero-contact magnetic eddy drag produces smooth velocity-proportional resistance (~42 dBA), zero wear, and stays ~41.8 C (<= 45 C)."
+        "rationale": "Zero-contact magnetic eddy drag produces smooth velocity-proportional resistance (~42 dBA), zero wear, and stays ~42.2 C at 45 W in a vented guard (pending CTP-06 verification)."
       }
     ],
     "hardware_status": "unmeasured"
@@ -446,5 +455,10 @@
       "recommended_torque_nm": 2.8,
       "hardware_status": "unmeasured"
     }
+  ],
+  "cad_to_prototype_redlines": [
+    "Add twin curved under-slat POM-C glide rails (180 mm clear span) before fabrication; unsupported 540 mm birch slats are REJECTED (SF=0.75x).",
+    "Mount a keyed \u00d890 mm (r=45 mm) steel stop collar on the \u00d818 mm rotary pedal shaft for POM-C latch engagement (direct engagement on bare \u00d818 mm shaft amplifies 150 N pedal load 5x to 1,900 N).",
+    "Before CNC cutting, enlarge d05_birch_side_cheek.dxf \u00d835 mm bearing bores to accept flanged steel H7 sleeves, step the front roller hub from \u00d815 mm bearing shaft to the \u00d820 mm flywheel bore, offset the foot treadle outboard of the birch cheek, and use a ventilated mesh flywheel shroud."
   ]
 }

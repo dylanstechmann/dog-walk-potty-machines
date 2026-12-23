@@ -96,6 +96,43 @@ class TestDxfPacks(unittest.TestCase):
             self.assertEqual(stats.open_endpoint_count, 0)
             self.assertEqual(stats.closed_loop_count, 1)
 
+            # I8: tiny 0.1-deg arc must not emit false retracing; r<=0 and code 230=-1 must fail closed
+            tiny_arc = Path(tmp) / "tiny_arc.dxf"
+            tiny_arc.write_text(
+                "\n".join([
+                    "0", "SECTION", "2", "ENTITIES",
+                    "0", "ARC", "10", "0.0", "20", "0.0", "40", "10.0", "50", "0.0", "51", "0.1",
+                    "0", "ENDSEC", "0", "EOF", "",
+                ]),
+                encoding="utf-8",
+            )
+            tiny_stats = parse_dxf_geometry(tiny_arc)
+            self.assertEqual(tiny_stats.retracing_segment_count, 0)
+
+            bad_r = Path(tmp) / "bad_r.dxf"
+            bad_r.write_text(
+                "\n".join([
+                    "0", "SECTION", "2", "ENTITIES",
+                    "0", "ARC", "10", "0.0", "20", "0.0", "40", "-5.0", "50", "0.0", "51", "90.0",
+                    "0", "ENDSEC", "0", "EOF", "",
+                ]),
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                parse_dxf_geometry(bad_r)
+
+            bad_ocs = Path(tmp) / "bad_ocs.dxf"
+            bad_ocs.write_text(
+                "\n".join([
+                    "0", "SECTION", "2", "ENTITIES",
+                    "0", "ARC", "10", "0.0", "20", "0.0", "40", "10.0", "50", "0.0", "51", "90.0", "230", "-1.0",
+                    "0", "ENDSEC", "0", "EOF", "",
+                ]),
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                parse_dxf_geometry(bad_ocs)
+
     def test_tracked_dxf_packs_and_manifest_tamper_rejected(self) -> None:
         import copy
         from dog_machines.dxf_packs import validate_dxf_pack_manifest

@@ -18,8 +18,8 @@
   "power_domains": [
     {
       "domain_id": "DOM-SUPPLY",
-      "name": "Isolated Mains & Class-II Power Input",
-      "nominal_rating": "120 V AC GFCI outlet -> 6 A fuse -> UL Class-II 24 V DC 12 A isolated PSU",
+      "name": "Isolated Mains & IEC Class II SELV Power Input",
+      "nominal_rating": "120 V AC GFCI outlet -> 6 A fuse -> IEC Class II 24 V DC 12 A SELV PSU (UL 62368-1 ES1)",
       "safety_isolated": true
     },
     {
@@ -50,10 +50,10 @@
   "components": [
     {
       "id": "PSU1",
-      "label": "GFCI + Class-II PSU",
+      "label": "GFCI + IEC Class II PSU",
       "domain": "DOM-SUPPLY",
       "safety_role": "power_source",
-      "spec": "120 V AC GFCI outlet -> 6 A fuse -> UL Class-II 24 V DC 12 A isolated PSU",
+      "spec": "120 V AC GFCI outlet -> 6 A fuse -> IEC Class II 24 V DC 12 A SELV PSU (UL 62368-1 ES1)",
       "hardware_status": "unmeasured"
     },
     {

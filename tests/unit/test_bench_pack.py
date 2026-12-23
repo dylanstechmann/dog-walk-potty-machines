@@ -109,21 +109,30 @@ class TestBenchPack(unittest.TestCase):
         # D02 active STO + negative-pressure carbon breakthrough checks
         d02 = packs["d02"]
         self.assertLess(d02["drive_and_safety_screening"]["sto_stopping_distance_mm"], 40.0)
+        self.assertNotIn("UL Class-II", str(d02))
+        self.assertLessEqual(d02["drive_and_safety_screening"].get("concurrent_peak_power_w", 9999.0), 288.0)
+        # I5: ISO 286 H7 unilateral bore fit must be non-interference (WC min >= 0.0)
+        self.assertGreaterEqual(d02["tolerance_stackups"][1]["wc_range_mm"][0], 0.0)
+        self.assertTrue(d02.get("cad_to_prototype_redlines"))
         psu_verdicts = {o["verdict"] for o in d02["drive_and_safety_screening"]["psu_screening"]}
         self.assertEqual(psu_verdicts, {"REJECTED", "RECOMMENDED"})
         odor2 = d02["odor_and_airflow_screening"]
         self.assertGreaterEqual(odor2["sump_ach"], 400.0)
         self.assertGreaterEqual(odor2["inward_face_velocity_mps"], 0.25)
         self.assertGreaterEqual(odor2["carbon_ebct_s"], 0.10)
-        odor_verdicts = {o["verdict"] for o in odor2["blower_and_media_screening"]}
-        self.assertIn("REJECTED", odor_verdicts)
-        self.assertIn("RECOMMENDED", odor_verdicts)
+        odor_ids = {o["option_id"]: o for o in odor2["blower_and_media_screening"]}
+        self.assertIn("unbaffled_full_deck_55_cfm", odor_ids)
+        self.assertEqual(odor_ids["unbaffled_full_deck_55_cfm"]["verdict"], "REJECTED")
+        self.assertLess(odor_ids["unbaffled_full_deck_55_cfm"]["face_velocity_mps"], 0.25)
 
         # D05 0 W copper eddy-current thermal + POM-C pedal-latch mechanical lockout checks
         d05 = packs["d05"]
         self.assertLessEqual(d05["drive_and_safety_screening"]["eddy_steady_temp_c"], 45.0)
+        self.assertIn("convection_sensitivity_band_c", d05["drive_and_safety_screening"])
+        self.assertEqual(d05["drive_and_safety_screening"].get("latch_neck_mm"), 14.0)
         self.assertGreaterEqual(d05["drive_and_safety_screening"]["latch_shear_sf"], 5.0)
         self.assertGreaterEqual(d05["drive_and_safety_screening"]["latch_bearing_sf"], 5.0)
+        self.assertTrue(d05.get("cad_to_prototype_redlines"))
         self.assertEqual(d05["odor_and_airflow_screening"]["active_fan_cfm"], 0.0)
         self.assertGreaterEqual(d05["odor_and_airflow_screening"]["siphon_water_seal_mm"], 30.0)
 
@@ -155,6 +164,22 @@ class TestBenchPack(unittest.TestCase):
         bad_mass["reconciled_summary"]["estimated_mass_kg"] = 999.0
         with self.assertRaises(SchemaValidationError):
             validate_bench_pack(bad_mass, "d02", profiles["d02"], boms["d02"], safety["d02"], dxfs["d02"])
+
+        # I7: direct validator catches tampered bounds, NaN, bool, EBCT, STO, euro/pound currency
+        for mutate in (
+            lambda d: d["tolerance_stackups"][0].__setitem__("wc_range_mm", [0.0, 999.0]),
+            lambda d: d["structural_analysis"]["shaft_and_bearing"].__setitem__("bearing_l10h_hours", 1.0),
+            lambda d: d["drive_and_safety_screening"].__setitem__("sto_stopping_distance_mm", 99999.0),
+            lambda d: d["odor_and_airflow_screening"].__setitem__("carbon_ebct_s", 0.001),
+            lambda d: d["fastener_joints"][0].__setitem__("qty", True),
+            lambda d: d["fastener_joints"][0].__setitem__("analytical_proof_sf", float("nan")),
+            lambda d: d["fastener_joints"][0].__setitem__("fastener_callout", "M6 €12 pack"),
+            lambda d: d["reconciled_summary"].__setitem__("overhead_moving_mass_kg", 99.0),
+        ):
+            bad = copy.deepcopy(base)
+            mutate(bad)
+            with self.assertRaises(SchemaValidationError):
+                validate_bench_pack(bad, "d02", profiles["d02"], boms["d02"], safety["d02"], dxfs["d02"])
 
 
 if __name__ == "__main__":

@@ -211,8 +211,11 @@ def parse_dxf_geometry(path: Path) -> DxfGeometryStats:
                         poly_pts.append((pending_x, float(v)))
                         pending_x = None
                 else:
-                    if c in (10, 20, 11, 21, 40, 50, 51):
-                        attrs[c] = float(v)
+                    if c in (10, 20, 11, 21, 40, 50, 51, 230):
+                        val_f = float(v)
+                        if not math.isfinite(val_f):
+                            raise ValueError(f"Non-finite DXF attribute ({etype} code {c}): {v!r}")
+                        attrs[c] = val_f
             if etype == "LINE" and all(k in attrs for k in (10, 20, 11, 21)):
                 segments.append((attrs[10], attrs[20], attrs[11], attrs[21]))
             elif etype == "LWPOLYLINE" and len(poly_pts) >= 2:
@@ -226,6 +229,8 @@ def parse_dxf_geometry(path: Path) -> DxfGeometryStats:
                     segments.append((x0, y0, x1, y1))
             elif etype == "CIRCLE" and all(k in attrs for k in (10, 20, 40)):
                 cx, cy, r = attrs[10], attrs[20], attrs[40]
+                if r <= 0.0:
+                    raise ValueError(f"Invalid CIRCLE radius {r} in {path}")
                 steps = 24
                 for s in range(steps):
                     a0 = 2.0 * math.pi * s / steps
@@ -235,18 +240,26 @@ def parse_dxf_geometry(path: Path) -> DxfGeometryStats:
                     )
             elif etype == "ARC" and all(k in attrs for k in (10, 20, 40, 50, 51)):
                 cx, cy, r = attrs[10], attrs[20], attrs[40]
+                if r <= 0.0:
+                    raise ValueError(f"Invalid ARC radius {r} in {path}")
+                if attrs.get(230, 1.0) < 0.0:
+                    raise ValueError(f"Unsupported mirrored OCS extrusion (230={attrs[230]}) on ARC in {path}")
                 start_deg = attrs[50] % 360.0
                 end_deg = attrs[51] % 360.0
                 sweep_deg = (end_deg - start_deg) % 360.0
                 if sweep_deg <= 0.0:
                     sweep_deg = 360.0
-                steps = max(8, int(math.ceil(sweep_deg / 15.0)))
+                arc_len = r * math.radians(sweep_deg)
+                # Adaptive chord count keeps every chord above the 0.01 mm grid weld resolution
+                max_steps_by_len = max(1, int(arc_len / 0.10))
+                steps = min(max_steps_by_len, max(1, int(math.ceil(sweep_deg / 15.0))))
                 for s in range(steps):
                     a0 = math.radians(start_deg + sweep_deg * s / steps)
                     a1 = math.radians(start_deg + sweep_deg * (s + 1) / steps)
-                    segments.append(
-                        (cx + r * math.cos(a0), cy + r * math.sin(a0), cx + r * math.cos(a1), cy + r * math.sin(a1))
-                    )
+                    x0, y0 = cx + r * math.cos(a0), cy + r * math.sin(a0)
+                    x1, y1 = cx + r * math.cos(a1), cy + r * math.sin(a1)
+                    if (round(x0 * 100), round(y0 * 100)) != (round(x1 * 100), round(y1 * 100)) or steps == 1:
+                        segments.append((x0, y0, x1, y1))
             continue
         i += 1
 

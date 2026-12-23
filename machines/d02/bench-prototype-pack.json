@@ -35,14 +35,14 @@
       "title": "Perforated Walking Slat Paw-Pinch Gap (vs 4.0 mm Max Claw Limit)",
       "nominal_mm": 3.0,
       "wc_half_band_mm": 0.45,
-      "rss_half_band_mm": 0.26,
+      "rss_half_band_mm": 0.2598,
       "wc_range_mm": [
         2.55,
         3.45
       ],
       "rss_range_mm": [
-        2.74,
-        3.26
+        2.7402,
+        3.2598
       ],
       "allowed_range_mm": [
         1.5,
@@ -77,55 +77,55 @@
     },
     {
       "stack_id": "TS-D02-02",
-      "title": "6204-2RS Bearing OD in 6 mm 6061-T6 Side Chassis Reamed Bore (Diametral Fit)",
-      "nominal_mm": 0.006,
-      "wc_half_band_mm": 0.031,
-      "rss_half_band_mm": 0.026,
+      "title": "6204-2RS Bearing OD in 6 mm 6061-T6 Side Chassis Unilateral ISO 286 H7 Bore",
+      "nominal_mm": 0.018,
+      "wc_half_band_mm": 0.018,
+      "rss_half_band_mm": 0.0137,
       "wc_range_mm": [
-        -0.025,
-        0.037
+        0.0,
+        0.036
       ],
       "rss_range_mm": [
-        -0.02,
-        0.032
+        0.0043,
+        0.0317
       ],
       "allowed_range_mm": [
-        -0.04,
-        0.06
+        0.0,
+        0.05
       ],
       "status": "pass",
       "contributors": [
         {
-          "name": "chassis_bore_dia",
+          "name": "chassis_bore_h7",
           "sign": 1,
-          "nominal_mm": 47.0,
-          "tol_mm": 0.025,
-          "source": "d02_side_chassis_plate.dxf H7 ream"
+          "nominal_mm": 47.0125,
+          "tol_mm": 0.0125,
+          "source": "ISO 286 H7 ream (47.000 +0.025/-0.000)"
         },
         {
           "name": "bearing_6204_od",
           "sign": -1,
-          "nominal_mm": 46.994,
-          "tol_mm": 0.006,
+          "nominal_mm": 46.9945,
+          "tol_mm": 0.0055,
           "source": "ISO 492 6204-2RS OD (47.000 +0/-0.011)"
         }
       ],
-      "mitigation": "Light transition/slip fit (-0.025..+0.037 mm WC) secured axially with external stainless circlips for field replacement.",
+      "mitigation": "True unilateral H7 slip fit (0.000..+0.036 mm WC, zero unintended press-interference) retained axially by external stainless circlips.",
       "hardware_status": "unmeasured"
     },
     {
       "stack_id": "TS-D02-03",
-      "title": "Under-Deck Silicone Scraper Lip Preload Against Belt Return Slats",
+      "title": "Under-Deck Silicone Scraper Lip Preload Against Belt Return Slats (Z = 167 mm)",
       "nominal_mm": 1.2,
       "wc_half_band_mm": 0.65,
-      "rss_half_band_mm": 0.403,
+      "rss_half_band_mm": 0.4031,
       "wc_range_mm": [
         0.55,
         1.85
       ],
       "rss_range_mm": [
-        0.797,
-        1.603
+        0.7969,
+        1.6031
       ],
       "allowed_range_mm": [
         0.3,
@@ -136,16 +136,16 @@
         {
           "name": "scraper_mount_height",
           "sign": 1,
-          "nominal_mm": 160.2,
+          "nominal_mm": 168.2,
           "tol_mm": 0.25,
           "source": "d02_scraper_blade_bar.dxf slotted pivot"
         },
         {
           "name": "belt_return_underside_z",
           "sign": -1,
-          "nominal_mm": 159.0,
+          "nominal_mm": 167.0,
           "tol_mm": 0.3,
-          "source": "6204-2RS bore + roller OD + 14 mm slat"
+          "source": "subsystems.scad z_top=260, roller_r=36, slat_t=14"
         },
         {
           "name": "silicone_wiper_lip_tol",
@@ -160,17 +160,17 @@
     },
     {
       "stack_id": "TS-D02-04",
-      "title": "Slide-Out Waste Drawer Single-Side Vertical Clearance in Side Chassis Bay",
+      "title": "Slide-Out Waste Drawer (80 mm Production Body) Clearance in 84 mm Side Chassis Bay",
       "nominal_mm": 2.0,
       "wc_half_band_mm": 0.7,
-      "rss_half_band_mm": 0.442,
+      "rss_half_band_mm": 0.4416,
       "wc_range_mm": [
         1.3,
         2.7
       ],
       "rss_range_mm": [
-        1.558,
-        2.442
+        1.5584,
+        2.4416
       ],
       "allowed_range_mm": [
         0.8,
@@ -190,7 +190,7 @@
           "sign": -1,
           "nominal_mm": 40.0,
           "tol_mm": 0.35,
-          "source": "Thermoformed/welded HDPE cassette"
+          "source": "80 mm production HDPE drawer (redlines 84 mm 3D concept stub)"
         },
         {
           "name": "slide_rail_play",
@@ -208,14 +208,14 @@
       "title": "Rear Carbon Baffle \u00d8188 mm Port to \u00d8176 mm Radial Impeller Tip Clearance",
       "nominal_mm": 6.0,
       "wc_half_band_mm": 0.9,
-      "rss_half_band_mm": 0.524,
+      "rss_half_band_mm": 0.5244,
       "wc_range_mm": [
         5.1,
         6.9
       ],
       "rss_range_mm": [
-        5.476,
-        6.524
+        5.4756,
+        6.5244
       ],
       "allowed_range_mm": [
         3.0,
@@ -253,14 +253,14 @@
       "title": "Residential 760 mm Doorway Pass-Through Width Margin",
       "nominal_mm": 31.0,
       "wc_half_band_mm": 6.0,
-      "rss_half_band_mm": 3.742,
+      "rss_half_band_mm": 3.7417,
       "wc_range_mm": [
         25.0,
         37.0
       ],
       "rss_range_mm": [
-        27.258,
-        34.742
+        27.2583,
+        34.7417
       ],
       "allowed_range_mm": [
         15.0,
@@ -336,6 +336,7 @@
       "shaft_bending_sf": 8.07,
       "bearing_callout": "6204-2RS waterproof stainless",
       "bearing_dynamic_rating_c_n": 12800.0,
+      "drum_pitch_diameter_mm": 100.0,
       "drum_rpm_at_max_speed": 343.8,
       "bearing_equiv_load_n": 570.97,
       "bearing_l10h_hours": 546203.9,
@@ -355,7 +356,10 @@
   },
   "drive_and_safety_screening": {
     "belt_drive_rating": "24 V DC 250 W torque-limited brushless gearmotor + 8.0 N\u00b7m fail-safe spring brake",
+    "psu_rated_power_w": 288.0,
     "steady_walk_power_w": 139.2,
+    "concurrent_peak_power_w": 225.0,
+    "power_budget_note": "Walk (173.2 W) and unoccupied wash/rinse (225.0 W: 45 W index + 28 W blower + 140 W rinse heater + 12 W solenoid) are mutually exclusive via OCC1/KSAFE1, keeping peak load <= 288 W (78% of 24 V 12 A IEC Class II SELV PSU).",
     "sto_relay_drop_target_ms": 25.0,
     "sto_stopping_distance_mm": 21.6,
     "sto_stopping_regime": "Unoccupied belt wash-index intrusion at 0.45 m/s (25 ms KSAFE1 drop + 8.0 N\u00b7m spring brake)",
@@ -369,9 +373,9 @@
         "rationale": "Direct 120 V AC motor/heater wiring near wet canine washdown sump introduces lethal shock risk if a splash seal degrades."
       },
       {
-        "option_id": "gfci_plus_ul_class2_24v_12a_isolated_psu",
+        "option_id": "gfci_plus_iec_class2_24v_12a_selv_psu",
         "verdict": "RECOMMENDED",
-        "rationale": "Upstream residential GFCI + 5 A fuse + UL Class-II 24 V DC 12 A SELV supply isolates all deck/sump wiring below 25 V DC."
+        "rationale": "Upstream residential GFCI + 5 A fuse + IEC Class II double-insulated 24 V DC 12 A (288 W) SELV supply (UL 62368-1 ES1, with separate < 100 VA UL Class 2 / LPS 5 V logic rail) keeps all deck/sump wiring safely below 25 V DC."
       }
     ],
     "hardware_status": "unmeasured"
@@ -381,6 +385,8 @@
     "volumetric_flow_m3s": 0.02596,
     "sump_internal_volume_m3": 0.1633,
     "sump_ach": 572.2,
+    "unbaffled_full_deck_open_area_m2": 0.1954,
+    "baffled_relief_open_area_m2": 0.0559,
     "inward_face_velocity_mps": 0.464,
     "carbon_bed_mass_kg": 1.8,
     "carbon_bed_dimensions_mm": [
@@ -392,11 +398,18 @@
     "analytical_media_swap_days": "30-45 days (analytical VOC capacity estimate, unmeasured)",
     "blower_and_media_screening": [
       {
+        "option_id": "unbaffled_full_deck_55_cfm",
+        "face_velocity_mps": 0.133,
+        "ebct_s": 0.138,
+        "verdict": "REJECTED",
+        "rationale": "All 29 DXF slats expose 0.1954 m^2; unbaffled 55 CFM drops inward draw to 0.133 m/s (< 0.25 m/s capture minimum). Under-deck forward-zone suction baffle is mandatory."
+      },
+      {
         "option_id": "15_cfm_axial_fan_low_static",
-        "face_velocity_mps": 0.126,
+        "face_velocity_mps": 0.127,
         "ebct_s": 0.507,
         "verdict": "REJECTED",
-        "rationale": "Inward slot face velocity (0.126 m/s) falls below 0.25 m/s capture threshold and axial fan stalls against pelletized carbon pressure drop."
+        "rationale": "Even with a baffled relief zone, 15 CFM yields only 0.127 m/s face velocity (< 0.25 m/s) and axial fans stall against pelletized carbon static pressure."
       },
       {
         "option_id": "5mm_carbon_foam_sheet_at_55_cfm",
@@ -406,11 +419,11 @@
         "rationale": "Empty-bed contact time (0.014 s) is 7x below the 0.10 s VOC canister minimum, causing immediate ammonia/mercaptan breakthrough."
       },
       {
-        "option_id": "55_cfm_radial_blower_and_48mm_pellet_bed",
+        "option_id": "55_cfm_radial_blower_baffled_rear_zone_and_48mm_bed",
         "face_velocity_mps": 0.464,
         "ebct_s": 0.138,
         "verdict": "RECOMMENDED",
-        "rationale": "Radial impeller sustains 0.464 m/s inward slot draw (572 ACH sump purge) with 0.138 s EBCT across 1.8 kg pelletized carbon."
+        "rationale": "Under-deck suction baffle focuses 55 CFM through 8 rear relief slats (0.0559 m^2) for 0.464 m/s inward capture draw (572 ACH sump) and 0.138 s EBCT across 1.8 kg pelletized carbon."
       }
     ],
     "hardware_status": "unmeasured"
@@ -476,5 +489,10 @@
       "recommended_torque_nm": 12.0,
       "hardware_status": "unmeasured"
     }
+  ],
+  "cad_to_prototype_redlines": [
+    "Add twin longitudinal 304 SS / UHMW under-belt slide rails (186.7 mm clear span) before cutting hardware; unsupported 560 mm POM-C slats are REJECTED (SF=0.90x).",
+    "Add an under-deck stainless suction baffle masking forward walking slats (X > -120 mm) so 55 CFM radial blower concentrates >= 0.46 m/s draw on the 8 rear relief slats.",
+    "Reconcile drum bore center spacing between d02_side_chassis_plate.dxf (1060 mm) and 3D concept d02_underdeck_washdown.scad (1118 mm) and shrink production HDPE drawer height from 84 mm concept stub to 80 mm before CNC release."
   ]
 }

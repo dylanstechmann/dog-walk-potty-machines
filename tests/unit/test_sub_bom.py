@@ -82,6 +82,12 @@ class TestSubBom(unittest.TestCase):
         with self.assertRaisesRegex(SchemaValidationError, "fabricated_part_count"):
             validate_sub_bom(bad_cat_total, "d02", profiles["d02"])
 
+        # I7: NaN masses must fail closed
+        bad_nan_mass = copy.deepcopy(base)
+        bad_nan_mass["groups"]["fabricated_structural"]["parts"][0]["unit_mass_kg"] = float("nan")
+        with self.assertRaises(SchemaValidationError):
+            validate_sub_bom(bad_nan_mass, "d02", profiles["d02"])
+
         # Currency string in description must fail
         bad_currency = copy.deepcopy(base)
         bad_currency["serviceability_notes"] = "Costs $25 per cassette"

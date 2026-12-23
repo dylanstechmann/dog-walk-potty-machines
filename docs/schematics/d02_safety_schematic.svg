@@ -13,7 +13,7 @@
 <rect x="954" y="24" width="234" height="34" rx="6" fill="#451a03" stroke="#f59e0b" stroke-width="1.2"/>
 <text x="1071" y="46" text-anchor="middle" fill="#fde68a" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">SIMULATION ONLY · UNMEASURED</text>
 <rect x="16" y="87.0" width="1188" height="104.0" rx="8" fill="#101826" stroke="#1e3a5f" stroke-width="1.2"/>
-<text x="28" y="103.0" fill="#38bdf8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">DOM-SUPPLY: Isolated Mains &amp; Class-II Power Input</text>
+<text x="28" y="103.0" fill="#38bdf8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">DOM-SUPPLY: Isolated Mains &amp; IEC Class II SELV Power Input</text>
 <rect x="16" y="199.0" width="1188" height="104.0" rx="8" fill="#101826" stroke="#1e3a5f" stroke-width="1.2"/>
 <text x="28" y="215.0" fill="#38bdf8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">DOM-STO: Zero-Software Hardware STO Safety Chain</text>
 <rect x="16" y="311.0" width="1188" height="104.0" rx="8" fill="#101826" stroke="#1e3a5f" stroke-width="1.2"/>
@@ -34,7 +34,7 @@
 <path d="M 204.5 402.1 L 204.5 422.1 L 1015.5 422.1 L 1015.5 402.1" fill="none" stroke="#38bdf8" stroke-width="2.0" marker-end="url(#arrow-act)"/>
 <rect x="486.0" y="122.1" width="248.0" height="56.0" rx="7" fill="#422a0d" stroke="#f59e0b" stroke-width="1.8"/>
 <text x="610.0" y="137.1" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">PSU1</text>
-<text x="610.0" y="153.1" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">GFCI + Class-II PSU</text>
+<text x="610.0" y="153.1" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">GFCI + IEC Class II PSU</text>
 <text x="610.0" y="169.1" text-anchor="middle" fill="#f59e0b" font-family="ui-monospace,monospace" font-size="9">POWER_SOURCE</text>
 <rect x="111.3" y="234.1" width="248.0" height="56.0" rx="7" fill="#451219" stroke="#ef4444" stroke-width="1.8"/>
 <text x="235.3" y="249.1" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">OCC1</text>

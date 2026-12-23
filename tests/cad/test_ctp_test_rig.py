@@ -38,10 +38,25 @@ class TestCtpTestRig(unittest.TestCase):
             self.assertEqual(tuple(fixtures.keys()), RIG_PART_NAMES)
             for pname, f in fixtures.items():
                 self.assertGreaterEqual(f["triangle_count"], 12, f"{pname}: too few triangles")
+                self.assertEqual(
+                    f.get("connected_components"),
+                    1,
+                    f"{pname}: expected 1 watertight connected solid, got {f.get('connected_components')}",
+                )
                 self.assertLessEqual(abs(f["bounds_mm"]["min_z"]), 1.0, f"{pname}: not seated on Z=0")
                 self.assertGreater(f["bounds_mm"]["size_x"], 20.0)
                 self.assertGreater(f["bounds_mm"]["size_y"], 20.0)
                 self.assertGreater(f["bounds_mm"]["size_z"], 10.0)
+
+            # I1 & I2 physical sizing assertions
+            self.assertGreaterEqual(summary["rig_cad_summary"].get("funnel_capacity_ml", 0.0), 500.0)
+            self.assertGreaterEqual(summary["rig_cad_summary"].get("shroud_inner_opening_mm", 0.0), 200.0)
+
+            # C4: compiled CAD output must match tracked machines/ctp-test-rig-summary.json
+            tracked = validate_ctp_test_rig(REPO_ROOT)
+            self.assertEqual(summary["rig_cad_summary"], tracked["rig_cad_summary"])
+            self.assertEqual(summary["fixtures"], tracked["fixtures"])
+            self.assertEqual(summary["deck_fit_verification"], tracked["deck_fit_verification"])
 
             for mid in ("d02", "d05"):
                 fit = summary["deck_fit_verification"][mid]
@@ -86,6 +101,42 @@ class TestCtpTestRig(unittest.TestCase):
         bad_fit["deck_fit_verification"]["d02"]["fit_pass"] = False
         with self.assertRaises(SchemaValidationError):
             validate_test_rig_summary(bad_fit, REPO_ROOT)
+
+        # C4: bool, NaN, bad deck clearance, bad triangle count, overlapping bounds, missing SCAD, criteria drift
+        bad_bool = copy.deepcopy(summary)
+        bad_bool["rig_cad_summary"]["interference_count"] = False
+        with self.assertRaises(SchemaValidationError):
+            validate_test_rig_summary(bad_bool, REPO_ROOT)
+
+        bad_nan = copy.deepcopy(summary)
+        bad_nan["fixtures"][0]["bounds_mm"]["min_z"] = float("nan")
+        with self.assertRaises(SchemaValidationError):
+            validate_test_rig_summary(bad_nan, REPO_ROOT)
+
+        bad_clear = copy.deepcopy(summary)
+        bad_clear["deck_fit_verification"]["d02"]["width_clearance_mm"] = -500.0
+        with self.assertRaises(SchemaValidationError):
+            validate_test_rig_summary(bad_clear, REPO_ROOT)
+
+        bad_tris = copy.deepcopy(summary)
+        bad_tris["rig_cad_summary"]["total_triangles"] = 9999999
+        with self.assertRaises(SchemaValidationError):
+            validate_test_rig_summary(bad_tris, REPO_ROOT)
+
+        bad_overlap_b = copy.deepcopy(summary)
+        bad_overlap_b["fixtures"][1]["bounds_mm"] = copy.deepcopy(bad_overlap_b["fixtures"][0]["bounds_mm"])
+        with self.assertRaises(SchemaValidationError):
+            validate_test_rig_summary(bad_overlap_b, REPO_ROOT)
+
+        bad_scad = copy.deepcopy(summary)
+        bad_scad["rig_cad_summary"]["scad_source"] = "cad/nonexistent.scad"
+        with self.assertRaises(SchemaValidationError):
+            validate_test_rig_summary(bad_scad, REPO_ROOT)
+
+        bad_crit = copy.deepcopy(summary)
+        bad_crit["ctp_protocol_matrix"][0]["d02_criteria"] = "WRONG CRITERIA"
+        with self.assertRaises(SchemaValidationError):
+            validate_test_rig_summary(bad_crit, REPO_ROOT)
 
 
 if __name__ == "__main__":

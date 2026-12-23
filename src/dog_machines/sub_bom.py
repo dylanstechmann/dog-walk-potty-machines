@@ -26,6 +26,8 @@ from dog_machines.scad_pipeline import REQUIRED_PART_NAMES
 from dog_machines.schemas import (
     REQUIRED_STATUS_BOUNDARY,
     SchemaValidationError,
+    require_finite_num,
+    require_strict_int,
     validate_status_boundary,
 )
 
@@ -397,24 +399,23 @@ def validate_sub_bom(
                 raise SchemaValidationError(
                     f"{src}.groups.{cat}.{p.get('name')}: invalid scad_part {sp!r} (must be in {REQUIRED_PART_NAMES})"
                 )
-            qty = p.get("qty")
-            if isinstance(qty, bool) or not isinstance(qty, int) or qty <= 0:
+            qty = require_strict_int(p.get("qty"), f"{src}.groups.{cat}.qty")
+            if qty <= 0:
                 raise SchemaValidationError(f"{src}.groups.{cat}: invalid qty {qty!r}")
-            unit_m = p.get("unit_mass_kg")
-            line_m = p.get("est_mass_kg")
-            if isinstance(unit_m, bool) or not isinstance(unit_m, (int, float)) or unit_m <= 0:
-                raise SchemaValidationError(f"{src}.groups.{cat}: invalid unit_mass_kg")
-            if isinstance(line_m, bool) or not isinstance(line_m, (int, float)) or line_m <= 0:
-                raise SchemaValidationError(f"{src}.groups.{cat}: invalid est_mass_kg")
-            if abs(round(qty * float(unit_m), 3) - float(line_m)) > 0.01:
+            unit_m = require_finite_num(p.get("unit_mass_kg"), f"{src}.groups.{cat}.unit_mass_kg")
+            line_m = require_finite_num(p.get("est_mass_kg"), f"{src}.groups.{cat}.est_mass_kg")
+            if unit_m <= 0 or line_m <= 0:
+                raise SchemaValidationError(f"{src}.groups.{cat}: masses must be > 0")
+            if abs(round(qty * unit_m, 3) - line_m) > 0.01:
                 raise SchemaValidationError(f"{src}.groups.{cat}.{p.get('name')}: line mass mismatch")
             if p.get("cad_modeled") is not True:
                 raise SchemaValidationError(f"{src}.groups.{cat}.{p.get('name')}: CAD group part must have cad_modeled=true")
             g_count += qty
-            g_mass += float(line_m)
-        if grp.get("part_count") != g_count:
+            g_mass += line_m
+        if require_strict_int(grp.get("part_count"), f"{src}.groups.{cat}.part_count") != g_count:
             raise SchemaValidationError(f"{src}.groups.{cat}: part_count mismatch")
-        if abs(float(grp.get("est_mass_kg", -1)) - round(g_mass, 3)) > 0.01:
+        grp_mass = require_finite_num(grp.get("est_mass_kg"), f"{src}.groups.{cat}.est_mass_kg")
+        if abs(grp_mass - round(g_mass, 3)) > 0.01:
             raise SchemaValidationError(f"{src}.groups.{cat}: est_mass_kg mismatch")
         recomputed_parts += g_count
         recomputed_mass += round(g_mass, 3)
@@ -435,11 +436,9 @@ def validate_sub_bom(
     tot_parts = totals.get("part_count")
     if isinstance(tot_parts, bool) or not isinstance(tot_parts, int) or tot_parts != recomputed_parts:
         raise SchemaValidationError(f"{src}: total part_count mismatch")
-    tot_mass = totals.get("total_estimated_mass_kg")
-    if isinstance(tot_mass, bool) or not isinstance(tot_mass, (int, float)):
-        raise SchemaValidationError(f"{src}: invalid total_estimated_mass_kg")
+    tot_mass = require_finite_num(totals.get("total_estimated_mass_kg"), f"{src}: total_estimated_mass_kg")
     profile_mass = float(profile["dimensions"]["estimated_mass_kg"])
-    if abs(round(recomputed_mass, 3) - float(tot_mass)) > 0.01:
+    if abs(round(recomputed_mass, 3) - tot_mass) > 0.01:
         raise SchemaValidationError(f"{src}: total_estimated_mass_kg mismatch")
     if abs(recomputed_mass - profile_mass) > MASS_RECONCILIATION_TOLERANCE_KG:
         raise SchemaValidationError(
