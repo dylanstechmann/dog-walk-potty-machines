@@ -20,7 +20,7 @@ jobs:
           persist-credentials: false
       - name: Run zero-dependency stdlib unit tests
         run: PYTHONPATH=src python3 -m unittest discover -s tests/unit -v
-      - name: Verify profiles, Home-Fit, sub-BOMs, safety schematics, DXF packs, bench packs, test rig, printables, bench intake & build manuals parity
+      - name: Verify all 12 parity ledgers (profiles, Home-Fit, sub-BOMs, safety, DXFs, bench packs, rig, printables, intake, build manuals, stock nesting & safety HIL)
         run: |
           PYTHONPATH=src python3 -m dog_machines.ledger --check
           PYTHONPATH=src python3 -m dog_machines.home_fit --check
@@ -32,6 +32,8 @@ jobs:
           PYTHONPATH=src python3 -m dog_machines.printable_stls --check
           PYTHONPATH=src python3 -m dog_machines.bench_intake --check
           PYTHONPATH=src python3 -m dog_machines.build_manual --check
+          PYTHONPATH=src python3 -m dog_machines.sheet_nesting --check
+          PYTHONPATH=src python3 -m dog_machines.safety_hil --check
 
   openscad-cad-validation:
     name: OpenSCAD 3D Models, 2D DXF Plates, Bounds & Fail-Closed Tests

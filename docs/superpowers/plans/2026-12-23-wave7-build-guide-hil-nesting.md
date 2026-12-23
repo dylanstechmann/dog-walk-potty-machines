@@ -1,0 +1,22 @@
+# Wave 7A Implementation Plan — Interactive Godot 4.7.2 Build Guide & Printable Kit Viewer, CNC Stock Sheet Nesting & Deterministic Safety HIL Verification
+
+## Goal
+
+Bridge the Wave 5–6 engineering packs directly into both interactive 3D Godot 4.7.2 exploration and pre-fabrication / safety-logic verification:
+
+1. **CNC Stock Sheet Nesting (`src/dog_machines/sheet_nesting.py`):** Pack all `12` verified `D02` (`36` part instances) and `D05` (`8` part instances) DXF plates onto standard stock sheets with explicit kerf and margin clearances, emitting `machines/{d02,d05}/sheet-nesting.json`, `docs/nesting/{d02,d05}_stock_nesting.svg`, and `docs/D02_D05_STOCK_NESTING.md`.
+2. **Deterministic `1 ms` Safety-State & Fault-Injection HIL Verifier (`src/dog_machines/safety_hil.py`):** Execute an `8`-scenario (`HIL-01`–`HIL-08`) discrete-time (`1 ms`) fault-injection suite tracing `1:1` to `FMEA-D02-01..05`, dual-channel `KSAFE1` welded-contact cross-fault lockout, and `FMEA-D05-01..04`, emitting `machines/safety-hil-report.json`, `docs/manuals/d02_hil_timing_diagram.svg`, and `docs/SAFETY_HIL_VERIFICATION.md`.
+3. **Interactive Godot 4.7.2 Build Guide (`B`) & 8-Part Desktop-FDM Printable Kit Viewer (`P`):** Pack all `8` desktop-FDM binary STLs into `godot/assets/models/printable_stls_kit.glb`, enrich `godot/data/catalog.json` with `build_guide` (`D02` Stages `1–8`, `D05` Stages `1–7`) and `printable_kit`, add `PrintableKitViewer` + `MachineRig.set_build_guide_stage()`, close Wave 6A deferred SVG/badge polish items, extend `headless_verify.gd`, and capture `renders/godot_d02_build_guide.png` and `renders/godot_printable_kit.png`.
+4. **CI & Verification (`12` `--check` Parity Validators):** Wire `sheet_nesting --check` and `safety_hil --check` into `.github/workflows/cad-and-godot-ci.yml`, update `README.md`, complete one fresh-context `pro` whole-branch code review (`8affe1d..HEAD`), fix all Critical & Important findings via RED→GREEN TDD, and verify all 3 GitHub Actions CI jobs pass green on `origin/main`.
+
+## Status Boundary
+
+All stock nesting layouts, deterministic `1 ms` HIL fault-injection waveforms, and interactive Godot views remain strictly analytical concept studies pending owner review (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: "unmeasured"`, `bench_measurements: []`, zero currency strings, zero host paths).
+
+## Review Focus
+
+1. **Zero Nesting Overlap & Real-Contour Margin Bounds (`sheet_nesting.py`):** Every placed DXF instance across all `D02` (`36` instances) and `D05` (`8` instances) stock sheets must preserve `>= kerf_mm` clearance, stay strictly inside `[margin_mm, sheet_w - margin_mm] x [margin_mm, sheet_h - margin_mm]`, and match `dxf-pack.json` plate counts `1:1`.
+2. **Fail-Closed HIL Interlock Independence (`safety_hil.py`):** The discrete-time (`1 ms`) `D02` plant model must guarantee `DOM-ACT == 0.0 V` within `<= 25 ms` regardless of frozen/malicious `MCU1` commands, detect single-channel `OCC1` Ch1/Ch2 welded-contact mismatch (`HIL-06` cross-fault restart lockout), open `TFUSE1` at `<= 40.0 C` with frozen thermistor (`HIL-04`), and reject any tampered `safety-hil-report.json`.
+3. **Clean Multi-Node `printable_stls_kit.glb` Packing (`printable_stls.py`):** Packing all `8` desktop-FDM STLs into `godot/assets/models/printable_stls_kit.glb` must preserve `min_z ~= 0.0 mm`, `0` degenerate triangles, exact `8` named glTF nodes matching `PRINTABLE_PART_NAMES`, zero inter-part platter AABB overlap, and zero regression on `tests/cad/test_printable_stls.py`.
+4. **Mutual Mode Exclusivity & Material Restoration in Godot 4.7.2 (`main.gd`, `machine_rig.gd`, `printable_kit_viewer.gd`):** Switching cleanly between Single Machine, Showroom (`Tab`), Test Rig (`T`), Build Guide (`B`), and Print Kit (`P`) must never leave orphaned ghosted materials, stuck offsets, active wash cycles in Build/Print mode, or invisible dogs when returning to walk mode.
+5. **Zero SVG Label/Box Overlap Across New & Polished Diagrams:** `docs/nesting/{d02,d05}_stock_nesting.svg`, `docs/manuals/d02_hil_timing_diagram.svg`, and polished `docs/manuals/{d02_harness,d05_linkage}_diagram.svg` must validate as well-formed XML with zero overlapping `data-role` bounding boxes and explicit `75 C` DIN / `105 C` UL 1015 rating clarity.

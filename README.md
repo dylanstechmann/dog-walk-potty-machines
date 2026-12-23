@@ -59,9 +59,25 @@ See the full published gate rules and side-by-side comparison in [`docs/HOME_FIT
 |---|---|
 | ![D02 Harness Diagram](docs/manuals/d02_harness_diagram.svg) | ![D05 Linkage Diagram](docs/manuals/d05_linkage_diagram.svg) |
 
-## Interactive Godot 4.7.2 Simulator (Wave 4 Overhaul)
+## Interactive Build Guide, Printable Kit, CNC Stock Nesting & Safety HIL (Wave 7)
 
-Open [`godot/project.godot`](godot/project.godot) in **Godot 4.7+** and press **F5** (compiled `.glb` models from OpenSCAD—including all six `D01`–`D06` machines and `ctp_test_rig.glb`—are tracked in `godot/assets/models/` and loaded directly at runtime via `GLTFDocument`, so the project works immediately after `git clone` with zero pre-cached `.godot/` files).
+- **CNC Stock Sheet Nesting & Material Utilization (`sheet_nesting.py`):** [`docs/D02_D05_STOCK_NESTING.md`](docs/D02_D05_STOCK_NESTING.md) & `machines/{d02,d05}/sheet-nesting.json` pack all `12` verified `D02` (`36` part instances across `7` sheets, including all `29×` `14 mm` POM-C drainage slats on one `1220 × 610 mm` sheet at `76.4%` utilization) and `D05` (`8` instances across `6` sheets) DXF plates with explicit `2.0 mm` laser/waterjet and `6.35 mm` CNC router kerf clearances, `12.0 mm` edge margins, and real DXF-contour vector cut sheets in [`docs/nesting/`](docs/nesting/d02_stock_nesting.svg).
+- **Deterministic `1 ms` Safety-State & Fault-Injection HIL Verifier (`safety_hil.py`):** [`docs/SAFETY_HIL_VERIFICATION.md`](docs/SAFETY_HIL_VERIFICATION.md) & [`machines/safety-hil-report.json`](machines/safety-hil-report.json) execute `8` deterministic `1 ms`-tick fault-injection scenarios (`HIL-01`–`HIL-08`) tracing `1:1` to `FMEA-D02-01..05`, dual-channel `KSAFE1` welded-contact cross-fault lockout (`HIL-06`), and `FMEA-D05-01..04` (`0 W` mechanical lockout & vented copper eddy-brake thermal ceiling), proving non-safety `MCU1` can never bypass `KSAFE1`/`TFUSE1` (`simulation_only: true`, `hardware_status: unmeasured`).
+- **Interactive Godot 4.7.2 Build Guide (`B`) & 8-Part Printable Kit Viewer (`P`):** All `8` desktop-FDM binary STLs are packed into a multi-node PBR platter [`godot/assets/models/printable_stls_kit.glb`](godot/assets/models/printable_stls_kit.glb), and `godot/data/catalog.json` embeds both `D02` (`8`-stage) & `D05` (`7`-stage) build manuals and printable profiles for progressive 3D assembly walkthroughs (`Prev [` / `Next ]`, auto-X-ray chassis for under-deck stages, cyan active highlights, translucent upcoming ghosts) and clickable `250 × 210 × 210 mm` FDM envelope inspection.
+
+| `D02` Interactive Build Guide (`Stage 3/8`, Key `B`) | 8-Part Desktop-FDM Printable Kit (`Key P`) |
+|---|---|
+| ![D02 Build Guide](renders/godot_d02_build_guide.png) | ![Desktop-FDM Printable Kit](renders/godot_printable_kit.png) |
+
+| `D02` Stock Sheet Cut Nesting (`7` Sheets, `36` Parts) | `D05` Stock Sheet Cut Nesting (`6` Sheets, `8` Parts) |
+|---|---|
+| ![D02 Stock Nesting](docs/nesting/d02_stock_nesting.svg) | ![D05 Stock Nesting](docs/nesting/d05_stock_nesting.svg) |
+
+![D02 Deterministic 1 ms Safety HIL Fault-Injection Waveforms](docs/manuals/d02_hil_timing_diagram.svg)
+
+## Interactive Godot 4.7.2 Simulator (Waves 4 & 7)
+
+Open [`godot/project.godot`](godot/project.godot) in **Godot 4.7+** and press **F5** (compiled `.glb` models from OpenSCAD—including all six `D01`–`D06` machines, `ctp_test_rig.glb`, and `printable_stls_kit.glb`—are tracked in `godot/assets/models/` and loaded directly at runtime via `GLTFDocument`, so the project works immediately after `git clone` with zero pre-cached `.godot/` files).
 
 | Flagship `D02` Articulated Walk & Sparklines | `D02` Clickable BOM/STO Subassembly Inspector | `CTP-01`–`CTP-06` Bench Rig Seated on `D02` |
 |---|---|---|
@@ -71,8 +87,10 @@ Open [`godot/project.godot`](godot/project.godot) in **Godot 4.7+** and press **
 |---|---|
 | ![D02 Exploded](renders/godot_d02_exploded.png) | ![D03 Warning](renders/godot_d03_large_warning.png) |
 
-**Interactive Controls & Wave 4 Features:**
+**Interactive Controls & Simulator Features:**
 - **Keys `1`–`6` / Left Panel:** Switch between `D01`–`D06`; press **`Tab`** (or click **Showroom (Tab)**) to compare all six OpenSCAD assemblies side by side.
+- **Interactive Build Guide (`B`, `[` / `]`):** Step progressively through `D02` (Stages `1–8`) and `D05` (Stages `1–7`), with cyan-highlighted active subassemblies, auto-X-ray chassis for under-deck assembly stages, solid completed assemblies, translucent blueprint-ghosted upcoming parts, and synced `FJ-*` torques, `TS-*` tolerances, DXFs, STLs, and numbered shop steps.
+- **Interactive Desktop-FDM Printable Kit (`P`):** Inspect all `8` desktop-FDM parts in `printable_stls_kit.glb` seated at `Z = 0` inside a live `250 × 210 × 210 mm` build-volume wireframe cage; click any part to highlight it, slide the FDM envelope around it, and view material, print profile, `0` degenerate triangles, and FDM-vs-CNC fit notes.
 - **Interactive `CTP-01`–`CTP-06` Bench Test-Rig Mode (`T`):** Load `ctp_test_rig.glb` directly in Godot in **6-Part Kit**, **Fit on D02**, or **Fit on D05** overlay layouts (seating the `420 × 360 mm` 4-paw occupancy & proof-load ballast cradle onto the live walking deck with zero live dogs and the 5 remaining fixtures staged beside the unit).
 - **Clickable 3D Subassembly & Fixture BOM/STO Inspector (`Left-Click` / `Esc`):** Click any 3D subassembly on `D01`–`D06` (or any `CTP` fixture in Test-Rig mode) to highlight it in cyan and inspect its reconciled Sub-BOM mass, component breakdown, DXF plate references (`D02`/`D05`), zero-software Hardware-STO cutoff path, and `CTP-01`–`CTP-06` protocol links (`Esc` or empty click clears).
 - **Articulated 4-Leg Canine Rig & Dog Size Envelopes:** Switch between `Small (~8 kg)`, `Medium (~22 kg)`, and `Large (~38 kg)`—drives a dynamically scaled 4-leg articulated dog rig (diagonal trot gait on `WALK`, rear-squat relief posture on `POTTY_PAUSE`, smooth deck exit on unoccupied wash phases; transitions cleanly to the rigid OpenSCAD `dog_proxy` above `20%` Exploded View) plus color-coded clearance wireframes (green = pass, red = explicit overflow alert such as `Large` on compact `D03`).
@@ -86,10 +104,10 @@ Open [`godot/project.godot`](godot/project.godot) in **Godot 4.7+** and press **
 All Python scripts use strictly **stock Python 3.11+ stdlib** (zero third-party pip dependencies):
 
 ```bash
-# 1. Zero-dependency Python unit tests (schemas, envelopes, STL->GLB, sub-BOMs, safety schematics, bench packs)
+# 1. Zero-dependency Python unit tests (schemas, envelopes, STL->GLB, sub-BOMs, safety schematics, bench packs, nesting & HIL)
 PYTHONPATH=src python3 -m unittest discover -s tests/unit -v
 
-# 2. Validate all 10 parity & schema ledgers (profiles, Home-Fit, sub-BOMs, safety, DXFs, bench packs, rig, printables, intake & build manuals)
+# 2. Validate all 12 parity & schema ledgers (profiles, Home-Fit, sub-BOMs, safety, DXFs, bench packs, rig, printables, intake, build manuals, stock nesting & safety HIL)
 PYTHONPATH=src python3 -m dog_machines.ledger --check
 PYTHONPATH=src python3 -m dog_machines.home_fit --check
 PYTHONPATH=src python3 -m dog_machines.sub_bom --check
@@ -100,6 +118,8 @@ PYTHONPATH=src python3 -m dog_machines.test_rig --check
 PYTHONPATH=src python3 -m dog_machines.printable_stls --check
 PYTHONPATH=src python3 -m dog_machines.bench_intake --check
 PYTHONPATH=src python3 -m dog_machines.build_manual --check
+PYTHONPATH=src python3 -m dog_machines.sheet_nesting --check
+PYTHONPATH=src python3 -m dog_machines.safety_hil --check
 
 # 3. Recompile OpenSCAD 3D models, 12 2D DXF plates, 6 CTP fixtures & 8 FDM printables and run non-mutating CAD tests
 PYTHONPATH=src python3 -m dog_machines.scad_pipeline --machine all --render-png
