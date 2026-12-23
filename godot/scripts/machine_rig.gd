@@ -48,6 +48,7 @@ var _orig_part_mats: Dictionary = {}  # part_name -> Dictionary(MeshInstance3D -
 
 var _envelope_box: MeshInstance3D = null
 var _tier_plaque: Label3D = null
+var _d03_struts: Array[MeshInstance3D] = []
 
 var _exploded_amount: float = 0.0
 var _cutaway_enabled: bool = false
@@ -99,6 +100,7 @@ func load_machine(data: Dictionary, envelopes: Dictionary) -> bool:
 	add_child(_dog_anim)
 
 	_cache_part_materials()
+	_build_d03_struts()
 	_build_envelope_wireframe()
 	_build_tier_plaque()
 	set_dog_size(current_dog_size_id)
@@ -119,6 +121,10 @@ func _clear_existing() -> void:
 	if _tier_plaque != null:
 		_tier_plaque.queue_free()
 		_tier_plaque = null
+	for st in _d03_struts:
+		if is_instance_valid(st):
+			st.queue_free()
+	_d03_struts.clear()
 	_parts.clear()
 	_base_pos.clear()
 	_base_rot.clear()
@@ -197,6 +203,53 @@ func _collect_mesh_instances(node: Node) -> Array[MeshInstance3D]:
 	for child in node.get_children():
 		out.append_array(_collect_mesh_instances(child))
 	return out
+
+
+func _build_d03_struts() -> void:
+	if str(machine_data.get("machine_id", "")) != "d03":
+		return
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.20, 0.24, 0.30, 1.0)
+	mat.metallic = 0.65
+	mat.roughness = 0.32
+	for i in range(2):
+		var mi := MeshInstance3D.new()
+		mi.name = "D03GasStrut_%d" % i
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.0065
+		cyl.bottom_radius = 0.0065
+		cyl.height = 1.0
+		cyl.radial_segments = 14
+		mi.mesh = cyl
+		mi.material_override = mat
+		add_child(mi)
+		_d03_struts.append(mi)
+
+
+func _update_d03_struts() -> void:
+	if _d03_struts.size() != 2 or not _parts.has("belt"):
+		return
+	var show_struts: bool = _exploded_amount < 0.15
+	if _build_guide_active:
+		show_struts = ("belt" in _bg_active_parts) or ("belt" in _bg_completed_parts)
+	var belt_node: Node3D = _parts["belt"]
+	var sides := [-0.320, 0.320]
+	for i in range(2):
+		var strut: MeshInstance3D = _d03_struts[i]
+		strut.visible = show_struts
+		if not show_struts:
+			continue
+		var sz: float = sides[i]
+		var p_cab := Vector3(-0.354, 0.560, sz)
+		var p_deck: Vector3 = belt_node.transform * Vector3(0.100, 0.024, sz)
+		var diff := p_deck - p_cab
+		var dist := diff.length()
+		if dist > 0.01:
+			var up_axis := diff / dist
+			var side_x := up_axis.cross(Vector3(0.0, 0.0, 1.0)).normalized()
+			var side_z := side_x.cross(up_axis).normalized()
+			strut.transform = Transform3D(Basis(side_x, up_axis, side_z), (p_cab + p_deck) * 0.5)
+			strut.scale = Vector3(1.0, dist, 1.0)
 
 
 func _build_tier_plaque() -> void:
@@ -604,12 +657,12 @@ func _apply_part_transforms(ctrl: CycleControllerScript = null) -> void:
 		else:
 			if mid == "d03" and _fold_amount > 0.001:
 				if part_name == "belt":
-					# Hinge pivot at (-86, 0, 152) mm: +88 deg around +Z folds walking deck cleanly upright
+					# Hinge pivot at (-58, 0, 152) mm (28 mm from rear rail edge): +88 deg folds deck cleanly upright
 					dyn_rot.z += deg_to_rad(88.0) * _fold_amount
 				elif part_name == "safety_guard":
-					# Telescoping side splash wings retract cleanly into rear potty-dock channel
+					# Telescoping side splash wings retract to 0.30x (X=-350..-128), clearing folded belt by +24 mm
 					var bs: Vector3 = _base_scale[part_name]
-					n3.scale = Vector3(bs.x * lerpf(1.0, 0.36, _fold_amount), bs.y, bs.z)
+					n3.scale = Vector3(bs.x * lerpf(1.0, 0.30, _fold_amount), bs.y, bs.z)
 			if ctrl != null:
 				match part_name:
 					"belt":
@@ -637,3 +690,4 @@ func _apply_part_transforms(ctrl: CycleControllerScript = null) -> void:
 
 		n3.position = bp + eo + dyn_pos
 		n3.rotation = br + dyn_rot
+	_update_d03_struts()

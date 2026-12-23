@@ -188,7 +188,7 @@ func _recompute_outputs(dt: float) -> void:
 		scraper_active = false
 		gate_open = false
 		interlock_blocked = true
-		interlock_reason = "STOW1 FOLD INTERLOCK: Deck stowed (280 mm depth) — KSAFE1 open, actuators 0 W"
+		interlock_reason = "STOW1 FOLD INTERLOCK: Deck stowed (+88 deg; 280 mm cabinet / 757 mm base) — KSAFE1 open, actuators 0 W"
 		_update_odor(dt, seal_leak * 0.25, 0.0, purge_rate, false)
 		_update_power()
 		return

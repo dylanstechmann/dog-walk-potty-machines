@@ -120,6 +120,8 @@ class TestSafetyHil(unittest.TestCase):
         self.assertEqual(m9["post_drop_mist_power_w"], 0.0)
         m10 = by_id["HIL-10"]["measured_sim_metrics"]
         self.assertLessEqual(m10["sto_drop_time_ms"], 25.0)
+        self.assertGreaterEqual(m10.get("final_fold_angle_deg", 0.0), 87.5)
+        self.assertGreaterEqual(m10["peak_fold_rate_deg_s"], 30.0)
         self.assertLessEqual(m10["peak_fold_rate_deg_s"], 45.0)
         self.assertEqual(m10["post_drop_mist_power_w"], 0.0)
         m11 = by_id["HIL-11"]["measured_sim_metrics"]

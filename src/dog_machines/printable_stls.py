@@ -256,21 +256,25 @@ PRINTABLE_PART_SPECS: tuple[PrintablePartSpec, ...] = (
 PRINTABLE_PART_NAMES: tuple[str, ...] = tuple(s.part_name for s in PRINTABLE_PART_SPECS)
 
 
+def _canonical_mesh_signature(mesh: Any) -> list[tuple[tuple[int, int, int], ...]]:
+    """Order-independent canonical triangle signature at 0.001 mm vertex resolution."""
+    tris = [
+        tuple(sorted((round(v[0] * 1000), round(v[1] * 1000), round(v[2] * 1000)) for v in tri))
+        for tri in mesh.triangles
+    ]
+    tris.sort()
+    return tris
+
+
 def _stl_geometry_matches(existing_stl: Path, candidate_stl: Path) -> bool:
-    """Return True if candidate STL has identical size, triangle count, and 0.001 mm bounds."""
+    """Return True iff candidate STL has identical size and order-independent triangle geometry (0.001 mm)."""
     if not existing_stl.exists() or existing_stl.stat().st_size != candidate_stl.stat().st_size:
         return False
     old_mesh = parse_binary_stl(existing_stl)
     new_mesh = parse_binary_stl(candidate_stl)
     if len(old_mesh.triangles) != len(new_mesh.triangles):
         return False
-    for a, b in zip(
-        (*old_mesh.bounds_min_mm, *old_mesh.bounds_max_mm),
-        (*new_mesh.bounds_min_mm, *new_mesh.bounds_max_mm),
-    ):
-        if abs(a - b) > 1e-3:
-            return False
-    return count_degenerate_triangles(old_mesh) == count_degenerate_triangles(new_mesh)
+    return _canonical_mesh_signature(old_mesh) == _canonical_mesh_signature(new_mesh)
 
 
 def export_printable_stl(

@@ -50,7 +50,7 @@ PYTHONPATH=src python3 -m dog_machines.bench_intake --check
 | **CTP-02** | `nogo_4mm_probe_blocked` | `bool_true` | `True` | `bool` | 4.0 mm paw-pinch no-go blade rejected across all gaps |
 | **CTP-02** | `roller_apron_probe_blocked` | `bool_true` | `True` | `bool` | 12 mm roller-apron probe blocked at front/rear pinch points |
 | **CTP-03** | `stow_interlock_drop_ms` | `max` | `25.0` | `ms` | STOW1 positive-opening NC switch drop time on deck unlatch/lift |
-| **CTP-03** | `damped_fold_rate_deg_s` | `max` | `45.0` | `deg/s` | Peak hydraulic-damped gas-strut deck lowering angular velocity |
+| **CTP-03** | `damped_fold_rate_deg_s` | `max` | `45.0` | `deg/s` | Peak hydraulic-damped gas-strut fold-lift / lowering angular velocity |
 | **CTP-03** | `unintended_drop_zero` | `bool_true` | `True` | `bool` | Zero uncontrolled deck drop or crush on unlatch / mains loss |
 | **CTP-04** | `thermal_cutoff_trip_c` | `max` | `40.0` | `C` | Series mechanical bimetallic TFUSE1 cutoff trip temperature |
 | **CTP-04** | `splash_test_volume_ml` | `min` | `500.0` | `mL` | Calibrated funnel saline splash volume poured over relief grate |

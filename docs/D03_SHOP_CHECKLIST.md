@@ -47,7 +47,7 @@
 | Check | Metric ID | Rule & Limit | Unit | Measured Value | Pass/Fail |
 |---|---|---|---|---|---|
 | `[ ]` | `stow_interlock_drop_ms` (STOW1 positive-opening NC switch drop time on deck unlatch/lift) | `max` `25.0` | `ms` | `________` | `[ ] P / [ ] F` |
-| `[ ]` | `damped_fold_rate_deg_s` (Peak hydraulic-damped gas-strut deck lowering angular velocity) | `max` `45.0` | `deg/s` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `damped_fold_rate_deg_s` (Peak hydraulic-damped gas-strut fold-lift / lowering angular velocity) | `max` `45.0` | `deg/s` | `________` | `[ ] P / [ ] F` |
 | `[ ]` | `unintended_drop_zero` (Zero uncontrolled deck drop or crush on unlatch / mains loss) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
 
 ### [ ] CTP-04: 40 C Thermal Cutoff & Splash Barrier Proof

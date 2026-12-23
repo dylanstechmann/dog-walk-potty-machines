@@ -9,7 +9,7 @@ D03,cots_fastener,COTS-D03-01,M8x75 structural wood-stud lag bolts + washers (Fr
 D03,cots_fastener,COTS-D03-02,10 mm gas-strut ball-stud pins + retaining clips,cots_unmodeled,,4,false,sub-bom.json,unmeasured
 D03,cots_fastener,COTS-D03-03,12 mm hardened deck pivot shaft + flanged bronze sleeve bushings,cots_unmodeled,,2,false,sub-bom.json,unmeasured
 D03,cots_fastener,COTS-D03-04,Positive mechanical floor-latch detent + stow-interlock NC limit switch,cots_unmodeled,,2,false,sub-bom.json,unmeasured
-D03,joint_torque_spec,FJ-D03-01,Twin 6 mm 6061-T6 French cleats to 16 in (406.4 mm) wall studs,M8x75 structural wood-stud lag bolts + fender washers,,8,false,14.0,unmeasured
+D03,joint_torque_spec,FJ-D03-01,Twin 6 mm 6061-T6 French cleats to 16 in (406.4 mm) wall studs (8x total; critical 4 upper bolts evaluated),M8x75 structural wood-stud lag bolts + fender washers,,8,false,14.0,unmeasured
 D03,joint_torque_spec,FJ-D03-02,Hinged fold-deck side rails & Ø12 mm hardened pivot shaft gussets,M8x30 ISO 7380 A4-70 stainless + nyloc nuts,,4,false,12.0,unmeasured
 D03,joint_torque_spec,FJ-D03-03,Twin 220 N hydraulic-damped gas-strut ball-stud mounts,M8 hardened gas-strut ball studs + A4 flanged locknuts,,4,false,10.0,unmeasured
 D03,joint_torque_spec,FJ-D03-04,18 mm sealed Baltic birch wall cabinet carcass & upper carbon tower,M6x20 ISO 7380 A4-70 + brass threaded wood inserts,,8,false,5.5,unmeasured

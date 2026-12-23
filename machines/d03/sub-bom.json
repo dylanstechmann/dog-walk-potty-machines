@@ -41,7 +41,7 @@
         },
         {
           "name": "fold_down_deck_side_rails_and_legs",
-          "scad_part": "frame",
+          "scad_part": "belt",
           "material": "aluminum_6061_t6",
           "qty": 1,
           "unit_mass_kg": 7.6,

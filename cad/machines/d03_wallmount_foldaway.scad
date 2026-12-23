@@ -34,7 +34,7 @@ module d03_frame() {
         rotate([0, 0, 180])
             carbon_plenum_housing(box_x = 150, box_y = 330, box_z = 310, port_r = 102);
 
-    // Stationary rear potty-dock side rails (X = -360..-88 -> cleanly stops behind X = -86 mm hinge!)
+    // Stationary rear potty-dock side rails (X = -360..-88 -> cleanly stops behind X = -86 mm rail split)
     for (sy = [-1, 1]) {
         translate([-224, sy * (W / 2 - 28), DECK_Z - 38])
             cube([272, 44, 72], center = true);
@@ -42,8 +42,9 @@ module d03_frame() {
         foot_pad([-112, sy * (W / 2 - 40)], 22, 24);
         translate([-112, sy * (W / 2 - 36), 24])
             extrusion_beam_z(DECK_Z - 60, 28);
-        // Twin angled damped gas struts connecting cabinet to stationary hinge-gusset upper mount
-        capsule([-360, sy * (W / 2 - 34), 640], [-102, sy * (W / 2 - 34), DECK_Z - 6], 11, 9);
+        // Outboard upper cabinet gas-strut ball-stud clevis (|Y| = 320 mm, clears splash wings [292..312])
+        translate([-354, sy * 320, 560])
+            cube([14, 14, 24], center = true);
     }
 
     // Stationary rear slotted relief grate clearly forward of cabinet face (X = -340..-140)
@@ -52,19 +53,22 @@ module d03_frame() {
 }
 
 module d03_belt() {
-    // Hinged 726 mm fold-away walking deck assembly (X = -86..+640, pivoting at X = -86, Z = 152 mm)
-    // Clears wash_bar (-140..-100) and potty_gate (-268..-212) with zero overlap
+    // Hinged 726 mm fold-away walking deck assembly (X = -86..+640, pivoting at X = -58, Z = 152 mm — 28 mm from rear edge matching DXF)
+    // Clears wash_bar (-183..-117) across the entire 0..88 deg fold sweep with zero overlap
     for (sy = [-1, 1]) {
         // 726 x 72 mm fold-deck side rail matching d03_fold_deck_side_rail.dxf
         translate([277, sy * (W / 2 - 28), DECK_Z - 38])
             cube([726, 44, 72], center = true);
+        // Outboard deck gas-strut ball-stud clevis ahead of hinge (|Y| = 320 mm, clears splash wings [292..312])
+        translate([42, sy * 320, DECK_Z - 14])
+            cube([16, 14, 20], center = true);
         // Front flip-down support legs & feet that fold cleanly upright with the deck
         foot_pad([590, sy * (W / 2 - 40)], 24, 24);
         translate([590, sy * (W / 2 - 36), 24])
             extrusion_beam_z(DECK_Z - 60, 32);
     }
-    // Ø12 mm hardened deck hinge pivot shaft seated flush inside the X = -86 mm rail rear face
-    translate([-80, 0, DECK_Z - 38])
+    // Ø12 mm hardened deck hinge pivot shaft aligned 1:1 with DXF bore (28 mm from -86 rear edge -> X = -58, Z = 152 mm)
+    translate([-58, 0, DECK_Z - 38])
         rotate([90, 0, 0])
             cylinder(h = W - 12, r = 6, center = true);
     // Front deck crossbar bumper
@@ -87,7 +91,8 @@ module d03_waste_drawer() {
 }
 
 module d03_wash_bar() {
-    translate([-120, 0, 0])
+    // Recessed 30 mm rearward (X = -183..-117) so hinged belt clears wash_bar by >= 13 mm across 0..88 deg sweep
+    translate([-150, 0, 0])
         wash_and_airknife_bar(wid_y = INNER_W - 24, z_center = 168);
 }
 
@@ -120,6 +125,11 @@ else if (part == "safety_guard") d03_safety_guard();
 else if (part == "dog_proxy") d03_dog_proxy();
 else if (part == "assembly") {
     color([0.28, 0.32, 0.37]) d03_frame();
+    // Deployed outboard damped gas struts (|Y| = 320 mm, zero splash-wing penetration)
+    color([0.18, 0.22, 0.27])
+        for (sy = [-1, 1]) {
+            capsule([-354, sy * 320, 560], [42, sy * 320, DECK_Z - 14], 7, 5.5);
+        }
     color([0.14, 0.16, 0.18]) translate([0, 0, 150 * exploded]) d03_belt();
     color([0.64, 0.70, 0.75]) translate([-100 * exploded, 0, 60 * exploded]) d03_potty_gate();
     color([0.22, 0.56, 0.52]) translate([0, -280 * exploded, 0]) d03_waste_drawer();

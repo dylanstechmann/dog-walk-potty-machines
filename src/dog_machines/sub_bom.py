@@ -130,7 +130,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         "parts": {
             "fabricated_structural": [
                 {"name": "wall_mount_french_cleat_cabinet", "scad_part": "frame", "material": "aluminum_birch_composite", "qty": 1, "unit_mass_kg": 11.7, "moving": False, "description": "280 mm deep wall-stud French-cleat vertical cabinet with upper carbon scrubber bay"},
-                {"name": "fold_down_deck_side_rails_and_legs", "scad_part": "frame", "material": "aluminum_6061_t6", "qty": 1, "unit_mass_kg": 7.6, "moving": True, "description": "Hinged fold-down slat-deck side rails and flip-down front leveling legs"},
+                {"name": "fold_down_deck_side_rails_and_legs", "scad_part": "belt", "material": "aluminum_6061_t6", "qty": 1, "unit_mass_kg": 7.6, "moving": True, "description": "Hinged fold-down slat-deck side rails and flip-down front leveling legs"},
                 {"name": "rear_slotted_potty_grate_compact", "scad_part": "frame", "material": "stainless_304", "qty": 1, "unit_mass_kg": 2.6, "moving": False, "description": "Compact 200 mm stainless relief grate positioned cleanly ahead of cabinet face"},
                 {"name": "upper_cabinet_carbon_housing", "scad_part": "frame", "material": "aluminum_5052", "qty": 1, "unit_mass_kg": 2.4, "moving": False, "description": "Recessed vertical carbon scrubber housing inside upper wall cabinet"},
             ],

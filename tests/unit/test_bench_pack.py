@@ -144,8 +144,14 @@ class TestBenchPack(unittest.TestCase):
         self.assertLessEqual(d03_drv["concurrent_peak_power_w"], 192.0)
         self.assertEqual(d03_drv["wall_stud_spacing_mm"], 406.4)
         self.assertGreaterEqual(d03_drv["wall_stud_pullout_sf"], 4.0)
+        self.assertGreaterEqual(d03_drv["damped_fold_angular_rate_deg_s"], 35.0)
         self.assertLessEqual(d03_drv["damped_fold_angular_rate_deg_s"], 45.0)
         self.assertEqual(d03_drv["thermal_cutoff_c"], 40.0)
+        # Wave 8 review Important #3 & Critical #1 honest engineering checks
+        d03_rec_slat = [o for o in d03["structural_analysis"]["slat_bending_screening"] if o["verdict"] == "RECOMMENDED"][0]
+        self.assertNotIn("< 0.25 mm", d03_rec_slat["rationale"])
+        self.assertIn("Cabinet", d03["tolerance_stackups"][5]["title"])
+        self.assertGreaterEqual(d03["fastener_joints"][0]["per_bolt_load_n"], 190.0)
         d03_od = d03["odor_and_airflow_screening"]
         self.assertEqual(d03_od["active_fan_cfm"], 40.0)
         self.assertGreaterEqual(d03_od["inward_face_velocity_mps"], 0.25)

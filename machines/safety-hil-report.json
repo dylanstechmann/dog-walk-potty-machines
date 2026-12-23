@@ -1295,14 +1295,15 @@
       "machine_id": "d03",
       "fmea_ref": "FMEA-D03-05",
       "ctp_ref": "CTP-03",
-      "title": "D03 Mid-Rinse Deck Unlatch (STOW1 Hardware-STO + STRUT1 Damped Fold)",
-      "fault_injected": "Hinged walking deck unlatched & folded upward mid-rinse at t=20 ms",
-      "expected_safe_behavior": "Positive-opening STOW1 drops KSAFE1 <= 25 ms (0 W mist) while twin damped struts limit fold rate <= 45 deg/s",
+      "title": "D03 Mid-Rinse Deck Unlatch (STOW1 Hardware-STO + STRUT1 Full 88 deg Damped Lift)",
+      "fault_injected": "Hinged walking deck unlatched & lifted through full 88 deg stow stroke mid-rinse at t=20 ms",
+      "expected_safe_behavior": "Positive-opening STOW1 drops KSAFE1 <= 25 ms (0 W mist) while twin damped struts limit full-stroke fold rate <= 45 deg/s",
       "measured_sim_metrics": {
         "sto_drop_time_ms": 14.0,
         "dom_act_residual_v": 0.0,
         "post_drop_mist_power_w": 0.0,
-        "peak_fold_rate_deg_s": 13.55
+        "final_fold_angle_deg": 88.0,
+        "peak_fold_rate_deg_s": 39.43
       },
       "passed": true,
       "hardware_status": "unmeasured",
@@ -1495,6 +1496,156 @@
         {
           "t_s": 3.5,
           "fold_rate_deg_s": 13.55,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 3.6,
+          "fold_rate_deg_s": 13.99,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 3.7,
+          "fold_rate_deg_s": 14.46,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 3.8,
+          "fold_rate_deg_s": 14.96,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 3.9,
+          "fold_rate_deg_s": 15.5,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 4.0,
+          "fold_rate_deg_s": 16.07,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 4.1,
+          "fold_rate_deg_s": 16.69,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 4.2,
+          "fold_rate_deg_s": 17.35,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 4.3,
+          "fold_rate_deg_s": 18.06,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 4.4,
+          "fold_rate_deg_s": 18.83,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 4.5,
+          "fold_rate_deg_s": 19.65,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 4.6,
+          "fold_rate_deg_s": 20.53,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 4.7,
+          "fold_rate_deg_s": 21.47,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 4.8,
+          "fold_rate_deg_s": 22.49,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 4.9,
+          "fold_rate_deg_s": 23.59,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 5.0,
+          "fold_rate_deg_s": 24.77,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 5.1,
+          "fold_rate_deg_s": 26.04,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 5.2,
+          "fold_rate_deg_s": 27.4,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 5.3,
+          "fold_rate_deg_s": 28.87,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 5.4,
+          "fold_rate_deg_s": 30.45,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 5.5,
+          "fold_rate_deg_s": 32.15,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 5.6,
+          "fold_rate_deg_s": 33.97,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 5.7,
+          "fold_rate_deg_s": 35.92,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 5.8,
+          "fold_rate_deg_s": 38.01,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 5.9,
+          "fold_rate_deg_s": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 6.0,
+          "fold_rate_deg_s": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 6.1,
+          "fold_rate_deg_s": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 6.2,
+          "fold_rate_deg_s": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 6.3,
+          "fold_rate_deg_s": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 6.4,
+          "fold_rate_deg_s": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 6.5,
+          "fold_rate_deg_s": 0.0,
           "dom_act_v": 0.0
         }
       ]

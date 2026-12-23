@@ -45,6 +45,10 @@ class TestSubBom(unittest.TestCase):
             self.assertGreaterEqual(len(bom["assembly_sequence"]), 4)
             self.assertTrue(bom["serviceability_notes"].strip())
 
+        # Wave 8 review Important #4: D03 hinged deck rails & legs live on scad_part='belt'
+        d03_struct = {p["name"]: p for p in boms["d03"]["groups"]["fabricated_structural"]["parts"]}
+        self.assertEqual(d03_struct["fold_down_deck_side_rails_and_legs"]["scad_part"], "belt")
+
     def test_rejects_cad_modeled_fastener_mass_drift_and_currency(self) -> None:
         profiles = validate_all_profiles(REPO_ROOT)
         base = build_sub_bom("d02", profiles["d02"])

@@ -251,7 +251,7 @@
     },
     {
       "stack_id": "TS-D03-06",
-      "title": "Stowed Hallway Wall Projection Margin vs 280 mm Target Envelope",
+      "title": "Upper Wall Cabinet Carcass Depth Margin vs 280 mm Target Envelope",
       "nominal_mm": 12.0,
       "wc_half_band_mm": 2.8,
       "rss_half_band_mm": 2.0591,
@@ -274,7 +274,7 @@
           "sign": 1,
           "nominal_mm": 280.0,
           "tol_mm": 0.0,
-          "source": "D03 apartment hallway 280 mm stowed target"
+          "source": "D03 upper wall-cabinet 280 mm depth target"
         },
         {
           "name": "cabinet_side_depth",
@@ -291,7 +291,7 @@
           "source": "6 mm cleat + recessed latch handle"
         }
       ],
-      "mitigation": "268.0 mm nominal stowed projection leaves +12.0 mm clearance (+9.2 mm WC) inside the 280 mm hallway depth budget.",
+      "mitigation": "268.0 mm nominal upper cabinet depth leaves +12.0 mm clearance (+9.2 mm WC) inside the 280 mm doorway/cabinet target; stationary lower potty dock + folded upright deck projects 642 mm at rail face (757 mm over rigid front legs vs 1280 mm deployed, saving 523 mm floor span).",
       "hardware_status": "unmeasured"
     }
   ],
@@ -324,7 +324,7 @@
         "analytical_sf": 4.45,
         "midspan_deflection_mm": 0.818,
         "verdict": "RECOMMENDED",
-        "rationale": "Compact 220 mm clear span holds bending stress below 14 MPa (SF > 4.4x) and midspan sag < 0.25 mm for <= 26 kg small/medium dogs.",
+        "rationale": "Compact 220 mm clear span holds bending stress below 14 MPa (SF > 4.4x) and midspan sag to 0.82 mm (< 1.0 mm) for <= 26 kg small/medium dogs.",
         "hardware_status": "unmeasured"
       }
     ],
@@ -370,18 +370,22 @@
     "wall_stud_pullout_sf": 11.6,
     "hinged_deck_gravity_torque_nm": 63.55,
     "twin_gas_strut_assist_torque_nm": 79.2,
-    "damped_fold_angular_rate_deg_s": 28.0,
+    "damped_fold_angular_rate_deg_s": 39.5,
     "max_allowed_fold_rate_deg_s": 45.0,
+    "upper_cabinet_depth_mm": 280.0,
+    "folded_deck_face_projection_mm": 642.0,
+    "folded_rigid_legs_projection_mm": 757.0,
+    "cantilever_envelope_note": "Wall-cleat overturning check conservatively assumes zero floor-leg reaction (0.78 m proof load, 0.62 m deck mass) and sizes critical 4 upper bolts for 766.0 N combined pullout+shear (9.7x SF; 11.6x pure pullout).",
     "psu_screening": [
       {
         "option_id": "drywall_toggle_anchors_only",
         "verdict": "REJECTED",
-        "rationale": "Hollow-wall drywall anchors cannot safely carry 637 N upper-cleat overturning tension during 39 kg proof loading; wood-stud French-cleat lag mounting is mandatory."
+        "rationale": "Hollow-wall drywall anchors cannot safely carry 636 N upper-cleat overturning tension during 39 kg proof loading; wood-stud French-cleat lag mounting is mandatory."
       },
       {
         "option_id": "dual_16in_stud_french_cleats_plus_192w_selv",
         "verdict": "RECOMMENDED",
-        "rationale": "8x M8x75 lag bolts across two 406.4 mm (16 in) wood studs (11.6x analytical pullout SF) + twin 220 N hydraulic-damped struts + 24 V 8 A IEC Class II SELV PSU with OCC1/STOW1 Hardware-STO."
+        "rationale": "8x M8x75 lag bolts across two 406.4 mm (16 in) wood studs (critical 4 upper bolts: 11.6x pullout SF, 9.7x combined SF under zero-floor-leg cantilever check) + twin 220 N hydraulic-damped struts (39.5 deg/s full-stroke peak <= 45 deg/s) + 24 V 8 A IEC Class II SELV PSU with OCC1/STOW1 Hardware-STO."
       }
     ],
     "hardware_status": "unmeasured"
@@ -420,13 +424,13 @@
   "fastener_joints": [
     {
       "joint_id": "FJ-D03-01",
-      "location": "Twin 6 mm 6061-T6 French cleats to 16 in (406.4 mm) wall studs",
+      "location": "Twin 6 mm 6061-T6 French cleats to 16 in (406.4 mm) wall studs (8x total; critical 4 upper bolts evaluated)",
       "fastener_callout": "M8x75 structural wood-stud lag bolts + fender washers",
       "qty": 8,
-      "governing_load_n": 1489.4,
-      "per_bolt_load_n": 186.2,
+      "governing_load_n": 1532.0,
+      "per_bolt_load_n": 191.5,
       "per_bolt_limiting_capacity_n": 1850.0,
-      "analytical_proof_sf": 9.9,
+      "analytical_proof_sf": 9.7,
       "recommended_torque_nm": 14.0,
       "hardware_status": "unmeasured"
     },
@@ -481,7 +485,7 @@
   ],
   "cad_to_prototype_redlines": [
     "Wall-stud verification required: D03 French cleats MUST anchor into solid 16 in (406.4 mm) structural wood studs or masonry anchors\u2014never hollow drywall.",
-    "Hinged deck pivot split at X = -86 mm separates folding 726 mm slat deck cleanly ahead of the stationary rear potty dock (X = -340..-100 mm).",
+    "Hinged deck pivot aligned 1:1 at X = -58, Z = 152 mm (28 mm from -86 mm rail rear edge matching d03_fold_deck_side_rail.dxf); wash_bar recessed to X = -150 mm clears 0..88 deg fold sweep; upper wall cabinet is 280 mm deep while stationary rear potty dock + folded deck projects 642 mm (757 mm over rigid front legs vs 1280 mm deployed).",
     "Explicit small/medium canine cap (<= 26 kg, <= 1000 mm deck): large_38kg remains strictly out of envelope."
   ],
   "rev_b_redline_closures": [
@@ -494,7 +498,7 @@
     {
       "redline_id": "RL-D03-02",
       "status": "closed_in_rev_c_cad_and_dxf",
-      "summary": "Hinged 726 mm fold-deck side rail (\u00d812 mm hinge bore, 540 mm roller spacing, gas-strut boss) aligned 1:1 with 3D fold pivot at X = -86 mm.",
+      "summary": "Hinged 726 mm fold-deck side rail (\u00d812 mm hinge bore 28 mm from rear edge -> X=-58, Z=152 mm) aligned 1:1 with 3D fold pivot and outboard |Y|=320 mm gas-strut clevises.",
       "artifact_ref": "cad/machines/d03_wallmount_foldaway.scad"
     },
     {

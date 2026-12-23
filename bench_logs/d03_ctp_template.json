@@ -114,7 +114,7 @@
         },
         {
           "metric_id": "damped_fold_rate_deg_s",
-          "label": "Peak hydraulic-damped gas-strut deck lowering angular velocity",
+          "label": "Peak hydraulic-damped gas-strut fold-lift / lowering angular velocity",
           "kind": "max",
           "unit": "deg/s",
           "limit": 45.0,

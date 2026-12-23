@@ -618,8 +618,8 @@
       "net_id": "NET-D03-PASS",
       "from_component": "STOW1",
       "to_component": "STRUT1",
-      "mechanism": "Twin 220 N hydraulic-damped gas struts mounted on M8 ball studs across the \u00d812 mm hardened deck pivot shaft at X=-86, Z=152 mm",
-      "preload_or_clearance": "0.015..0.065 mm bronze bushing running fit; 79.2 Nm strut assist governs fold angular rate <= 45 deg/s (28 deg/s nominal)",
+      "mechanism": "Twin 220 N hydraulic-damped gas struts mounted outboard on M8 ball studs (|Y|=320 mm, clear of splash wings) across the \u00d812 mm hardened deck pivot shaft at X=-58, Z=152 mm (28 mm from rail rear edge matching DXF)",
+      "preload_or_clearance": "0.015..0.065 mm bronze bushing running fit; 79.2 Nm strut assist governs full 88 deg fold-lift / lowering rate <= 45 deg/s (39.5 deg/s simulated peak)",
       "tolerance_ref": "TS-D03-02",
       "fastener_ref": "FJ-D03-03",
       "verification_note": "Release deck unassisted through full 88 deg fold/unfold stroke; verify smooth damped rate <= 45 deg/s with zero slam."
@@ -711,7 +711,7 @@
           "fastener_callout": "M8x75 structural wood-stud lag bolts + fender washers",
           "qty": 8,
           "recommended_torque_nm": 14.0,
-          "location": "Twin 6 mm 6061-T6 French cleats to 16 in (406.4 mm) wall studs"
+          "location": "Twin 6 mm 6061-T6 French cleats to 16 in (406.4 mm) wall studs (8x total; critical 4 upper bolts evaluated)"
         },
         {
           "joint_id": "FJ-D03-04",
@@ -737,7 +737,7 @@
         },
         {
           "stack_id": "TS-D03-06",
-          "title": "Stowed Hallway Wall Projection Margin vs 280 mm Target Envelope",
+          "title": "Upper Wall Cabinet Carcass Depth Margin vs 280 mm Target Envelope",
           "nominal_mm": 12.0,
           "wc_range_mm": [
             9.2,
@@ -810,8 +810,8 @@
         }
       ],
       "instructions": [
-        "Press flanged SAE 841 bronze bushings into both 6 mm 6061-T6 d03_fold_deck_side_rail.dxf hinge bores at X=-86, Z=152 mm and fit the \u00d812 mm hardened pivot shaft (0.015..0.065 mm WC fit, TS-D03-02) secured via FJ-D03-02 at 12.0 N*m.",
-        "Mount twin 220 N hydraulic-damped gas struts (STRUT1) on M8 ball studs using FJ-D03-03 at 10.0 N*m (LK-D03-01) and bolt both d03_fold_latch_detent_housing guides (LK-D03-03).",
+        "Press flanged SAE 841 bronze bushings into both 6 mm 6061-T6 d03_fold_deck_side_rail.dxf hinge bores at X=-58, Z=152 mm (28 mm from rear rail edge) and fit the \u00d812 mm hardened pivot shaft (0.015..0.065 mm WC fit, TS-D03-02) secured via FJ-D03-02 at 12.0 N*m.",
+        "Mount twin 220 N hydraulic-damped gas struts (STRUT1) on outboard |Y|=320 mm M8 ball studs using FJ-D03-03 at 10.0 N*m (LK-D03-01) and bolt both d03_fold_latch_detent_housing guides (LK-D03-03).",
         "Seat 6002-2RS rollers on \u00d815 mm shafts with POM-C edge tracks + center support rib (220 mm clear span, SF=4.45x) and wrap 15 beveled TPE-birch slats (<= 3.10 mm nom / <= 3.55 mm WC gap, TS-D03-01)."
       ]
     },
@@ -902,7 +902,7 @@
       "instructions": [
         "Bolt d03_stow_interlock_cam_bracket to the hinge pivot gusset and adjust the positive-opening dual-NC STOW1 switch for 2.80 mm nominal overtravel when floor-latched (1.90..3.70 mm WC, TS-D03-03; LK-D03-02).",
         "Fasten both 6 mm polycarbonate telescoping side splash wings (d03_telescoping_splash_wing.dxf) with EPDM sealing washers using FJ-D03-05 at 2.8 N*m.",
-        "Fold deck smoothly to +88 deg stowed position and verify splash wings nest cleanly inside the 280 mm hallway depth without pinching hinge cables."
+        "Fold deck smoothly to +88 deg stowed position and verify splash wings retract cleanly behind the upright deck (X=-350..-128 mm) without pinching hinge cables or hitting struts."
       ]
     },
     {
@@ -1035,7 +1035,7 @@
         },
         {
           "metric_id": "damped_fold_rate_deg_s",
-          "label": "Peak hydraulic-damped gas-strut deck lowering angular velocity",
+          "label": "Peak hydraulic-damped gas-strut fold-lift / lowering angular velocity",
           "kind": "max",
           "unit": "deg/s",
           "limit": 45.0

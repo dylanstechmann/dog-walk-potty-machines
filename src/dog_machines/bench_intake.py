@@ -115,7 +115,7 @@ def _protocol_metric_specs(
             ],
             "CTP-03": [
                 _metric("stow_interlock_drop_ms", "STOW1 positive-opening NC switch drop time on deck unlatch/lift", "max", "ms", 25.0),
-                _metric("damped_fold_rate_deg_s", "Peak hydraulic-damped gas-strut deck lowering angular velocity", "max", "deg/s", max_fold_rate),
+                _metric("damped_fold_rate_deg_s", "Peak hydraulic-damped gas-strut fold-lift / lowering angular velocity", "max", "deg/s", max_fold_rate),
                 _metric("unintended_drop_zero", "Zero uncontrolled deck drop or crush on unlatch / mains loss", "bool_true", "bool", True),
             ],
             "CTP-04": [

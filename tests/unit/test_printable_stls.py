@@ -200,6 +200,32 @@ class TestPrintableStlPack(unittest.TestCase):
             self.assertEqual(manifest["part_count"], 12)
             self.assertEqual(out_glb.stat().st_size, tracked["kit_glb_size_bytes"])
 
+    def test_stl_geometry_matches_detects_internal_vertex_edit_and_ignores_tri_order(self) -> None:
+        import struct
+        import tempfile
+        from dog_machines.printable_stls import _stl_geometry_matches
+
+        def _write_stl(path: Path, tris: list[tuple[tuple[float, float, float], ...]]) -> None:
+            buf = bytearray(b"test".ljust(80, b"\x00"))
+            buf.extend(struct.pack("<I", len(tris)))
+            for (v0, v1, v2) in tris:
+                buf.extend(struct.pack("<12fH", 0.0, 0.0, 1.0, *v0, *v1, *v2, 0))
+            path.write_bytes(bytes(buf))
+
+        tri_outer = ((0.0, 0.0, 0.0), (100.0, 0.0, 0.0), (100.0, 100.0, 10.0))
+        tri_inner_a = ((20.0, 20.0, 2.0), (40.0, 20.0, 2.0), (30.0, 40.0, 2.0))
+        tri_inner_b = ((20.0, 20.0, 2.0), (45.0, 20.0, 2.0), (30.0, 40.0, 2.0))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            p1 = Path(tmp) / "orig.stl"
+            p_reordered = Path(tmp) / "reordered.stl"
+            p_edited = Path(tmp) / "edited.stl"
+            _write_stl(p1, [tri_outer, tri_inner_a])
+            _write_stl(p_reordered, [tri_inner_a, tri_outer])
+            _write_stl(p_edited, [tri_outer, tri_inner_b])
+            self.assertTrue(_stl_geometry_matches(p1, p_reordered))
+            self.assertFalse(_stl_geometry_matches(p1, p_edited))
+
 
 if __name__ == "__main__":
     unittest.main()

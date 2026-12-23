@@ -787,7 +787,7 @@ def _run_hil_10_d03_stow1_and_damped_fold(thresholds: dict[str, Any]) -> dict[st
     max_mist_after = 0.0
     trace: list[dict[str, float]] = [{"t_s": 0.0, "fold_rate_deg_s": 0.0, "dom_act_v": 24.0}]
 
-    for ms in range(1, 3501):
+    for ms in range(1, 6501):
         if ms == trip_start_ms:
             p.deck_unlatched = True
         st = p.step_1ms()
@@ -810,6 +810,7 @@ def _run_hil_10_d03_stow1_and_damped_fold(thresholds: dict[str, Any]) -> dict[st
         drop_ms <= thresholds["d03_sto_drop_limit_ms"]
         and p.dom_act_voltage_v <= thresholds["d03_dom_act_residual_max_v"]
         and max_mist_after == 0.0
+        and p.fold_angle_deg >= 87.5
         and 5.0 < peak_rate <= thresholds["d03_max_fold_rate_deg_s"]
     )
     return {
@@ -817,13 +818,14 @@ def _run_hil_10_d03_stow1_and_damped_fold(thresholds: dict[str, Any]) -> dict[st
         "machine_id": "d03",
         "fmea_ref": "FMEA-D03-05",
         "ctp_ref": "CTP-03",
-        "title": "D03 Mid-Rinse Deck Unlatch (STOW1 Hardware-STO + STRUT1 Damped Fold)",
-        "fault_injected": "Hinged walking deck unlatched & folded upward mid-rinse at t=20 ms",
-        "expected_safe_behavior": "Positive-opening STOW1 drops KSAFE1 <= 25 ms (0 W mist) while twin damped struts limit fold rate <= 45 deg/s",
+        "title": "D03 Mid-Rinse Deck Unlatch (STOW1 Hardware-STO + STRUT1 Full 88 deg Damped Lift)",
+        "fault_injected": "Hinged walking deck unlatched & lifted through full 88 deg stow stroke mid-rinse at t=20 ms",
+        "expected_safe_behavior": "Positive-opening STOW1 drops KSAFE1 <= 25 ms (0 W mist) while twin damped struts limit full-stroke fold rate <= 45 deg/s",
         "measured_sim_metrics": {
             "sto_drop_time_ms": float(drop_ms),
             "dom_act_residual_v": round(p.dom_act_voltage_v, 2),
             "post_drop_mist_power_w": round(max_mist_after, 2),
+            "final_fold_angle_deg": round(p.fold_angle_deg, 2),
             "peak_fold_rate_deg_s": round(peak_rate, 2),
         },
         "passed": passed,
@@ -1059,6 +1061,8 @@ def validate_hil_report(payload: dict[str, Any], repo_root: Path | None = None) 
         raise SchemaValidationError(f"HIL-10: dom_act_residual_v > {d03_res_lim} V")
     if require_finite_num(m10.get("post_drop_mist_power_w"), "HIL-10.mist_w") > 0.0:
         raise SchemaValidationError("HIL-10: mist power non-zero after STOW1 drop")
+    if require_finite_num(m10.get("final_fold_angle_deg"), "HIL-10.fold_angle") < 87.5:
+        raise SchemaValidationError("HIL-10: fold stroke did not reach stowed >= 87.5 deg")
     if require_finite_num(m10.get("peak_fold_rate_deg_s"), "HIL-10.fold_rate") > d03_fold_lim:
         raise SchemaValidationError(f"HIL-10: peak_fold_rate_deg_s > {d03_fold_lim} deg/s")
 
@@ -1164,7 +1168,7 @@ def render_d03_hil_timing_svg(report: dict[str, Any]) -> str:
 
     panels = [
         ("HIL-09", 24, 92, 408, 286, "HIL-09: OCC1 5 kg Entry (t=20 ms)", "DOM-ACT (0-24 V)", "t_ms", 80.0, "dom_act_v", 0.0, 26.0, "#38bdf8", f"OCC1 -> {float(m9['sto_drop_time_ms']):.0f} ms drop (<= 25 ms)"),
-        ("HIL-10", 456, 92, 408, 286, "HIL-10: STOW1 + STRUT1 Damped Fold", "Fold Rate (deg/s)", "t_s", 3.5, "fold_rate_deg_s", 0.0, 50.0, "#22c55e", f"STOW1 {float(m10['sto_drop_time_ms']):.0f} ms | Peak {float(m10['peak_fold_rate_deg_s']):.1f} deg/s"),
+        ("HIL-10", 456, 92, 408, 286, "HIL-10: STOW1 + STRUT1 Full 88 deg Lift", "Fold Rate (deg/s)", "t_s", 6.5, "fold_rate_deg_s", 0.0, 50.0, "#22c55e", f"STOW1 {float(m10['sto_drop_time_ms']):.0f} ms | Peak {float(m10['peak_fold_rate_deg_s']):.1f} deg/s"),
         ("HIL-11", 888, 92, 408, 286, "HIL-11: Mist Heater TFUSE1 Cutoff", "Heater Temp (20-45 C)", "t_s", 8.0, "temp_c", 20.0, 45.0, "#ef4444", f"TFUSE1 trips @ {float(m11['thermal_cutoff_trip_c']):.2f} C (<= 40 C)"),
     ]
 

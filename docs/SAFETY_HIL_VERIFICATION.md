@@ -22,7 +22,7 @@
 | **HIL-07** | **D05** | `FMEA-D05-01` / `CTP-01` | 150 N pedal force ramped 0->50 ms & held 100 ms while 5.0 kg ballast occupies curved deck | `electrical_power_w=0.0`, `sim_duration_ms=150`, `pedal_abuse_force_n=150.0`, `drum_rotation_deg=0.03`, `latch_shear_sf=13.79` | **`SIM_PASS`** |
 | **HIL-08** | **D05** | `FMEA-D05-04` / `CTP-06` | Abrupt mid-stroke pedal release from 90 deg (1 ms loop) + sustained 20 min 45 W spin (1 s thermal cadence) | `electrical_power_w=0.0`, `drum_return_time_s=0.232`, `eddy_disc_peak_temp_c=40.37`, `spin_duration_min=20.0` | **`SIM_PASS`** |
 | **HIL-09** | **D03** | `FMEA-D03-01` / `CTP-01` | MCU1 forces continuous GATE_M + MIST_V command while 5.0 kg ballast lands on D03 deck at t=20 ms | `sto_drop_time_ms=14.0`, `dom_act_residual_v=0.0`, `post_drop_gate_power_w=0.0`, `post_drop_mist_power_w=0.0` | **`SIM_PASS`** |
-| **HIL-10** | **D03** | `FMEA-D03-05` / `CTP-03` | Hinged walking deck unlatched & folded upward mid-rinse at t=20 ms | `sto_drop_time_ms=14.0`, `dom_act_residual_v=0.0`, `post_drop_mist_power_w=0.0`, `peak_fold_rate_deg_s=13.55` | **`SIM_PASS`** |
+| **HIL-10** | **D03** | `FMEA-D03-05` / `CTP-03` | Hinged walking deck unlatched & lifted through full 88 deg stow stroke mid-rinse at t=20 ms | `sto_drop_time_ms=14.0`, `dom_act_residual_v=0.0`, `post_drop_mist_power_w=0.0`, `final_fold_angle_deg=88.0`, `peak_fold_rate_deg_s=39.43` | **`SIM_PASS`** |
 | **HIL-11** | **D03** | `FMEA-D03-04` / `CTP-04` | 105 W D03 mist-rinse heater shorts ON continuously while MCU1 thermistor freezes at 22 C | `thermal_cutoff_trip_c=39.6`, `trip_elapsed_s=6.739`, `post_trip_mist_power_w=0.0` | **`SIM_PASS`** |
 
 ## Verification Command

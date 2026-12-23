@@ -108,12 +108,65 @@ class TestOpenScadD01ToD03(unittest.TestCase):
 
                     # D03 potty_gate and hinged belt must clear the rear wall cabinet & wash_bar,
                     # and d03_belt must carry the hinged 726 mm fold rails & front legs (X=-86..+640, Z>=0)
+                    # with exact 2D/3D hinge-bore parity (28 mm from rail rear edge -> X=-58, Z=152),
+                    # zero swept-angle (0..88 deg) collision with wash_bar or retracted safety_guard,
+                    # and zero stationary frame/strut penetration through safety_guard panels.
                     if mid == "d03":
+                        import math
+                        from dog_machines.scad_pipeline import MACHINE_PART_PIVOTS_MM
+                        from dog_machines.stl_to_glb import parse_binary_stl
+
                         self.assertGreaterEqual(pb["potty_gate"]["min"][0], -360.0)
                         self.assertGreaterEqual(pb["belt"]["min"][0], pb["potty_gate"]["max"][0])
                         self.assertAlmostEqual(pb["belt"]["min"][0], -86.0, delta=2.0)
                         self.assertAlmostEqual(pb["belt"]["max"][0], 640.0, delta=2.0)
                         self.assertAlmostEqual(pb["belt"]["min"][2], 0.0, delta=1.0)
+                        piv = MACHINE_PART_PIVOTS_MM["d03"]["belt"]
+                        self.assertEqual(piv, (-58.0, 0.0, 152.0))
+
+                        scad3 = REPO_ROOT / "cad" / "machines" / "d03_wallmount_foldaway.scad"
+                        belt_stl = out_dir / "d03_belt_sweep.stl"
+                        frame_stl = out_dir / "d03_frame_strut.stl"
+                        export_scad_part_stl(scad3, "belt", belt_stl)
+                        export_scad_part_stl(scad3, "frame", frame_stl)
+                        bmesh = parse_binary_stl(belt_stl)
+                        fmesh = parse_binary_stl(frame_stl)
+
+                        wb = pb["wash_bar"]
+                        # Retracted safety_guard (scale_x=0.30 around X=-350 -> X in [-350, -128])
+                        sg_retracted_max_x = -350.0 + (pb["safety_guard"]["max"][0] - (-350.0)) * 0.30
+                        for deg in (15, 30, 45, 60, 75, 88):
+                            rad = math.radians(deg)
+                            c, s = math.cos(rad), math.sin(rad)
+                            for tri in bmesh.triangles:
+                                for (vx, vy, vz) in tri:
+                                    dx, dz = vx - piv[0], vz - piv[2]
+                                    rx = piv[0] + dx * c - dz * s
+                                    rz = piv[2] + dx * s + dz * c
+                                    if (
+                                        wb["min"][0] <= rx <= wb["max"][0]
+                                        and wb["min"][1] <= vy <= wb["max"][1]
+                                        and wb["min"][2] <= rz <= wb["max"][2]
+                                    ):
+                                        self.fail(
+                                            f"D03 folded belt at {deg} deg clips wash_bar at ({rx:.1f}, {vy:.1f}, {rz:.1f})"
+                                        )
+                                    if deg == 88 and (
+                                        -350.0 <= rx <= sg_retracted_max_x
+                                        and 292.0 <= abs(vy) <= 312.0
+                                        and 190.0 <= rz <= 690.0
+                                    ):
+                                        self.fail(
+                                            f"D03 folded belt at 88 deg clips retracted safety_guard at ({rx:.1f}, {vy:.1f}, {rz:.1f})"
+                                        )
+
+                        # Frame/struts must NOT pierce the polycarbonate splash wing panels (X>-348, |Y| in [297,307], Z in [196,685])
+                        for tri in fmesh.triangles:
+                            for (vx, vy, vz) in tri:
+                                if vx > -348.0 and 297.0 <= abs(vy) <= 307.0 and 196.0 <= vz <= 685.0:
+                                    self.fail(
+                                        f"D03 frame/strut vertex pierces splash wing at ({vx:.1f}, {vy:.1f}, {vz:.1f})"
+                                    )
 
     def test_invalid_part_name_fails_closed(self) -> None:
         scad_path = REPO_ROOT / "cad" / "machines" / "d01_rear_dock_mill.scad"
