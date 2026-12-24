@@ -1,0 +1,106 @@
+# D04 Step-by-Step Build & Mechanical Rigging Manual (`rev_c` / Rev C)
+
+> **Honest Status Boundary:** Personal hobby and learning concept study developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: unmeasured`, `bench_measurements: []`). This manual is an auditable engineering guide compiled directly from [`machines/d04/build-manual.json`](../machines/d04/build-manual.json) pending owner review.
+
+> **Safety Warning:** QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and must be reviewed and tested by a qualified person before energization. All booth deck and wash circuits operate strictly at <= 24 V DC SELV.
+
+- **Power Architecture:** `120 V AC GFCI -> 6 A fuse -> IEC Class II 24 V DC 12 A (288 W) SELV + Dual-Channel OCC1/PORT1 Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1 + Fail-Open Rooftop LOUV1 (Tier B)`
+- **Electrical Wires:** **`22`** · **Mechanical Linkages:** **`4`** · **Assembly Stages:** **`7`**
+- **Printable Qualification Runbook:** [`D04_SHOP_CHECKLIST.md`](D04_SHOP_CHECKLIST.md)
+
+![D04 Harness & Linkage Diagram](manuals/d04_harness_diagram.svg)
+
+## 1. Zero-Electronics Confirmation (`0 W` / `0` Electrical Wires)
+
+- **`electrical_wire_count: 0`**, **`terminal_blocks: []`**, **`wiring_harness: []`** — verified fail-closed by `dog_machines.build_manual --check`.
+- All speed regulation, occupancy lockout, waste drum sealing, and odor trapping rely strictly on passive mechanical hardware.
+
+
+## 2. Mechanical Linkage & Preload Schedule
+
+| Linkage ID | Net ID | From -> To | Mechanism | Preload / Clearance | Tol / Joint | Verification |
+|---|---|---|---|---|---|---|
+| `LK-D04-01` | `NET-D04-PASS` | `FAN1 -> LOUV1` | Rooftop torsion-spring fail-open exhaust louver (LOUV1) mounted on twin d04_louver_fail_open_hinge_bracket clevises snapping 10->85 deg open on 80 CFM fan/AC power loss | 10.0 mm radial turret impeller clearance (TS-D04-04); <= 0.40 s spring fail-open time sustaining < 250 ppm CO2 passive stack vent | `TS-D04-04` / `FJ-D04-05` | Pull AC plug with turret running at 80 CFM; verify LOUV1 opens cleanly to 85 deg <= 0.40 s and open walk-in portal stays unobstructed (CTP-03). |
+| `LK-D04-02` | `NET-D04-PASS` | `LOUV1 -> LOUV1` | Dual stainless torsion return springs on booth rotary odor drum snapping flush against 6 mm Shore-50A EPDM gasket when GATE_M de-energizes | 2.20 mm nominal EPDM compression (1.45..2.95 mm WC); <= 0.50 s fail-closed odor seal on AC loss | `TS-D04-03` / `FJ-D04-03` | Pull AC plug with rotary drum open 90 deg; verify drum snaps sealed <= 0.50 s and grips feeler uniformly (CTP-03). |
+| `LK-D04-03` | `NET-D04-PASS` | `LOUV1 -> LOUV1` | Rev C twin curved under-slat POM-C glide rails (Y=+/-96.65 mm, 193.3 mm clear span) + Ø68 mm passive magnetic-braked drum rollers | <= 3.50 mm nominal / <= 3.95 mm WC inter-slat gap across 44 continuous slats; lifts 48 kg 2g slat bending SF from 0.74x to 3.72x | `TS-D04-01` / `FJ-D04-02` | Verify 4.0 mm paw-pinch no-go blade is rejected across all 44 slats and tie-bars clear belt shrouds |Y|=293..307 mm (CTP-02). |
+| `LK-D04-04` | `NET-D04-PASS` | `LOUV1 -> LOUV1` | Weighted 92 kg base plinth with 4x 100 kg lockable polyurethane swivel transport casters & washable acoustic arch shell | 10.0 mm nominal residential 760 mm doorway margin (W=750 mm, honest Tier B tight pass); 72.0 kg CTP-06 static proof load | `TS-D04-06` / `FJ-D04-01` | Lock all 4 transport casters before loading 72.0 kg static proof ballast; confirm < 3 deg plinth tilt (CTP-06). |
+
+## 3. Pre-Test Mechanical Safety Gates
+
+| Gate ID | Gate Title | Instrument | Procedure | Pass Criterion |
+|---|---|---|---|---|
+| **PPG-D04-01** | AC Mains Isolation & IP54 Plinth Barrier Verification (Unplugged) | True-RMS multimeter (continuity & Megaohm range) | With GFCI cord unplugged, verify clear polycarbonate barrier over TB1 and measure > 10 MOhm between TB1 AC pins and TB2/TB3/TB4 24 V SELV rails. | Open circuit (> 10 MOhm) between 120 V AC mains and all 24 V SELV booth chassis/plinth circuits. |
+| **PPG-D04-02** | MCU1 Complete Hardware Isolation from KSAFE1 & TB3 | Multimeter continuity across MCU1 pins to TB3:1..6 and KSAFE1 coil/contacts | Verify MCU1 connects ONLY to TB2:7..8 (5 V LPS buck) and TB2:9 (optocoupled GATE_M enable) with zero continuity to TB3 or KSAFE1. | Zero electrical path from non-safety MCU1 to KSAFE1 coil or dual-channel STO inputs. |
+| **PPG-D04-03** | Dual-Channel OCC1 + PORT1 Series STO Open-on-Trip Check | Multimeter continuity across TB3:1-3 (Ch1: S11-S12) and TB3:4-6 (Ch2: S21-S22) | Confirm < 1.0 Ohm closed unloaded; then place 5.0 kg ballast on deck (OCC1), obstruct portal breakbeam, and trigger PORT1 E-stop individually. | BOTH Ch1 and Ch2 open cleanly (> 1 MOhm) under EITHER 5.0 kg ballast, breakbeam, OR PORT1 E-stop trip. |
+| **PPG-D04-04** | Isolated TB4:3/4 40 C Mechanical TFUSE1 Series Proof | Multimeter continuity across TB4:3 (W-D04-17) vs TB4:4 (W-D04-18 -> WASH_V:+24V) | Lift TFUSE1:OUT spade terminal and verify infinite resistance (OL) between TB4:3 and TB4:4/WASH_V:+24V (zero bridge jumper). | Disconnecting TFUSE1 completely isolates WASH_V wall/grate heater and valve supply. |
+| **PPG-D04-05** | LOUV1 Spring Fail-Open Mechanical Release & Branch Fuse Audit | Visual inspection + multimeter ohm check across TB2/TB4 + manual LOUV1 swing test | Verify F1=6A, F2=15A, F3=4A, F4=0.5A, F5=1A, F6=5A, F7=10A seated, > 100 Ohm across +24 V/0 V, and rooftop LOUV1 damper springs smoothly to 85 deg open unpowered. | All 7 branch fuses match schedule, zero short-circuit, and LOUV1 opens freely without binding. |
+
+## 4. Step-by-Step Assembly Sequence (7 Stages)
+
+### Stage 1 (`STG-D04-01`): Weighted Base Plinth, Lockable Casters & Rev C Under-Slat Glide Rails
+
+- **DXF Plates:** `d04_base_plinth_side_plate.dxf`
+- **Fastener Torques (synced to `bench-prototype-pack.json`):** **FJ-D04-01** (`16x` M6x25 A4-70 stainless flange bolts + rivnuts @ **`8.5 N·m`**); **FJ-D04-02** (`8x` M6x20 A4-70 stainless SHCS + threadlocker @ **`8.0 N·m`**)
+- **Tolerance Checks:** **TS-D04-06** (nom `10.000 mm`, WC `[5.500, 14.500] mm`)
+
+1. Inspect both 6 mm 6061-T6 base plinth plates (d04_base_plinth_side_plate.dxf) for 792.0 mm-spaced Ø35 mm H7 drum bores and 310x84 mm rear drawer bay.
+2. Bolt plinth plates, sloped washdown basin, and 4x 100 kg lockable transport casters via FJ-D04-01 (16x M6x25 @ 8.5 N*m), confirming overall width <= 750 mm (TS-D04-06, honest Tier B tight pass).
+3. Install Rev C transverse tie-bars (X=-125, +545, Z=184 mm), front riser pedestals, and twin curved POM-C glide rails (Y=+/-96.65 mm, 193.3 mm span) via FJ-D04-02 @ 8.0 N*m.
+
+### Stage 2 (`STG-D04-02`): 6202-2RS Ø68 mm Drum Rollers, Passive Mag Brake & 44 Walking Slats
+
+- **DXF Plates:** `d04_tpe_birch_slat_core.dxf`
+- **Fastener Torques (synced to `bench-prototype-pack.json`):** **FJ-D04-03** (`8x` M6x25 A4-70 stainless SHCS + nyloc nuts @ **`9.0 N·m`**)
+- **Tolerance Checks:** **TS-D04-02** (nom `0.018 mm`, WC `[0.000, 0.036] mm`); **TS-D04-01** (nom `3.500 mm`, WC `[3.050, 3.950] mm`)
+
+1. Slip-fit 6202-2RS sealed bearings into the unilateral H7 Ø35 mm plinth bores (0.000..+0.036 mm WC fit, TS-D04-02) and secure retainers via FJ-D04-03 @ 9.0 N*m.
+2. Mount front/rear Ø68 mm passive aluminum drum rollers with quiet bearing blocks and passive magnetic drag brake caliper (0 W belt drive).
+3. Assemble all 44 marine-sealed birch core slats (d04_tpe_birch_slat_core.dxf + TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D04-01; LK-D04-03).
+
+### Stage 3 (`STG-D04-03`): Rear Self-Rinsing Grate, Rotary Odor Drum, Wall/Grate Wash Bar & 80 mm Drawer
+
+- **DXF Plates:** `d04_booth_relief_grate.dxf`
+- **Tolerance Checks:** **TS-D04-03** (nom `2.200 mm`, WC `[1.450, 2.950] mm`); **TS-D04-05** (nom `4.000 mm`, WC `[2.900, 5.100] mm`)
+
+1. Mount GATE_M 24 V rotary odor drum and dual torsion return springs at X=-430, Z=152 mm, adjusting the 6 mm EPDM perimeter seal to 2.20 mm compression (TS-D04-03; LK-D04-02).
+2. Seat the 80 mm sealed waste cassette + graywater tank drawer inside the 84 mm plinth bay (Z=34..114 inside Z=32..116, 4.0 mm nominal clearance, TS-D04-05).
+3. Mount the wall/grate wash & warm-breeze bar with thermally bonded 40 C mechanical TFUSE1, then drop in the 6-slot 304 SS booth relief grate (d04_booth_relief_grate.dxf).
+
+### Stage 4 (`STG-D04-04`): Semi-Enclosed Acoustic Arch Shell, Washable Foam Tiles & 760 mm Splash Liners
+
+- **DXF Plates:** `d04_acoustic_arch_side_frame.dxf`, `d04_interior_splash_liner.dxf`
+- **Desktop-FDM STLs:** `d04_open_portal_breakbeam_hood.stl`
+- **Fastener Torques (synced to `bench-prototype-pack.json`):** **FJ-D04-04** (`24x` M6x25 A4-70 flange bolts + closed-cell EPDM acoustic isolation washers @ **`6.5 N·m`**)
+
+1. Bolt both 5052-H32 acoustic arch side frames (d04_acoustic_arch_side_frame.dxf) and roof arch onto the plinth via FJ-D04-04 (24x M6x25 + EPDM isolation washers @ 6.5 N*m), confirming 940 mm clear headroom and permanently open front walk-in portal.
+2. Adhere all 8 washable sealed-skin closed-cell acoustic foam tiles inside the upper shell and bolt panoramic side panes + both 440x760 mm interior splash liners (d04_interior_splash_liner.dxf).
+3. Mount twin d04_open_portal_breakbeam_hood housings onto the +X walk-in portal frame to shield OCC1 optical sensors from spray and ambient light.
+
+### Stage 5 (`STG-D04-05`): Rooftop Dual-Stage HEPA H13 + 2.5 kg Carbon Turret, Ø204 mm Impeller & Fail-Open LOUV1
+
+- **DXF Plates:** `d04_rooftop_turret_baffle.dxf`
+- **Desktop-FDM STLs:** `d04_80cfm_turret_impeller_204mm.stl`, `d04_louver_fail_open_hinge_bracket.stl`, `d04_hepa_carbon_filter_latch.stl`
+- **Fastener Torques (synced to `bench-prototype-pack.json`):** **FJ-D04-05** (`12x` M5x16 ISO 4762 A4-70 socket cap screws + nyloc nuts @ **`4.8 N·m`**)
+- **Tolerance Checks:** **TS-D04-04** (nom `10.000 mm`, WC `[9.100, 10.900] mm`)
+
+1. Bolt d04_rooftop_turret_baffle.dxf (Ø224 mm central port) and the turret enclosure onto the booth roof via FJ-D04-05 (12x M5x16 @ 4.8 N*m) with closed-cell acoustic gasket.
+2. Mount the balanced PETG-CF d04_80cfm_turret_impeller_204mm on the 24 V brushless blower shaft verifying 10.00 mm radial tip clearance (9.10..10.90 mm WC, TS-D04-04).
+3. Install H13 HEPA pre-stage + 2.5 kg carbon cassette secured by 4x d04_hepa_carbon_filter_latch clamps, and fit twin d04_louver_fail_open_hinge_bracket clevises with torsion springs proving LOUV1 snaps 10->85 deg open <= 0.40 s unpowered (LK-D04-01; honest Tier B 1.15 kg overhead mass).
+
+### Stage 6 (`STG-D04-06`): IP54 Plinth DIN Rail Enclosure (TB1-TB4), 288 W SELV PSU & 22-Wire Harness
+
+1. Mount rear IP54 plinth enclosure above the splash drain line with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), IEC Class II 24 V 12 A (288 W) PSU, and KSAFE1.
+2. Terminate all 22 UL 1015/2464 wires (W-D04-01..W-D04-22) with ferrules and perform 20 N tug tests, keeping TB3 dual-channel OCC1->PORT1 STO isolated from MCU1 (TB2:7..9) and TFUSE1 isolated across TB4:3/4.
+3. Verify zero jumper bridge between TB4:3 (pre-TFUSE1) and TB4:4 (post-TFUSE1 -> WASH_V).
+
+### Stage 7 (`STG-D04-07`): Pre-Power Multimeter Gates (PPG-D04-01..05) & Unmanned CTP-01..CTP-06
+
+1. With AC cord unplugged, pass all 5 Pre-Power Safety Gates (PPG-D04-01 through PPG-D04-05) including manual LOUV1 spring fail-open release check.
+2. Energize via GFCI outlet only after qualified owner review; confirm 24.0 V on TB2, 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR portal breakbeam/PORT1 E-stop trips, and LOUV1 snaps to 85 deg open on AC plug pull.
+3. Execute unmanned CTP-01 through CTP-06 using docs/D04_SHOP_CHECKLIST.md and grade via python3 -m dog_machines.bench_intake --grade (zero live dogs).
+
+## Verification Command
+
+```bash
+PYTHONPATH=src python3 -m dog_machines.build_manual --check
+```

@@ -43,7 +43,7 @@ from dog_machines.schemas import (
 )
 from dog_machines.test_rig import RIG_FIXTURE_SPECS
 
-BUILD_MANUAL_MACHINES: tuple[str, ...] = ("d01", "d02", "d03", "d05")
+BUILD_MANUAL_MACHINES: tuple[str, ...] = ("d01", "d02", "d03", "d04", "d05")
 
 # Conservative UL 1015 / UL 2464 enclosed chassis-wiring ampacity (A) at 40 C ambient
 AWG_AMPACITY_A: dict[int, float] = {
@@ -81,6 +81,15 @@ _D03_CTP_INSTRUMENTS: dict[str, str] = {
     "CTP-04": "Calibrated K-type thermocouple meter (+/- 0.5 C), 500 mL graduated cylinder + saline water, moisture strips in upper PSU bay",
     "CTP-05": "Calibrated vane/hot-wire anemometer (0.05 m/s res), theatrical/HVAC smoke pencil",
     "CTP-06": "Calibrated 39.0 kg deadweights (1.5x 26 kg cap), digital inclinometer (+/- 0.1 deg), 16 in stud finder + torque wrench",
+}
+
+_D04_CTP_INSTRUMENTS: dict[str, str] = {
+    "CTP-01": "2-channel digital storage oscilloscope or optical drop timer (<= 1 ms res), True-RMS multimeter, calibrated 5.0 kg deadweight",
+    "CTP-02": "Stepped 3.0/3.5/4.0 mm paw-pinch gauge + 12 mm probe spine (paw_pinch_go_nogo_gauge), feeler gauge set",
+    "CTP-03": "High-speed optical/stopwatch timer (0.01 s res) on rooftop LOUV1 damper & rotary drum, GFCI switched outlet, multimeter on TB4",
+    "CTP-04": "Calibrated K-type thermocouple meter (+/- 0.5 C), 500 mL graduated cylinder + saline water, moisture strips in PSU bay",
+    "CTP-05": "Calibrated vane/hot-wire anemometer (0.05 m/s res), theatrical/HVAC smoke pencil, Class-2 SPL acoustic meter (dBA)",
+    "CTP-06": "Calibrated 72.0 kg deadweights (1.5x 48 kg cap), digital inclinometer (+/- 0.1 deg), caster-lock check, straightedge",
 }
 
 _D05_CTP_INSTRUMENTS: dict[str, str] = {
@@ -220,9 +229,9 @@ def _fixtures_for_protocol(machine_id: str, test_id: str) -> list[str]:
     for spec in RIG_FIXTURE_SPECS:
         if test_id not in spec.protocols:
             continue
-        if machine_id in ("d01", "d02", "d03") and spec.part_name == "pedal_abuse_load_adapter":
+        if machine_id in ("d01", "d02", "d03", "d04") and spec.part_name == "pedal_abuse_load_adapter":
             continue
-        if machine_id in ("d01", "d02", "d03") and test_id == "CTP-06" and spec.part_name == "thermal_and_splash_probe_bracket":
+        if machine_id in ("d01", "d02", "d03", "d04") and test_id == "CTP-06" and spec.part_name == "thermal_and_splash_probe_bracket":
             continue
         if machine_id == "d05" and test_id == "CTP-01" and spec.part_name == "sto_drop_timer_mount":
             continue
@@ -238,6 +247,7 @@ def _build_shop_checklist_data(
         "d01": _D01_CTP_INSTRUMENTS,
         "d02": _D02_CTP_INSTRUMENTS,
         "d03": _D03_CTP_INSTRUMENTS,
+        "d04": _D04_CTP_INSTRUMENTS,
         "d05": _D05_CTP_INSTRUMENTS,
     }[machine_id]
     out: list[dict[str, Any]] = []
@@ -503,7 +513,7 @@ def _build_d01_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "instructions": [
                 "Fasten d01_carbon_plenum_baffle.dxf (Ø180 mm central intake port) to the rear carbon plenum bulkhead with closed-cell EPDM perimeter gasket.",
                 "Mount the balanced PETG-CF d01_45cfm_radial_impeller_168mm onto the 24 V brushless blower shaft and spin by hand to verify 6.00 mm radial tip clearance (5.10..6.90 mm WC, TS-D01-04).",
-                "Insert the 1.2 kg replaceable pelletized carbon bed cartridge (300 x 240 x 42 mm, 0.142 s EBCT, 0.308 m/s inward capture velocity).",
+                "Insert the 1.2 kg replaceable pelletized carbon bed cartridge (300 x 240 x 42 mm, 0.142 s EBCT, 0.306 m/s inward capture velocity).",
             ],
         },
         {
@@ -1848,6 +1858,326 @@ def _build_d05_manual(ctx: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _build_d04_manual(ctx: dict[str, Any]) -> dict[str, Any]:
+    pack = ctx["packs_all"]["d04"]
+    safety = ctx["safety_all"]["d04"]
+    dxf = ctx["dxf_all"]["d04"]
+    sub_bom = ctx["sub_boms"]["d04"]
+    printables = [p["part_name"] for p in ctx["printables"]["parts"] if p["machine_id"] == "d04"]
+    intake = ctx["intake_templates"]["d04"]
+
+    joints_by_id = {j["joint_id"]: j for j in pack["fastener_joints"]}
+    stacks_by_id = {s["stack_id"]: s for s in pack["tolerance_stackups"]}
+
+    terminal_blocks = [
+        {
+            "block_id": "TB1",
+            "title": "Isolated Mains AC Input Strip (IP54 Barriered, Qualified Review Required)",
+            "domain_id": "DOM-SUPPLY",
+            "voltage_rating": "120 V AC GFCI-protected upstream only -> F1 6 A DIN fuse holder -> IEC Class II 288 W PSU",
+            "color_code": "Gray / Barriered AC Cover",
+            "terminals": [
+                {"terminal": "TB1:1", "signal": "AC-L (via F1 6 A DIN fuse holder)", "connected_wires": ["W-D04-01"]},
+                {"terminal": "TB1:2", "signal": "AC-N (return to GFCI cord)", "connected_wires": ["W-D04-02"]},
+            ],
+        },
+        {
+            "block_id": "TB2",
+            "title": "Unswitched 24 V DC SELV Bus, 80 CFM HEPA+Carbon Turret, KSAFE1 Coil & 5 V LPS Logic",
+            "domain_id": "DOM-SUPPLY",
+            "voltage_rating": "24 V DC SELV (UL 62368-1 ES1, 12 A / 288 W max) + isolated < 100 VA UL Class 2 / LPS 5 V buck",
+            "color_code": "Amber (+24 V) / Blue (0 V Star-Point) / Slate (5 V LPS)",
+            "terminals": [
+                {"terminal": "TB2:1", "signal": "+24 V Main Power Bus (via F2 15 A DIN fuse, 14 AWG)", "connected_wires": ["W-D04-03"]},
+                {"terminal": "TB2:2", "signal": "0 V SELV Star-Point Bus (14 AWG trunk from TB4:0V bar)", "connected_wires": ["W-D04-04"]},
+                {"terminal": "TB2:3", "signal": "+24 V KSAFE1 Relay Coil Supply A1 (via F5 1 A DIN fuse)", "connected_wires": ["W-D04-05"]},
+                {"terminal": "TB2:4", "signal": "0 V KSAFE1 Relay Coil Return A2", "connected_wires": ["W-D04-06"]},
+                {"terminal": "TB2:5", "signal": "+24 V Continuous 80 CFM Rooftop HEPA+Carbon Turret (via F3 4 A)", "connected_wires": ["W-D04-07"]},
+                {"terminal": "TB2:6", "signal": "0 V Continuous Turret Blower Return", "connected_wires": ["W-D04-08"]},
+                {"terminal": "TB2:7", "signal": "+24 V -> 5 V UL Class 2 / LPS Buck Supply In (via F4 0.5 A)", "connected_wires": ["W-D04-20"]},
+                {"terminal": "TB2:8", "signal": "0 V Isolated 5 V LPS Buck Return", "connected_wires": ["W-D04-21"]},
+                {"terminal": "TB2:9", "signal": "Isolated Optocoupled MCU1 -> GATE_M EN_PWM Signal Pair (non-safety)", "connected_wires": ["W-D04-22"]},
+            ],
+        },
+        {
+            "block_id": "TB3",
+            "title": "Zero-Software Dual-Channel Series STO Strip (S11->OCC1->PORT1->S12 & S21->OCC1->PORT1->S22)",
+            "domain_id": "DOM-STO",
+            "voltage_rating": "24 V DC cross-fault monitored dual-channel NC safety loop (strictly isolated from MCU1)",
+            "color_code": "Crimson / Safety Red",
+            "terminals": [
+                {"terminal": "TB3:1", "signal": "STO Ch1 Pulse Out (KSAFE1:S11 -> OCC1:CH1_NC_IN)", "connected_wires": ["W-D04-09"]},
+                {"terminal": "TB3:2", "signal": "STO Ch1 Mid-Series (OCC1:CH1_NC_OUT -> PORT1:CH1_NC_IN)", "connected_wires": ["W-D04-10"]},
+                {"terminal": "TB3:3", "signal": "STO Ch1 Monitor Return (PORT1:CH1_NC_OUT -> KSAFE1:S12)", "connected_wires": ["W-D04-11"]},
+                {"terminal": "TB3:4", "signal": "STO Ch2 Pulse Out (KSAFE1:S21 -> OCC1:CH2_NC_IN)", "connected_wires": ["W-D04-12"]},
+                {"terminal": "TB3:5", "signal": "STO Ch2 Mid-Series (OCC1:CH2_NC_OUT -> PORT1:CH2_NC_IN)", "connected_wires": ["W-D04-13"]},
+                {"terminal": "TB3:6", "signal": "STO Ch2 Monitor Return (PORT1:CH2_NC_OUT -> KSAFE1:S22)", "connected_wires": ["W-D04-14"]},
+            ],
+        },
+        {
+            "block_id": "TB4",
+            "title": "KSAFE1-Switched Rotary Drum & Isolated TFUSE1 Wall/Grate Rinse Bus (DOM-ACT)",
+            "domain_id": "DOM-ACT",
+            "voltage_rating": "24 V DC SELV switched upstream by KSAFE1 NO contacts (0 V when OCC1 or PORT1 opens)",
+            "color_code": "Sky Blue (+24 V Switched) / Crimson (TFUSE1) / Dark Blue (0 V Bridged)",
+            "terminals": [
+                {"terminal": "TB4:1", "signal": "Switched Booth Rotary Drum Motor +24 V (via F6 5 A DIN fuse)", "connected_wires": ["W-D04-15"]},
+                {"terminal": "TB4:2", "signal": "Booth Rotary Drum Motor 0 V Return (bridged to TB4 0 V bar)", "connected_wires": ["W-D04-16"]},
+                {"terminal": "TB4:3", "signal": "Switched Wall/Grate Wash Feed Upstream of TFUSE1 ONLY (via F7 10 A)", "connected_wires": ["W-D04-17"]},
+                {"terminal": "TB4:4", "signal": "Thermal-Gated Wash Supply Strictly Downstream of TFUSE1:OUT", "connected_wires": ["W-D04-18"]},
+                {"terminal": "TB4:5", "signal": "Wall/Grate Wash Heater & Valve 0 V Return (bridged to TB4 0 V bar)", "connected_wires": ["W-D04-19"]},
+            ],
+        },
+    ]
+
+    wiring_harness = [
+        _wire(wire_id="W-D04-01", net_id="NET-D04-PWR", from_component="AC_GFCI", from_terminal="L", via_terminal_block="TB1:1", to_component="PSU1", to_terminal="AC_L", awg=16, circuit_max_current_a=2.80, fuse_id="F1", fuse_rating_a=6.0, insulation_color="Black (AC Hot)", termination="Insulated bootlace ferrule", routing_note="Barriered AC channel in lower plinth IP54 bay; qualified review required"),
+        _wire(wire_id="W-D04-02", net_id="NET-D04-PWR", from_component="PSU1", from_terminal="AC_N", via_terminal_block="TB1:2", to_component="AC_GFCI", to_terminal="N", awg=16, circuit_max_current_a=2.80, fuse_id="F1", fuse_rating_a=6.0, insulation_color="White (AC Neutral)", termination="Insulated bootlace ferrule", routing_note="Paired in strain-relieved rear bulkhead grommet"),
+        _wire(wire_id="W-D04-03", net_id="NET-D04-PWR", from_component="PSU1", from_terminal="+24V", via_terminal_block="TB2:1", to_component="KSAFE1", to_terminal="13/23", awg=14, circuit_max_current_a=10.00, fuse_id="F2", fuse_rating_a=15.0, insulation_color="Amber (+24 V SELV)", termination="Bootlace ferrule", routing_note="288 W SELV main feed via F2 15 A DIN fuse into KSAFE1 NO common inputs"),
+        _wire(wire_id="W-D04-04", net_id="NET-D04-PWR", from_component="TB4", from_terminal="0V_BAR", via_terminal_block="TB2:2", to_component="PSU1", to_terminal="0V", awg=14, circuit_max_current_a=10.00, fuse_id="F2", fuse_rating_a=15.0, insulation_color="Dark Blue (0 V SELV)", termination="Bootlace ferrule", routing_note="14 AWG star-point 0 V trunk from TB4 comb bar back to PSU1 0 V"),
+        _wire(wire_id="W-D04-05", net_id="NET-D04-PWR", from_component="PSU1", from_terminal="+24V", via_terminal_block="TB2:3", to_component="KSAFE1", to_terminal="A1", awg=20, circuit_max_current_a=0.30, fuse_id="F5", fuse_rating_a=1.0, insulation_color="Amber/White (+24 V Coil)", termination="Bootlace ferrule", routing_note="Dedicated KSAFE1 A1 coil power via F5 1 A fuse (separate from S11/S21)"),
+        _wire(wire_id="W-D04-06", net_id="NET-D04-PWR", from_component="KSAFE1", from_terminal="A2", via_terminal_block="TB2:4", to_component="PSU1", to_terminal="0V", awg=20, circuit_max_current_a=0.30, fuse_id="F5", fuse_rating_a=1.0, insulation_color="Blue/White (0 V Coil)", termination="Bootlace ferrule", routing_note="Dedicated KSAFE1 A2 coil return"),
+        _wire(wire_id="W-D04-07", net_id="NET-D04-FAN", from_component="PSU1", from_terminal="+24V", via_terminal_block="TB2:5", to_component="FAN1", to_terminal="+24V", awg=18, circuit_max_current_a=2.00, fuse_id="F3", fuse_rating_a=4.0, insulation_color="Green (+24 V Turret Rail)", termination="Bootlace ferrule + IP65 plug", routing_note="Unswitched continuous 80 CFM rooftop HEPA+carbon turret blower feed (42 W)"),
+        _wire(wire_id="W-D04-08", net_id="NET-D04-FAN", from_component="FAN1", from_terminal="0V", via_terminal_block="TB2:6", to_component="PSU1", to_terminal="0V", awg=18, circuit_max_current_a=2.00, fuse_id="F3", fuse_rating_a=4.0, insulation_color="Green/Black (0 V Turret)", termination="Bootlace ferrule + IP65 plug", routing_note="Continuous 80 CFM turret blower return"),
+        _wire(wire_id="W-D04-09", net_id="NET-D04-OCC", from_component="KSAFE1", from_terminal="S11", via_terminal_block="TB3:1", to_component="OCC1", to_terminal="CH1_NC_IN", awg=20, circuit_max_current_a=0.15, fuse_id="F5", fuse_rating_a=1.0, insulation_color="Red (STO Ch1)", termination="Bootlace ferrule + IP67 M8", routing_note="Dual-channel STO Ch1 pulse out to booth load cells + open-portal breakbeam"),
+        _wire(wire_id="W-D04-10", net_id="NET-D04-OCC", from_component="OCC1", from_terminal="CH1_NC_OUT", via_terminal_block="TB3:2", to_component="PORT1", to_terminal="CH1_NC_IN", awg=20, circuit_max_current_a=0.15, fuse_id="F5", fuse_rating_a=1.0, insulation_color="Red/Orange (STO Ch1 Mid)", termination="Bootlace ferrule", routing_note="Series Ch1 link from OCC1 into open-portal guard & latching E-stop NC contact"),
+        _wire(wire_id="W-D04-11", net_id="NET-D04-INT2", from_component="PORT1", from_terminal="CH1_NC_OUT", via_terminal_block="TB3:3", to_component="KSAFE1", to_terminal="S12", awg=20, circuit_max_current_a=0.15, fuse_id="F5", fuse_rating_a=1.0, insulation_color="Red/White (STO Ch1 Ret)", termination="Bootlace ferrule", routing_note="STO Ch1 monitor return strictly to KSAFE1:S12 (zero MCU1 tap)"),
+        _wire(wire_id="W-D04-12", net_id="NET-D04-OCC", from_component="KSAFE1", from_terminal="S21", via_terminal_block="TB3:4", to_component="OCC1", to_terminal="CH2_NC_IN", awg=20, circuit_max_current_a=0.15, fuse_id="F5", fuse_rating_a=1.0, insulation_color="Red/Black (STO Ch2)", termination="Bootlace ferrule + IP67 M8", routing_note="Independent STO Ch2 pulse out to redundant OCC1 Ch2 NC switch bank"),
+        _wire(wire_id="W-D04-13", net_id="NET-D04-OCC", from_component="OCC1", from_terminal="CH2_NC_OUT", via_terminal_block="TB3:5", to_component="PORT1", to_terminal="CH2_NC_IN", awg=20, circuit_max_current_a=0.15, fuse_id="F5", fuse_rating_a=1.0, insulation_color="Red/Yellow (STO Ch2 Mid)", termination="Bootlace ferrule", routing_note="Series Ch2 link from OCC1 Ch2 into redundant PORT1 Ch2 NC contact"),
+        _wire(wire_id="W-D04-14", net_id="NET-D04-INT2", from_component="PORT1", from_terminal="CH2_NC_OUT", via_terminal_block="TB3:6", to_component="KSAFE1", to_terminal="S22", awg=20, circuit_max_current_a=0.15, fuse_id="F5", fuse_rating_a=1.0, insulation_color="Red/Blue (STO Ch2 Ret)", termination="Bootlace ferrule", routing_note="STO Ch2 cross-fault monitored return to KSAFE1:S22"),
+        _wire(wire_id="W-D04-15", net_id="NET-D04-ACT1", from_component="KSAFE1", from_terminal="14", via_terminal_block="TB4:1", to_component="GATE_M", to_terminal="+24V", awg=18, circuit_max_current_a=1.80, fuse_id="F6", fuse_rating_a=5.0, insulation_color="Sky Blue (Switched Gate)", termination="Bootlace ferrule + IP65 plug", routing_note="STO-gated 24 V booth rotary odor-drum gearmotor feed (38 W peak)"),
+        _wire(wire_id="W-D04-16", net_id="NET-D04-ACT1", from_component="GATE_M", from_terminal="0V", via_terminal_block="TB4:2", to_component="TB4", to_terminal="0V_BAR", awg=18, circuit_max_current_a=1.80, fuse_id="F6", fuse_rating_a=5.0, insulation_color="Dark Blue (0 V Gate)", termination="Bootlace ferrule", routing_note="Booth rotary drum 0 V return to TB4 bridged 0 V comb bar"),
+        _wire(wire_id="W-D04-17", net_id="NET-D04-THERM", from_component="KSAFE1", from_terminal="24", via_terminal_block="TB4:3", to_component="TFUSE1", to_terminal="IN", awg=16, circuit_max_current_a=7.50, fuse_id="F7", fuse_rating_a=10.0, insulation_color="Red/Sky (Switched Wash Pre-TFUSE)", termination="High-temp PTFE crimp ferrule", routing_note="Upstream of 40 C mechanical bimetallic TFUSE1 ONLY (disjoint from TB4:4)"),
+        _wire(wire_id="W-D04-18", net_id="NET-D04-ACT2", from_component="TFUSE1", from_terminal="OUT", via_terminal_block="TB4:4", to_component="WASH_V", to_terminal="+24V", awg=16, circuit_max_current_a=7.50, fuse_id="F7", fuse_rating_a=10.0, insulation_color="Orange (Thermal-Protected Wash)", termination="High-temp PTFE crimp + IP67 plug", routing_note="Strictly downstream of TFUSE1:OUT on isolated TB4:4 feeding 171 W wall/grate wash + breeze"),
+        _wire(wire_id="W-D04-19", net_id="NET-D04-ACT2", from_component="WASH_V", from_terminal="0V", via_terminal_block="TB4:5", to_component="TB4", to_terminal="0V_BAR", awg=16, circuit_max_current_a=7.50, fuse_id="F7", fuse_rating_a=10.0, insulation_color="Dark Blue (0 V Wash)", termination="High-temp PTFE crimp ferrule", routing_note="Wall/grate wash manifold 0 V return to TB4 bridged 0 V comb bar"),
+        _wire(wire_id="W-D04-20", net_id="NET-D04-CMD", from_component="PSU1", from_terminal="+24V", via_terminal_block="TB2:7", to_component="MCU1", to_terminal="5V_BUCK_IN", awg=22, circuit_max_current_a=0.25, fuse_id="F4", fuse_rating_a=0.5, insulation_color="Gray (+24V->5V LPS Buck)", termination="Bootlace ferrule", routing_note="Isolated < 100 VA UL Class 2 / LPS buck feed powering non-safety MCU1"),
+        _wire(wire_id="W-D04-21", net_id="NET-D04-CMD", from_component="MCU1", from_terminal="5V_BUCK_0V", via_terminal_block="TB2:8", to_component="PSU1", to_terminal="0V", awg=22, circuit_max_current_a=0.25, fuse_id="F4", fuse_rating_a=0.5, insulation_color="Gray/Black (0 V LPS Buck)", termination="Bootlace ferrule", routing_note="Isolated 5 V LPS buck return"),
+        _wire(wire_id="W-D04-22", net_id="NET-D04-CMD", from_component="MCU1", from_terminal="OPTO_TX", via_terminal_block="TB2:9", to_component="GATE_M", to_terminal="EN_PWM", awg=22, circuit_max_current_a=0.05, fuse_id="F4", fuse_rating_a=0.5, insulation_color="Violet/White (Opto Non-Safety)", termination="Shielded twisted pair + ferrule", routing_note="Optocoupled non-safety phase enable to GATE_M; zero KSAFE1/TB3 access"),
+    ]
+
+    mechanical_linkages = [
+        _linkage(
+            linkage_id="LK-D04-01",
+            net_id="NET-D04-PASS",
+            from_component="FAN1",
+            to_component="LOUV1",
+            mechanism="Rooftop torsion-spring fail-open exhaust louver (LOUV1) mounted on twin d04_louver_fail_open_hinge_bracket clevises snapping 10->85 deg open on 80 CFM fan/AC power loss",
+            preload_or_clearance="10.0 mm radial turret impeller clearance (TS-D04-04); <= 0.40 s spring fail-open time sustaining < 250 ppm CO2 passive stack vent",
+            tolerance_ref="TS-D04-04",
+            fastener_ref="FJ-D04-05",
+            verification_note="Pull AC plug with turret running at 80 CFM; verify LOUV1 opens cleanly to 85 deg <= 0.40 s and open walk-in portal stays unobstructed (CTP-03).",
+        ),
+        _linkage(
+            linkage_id="LK-D04-02",
+            net_id="NET-D04-PASS",
+            from_component="LOUV1",
+            to_component="LOUV1",
+            mechanism="Dual stainless torsion return springs on booth rotary odor drum snapping flush against 6 mm Shore-50A EPDM gasket when GATE_M de-energizes",
+            preload_or_clearance="2.20 mm nominal EPDM compression (1.45..2.95 mm WC); <= 0.50 s fail-closed odor seal on AC loss",
+            tolerance_ref="TS-D04-03",
+            fastener_ref="FJ-D04-03",
+            verification_note="Pull AC plug with rotary drum open 90 deg; verify drum snaps sealed <= 0.50 s and grips feeler uniformly (CTP-03).",
+        ),
+        _linkage(
+            linkage_id="LK-D04-03",
+            net_id="NET-D04-PASS",
+            from_component="LOUV1",
+            to_component="LOUV1",
+            mechanism="Rev C twin curved under-slat POM-C glide rails (Y=+/-96.65 mm, 193.3 mm clear span) + Ø68 mm passive magnetic-braked drum rollers",
+            preload_or_clearance="<= 3.50 mm nominal / <= 3.95 mm WC inter-slat gap across 44 continuous slats; lifts 48 kg 2g slat bending SF from 0.74x to 3.72x",
+            tolerance_ref="TS-D04-01",
+            fastener_ref="FJ-D04-02",
+            verification_note="Verify 4.0 mm paw-pinch no-go blade is rejected across all 44 slats and tie-bars clear belt shrouds |Y|=293..307 mm (CTP-02).",
+        ),
+        _linkage(
+            linkage_id="LK-D04-04",
+            net_id="NET-D04-PASS",
+            from_component="LOUV1",
+            to_component="LOUV1",
+            mechanism="Weighted 92 kg base plinth with 4x 100 kg lockable polyurethane swivel transport casters & washable acoustic arch shell",
+            preload_or_clearance="10.0 mm nominal residential 760 mm doorway margin (W=750 mm, honest Tier B tight pass); 72.0 kg CTP-06 static proof load",
+            tolerance_ref="TS-D04-06",
+            fastener_ref="FJ-D04-01",
+            verification_note="Lock all 4 transport casters before loading 72.0 kg static proof ballast; confirm < 3 deg plinth tilt (CTP-06).",
+        ),
+    ]
+
+    pre_power_safety_gates = [
+        {
+            "gate_id": "PPG-D04-01",
+            "title": "AC Mains Isolation & IP54 Plinth Barrier Verification (Unplugged)",
+            "instrument": "True-RMS multimeter (continuity & Megaohm range)",
+            "check_procedure": "With GFCI cord unplugged, verify clear polycarbonate barrier over TB1 and measure > 10 MOhm between TB1 AC pins and TB2/TB3/TB4 24 V SELV rails.",
+            "pass_criterion": "Open circuit (> 10 MOhm) between 120 V AC mains and all 24 V SELV booth chassis/plinth circuits.",
+        },
+        {
+            "gate_id": "PPG-D04-02",
+            "title": "MCU1 Complete Hardware Isolation from KSAFE1 & TB3",
+            "instrument": "Multimeter continuity across MCU1 pins to TB3:1..6 and KSAFE1 coil/contacts",
+            "check_procedure": "Verify MCU1 connects ONLY to TB2:7..8 (5 V LPS buck) and TB2:9 (optocoupled GATE_M enable) with zero continuity to TB3 or KSAFE1.",
+            "pass_criterion": "Zero electrical path from non-safety MCU1 to KSAFE1 coil or dual-channel STO inputs.",
+        },
+        {
+            "gate_id": "PPG-D04-03",
+            "title": "Dual-Channel OCC1 + PORT1 Series STO Open-on-Trip Check",
+            "instrument": "Multimeter continuity across TB3:1-3 (Ch1: S11-S12) and TB3:4-6 (Ch2: S21-S22)",
+            "check_procedure": "Confirm < 1.0 Ohm closed unloaded; then place 5.0 kg ballast on deck (OCC1), obstruct portal breakbeam, and trigger PORT1 E-stop individually.",
+            "pass_criterion": "BOTH Ch1 and Ch2 open cleanly (> 1 MOhm) under EITHER 5.0 kg ballast, breakbeam, OR PORT1 E-stop trip.",
+        },
+        {
+            "gate_id": "PPG-D04-04",
+            "title": "Isolated TB4:3/4 40 C Mechanical TFUSE1 Series Proof",
+            "instrument": "Multimeter continuity across TB4:3 (W-D04-17) vs TB4:4 (W-D04-18 -> WASH_V:+24V)",
+            "check_procedure": "Lift TFUSE1:OUT spade terminal and verify infinite resistance (OL) between TB4:3 and TB4:4/WASH_V:+24V (zero bridge jumper).",
+            "pass_criterion": "Disconnecting TFUSE1 completely isolates WASH_V wall/grate heater and valve supply.",
+        },
+        {
+            "gate_id": "PPG-D04-05",
+            "title": "LOUV1 Spring Fail-Open Mechanical Release & Branch Fuse Audit",
+            "instrument": "Visual inspection + multimeter ohm check across TB2/TB4 + manual LOUV1 swing test",
+            "check_procedure": "Verify F1=6A, F2=15A, F3=4A, F4=0.5A, F5=1A, F6=5A, F7=10A seated, > 100 Ohm across +24 V/0 V, and rooftop LOUV1 damper springs smoothly to 85 deg open unpowered.",
+            "pass_criterion": "All 7 branch fuses match schedule, zero short-circuit, and LOUV1 opens freely without binding.",
+        },
+    ]
+
+    assembly_stages = [
+        {
+            "stage_num": 1,
+            "stage_id": "STG-D04-01",
+            "title": "Weighted Base Plinth, Lockable Casters & Rev C Under-Slat Glide Rails",
+            "dxf_plates": ["d04_base_plinth_side_plate"],
+            "printable_parts": [],
+            "fastener_joints": [_joint_ref(joints_by_id, "FJ-D04-01"), _joint_ref(joints_by_id, "FJ-D04-02")],
+            "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D04-06")],
+            "instructions": [
+                "Inspect both 6 mm 6061-T6 base plinth plates (d04_base_plinth_side_plate.dxf) for 792.0 mm-spaced Ø35 mm H7 drum bores and 310x84 mm rear drawer bay.",
+                "Bolt plinth plates, sloped washdown basin, and 4x 100 kg lockable transport casters via FJ-D04-01 (16x M6x25 @ 8.5 N*m), confirming overall width <= 750 mm (TS-D04-06, honest Tier B tight pass).",
+                "Install Rev C transverse tie-bars (X=-125, +545, Z=184 mm), front riser pedestals, and twin curved POM-C glide rails (Y=+/-96.65 mm, 193.3 mm span) via FJ-D04-02 @ 8.0 N*m.",
+            ],
+        },
+        {
+            "stage_num": 2,
+            "stage_id": "STG-D04-02",
+            "title": "6202-2RS Ø68 mm Drum Rollers, Passive Mag Brake & 44 Walking Slats",
+            "dxf_plates": ["d04_tpe_birch_slat_core"],
+            "printable_parts": [],
+            "fastener_joints": [_joint_ref(joints_by_id, "FJ-D04-03")],
+            "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D04-02"), _stack_ref(stacks_by_id, "TS-D04-01")],
+            "instructions": [
+                "Slip-fit 6202-2RS sealed bearings into the unilateral H7 Ø35 mm plinth bores (0.000..+0.036 mm WC fit, TS-D04-02) and secure retainers via FJ-D04-03 @ 9.0 N*m.",
+                "Mount front/rear Ø68 mm passive aluminum drum rollers with quiet bearing blocks and passive magnetic drag brake caliper (0 W belt drive).",
+                "Assemble all 44 marine-sealed birch core slats (d04_tpe_birch_slat_core.dxf + TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D04-01; LK-D04-03).",
+            ],
+        },
+        {
+            "stage_num": 3,
+            "stage_id": "STG-D04-03",
+            "title": "Rear Self-Rinsing Grate, Rotary Odor Drum, Wall/Grate Wash Bar & 80 mm Drawer",
+            "dxf_plates": ["d04_booth_relief_grate"],
+            "printable_parts": [],
+            "fastener_joints": [],
+            "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D04-03"), _stack_ref(stacks_by_id, "TS-D04-05")],
+            "instructions": [
+                "Mount GATE_M 24 V rotary odor drum and dual torsion return springs at X=-430, Z=152 mm, adjusting the 6 mm EPDM perimeter seal to 2.20 mm compression (TS-D04-03; LK-D04-02).",
+                "Seat the 80 mm sealed waste cassette + graywater tank drawer inside the 84 mm plinth bay (Z=34..114 inside Z=32..116, 4.0 mm nominal clearance, TS-D04-05).",
+                "Mount the wall/grate wash & warm-breeze bar with thermally bonded 40 C mechanical TFUSE1, then drop in the 6-slot 304 SS booth relief grate (d04_booth_relief_grate.dxf).",
+            ],
+        },
+        {
+            "stage_num": 4,
+            "stage_id": "STG-D04-04",
+            "title": "Semi-Enclosed Acoustic Arch Shell, Washable Foam Tiles & 760 mm Splash Liners",
+            "dxf_plates": ["d04_acoustic_arch_side_frame", "d04_interior_splash_liner"],
+            "printable_parts": ["d04_open_portal_breakbeam_hood"],
+            "fastener_joints": [_joint_ref(joints_by_id, "FJ-D04-04")],
+            "tolerance_checks": [],
+            "instructions": [
+                "Bolt both 5052-H32 acoustic arch side frames (d04_acoustic_arch_side_frame.dxf) and roof arch onto the plinth via FJ-D04-04 (24x M6x25 + EPDM isolation washers @ 6.5 N*m), confirming 940 mm clear headroom and permanently open front walk-in portal.",
+                "Adhere all 8 washable sealed-skin closed-cell acoustic foam tiles inside the upper shell and bolt panoramic side panes + both 440x760 mm interior splash liners (d04_interior_splash_liner.dxf).",
+                "Mount twin d04_open_portal_breakbeam_hood housings onto the +X walk-in portal frame to shield OCC1 optical sensors from spray and ambient light.",
+            ],
+        },
+        {
+            "stage_num": 5,
+            "stage_id": "STG-D04-05",
+            "title": "Rooftop Dual-Stage HEPA H13 + 2.5 kg Carbon Turret, Ø204 mm Impeller & Fail-Open LOUV1",
+            "dxf_plates": ["d04_rooftop_turret_baffle"],
+            "printable_parts": ["d04_80cfm_turret_impeller_204mm", "d04_louver_fail_open_hinge_bracket", "d04_hepa_carbon_filter_latch"],
+            "fastener_joints": [_joint_ref(joints_by_id, "FJ-D04-05")],
+            "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D04-04")],
+            "instructions": [
+                "Bolt d04_rooftop_turret_baffle.dxf (Ø224 mm central port) and the turret enclosure onto the booth roof via FJ-D04-05 (12x M5x16 @ 4.8 N*m) with closed-cell acoustic gasket.",
+                "Mount the balanced PETG-CF d04_80cfm_turret_impeller_204mm on the 24 V brushless blower shaft verifying 10.00 mm radial tip clearance (9.10..10.90 mm WC, TS-D04-04).",
+                "Install H13 HEPA pre-stage + 2.5 kg carbon cassette secured by 4x d04_hepa_carbon_filter_latch clamps, and fit twin d04_louver_fail_open_hinge_bracket clevises with torsion springs proving LOUV1 snaps 10->85 deg open <= 0.40 s unpowered (LK-D04-01; honest Tier B 1.15 kg overhead mass).",
+            ],
+        },
+        {
+            "stage_num": 6,
+            "stage_id": "STG-D04-06",
+            "title": "IP54 Plinth DIN Rail Enclosure (TB1-TB4), 288 W SELV PSU & 22-Wire Harness",
+            "dxf_plates": [],
+            "printable_parts": [],
+            "fastener_joints": [],
+            "tolerance_checks": [],
+            "instructions": [
+                "Mount rear IP54 plinth enclosure above the splash drain line with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), IEC Class II 24 V 12 A (288 W) PSU, and KSAFE1.",
+                "Terminate all 22 UL 1015/2464 wires (W-D04-01..W-D04-22) with ferrules and perform 20 N tug tests, keeping TB3 dual-channel OCC1->PORT1 STO isolated from MCU1 (TB2:7..9) and TFUSE1 isolated across TB4:3/4.",
+                "Verify zero jumper bridge between TB4:3 (pre-TFUSE1) and TB4:4 (post-TFUSE1 -> WASH_V).",
+            ],
+        },
+        {
+            "stage_num": 7,
+            "stage_id": "STG-D04-07",
+            "title": "Pre-Power Multimeter Gates (PPG-D04-01..05) & Unmanned CTP-01..CTP-06",
+            "dxf_plates": [],
+            "printable_parts": [],
+            "fastener_joints": [],
+            "tolerance_checks": [],
+            "instructions": [
+                "With AC cord unplugged, pass all 5 Pre-Power Safety Gates (PPG-D04-01 through PPG-D04-05) including manual LOUV1 spring fail-open release check.",
+                "Energize via GFCI outlet only after qualified owner review; confirm 24.0 V on TB2, 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR portal breakbeam/PORT1 E-stop trips, and LOUV1 snaps to 85 deg open on AC plug pull.",
+                "Execute unmanned CTP-01 through CTP-06 using docs/D04_SHOP_CHECKLIST.md and grade via python3 -m dog_machines.bench_intake --grade (zero live dogs).",
+            ],
+        },
+    ]
+
+    return {
+        "schema": BUILD_MANUAL_SCHEMA,
+        "schema_version": 1,
+        "machine_id": "d04",
+        "code": "D04",
+        "display_name": pack["display_name"],
+        "cad_revision": pack["cad_revision"],
+        "power_architecture": "120 V AC GFCI -> 6 A fuse -> IEC Class II 24 V DC 12 A (288 W) SELV + Dual-Channel OCC1/PORT1 Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1 + Fail-Open Rooftop LOUV1 (Tier B)",
+        "mains_safety_warning": "QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and must be reviewed and tested by a qualified person before energization. All booth deck and wash circuits operate strictly at <= 24 V DC SELV.",
+        "diagram_svg_path": "docs/manuals/d04_harness_diagram.svg",
+        "manual_md_path": "docs/D04_BUILD_AND_WIRING_MANUAL.md",
+        "shop_checklist_md_path": "docs/D04_SHOP_CHECKLIST.md",
+        "status_boundary": dict(REQUIRED_STATUS_BOUNDARY),
+        "hardware_status": "unmeasured",
+        "bench_measurements": [],
+        "source_artifacts": {
+            "sub_bom": "machines/d04/sub-bom.json",
+            "safety_wiring": "machines/d04/safety-wiring.json",
+            "dxf_pack": "machines/d04/dxf-pack.json",
+            "bench_pack": "machines/d04/bench-prototype-pack.json",
+            "printable_stl_pack": "machines/printable-stl-pack.json",
+            "ctp_template": "bench_logs/d04_ctp_template.json",
+            "dxf_plate_ids": [p["plate_id"] for p in dxf["plates"]],
+            "printable_part_names": printables,
+            "cad_part_count": int(sub_bom["cad_bom_totals"]["part_count"]),
+            "safety_net_count": len(safety["nets"]),
+        },
+        "electrical_wire_count": len(wiring_harness),
+        "terminal_blocks": terminal_blocks,
+        "wiring_harness": wiring_harness,
+        "mechanical_linkages": mechanical_linkages,
+        "pre_power_safety_gates": pre_power_safety_gates,
+        "assembly_stages": assembly_stages,
+        "shop_checklist": _build_shop_checklist_data("d04", intake),
+    }
+
+
 def build_machine_manual(
     machine_id: str,
     repo_root: Path | None = None,
@@ -1864,6 +2194,8 @@ def build_machine_manual(
         manual = _build_d02_manual(shared)
     elif machine_id == "d03":
         manual = _build_d03_manual(shared)
+    elif machine_id == "d04":
+        manual = _build_d04_manual(shared)
     else:
         manual = _build_d05_manual(shared)
     return validate_build_manual(manual, machine_id, root, ctx=shared)
@@ -1947,8 +2279,8 @@ def validate_build_manual(
                 f"{src}: D05 is strictly 0 W zero-electronics (must have 0 electrical wires and 0 terminal blocks)"
             )
     else:
-        second_sto_comp = "PAW1" if expected_machine_id in ("d01", "d02") else "STOW1"
-        thermal_load_comp = "WASH_V" if expected_machine_id in ("d01", "d02") else "MIST_V"
+        second_sto_comp = {"d01": "PAW1", "d02": "PAW1", "d03": "STOW1", "d04": "PORT1"}[expected_machine_id]
+        thermal_load_comp = "MIST_V" if expected_machine_id == "d03" else "WASH_V"
         mcu_cmd_target = "BELT_M" if expected_machine_id == "d02" else "GATE_M"
         if wire_count < 1 or len(tbs) != 4:
             raise SchemaValidationError(
@@ -2467,7 +2799,7 @@ def render_harness_or_linkage_svg(manual: dict[str, Any]) -> str:
             ("TAG-W07", 168, 485, "W-D02-07/08 (18AWG)", "#22c55e"),
             ("TAG-W10", 496, 233, "W-D02-10/13 Series STO", "#ef4444"),
             ("TAG-W11", 496, 359, "W-D02-11/14 -> S12/S22", "#ef4444"),
-            ("TAG-TB23", 496, 490, "W-D02-05/06 TB2->TB3", "#ef4444"),
+            ("TAG-TB23", 496, 490, "W-D02-09/12 KSAFE1->TB3", "#ef4444"),
             ("TAG-W15", 824, 330, "KSAFE1 -> TB4 Bus", "#38bdf8"),
             ("TAG-W19", 824, 490, "TB4:5 W-D02-19 (16AWG)", "#ef4444"),
             ("TAG-LK01", 1152, 233, "LK-D02-01 Fail-Safe", "#22c55e"),
@@ -2554,7 +2886,7 @@ def render_harness_or_linkage_svg(manual: dict[str, Any]) -> str:
             ("TAG-W07", 168, 485, "W-D03-07/08 (18AWG)", "#22c55e"),
             ("TAG-W10", 496, 233, "W-D03-10/13 OCC1->STOW1", "#ef4444"),
             ("TAG-W11", 496, 359, "W-D03-11/14 -> S12/S22", "#ef4444"),
-            ("TAG-TB23", 496, 490, "W-D03-05/06 TB2->TB3", "#ef4444"),
+            ("TAG-TB23", 496, 490, "W-D03-09/12 KSAFE1->TB3", "#ef4444"),
             ("TAG-W15", 824, 330, "KSAFE1 -> TB4 Bus", "#38bdf8"),
             ("TAG-W17", 824, 490, "TB4:3 W-D03-17 (16AWG)", "#ef4444"),
             ("TAG-LK04", 1152, 359, "LK-D03-04 Stud Load Path", "#22c55e"),
@@ -2567,6 +2899,94 @@ def render_harness_or_linkage_svg(manual: dict[str, Any]) -> str:
         svg.append('<text x="32" y="666" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="700">Ampacity Margin Rule: Every Wire &gt;= 1.25x Max Circuit Load AND &gt;= Branch Fuse Rating (75 C DIN Terminal / 105 C UL 1015 @ 40 C Ambient)</text>')
         svg.append('<text x="32" y="688" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10.5">16 AWG = 16.0 A (F1 5A, F2 10A, F7 8A) | 18 AWG = 12.0 A (F3 3A, F6 5A) | 20 AWG = 7.5 A (F5 1A) | 22 AWG = 5.0 A (F4 0.5A)</text>')
         svg.append('<text x="32" y="712" fill="#fca5a5" font-family="ui-monospace,monospace" font-size="10.5">WARNING: 120 V AC GFCI mains work &amp; 16 in structural wood-stud French cleats require qualified human review prior to loading or energization.</text>')
+        svg.append('<text x="32" y="738" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">STATUS BOUNDARY: simulation_only=true | physical_operation_authorized=false | manufacturing_release=false | veterinary_or_animal_tested=false | hardware_status=unmeasured</text>')
+    elif mid == "d04":
+        svg.append(
+            '<text x="32" y="40" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="18" font-weight="700">D04 Enclosed Carbon-Pod Booth Harness &amp; Fail-Open Louver Map (W-D04-01..22 | TB1-TB4)</text>'
+        )
+        svg.append(
+            '<text x="32" y="62" fill="#f9a8d4" font-family="ui-monospace,monospace" font-size="11">120V GFCI -&gt; IEC Class II 24V 12A (288W) SELV | Dual-Ch OCC1-&gt;PORT1 STO | Isolated TB4:3/4 TFUSE1 | Fail-Open LOUV1 (Tier B)</text>'
+        )
+        zones = [
+            (20, 296, "ZONE 1: MAINS (TB1) &amp; 24V SELV (TB2)", "#172033", "#f59e0b"),
+            (348, 296, "ZONE 2: OCC1 + PORT1 (TB3) &amp; LOGIC", "#23151c", "#ef4444"),
+            (676, 296, "ZONE 3: KSAFE1 RELAY, TB4 &amp; TFUSE1", "#122230", "#38bdf8"),
+            (1004, 296, "ZONE 4: ACTUATORS, LOUV1 &amp; ACOUSTICS", "#1f1224", "#e879f9"),
+        ]
+        for zx, zw, zlbl, zfill, zcol in zones:
+            svg.append(
+                f'<rect x="{zx}" y="92" width="{zw}" height="540" rx="10" fill="{zfill}" stroke="{zcol}" stroke-opacity="0.55" stroke-width="1.4"/>'
+            )
+            svg.append(
+                f'<text x="{zx + 14}" y="114" fill="{zcol}" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700">{zlbl}</text>'
+            )
+
+        routes = [
+            ("M 168 214 L 168 252", "#f59e0b", "2.2", "", "arr-amber"),
+            ("M 168 340 L 168 378", "#f59e0b", "2.4", "", "arr-amber"),
+            ("M 168 466 L 168 504", "#22c55e", "2.0", "", "arr-green"),
+            ("M 300 448 L 332 448 L 332 490 L 496 490 L 496 466", "#ef4444", "2.0", "", "arr-red"),
+            ("M 496 214 L 496 252", "#ef4444", "2.2", "", "arr-red"),
+            ("M 496 340 L 496 378", "#ef4444", "2.2", "", "arr-red"),
+            ("M 300 400 L 332 400 L 332 85 L 660 85 L 660 220 L 692 220", "#f59e0b", "2.4", "", "arr-amber"),
+            ("M 628 422 L 658 422 L 658 264 L 692 264", "#ef4444", "2.4", "", "arr-red"),
+            ("M 824 294 L 824 366", "#38bdf8", "2.4", "", "arr-sky"),
+            ("M 824 466 L 824 514", "#ef4444", "2.4", "", "arr-red"),
+            ("M 956 392 L 982 392 L 982 170 L 1020 170", "#38bdf8", "2.2", "", "arr-sky"),
+            ("M 1152 214 L 1152 252", "#22c55e", "2.2", "", "arr-green"),
+            ("M 1152 340 L 1152 378", "#22c55e", "2.2", "", "arr-green"),
+            ("M 956 558 L 1020 558", "#ef4444", "2.4", "", "arr-red"),
+            ("M 628 558 L 660 558 L 660 618 L 1308 618 L 1308 170 L 1284 170", "#94a3b8", "1.6", ' stroke-dasharray="6 4"', "arr-slate"),
+        ]
+        for d_path, col, sw, dash, mk in routes:
+            svg.append(
+                f'<path d="{d_path}" fill="none" stroke="{col}" stroke-width="{sw}"{dash} marker-end="url(#{mk})"/>'
+            )
+
+        nodes = [
+            # Zone 1
+            ("AC_GFCI", 36, 126, 264, 88, "120 V AC GFCI + TB1 (F1 6A)", "W-D04-01/02 | 16 AWG (16A)", "IP54 Plinth AC Input", "#1e293b", "#f59e0b", False),
+            ("PSU1", 36, 252, 264, 88, "IEC Class II 24 V 12 A PSU", "288 W SELV (UL 62368-1 ES1)", "Peak Load 219 W (76.0%)", "#1e293b", "#f59e0b", False),
+            ("TB2", 36, 378, 264, 88, "DIN Strip TB2 (Unswitched 24V)", "TB2:1-6 SELV/Coil | TB2:7-9 LPS", "W-D04-03/04 (14 AWG 20A)", "#1e293b", "#f59e0b", False),
+            ("FAN1", 36, 504, 264, 88, "80 CFM HEPA+Carbon Turret", "W-D04-07/08 | 18 AWG (12A)", "42 W | H13 + 2.5 kg (0.213s)", "#132920", "#22c55e", False),
+            # Zone 2
+            ("OCC1", 364, 126, 264, 88, "Dual-NC Pad + Breakbeam", "Ch1 W-D04-09/10 | Ch2 W-D04-12/13", "Opens on >= 5 kg or Portal", "#2c161b", "#ef4444", False),
+            ("PORT1", 364, 252, 264, 88, "Open-Portal Guard &amp; E-Stop", "Ch1 W-D04-11 | Ch2 W-D04-14", "No Locking Door + Side E-Stop", "#2c161b", "#ef4444", False),
+            ("TB3", 364, 378, 264, 88, "DIN Strip TB3 (Safety STO)", "TB3:1-3 Ch1 | TB3:4-6 Ch2", "Zero MCU1 Connections", "#2c161b", "#ef4444", False),
+            ("MCU1", 364, 514, 264, 88, "Non-Safety 5 V LPS Cycle MCU", "TB2:7-8 Buck | TB2:9 W-D04-22", "ISOLATED: NO KSAFE1 ACCESS", "#1e2430", "#94a3b8", True),
+            # Zone 3
+            ("KSAFE1", 692, 194, 264, 100, "Force-Guided STO Relay", "A1/A2 Coil | S11-S12 &amp; S21-S22", "13/14, 23/24 Drop <= 25 ms", "#2c161b", "#ef4444", False),
+            ("TB4", 692, 366, 264, 100, "DIN Strip TB4 (Switched 24V)", "TB4:1-2 Gate | TB4:3 IN / TB4:4 OUT", "0 V Comb Bar -> TB2:2 (14AWG)", "#132638", "#38bdf8", False),
+            ("TFUSE1", 692, 514, 264, 88, "40 C Mechanical Thermal Fuse", "TB4:3 W-D04-17 -> TB4:4 W-D04-18", "Isolated Terminals (No Bridge)", "#2c161b", "#ef4444", False),
+            # Zone 4
+            ("GATE_M", 1020, 126, 264, 88, "Booth Rotary Odor Drum", "W-D04-15/16 | 18 AWG (12A)", "Max 1.8 A (38 W) | STO-Gated", "#132638", "#38bdf8", False),
+            ("LOUV1", 1020, 252, 264, 88, "Fail-Open Rooftop Louver", "LK-D04-01 | 10->85 deg <= 0.4s", "Passive Stack Vent (<250 ppm)", "#132920", "#22c55e", False),
+            ("ACOUST", 1020, 378, 264, 88, "46 dBA Acoustic Shell + Rails", "LK-D04-03/04 | 193.3 mm Span", "92 kg / 1.15 kg Ovh -> Tier B", "#132920", "#22c55e", False),
+            ("WASH_V", 1020, 514, 264, 88, "Wall/Grate Wash &amp; Breeze", "W-D04-18/19 | 16 AWG PTFE", "171 W | Downstream TB4:4", "#132638", "#38bdf8", False),
+        ]
+        for nid, x, y, w, h, title, s1, s2, fill, stroke, dashed in nodes:
+            svg.extend(_svg_node_box(node_id=nid, x=x, y=y, w=w, h=h, title=title, sub1=s1, sub2=s2, fill=fill, stroke=stroke, dashed=dashed))
+
+        tags = [
+            ("TAG-W01", 168, 233, "W-D04-01/02 (16AWG)", "#f59e0b"),
+            ("TAG-W03", 168, 359, "W-D04-03/04 (14AWG)", "#f59e0b"),
+            ("TAG-W07", 168, 485, "W-D04-07/08 (18AWG)", "#22c55e"),
+            ("TAG-W10", 496, 233, "W-D04-10/13 OCC1->PORT1", "#ef4444"),
+            ("TAG-W11", 496, 359, "W-D04-11/14 -> S12/S22", "#ef4444"),
+            ("TAG-TB23", 496, 490, "W-D04-09/12 KSAFE1->TB3", "#ef4444"),
+            ("TAG-W15", 824, 330, "KSAFE1 -> TB4 Bus", "#38bdf8"),
+            ("TAG-W17", 824, 490, "TB4:3 W-D04-17 (16AWG)", "#ef4444"),
+            ("TAG-LK01", 1152, 233, "LK-D04-01 Fail-Open <=0.4s", "#22c55e"),
+            ("TAG-LK03", 1152, 359, "LK-D04-03 44-Slat Deck", "#22c55e"),
+            ("TAG-W22", 824, 618, "W-D04-22 (22AWG Opto Non-Safety)", "#94a3b8"),
+        ]
+        for tid, cx, cy, txt, col in tags:
+            svg.extend(_svg_wire_tag(tag_id=tid, cx=cx, cy=cy, text=txt, stroke=col))
+
+        svg.append(f'<rect x="16" y="642" width="{W - 32}" height="122" rx="10" fill="#131c2c" stroke="#334155" stroke-width="1.4"/>')
+        svg.append('<text x="32" y="666" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="700">Ampacity Margin Rule: Every Wire &gt;= 1.25x Max Circuit Load AND &gt;= Branch Fuse Rating (75 C DIN Terminal / 105 C UL 1015 @ 40 C Ambient)</text>')
+        svg.append('<text x="32" y="688" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10.5">14 AWG = 20.0 A (F2 15A) | 16 AWG = 16.0 A (F1 6A, F7 10A) | 18 AWG = 12.0 A (F3 4A, F6 5A) | 20 AWG = 7.5 A (F5 1A) | 22 AWG = 5.0 A (F4 0.5A)</text>')
+        svg.append('<text x="32" y="712" fill="#fca5a5" font-family="ui-monospace,monospace" font-size="10.5">WARNING: 120 V AC GFCI mains work upstream of IEC Class II PSU1 requires qualified human review; D04 stays Tier B (92 kg, 1.15 kg overhead louver).</text>')
         svg.append('<text x="32" y="738" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">STATUS BOUNDARY: simulation_only=true | physical_operation_authorized=false | manufacturing_release=false | veterinary_or_animal_tested=false | hardware_status=unmeasured</text>')
     else:
         # D05 0 W pure mechanical linkage & stop-collar diagram
@@ -2819,7 +3239,7 @@ def render_shop_checklist_markdown(manual: dict[str, Any]) -> str:
         "## Pre-Run Sign-Off Header",
         "",
         "- [ ] **Zero live dogs present** in test area (`zero_live_dogs_confirmed: true`)",
-        f"- [ ] All Pre-{'Power Multimeter' if mid in ('d01', 'd02', 'd03') else 'Test Mechanical'} Safety Gates passed (`{manual['pre_power_safety_gates'][0]['gate_id']}`..`{manual['pre_power_safety_gates'][-1]['gate_id']}`)",
+        f"- [ ] All Pre-{'Power Multimeter' if mid in ('d01', 'd02', 'd03', 'd04') else 'Test Mechanical'} Safety Gates passed (`{manual['pre_power_safety_gates'][0]['gate_id']}`..`{manual['pre_power_safety_gates'][-1]['gate_id']}`)",
         "- **Operator ID:** `____________________` · **Date (UTC):** `____-__-__` · **Build Serial:** `____________`",
         "- **Calibrated Instruments Used:** `____________________________________________________________`",
         "",
@@ -2938,7 +3358,8 @@ def main(argv: list[str] | None = None) -> int:
         print(
             f"Generated D01 ({ms['d01']['electrical_wire_count']} wires, {len(ms['d01']['assembly_stages'])} stages), "
             f"D02 ({ms['d02']['electrical_wire_count']} wires, {len(ms['d02']['assembly_stages'])} stages), "
-            f"D03 ({ms['d03']['electrical_wire_count']} wires, {len(ms['d03']['assembly_stages'])} stages) "
+            f"D03 ({ms['d03']['electrical_wire_count']} wires, {len(ms['d03']['assembly_stages'])} stages), "
+            f"D04 ({ms['d04']['electrical_wire_count']} wires, {len(ms['d04']['assembly_stages'])} stages) "
             f"& D05 ({ms['d05']['electrical_wire_count']} wires, {len(ms['d05']['mechanical_linkages'])} linkages, "
             f"{len(ms['d05']['assembly_stages'])} stages) build manuals, SVGs, and shop checklists"
         )
@@ -2949,6 +3370,7 @@ def main(argv: list[str] | None = None) -> int:
         f"(D01: {ms['d01']['electrical_wire_count']} wires/4 TBs/7 stages; "
         f"D02: {ms['d02']['electrical_wire_count']} wires/4 TBs/8 stages; "
         f"D03: {ms['d03']['electrical_wire_count']} wires/4 TBs/7 stages; "
+        f"D04: {ms['d04']['electrical_wire_count']} wires/4 TBs/7 stages; "
         f"D05: 0 wires/{len(ms['d05']['mechanical_linkages'])} linkages/7 stages; hardware unmeasured)"
     )
     return 0

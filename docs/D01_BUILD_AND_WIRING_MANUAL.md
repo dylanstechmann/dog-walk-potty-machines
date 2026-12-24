@@ -109,7 +109,7 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 
 1. Fasten d01_carbon_plenum_baffle.dxf (Ø180 mm central intake port) to the rear carbon plenum bulkhead with closed-cell EPDM perimeter gasket.
 2. Mount the balanced PETG-CF d01_45cfm_radial_impeller_168mm onto the 24 V brushless blower shaft and spin by hand to verify 6.00 mm radial tip clearance (5.10..6.90 mm WC, TS-D01-04).
-3. Insert the 1.2 kg replaceable pelletized carbon bed cartridge (300 x 240 x 42 mm, 0.142 s EBCT, 0.308 m/s inward capture velocity).
+3. Insert the 1.2 kg replaceable pelletized carbon bed cartridge (300 x 240 x 42 mm, 0.142 s EBCT, 0.306 m/s inward capture velocity).
 
 ### Stage 5 (`STG-D01-05`): 600 mm Polycarbonate Splash Shields, 15 N Breakaway Clips & Wall Anti-Tip Tether
 

@@ -12,8 +12,10 @@ from dog_machines.safety_hil import (
     D01PlantSim,
     D02PlantSim,
     D03PlantSim,
+    D04PlantSim,
     render_d01_hil_timing_svg,
     render_d03_hil_timing_svg,
+    render_d04_hil_timing_svg,
     render_hil_timing_svg,
     run_all_hil_scenarios,
     validate_hil_report,
@@ -74,9 +76,9 @@ class TestSafetyHil(unittest.TestCase):
         self.assertEqual(report["schema"], SAFETY_HIL_SCHEMA)
         self.assertEqual(report["hardware_status"], "unmeasured")
         self.assertEqual(report["bench_measurements"], [])
-        self.assertEqual(report["scenario_count"], 14)
-        self.assertEqual(report["passed_count"], 14)
-        self.assertEqual(report["overall_simulation_verdict"], "ALL_14_SIMULATED_PASS")
+        self.assertEqual(report["scenario_count"], 17)
+        self.assertEqual(report["passed_count"], 17)
+        self.assertEqual(report["overall_simulation_verdict"], "ALL_17_SIMULATED_PASS")
         self.assertEqual(tuple(s["scenario_id"] for s in report["scenarios"]), EXPECTED_HIL_SCENARIO_IDS)
 
         # Every one of the 14 HIL scenarios must provide >= 8 waveform trace_samples for Godot HIL Console
@@ -107,6 +109,12 @@ class TestSafetyHil(unittest.TestCase):
         self.assertEqual(d03_panel_cnt, 3)
         self.assertEqual(d03_svg_txt, render_d03_hil_timing_svg(report))
 
+        d04_svg_path = REPO_ROOT / report["d04_timing_svg_path"]
+        self.assertTrue(d04_svg_path.exists())
+        d04_svg_txt = d04_svg_path.read_text(encoding="utf-8")
+        self.assertEqual(_check_svg_no_overlap(d04_svg_txt), 3)
+        self.assertEqual(d04_svg_txt, render_d04_hil_timing_svg(report))
+
         # Review Important #2 & #4 + Wave 7A Minor #9: t=0 anchor, inclusive 14.0 ms STO drop, HIL-03 dual regimes, D03 HIL-09..11
         by_id = {s["scenario_id"]: s for s in report["scenarios"]}
         self.assertEqual(by_id["HIL-01"]["trace_samples"][0]["t_ms"], 0.0)
@@ -124,10 +132,13 @@ class TestSafetyHil(unittest.TestCase):
         self.assertLessEqual(m3["trot_stopping_distance_mm"], 260.0)
         self.assertEqual(m3["dom_act_residual_v"], 0.0)
 
-        # HIL-07 1 ms elastic loop verification
+        # HIL-07 1 ms elastic loop verification + Wave 9A Minor #5: HIL-08 crisp 0.5 s drum close sample
         m7 = by_id["HIL-07"]["measured_sim_metrics"]
         self.assertEqual(m7["sim_duration_ms"], 150)
         self.assertLessEqual(m7["drum_rotation_deg"], 1.0)
+        h08_05 = [s for s in by_id["HIL-08"]["trace_samples"] if abs(float(s["t_s"]) - 0.5) < 1e-6]
+        self.assertEqual(len(h08_05), 1, "Wave 9A Minor #5: HIL-08 must include t_s=0.5 s drum_deg=0.0 sample")
+        self.assertEqual(float(h08_05[0]["drum_deg"]), 0.0)
 
         # D03 HIL-09..11 verification
         m9 = by_id["HIL-09"]["measured_sim_metrics"]
@@ -164,6 +175,46 @@ class TestSafetyHil(unittest.TestCase):
         m14 = by_id["HIL-14"]["measured_sim_metrics"]
         self.assertLessEqual(m14["thermal_cutoff_trip_c"], 40.0)
         self.assertEqual(m14["post_trip_wash_power_w"], 0.0)
+
+        # D04 HIL-15..17 verification (Review Focus #3: OCC1, LOUV1 fail-open + stack vent + pre-fault deck hold, TFUSE1)
+        m15 = by_id["HIL-15"]["measured_sim_metrics"]
+        self.assertLessEqual(m15["sto_drop_time_ms"], 25.0)
+        self.assertEqual(m15["post_drop_gate_power_w"], 0.0)
+        self.assertEqual(m15["post_drop_wash_power_w"], 0.0)
+        m16 = by_id["HIL-16"]["measured_sim_metrics"]
+        self.assertLessEqual(m16["louver_open_time_s"], 0.40)
+        self.assertGreaterEqual(m16["final_louver_deg"], 84.5)
+        self.assertLessEqual(m16["drum_return_time_s"], 0.50)
+        self.assertLess(m16["peak_co2_rise_ppm"], 250.0)
+        self.assertLess(m16["peak_temp_rise_c"], 2.5)
+        self.assertEqual(m16["dom_act_residual_v"], 0.0)
+        h16_t0 = by_id["HIL-16"]["trace_samples"][0]
+        self.assertEqual(float(h16_t0["louver_deg"]), 10.0)
+        self.assertGreaterEqual(float(by_id["HIL-16"]["trace_samples"][-1]["louver_deg"]), 84.5)
+        m17 = by_id["HIL-17"]["measured_sim_metrics"]
+        self.assertLessEqual(m17["thermal_cutoff_trip_c"], 40.0)
+        self.assertEqual(m17["post_trip_wash_power_w"], 0.0)
+
+    def test_d04_plant_enforces_occ1_louver_stack_vent_and_tfuse1_control(self) -> None:
+        nom = D04PlantSim(mcu_force_wash_cmd=True, heater_mosfet_shorted=False, mcu_thermistor_frozen=False)
+        for _ in range(8000):
+            nom.step_1ms()
+        self.assertTrue(nom.tfuse1_closed)
+        self.assertLessEqual(nom.wash_heater_temp_c, 36.5)
+
+        ac_loss = D04PlantSim(drum_angle_deg=90.0, deck_speed_mps=1.6, deck_driven=True, mcu_force_gate_cmd=True)
+        for _ in range(19):
+            ac_loss.step_1ms()
+        self.assertEqual(ac_loss.deck_speed_mps, 1.6)
+        ac_loss.ac_mains_ok = False
+        ac_loss.deck_driven = False
+        for _ in range(500):
+            ac_loss.step_1ms()
+        self.assertFalse(ac_loss.ksafe1_closed)
+        self.assertEqual(ac_loss.dom_act_voltage_v, 0.0)
+        self.assertGreaterEqual(ac_loss.louver_angle_deg, 84.5)
+        self.assertEqual(ac_loss.drum_angle_deg, 0.0)
+        self.assertEqual(ac_loss.deck_speed_mps, 0.0)
 
     def test_d01_plant_enforces_occ1_spring_drum_mag_brake_and_tfuse1_control(self) -> None:
         nom = D01PlantSim(mcu_force_wash_cmd=True, heater_mosfet_shorted=False, mcu_thermistor_frozen=False)

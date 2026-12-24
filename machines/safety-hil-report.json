@@ -5,6 +5,7 @@
   "d01_timing_svg_path": "docs/manuals/d01_hil_timing_diagram.svg",
   "timing_svg_path": "docs/manuals/d02_hil_timing_diagram.svg",
   "d03_timing_svg_path": "docs/manuals/d03_hil_timing_diagram.svg",
+  "d04_timing_svg_path": "docs/manuals/d04_hil_timing_diagram.svg",
   "markdown_doc_path": "docs/SAFETY_HIL_VERIFICATION.md",
   "status_boundary": {
     "simulation_only": true,
@@ -15,9 +16,9 @@
   },
   "hardware_status": "unmeasured",
   "bench_measurements": [],
-  "scenario_count": 14,
-  "passed_count": 14,
-  "overall_simulation_verdict": "ALL_14_SIMULATED_PASS",
+  "scenario_count": 17,
+  "passed_count": 17,
+  "overall_simulation_verdict": "ALL_17_SIMULATED_PASS",
   "scenarios": [
     {
       "scenario_id": "HIL-01",
@@ -1591,6 +1592,11 @@
           "t_s": 0.0,
           "drum_deg": 90.0,
           "eddy_temp_c": 22.0
+        },
+        {
+          "t_s": 0.5,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 22.02
         },
         {
           "t_s": 30.0,
@@ -3387,6 +3393,423 @@
         {
           "t_s": 8.0,
           "temp_c": 38.07,
+          "wash_w": 0.0
+        }
+      ]
+    },
+    {
+      "scenario_id": "HIL-15",
+      "machine_id": "d04",
+      "fmea_ref": "FMEA-D04-01",
+      "ctp_ref": "CTP-01",
+      "title": "D04 Frozen MCU1 Booth Gate/Wash Command Under 5.0 kg Deck Occupancy",
+      "fault_injected": "MCU1 forces continuous GATE_M + WASH_V command while 5.0 kg ballast lands on D04 deck at t=20 ms",
+      "expected_safe_behavior": "Dual-NC OCC1 drops KSAFE1 within <= 25 ms, forcing DOM-ACT <= 0.5 V and 0.0 W gate/wash power",
+      "measured_sim_metrics": {
+        "sto_drop_time_ms": 14.0,
+        "dom_act_residual_v": 0.0,
+        "post_drop_gate_power_w": 0.0,
+        "post_drop_wash_power_w": 0.0
+      },
+      "passed": true,
+      "hardware_status": "unmeasured",
+      "trace_samples": [
+        {
+          "t_ms": 0.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 10.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 20.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 30.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 32.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_ms": 33.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 40.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 50.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 60.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 70.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 80.0,
+          "dom_act_v": 0.0
+        }
+      ]
+    },
+    {
+      "scenario_id": "HIL-16",
+      "machine_id": "d04",
+      "fmea_ref": "FMEA-D04-05",
+      "ctp_ref": "CTP-03",
+      "title": "D04 AC & 80 CFM Turret Loss (Fail-Open Rooftop LOUV1 10->85 deg & 60 s Passive Stack Vent)",
+      "fault_injected": "120 V AC mains & 80 CFM turret blower lost at t=20 ms with LOUV1 at 10 deg, drum open 90 deg, and 48 kg dog inside booth",
+      "expected_safe_behavior": "Torsion-spring LOUV1 opens 10->85 deg <= 0.40 s, drum seals <= 0.50 s, and open portal + stack vent hold CO2 < 250 ppm & dT < 2.5 C",
+      "measured_sim_metrics": {
+        "louver_open_time_s": 0.201,
+        "final_louver_deg": 85.0,
+        "drum_return_time_s": 0.232,
+        "mag_brake_coast_stop_s": 0.266,
+        "peak_co2_rise_ppm": 181.5,
+        "peak_temp_rise_c": 1.82,
+        "dom_act_residual_v": 0.0
+      },
+      "passed": true,
+      "hardware_status": "unmeasured",
+      "trace_samples": [
+        {
+          "t_s": 0.0,
+          "louver_deg": 10.0,
+          "drum_deg": 90.0,
+          "deck_mps": 1.6,
+          "co2_rise_ppm": 111.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_s": 0.01,
+          "louver_deg": 10.0,
+          "drum_deg": 90.0,
+          "deck_mps": 1.6,
+          "co2_rise_ppm": 111.0,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_s": 0.02,
+          "louver_deg": 10.02,
+          "drum_deg": 90.0,
+          "deck_mps": 1.594,
+          "co2_rise_ppm": 111.0,
+          "dom_act_v": 12.32
+        },
+        {
+          "t_s": 0.06,
+          "louver_deg": 20.04,
+          "drum_deg": 81.82,
+          "deck_mps": 1.354,
+          "co2_rise_ppm": 111.1,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 0.12,
+          "louver_deg": 49.71,
+          "drum_deg": 53.19,
+          "deck_mps": 0.994,
+          "co2_rise_ppm": 111.3,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 0.18,
+          "louver_deg": 74.61,
+          "drum_deg": 23.44,
+          "deck_mps": 0.634,
+          "co2_rise_ppm": 111.5,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 0.24,
+          "louver_deg": 85.0,
+          "drum_deg": 2.67,
+          "deck_mps": 0.274,
+          "co2_rise_ppm": 111.6,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 0.32,
+          "louver_deg": 85.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "co2_rise_ppm": 111.8,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 0.5,
+          "louver_deg": 85.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "co2_rise_ppm": 112.1,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 1.0,
+          "louver_deg": 85.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "co2_rise_ppm": 113.1,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 2.0,
+          "louver_deg": 85.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "co2_rise_ppm": 115.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 5.0,
+          "louver_deg": 85.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "co2_rise_ppm": 120.5,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 10.0,
+          "louver_deg": 85.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "co2_rise_ppm": 129.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 15.0,
+          "louver_deg": 85.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "co2_rise_ppm": 136.7,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 20.0,
+          "louver_deg": 85.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "co2_rise_ppm": 143.7,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 30.0,
+          "louver_deg": 85.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "co2_rise_ppm": 156.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 45.0,
+          "louver_deg": 85.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "co2_rise_ppm": 170.5,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 60.0,
+          "louver_deg": 85.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
+          "co2_rise_ppm": 181.5,
+          "dom_act_v": 0.0
+        }
+      ]
+    },
+    {
+      "scenario_id": "HIL-17",
+      "machine_id": "d04",
+      "fmea_ref": "FMEA-D04-04",
+      "ctp_ref": "CTP-04",
+      "title": "D04 Shorted Wall/Grate Wash Heater MOSFET + Frozen Thermistor (Mechanical TFUSE1)",
+      "fault_injected": "WASH_V heater MOSFET shorted closed at 155 W while MCU1 thermistor stays frozen at 28 C",
+      "expected_safe_behavior": "Series 40 C mechanical bimetallic TFUSE1 snaps open <= 40.0 C, dropping WASH_V to 0.0 W",
+      "measured_sim_metrics": {
+        "thermal_cutoff_trip_c": 39.6,
+        "trip_elapsed_s": 5.195,
+        "post_trip_wash_power_w": 0.0
+      },
+      "passed": true,
+      "hardware_status": "unmeasured",
+      "trace_samples": [
+        {
+          "t_s": 0.0,
+          "temp_c": 22.0,
+          "wash_w": 171.0
+        },
+        {
+          "t_s": 0.25,
+          "temp_c": 22.92,
+          "wash_w": 171.0
+        },
+        {
+          "t_s": 0.5,
+          "temp_c": 23.83,
+          "wash_w": 171.0
+        },
+        {
+          "t_s": 0.75,
+          "temp_c": 24.73,
+          "wash_w": 171.0
+        },
+        {
+          "t_s": 1.0,
+          "temp_c": 25.63,
+          "wash_w": 171.0
+        },
+        {
+          "t_s": 1.25,
+          "temp_c": 26.52,
+          "wash_w": 171.0
+        },
+        {
+          "t_s": 1.5,
+          "temp_c": 27.4,
+          "wash_w": 171.0
+        },
+        {
+          "t_s": 1.75,
+          "temp_c": 28.27,
+          "wash_w": 171.0
+        },
+        {
+          "t_s": 2.0,
+          "temp_c": 29.14,
+          "wash_w": 171.0
+        },
+        {
+          "t_s": 2.25,
+          "temp_c": 30.0,
+          "wash_w": 171.0
+        },
+        {
+          "t_s": 2.5,
+          "temp_c": 30.85,
+          "wash_w": 171.0
+        },
+        {
+          "t_s": 2.75,
+          "temp_c": 31.7,
+          "wash_w": 171.0
+        },
+        {
+          "t_s": 3.0,
+          "temp_c": 32.54,
+          "wash_w": 171.0
+        },
+        {
+          "t_s": 3.25,
+          "temp_c": 33.37,
+          "wash_w": 171.0
+        },
+        {
+          "t_s": 3.5,
+          "temp_c": 34.19,
+          "wash_w": 171.0
+        },
+        {
+          "t_s": 3.75,
+          "temp_c": 35.01,
+          "wash_w": 171.0
+        },
+        {
+          "t_s": 4.0,
+          "temp_c": 35.82,
+          "wash_w": 171.0
+        },
+        {
+          "t_s": 4.25,
+          "temp_c": 36.62,
+          "wash_w": 171.0
+        },
+        {
+          "t_s": 4.5,
+          "temp_c": 37.42,
+          "wash_w": 171.0
+        },
+        {
+          "t_s": 4.75,
+          "temp_c": 38.21,
+          "wash_w": 171.0
+        },
+        {
+          "t_s": 5.0,
+          "temp_c": 39.0,
+          "wash_w": 171.0
+        },
+        {
+          "t_s": 5.195,
+          "temp_c": 39.6,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 5.25,
+          "temp_c": 39.57,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 5.5,
+          "temp_c": 39.42,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 5.75,
+          "temp_c": 39.28,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 6.0,
+          "temp_c": 39.13,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 6.25,
+          "temp_c": 38.99,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 6.5,
+          "temp_c": 38.85,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 6.75,
+          "temp_c": 38.71,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 7.0,
+          "temp_c": 38.57,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 7.25,
+          "temp_c": 38.44,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 7.5,
+          "temp_c": 38.3,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 7.75,
+          "temp_c": 38.16,
+          "wash_w": 0.0
+        },
+        {
+          "t_s": 8.0,
+          "temp_c": 38.03,
           "wash_w": 0.0
         }
       ]

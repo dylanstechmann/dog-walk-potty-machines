@@ -39,7 +39,7 @@ def _check_svg_no_box_overlap(svg_text: str) -> tuple[int, int]:
             ty = float(elem.attrib.get("y", "0"))
             fs = float(elem.attrib.get("font-size", "10"))
             txt = (elem.text or "").strip()
-            est_w = max(8.0, len(txt) * fs * 0.54)
+            est_w = max(8.0, len(txt) * fs * 0.58)
             anchor = elem.attrib.get("text-anchor", "start")
             if anchor == "middle":
                 x0, x1 = tx - est_w / 2.0, tx + est_w / 2.0
@@ -82,7 +82,7 @@ class TestBuildManual(unittest.TestCase):
         cls.ctx = _load_shared_context(REPO_ROOT)
 
     def test_tracked_d01_d02_d03_and_d05_build_manuals_svgs_and_checklists_pass_parity(self) -> None:
-        self.assertEqual(BUILD_MANUAL_MACHINES, ("d01", "d02", "d03", "d05"))
+        self.assertEqual(BUILD_MANUAL_MACHINES, ("d01", "d02", "d03", "d04", "d05"))
         manuals = validate_all_build_manuals(REPO_ROOT)
         self.assertEqual(tuple(sorted(manuals.keys())), BUILD_MANUAL_MACHINES)
 
@@ -137,6 +137,31 @@ class TestBuildManual(unittest.TestCase):
         self.assertEqual(mcu_opto_tbs & mcu_pwr_tbs, set(), "MCU1 power rail and OPTO_TX signal must not share a terminal")
         self.assertIn("W-D02-24", wires_by_id)
 
+        d04 = manuals["d04"]
+        self.assertEqual(d04["schema"], BUILD_MANUAL_SCHEMA)
+        self.assertEqual(d04["cad_revision"], "rev_c")
+        self.assertEqual(d04["hardware_status"], "unmeasured")
+        self.assertEqual(d04["bench_measurements"], [])
+        self.assertEqual(d04["electrical_wire_count"], 22)
+        self.assertEqual(len(d04["wiring_harness"]), 22)
+        self.assertEqual(len(d04["terminal_blocks"]), 4)
+        self.assertEqual(len(d04["mechanical_linkages"]), 4)
+        self.assertEqual(len(d04["assembly_stages"]), 7)
+        self.assertGreaterEqual(len(d04["pre_power_safety_gates"]), 5)
+        d04_tf_in = {w["via_terminal_block"] for w in d04["wiring_harness"] if w["to_component"] == "TFUSE1"}
+        d04_tf_out = {w["via_terminal_block"] for w in d04["wiring_harness"] if w["from_component"] == "TFUSE1"}
+        self.assertEqual(d04_tf_in, {"TB4:3"})
+        self.assertEqual(d04_tf_out, {"TB4:4"})
+        d04_port_in = [w for w in d04["wiring_harness"] if w["to_component"] == "PORT1"]
+        d04_port_out = [w for w in d04["wiring_harness"] if w["from_component"] == "PORT1"]
+        self.assertEqual(len(d04_port_in), 2)
+        self.assertEqual({w["to_terminal"] for w in d04_port_out}, {"S12", "S22"})
+
+        # Wave 9A Ruling #3 closure: D02 harness SVG TAG-TB23 accurately names KSAFE1->TB3 STO wires
+        d02_svg = (REPO_ROOT / "docs" / "manuals" / "d02_harness_diagram.svg").read_text(encoding="utf-8")
+        self.assertNotIn("W-D02-05/06 TB2-&gt;TB3", d02_svg)
+        self.assertIn("W-D02-09/12 KSAFE1-&gt;TB3", d02_svg)
+
         d03 = manuals["d03"]
         self.assertEqual(d03["schema"], BUILD_MANUAL_SCHEMA)
         self.assertEqual(d03["cad_revision"], "rev_c")
@@ -155,6 +180,24 @@ class TestBuildManual(unittest.TestCase):
         stow_out = [w for w in d03["wiring_harness"] if w["from_component"] == "STOW1"]
         self.assertEqual(len(stow_in), 2)
         self.assertEqual({w["to_terminal"] for w in stow_out}, {"S12", "S22"})
+
+        d04 = manuals["d04"]
+        self.assertEqual(d04["schema"], BUILD_MANUAL_SCHEMA)
+        self.assertEqual(d04["hardware_status"], "unmeasured")
+        self.assertEqual(d04["bench_measurements"], [])
+        self.assertEqual(d04["electrical_wire_count"], 22)
+        self.assertEqual(len(d04["wiring_harness"]), 22)
+        self.assertEqual(len(d04["terminal_blocks"]), 4)
+        self.assertEqual(len(d04["mechanical_linkages"]), 4)
+        self.assertEqual(len(d04["assembly_stages"]), 7)
+        self.assertGreaterEqual(len(d04["pre_power_safety_gates"]), 5)
+        d04_tf_in = {w["via_terminal_block"] for w in d04["wiring_harness"] if w["to_component"] == "TFUSE1"}
+        d04_tf_out = {w["via_terminal_block"] for w in d04["wiring_harness"] if w["from_component"] == "TFUSE1"}
+        self.assertTrue(d04_tf_in and d04_tf_out and (d04_tf_in & d04_tf_out) == set())
+        port_in = [w for w in d04["wiring_harness"] if w["to_component"] == "PORT1"]
+        port_out = [w for w in d04["wiring_harness"] if w["from_component"] == "PORT1"]
+        self.assertEqual(len(port_in), 2)
+        self.assertEqual({w["to_terminal"] for w in port_out}, {"S12", "S22"})
 
         d05 = manuals["d05"]
         self.assertEqual(d05["schema"], BUILD_MANUAL_SCHEMA)
@@ -177,10 +220,17 @@ class TestBuildManual(unittest.TestCase):
             self.assertGreaterEqual(node_count, 10)
             self.assertGreaterEqual(tag_count, 6)
             self.assertEqual(svg_txt, render_harness_or_linkage_svg(manual))
-            if mid in ("d01", "d02", "d03"):
+            if mid in ("d01", "d02", "d03", "d04"):
                 self.assertIn("75 C DIN Terminal", svg_txt)
                 self.assertIn("105 C UL 1015", svg_txt)
                 self.assertIn('data-id="TAG-TB23"', svg_txt)
+                if mid == "d02":
+                    self.assertIn("W-D02-09/12 KSAFE1-&gt;TB3", svg_txt)
+                elif mid == "d03":
+                    self.assertIn("W-D03-09/12 KSAFE1-&gt;TB3", svg_txt)
+                elif mid == "d04":
+                    self.assertIn("W-D04-09/12 KSAFE1-&gt;TB3", svg_txt)
+                    self.assertIn("LK-D04-01 Fail-Open &lt;=0.4s", svg_txt)
             else:
                 self.assertIn("Roller-&gt;Eddy", svg_txt)
                 self.assertNotIn('d="M 168 378 L 168 428"', svg_txt)
@@ -291,6 +341,23 @@ class TestBuildManual(unittest.TestCase):
             mutate(bad)
             with self.assertRaises(SchemaValidationError):
                 validate_build_manual(bad, "d01", REPO_ROOT, ctx=ctx)
+
+    def test_d04_validator_fails_closed_on_tfuse_port1_and_mcu_isolation(self) -> None:
+        # Review Focus #3: D04 TFUSE1 non-shared DIN terminals, PORT1 dual-channel STO & MCU1 isolation
+        ctx = self.ctx
+        base = build_machine_manual("d04", REPO_ROOT, ctx=ctx)
+        d04_svg = (REPO_ROOT / "docs" / "manuals" / "d04_harness_diagram.svg").read_text(encoding="utf-8")
+        self.assertIn("W-D04-09/12 KSAFE1-&gt;TB3", d04_svg)
+        for mutate in (
+            lambda d: [w.__setitem__("via_terminal_block", "TB4:3") for w in d["wiring_harness"] if w["from_component"] == "TFUSE1"],
+            lambda d: [w.__setitem__("to_component", "KSAFE1") for w in d["wiring_harness"] if w["from_component"] == "MCU1"],
+            lambda d: [w.__setitem__("via_terminal_block", "TB3:1") for w in d["wiring_harness"] if w["from_component"] == "MCU1" and w["to_component"] == "GATE_M"],
+            lambda d: [w.__setitem__("from_component", "KSAFE1") for w in d["wiring_harness"] if w["to_component"] == "WASH_V"],
+        ):
+            bad = copy.deepcopy(base)
+            mutate(bad)
+            with self.assertRaises(SchemaValidationError):
+                validate_build_manual(bad, "d04", REPO_ROOT, ctx=ctx)
 
     def test_d05_validator_fails_closed_on_nonzero_wires_missing_linkage_and_torque_drift(self) -> None:
         ctx = self.ctx
