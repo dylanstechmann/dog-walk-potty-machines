@@ -3473,8 +3473,8 @@
         "final_louver_deg": 85.0,
         "drum_return_time_s": 0.232,
         "mag_brake_coast_stop_s": 0.266,
-        "peak_co2_rise_ppm": 181.5,
-        "peak_temp_rise_c": 1.82,
+        "peak_co2_rise_ppm": 159.8,
+        "peak_temp_rise_c": 2.12,
         "dom_act_residual_v": 0.0
       },
       "passed": true,
@@ -3517,7 +3517,7 @@
           "louver_deg": 49.71,
           "drum_deg": 53.19,
           "deck_mps": 0.994,
-          "co2_rise_ppm": 111.3,
+          "co2_rise_ppm": 111.2,
           "dom_act_v": 0.0
         },
         {
@@ -3525,7 +3525,7 @@
           "louver_deg": 74.61,
           "drum_deg": 23.44,
           "deck_mps": 0.634,
-          "co2_rise_ppm": 111.5,
+          "co2_rise_ppm": 111.3,
           "dom_act_v": 0.0
         },
         {
@@ -3533,7 +3533,7 @@
           "louver_deg": 85.0,
           "drum_deg": 2.67,
           "deck_mps": 0.274,
-          "co2_rise_ppm": 111.6,
+          "co2_rise_ppm": 111.5,
           "dom_act_v": 0.0
         },
         {
@@ -3541,7 +3541,7 @@
           "louver_deg": 85.0,
           "drum_deg": 0.0,
           "deck_mps": 0.0,
-          "co2_rise_ppm": 111.8,
+          "co2_rise_ppm": 111.6,
           "dom_act_v": 0.0
         },
         {
@@ -3549,7 +3549,7 @@
           "louver_deg": 85.0,
           "drum_deg": 0.0,
           "deck_mps": 0.0,
-          "co2_rise_ppm": 112.1,
+          "co2_rise_ppm": 111.9,
           "dom_act_v": 0.0
         },
         {
@@ -3557,7 +3557,7 @@
           "louver_deg": 85.0,
           "drum_deg": 0.0,
           "deck_mps": 0.0,
-          "co2_rise_ppm": 113.1,
+          "co2_rise_ppm": 112.9,
           "dom_act_v": 0.0
         },
         {
@@ -3565,7 +3565,7 @@
           "louver_deg": 85.0,
           "drum_deg": 0.0,
           "deck_mps": 0.0,
-          "co2_rise_ppm": 115.0,
+          "co2_rise_ppm": 114.7,
           "dom_act_v": 0.0
         },
         {
@@ -3573,7 +3573,7 @@
           "louver_deg": 85.0,
           "drum_deg": 0.0,
           "deck_mps": 0.0,
-          "co2_rise_ppm": 120.5,
+          "co2_rise_ppm": 119.9,
           "dom_act_v": 0.0
         },
         {
@@ -3581,7 +3581,7 @@
           "louver_deg": 85.0,
           "drum_deg": 0.0,
           "deck_mps": 0.0,
-          "co2_rise_ppm": 129.0,
+          "co2_rise_ppm": 127.5,
           "dom_act_v": 0.0
         },
         {
@@ -3589,7 +3589,7 @@
           "louver_deg": 85.0,
           "drum_deg": 0.0,
           "deck_mps": 0.0,
-          "co2_rise_ppm": 136.7,
+          "co2_rise_ppm": 133.7,
           "dom_act_v": 0.0
         },
         {
@@ -3597,7 +3597,7 @@
           "louver_deg": 85.0,
           "drum_deg": 0.0,
           "deck_mps": 0.0,
-          "co2_rise_ppm": 143.7,
+          "co2_rise_ppm": 139.0,
           "dom_act_v": 0.0
         },
         {
@@ -3605,7 +3605,7 @@
           "louver_deg": 85.0,
           "drum_deg": 0.0,
           "deck_mps": 0.0,
-          "co2_rise_ppm": 156.0,
+          "co2_rise_ppm": 147.1,
           "dom_act_v": 0.0
         },
         {
@@ -3613,7 +3613,7 @@
           "louver_deg": 85.0,
           "drum_deg": 0.0,
           "deck_mps": 0.0,
-          "co2_rise_ppm": 170.5,
+          "co2_rise_ppm": 155.0,
           "dom_act_v": 0.0
         },
         {
@@ -3621,7 +3621,7 @@
           "louver_deg": 85.0,
           "drum_deg": 0.0,
           "deck_mps": 0.0,
-          "co2_rise_ppm": 181.5,
+          "co2_rise_ppm": 159.8,
           "dom_act_v": 0.0
         }
       ]

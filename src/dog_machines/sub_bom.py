@@ -170,7 +170,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
     "d04": {
         "parts": {
             "fabricated_structural": [
-                {"name": "acoustic_walkthrough_pod_shell", "scad_part": "frame", "material": "hdpe_aluminum_sandwich", "qty": 1, "unit_mass_kg": 24.9, "moving": False, "description": "Semi-enclosed acoustic walk-through booth shell with 940 mm clear headroom and open +X entry portal"},
+                {"name": "acoustic_walkthrough_pod_shell", "scad_part": "frame", "material": "hdpe_aluminum_sandwich", "qty": 1, "unit_mass_kg": 23.78, "moving": False, "description": "Semi-enclosed acoustic walk-through booth shell with 940 mm clear headroom and open +X entry portal"},
                 {"name": "heavy_gravity_base_and_basin", "scad_part": "frame", "material": "aluminum_6061_t6", "qty": 1, "unit_mass_kg": 17.5, "moving": False, "description": "Weighted base plinth with sloped washdown basin and lockable transport casters"},
                 {"name": "roof_hepa_carbon_turret_housing", "scad_part": "frame", "material": "aluminum_5052", "qty": 1, "unit_mass_kg": 5.4, "moving": False, "description": "Top-mounted stationary dual-stage HEPA + 2.5 kg activated-carbon turret enclosure"},
                 {"name": "booth_slotted_relief_grate", "scad_part": "frame", "material": "stainless_304", "qty": 1, "unit_mass_kg": 4.2, "moving": False, "description": "Self-rinsing 304 stainless rear relief grate"},
@@ -187,7 +187,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
                 {"name": "high_flow_80cfm_drive_and_sto_psu", "scad_part": "odor_fan", "material": "steel_copper_assembly", "qty": 1, "unit_mass_kg": 3.55, "moving": False, "description": "24 V isolated PSU, hardware STO safety relay, and 80 CFM brushless turret blower"},
             ],
             "soft_contact_and_consumables": [
-                {"name": "booth_elastomer_walking_slats", "scad_part": "belt", "material": "tpe_over_birch_slats", "qty": 20, "unit_mass_kg": 0.34, "moving": True, "description": "20 quiet rubberized walking slats with <= 3.5 mm spacing"},
+                {"name": "booth_elastomer_walking_slats", "scad_part": "belt", "material": "tpe_over_birch_slats", "qty": 44, "unit_mass_kg": 0.18, "moving": True, "description": "44 continuous-loop quiet rubberized birch walking slats with <= 3.5 mm spacing"},
                 {"name": "panoramic_windows_and_760mm_splash", "scad_part": "safety_guard", "material": "polycarbonate_6mm", "qty": 4, "unit_mass_kg": 1.25, "moving": False, "description": "Clear side viewing panes and 760 mm washable interior splash liners"},
                 {"name": "dual_stage_hepa_2p5kg_carbon_bank", "scad_part": "odor_fan", "material": "pelletized_carbon_hepa", "qty": 1, "unit_mass_kg": 2.5, "moving": False, "description": "Heavy 2.5 kg activated-carbon + HEPA turret filter pack"},
                 {"name": "sealed_tank_and_gasket_kit", "scad_part": "waste_drawer", "material": "hdpe_silicone", "qty": 1, "unit_mass_kg": 1.1, "moving": False, "description": "Sealed waste liner cartridge and acoustic door-trim gaskets"},
@@ -201,7 +201,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         ],
         "assembly_sequence": [
             "1. Level weighted base plinth on 4 lockable casters and mount the sloped washdown basin, rotary trapdoor, waste drawer, and wash bar.",
-            "2. Install slat-mill rollers, POM-C anti-pinch side tracks, and 20 quiet elastomer slats flush with the rear relief grate.",
+            "2. Install slat-mill rollers, POM-C anti-pinch side tracks, and 44 continuous-loop quiet elastomer slats flush with the rear relief grate.",
             "3. Bolt the semi-enclosed acoustic arch shell over the base, sealing panoramic side windows and 760 mm interior splash liners.",
             "4. Seat the rooftop HEPA + 2.5 kg carbon turret housing, 80 CFM impeller, fail-open exhaust louver, and isolated 24 V STO controller.",
         ],

@@ -88,6 +88,11 @@ class TestOpenScadD04ToD06(unittest.TestCase):
                                     self.fail(
                                         f"D04 Rev C tie-bar pierces d04_belt shroud: tri X=[{tx0:.1f},{tx1:.1f}] Y=[{ty0:.1f},{ty1:.1f}] Z=[{tz0:.1f},{tz1:.1f}]"
                                     )
+                            # Review Important #5: d04_frame plinth must clear d04_waste_drawer (X=-580..-280, Z=34..114) AND provide side pull-out bay cutout
+                            if tx1 > -575.0 and tx0 < -285.0 and tz1 > 35.0 and tz0 < 113.0:
+                                self.fail(
+                                    f"D04 frame plinth intrudes into 310x84 side drawer bay / d04_waste_drawer: tri X=[{tx0:.1f},{tx1:.1f}] Y=[{ty0:.1f},{ty1:.1f}] Z=[{tz0:.1f},{tz1:.1f}]"
+                                )
                             if tx1 >= 534.5 and tx0 <= 555.5 and tz0 <= 192.5 and tz1 >= 200.5:
                                 if (ty1 >= 86.0 and ty0 <= 107.0) or (ty1 >= -107.0 and ty0 <= -86.0):
                                     d04_riser_found = True

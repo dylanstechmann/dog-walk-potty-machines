@@ -1638,6 +1638,72 @@ def _build_d01_pack(
     }
 
 
+# Shared physically grounded D04 open-portal + fail-open rooftop LOUV1 passive buoyancy stack model
+D04_PASSIVE_STACK_CONSTANTS: dict[str, float] = {
+    "portal_width_m": 0.640,        # 640 mm open +X walk-in doorway width (W - 110)
+    "portal_height_m": 0.880,       # 880 mm clear walk-in doorway height above deck
+    "louver_area_m2": 0.0394,       # Ø224 mm rooftop turret port free area
+    "stack_height_m": 0.940,        # 940 mm interior floor-to-roof buoyancy column height
+    "discharge_coeff": 0.62,        # Sharp-edged orifice / doorway discharge coefficient
+    "t_ambient_k": 295.15,          # 22 C indoor residential ambient
+    "rho_air_kg_m3": 1.20,
+    "cp_air_j_kg_k": 1005.0,
+    "shell_ua_w_k": 7.2,            # Realistic insulated shell (1.8 m^2 foam-lined Al @ 2.2 + 0.95 m^2 6 mm PC @ 3.4 W/m^2*K)
+    "dog_heat_w": 115.0,            # 48 kg canine resting/post-trot sensible heat dissipation
+    "dog_co2_m3s": 4.2e-6,          # 48 kg canine CO2 exhalation (0.0042 L/s)
+    "mixing_efficiency": 0.65,      # Conservative breathing-zone incomplete-mixing factor
+}
+
+
+def d04_passive_buoyancy_flows(delta_t_c: float, louver_angle_deg: float) -> tuple[float, float, float]:
+    """Compute coupled Brown & Solvason open-portal bidirectional exchange + rooftop LOUV1 chimney flow (m^3/s)."""
+    c = D04_PASSIVE_STACK_CONSTANTS
+    dt_pos = max(0.05, float(delta_t_c))
+    g = 9.81
+    buoy = g * (dt_pos / c["t_ambient_k"])
+    # Bidirectional natural convection across permanently open 0.64 x 0.88 m walk-in portal
+    q_portal = (1.0 / 3.0) * c["discharge_coeff"] * c["portal_width_m"] * math.sqrt(buoy * (c["portal_height_m"] ** 3))
+    # Rooftop fail-open LOUV1 chimney orifice scaled by sin(angle) opening area fraction
+    open_frac = max(0.0, min(1.0, math.sin(math.radians(max(0.0, louver_angle_deg))) / math.sin(math.radians(85.0))))
+    q_louver = open_frac * c["discharge_coeff"] * c["louver_area_m2"] * math.sqrt(2.0 * buoy * c["stack_height_m"])
+    return q_portal, q_louver, q_portal + q_louver
+
+
+def compute_d04_passive_stack_ventilation() -> dict[str, Any]:
+    """Solve self-consistent steady-state buoyancy ΔT and breathing-zone ΔCO2 on AC/80 CFM fan loss."""
+    c = D04_PASSIVE_STACK_CONSTANTS
+    lo, hi = 0.05, 10.0
+    for _ in range(48):
+        mid = 0.5 * (lo + hi)
+        _, _, q_tot = d04_passive_buoyancy_flows(mid, 85.0)
+        heat_out = (c["rho_air_kg_m3"] * c["cp_air_j_kg_k"] * q_tot + c["shell_ua_w_k"]) * mid
+        if heat_out < c["dog_heat_w"]:
+            lo = mid
+        else:
+            hi = mid
+    dt_ss = 0.5 * (lo + hi)
+    q_portal, q_louver, q_tot = d04_passive_buoyancy_flows(dt_ss, 85.0)
+    q_eff_co2 = c["mixing_efficiency"] * q_tot
+    co2_ss_ppm = (c["dog_co2_m3s"] / q_eff_co2) * 1e6
+    return {
+        "portal_open_area_m2": round(c["portal_width_m"] * c["portal_height_m"], 3),
+        "louver_open_area_m2": c["louver_area_m2"],
+        "stack_height_m": c["stack_height_m"],
+        "shell_ua_w_k": c["shell_ua_w_k"],
+        "mixing_efficiency": c["mixing_efficiency"],
+        "portal_buoyancy_airflow_m3s": round(q_portal, 4),
+        "louver_stack_airflow_m3s": round(q_louver, 4),
+        "passive_airflow_m3s": round(q_tot, 4),
+        "steady_co2_rise_ppm": round(co2_ss_ppm, 1),
+        "steady_temp_rise_c": round(dt_ss, 2),
+        "note": (
+            "On 120 V mains or 80 CFM fan loss, spring-return LOUV1 opens 10->85 deg <= 0.40 s; coupled Brown & Solvason "
+            "open-portal exchange (0.563 m^2) + rooftop LOUV1 chimney (0.0394 m^2, H=0.94 m) with realistic 7.2 W/K "
+            "insulated shell UA and 0.65 mixing factor hold steady rise < 250 ppm CO2 and < 2.5 C for a 48 kg dog."
+        ),
+    }
+
+
 def _build_d04_pack(
     profile: dict[str, Any],
     sub_bom: dict[str, Any],
@@ -1780,13 +1846,8 @@ def _build_d04_pack(
     bed_vol_m3 = (bed_dims[0] * bed_dims[1] * bed_dims[2]) / 1e9
     ebct_s = bed_vol_m3 / q_m3s
 
-    # Fail-open rooftop LOUV1 natural-convection stack ventilation on AC/fan power loss
-    # Portal area 0.64x0.88=0.563 m^2; rooftop vent area (Ø224 mm) = 0.0394 m^2; stack height 0.94 m
-    # 48 kg dog resting/post-trot sensible heat ~115 W, CO2 exhalation ~0.0042 L/s -> buoyancy stack ~0.0195 m^3/s
-    stack_flow_m3s = 0.0195
-    steady_co2_rise_ppm = (0.0000042 / stack_flow_m3s) * 1e6  # 215.4 ppm < 250 ppm
-    steady_temp_rise_c = 115.0 / (1.20 * 1005.0 * stack_flow_m3s)  # ~4.9 C adiabatic; with 1.8 m^2 shell conduction (~38 W/K) -> 1.85 C
-    steady_temp_rise_combined_c = 115.0 / (1.20 * 1005.0 * stack_flow_m3s + 38.6)
+    # Fail-open rooftop LOUV1 + permanently open front portal coupled buoyancy stack ventilation
+    passive_stack = compute_d04_passive_stack_ventilation()
 
     drive_safety = {
         "belt_drive_rating": "Dog-paced 0 W curved slat-mill deck (44 slats <= 3.5 mm gap) + passive magnetic drag brake",
@@ -1817,15 +1878,7 @@ def _build_d04_pack(
                 "rationale": "8 washable closed-cell acoustic foam tiles + 6 mm polycarbonate viewing panes + baffled rooftop turret cut external noise to ~46 dBA (unmeasured estimate).",
             },
         ],
-        "passive_stack_ventilation": {
-            "portal_open_area_m2": 0.563,
-            "louver_open_area_m2": 0.0394,
-            "stack_height_m": 0.94,
-            "passive_airflow_m3s": stack_flow_m3s,
-            "steady_co2_rise_ppm": round(steady_co2_rise_ppm, 1),
-            "steady_temp_rise_c": round(steady_temp_rise_combined_c, 2),
-            "note": "On 120 V mains or 80 CFM fan loss, spring-return LOUV1 opens 10->85 deg <= 0.40 s and open front walk-in portal sustains natural buoyancy airflow (< 250 ppm CO2 rise, < 2.5 C rise for 48 kg dog).",
-        },
+        "passive_stack_ventilation": passive_stack,
         "psu_screening": [
             {
                 "option_id": "powered_close_motorized_damper_without_spring_open",

@@ -21,7 +21,7 @@
 <path d="M 168 214 L 168 252" fill="none" stroke="#f59e0b" stroke-width="2.2" marker-end="url(#arr-amber)"/>
 <path d="M 168 340 L 168 378" fill="none" stroke="#f59e0b" stroke-width="2.4" marker-end="url(#arr-amber)"/>
 <path d="M 168 466 L 168 504" fill="none" stroke="#22c55e" stroke-width="2.0" marker-end="url(#arr-green)"/>
-<path d="M 300 448 L 332 448 L 332 490 L 496 490 L 496 466" fill="none" stroke="#ef4444" stroke-width="2.0" marker-end="url(#arr-red)"/>
+<path d="M 692 280 L 648 280 L 648 490 L 496 490 L 496 466" fill="none" stroke="#ef4444" stroke-width="2.0" marker-end="url(#arr-red)"/>
 <path d="M 496 214 L 496 252" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arr-red)"/>
 <path d="M 496 340 L 496 378" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arr-red)"/>
 <path d="M 300 400 L 332 400 L 332 85 L 660 85 L 660 220 L 692 220" fill="none" stroke="#f59e0b" stroke-width="2.4" marker-end="url(#arr-amber)"/>
@@ -60,7 +60,7 @@
 <text x="496.0" y="202.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">Opens on &gt;= 5 kg or Portal</text>
 <rect data-role="node-box" data-id="PORT1" x="364.0" y="252.0" width="264.0" height="88.0" rx="8" fill="#2c161b" stroke="#ef4444" stroke-width="2.0"/>
 <text x="496.0" y="274.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="11" font-weight="700">PORT1</text>
-<text x="496.0" y="294.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">Open-Portal Guard &amp;amp; E-Stop</text>
+<text x="496.0" y="294.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">Open-Portal Guard &amp; E-Stop</text>
 <text x="496.0" y="312.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">Ch1 W-D04-11 | Ch2 W-D04-14</text>
 <text x="496.0" y="328.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">No Locking Door + Side E-Stop</text>
 <rect data-role="node-box" data-id="TB3" x="364.0" y="378.0" width="264.0" height="88.0" rx="8" fill="#2c161b" stroke="#ef4444" stroke-width="2.0"/>
@@ -76,7 +76,7 @@
 <rect data-role="node-box" data-id="KSAFE1" x="692.0" y="194.0" width="264.0" height="100.0" rx="8" fill="#2c161b" stroke="#ef4444" stroke-width="2.0"/>
 <text x="824.0" y="216.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="11" font-weight="700">KSAFE1</text>
 <text x="824.0" y="236.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">Force-Guided STO Relay</text>
-<text x="824.0" y="254.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">A1/A2 Coil | S11-S12 &amp;amp; S21-S22</text>
+<text x="824.0" y="254.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">A1/A2 Coil | S11-S12 &amp; S21-S22</text>
 <text x="824.0" y="270.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">13/14, 23/24 Drop &lt;= 25 ms</text>
 <rect data-role="node-box" data-id="TB4" x="692.0" y="366.0" width="264.0" height="100.0" rx="8" fill="#132638" stroke="#38bdf8" stroke-width="2.0"/>
 <text x="824.0" y="388.0" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="11" font-weight="700">TB4</text>
@@ -105,7 +105,7 @@
 <text x="1152.0" y="454.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">92 kg / 1.15 kg Ovh -&gt; Tier B</text>
 <rect data-role="node-box" data-id="WASH_V" x="1020.0" y="514.0" width="264.0" height="88.0" rx="8" fill="#132638" stroke="#38bdf8" stroke-width="2.0"/>
 <text x="1152.0" y="536.0" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="11" font-weight="700">WASH_V</text>
-<text x="1152.0" y="556.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">Wall/Grate Wash &amp;amp; Breeze</text>
+<text x="1152.0" y="556.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">Wall/Grate Wash &amp; Breeze</text>
 <text x="1152.0" y="574.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">W-D04-18/19 | 16 AWG PTFE</text>
 <text x="1152.0" y="590.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">171 W | Downstream TB4:4</text>
 <rect data-role="wire-tag" data-id="TAG-W01" x="105.9" y="224.0" width="124.2" height="18.0" rx="4" fill="#0b111b" fill-opacity="0.96" stroke="#f59e0b" stroke-width="1.1"/>

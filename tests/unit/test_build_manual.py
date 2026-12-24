@@ -216,6 +216,8 @@ class TestBuildManual(unittest.TestCase):
             for p in (svg_path, md_path, chk_path):
                 self.assertTrue(p.exists(), f"Missing generated artifact: {p}")
             svg_txt = svg_path.read_text(encoding="utf-8")
+            # Review Important #1: zero double-escaped HTML entities in any harness/linkage SVG
+            self.assertNotIn("&amp;amp;", svg_txt, f"{mid}: double-escaped &amp;amp; found in SVG")
             node_count, tag_count = _check_svg_no_box_overlap(svg_txt)
             self.assertGreaterEqual(node_count, 10)
             self.assertGreaterEqual(tag_count, 6)
@@ -224,6 +226,9 @@ class TestBuildManual(unittest.TestCase):
                 self.assertIn("75 C DIN Terminal", svg_txt)
                 self.assertIn("105 C UL 1015", svg_txt)
                 self.assertIn('data-id="TAG-TB23"', svg_txt)
+                # Review Important #2: TAG-TB23 conductor route must originate at KSAFE1 (x=692) -> TB3 (x=496), never TB2 (x=300) -> TB3
+                self.assertNotIn('d="M 300 448 L 332 448 L 332 490 L 496 490 L 496 466"', svg_txt)
+                self.assertIn('d="M 692 280 L 648 280 L 648 490 L 496 490 L 496 466"', svg_txt)
                 if mid == "d02":
                     self.assertIn("W-D02-09/12 KSAFE1-&gt;TB3", svg_txt)
                 elif mid == "d03":

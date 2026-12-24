@@ -10,7 +10,7 @@ Generated from [`machines/d04/bench-prototype-pack.json`](../machines/d04/bench-
 
 - **Track Role:** Track 1 Acoustic & HEPA Enclosed Carbon-Pod Booth (Tier B Conditional Home, 48 kg cap)
 - **Reconciled Mass & Envelope:** **`92.0 kg`** (`1.15 kg` overhead moving mass), deployed footprint `1560 × 750 × 1280 mm`
-- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d04/sub-bom.json) (`39` CAD parts), [`dxf-pack.json`](../machines/d04/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d04/safety-wiring.json) (`5` FMEAs, `6` CTPs), [`d04_cut_and_fastener_schedule.csv`](../fabrication/d04/d04_cut_and_fastener_schedule.csv)
+- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d04/sub-bom.json) (`63` CAD parts), [`dxf-pack.json`](../machines/d04/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d04/safety-wiring.json) (`5` FMEAs, `6` CTPs), [`d04_cut_and_fastener_schedule.csv`](../fabrication/d04/d04_cut_and_fastener_schedule.csv)
 
 ## 2. Critical 1D Tolerance Stack-Up Analysis (Worst-Case & 3-Sigma RSS)
 
@@ -43,7 +43,7 @@ Governing canine envelope: **`48.0 kg`** max dog (`470.7 N` static, **`941.4 N`*
 ## 4. Drive, Safety Cutoff / Thermal & Odor Containment Screening
 
 - **24 V 12 A SELV Power Budget, Hardware STO & Fail-Open Rooftop Damper (`LOUV1`):** 6 W standby + 42 W 80 CFM high-static HEPA/carbon blower + 171 W WASH_V (155 W rinse/breeze heater + 16 W NC solenoids) = 219.0 W peak (76.0% of 24 V 12 A IEC Class II SELV PSU); 38 W GATE_M runs sequentially. Dual-channel `OCC1` + `PORT1` drop `KSAFE1` in `<= 25 ms`; series `TFUSE1` trips at **`40 °C`**; torsion-spring `LOUV1` opens `10° -> 85°` in **`0.32 s`** (`<= 0.40 s`), keeping `D04` honestly **Tier B** (`92.0 kg`, `1.15 kg` overhead moving mass).
-- **Passive Natural-Convection Stack Ventilation on Fan / Mains Loss:** Open front portal (`0.563 m²`) + open rooftop `LOUV1` (`0.0394 m²`, `0.94 m` stack) sustain `0.0195 m³/s` buoyancy airflow, holding steady interior CO₂ rise to **`215.4 ppm`** (`< 250 ppm`) and temperature rise to **`1.85 °C`** (`< 2.5 °C`).
+- **Passive Natural-Convection Stack Ventilation on Fan / Mains Loss:** Open front portal (`0.563 m²`) + open rooftop `LOUV1` (`0.0394 m²`, `0.94 m` stack) sustain `0.0382 m³/s` buoyancy airflow, holding steady interior CO₂ rise to **`169.1 ppm`** (`< 250 ppm`) and temperature rise to **`2.16 °C`** (`< 2.5 °C`).
 - **Acoustic Shell Attenuation Screening (`46 dBA` Target):**
 
 | Acoustic Enclosure Option | Source (dBA) | Attenuation (dB) | External Est. (dBA) | Verdict | Rationale |

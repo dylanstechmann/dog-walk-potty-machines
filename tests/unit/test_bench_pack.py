@@ -196,6 +196,17 @@ class TestBenchPack(unittest.TestCase):
         stack_v = d04_drv["passive_stack_ventilation"]
         self.assertLess(stack_v["steady_co2_rise_ppm"], 250.0)
         self.assertLess(stack_v["steady_temp_rise_c"], 2.5)
+        # Review Important #3: coupled open-portal + rooftop LOUV1 buoyancy derivation with realistic insulated shell UA <= 10 W/K
+        self.assertIn("portal_buoyancy_airflow_m3s", stack_v)
+        self.assertIn("louver_stack_airflow_m3s", stack_v)
+        self.assertLessEqual(float(stack_v["shell_ua_w_k"]), 10.0)
+        self.assertAlmostEqual(
+            float(stack_v["portal_buoyancy_airflow_m3s"]) + float(stack_v["louver_stack_airflow_m3s"]),
+            float(stack_v["passive_airflow_m3s"]),
+            delta=0.0005,
+        )
+        heat_bal_w = (1.20 * 1005.0 * float(stack_v["passive_airflow_m3s"]) + float(stack_v["shell_ua_w_k"])) * float(stack_v["steady_temp_rise_c"])
+        self.assertAlmostEqual(heat_bal_w, 115.0, delta=2.0)
         d04_od = d04["odor_and_airflow_screening"]
         self.assertEqual(d04_od["active_fan_cfm"], 80.0)
         self.assertGreaterEqual(d04_od["inward_face_velocity_mps"], 0.25)

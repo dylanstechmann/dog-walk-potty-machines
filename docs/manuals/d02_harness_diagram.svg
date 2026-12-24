@@ -21,7 +21,7 @@
 <path d="M 168 214 L 168 252" fill="none" stroke="#f59e0b" stroke-width="2.2" marker-end="url(#arr-amber)"/>
 <path d="M 168 340 L 168 378" fill="none" stroke="#f59e0b" stroke-width="2.4" marker-end="url(#arr-amber)"/>
 <path d="M 168 466 L 168 504" fill="none" stroke="#f59e0b" stroke-width="2.0" marker-end="url(#arr-amber)"/>
-<path d="M 300 448 L 332 448 L 332 490 L 496 490 L 496 466" fill="none" stroke="#ef4444" stroke-width="2.0" marker-end="url(#arr-red)"/>
+<path d="M 692 280 L 648 280 L 648 490 L 496 490 L 496 466" fill="none" stroke="#ef4444" stroke-width="2.0" marker-end="url(#arr-red)"/>
 <path d="M 496 214 L 496 252" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arr-red)"/>
 <path d="M 496 340 L 496 378" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arr-red)"/>
 <path d="M 300 400 L 332 400 L 332 85 L 660 85 L 660 220 L 692 220" fill="none" stroke="#f59e0b" stroke-width="2.4" marker-end="url(#arr-amber)"/>

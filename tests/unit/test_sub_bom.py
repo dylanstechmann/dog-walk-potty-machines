@@ -49,6 +49,10 @@ class TestSubBom(unittest.TestCase):
         d03_struct = {p["name"]: p for p in boms["d03"]["groups"]["fabricated_structural"]["parts"]}
         self.assertEqual(d03_struct["fold_down_deck_side_rails_and_legs"]["scad_part"], "belt")
 
+        # Wave 10 review Important #6: D04 continuous-loop walking slats reconciled to 44 matching DXF/nesting/manual
+        d04_soft = {p["name"]: p for p in boms["d04"]["groups"]["soft_contact_and_consumables"]["parts"]}
+        self.assertEqual(d04_soft["booth_elastomer_walking_slats"]["qty"], 44)
+
     def test_rejects_cad_modeled_fastener_mass_drift_and_currency(self) -> None:
         profiles = validate_all_profiles(REPO_ROOT)
         base = build_sub_bom("d02", profiles["d02"])

@@ -14,11 +14,11 @@
   },
   "hardware_status": "unmeasured",
   "cad_bom_totals": {
-    "part_count": 39,
+    "part_count": 63,
     "fabricated_part_count": 4,
     "printable_part_count": 5,
     "cots_modeled_part_count": 4,
-    "soft_consumable_part_count": 26,
+    "soft_consumable_part_count": 50,
     "total_estimated_mass_kg": 92.0,
     "profile_estimated_mass_kg": 92.0,
     "mass_delta_kg": 0.0
@@ -26,15 +26,15 @@
   "groups": {
     "fabricated_structural": {
       "part_count": 4,
-      "est_mass_kg": 52.0,
+      "est_mass_kg": 50.88,
       "parts": [
         {
           "name": "acoustic_walkthrough_pod_shell",
           "scad_part": "frame",
           "material": "hdpe_aluminum_sandwich",
           "qty": 1,
-          "unit_mass_kg": 24.9,
-          "est_mass_kg": 24.9,
+          "unit_mass_kg": 23.78,
+          "est_mass_kg": 23.78,
           "moving": false,
           "cad_modeled": true,
           "description": "Semi-enclosed acoustic walk-through booth shell with 940 mm clear headroom and open +X entry portal"
@@ -164,19 +164,19 @@
       ]
     },
     "soft_contact_and_consumables": {
-      "part_count": 26,
-      "est_mass_kg": 15.4,
+      "part_count": 50,
+      "est_mass_kg": 16.52,
       "parts": [
         {
           "name": "booth_elastomer_walking_slats",
           "scad_part": "belt",
           "material": "tpe_over_birch_slats",
-          "qty": 20,
-          "unit_mass_kg": 0.34,
-          "est_mass_kg": 6.8,
+          "qty": 44,
+          "unit_mass_kg": 0.18,
+          "est_mass_kg": 7.92,
           "moving": true,
           "cad_modeled": true,
-          "description": "20 quiet rubberized walking slats with <= 3.5 mm spacing"
+          "description": "44 continuous-loop quiet rubberized birch walking slats with <= 3.5 mm spacing"
         },
         {
           "name": "panoramic_windows_and_760mm_splash",
@@ -238,7 +238,7 @@
   ],
   "assembly_sequence": [
     "1. Level weighted base plinth on 4 lockable casters and mount the sloped washdown basin, rotary trapdoor, waste drawer, and wash bar.",
-    "2. Install slat-mill rollers, POM-C anti-pinch side tracks, and 20 quiet elastomer slats flush with the rear relief grate.",
+    "2. Install slat-mill rollers, POM-C anti-pinch side tracks, and 44 continuous-loop quiet elastomer slats flush with the rear relief grate.",
     "3. Bolt the semi-enclosed acoustic arch shell over the base, sealing panoramic side windows and 760 mm interior splash liners.",
     "4. Seat the rooftop HEPA + 2.5 kg carbon turret housing, 80 CFM impeller, fail-open exhaust louver, and isolated 24 V STO controller."
   ],

@@ -2645,7 +2645,7 @@ def render_harness_or_linkage_svg(manual: dict[str, Any]) -> str:
             ("M 168 214 L 168 252", "#f59e0b", "2.2", "", "arr-amber"),
             ("M 168 340 L 168 378", "#f59e0b", "2.4", "", "arr-amber"),
             ("M 168 466 L 168 504", "#22c55e", "2.0", "", "arr-green"),
-            ("M 300 448 L 332 448 L 332 490 L 496 490 L 496 466", "#ef4444", "2.0", "", "arr-red"),
+            ("M 692 280 L 648 280 L 648 490 L 496 490 L 496 466", "#ef4444", "2.0", "", "arr-red"),
             ("M 496 214 L 496 252", "#ef4444", "2.2", "", "arr-red"),
             ("M 496 340 L 496 378", "#ef4444", "2.2", "", "arr-red"),
             ("M 300 400 L 332 400 L 332 85 L 660 85 L 660 220 L 692 220", "#f59e0b", "2.4", "", "arr-amber"),
@@ -2739,7 +2739,7 @@ def render_harness_or_linkage_svg(manual: dict[str, Any]) -> str:
             # TB2 -> FAN1 (vertical)
             ("M 168 466 L 168 504", "#f59e0b", "2.0", "", "arr-amber"),
             # TB2 -> TB3 (routed cleanly via Zone 2 clear gap y=490 for TAG-TB23 pill)
-            ("M 300 448 L 332 448 L 332 490 L 496 490 L 496 466", "#ef4444", "2.0", "", "arr-red"),
+            ("M 692 280 L 648 280 L 648 490 L 496 490 L 496 466", "#ef4444", "2.0", "", "arr-red"),
             # OCC1 -> PAW1 -> TB3 (vertical inside zone 2)
             ("M 496 214 L 496 252", "#ef4444", "2.2", "", "arr-red"),
             ("M 496 340 L 496 378", "#ef4444", "2.2", "", "arr-red"),
@@ -2839,7 +2839,7 @@ def render_harness_or_linkage_svg(manual: dict[str, Any]) -> str:
             ("M 168 214 L 168 252", "#f59e0b", "2.2", "", "arr-amber"),
             ("M 168 340 L 168 378", "#f59e0b", "2.4", "", "arr-amber"),
             ("M 168 466 L 168 504", "#22c55e", "2.0", "", "arr-green"),
-            ("M 300 448 L 332 448 L 332 490 L 496 490 L 496 466", "#ef4444", "2.0", "", "arr-red"),
+            ("M 692 280 L 648 280 L 648 490 L 496 490 L 496 466", "#ef4444", "2.0", "", "arr-red"),
             ("M 496 214 L 496 252", "#ef4444", "2.2", "", "arr-red"),
             ("M 496 340 L 496 378", "#ef4444", "2.2", "", "arr-red"),
             ("M 300 400 L 332 400 L 332 85 L 660 85 L 660 220 L 692 220", "#f59e0b", "2.4", "", "arr-amber"),
@@ -2925,7 +2925,7 @@ def render_harness_or_linkage_svg(manual: dict[str, Any]) -> str:
             ("M 168 214 L 168 252", "#f59e0b", "2.2", "", "arr-amber"),
             ("M 168 340 L 168 378", "#f59e0b", "2.4", "", "arr-amber"),
             ("M 168 466 L 168 504", "#22c55e", "2.0", "", "arr-green"),
-            ("M 300 448 L 332 448 L 332 490 L 496 490 L 496 466", "#ef4444", "2.0", "", "arr-red"),
+            ("M 692 280 L 648 280 L 648 490 L 496 490 L 496 466", "#ef4444", "2.0", "", "arr-red"),
             ("M 496 214 L 496 252", "#ef4444", "2.2", "", "arr-red"),
             ("M 496 340 L 496 378", "#ef4444", "2.2", "", "arr-red"),
             ("M 300 400 L 332 400 L 332 85 L 660 85 L 660 220 L 692 220", "#f59e0b", "2.4", "", "arr-amber"),
@@ -2951,18 +2951,18 @@ def render_harness_or_linkage_svg(manual: dict[str, Any]) -> str:
             ("FAN1", 36, 504, 264, 88, "80 CFM HEPA+Carbon Turret", "W-D04-07/08 | 18 AWG (12A)", "42 W | H13 + 2.5 kg (0.213s)", "#132920", "#22c55e", False),
             # Zone 2
             ("OCC1", 364, 126, 264, 88, "Dual-NC Pad + Breakbeam", "Ch1 W-D04-09/10 | Ch2 W-D04-12/13", "Opens on >= 5 kg or Portal", "#2c161b", "#ef4444", False),
-            ("PORT1", 364, 252, 264, 88, "Open-Portal Guard &amp; E-Stop", "Ch1 W-D04-11 | Ch2 W-D04-14", "No Locking Door + Side E-Stop", "#2c161b", "#ef4444", False),
+            ("PORT1", 364, 252, 264, 88, "Open-Portal Guard & E-Stop", "Ch1 W-D04-11 | Ch2 W-D04-14", "No Locking Door + Side E-Stop", "#2c161b", "#ef4444", False),
             ("TB3", 364, 378, 264, 88, "DIN Strip TB3 (Safety STO)", "TB3:1-3 Ch1 | TB3:4-6 Ch2", "Zero MCU1 Connections", "#2c161b", "#ef4444", False),
             ("MCU1", 364, 514, 264, 88, "Non-Safety 5 V LPS Cycle MCU", "TB2:7-8 Buck | TB2:9 W-D04-22", "ISOLATED: NO KSAFE1 ACCESS", "#1e2430", "#94a3b8", True),
             # Zone 3
-            ("KSAFE1", 692, 194, 264, 100, "Force-Guided STO Relay", "A1/A2 Coil | S11-S12 &amp; S21-S22", "13/14, 23/24 Drop <= 25 ms", "#2c161b", "#ef4444", False),
+            ("KSAFE1", 692, 194, 264, 100, "Force-Guided STO Relay", "A1/A2 Coil | S11-S12 & S21-S22", "13/14, 23/24 Drop <= 25 ms", "#2c161b", "#ef4444", False),
             ("TB4", 692, 366, 264, 100, "DIN Strip TB4 (Switched 24V)", "TB4:1-2 Gate | TB4:3 IN / TB4:4 OUT", "0 V Comb Bar -> TB2:2 (14AWG)", "#132638", "#38bdf8", False),
             ("TFUSE1", 692, 514, 264, 88, "40 C Mechanical Thermal Fuse", "TB4:3 W-D04-17 -> TB4:4 W-D04-18", "Isolated Terminals (No Bridge)", "#2c161b", "#ef4444", False),
             # Zone 4
             ("GATE_M", 1020, 126, 264, 88, "Booth Rotary Odor Drum", "W-D04-15/16 | 18 AWG (12A)", "Max 1.8 A (38 W) | STO-Gated", "#132638", "#38bdf8", False),
             ("LOUV1", 1020, 252, 264, 88, "Fail-Open Rooftop Louver", "LK-D04-01 | 10->85 deg <= 0.4s", "Passive Stack Vent (<250 ppm)", "#132920", "#22c55e", False),
             ("ACOUST", 1020, 378, 264, 88, "46 dBA Acoustic Shell + Rails", "LK-D04-03/04 | 193.3 mm Span", "92 kg / 1.15 kg Ovh -> Tier B", "#132920", "#22c55e", False),
-            ("WASH_V", 1020, 514, 264, 88, "Wall/Grate Wash &amp; Breeze", "W-D04-18/19 | 16 AWG PTFE", "171 W | Downstream TB4:4", "#132638", "#38bdf8", False),
+            ("WASH_V", 1020, 514, 264, 88, "Wall/Grate Wash & Breeze", "W-D04-18/19 | 16 AWG PTFE", "171 W | Downstream TB4:4", "#132638", "#38bdf8", False),
         ]
         for nid, x, y, w, h, title, s1, s2, fill, stroke, dashed in nodes:
             svg.extend(_svg_node_box(node_id=nid, x=x, y=y, w=w, h=h, title=title, sub1=s1, sub2=s2, fill=fill, stroke=stroke, dashed=dashed))

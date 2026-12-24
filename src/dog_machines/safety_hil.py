@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any
 
 from dog_machines.bench_intake import _protocol_metric_specs
+from dog_machines.bench_pack import D04_PASSIVE_STACK_CONSTANTS, d04_passive_buoyancy_flows
 from dog_machines.ledger import (
     loads_strict_json,
     repo_root_from_module,
@@ -269,14 +270,19 @@ class D04PlantSim:
         if self.deck_speed_mps > 0.0 and not self.deck_driven and (not self.ac_mains_ok or self.dog_mass_kg < 4.0):
             self.deck_speed_mps = max(0.0, self.deck_speed_mps - 6.0 * dt_s)
 
-        # Booth interior air quality & passive buoyancy stack ventilation (48 kg dog: 0.0042 L/s CO2, 115 W heat)
+        # Booth interior air quality & coupled portal + rooftop LOUV1 buoyancy stack ventilation (shared with bench_pack.py)
+        c_stk = D04_PASSIVE_STACK_CONSTANTS
         if fan_active:
-            q_eff = 0.03776  # 80 CFM active HEPA+carbon turret
+            q_therm = 0.03776  # 80 CFM active HEPA+carbon turret
+            q_co2 = 0.03776
         else:
-            open_frac = max(0.25, (self.louver_angle_deg - 10.0) / 75.0)
-            q_eff = 0.0195 * open_frac
-        self.co2_rise_ppm += ((4.2 - q_eff * self.co2_rise_ppm) / 1.05) * dt_s
-        self.booth_temp_rise_c += ((115.0 - (1.20 * 1005.0 * q_eff + 38.6) * self.booth_temp_rise_c) / 1450.0) * dt_s
+            _, _, q_therm = d04_passive_buoyancy_flows(self.booth_temp_rise_c, self.louver_angle_deg)
+            q_co2 = c_stk["mixing_efficiency"] * q_therm
+        self.co2_rise_ppm += ((4.2 - q_co2 * self.co2_rise_ppm) / 1.05) * dt_s
+        self.booth_temp_rise_c += (
+            (c_stk["dog_heat_w"] - (c_stk["rho_air_kg_m3"] * c_stk["cp_air_j_kg_k"] * q_therm + c_stk["shell_ua_w_k"]) * self.booth_temp_rise_c)
+            / 1450.0
+        ) * dt_s
 
         return {
             "t_ms": self.t_ms,
@@ -1452,13 +1458,18 @@ def _run_hil_16_d04_ac_fan_loss_louver_and_stack(thresholds: dict[str, Any]) -> 
                 }
             )
 
-    # Phase 2: 60 s passive natural-convection stack ventilation plateau with 48 kg dog inside booth
+    # Phase 2: 60 s passive natural-convection stack ventilation plateau (shared coupled portal+LOUV1 buoyancy physics)
     peak_co2 = p.co2_rise_ppm
     peak_dt = p.booth_temp_rise_c
-    q_stack = 0.0195
+    c_stk = D04_PASSIVE_STACK_CONSTANTS
     for sec in range(2, 61):
-        p.co2_rise_ppm += (4.2 - q_stack * p.co2_rise_ppm) / 1.05
-        p.booth_temp_rise_c += (115.0 - (1.20 * 1005.0 * q_stack + 38.6) * p.booth_temp_rise_c) / 1450.0
+        _, _, q_therm = d04_passive_buoyancy_flows(p.booth_temp_rise_c, p.louver_angle_deg)
+        q_co2 = c_stk["mixing_efficiency"] * q_therm
+        p.co2_rise_ppm += (4.2 - q_co2 * p.co2_rise_ppm) / 1.05
+        p.booth_temp_rise_c += (
+            c_stk["dog_heat_w"]
+            - (c_stk["rho_air_kg_m3"] * c_stk["cp_air_j_kg_k"] * q_therm + c_stk["shell_ua_w_k"]) * p.booth_temp_rise_c
+        ) / 1450.0
         peak_co2 = max(peak_co2, p.co2_rise_ppm)
         peak_dt = max(peak_dt, p.booth_temp_rise_c)
         if sec in (2, 5, 10, 15, 20, 30, 45, 60):
@@ -2066,7 +2077,7 @@ def render_d04_hil_timing_svg(report: dict[str, Any]) -> str:
 
     panels = [
         ("HIL-15", 24, 92, 408, 286, "HIL-15: OCC1 5 kg Entry (t=20 ms)", "DOM-ACT (0-24 V)", "t_ms", 80.0, "dom_act_v", 0.0, 26.0, "#38bdf8", f"OCC1 -> {float(m15['sto_drop_time_ms']):.0f} ms drop (<= 25 ms)"),
-        ("HIL-16", 456, 92, 408, 286, "HIL-16: AC/Fan Loss LOUV1 &amp; Stack CO2", "Louver (deg) &amp; CO2 (ppm)", "t_s", 60.0, "co2_rise_ppm", 0.0, 260.0, "#e879f9", f"LOUV1 {float(m16['louver_open_time_s']):.3f} s | CO2 {float(m16['peak_co2_rise_ppm']):.1f} ppm (<250)"),
+        ("HIL-16", 456, 92, 408, 286, "HIL-16: AC/Fan Loss LOUV1 &amp; Stack CO2", "LOUV1 (0-95 deg) &amp; CO2 (0-320 ppm)", "t_s", 60.0, "co2_rise_ppm", 0.0, 320.0, "#e879f9", f"LOUV1 {float(m16['louver_open_time_s']):.3f} s | CO2 {float(m16['peak_co2_rise_ppm']):.1f} ppm (<250)"),
         ("HIL-17", 888, 92, 408, 286, "HIL-17: Wall/Grate Heater TFUSE1 Cutoff", "Heater Temp (20-45 C)", "t_s", 8.0, "temp_c", 20.0, 45.0, "#ef4444", f"TFUSE1 trips @ {float(m17['thermal_cutoff_trip_c']):.2f} C (<= 40 C)"),
     ]
 
@@ -2089,9 +2100,19 @@ def render_d04_hil_timing_svg(report: dict[str, Any]) -> str:
             svg.append(f'<line x1="{gx0:.1f}" y1="{ly:.1f}" x2="{gx0 + gw:.1f}" y2="{ly:.1f}" stroke="#1e293b" stroke-dasharray="3 3" stroke-width="0.8"/>')
 
         if sid == "HIL-16":
+            y85 = gy0 + gh * (1.0 - 85.0 / 95.0)
+            svg.append(f'<line x1="{gx0:.1f}" y1="{y85:.1f}" x2="{gx0 + gw:.1f}" y2="{y85:.1f}" stroke="#22c55e" stroke-dasharray="5 3" stroke-width="1.1"/>')
+            svg.append(f'<text x="{gx0 + gw - 4:.1f}" y="{y85 - 4:.1f}" text-anchor="end" fill="#22c55e" font-family="ui-monospace,monospace" font-size="8.5">85 deg Open (LOUV1)</text>')
             y250 = gy0 + gh * (1.0 - (250.0 - ymin) / (ymax - ymin))
             svg.append(f'<line x1="{gx0:.1f}" y1="{y250:.1f}" x2="{gx0 + gw:.1f}" y2="{y250:.1f}" stroke="#fbbf24" stroke-dasharray="5 3" stroke-width="1.2"/>')
             svg.append(f'<text x="{gx0 + gw - 4:.1f}" y="{y250 + 12:.1f}" text-anchor="end" fill="#fbbf24" font-family="ui-monospace,monospace" font-size="8.5">250 ppm CO2 Limit</text>')
+            lpts: list[str] = []
+            for s in by_id[sid]["trace_samples"]:
+                lx = gx0 + (float(s[xk]) / xmax) * gw
+                ly = gy0 + gh * (1.0 - max(0.0, min(1.0, float(s["louver_deg"]) / 95.0)))
+                lpts.append(f"{lx:.1f},{ly:.1f}")
+            if lpts:
+                svg.append(f'<polyline data-channel="louver_deg" points="{" ".join(lpts)}" fill="none" stroke="#22c55e" stroke-width="2.2"/>')
         elif sid == "HIL-17":
             y40 = gy0 + gh * (1.0 - (40.0 - ymin) / (ymax - ymin))
             svg.append(f'<line x1="{gx0:.1f}" y1="{y40:.1f}" x2="{gx0 + gw:.1f}" y2="{y40:.1f}" stroke="#fbbf24" stroke-dasharray="5 3" stroke-width="1.2"/>')
@@ -2105,7 +2126,7 @@ def render_d04_hil_timing_svg(report: dict[str, Any]) -> str:
             sy = gy0 + gh * (1.0 - max(0.0, min(1.0, (yv - ymin) / (ymax - ymin))))
             pts.append(f"{sx:.1f},{sy:.1f}")
         if pts:
-            svg.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{col}" stroke-width="2.4"/>')
+            svg.append(f'<polyline data-channel="{yk}" points="{" ".join(pts)}" fill="none" stroke="{col}" stroke-width="2.4"/>')
 
         svg.append(f'<text x="{gx0:.1f}" y="{gy0 + gh + 16:.1f}" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">0</text>')
         unit_x = "s" if xk == "t_s" else "ms"

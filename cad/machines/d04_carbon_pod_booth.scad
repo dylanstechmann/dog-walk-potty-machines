@@ -19,11 +19,15 @@ module d04_frame() {
         foot_pad([sx * (L / 2 - 80), sy * (W / 2 - 55)], 30, 28);
     }
     // Lower base chassis & open recessed trough below deck (INNER_W + 40 = 620 mm clears d04_belt shrouds at |Y|<=307)
+    // Plus 310 x 84 mm side pull-out drawer bay cutout at X=-430, Z=32..116 (matching d04_base_plinth_side_plate.dxf;
+    // leaves 6 mm solid plinth floor at Z=26..32 and clears d04_waste_drawer at Z=34..114)
     translate([0, 0, 122])
         difference() {
             cube([L, W, 192], center = true);
             translate([-10, 0, 24])
                 cube([L - 110, INNER_W + 40, 174], center = true);
+            translate([-430, 0, -48])
+                cube([310, W + 4, 84], center = true);
         }
     // Front step-in threshold ramp
     translate([L / 2 - 36, 0, 96])

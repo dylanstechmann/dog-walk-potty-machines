@@ -9,7 +9,7 @@
 | **D01** | `dual_channel_24v_sto_rear_dock` | `68.5 kg` (Δ `+0.00`) | `39` | `5` schedules | `5` | [SVG](schematics/d01_safety_schematic.svg) / [`safety-wiring.json`](../machines/d01/safety-wiring.json) |
 | **D02** | `dual_channel_24v_sto_underdeck_washdown` | `72.0 kg` (Δ `+0.00`) | `48` | `6` schedules | `5` | [SVG](schematics/d02_safety_schematic.svg) / [`safety-wiring.json`](../machines/d02/safety-wiring.json) |
 | **D03** | `dual_channel_24v_sto_wall_foldaway` | `48.0 kg` (Δ `+0.00`) | `34` | `4` schedules | `5` | [SVG](schematics/d03_safety_schematic.svg) / [`safety-wiring.json`](../machines/d03/safety-wiring.json) |
-| **D04** | `dual_channel_24v_sto_enclosed_pod` | `92.0 kg` (Δ `+0.00`) | `39` | `4` schedules | `5` | [SVG](schematics/d04_safety_schematic.svg) / [`safety-wiring.json`](../machines/d04/safety-wiring.json) |
+| **D04** | `dual_channel_24v_sto_enclosed_pod` | `92.0 kg` (Δ `+0.00`) | `63` | `4` schedules | `5` | [SVG](schematics/d04_safety_schematic.svg) / [`safety-wiring.json`](../machines/d04/safety-wiring.json) |
 | **D05** | `zero_electronics_pure_mechanical_interlock` | `52.0 kg` (Δ `+0.00`) | `38` | `5` schedules | `5` | [SVG](schematics/d05_safety_schematic.svg) / [`safety-wiring.json`](../machines/d05/safety-wiring.json) |
 | **D06** | `industrial_240v_sto_commercial_tunnel` | `165.0 kg` (Δ `+0.00`) | `44` | `4` schedules | `5` | [SVG](schematics/d06_safety_schematic.svg) / [`safety-wiring.json`](../machines/d06/safety-wiring.json) |
 

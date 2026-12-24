@@ -114,6 +114,11 @@ class TestSafetyHil(unittest.TestCase):
         d04_svg_txt = d04_svg_path.read_text(encoding="utf-8")
         self.assertEqual(_check_svg_no_overlap(d04_svg_txt), 3)
         self.assertEqual(d04_svg_txt, render_d04_hil_timing_svg(report))
+        # Review Important #4: HIL-16 panel must plot BOTH louver_deg (#22c55e) and co2_rise_ppm (#e879f9) polylines
+        self.assertIn('data-channel="louver_deg"', d04_svg_txt)
+        self.assertIn('data-channel="co2_rise_ppm"', d04_svg_txt)
+        self.assertIn("85 deg Open", d04_svg_txt)
+        self.assertGreaterEqual(d04_svg_txt.count("<polyline"), 4)
 
         # Review Important #2 & #4 + Wave 7A Minor #9: t=0 anchor, inclusive 14.0 ms STO drop, HIL-03 dual regimes, D03 HIL-09..11
         by_id = {s["scenario_id"]: s for s in report["scenarios"]}
@@ -332,6 +337,13 @@ class TestSafetyHil(unittest.TestCase):
             lambda d: d["scenarios"][11]["measured_sim_metrics"].__setitem__("sto_drop_time_ms", 40.0),
             lambda d: d["scenarios"][12]["measured_sim_metrics"].__setitem__("drum_return_time_s", 1.2),
             lambda d: d["scenarios"][13]["measured_sim_metrics"].__setitem__("thermal_cutoff_trip_c", 49.0),
+            # Review Important #7: D04 HIL-15..17 fail-closed tamper checks:
+            lambda d: d["scenarios"][14]["measured_sim_metrics"].__setitem__("sto_drop_time_ms", 35.0),
+            lambda d: d["scenarios"][15]["measured_sim_metrics"].__setitem__("louver_open_time_s", 0.55),
+            lambda d: d["scenarios"][15]["measured_sim_metrics"].__setitem__("final_louver_deg", 60.0),
+            lambda d: d["scenarios"][15]["measured_sim_metrics"].__setitem__("peak_co2_rise_ppm", 265.0),
+            lambda d: d["scenarios"][15]["measured_sim_metrics"].__setitem__("peak_temp_rise_c", 2.8),
+            lambda d: d["scenarios"][16]["measured_sim_metrics"].__setitem__("thermal_cutoff_trip_c", 44.0),
         ):
             bad = copy.deepcopy(base)
             mutate(bad)
