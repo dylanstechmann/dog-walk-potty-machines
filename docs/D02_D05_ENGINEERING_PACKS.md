@@ -1,12 +1,13 @@
-# `D01`, `D02`, `D03` & `D05` Parametric 2D DXF Fabrication & Engineering Packs (All 4 Tier A Concepts)
+# `D01`–`D05` Parametric 2D DXF Fabrication & Engineering Packs (All 5 Residential Concepts)
 
 > **Honest Status Boundary:** Personal hobby and learning concept packs developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `veterinary_or_animal_tested: false`, `hardware_status: "unmeasured"`). DXF plates are conceptual laser/CNC study profiles pending owner engineering review.
 
-## 1. Tier A Home Concepts Covered (4/4 Complete)
+## 1. Residential Home Concepts Covered (5/5 Complete: 4 Tier A + 1 Tier B)
 
 - **Track 1 Dog-Paced Slat-Mill — `D01` Rear Potty-Dock Slat-Mill (`Tier A`):** `68.5 kg` reconciled sub-BOM (`39` CAD parts, `0 W` dog-paced slat deck + `45 CFM` rear carbon dock), dual-channel 24 V DC Hardware-STO schematic (`docs/schematics/d01_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d01/`).
 - **Track 1 Automated Home Flagship — `D02` Under-Deck Washdown Belt (`Tier A`):** `72.0 kg` reconciled sub-BOM (`48` CAD parts), dual-channel 24 V DC Hardware-STO safety schematic (`docs/schematics/d02_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d02/`).
 - **Track 1 Compact Apartment Champion — `D03` Wall-Mount Fold-Away Station (`Tier A`):** `48.0 kg` reconciled sub-BOM (`34` CAD parts, folds to `280 mm` wall depth for dogs `<= 26 kg`), dual-channel 24 V DC Hardware-STO + `STOW1` fold-interlock schematic (`docs/schematics/d03_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d03/`).
+- **Track 1 Acoustic & HEPA Booth — `D04` Enclosed Carbon-Pod Booth (`Tier B Conditional Home`):** `92.0 kg` reconciled sub-BOM (`39` CAD parts, `46 dBA` acoustic shell, `80 CFM` dual-stage HEPA + `2.5 kg` carbon turret, `1.15 kg` fail-open rooftop louver/impeller -> honest Tier B rating), dual-channel 24 V DC Hardware-STO schematic (`docs/schematics/d04_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d04/`).
 - **Track 2 Zero-Electronics Champion — `D05` Passive Gravity-Slat Unit (`Tier A`, `0 W`):** `52.0 kg` reconciled sub-BOM (`38` CAD parts), `0 W` purely mechanical deck-weight interlock schematic (`docs/schematics/d05_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d05/`).
 
 ## D01 Rear Potty-Dock Slat-Mill
@@ -21,7 +22,7 @@
 |---|---|---:|---:|---|---:|---|
 | [`d01_chassis_side_rail_plate.dxf`](../fabrication/d01/d01_chassis_side_rail_plate.dxf) | `aluminum_6061_t6` | `6.0 mm` | `2` | `1484.0 × 196.0` | `13` | Rev C lower slat-mill chassis side rail with 782 mm-spaced Ø35 mm H7 6202-2RS drum bores and rear drawer bay |
 | [`d01_rear_sump_funnel_blank.dxf`](../fabrication/d01/d01_rear_sump_funnel_blank.dxf) | `stainless_304` | `2.0 mm` | `1` | `560.0 × 360.0` | `10` | Sloped rear under-dock 304 stainless funnel blank with Ø48 mm sealed urine-bottle quick-disconnect port |
-| [`d01_rear_potty_relief_grate.dxf`](../fabrication/d01/d01_rear_potty_relief_grate.dxf) | `stainless_304` | `3.0 mm` | `1` | `548.0 × 320.0` | `11` | 6-slot 304 stainless stationary rear relief grate (0.069 m^2 open area for 0.308 m/s inward capture draw at 45 CFM) |
+| [`d01_rear_potty_relief_grate.dxf`](../fabrication/d01/d01_rear_potty_relief_grate.dxf) | `stainless_304` | `3.0 mm` | `1` | `548.0 × 320.0` | `11` | 6-slot 304 stainless stationary rear relief grate (0.0695 m^2 open area for 0.306 m/s inward capture draw at 45 CFM) |
 | [`d01_carbon_plenum_baffle.dxf`](../fabrication/d01/d01_carbon_plenum_baffle.dxf) | `aluminum_5052` | `3.0 mm` | `1` | `320.0 × 260.0` | `10` | Rear carbon filter bulkhead baffle with Ø180 mm 45 CFM radial impeller intake port |
 | [`d01_tpe_birch_slat_core.dxf`](../fabrication/d01/d01_tpe_birch_slat_core.dxf) | `baltic_birch_12mm_sealed` | `12.0 mm` | `42` | `560.0 × 38.5` | `5` | 12 mm sealed Baltic birch walking slat core (full 42-slat continuous track loop; 2 mm vulcanized TPE tread; 3.5 mm nominal gap on 42 mm pitch) |
 | [`d01_rear_splash_guard_panel.dxf`](../fabrication/d01/d01_rear_splash_guard_panel.dxf) | `polycarbonate_6mm` | `6.0 mm` | `2` | `460.0 × 600.0` | `7` | Removable 460 mm-wide x 600 mm-tall polycarbonate side leg-lift splash panel with bottom curb mounting slots |
@@ -59,6 +60,23 @@
 | [`d03_relief_grate_compact.dxf`](../fabrication/d03/d03_relief_grate_compact.dxf) | `stainless_304` | `3.0 mm` | `1` | `464.0 × 200.0` | `11` | 6-slot 304 stainless compact rear relief grate with corner alignment dowel bores |
 | [`d03_carbon_tower_baffle.dxf`](../fabrication/d03/d03_carbon_tower_baffle.dxf) | `aluminum_5052` | `3.0 mm` | `1` | `330.0 × 310.0` | `10` | Upper wall-cabinet carbon baffle with Ø204 mm 40 CFM impeller intake port |
 | [`d03_telescoping_splash_wing.dxf`](../fabrication/d03/d03_telescoping_splash_wing.dxf) | `polycarbonate_6mm` | `6.0 mm` | `2` | `740.0 × 500.0` | `7` | 500 mm clear polycarbonate side splash wing stowing flat inside folded deck |
+
+## D04 Enclosed Carbon-Pod Walk & Relief Booth
+
+- **OpenSCAD 2D Source:** [`cad/dxf/d04_plates.scad`](../cad/dxf/d04_plates.scad)
+- **Reconciled Sub-BOM:** [`machines/d04/sub-bom.json`](../machines/d04/sub-bom.json) (`39` CAD parts, `92.0 kg`)
+- **Hardware Safety Netlist:** [`machines/d04/safety-wiring.json`](../machines/d04/safety-wiring.json) (`5` single-fault FMEAs, `hardware_status: unmeasured`)
+
+![D04 2D DXF Cut Sheet](dxf_previews/d04_plates_sheet.svg)
+
+| DXF Plate | Material | Thickness | Qty | Compiled Size (`W × H` mm) | Closed Loops | Description |
+|---|---|---:|---:|---|---:|---|
+| [`d04_base_plinth_side_plate.dxf`](../fabrication/d04/d04_base_plinth_side_plate.dxf) | `aluminum_6061_t6` | `6.0 mm` | `2` | `1560.0 × 192.0` | `13` | Rev C lower booth plinth side plate with 792 mm-spaced Ø35 mm H7 drum bores and 310x84 mm rear waste drawer bay |
+| [`d04_acoustic_arch_side_frame.dxf`](../fabrication/d04/d04_acoustic_arch_side_frame.dxf) | `aluminum_5052` | `6.0 mm` | `2` | `1540.0 × 960.0` | `10` | Semi-enclosed 5052-H32 acoustic booth arch side frame with 820x580 mm panoramic side viewing cutout |
+| [`d04_booth_relief_grate.dxf`](../fabrication/d04/d04_booth_relief_grate.dxf) | `stainless_304` | `3.0 mm` | `1` | `566.0 × 320.0` | `11` | 6-slot 304 stainless self-rinsing booth relief grate (0.0721 m^2 open area for 0.524 m/s inward draw at 80 CFM) |
+| [`d04_rooftop_turret_baffle.dxf`](../fabrication/d04/d04_rooftop_turret_baffle.dxf) | `aluminum_5052` | `3.0 mm` | `1` | `400.0 × 340.0` | `10` | Rooftop dual-stage HEPA + 2.5 kg carbon turret bulkhead baffle with Ø224 mm 80 CFM radial impeller intake port |
+| [`d04_tpe_birch_slat_core.dxf`](../fabrication/d04/d04_tpe_birch_slat_core.dxf) | `baltic_birch_12mm_sealed` | `12.0 mm` | `44` | `580.0 × 38.5` | `5` | 12 mm sealed Baltic birch walking slat core (full 44-slat continuous track loop; 3.5 mm nominal gap on 42 mm pitch) |
+| [`d04_interior_splash_liner.dxf`](../fabrication/d04/d04_interior_splash_liner.dxf) | `polycarbonate_6mm` | `6.0 mm` | `2` | `440.0 × 760.0` | `7` | Washable 440 mm-wide x 760 mm-tall clear polycarbonate interior leg-lift splash panel with bottom curb mounting slots |
 
 ## D05 Zero-Electronics Passive Gravity-Slat Unit
 

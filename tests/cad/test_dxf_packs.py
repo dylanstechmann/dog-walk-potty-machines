@@ -221,8 +221,8 @@ class TestDxfPacks(unittest.TestCase):
         self.assertEqual(len(d05_28), 1)
         self.assertAlmostEqual(d05_28[0][1], 32.0, delta=1.0)
 
-        # Wave 8A/9A: all 4 Tier A machines have tracked 2D DXF packs
-        self.assertEqual(DXF_PACK_MACHINES, ("d01", "d02", "d03", "d05"))
+        # Wave 10A: all 5 residential concepts (D01-D05) have tracked 2D DXF packs (30 plates total)
+        self.assertEqual(DXF_PACK_MACHINES, ("d01", "d02", "d03", "d04", "d05"))
 
         # Wave 9A: D01 side chassis has 2x Ø35 mm drum bores at 782 mm spacing + 1x Ø35 mm rotary drum bore,
         # and carbon plenum baffle has central Ø180 mm 45 CFM intake port
@@ -267,6 +267,53 @@ class TestDxfPacks(unittest.TestCase):
         ]
         self.assertEqual(len(d01_bay), 1, f"Expected 310x84 drawer bay cutout on D01 side rail, got {d01_bay}")
         self.assertAlmostEqual(d01_bay[0][1], -48.0, delta=1.0)
+        # Wave 9A Minor #3: D01 outer stanchion M6 bolts align to 3D +/-720 mm
+        d01_m6_xs = [
+            (b[0] + b[2]) / 2.0
+            for b in d01_side_boxes
+            if 5.8 <= (b[2] - b[0]) <= 7.2 and 5.8 <= (b[3] - b[1]) <= 7.2
+        ]
+        self.assertGreaterEqual(len([x for x in d01_m6_xs if abs(abs(x) - 720.0) <= 1.0]), 4)
+
+        # Wave 10A (Review Focus #1): D04 base plinth (792 mm Ø35 drum bores, 310x84 drawer bay at Y=-48),
+        # Ø224 mm turret baffle port, and 440x760 mm interior splash liner (non-transposed)
+        d04_side_boxes = _loop_boxes(REPO_ROOT / "fabrication" / "d04" / "d04_base_plinth_side_plate.dxf")
+        d04_35 = [
+            ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
+            for b in d04_side_boxes
+            if 33.8 <= (b[2] - b[0]) <= 36.2 and 33.8 <= (b[3] - b[1]) <= 36.2
+        ]
+        self.assertEqual(len(d04_35), 3, f"Expected 3x Ø35 mm 6202-2RS bores on D04 base plinth, got {d04_35}")
+        d04_35_xs = sorted(x for x, _ in d04_35)
+        self.assertAlmostEqual(d04_35_xs[2] - d04_35_xs[1], 792.0, delta=1.0)
+        d04_bay = [
+            ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
+            for b in d04_side_boxes
+            if 308.0 <= (b[2] - b[0]) <= 312.0 and 82.0 <= (b[3] - b[1]) <= 86.0
+        ]
+        self.assertEqual(len(d04_bay), 1, f"Expected 310x84 drawer bay cutout on D04 base plinth, got {d04_bay}")
+        self.assertAlmostEqual(d04_bay[0][1], -48.0, delta=1.0)
+
+        d04_baffle_boxes = _loop_boxes(REPO_ROOT / "fabrication" / "d04" / "d04_rooftop_turret_baffle.dxf")
+        d04_224 = [
+            b for b in d04_baffle_boxes
+            if 222.0 <= (b[2] - b[0]) <= 226.0 and 222.0 <= (b[3] - b[1]) <= 226.0
+        ]
+        self.assertEqual(len(d04_224), 1, f"Expected central Ø224 mm 80 CFM port on D04 turret baffle, got {d04_baffle_boxes}")
+
+        d04_splash_boxes = _loop_boxes(REPO_ROOT / "fabrication" / "d04" / "d04_interior_splash_liner.dxf")
+        d04_splash_outer = max(d04_splash_boxes, key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
+        self.assertAlmostEqual(d04_splash_outer[2] - d04_splash_outer[0], 440.0, delta=1.0)
+        self.assertAlmostEqual(d04_splash_outer[3] - d04_splash_outer[1], 760.0, delta=1.0)
+        d04_bottom_slots = [
+            ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
+            for b in d04_splash_boxes
+            if 20.0 <= (b[2] - b[0]) <= 24.0 and 6.5 <= (b[3] - b[1]) <= 9.5
+        ]
+        self.assertEqual(len(d04_bottom_slots), 4, f"Expected 4 bottom curb slots on D04 splash liner, got {d04_bottom_slots}")
+        for sx, sy in d04_bottom_slots:
+            self.assertLess(abs(sx), 200.0)
+            self.assertAlmostEqual(sy, -356.0, delta=2.0)
 
         d03_cleat_boxes = _loop_boxes(REPO_ROOT / "fabrication" / "d03" / "d03_french_cleat_wall_bar.dxf")
         stud_slots = [

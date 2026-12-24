@@ -64,6 +64,38 @@ class TestOpenScadD04ToD06(unittest.TestCase):
                             f"{mid}: moving parts {p1} and {p2} overlap by {ov:.1f} mm",
                         )
 
+                    # Wave 10A: D04 Rev C aligned waste drawer (Z=34..114) and belt-clear curved under-slat glide rails + front risers
+                    if mid == "d04":
+                        self.assertAlmostEqual(pb["waste_drawer"]["min"][2], 34.0, delta=1.0)
+                        self.assertAlmostEqual(pb["waste_drawer"]["max"][2], 114.0, delta=1.0)
+                        from dog_machines.scad_pipeline import export_scad_part_stl
+                        from dog_machines.stl_to_glb import parse_binary_stl
+
+                        d04_frame_stl = out_dir / "d04_frame_chk.stl"
+                        export_scad_part_stl(
+                            REPO_ROOT / "cad" / "machines" / "d04_carbon_pod_booth.scad",
+                            "frame",
+                            d04_frame_stl,
+                        )
+                        d04_fmesh = parse_binary_stl(d04_frame_stl)
+                        d04_riser_found = False
+                        for (v0, v1, v2) in d04_fmesh.triangles:
+                            tx0, tx1 = min(v0[0], v1[0], v2[0]), max(v0[0], v1[0], v2[0])
+                            ty0, ty1 = min(v0[1], v1[1], v2[1]), max(v0[1], v1[1], v2[1])
+                            tz0, tz1 = min(v0[2], v1[2], v2[2]), max(v0[2], v1[2], v2[2])
+                            if tx1 > -195.0 and tx0 < 615.0 and tz1 > 144.0 and tz0 < 204.0:
+                                if (ty1 > 293.5 and ty0 < 306.5) or (ty1 > -306.5 and ty0 < -293.5):
+                                    self.fail(
+                                        f"D04 Rev C tie-bar pierces d04_belt shroud: tri X=[{tx0:.1f},{tx1:.1f}] Y=[{ty0:.1f},{ty1:.1f}] Z=[{tz0:.1f},{tz1:.1f}]"
+                                    )
+                            if tx1 >= 534.5 and tx0 <= 555.5 and tz0 <= 192.5 and tz1 >= 200.5:
+                                if (ty1 >= 86.0 and ty0 <= 107.0) or (ty1 >= -107.0 and ty0 <= -86.0):
+                                    d04_riser_found = True
+                        self.assertTrue(
+                            d04_riser_found,
+                            "D04 Rev C front tie-bar at X=545 must include riser pedestal seating curved glide rail",
+                        )
+
                     # D05 Rev B: keyed Ø90 mm stop collar on rotary shaft at Z=152 clears drawer (Z<=104) & grate (Z>=198),
                     # shaft connects through birch cheek to outboard pedal, and flywheel shroud clears front stanchion
                     if mid == "d05":

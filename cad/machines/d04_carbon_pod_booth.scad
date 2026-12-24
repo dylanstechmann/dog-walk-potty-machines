@@ -18,12 +18,12 @@ module d04_frame() {
     for (sx = [-1, 1], sy = [-1, 1]) {
         foot_pad([sx * (L / 2 - 80), sy * (W / 2 - 55)], 30, 28);
     }
-    // Lower base chassis & open recessed trough below deck
+    // Lower base chassis & open recessed trough below deck (INNER_W + 40 = 620 mm clears d04_belt shrouds at |Y|<=307)
     translate([0, 0, 122])
         difference() {
             cube([L, W, 192], center = true);
             translate([-10, 0, 24])
-                cube([L - 110, INNER_W + 24, 174], center = true);
+                cube([L - 110, INNER_W + 40, 174], center = true);
         }
     // Front step-in threshold ramp
     translate([L / 2 - 36, 0, 96])
@@ -55,6 +55,30 @@ module d04_frame() {
     translate([-410, 0, 1220])
         rotate([0, 90, 0])
             carbon_plenum_housing(box_x = 100, box_y = 400, box_z = 340, port_r = 112);
+
+    // Rev C: twin curved under-slat POM-C glide rails (Y = +/-96.65 mm, 193.3 mm clear span)
+    // supported by two transverse 6061-T6 tie-bars (|Y| <= 290 mm, clearing d04_belt shrouds at |Y|=293..307
+    // and return slats at Z <= 143.6 mm) plus front riser pedestals bridging the curved nose rise.
+    for (px = [-125, 545]) {
+        translate([px, 0, 184])
+            cube([20, INNER_W, 16], center = true);
+    }
+    for (sy = [-1, 1]) {
+        translate([545, sy * 96.65, 195])
+            cube([20, 20, 22], center = true);
+        for (i = [0 : 12]) {
+            x0 = -130 + i * 52;
+            x1 = x0 + 52;
+            u0 = (x0 + 220) / 860;
+            u1 = (x1 + 220) / 860;
+            z0 = 198 + 18 * pow(max(0, (u0 - 0.55) / 0.45), 2);
+            z1 = 198 + 18 * pow(max(0, (u1 - 0.55) / 0.45), 2);
+            hull() {
+                translate([x0, sy * 96.65, z0]) cube([10, 18, 14], center = true);
+                translate([x1, sy * 96.65, z1]) cube([10, 18, 14], center = true);
+            }
+        }
+    }
 }
 
 module d04_belt() {
@@ -68,8 +92,9 @@ module d04_potty_gate() {
 }
 
 module d04_waste_drawer() {
+    // Rev C: 80 mm height at Z=34..114 mm clears Z=28 foot pads & Z=120 rotary drum and aligns to 84 mm DXF bay (Z=32..116)
     translate([-430, 0, 0])
-        sealed_waste_drawer(len_x = 300, wid_y = INNER_W - 32, height_z = 84, z_bottom = 24);
+        sealed_waste_drawer(len_x = 300, wid_y = INNER_W - 32, height_z = 80, z_bottom = 34);
 }
 
 module d04_wash_bar() {

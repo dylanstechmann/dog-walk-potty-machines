@@ -62,6 +62,15 @@ module d01_frame() {
     for (px = [-125, 545]) {
         translate([px, 0, 184])
             cube([20, INNER_W, 16], center = true);
+        // Wave 9A Minor #3: Z-drop side-channel mounting brackets tying tie-bars to lower base rail
+        // (vertical web at |Y|=278 clears return slats |Y|<=275 and belt shrouds |Y|=283..297;
+        // lower foot at Z=42 connects directly into lower frame rails at |Y|=325)
+        for (sy = [-1, 1]) {
+            translate([px, sy * 278, 113])
+                cube([20, 4, 142], center = true);
+            translate([px, sy * 300, 42])
+                cube([20, 48, 12], center = true);
+        }
     }
     for (sy = [-1, 1]) {
         translate([545, sy * 93.35, 198])

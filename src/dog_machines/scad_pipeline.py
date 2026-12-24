@@ -144,7 +144,7 @@ MACHINE_PART_PIVOTS_MM: dict[str, dict[str, tuple[float, float, float]]] = {
         "frame": (0.0, 0.0, 0.0),
         "belt": (210.0, 0.0, 195.0),
         "potty_gate": (-430.0, 0.0, 152.0),
-        "waste_drawer": (-430.0, 0.0, 66.0),
+        "waste_drawer": (-430.0, 0.0, 74.0),
         "wash_bar": (-260.0, 0.0, 194.0),
         "odor_fan": (-410.0, 0.0, 1272.0),
         "safety_guard": (0.0, 0.0, 220.0),

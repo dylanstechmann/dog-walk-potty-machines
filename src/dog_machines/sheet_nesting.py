@@ -41,7 +41,7 @@ from dog_machines.schemas import (
     validate_status_boundary,
 )
 
-NESTING_MACHINES: tuple[str, ...] = ("d01", "d02", "d03", "d05")
+NESTING_MACHINES: tuple[str, ...] = ("d01", "d02", "d03", "d04", "d05")
 DEFAULT_EDGE_MARGIN_MM: float = 12.0
 
 
@@ -77,6 +77,13 @@ STOCK_CATALOG: dict[tuple[str, str, float], StockSheetSpec] = {
     ("d03", "stainless_304", 3.0): StockSheetSpec("2x4 ft 304 SS Sheet (1220 x 610 x 3 mm)", 1220.0, 610.0, "fiber_laser", 2.0),
     ("d03", "aluminum_5052", 3.0): StockSheetSpec("2x4 ft 5052-H32 Sheet (1220 x 610 x 3 mm)", 1220.0, 610.0, "fiber_laser", 2.0),
     ("d03", "polycarbonate_6mm", 6.0): StockSheetSpec("4x4 ft Polycarbonate Half-Sheet (1220 x 1220 x 6 mm)", 1220.0, 1220.0, "cnc_router_1_4in_o_flute", 6.35),
+    # D04 stock sheets (enclosed acoustic/HEPA booth: 4x8 ft 6061/5052, 2x4 ft 304/5052, 5x5 ft birch, 4x4 ft PC)
+    ("d04", "aluminum_6061_t6", 6.0): StockSheetSpec("4x8 ft 6061-T6 Sheet (2440 x 1220 x 6 mm)", 2440.0, 1220.0, "waterjet_or_cnc_mill", 2.0),
+    ("d04", "aluminum_5052", 6.0): StockSheetSpec("4x8 ft 5052-H32 Sheet (2440 x 1220 x 6 mm)", 2440.0, 1220.0, "waterjet_or_cnc_mill", 2.0),
+    ("d04", "stainless_304", 3.0): StockSheetSpec("2x4 ft 304 SS Sheet (1220 x 610 x 3 mm)", 1220.0, 610.0, "fiber_laser", 2.0),
+    ("d04", "aluminum_5052", 3.0): StockSheetSpec("2x4 ft 5052-H32 Sheet (1220 x 610 x 3 mm)", 1220.0, 610.0, "fiber_laser", 2.0),
+    ("d04", "baltic_birch_12mm_sealed", 12.0): StockSheetSpec("5x5 ft European Baltic Birch (1525 x 1525 x 12 mm)", 1525.0, 1525.0, "cnc_router_1_4in_compression", 6.35),
+    ("d04", "polycarbonate_6mm", 6.0): StockSheetSpec("4x4 ft Polycarbonate Half-Sheet (1220 x 1220 x 6 mm)", 1220.0, 1220.0, "cnc_router_1_4in_o_flute", 6.35),
     # D05 stock sheets (authentic 5x5 ft Baltic birch, 12x12 in billets, 4x4 ft PC half-sheet)
     ("d05", "baltic_birch_18mm_sealed", 18.0): StockSheetSpec("5x5 ft European Baltic Birch (1525 x 1525 x 18 mm)", 1525.0, 1525.0, "cnc_router_1_4in_compression", 6.35),
     ("d05", "copper_c110_6mm", 6.0): StockSheetSpec("12x12 in C110 Copper Plate (305 x 305 x 6 mm)", 305.0, 305.0, "waterjet", 2.0),
@@ -625,11 +632,11 @@ def render_nesting_svg(
 
 def render_nesting_markdown(nested_by_id: dict[str, dict[str, Any]]) -> str:
     lines = [
-        "# CNC / Laser Stock Sheet Nesting & Material Utilization (`D01`, `D02`, `D03` & `D05`)",
+        "# CNC / Laser Stock Sheet Nesting & Material Utilization (`D01`–`D05`, All 5 Residential Concepts)",
         "",
         "> **Honest Status Boundary:** Personal hobby concept study developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: unmeasured`, zero pricing/currency). Sheet counts and nesting layouts are pre-prototype planning estimates pending owner review.",
         "",
-        "Every tracked 2D DXF plate in `fabrication/d01/`, `fabrication/d02/`, `fabrication/d03/`, and `fabrication/d05/` is expanded by its exact per-unit `qty` and deterministically bin-packed onto standard stock sheets enforcing **`12.0 mm` edge margins** and process kerf (**`2.0 mm`** fiber laser/waterjet for metals, **`6.35 mm`** 1/4-in CNC router for Baltic birch, POM-C, and polycarbonate).",
+        "Every tracked 2D DXF plate in `fabrication/d01/` through `fabrication/d05/` is expanded by its exact per-unit `qty` and deterministically bin-packed onto standard stock sheets enforcing **`12.0 mm` edge margins** and process kerf (**`2.0 mm`** fiber laser/waterjet for metals, **`6.35 mm`** 1/4-in CNC router for Baltic birch, POM-C, and polycarbonate).",
         "",
     ]
     for mid in NESTING_MACHINES:

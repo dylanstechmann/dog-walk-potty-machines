@@ -20,8 +20,8 @@ module d01_chassis_side_rail_plate() {
         translate([-460, 30]) circle(d = 35);
         // Rear twist-bagger & urine-bottle waste drawer service cutout (310 x 84 mm, Z=32..116 matching 3D drawer Z=34..114)
         translate([-460, -48]) rounded_rect(310, 84, 10);
-        // 8x M6 3030 stanchion & lower crossbar mounting bores
-        for (px = [-710, -250, 260, 710], py = [-74, 74]) {
+        // 8x M6 3030 stanchion & lower crossbar mounting bores (aligned to 3D +/-720 mm stanchions)
+        for (px = [-720, -250, 260, 720], py = [-74, 74]) {
             translate([px, py]) circle(d = 6.5);
         }
     }
@@ -42,7 +42,7 @@ module d01_rear_sump_funnel_blank() {
 
 module d01_rear_potty_relief_grate() {
     // 548 x 320 mm, 3 mm 304 stainless stationary rear potty relief grate (qty 1, 11 loops)
-    // 6 parallel 484 x 24 mm slots (~0.0690 m^2 open area -> 0.308 m/s inward capture draw at 45 CFM)
+    // 6 parallel 484 x 24 mm slots (~0.0695 m^2 open area -> 0.306 m/s inward capture draw at 45 CFM)
     difference() {
         rounded_rect(548, 320, 8);
         for (py = [-105, -63, -21, 21, 63, 105]) {

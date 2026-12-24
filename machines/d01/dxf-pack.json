@@ -62,7 +62,7 @@
       "expected_loop_count": 11,
       "closed_loop_count": 11,
       "entity_count": 292,
-      "description": "6-slot 304 stainless stationary rear relief grate (0.069 m^2 open area for 0.308 m/s inward capture draw at 45 CFM)"
+      "description": "6-slot 304 stainless stationary rear relief grate (0.0695 m^2 open area for 0.306 m/s inward capture draw at 45 CFM)"
     },
     {
       "plate_id": "d01_carbon_plenum_baffle",

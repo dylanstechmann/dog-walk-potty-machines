@@ -58,7 +58,7 @@ def _check_svg_no_box_overlap(svg_text: str) -> int:
 
 class TestSheetNesting(unittest.TestCase):
     def test_tracked_d01_d02_d03_and_d05_sheet_nesting_and_svgs_pass_parity(self) -> None:
-        self.assertEqual(NESTING_MACHINES, ("d01", "d02", "d03", "d05"))
+        self.assertEqual(NESTING_MACHINES, ("d01", "d02", "d03", "d04", "d05"))
         nested = validate_all_sheet_nesting(REPO_ROOT)
         self.assertEqual(tuple(sorted(nested.keys())), NESTING_MACHINES)
 
@@ -97,6 +97,16 @@ class TestSheetNesting(unittest.TestCase):
         self.assertEqual(d03["total_part_instances"], 10)  # 2+2+2+1+1+2
         self.assertGreaterEqual(d03["total_sheet_count"], 5)
 
+        d04 = nested["d04"]
+        self.assertEqual(d04["schema"], SHEET_NESTING_SCHEMA)
+        self.assertEqual(d04["hardware_status"], "unmeasured")
+        self.assertEqual(d04["total_part_instances"], 52)  # 2+2+1+1+44+2 (full continuous 44-slat loop)
+        self.assertEqual(d04["total_sheet_count"], 7)
+        d04_birch = next(s for s in d04["sheets"] if s["material"] == "baltic_birch_12mm_sealed")
+        self.assertEqual(d04_birch["sheet_width_mm"], 1525.0)
+        self.assertEqual(d04_birch["sheet_height_mm"], 1525.0)
+        self.assertEqual(len(d04_birch["placements"]), 44)
+
         d05 = nested["d05"]
         self.assertEqual(d05["schema"], SHEET_NESTING_SCHEMA)
         self.assertEqual(d05["hardware_status"], "unmeasured")
@@ -107,6 +117,7 @@ class TestSheetNesting(unittest.TestCase):
         self.assertIn("6.8 mm", md_txt)
         self.assertIn("D01", md_txt)
         self.assertIn("D03", md_txt)
+        self.assertIn("D04", md_txt)
 
         for mid, payload in nested.items():
             svg_path = REPO_ROOT / payload["nesting_svg_path"]
