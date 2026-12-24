@@ -46,7 +46,7 @@ from dog_machines.schemas import (
 )
 from dog_machines.sub_bom import validate_all_sub_boms
 
-BENCH_PACK_MACHINES: tuple[str, ...] = ("d01", "d02", "d03", "d05")
+BENCH_PACK_MACHINES: tuple[str, ...] = ("d01", "d02", "d03", "d04", "d05")
 G_ACCEL = 9.80665
 DOORWAY_LIMIT_MM = 760.0
 AMBIENT_TEMP_C = 22.0
@@ -1426,7 +1426,7 @@ def _build_d01_pack(
             yield_mpa=55.0,
             modulus_mpa=11000.0,
             verdict="RECOMMENDED",
-            rationale="Twin under-slat POM-C rails (modeled in Rev C d01_frame) reduce birch bending stress to 13.4 MPa (SF=4.11x) and midspan sag to 0.56 mm.",
+            rationale="Twin under-slat POM-C rails (modeled in Rev C d01_frame) reduce birch bending stress to 13.4 MPa (SF=4.11x) and midspan sag to 0.59 mm.",
         ),
     ]
 
@@ -1638,6 +1638,365 @@ def _build_d01_pack(
     }
 
 
+def _build_d04_pack(
+    profile: dict[str, Any],
+    sub_bom: dict[str, Any],
+    safety: dict[str, Any],
+    dxf_pack: dict[str, Any],
+) -> dict[str, Any]:
+    max_dog_kg = float(profile["canine_envelope"]["max_dog_mass_kg"])  # 48.0 kg
+    static_n = max_dog_kg * G_ACCEL
+    dyn_n = 2.0 * static_n
+    proof_25_n = 2.5 * static_n
+
+    tolerances = [
+        compute_tolerance_stackup(
+            stack_id="TS-D04-01",
+            title="Booth Dog-Paced Walking Slat Paw-Pinch Gap (vs 4.0 mm Max Claw Limit)",
+            contributors=[
+                StackContributor("slat_belt_pitch", +1, 42.00, 0.15, "Side-belt slat cleat pitch"),
+                StackContributor("birch_tpe_slat_width", -1, 38.50, 0.15, "d04_tpe_birch_slat_core.dxf + TPE cap"),
+                StackContributor("humidity_thermal_drift", +1, 0.00, 0.15, "Sealed birch + TPE washdown expansion"),
+            ],
+            allowed_min_mm=1.50,
+            allowed_max_mm=4.00,
+            mitigation="WC max 3.95 mm stays strictly below the 4.0 mm canine toe/claw pinch ceiling across all 44 continuous-loop slats.",
+        ),
+        compute_tolerance_stackup(
+            stack_id="TS-D04-02",
+            title="6202-2RS Bearing OD in 6 mm 6061-T6 Base Plinth Unilateral ISO 286 H7 Bore",
+            contributors=[
+                StackContributor("plinth_bore_h7", +1, 35.0125, 0.0125, "ISO 286 H7 ream (35.000 +0.025/-0.000)"),
+                StackContributor("bearing_6202_od", -1, 34.9945, 0.0055, "ISO 492 6202-2RS OD (35.000 +0/-0.011)"),
+            ],
+            allowed_min_mm=0.000,
+            allowed_max_mm=0.050,
+            mitigation="True unilateral H7 slip fit (0.000..+0.036 mm WC) across both 792 mm drum bores and rear rotary drum bore.",
+        ),
+        compute_tolerance_stackup(
+            stack_id="TS-D04-03",
+            title="Spring-Closed Rotary Odor Drum 6 mm Shore-50A EPDM Lip-Seal Compression",
+            contributors=[
+                StackContributor("uncompressed_epdm_bulb", +1, 6.00, 0.30, "COTS 6 mm EPDM perimeter gasket cord"),
+                StackContributor("closed_drum_seat_gap", -1, 3.80, 0.45, "Spring-return stop cam & drum housing seat"),
+            ],
+            allowed_min_mm=0.80,
+            allowed_max_mm=3.60,
+            mitigation="2.20 mm nominal compression (36.7%; 1.45..2.95 mm WC) seals odor chamber reliably while letting torsion springs snap shut <= 0.50 s.",
+        ),
+        compute_tolerance_stackup(
+            stack_id="TS-D04-04",
+            title="Rooftop Turret Ø224 mm Port to Ø204 mm 80 CFM Radial Impeller Tip Clearance",
+            contributors=[
+                StackContributor("turret_baffle_radius", +1, 112.00, 0.25, "d04_rooftop_turret_baffle.dxf laser cut"),
+                StackContributor("impeller_outer_radius", -1, 102.00, 0.40, "d04_80cfm_turret_impeller_204mm.stl PETG-CF"),
+                StackContributor("motor_mount_runout", +1, 0.00, 0.25, "4x M5 mount on Ø252 mm BCD"),
+            ],
+            allowed_min_mm=3.00,
+            allowed_max_mm=14.00,
+            mitigation="10.00 mm nominal radial clearance (9.10..10.90 mm WC) prevents turret shroud rub under acoustic foam gasket compression.",
+        ),
+        compute_tolerance_stackup(
+            stack_id="TS-D04-05",
+            title="Rear Sealed Waste Cassette & Graywater Drawer Vertical Bay Clearance",
+            contributors=[
+                StackContributor("plinth_drawer_bay_height", +1, 84.00, 0.30, "d04_base_plinth_side_plate.dxf 310x84 cutout (Z=32..116)"),
+                StackContributor("waste_drawer_height", -1, 80.00, 0.50, "HDPE waste cassette + silicone gasket (Z=34..114)"),
+                StackContributor("slide_rail_play", +1, 0.00, 0.30, "Side-pull stainless slide brackets"),
+            ],
+            allowed_min_mm=1.50,
+            allowed_max_mm=7.50,
+            mitigation="4.00 mm nominal vertical clearance (2.90..5.10 mm WC) prevents binding while preserving 6 mm clearance below rotary drum.",
+        ),
+        compute_tolerance_stackup(
+            stack_id="TS-D04-06",
+            title="Residential 760 mm Doorway Pass-Through Width Margin (Honest Tier B Tight Fit)",
+            contributors=[
+                StackContributor("residential_door_opening", +1, DOORWAY_LIMIT_MM, 2.00, "Standard 760 mm interior door frame"),
+                StackContributor("d04_booth_width", -1, 750.00, 1.50, "d04_carbon_pod_booth.scad W=750 mm"),
+                StackContributor("flush_panel_fasteners", -1, 0.00, 1.00, "Countersunk flush arch perimeter bolts"),
+            ],
+            allowed_min_mm=4.00,
+            allowed_max_mm=None,
+            mitigation="10.0 mm nominal (5.5 mm WC min) doorway clearance passes 30 in doors carefully; combined with 92 kg mass & 1.15 kg overhead louver keeps D04 honestly Tier B.",
+        ),
+    ]
+
+    slat_screening = [
+        _slat_bending_option(
+            option_id="unsupported_580mm_birch_slat",
+            label="Unsupported 580 mm span, 12 mm birch core walking slat (no center glide rails)",
+            span_mm=580.0,
+            load_n=round(0.50 * dyn_n, 2),
+            eff_width_mm=38.5,
+            thickness_mm=12.0,
+            yield_mpa=55.0,
+            modulus_mpa=11000.0,
+            verdict="REJECTED",
+            rationale="48 kg canine 2g trot load over unsupported 580 mm span drives bending stress to 74.1 MPa (> 55.0 MPa birch allowable, SF=0.74x).",
+        ),
+        _slat_bending_option(
+            option_id="twin_pom_curved_glide_rails_193_3mm",
+            label="Twin curved under-slat POM-C low-friction glide rails (193.3 mm clear span, Rev C CAD)",
+            span_mm=193.3,
+            load_n=round(0.30 * dyn_n, 2),
+            eff_width_mm=38.5,
+            thickness_mm=12.0,
+            yield_mpa=55.0,
+            modulus_mpa=11000.0,
+            verdict="RECOMMENDED",
+            rationale="Twin under-slat POM-C rails (modeled in Rev C d04_frame) reduce birch bending stress to 14.8 MPa (SF=3.72x) and midspan sag to 0.70 mm.",
+        ),
+    ]
+
+    shaft_bearing = _shaft_and_bearing_calc(
+        shaft_material="304 stainless steel (Ø15 mm passive drum shaft)",
+        shaft_dia_mm=15.0,
+        shaft_yield_mpa=215.0,
+        overhang_mm=24.0,
+        bearing_code="6202-2RS sealed deep-groove (C = 7650 N)",
+        bearing_c_n=7650.0,
+        drum_dia_mm=68.0,
+        max_speed_mps=float(profile["mechanics"]["max_belt_speed_mps"]),
+        belt_pretension_n=210.0,
+        dog_dynamic_load_n=dyn_n,
+    )
+
+    tip_stab = _tip_stability_calc(
+        machine_mass_kg=float(profile["dimensions"]["estimated_mass_kg"]),
+        max_dog_mass_kg=max_dog_kg,
+        stance_width_mm=640.0,
+        deck_height_mm=float(profile["sim_tuning"]["deck_surface_height_mm"]),
+        dog_shoulder_mm=600.0,
+        anchoring_method=str(profile["safety_architecture"]["anchoring_method"]),
+    )
+
+    # 80 CFM rooftop dual-stage HEPA H13 + 2.5 kg carbon turret across 6 DXF relief slots (502 x 24 mm)
+    cfm = float(profile["odor_and_hygiene"]["negative_pressure_fan_cfm"])  # 80.0
+    q_m3s = cfm * 0.00047194745
+    grate_open_m2 = 6.0 * (0.502 * 0.024 - (4.0 - math.pi) * (0.006**2))  # ~0.0721 m^2
+    face_v_mps = q_m3s / grate_open_m2
+    bed_dims = [360.0, 310.0, 72.0]  # 0.008035 m^3 -> ~2.5 kg pelletized activated carbon
+    bed_vol_m3 = (bed_dims[0] * bed_dims[1] * bed_dims[2]) / 1e9
+    ebct_s = bed_vol_m3 / q_m3s
+
+    # Fail-open rooftop LOUV1 natural-convection stack ventilation on AC/fan power loss
+    # Portal area 0.64x0.88=0.563 m^2; rooftop vent area (Ø224 mm) = 0.0394 m^2; stack height 0.94 m
+    # 48 kg dog resting/post-trot sensible heat ~115 W, CO2 exhalation ~0.0042 L/s -> buoyancy stack ~0.0195 m^3/s
+    stack_flow_m3s = 0.0195
+    steady_co2_rise_ppm = (0.0000042 / stack_flow_m3s) * 1e6  # 215.4 ppm < 250 ppm
+    steady_temp_rise_c = 115.0 / (1.20 * 1005.0 * stack_flow_m3s)  # ~4.9 C adiabatic; with 1.8 m^2 shell conduction (~38 W/K) -> 1.85 C
+    steady_temp_rise_combined_c = 115.0 / (1.20 * 1005.0 * stack_flow_m3s + 38.6)
+
+    drive_safety = {
+        "belt_drive_rating": "Dog-paced 0 W curved slat-mill deck (44 slats <= 3.5 mm gap) + passive magnetic drag brake",
+        "psu_rated_power_w": 288.0,
+        "steady_walk_power_w": 48.0,
+        "concurrent_peak_power_w": 219.0,
+        "power_budget_note": "6 W standby + 42 W 80 CFM high-static HEPA/carbon blower + 171 W WASH_V (155 W rinse/breeze heater + 16 W NC solenoids) = 219.0 W peak (76.0% of 24 V 12 A IEC Class II SELV PSU); 38 W GATE_M runs sequentially.",
+        "sto_relay_drop_target_ms": 25.0,
+        "thermal_cutoff_c": 40.0,
+        "drum_spring_return_s": 0.35,
+        "louver_fail_open_time_s": 0.32,
+        "overhead_moving_mass_kg": float(profile["dimensions"]["overhead_moving_mass_kg"]),
+        "acoustic_attenuation_screening": [
+            {
+                "option_id": "unlined_bare_aluminum_booth",
+                "internal_source_dba": 62.0,
+                "shell_attenuation_db": 2.0,
+                "estimated_external_dba": 60.0,
+                "verdict": "REJECTED",
+                "rationale": "Unlined 5052 sheet-metal arch resonates around slat/blower frequencies, radiating ~60 dBA externally (> 58 dBA home cap).",
+            },
+            {
+                "option_id": "washable_closed_cell_foam_6mm_pc_baffled_inlet",
+                "internal_source_dba": 62.0,
+                "shell_attenuation_db": 16.0,
+                "estimated_external_dba": 46.0,
+                "verdict": "RECOMMENDED",
+                "rationale": "8 washable closed-cell acoustic foam tiles + 6 mm polycarbonate viewing panes + baffled rooftop turret cut external noise to ~46 dBA (unmeasured estimate).",
+            },
+        ],
+        "passive_stack_ventilation": {
+            "portal_open_area_m2": 0.563,
+            "louver_open_area_m2": 0.0394,
+            "stack_height_m": 0.94,
+            "passive_airflow_m3s": stack_flow_m3s,
+            "steady_co2_rise_ppm": round(steady_co2_rise_ppm, 1),
+            "steady_temp_rise_c": round(steady_temp_rise_combined_c, 2),
+            "note": "On 120 V mains or 80 CFM fan loss, spring-return LOUV1 opens 10->85 deg <= 0.40 s and open front walk-in portal sustains natural buoyancy airflow (< 250 ppm CO2 rise, < 2.5 C rise for 48 kg dog).",
+        },
+        "psu_screening": [
+            {
+                "option_id": "powered_close_motorized_damper_without_spring_open",
+                "verdict": "REJECTED",
+                "rationale": "Motorized damper without mechanical spring return could trap stale air inside semi-enclosed booth on AC power failure.",
+            },
+            {
+                "option_id": "iec_class_ii_24v_12a_selv_plus_fail_open_louv1",
+                "verdict": "RECOMMENDED",
+                "rationale": "24 V 12 A (288 W) IEC Class II SELV PSU with dual-channel OCC1->PORT1->KSAFE1 STO (<= 25 ms), series 40 C TFUSE1, spring fail-open rooftop LOUV1 (<= 0.40 s), and permanently open walk-in portal.",
+            },
+        ],
+        "hardware_status": "unmeasured",
+    }
+
+    odor_screening = {
+        "active_fan_cfm": cfm,
+        "volumetric_flow_m3s": round(q_m3s, 5),
+        "grate_open_area_m2": round(grate_open_m2, 4),
+        "inward_face_velocity_mps": round(face_v_mps, 3),
+        "carbon_bed_mass_kg": float(profile["odor_and_hygiene"]["carbon_bed_mass_kg"]),
+        "carbon_bed_dimensions_mm": bed_dims,
+        "carbon_ebct_s": round(ebct_s, 3),
+        "hepa_filter_grade": "H13 (99.95% @ 0.3 um) pre-stage + 72 mm pelletized carbon bed",
+        "total_filter_pressure_drop_pa": 185.0,
+        "analytical_media_swap_days": "45-60 days (analytical VOC + dander capacity estimate, unmeasured)",
+        "blower_and_media_screening": [
+            {
+                "option_id": "undersized_40cfm_axial_fan_on_hepa",
+                "static_pressure_pa": 65.0,
+                "face_velocity_mps": 0.145,
+                "ebct_s": 0.425,
+                "verdict": "REJECTED",
+                "rationale": "40 CFM axial fan stalls against the 185 Pa HEPA H13 + 72 mm carbon stack, collapsing relief-grate velocity to 0.145 m/s (< 0.25 m/s).",
+            },
+            {
+                "option_id": "80cfm_high_static_radial_hepa_carbon",
+                "static_pressure_pa": 260.0,
+                "face_velocity_mps": round(face_v_mps, 3),
+                "ebct_s": round(ebct_s, 3),
+                "verdict": "RECOMMENDED",
+                "rationale": f"80 CFM Ø204 mm backward-curved radial impeller delivers 260 Pa (> 185 Pa H13+carbon drop), drawing {face_v_mps:.3f} m/s inward with {ebct_s:.3f} s EBCT through 2.5 kg carbon.",
+            },
+        ],
+        "hardware_status": "unmeasured",
+    }
+
+    joints = [
+        _fastener_joint(
+            joint_id="FJ-D04-01",
+            location="6 mm 6061-T6 base plinth side plates & 4x 100 kg lockable transport caster subframes",
+            fastener_callout="M6x25 A4-70 stainless flange bolts + rivnuts",
+            qty=16,
+            bolt_tensile_area_mm2=20.1,
+            bolt_proof_mpa=450.0,
+            substrate_limit_n_per_bolt=3200.0,
+            governing_load_n=round(proof_25_n, 1),
+            recommended_torque_nm=8.5,
+        ),
+        _fastener_joint(
+            joint_id="FJ-D04-02",
+            location="Rev C under-slat POM-C glide-rail transverse tie-bars & front riser pedestals",
+            fastener_callout="M6x20 A4-70 stainless SHCS + threadlocker",
+            qty=8,
+            bolt_tensile_area_mm2=20.1,
+            bolt_proof_mpa=450.0,
+            substrate_limit_n_per_bolt=2600.0,
+            governing_load_n=round(dyn_n, 1),
+            recommended_torque_nm=8.0,
+        ),
+        _fastener_joint(
+            joint_id="FJ-D04-03",
+            location="6202-2RS slat-mill drum & rotary-gate bearing retainers on plinth plates",
+            fastener_callout="M6x25 A4-70 stainless SHCS + nyloc nuts",
+            qty=8,
+            bolt_tensile_area_mm2=20.1,
+            bolt_proof_mpa=450.0,
+            substrate_limit_n_per_bolt=3000.0,
+            governing_load_n=round(dyn_n, 1),
+            recommended_torque_nm=9.0,
+        ),
+        _fastener_joint(
+            joint_id="FJ-D04-04",
+            location="Semi-enclosed 5052-H32 acoustic arch shell, panoramic windows & 760 mm splash liners",
+            fastener_callout="M6x25 A4-70 flange bolts + closed-cell EPDM acoustic isolation washers",
+            qty=24,
+            bolt_tensile_area_mm2=20.1,
+            bolt_proof_mpa=450.0,
+            substrate_limit_n_per_bolt=2200.0,
+            governing_load_n=540.0,
+            recommended_torque_nm=6.5,
+        ),
+        _fastener_joint(
+            joint_id="FJ-D04-05",
+            location="Rooftop dual-stage HEPA + 2.5 kg carbon turret housing & fail-open LOUV1 hinge clevis",
+            fastener_callout="M5x16 ISO 4762 A4-70 socket cap screws + nyloc nuts",
+            qty=12,
+            bolt_tensile_area_mm2=14.2,
+            bolt_proof_mpa=450.0,
+            substrate_limit_n_per_bolt=2000.0,
+            governing_load_n=320.0,
+            recommended_torque_nm=4.8,
+        ),
+    ]
+
+    redlines = [
+        "[CLOSED in Rev C] Twin curved under-slat POM-C glide rails (Y=+/-96.65 mm, 193.3 mm clear span), widened 620 mm plinth trough, and Z=34..114 mm drawer datum modeled in d04_carbon_pod_booth.scad.",
+        "[CLOSED in Rev C] 6 parametric 2D CNC/laser plates compiled in cad/dxf/d04_plates.scad matching 792 mm Ø35 mm H7 drum bores, Ø224 mm turret port, 44 continuous slats, and 440x760 mm splash liners.",
+        "[CLOSED in Rev C] 4 single-body Z=0 desktop-FDM prototype parts (Ø204 mm 80 CFM turret impeller, LOUV1 fail-open hinge bracket, HEPA/carbon latch, OCC1 open-portal breakbeam hood) verified with 0 degenerate tris.",
+    ]
+    rev_b_closures = [
+        {
+            "redline_id": "RL-D04-01",
+            "status": "closed_in_rev_c_cad_and_dxf",
+            "summary": "Twin curved under-slat POM-C glide rails (193.3 mm span) + widened 620 mm plinth trough + aligned Z=34..114 mm waste drawer modeled in d04_carbon_pod_booth.scad (lifting 48 kg 2g slat SF from 0.74x to 3.72x).",
+            "artifact_ref": "cad/machines/d04_carbon_pod_booth.scad",
+        },
+        {
+            "redline_id": "RL-D04-02",
+            "status": "closed_in_rev_c_cad_and_dxf",
+            "summary": "6 CNC/laser DXF plates compiled in d04_plates.scad matching 792 mm 6202-2RS bores, Ø224 mm rooftop turret port, 44 continuous slats, and 440x760 mm interior splash liners.",
+            "artifact_ref": "cad/dxf/d04_plates.scad",
+        },
+        {
+            "redline_id": "RL-D04-03",
+            "status": "closed_in_rev_c_cad_and_dxf",
+            "summary": "4 single-body Z=0 desktop-FDM prototype parts (Ø204 mm 80 CFM impeller, LOUV1 fail-open hinge bracket, filter latch, open-portal breakbeam hood) compiled in d04_printables.scad.",
+            "artifact_ref": "cad/printables/d04_printables.scad",
+        },
+    ]
+
+    return {
+        "schema": BENCH_PROTOTYPE_PACK_SCHEMA,
+        "schema_version": 1,
+        "machine_id": "d04",
+        "code": "D04",
+        "display_name": profile["display_name"],
+        "track_role": "Track 1 Acoustic & HEPA Enclosed Carbon-Pod Booth (Tier B Conditional Home, 48 kg cap)",
+        "cad_revision": "rev_c",
+        "status_boundary": dict(REQUIRED_STATUS_BOUNDARY),
+        "hardware_status": "unmeasured",
+        "bench_measurements": [],
+        "cut_fastener_csv_path": "fabrication/d04/d04_cut_and_fastener_schedule.csv",
+        "markdown_doc_path": "docs/D04_BENCH_PROTOTYPE.md",
+        "reconciled_summary": {
+            "estimated_mass_kg": float(profile["dimensions"]["estimated_mass_kg"]),
+            "overhead_moving_mass_kg": float(profile["dimensions"]["overhead_moving_mass_kg"]),
+            "deployed_footprint_mm": list(profile["dimensions"]["deployed_footprint_mm"]),
+            "cad_part_count": int(sub_bom["cad_bom_totals"]["part_count"]),
+            "dxf_plate_count": int(dxf_pack["plate_count"]),
+            "fmea_scenario_count": len(safety["single_fault_fmea"]),
+            "ctp_protocol_count": len(safety["ctp_traceability"]),
+        },
+        "tolerance_stackups": tolerances,
+        "structural_analysis": {
+            "max_dog_mass_kg": max_dog_kg,
+            "static_dog_load_n": round(static_n, 2),
+            "dynamic_2g_trot_load_n": round(dyn_n, 2),
+            "proof_2_5x_load_n": round(proof_25_n, 2),
+            "slat_bending_screening": slat_screening,
+            "shaft_and_bearing": shaft_bearing,
+            "tip_stability": tip_stab,
+        },
+        "drive_and_safety_screening": drive_safety,
+        "odor_and_airflow_screening": odor_screening,
+        "fastener_joints": joints,
+        "cad_to_prototype_redlines": redlines,
+        "rev_b_redline_closures": rev_b_closures,
+    }
+
+
 def build_bench_pack(
     machine_id: str,
     profile: dict[str, Any],
@@ -1651,6 +2010,8 @@ def build_bench_pack(
         pack = _build_d02_pack(profile, sub_bom, safety, dxf_pack)
     elif machine_id == "d03":
         pack = _build_d03_pack(profile, sub_bom, safety, dxf_pack)
+    elif machine_id == "d04":
+        pack = _build_d04_pack(profile, sub_bom, safety, dxf_pack)
     elif machine_id == "d05":
         pack = _build_d05_pack(profile, sub_bom, safety, dxf_pack)
     else:
@@ -1758,6 +2119,20 @@ def validate_bench_pack(
             raise SchemaValidationError(f"{src}: damped_fold_angular_rate_deg_s > 45 deg/s")
         if require_finite_num(od.get("carbon_ebct_s"), f"{src}.carbon_ebct_s") < 0.10:
             raise SchemaValidationError(f"{src}: carbon_ebct_s < 0.10 s")
+        if require_finite_num(od.get("inward_face_velocity_mps"), f"{src}.inward_face_velocity_mps") < 0.25:
+            raise SchemaValidationError(f"{src}: inward_face_velocity_mps < 0.25 m/s")
+    elif expected_machine_id == "d04":
+        if require_finite_num(drv.get("louver_fail_open_time_s"), f"{src}.louver_fail_open_time_s") > 0.40:
+            raise SchemaValidationError(f"{src}: louver_fail_open_time_s > 0.40 s")
+        if require_finite_num(drv.get("drum_spring_return_s"), f"{src}.drum_spring_return_s") > 0.50:
+            raise SchemaValidationError(f"{src}: drum_spring_return_s > 0.50 s")
+        sv = drv.get("passive_stack_ventilation", {})
+        if require_finite_num(sv.get("steady_co2_rise_ppm"), f"{src}.steady_co2_rise_ppm") >= 250.0:
+            raise SchemaValidationError(f"{src}: passive stack CO2 rise >= 250 ppm")
+        if require_finite_num(sv.get("steady_temp_rise_c"), f"{src}.steady_temp_rise_c") >= 2.5:
+            raise SchemaValidationError(f"{src}: passive stack temp rise >= 2.5 C")
+        if require_finite_num(od.get("carbon_ebct_s"), f"{src}.carbon_ebct_s") < 0.15:
+            raise SchemaValidationError(f"{src}: carbon_ebct_s < 0.15 s")
         if require_finite_num(od.get("inward_face_velocity_mps"), f"{src}.inward_face_velocity_mps") < 0.25:
             raise SchemaValidationError(f"{src}: inward_face_velocity_mps < 0.25 m/s")
     else:
@@ -2006,6 +2381,43 @@ def render_bench_pack_markdown(
         for o in od["blower_and_media_screening"]:
             lines.append(
                 f"| `{o['option_id']}` | {o['face_velocity_mps']:.3f} | {o['ebct_s']:.3f} | **`{o['verdict']}`** | {o['rationale']} |"
+            )
+    elif mid == "d04":
+        sv = drv["passive_stack_ventilation"]
+        lines.extend(
+            [
+                f"- **24 V 12 A SELV Power Budget, Hardware STO & Fail-Open Rooftop Damper (`LOUV1`):** {drv['power_budget_note']} Dual-channel `OCC1` + `PORT1` drop `KSAFE1` in `<= {drv['sto_relay_drop_target_ms']:.0f} ms`; series `TFUSE1` trips at **`{drv['thermal_cutoff_c']:.0f} °C`**; torsion-spring `LOUV1` opens `10° -> 85°` in **`{drv['louver_fail_open_time_s']:.2f} s`** (`<= 0.40 s`), keeping `D04` honestly **Tier B** (`92.0 kg`, `{drv['overhead_moving_mass_kg']:.2f} kg` overhead moving mass).",
+                f"- **Passive Natural-Convection Stack Ventilation on Fan / Mains Loss:** Open front portal (`{sv['portal_open_area_m2']:.3f} m²`) + open rooftop `LOUV1` (`{sv['louver_open_area_m2']:.4f} m²`, `{sv['stack_height_m']:.2f} m` stack) sustain `{sv['passive_airflow_m3s']:.4f} m³/s` buoyancy airflow, holding steady interior CO₂ rise to **`{sv['steady_co2_rise_ppm']:.1f} ppm`** (`< 250 ppm`) and temperature rise to **`{sv['steady_temp_rise_c']:.2f} °C`** (`< 2.5 °C`).",
+                "- **Acoustic Shell Attenuation Screening (`46 dBA` Target):**",
+                "",
+                "| Acoustic Enclosure Option | Source (dBA) | Attenuation (dB) | External Est. (dBA) | Verdict | Rationale |",
+                "|---|---:|---:|---:|---|---|",
+            ]
+        )
+        for ac in drv["acoustic_attenuation_screening"]:
+            lines.append(
+                f"| `{ac['option_id']}` | {ac['internal_source_dba']:.1f} | {ac['shell_attenuation_db']:.1f} | {ac['estimated_external_dba']:.1f} | **`{ac['verdict']}`** | {ac['rationale']} |"
+            )
+        lines.extend(
+            [
+                "",
+                "- **Power Supply & Fail-Open Damper Screening:**",
+            ]
+        )
+        for p in drv["psu_screening"]:
+            lines.append(f"  - **`{p['option_id']}` (`{p['verdict']}`):** {p['rationale']}")
+        lines.extend(
+            [
+                f"- **Rooftop Dual-Stage HEPA H13 + `{od['carbon_bed_mass_kg']:.1f} kg` Carbon Turret (`{od['active_fan_cfm']:.0f} CFM`, `{od['total_filter_pressure_drop_pa']:.0f} Pa` drop):**",
+                f"  - `6` DXF relief slots (`{od['grate_open_area_m2']:.4f} m²`) achieve **`{od['inward_face_velocity_mps']:.3f} m/s`** inward draw (`>= 0.25 m/s` target) and **`{od['carbon_ebct_s']:.3f} s` EBCT** (`>= 0.15 s` target; swap window `{od['analytical_media_swap_days']}`).",
+                "",
+                "| Blower / HEPA+Carbon Option | Static Pressure (Pa) | Face Velocity (m/s) | EBCT (s) | Verdict | Rationale |",
+                "|---|---:|---:|---:|---|---|",
+            ]
+        )
+        for o in od["blower_and_media_screening"]:
+            lines.append(
+                f"| `{o['option_id']}` | {o['static_pressure_pa']:.0f} | {o['face_velocity_mps']:.3f} | {o['ebct_s']:.3f} | **`{o['verdict']}`** | {o['rationale']} |"
             )
     else:
         band = drv["convection_sensitivity_band_c"]

@@ -36,7 +36,7 @@ from dog_machines.schemas import (
     validate_status_boundary,
 )
 
-BENCH_INTAKE_MACHINES: tuple[str, ...] = ("d01", "d02", "d03", "d05")
+BENCH_INTAKE_MACHINES: tuple[str, ...] = ("d01", "d02", "d03", "d04", "d05")
 
 
 def _metric(
@@ -165,6 +165,40 @@ def _protocol_metric_specs(
                 _metric("static_proof_mass_kg", "Static 1.5x max-dog ballast deadweight on compact deck (39.0 kg)", "min", "kg", proof_mass_kg),
                 _metric("tilt_angle_deg", "Measured wall-mounted deck deflection/tilt under static proof load", "max", "deg", 2.99),
                 _metric("wall_cleat_slip_zero", "Zero French-cleat wall-stud slip or pullout after unload", "bool_true", "bool", True),
+            ],
+        }
+
+    if machine_id == "d04":
+        thermal_c = float(drv["thermal_cutoff_c"])
+        return {
+            "CTP-01": [
+                _metric("sto_drop_time_ms", "Hardware STO relay drop time (OCC1 -> KSAFE1)", "max", "ms", 25.0),
+                _metric("dom_act_residual_v", "Residual DOM-ACT rail voltage under forced MCU wash/gate command", "max", "V", 0.5),
+                _metric("ballast_mass_kg", "4-paw dummy occupancy trip ballast applied to booth slat deck", "range", "kg", [5.0, 6.0]),
+            ],
+            "CTP-02": [
+                _metric("max_slat_gap_mm", "Maximum measured curved slat gap along booth walking deck", "max", "mm", 3.5),
+                _metric("nogo_4mm_probe_blocked", "4.0 mm paw-pinch no-go blade rejected across all gaps", "bool_true", "bool", True),
+                _metric("roller_apron_probe_blocked", "12 mm roller-apron probe blocked at front/rear pinch points", "bool_true", "bool", True),
+            ],
+            "CTP-03": [
+                _metric("louver_fail_open_s", "Rooftop LOUV1 spring damper fail-open time (10->85 deg) on AC mains plug pull", "max", "s", 0.4),
+                _metric("drum_return_time_s", "Torsion-spring rotary odor drum closure time on AC mains plug pull", "max", "s", 0.5),
+                _metric("unintended_coast_zero", "Zero unintended crush/coast motion and open portal clear on power loss", "bool_true", "bool", True),
+            ],
+            "CTP-04": [
+                _metric("thermal_cutoff_trip_c", "Series mechanical bimetallic TFUSE1 cutoff trip temperature", "max", "C", thermal_c),
+                _metric("splash_test_volume_ml", "Calibrated funnel saline splash volume poured over booth grate & walls", "min", "mL", 500.0),
+                _metric("psu_bay_liquid_ingress_zero", "Zero moisture ingress detected in 24 V SELV PSU & STO bay", "bool_true", "bool", True),
+            ],
+            "CTP-05": [
+                _metric("inward_face_velocity_mps", "Anemometer inward capture draw across 6 booth relief slots (80 CFM HEPA+carbon)", "min", "m/s", 0.25),
+                _metric("smoke_backflow_zero", "Zero visible smoke-tracer escape outside open walk-in portal at 80 CFM", "bool_true", "bool", True),
+            ],
+            "CTP-06": [
+                _metric("static_proof_mass_kg", "Static 1.5x max-dog ballast deadweight on 4-paw cradle (72.0 kg)", "min", "kg", proof_mass_kg),
+                _metric("tilt_angle_deg", "Measured booth plinth tilt angle with casters locked under static proof load", "max", "deg", 2.99),
+                _metric("permanent_deformation_zero", "Zero permanent slat/rail/arch deformation after unload", "bool_true", "bool", True),
             ],
         }
 
@@ -469,7 +503,7 @@ def grade_bench_record(
 
 def render_intake_markdown(templates: dict[str, dict[str, Any]]) -> str:
     lines = [
-        "# `CTP-01`–`CTP-06` Bench-Measurement Intake & Grading Guide (`D01`, `D02`, `D03` & `D05`)",
+        "# `CTP-01`–`CTP-06` Bench-Measurement Intake & Grading Guide (`D01`–`D05`, All 5 Residential Concepts)",
         "",
         "> **Honest Status Boundary:** All tracked templates in `bench_logs/` are **blank (`hardware_status: unmeasured`)** because zero physical units have been fabricated or tested (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`). Even a `6/6 PASS` unmanned bench log **never** authorizes live-animal testing or unattended physical operation.",
         "",
@@ -566,11 +600,11 @@ def main(argv: list[str] | None = None) -> int:
     root = repo_root_from_module()
     if args.build:
         write_blank_intake_templates(root)
-        print("Generated bench_logs/{d01,d02,d03,d05}_ctp_template.json and docs/BENCH_MEASUREMENT_INTAKE.md")
+        print("Generated bench_logs/{d01,d02,d03,d04,d05}_ctp_template.json and docs/BENCH_MEASUREMENT_INTAKE.md")
         return 0
     if args.check:
         validate_tracked_intake_templates(root)
-        print("Bench measurement intake templates parity PASS (D01, D02, D03 & D05 blank unmeasured CTP-01..06 templates)")
+        print("Bench measurement intake templates parity PASS (D01-D05 blank unmeasured CTP-01..06 templates)")
         return 0
     if args.template:
         if not args.machine or not args.out:

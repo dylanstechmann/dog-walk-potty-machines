@@ -5,10 +5,11 @@
   "scad_sources": [
     "cad/printables/d01_printables.scad",
     "cad/printables/d02_d05_printables.scad",
-    "cad/printables/d03_printables.scad"
+    "cad/printables/d03_printables.scad",
+    "cad/printables/d04_printables.scad"
   ],
   "kit_glb_path": "godot/assets/models/printable_stls_kit.glb",
-  "kit_glb_size_bytes": 1483900,
+  "kit_glb_size_bytes": 1850244,
   "fdm_build_volume_mm": [
     250.0,
     210.0,
@@ -22,8 +23,8 @@
     "veterinary_or_animal_tested": false
   },
   "hardware_status": "unmeasured",
-  "part_count": 16,
-  "total_triangles": 20416,
+  "part_count": 20,
+  "total_triangles": 25456,
   "parts": [
     {
       "part_name": "d01_45cfm_radial_impeller_168mm",
@@ -46,8 +47,8 @@
         "size_z": 30.0
       },
       "platter_offset_mm": [
-        -275.0,
-        -315.0,
+        -337.5,
+        -450.0,
         0.0
       ],
       "print_profile": {
@@ -80,8 +81,8 @@
         "size_z": 26.0
       },
       "platter_offset_mm": [
-        -65.0,
-        -315.0,
+        -112.5,
+        -450.0,
         0.0
       ],
       "print_profile": {
@@ -114,8 +115,8 @@
         "size_z": 30.0
       },
       "platter_offset_mm": [
-        115.0,
-        -315.0,
+        112.5,
+        -450.0,
         0.0
       ],
       "print_profile": {
@@ -148,8 +149,8 @@
         "size_z": 38.0
       },
       "platter_offset_mm": [
-        285.0,
-        -315.0,
+        337.5,
+        -450.0,
         0.0
       ],
       "print_profile": {
@@ -182,8 +183,8 @@
         "size_z": 34.0
       },
       "platter_offset_mm": [
-        -275.0,
-        -105.0,
+        -337.5,
+        -225.0,
         0.0
       ],
       "print_profile": {
@@ -216,8 +217,8 @@
         "size_z": 28.0
       },
       "platter_offset_mm": [
-        -50.0,
-        -105.0,
+        -112.5,
+        -225.0,
         0.0
       ],
       "print_profile": {
@@ -250,8 +251,8 @@
         "size_z": 36.0
       },
       "platter_offset_mm": [
-        140.0,
-        -105.0,
+        112.5,
+        -225.0,
         0.0
       ],
       "print_profile": {
@@ -284,8 +285,8 @@
         "size_z": 28.0
       },
       "platter_offset_mm": [
-        295.0,
-        -105.0,
+        337.5,
+        -225.0,
         0.0
       ],
       "print_profile": {
@@ -318,8 +319,8 @@
         "size_z": 32.0
       },
       "platter_offset_mm": [
-        -270.0,
-        105.0,
+        -337.5,
+        0.0,
         0.0
       ],
       "print_profile": {
@@ -352,8 +353,8 @@
         "size_z": 28.0
       },
       "platter_offset_mm": [
-        -60.0,
-        105.0,
+        -112.5,
+        0.0,
         0.0
       ],
       "print_profile": {
@@ -386,8 +387,8 @@
         "size_z": 32.0
       },
       "platter_offset_mm": [
-        115.0,
-        105.0,
+        112.5,
+        0.0,
         0.0
       ],
       "print_profile": {
@@ -420,8 +421,8 @@
         "size_z": 34.0
       },
       "platter_offset_mm": [
-        285.0,
-        105.0,
+        337.5,
+        0.0,
         0.0
       ],
       "print_profile": {
@@ -431,6 +432,142 @@
         "supports_required": false
       },
       "purpose": "Self-centering open-throat mechanical latch detent guide securing D03 hinged deck during walking and stowage.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "part_name": "d04_80cfm_turret_impeller_204mm",
+      "machine_id": "d04",
+      "scad_source": "cad/printables/d04_printables.scad",
+      "title": "D04 80 CFM Rooftop HEPA+Carbon Impeller",
+      "material": "petg_cf",
+      "qty_per_unit": 1,
+      "stl_path": "fabrication/printables/d04_80cfm_turret_impeller_204mm.stl",
+      "file_size_bytes": 106884,
+      "triangle_count": 2136,
+      "degenerate_triangle_count": 0,
+      "connected_components": 1,
+      "bounds_mm": {
+        "min_x": -102.0,
+        "min_y": -102.0,
+        "min_z": 0.0,
+        "size_x": 204.0,
+        "size_y": 204.0,
+        "size_z": 44.0
+      },
+      "platter_offset_mm": [
+        -337.5,
+        225.0,
+        0.0
+      ],
+      "print_profile": {
+        "layer_height_mm": 0.2,
+        "perimeters": 4,
+        "infill_pct": 45,
+        "supports_required": true
+      },
+      "purpose": "High-static 6-blade \u00d8204 mm backward-curved radial rotor delivering 80 CFM @ 260 Pa across D04 HEPA H13 + 2.5 kg carbon turret (light build-plate tree supports under upper shroud ring).",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "part_name": "d04_louver_fail_open_hinge_bracket",
+      "machine_id": "d04",
+      "scad_source": "cad/printables/d04_printables.scad",
+      "title": "D04 LOUV1 Fail-Open Damper Hinge Clevis",
+      "material": "petg_cf",
+      "qty_per_unit": 2,
+      "stl_path": "fabrication/printables/d04_louver_fail_open_hinge_bracket.stl",
+      "file_size_bytes": 61884,
+      "triangle_count": 1236,
+      "degenerate_triangle_count": 0,
+      "connected_components": 1,
+      "bounds_mm": {
+        "min_x": -48.0,
+        "min_y": -24.0,
+        "min_z": 0.0,
+        "size_x": 96.0,
+        "size_y": 48.0,
+        "size_z": 32.0
+      },
+      "platter_offset_mm": [
+        -112.5,
+        225.0,
+        0.0
+      ],
+      "print_profile": {
+        "layer_height_mm": 0.16,
+        "perimeters": 5,
+        "infill_pct": 60,
+        "supports_required": false
+      },
+      "purpose": "Rooftop torsion-spring pivot clevis with 45-deg teardrop \u00d86.4 mm pin bore letting LOUV1 snap open 10->85 deg on power loss.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "part_name": "d04_hepa_carbon_filter_latch",
+      "machine_id": "d04",
+      "scad_source": "cad/printables/d04_printables.scad",
+      "title": "D04 Tool-Free HEPA & Carbon Turret Latch",
+      "material": "petg",
+      "qty_per_unit": 4,
+      "stl_path": "fabrication/printables/d04_hepa_carbon_filter_latch.stl",
+      "file_size_bytes": 34684,
+      "triangle_count": 692,
+      "degenerate_triangle_count": 0,
+      "connected_components": 1,
+      "bounds_mm": {
+        "min_x": -37.0,
+        "min_y": -18.0,
+        "min_z": 0.0,
+        "size_x": 74.0,
+        "size_y": 36.0,
+        "size_z": 26.0
+      },
+      "platter_offset_mm": [
+        112.5,
+        225.0,
+        0.0
+      ],
+      "print_profile": {
+        "layer_height_mm": 0.2,
+        "perimeters": 4,
+        "infill_pct": 50,
+        "supports_required": false
+      },
+      "purpose": "Quarter-turn rooftop compression latch clamping the dual-stage HEPA H13 + 2.5 kg carbon turret cover tool-free.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "part_name": "d04_open_portal_breakbeam_hood",
+      "machine_id": "d04",
+      "scad_source": "cad/printables/d04_printables.scad",
+      "title": "D04 Open-Portal OCC1 Breakbeam Hood",
+      "material": "petg_cf",
+      "qty_per_unit": 2,
+      "stl_path": "fabrication/printables/d04_open_portal_breakbeam_hood.stl",
+      "file_size_bytes": 48884,
+      "triangle_count": 976,
+      "degenerate_triangle_count": 0,
+      "connected_components": 1,
+      "bounds_mm": {
+        "min_x": -43.0,
+        "min_y": -26.0,
+        "min_z": 0.0,
+        "size_x": 86.0,
+        "size_y": 52.0,
+        "size_z": 38.0
+      },
+      "platter_offset_mm": [
+        337.5,
+        225.0,
+        0.0
+      ],
+      "print_profile": {
+        "layer_height_mm": 0.2,
+        "perimeters": 4,
+        "infill_pct": 50,
+        "supports_required": false
+      },
+      "purpose": "Splash- & ambient-light-shielded open-top optical breakbeam housing mounted on D04 walk-in portal.",
       "hardware_status": "unmeasured"
     },
     {
@@ -454,8 +591,8 @@
         "size_z": 14.0
       },
       "platter_offset_mm": [
-        -250.0,
-        315.0,
+        -337.5,
+        450.0,
         0.0
       ],
       "print_profile": {
@@ -488,8 +625,8 @@
         "size_z": 32.0
       },
       "platter_offset_mm": [
-        -45.0,
-        315.0,
+        -112.5,
+        450.0,
         0.0
       ],
       "print_profile": {
@@ -522,8 +659,8 @@
         "size_z": 46.0
       },
       "platter_offset_mm": [
-        135.0,
-        315.0,
+        112.5,
+        450.0,
         0.0
       ],
       "print_profile": {
@@ -556,8 +693,8 @@
         "size_z": 134.0
       },
       "platter_offset_mm": [
-        295.0,
-        315.0,
+        337.5,
+        450.0,
         0.0
       ],
       "print_profile": {

@@ -23,11 +23,15 @@ class TestPrintableStlPack(unittest.TestCase):
         manifest = validate_tracked_printable_pack(REPO_ROOT)
         self.assertEqual(manifest["schema"], PRINTABLE_STL_PACK_SCHEMA)
         self.assertEqual(manifest["hardware_status"], "unmeasured")
-        self.assertEqual(manifest["part_count"], 16)
+        self.assertEqual(manifest["part_count"], 20)
         self.assertEqual(tuple(p["part_name"] for p in manifest["parts"]), PRINTABLE_PART_NAMES)
-        # Wave 8A Minor #1: D02 glide rail clip albedo must be blue-dominant (distinct from D03 emerald)
+        # Wave 8A Minor #1 & Wave 10A: D02 blue-dominant cyan & D04 rose-magenta distinct colors
         d02_clip = next(s for s in PRINTABLE_PART_SPECS if s.part_name == "d02_underbelt_glide_rail_clip")
         self.assertGreater(d02_clip.rgba[2], d02_clip.rgba[1], "D02 clip must be blue-dominant cyan")
+        d04_imp = next(s for s in PRINTABLE_PART_SPECS if s.part_name == "d04_80cfm_turret_impeller_204mm")
+        self.assertGreater(d04_imp.rgba[0], 0.70)
+        self.assertGreater(d04_imp.rgba[2], 0.55)
+        self.assertLess(d04_imp.rgba[1], 0.55)
         self.assertEqual(manifest.get("kit_glb_path"), "godot/assets/models/printable_stls_kit.glb")
         kit_glb = REPO_ROOT / manifest["kit_glb_path"]
         self.assertTrue(kit_glb.exists(), f"Missing packed printable kit GLB: {kit_glb}")
@@ -118,6 +122,9 @@ class TestPrintableStlPack(unittest.TestCase):
             "d03_stow_interlock_cam_bracket",
             "d03_compact_mist_nozzle_block",
             "d03_fold_latch_detent_housing",
+            "d04_louver_fail_open_hinge_bracket",
+            "d04_hepa_carbon_filter_latch",
+            "d04_open_portal_breakbeam_hood",
             "d05_curved_glide_rail_segment",
             "d05_eddy_caliper_magnet_carrier",
             "d05_charcoal_chimney_cartridge",
@@ -222,7 +229,7 @@ class TestPrintableStlPack(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out_glb = Path(tmp) / "repacked.glb"
             manifest = repack_printable_kit_glb(repo_root=REPO_ROOT, output_glb=out_glb)
-            self.assertEqual(manifest["part_count"], 16)
+            self.assertEqual(manifest["part_count"], 20)
             self.assertEqual(out_glb.stat().st_size, tracked["kit_glb_size_bytes"])
 
     def test_stl_geometry_matches_detects_internal_vertex_edit_and_ignores_tri_order(self) -> None:

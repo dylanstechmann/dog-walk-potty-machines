@@ -317,7 +317,7 @@
         "analytical_sf": 4.11,
         "midspan_deflection_mm": 0.589,
         "verdict": "RECOMMENDED",
-        "rationale": "Twin under-slat POM-C rails (modeled in Rev C d01_frame) reduce birch bending stress to 13.4 MPa (SF=4.11x) and midspan sag to 0.56 mm.",
+        "rationale": "Twin under-slat POM-C rails (modeled in Rev C d01_frame) reduce birch bending stress to 13.4 MPa (SF=4.11x) and midspan sag to 0.59 mm.",
         "hardware_status": "unmeasured"
       }
     ],

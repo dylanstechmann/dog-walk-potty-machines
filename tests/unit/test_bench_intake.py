@@ -86,6 +86,29 @@ def _make_passing_d03_record() -> dict:
     return rec
 
 
+def _make_passing_d04_record() -> dict:
+    rec = build_blank_intake_template("d04", REPO_ROOT)
+    rec["run_metadata"] = {
+        "operator_id": "bench_op_01",
+        "date_utc": "2026-12-24T06:45:00Z",
+        "serial_or_build_id": "D04-REVC-PROTO-001",
+        "instrument_ids": ["SCOPE-01", "THERMO-K-02", "ANEMO-03", "SCALE-04", "SPL-05"],
+        "zero_live_dogs_confirmed": True,
+    }
+    vals = {
+        "CTP-01": {"sto_drop_time_ms": 14.0, "dom_act_residual_v": 0.0, "ballast_mass_kg": 5.0},
+        "CTP-02": {"max_slat_gap_mm": 3.4, "nogo_4mm_probe_blocked": True, "roller_apron_probe_blocked": True},
+        "CTP-03": {"louver_fail_open_s": 0.34, "drum_return_time_s": 0.35, "unintended_coast_zero": True},
+        "CTP-04": {"thermal_cutoff_trip_c": 39.6, "splash_test_volume_ml": 520.0, "psu_bay_liquid_ingress_zero": True},
+        "CTP-05": {"inward_face_velocity_mps": 0.52, "smoke_backflow_zero": True},
+        "CTP-06": {"static_proof_mass_kg": 72.0, "tilt_angle_deg": 0.7, "permanent_deformation_zero": True},
+    }
+    for entry in rec["protocols"]:
+        for m in entry["metrics"]:
+            m["measured_value"] = vals[entry["test_id"]][m["metric_id"]]
+    return rec
+
+
 def _make_passing_d05_record() -> dict:
     rec = build_blank_intake_template("d05", REPO_ROOT)
     rec["run_metadata"] = {
@@ -116,7 +139,7 @@ def _make_passing_d05_record() -> dict:
 
 class TestBenchIntake(unittest.TestCase):
     def test_tracked_blank_templates_valid_and_unmeasured(self) -> None:
-        self.assertEqual(BENCH_INTAKE_MACHINES, ("d01", "d02", "d03", "d05"))
+        self.assertEqual(BENCH_INTAKE_MACHINES, ("d01", "d02", "d03", "d04", "d05"))
         templates = validate_tracked_intake_templates(REPO_ROOT)
         self.assertEqual(tuple(sorted(templates.keys())), BENCH_INTAKE_MACHINES)
         for mid in BENCH_INTAKE_MACHINES:
@@ -135,6 +158,7 @@ class TestBenchIntake(unittest.TestCase):
             _make_passing_d01_record(),
             _make_passing_d02_record(),
             _make_passing_d03_record(),
+            _make_passing_d04_record(),
             _make_passing_d05_record(),
         ):
             report = grade_bench_record(rec, REPO_ROOT)
@@ -154,6 +178,13 @@ class TestBenchIntake(unittest.TestCase):
         rep0 = grade_bench_record(bad_d01_ret, REPO_ROOT)
         self.assertEqual(rep0["overall_verdict"], "FAIL")
         self.assertEqual(rep0["failed_protocols"], ["CTP-03"])
+
+        # D04: 0.45 s LOUV1 fail-open damper exceeds 0.40 s ceiling -> FAIL
+        bad_d04_louver = _make_passing_d04_record()
+        bad_d04_louver["protocols"][2]["metrics"][0]["measured_value"] = 0.45
+        rep_d04 = grade_bench_record(bad_d04_louver, REPO_ROOT)
+        self.assertEqual(rep_d04["overall_verdict"], "FAIL")
+        self.assertEqual(rep_d04["failed_protocols"], ["CTP-03"])
 
         # D02: 40.1 C thermal fuse trip exceeds 40.0 C ceiling -> FAIL
         bad_temp = _make_passing_d02_record()

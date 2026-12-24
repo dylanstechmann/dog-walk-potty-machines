@@ -131,10 +131,10 @@ module d03_fold_latch_detent_housing() {
 }
 
 module d03_printables_kit() {
-    color([0.16, 0.78, 0.56]) translate([-270, 105, 0]) d03_40cfm_radial_impeller_190mm();
-    color([0.22, 0.72, 0.44]) translate([ -60, 105, 0]) d03_stow_interlock_cam_bracket();
-    color([0.18, 0.66, 0.62]) translate([ 115, 105, 0]) d03_compact_mist_nozzle_block();
-    color([0.34, 0.74, 0.50]) translate([ 285, 105, 0]) d03_fold_latch_detent_housing();
+    color([0.16, 0.78, 0.56]) translate([-337.5, 0, 0]) d03_40cfm_radial_impeller_190mm();
+    color([0.22, 0.72, 0.44]) translate([-112.5, 0, 0]) d03_stow_interlock_cam_bracket();
+    color([0.18, 0.66, 0.62]) translate([ 112.5, 0, 0]) d03_compact_mist_nozzle_block();
+    color([0.34, 0.74, 0.50]) translate([ 337.5, 0, 0]) d03_fold_latch_detent_housing();
 }
 
 if (part == "d03_40cfm_radial_impeller_190mm") d03_40cfm_radial_impeller_190mm();

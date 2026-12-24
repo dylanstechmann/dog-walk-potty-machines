@@ -32,7 +32,7 @@ Governing canine envelope: **`45.0 kg`** max dog (`441.3 N` static, **`882.6 N`*
 | Option | Clear Span (mm) | Governing Load (N) | Bending Stress (MPa) | Yield (MPa) | Analytical SF | Midspan Sag (mm) | Verdict | Rationale |
 |---|---:|---:|---:|---:|---:|---:|---|---|
 | `unsupported_560mm_birch_slat` | 560.0 | 441.3 | 66.86 | 55.0 | **`0.82x`** | 26.475 | **`REJECTED`** | 45 kg canine 2g trot load over unsupported 560 mm span drives bending stress to 66.9 MPa (> 55.0 MPa birch allowable, SF=0.82x). |
-| `twin_pom_curved_glide_rails_186_7mm` | 186.7 | 264.8 | 13.38 | 55.0 | **`4.11x`** | 0.589 | **`RECOMMENDED`** | Twin under-slat POM-C rails (modeled in Rev C d01_frame) reduce birch bending stress to 13.4 MPa (SF=4.11x) and midspan sag to 0.56 mm. |
+| `twin_pom_curved_glide_rails_186_7mm` | 186.7 | 264.8 | 13.38 | 55.0 | **`4.11x`** | 0.589 | **`RECOMMENDED`** | Twin under-slat POM-C rails (modeled in Rev C d01_frame) reduce birch bending stress to 13.4 MPa (SF=4.11x) and midspan sag to 0.59 mm. |
 
 ### 3b. Drum Shaft, ISO 281 Bearing Life & Tip Stability
 

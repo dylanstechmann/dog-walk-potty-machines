@@ -127,13 +127,17 @@ class TestBenchPack(unittest.TestCase):
         self.assertEqual(odor_ids["unbaffled_full_deck_55_cfm"]["verdict"], "REJECTED")
         self.assertLess(odor_ids["unbaffled_full_deck_55_cfm"]["face_velocity_mps"], 0.25)
 
-        # D01, D02, D03 & D05 Rev C CAD/DXF redline closure tracking + Minor #3 dynamic Rev C section 6 heading
-        self.assertEqual(BENCH_PACK_MACHINES, ("d01", "d02", "d03", "d05"))
+        # D01-D05 Rev C CAD/DXF redline closure tracking + Minor #3 dynamic Rev C section 6 heading
+        self.assertEqual(BENCH_PACK_MACHINES, ("d01", "d02", "d03", "d04", "d05"))
         # Important #2 & #4: D01 roller diameter reconciles to Ø68 mm 3D CAD (roller_r=34) and 84/80 mm drawer bay
         self.assertAlmostEqual(packs["d01"]["structural_analysis"]["shaft_and_bearing"]["drum_pitch_diameter_mm"], 68.0, places=2)
         self.assertIn("84", str(packs["d01"]["tolerance_stackups"][4]))
         self.assertIn("42 slats", packs["d01"]["drive_and_safety_screening"]["belt_drive_rating"])
-        for mid in ("d01", "d02", "d03", "d05"):
+        # Wave 9A Minor #2: D01 slat sag rationale prints 0.59 mm matching 0.589 mm table value
+        d01_rec_slat = [o for o in packs["d01"]["structural_analysis"]["slat_bending_screening"] if o["verdict"] == "RECOMMENDED"][0]
+        self.assertIn("0.59 mm", d01_rec_slat["rationale"])
+        self.assertNotIn("0.56 mm", d01_rec_slat["rationale"])
+        for mid in ("d01", "d02", "d03", "d04", "d05"):
             self.assertEqual(packs[mid].get("cad_revision"), "rev_c")
             closures = packs[mid].get("rev_b_redline_closures", [])
             self.assertGreaterEqual(len(closures), 3)
@@ -176,6 +180,30 @@ class TestBenchPack(unittest.TestCase):
         self.assertEqual(d03_od["active_fan_cfm"], 40.0)
         self.assertGreaterEqual(d03_od["inward_face_velocity_mps"], 0.25)
         self.assertGreaterEqual(d03_od["carbon_ebct_s"], 0.10)
+
+        # D04 Tier B Enclosed Carbon-Pod Booth checks (Review Focus #2: acoustic 46 dBA, HEPA H13+2.5 kg carbon, LOUV1 stack vent, Ø68 mm roller)
+        d04 = packs["d04"]
+        self.assertAlmostEqual(d04["structural_analysis"]["shaft_and_bearing"]["drum_pitch_diameter_mm"], 68.0, places=2)
+        self.assertGreaterEqual(d04["tolerance_stackups"][1]["wc_range_mm"][0], 0.0)
+        d04_drv = d04["drive_and_safety_screening"]
+        self.assertEqual(d04_drv["psu_rated_power_w"], 288.0)
+        self.assertLessEqual(d04_drv["concurrent_peak_power_w"], 288.0)
+        self.assertEqual(d04_drv["thermal_cutoff_c"], 40.0)
+        self.assertLessEqual(d04_drv["louver_fail_open_time_s"], 0.40)
+        ac_opts = {o["verdict"]: o for o in d04_drv["acoustic_attenuation_screening"]}
+        self.assertGreater(ac_opts["REJECTED"]["estimated_external_dba"], 58.0)
+        self.assertLessEqual(ac_opts["RECOMMENDED"]["estimated_external_dba"], 46.0)
+        stack_v = d04_drv["passive_stack_ventilation"]
+        self.assertLess(stack_v["steady_co2_rise_ppm"], 250.0)
+        self.assertLess(stack_v["steady_temp_rise_c"], 2.5)
+        d04_od = d04["odor_and_airflow_screening"]
+        self.assertEqual(d04_od["active_fan_cfm"], 80.0)
+        self.assertGreaterEqual(d04_od["inward_face_velocity_mps"], 0.25)
+        self.assertGreaterEqual(d04_od["carbon_ebct_s"], 0.15)
+        d04_blowers = {o["verdict"]: o for o in d04_od["blower_and_media_screening"]}
+        self.assertIn("REJECTED", d04_blowers)
+        self.assertIn("RECOMMENDED", d04_blowers)
+        self.assertGreaterEqual(d04_blowers["RECOMMENDED"]["static_pressure_pa"], 220.0)
 
         # D05 0 W copper eddy-current thermal + POM-C pedal-latch mechanical lockout checks
         d05 = packs["d05"]

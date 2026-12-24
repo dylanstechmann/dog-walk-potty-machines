@@ -1,0 +1,16 @@
+machine_id,record_type,item_id,description,material_or_spec,thickness_mm,qty,cad_modeled,source_or_torque_nm,hardware_status
+D04,cnc_dxf_plate,d04_base_plinth_side_plate,Rev C lower booth plinth side plate with 792 mm-spaced Ø35 mm H7 drum bores and 310x84 mm rear waste drawer bay,aluminum_6061_t6,6.0,2,true,fabrication/d04/d04_base_plinth_side_plate.dxf,unmeasured
+D04,cnc_dxf_plate,d04_acoustic_arch_side_frame,Semi-enclosed 5052-H32 acoustic booth arch side frame with 820x580 mm panoramic side viewing cutout,aluminum_5052,6.0,2,true,fabrication/d04/d04_acoustic_arch_side_frame.dxf,unmeasured
+D04,cnc_dxf_plate,d04_booth_relief_grate,6-slot 304 stainless self-rinsing booth relief grate (0.0721 m^2 open area for 0.524 m/s inward draw at 80 CFM),stainless_304,3.0,1,true,fabrication/d04/d04_booth_relief_grate.dxf,unmeasured
+D04,cnc_dxf_plate,d04_rooftop_turret_baffle,Rooftop dual-stage HEPA + 2.5 kg carbon turret bulkhead baffle with Ø224 mm 80 CFM radial impeller intake port,aluminum_5052,3.0,1,true,fabrication/d04/d04_rooftop_turret_baffle.dxf,unmeasured
+D04,cnc_dxf_plate,d04_tpe_birch_slat_core,12 mm sealed Baltic birch walking slat core (full 44-slat continuous track loop; 3.5 mm nominal gap on 42 mm pitch),baltic_birch_12mm_sealed,12.0,44,true,fabrication/d04/d04_tpe_birch_slat_core.dxf,unmeasured
+D04,cnc_dxf_plate,d04_interior_splash_liner,Washable 440 mm-wide x 760 mm-tall clear polycarbonate interior leg-lift splash panel with bottom curb mounting slots,polycarbonate_6mm,6.0,2,true,fabrication/d04/d04_interior_splash_liner.dxf,unmeasured
+D04,cots_fastener,COTS-D04-01,M6x25 stainless flange bolts + rivnuts (split-shell booth assembly),cots_unmodeled,,58,false,sub-bom.json,unmeasured
+D04,cots_fastener,COTS-D04-02,Lockable polyurethane swivel transport casters (100 kg rating each),cots_unmodeled,,4,false,sub-bom.json,unmeasured
+D04,cots_fastener,COTS-D04-03,Closed-cell acoustic foam lining tiles (washable sealed skin),cots_unmodeled,,8,false,sub-bom.json,unmeasured
+D04,cots_fastener,COTS-D04-04,Fail-open spring return louver damper + dual-NC occupancy STO relay,cots_unmodeled,,1,false,sub-bom.json,unmeasured
+D04,joint_torque_spec,FJ-D04-01,6 mm 6061-T6 base plinth side plates & 4x 100 kg lockable transport caster subframes,M6x25 A4-70 stainless flange bolts + rivnuts,,16,false,8.5,unmeasured
+D04,joint_torque_spec,FJ-D04-02,Rev C under-slat POM-C glide-rail transverse tie-bars & front riser pedestals,M6x20 A4-70 stainless SHCS + threadlocker,,8,false,8.0,unmeasured
+D04,joint_torque_spec,FJ-D04-03,6202-2RS slat-mill drum & rotary-gate bearing retainers on plinth plates,M6x25 A4-70 stainless SHCS + nyloc nuts,,8,false,9.0,unmeasured
+D04,joint_torque_spec,FJ-D04-04,"Semi-enclosed 5052-H32 acoustic arch shell, panoramic windows & 760 mm splash liners",M6x25 A4-70 flange bolts + closed-cell EPDM acoustic isolation washers,,24,false,6.5,unmeasured
+D04,joint_torque_spec,FJ-D04-05,Rooftop dual-stage HEPA + 2.5 kg carbon turret housing & fail-open LOUV1 hinge clevis,M5x16 ISO 4762 A4-70 socket cap screws + nyloc nuts,,12,false,4.8,unmeasured

@@ -120,10 +120,10 @@ module d01_twist_bagger_funnel_collar() {
 }
 
 module d01_printables_kit() {
-    color([0.48, 0.36, 0.88]) translate([-275, -315, 0]) d01_45cfm_radial_impeller_168mm();
-    color([0.58, 0.44, 0.90]) translate([ -65, -315, 0]) d01_tether_breakaway_clip_15n();
-    color([0.40, 0.48, 0.86]) translate([ 115, -315, 0]) d01_slat_end_shroud_clip();
-    color([0.54, 0.40, 0.78]) translate([ 285, -315, 0]) d01_twist_bagger_funnel_collar();
+    color([0.48, 0.36, 0.88]) translate([-337.5, -450, 0]) d01_45cfm_radial_impeller_168mm();
+    color([0.58, 0.44, 0.90]) translate([-112.5, -450, 0]) d01_tether_breakaway_clip_15n();
+    color([0.40, 0.48, 0.86]) translate([ 112.5, -450, 0]) d01_slat_end_shroud_clip();
+    color([0.54, 0.40, 0.78]) translate([ 337.5, -450, 0]) d01_twist_bagger_funnel_collar();
 }
 
 if (part == "d01_45cfm_radial_impeller_168mm") d01_45cfm_radial_impeller_168mm();

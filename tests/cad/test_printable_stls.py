@@ -27,7 +27,7 @@ class TestPrintableStlsCad(unittest.TestCase):
                 output_dir=out_dir,
                 render_png=True,
             )
-            self.assertEqual(compiled["part_count"], 16)
+            self.assertEqual(compiled["part_count"], 20)
             self.assertEqual(tuple(p["part_name"] for p in compiled["parts"]), PRINTABLE_PART_NAMES)
             self.assertTrue((out_dir / "printable_stls_kit.png").exists())
             self.assertTrue((out_dir / "printable_stls_kit.glb").exists())
@@ -48,7 +48,7 @@ class TestPrintableStlsCad(unittest.TestCase):
                 self.assertEqual(part["triangle_count"], tracked_by_name[pname]["triangle_count"])
 
     def test_unknown_printable_part_fails_closed(self) -> None:
-        for scad_name in ("d01_printables.scad", "d02_d05_printables.scad", "d03_printables.scad"):
+        for scad_name in ("d01_printables.scad", "d02_d05_printables.scad", "d03_printables.scad", "d04_printables.scad"):
             scad = REPO_ROOT / "cad" / "printables" / scad_name
             self.assertTrue(scad.exists(), f"Missing {scad}")
             with tempfile.TemporaryDirectory() as tmp:

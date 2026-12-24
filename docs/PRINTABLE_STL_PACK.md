@@ -1,10 +1,10 @@
-# Desktop-FDM 3D-Printable Prototype STL Pack (`D01`, `D02`, `D03` & `D05`)
+# Desktop-FDM 3D-Printable Prototype STL Pack (`D01`–`D05`, All 5 Residential Concepts)
 
 > **Honest Status Boundary:** Personal hobby concept study developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: unmeasured`). Print profiles and mechanical tolerances are pre-prototype guidance pending owner review.
 
-All **16** binary `.stl` files are compiled directly from [`cad/printables/d01_printables.scad`](../cad/printables/d01_printables.scad), [`cad/printables/d02_d05_printables.scad`](../cad/printables/d02_d05_printables.scad), and [`cad/printables/d03_printables.scad`](../cad/printables/d03_printables.scad), verified as single connected manifold bodies (`connected_components == 1`), seated flat at `Z = 0.0 mm`, sized strictly within a **`250 × 210 × 210 mm`** desktop FDM build volume, and packed into an interactive 4×4 multi-node PBR platter [`godot/assets/models/printable_stls_kit.glb`](../godot/assets/models/printable_stls_kit.glb) viewable in Godot 4.7.2 via **Print Kit (`P`)**.
+All **20** binary `.stl` files are compiled directly from [`cad/printables/d01_printables.scad`](../cad/printables/d01_printables.scad), [`cad/printables/d02_d05_printables.scad`](../cad/printables/d02_d05_printables.scad), [`cad/printables/d03_printables.scad`](../cad/printables/d03_printables.scad), and [`cad/printables/d04_printables.scad`](../cad/printables/d04_printables.scad), verified as single connected manifold bodies (`connected_components == 1`), seated flat at `Z = 0.0 mm`, sized strictly within a **`250 × 210 × 210 mm`** desktop FDM build volume, and packed into an interactive 4×5 multi-node PBR platter [`godot/assets/models/printable_stls_kit.glb`](../godot/assets/models/printable_stls_kit.glb) viewable in Godot 4.7.2 via **Print Kit (`P`)**.
 
-![Desktop-FDM 16-Part Printable STL Kit](../renders/printable_stls_kit.png)
+![Desktop-FDM 20-Part Printable STL Kit](../renders/printable_stls_kit.png)
 
 ## Printable Part Schedule
 
@@ -22,6 +22,10 @@ All **16** binary `.stl` files are compiled directly from [`cad/printables/d01_p
 | `d03_stow_interlock_cam_bracket` | **D03** | `petg_cf` | 1 | `96.0 × 64.0 × 28.0` | 1404 | 0.16 mm, 5 walls, 60% infill, no supports | [`d03_stow_interlock_cam_bracket.stl`](../fabrication/printables/d03_stow_interlock_cam_bracket.stl) |
 | `d03_compact_mist_nozzle_block` | **D03** | `petg_cf` | 1 | `120.0 × 40.0 × 32.0` | 1652 | 0.16 mm, 5 walls, 60% infill, no supports | [`d03_compact_mist_nozzle_block.stl`](../fabrication/printables/d03_compact_mist_nozzle_block.stl) |
 | `d03_fold_latch_detent_housing` | **D03** | `pom_c_or_petg_cf` | 2 | `88.0 × 56.0 × 34.0` | 956 | 0.16 mm, 5 walls, 80% infill, no supports | [`d03_fold_latch_detent_housing.stl`](../fabrication/printables/d03_fold_latch_detent_housing.stl) |
+| `d04_80cfm_turret_impeller_204mm` | **D04** | `petg_cf` | 1 | `204.0 × 204.0 × 44.0` | 2136 | 0.20 mm, 4 walls, 45% infill, tree supports | [`d04_80cfm_turret_impeller_204mm.stl`](../fabrication/printables/d04_80cfm_turret_impeller_204mm.stl) |
+| `d04_louver_fail_open_hinge_bracket` | **D04** | `petg_cf` | 2 | `96.0 × 48.0 × 32.0` | 1236 | 0.16 mm, 5 walls, 60% infill, no supports | [`d04_louver_fail_open_hinge_bracket.stl`](../fabrication/printables/d04_louver_fail_open_hinge_bracket.stl) |
+| `d04_hepa_carbon_filter_latch` | **D04** | `petg` | 4 | `74.0 × 36.0 × 26.0` | 692 | 0.20 mm, 4 walls, 50% infill, no supports | [`d04_hepa_carbon_filter_latch.stl`](../fabrication/printables/d04_hepa_carbon_filter_latch.stl) |
+| `d04_open_portal_breakbeam_hood` | **D04** | `petg_cf` | 2 | `86.0 × 52.0 × 38.0` | 976 | 0.20 mm, 4 walls, 50% infill, no supports | [`d04_open_portal_breakbeam_hood.stl`](../fabrication/printables/d04_open_portal_breakbeam_hood.stl) |
 | `d05_weight_interlock_latch_14mm` | **D05** | `pom_c_or_petg_cf` | 1 | `140.0 × 80.0 × 14.0` | 500 | 0.16 mm, 6 walls, 100% infill, no supports | [`d05_weight_interlock_latch_14mm.stl`](../fabrication/printables/d05_weight_interlock_latch_14mm.stl) |
 | `d05_curved_glide_rail_segment` | **D05** | `pom_c_or_petg_cf` | 6 | `190.0 × 38.0 × 32.0` | 1244 | 0.20 mm, 4 walls, 50% infill, no supports | [`d05_curved_glide_rail_segment.stl`](../fabrication/printables/d05_curved_glide_rail_segment.stl) |
 | `d05_eddy_caliper_magnet_carrier` | **D05** | `petg_cf` | 1 | `124.0 × 68.0 × 46.0` | 972 | 0.20 mm, 5 walls, 60% infill, no supports | [`d05_eddy_caliper_magnet_carrier.stl`](../fabrication/printables/d05_eddy_caliper_magnet_carrier.stl) |
