@@ -1,7 +1,7 @@
 class_name PrintableKitViewer
 extends Node3D
-## Loads and displays the OpenSCAD-compiled 12-part desktop-FDM printable prototype kit
-## (res://assets/models/printable_stls_kit.glb) on a 3x4 studio workshop platter (Y = 0),
+## Loads and displays the OpenSCAD-compiled 20-part desktop-FDM printable prototype kit
+## (res://assets/models/printable_stls_kit.glb) on a 4x5 studio workshop platter (Y = 0),
 ## surrounded by a crisp 250 x 210 x 210 mm desktop-FDM build-volume wireframe envelope.
 ## Supports ray-pick selection and non-destructive cyan highlight for the HUD Inspector.
 
@@ -20,6 +20,10 @@ const PART_ORDER := [
 	"d03_stow_interlock_cam_bracket",
 	"d03_compact_mist_nozzle_block",
 	"d03_fold_latch_detent_housing",
+	"d04_80cfm_turret_impeller_204mm",
+	"d04_louver_fail_open_hinge_bracket",
+	"d04_hepa_carbon_filter_latch",
+	"d04_open_portal_breakbeam_hood",
 	"d05_weight_interlock_latch_14mm",
 	"d05_curved_glide_rail_segment",
 	"d05_eddy_caliper_magnet_carrier",
@@ -39,6 +43,10 @@ const SHORT_LABELS := {
 	"d03_stow_interlock_cam_bracket": "D03 STOW1 Cam",
 	"d03_compact_mist_nozzle_block": "D03 Mist Block",
 	"d03_fold_latch_detent_housing": "D03 Fold Latch",
+	"d04_80cfm_turret_impeller_204mm": "D04 80CFM Rotor",
+	"d04_louver_fail_open_hinge_bracket": "D04 LOUV1 Hinge",
+	"d04_hepa_carbon_filter_latch": "D04 Filter Latch",
+	"d04_open_portal_breakbeam_hood": "D04 Portal Hood",
 	"d05_weight_interlock_latch_14mm": "D05 14mm Latch",
 	"d05_curved_glide_rail_segment": "D05 Curved Rail",
 	"d05_eddy_caliper_magnet_carrier": "D05 Eddy Caliper",
@@ -136,6 +144,8 @@ func _collect_mesh_instances(node: Node) -> Array[MeshInstance3D]:
 func _machine_label_color(mid: String) -> Color:
 	if mid == "d01":
 		return Color(0.76, 0.64, 1.0, 1.0)
+	if mid == "d04":
+		return Color(0.98, 0.56, 0.82, 1.0)
 	if mid == "d05":
 		return Color(0.98, 0.76, 0.36, 1.0)
 	if mid == "d03":
@@ -146,29 +156,39 @@ func _machine_label_color(mid: String) -> Color:
 func _attach_part_label(pname: String, node: Node3D) -> void:
 	var meta: Dictionary = _parts_meta.get(pname, {})
 	var b: Dictionary = meta.get("bounds_mm", {})
-	var h_m: float = float(b.get("size_z", 35.0)) * 0.001 + 0.044
-	var extra_h: float = 0.0
-	if pname == "d01_tether_breakaway_clip_15n":
-		extra_h = 0.026
-	elif pname == "d01_slat_end_shroud_clip":
-		extra_h = 0.024
-	elif pname == "d02_underbelt_glide_rail_clip":
-		extra_h = 0.030
-	elif pname == "d03_stow_interlock_cam_bracket":
-		extra_h = 0.034
-	elif pname == "d03_fold_latch_detent_housing":
-		extra_h = 0.022
-	elif pname == "d05_curved_glide_rail_segment":
+	var h_m: float = float(b.get("size_z", 35.0)) * 0.001 + 0.052
+	# Wave 9A Minor #9: lift labels cleanly above wide impellers, funnels, and charcoal chimney
+	var extra_h: float = 0.012
+	if pname in [
+		"d01_45cfm_radial_impeller_168mm",
+		"d01_twist_bagger_funnel_collar",
+		"d02_radial_impeller_176mm",
+		"d03_40cfm_radial_impeller_190mm",
+		"d04_80cfm_turret_impeller_204mm",
+		"d05_charcoal_chimney_cartridge",
+	]:
 		extra_h = 0.032
-	elif pname == "d02_load_cell_isolation_mount":
-		extra_h = 0.022
-	elif pname == "d05_eddy_caliper_magnet_carrier":
-		extra_h = 0.012
+	elif pname in [
+		"d01_tether_breakaway_clip_15n",
+		"d02_underbelt_glide_rail_clip",
+		"d03_stow_interlock_cam_bracket",
+		"d04_louver_fail_open_hinge_bracket",
+		"d05_curved_glide_rail_segment",
+	]:
+		extra_h = 0.030
+	elif pname in [
+		"d01_slat_end_shroud_clip",
+		"d02_load_cell_isolation_mount",
+		"d03_fold_latch_detent_housing",
+		"d04_hepa_carbon_filter_latch",
+		"d04_open_portal_breakbeam_hood",
+	]:
+		extra_h = 0.024
 
 	var lbl := Label3D.new()
 	lbl.text = str(SHORT_LABELS.get(pname, pname))
-	lbl.font_size = 15
-	lbl.pixel_size = 0.00118
+	lbl.font_size = 14
+	lbl.pixel_size = 0.00115
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lbl.outline_size = 5
 	lbl.outline_modulate = Color(0.04, 0.06, 0.09, 0.95)
@@ -182,14 +202,14 @@ func _build_workshop_platter() -> void:
 	_platter_mat = MeshInstance3D.new()
 	_platter_mat.name = "WorkshopPlatter"
 	var box := BoxMesh.new()
-	box.size = Vector3(0.86, 0.006, 0.88)
+	box.size = Vector3(0.94, 0.006, 1.18)
 	_platter_mat.mesh = box
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.11, 0.14, 0.19, 1.0)
 	mat.roughness = 0.88
 	mat.metallic = 0.08
 	_platter_mat.material_override = mat
-	_platter_mat.position = Vector3(0.005, -0.003, 0.0)
+	_platter_mat.position = Vector3(0.0, -0.003, 0.0)
 	add_child(_platter_mat)
 
 

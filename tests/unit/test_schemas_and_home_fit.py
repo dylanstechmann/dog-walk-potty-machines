@@ -131,7 +131,7 @@ class TestSchemasAndHomeFit(unittest.TestCase):
                     float(pwr["standby_w"]) + float(pwr["fan_w"]) + float(pwr["wash_and_dry_w"]),
                     float(pwr["psu_rated_w"]),
                 )
-        # Exact D02 288.0 / 173.2 / 225.0 W parity with bench-prototype-pack.json
+        # Exact D02 288.0 / 173.2 / 225.0 W & D04 288.0 / 48.0 / 219.0 W parity with bench-prototype-pack.json
         d02_pack = loads_strict_json(REPO_ROOT / "machines" / "d02" / "bench-prototype-pack.json")
         d02_pwr = by_id["d02"]["power_profile_w"]
         self.assertAlmostEqual(float(d02_pwr["psu_rated_w"]), 288.0, places=1)
@@ -145,10 +145,20 @@ class TestSchemasAndHomeFit(unittest.TestCase):
             float(d02_pack["drive_and_safety_screening"]["concurrent_peak_power_w"]),
             places=1,
         )
-        # D01, D02, D03 & D05 inspector cards include their tracked DXF plates
+        d04_pack = loads_strict_json(REPO_ROOT / "machines" / "d04" / "bench-prototype-pack.json")
+        d04_pwr = by_id["d04"]["power_profile_w"]
+        self.assertAlmostEqual(float(d04_pwr["psu_rated_w"]), 288.0, places=1)
+        self.assertAlmostEqual(
+            float(d04_pwr["standby_w"]) + float(d04_pwr["fan_w"]) + float(d04_pwr["wash_and_dry_w"]),
+            float(d04_pack["drive_and_safety_screening"]["concurrent_peak_power_w"]),
+            places=1,
+        )
+        # All 5/5 residential machines (D01-D05) inspector cards include their tracked DXF plates
         self.assertTrue(by_id["d01"]["part_inspector"]["frame"]["dxf_plates"])
         self.assertTrue(by_id["d02"]["part_inspector"]["frame"]["dxf_plates"])
         self.assertTrue(by_id["d03"]["part_inspector"]["belt"]["dxf_plates"])
+        self.assertTrue(by_id["d04"]["part_inspector"]["frame"]["dxf_plates"])
+        self.assertTrue(by_id["d04"]["part_inspector"]["odor_fan"]["dxf_plates"])
         self.assertTrue(by_id["d05"]["part_inspector"]["potty_gate"]["dxf_plates"])
 
     def test_godot_catalog_includes_wave7_build_guide_and_printable_kit(self) -> None:
@@ -161,14 +171,20 @@ class TestSchemasAndHomeFit(unittest.TestCase):
         pkit = cat["printable_kit"]
         self.assertEqual(pkit["model_res_path"], "res://assets/models/printable_stls_kit.glb")
         self.assertEqual(pkit["fdm_build_volume_mm"], list(FDM_BUILD_VOLUME_MM))
-        self.assertEqual(pkit["part_count"], 16)
+        self.assertEqual(pkit["part_count"], 20)
         self.assertEqual(pkit["hardware_status"], "unmeasured")
         self.assertIn("+4.0 mm", pkit["fdm_vs_cnc_fit_note"])
         self.assertEqual(tuple(p["part_name"] for p in pkit["parts"]), PRINTABLE_PART_NAMES)
 
         valid_rig_parts = set(REQUIRED_PART_NAMES) - {"dog_proxy"}
         by_id = {m["machine_id"]: m for m in cat["machines"]}
-        for mid, expected_stages, expected_wires in (("d01", 7, 22), ("d02", 8, 24), ("d03", 7, 22), ("d05", 7, 0)):
+        for mid, expected_stages, expected_wires in (
+            ("d01", 7, 22),
+            ("d02", 8, 24),
+            ("d03", 7, 22),
+            ("d04", 7, 22),
+            ("d05", 7, 0),
+        ):
             bg = by_id[mid].get("build_guide", {})
             self.assertEqual(bg.get("stage_count"), expected_stages)
             self.assertEqual(bg.get("electrical_wire_count"), expected_wires)
@@ -185,23 +201,25 @@ class TestSchemasAndHomeFit(unittest.TestCase):
                     set(completed).issubset(valid_rig_parts),
                     f"{mid} stage {stg['stage_num']} invalid completed_parts: {completed}",
                 )
-        for mid in ("d04", "d06"):
-            self.assertEqual(by_id[mid].get("build_guide", {}), {})
+        self.assertEqual(by_id["d06"].get("build_guide", {}), {})
 
-        # Wave 9A: catalog.json embeds full 14-scenario safety_hil payload with trace_channels & trace_samples
+        # Wave 10A: catalog.json embeds full 17-scenario safety_hil payload with trace_channels & trace_samples
         self.assertIn("safety_hil", cat)
         shil = cat["safety_hil"]
-        self.assertEqual(shil.get("scenario_count"), 14)
-        self.assertEqual(shil.get("passed_count"), 14)
-        self.assertEqual(shil.get("overall_simulation_verdict"), "ALL_14_SIMULATED_PASS")
+        self.assertEqual(shil.get("scenario_count"), 17)
+        self.assertEqual(shil.get("passed_count"), 17)
+        self.assertEqual(shil.get("overall_simulation_verdict"), "ALL_17_SIMULATED_PASS")
         self.assertEqual(shil.get("hardware_status"), "unmeasured")
         scenarios = shil.get("scenarios", [])
-        self.assertEqual(len(scenarios), 14)
+        self.assertEqual(len(scenarios), 17)
+        by_sid = {sc["scenario_id"]: sc for sc in scenarios}
         for sc in scenarios:
             self.assertTrue(sc.get("trace_channels"), f"{sc['scenario_id']} missing trace_channels")
             self.assertTrue(sc.get("highlight_parts"), f"{sc['scenario_id']} missing highlight_parts")
             self.assertTrue(set(sc["highlight_parts"]).issubset(valid_rig_parts))
             self.assertGreaterEqual(len(sc.get("trace_samples", [])), 8)
+        hil16_keys = [ch["key"] for ch in by_sid["HIL-16"]["trace_channels"]]
+        self.assertEqual(hil16_keys, ["louver_deg", "co2_rise_ppm"])
 
     def test_part_inspector_safety_notes_match_safety_wiring_components(self) -> None:
         cat = json.loads((REPO_ROOT / "godot" / "data" / "catalog.json").read_text(encoding="utf-8"))

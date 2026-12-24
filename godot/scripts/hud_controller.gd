@@ -260,11 +260,11 @@ func build_ui(machines: Array, hil_scenarios: Array = []) -> void:
 	left_v.add_child(_build_guide_box)
 	_build_guide_box.add_child(_section_hdr("Build Guide Stepper (Keys [ / ])"))
 	var bg_m_row := GridContainer.new()
-	bg_m_row.columns = 2
+	bg_m_row.columns = 3
 	bg_m_row.add_theme_constant_override("h_separation", 4)
 	bg_m_row.add_theme_constant_override("v_separation", 3)
 	_build_guide_box.add_child(bg_m_row)
-	for bpair in [["d01", "D01 (7)"], ["d02", "D02 (8)"], ["d03", "D03 (7)"], ["d05", "D05 (7)"]]:
+	for bpair in [["d01", "D01 (7)"], ["d02", "D02 (8)"], ["d03", "D03 (7)"], ["d04", "D04 (7)"], ["d05", "D05 (7)"]]:
 		var bmid: String = bpair[0]
 		var bmbtn := Button.new()
 		bmbtn.text = bpair[1]
@@ -727,7 +727,7 @@ func update_inspector_build_guide(stage_info: Dictionary, bg_meta: Dictionary, m
 	_inspector_clear_btn.visible = false
 	if stage_info.is_empty():
 		_inspector_title.text = "Interactive Build Guide (%s)" % machine_code
-		_inspector_body.text = "No build manual for %s. Switch to D02 (8 stages), D03 (7 stages), or D05 (7 stages)." % machine_code
+		_inspector_body.text = "No build manual for %s. Switch to D01 (7), D02 (8), D03 (7), D04 (7), or D05 (7)." % machine_code
 		return
 
 	var snum: int = int(stage_info.get("stage_num", 1))
@@ -889,7 +889,9 @@ func update_state(
 	bg_stage_total: int = 0,
 	hil_console_on: bool = false,
 	hil_scenario: Dictionary = {},
-	print_kit_count: int = 16,
+	print_kit_count: int = 20,
+	hil_total: int = 17,
+	louver_deg: float = 10.0,
 ) -> void:
 	var code: String = str(machine_data.get("code", "D01"))
 	var tier: String = str(machine_data.get("home_fit_tier", "Tier A"))
@@ -900,7 +902,7 @@ func update_state(
 			str(hil_scenario.get("ctp_ref", "")),
 		]
 	elif print_kit_on:
-		_title_label.text = "Desktop-FDM %d-Part Printable Kit (D01/D02/D03/D05 · 250×210×210 mm)" % print_kit_count
+		_title_label.text = "Desktop-FDM %d-Part Printable Kit (D01–D05 · 250×210×210 mm)" % print_kit_count
 	elif build_guide_on:
 		_title_label.text = "%s Interactive Build Guide — Stage %d of %d" % [code, bg_stage_idx + 1, maxi(bg_stage_total, 1)]
 	elif test_rig_on:
@@ -948,7 +950,7 @@ func update_state(
 		_fit_banner.add_theme_color_override("font_color", Color(0.98, 0.30, 0.30))
 
 	if hil_console_on:
-		_interlock_banner.text = "SAFETY HIL CONSOLE (14/14 SIM PASS): Orange=Faulted Subsystem"
+		_interlock_banner.text = "SAFETY HIL CONSOLE (%d/%d SIM PASS): Orange=Faulted Subsystem" % [hil_total, hil_total]
 		_interlock_banner.add_theme_color_override("font_color", Color(0.98, 0.72, 0.24))
 	elif print_kit_on:
 		_interlock_banner.text = "PRINTABLE KIT MODE: %d Single-Body Desktop-FDM STLs (Z=0)" % print_kit_count
@@ -983,11 +985,15 @@ func update_state(
 			ctrl.odor_index_ppm,
 		]
 	else:
+		var louv_line: String = ""
+		if str(machine_data.get("machine_id", "")) == "d04":
+			var louv_state: String = "FAIL-OPEN STACK" if louver_deg >= 60.0 else "CRACKED"
+			louv_line = "\nRooftop LOUV1: %.0f deg (%s)" % [louver_deg, louv_state]
 		_telemetry_label.text = (
 			"Phase: %s%s | Power: %s\n"
 			+ "Dog Sensor: %s | Belt: %.2f m/s\n"
 			+ "Waste Gate: %s | Wash/Dry: %s\n"
-			+ "Carbon Fan: %.0f CFM | Odor: %.1f ppm"
+			+ "Carbon Fan: %.0f CFM | Odor: %.1f ppm%s"
 		) % [
 			ctrl.phase,
 			" (AUTO)" if ctrl.auto_cycle else "",
@@ -998,6 +1004,7 @@ func update_state(
 			"ACTIVE" if ctrl.wash_active else "OFF",
 			ctrl.fan_cfm_active,
 			ctrl.odor_index_ppm,
+			louv_line,
 		]
 	_odor_bar.value = ctrl.odor_index_ppm
 	if _telemetry_graph != null:

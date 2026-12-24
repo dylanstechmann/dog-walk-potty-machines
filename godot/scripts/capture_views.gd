@@ -1,6 +1,6 @@
 extends SceneTree
 ## Graphical smoke test & showcase screenshot capture script for Godot 4.7.2 (xvfb-run + opengl3).
-## Saves 12 showcase screenshots into ../renders/:
+## Saves 14 showcase screenshots into ../renders/:
 ## 1. godot_showroom.png        — 6-Machine Interactive Showroom with articulated dogs
 ## 2. godot_d02_walk.png        — D02 Flagship active walk + articulated dog + cyan airflow + sparklines
 ## 3. godot_d02_exploded.png    — D02 Exploded + X-Ray cutaway + warm-rinse spray droplets
@@ -8,11 +8,13 @@ extends SceneTree
 ## 5. godot_d02_inspector.png   — D02 clicked wash_bar highlighted + Sub-BOM & Hardware-STO Inspector card
 ## 6. godot_ctp_test_rig.png    — CTP-01..06 Bench Test-Rig seated on D02 (zero live dogs) + fixture inspector
 ## 7. godot_d02_build_guide.png — D02 Interactive Build Guide (Stage 3/8 active scraper/wash/drawer + ghost guards)
-## 8. godot_printable_kit.png   — 16-Part 4x4 Desktop-FDM Printable Kit (D01/D02/D03/D05) + 250x210x210 mm FDM cage
+## 8. godot_printable_kit.png   — 20-Part 4x5 Desktop-FDM Printable Kit (D01-D05) + 250x210x210 mm FDM cage
 ## 9. godot_d03_folded.png      — D03 Fold-Away Stowed (+88 deg upright) + STOW1 Hardware-STO lockout (24 W)
 ## 10. godot_d03_build_guide.png — D03 Interactive Build Guide (Stage 2/7 hinged fold-deck rails & gas struts)
 ## 11. godot_d01_build_guide.png — D01 Interactive Build Guide (Stage 3/7 rear sump, rotary drum & drawer)
 ## 12. godot_hil_console.png    — Live Safety HIL Waveform Console (HIL-10 D03 STOW1 + mid-fold 3D playback)
+## 13. godot_d04_build_guide.png — D04 Interactive Build Guide (Stage 5/7 rooftop HEPA+carbon turret & LOUV1)
+## 14. godot_d04_hil_louver.png — Live Safety HIL Waveform Console (HIL-16 D04 AC/Fan Loss + LOUV1 open +85 deg)
 
 var _main: Node = null
 var _frame: int = 0
@@ -121,11 +123,11 @@ func _process(_dt: float) -> bool:
 	elif _frame == 58:
 		_save_shot("godot_d02_build_guide.png")
 
-	# Shot 8: 16-Part 4x4 Desktop-FDM Printable Kit (D01/D02/D03/D05) + 250x210x210 mm wireframe cage + selected D01 15N clip
+	# Shot 8: 20-Part 4x5 Desktop-FDM Printable Kit (D01-D05) + 250x210x210 mm wireframe cage + selected D04 LOUV1 hinge
 	elif _frame == 60:
 		_main.set_build_guide_mode(false, true)
 		_main.set_print_kit_mode(true, true)
-		_main.select_inspected_printable("d01_tether_breakaway_clip_15n")
+		_main.select_inspected_printable("d04_louver_fail_open_hinge_bracket")
 		_main._sync_hud()
 	elif _frame == 66:
 		_save_shot("godot_printable_kit.png")
@@ -170,7 +172,27 @@ func _process(_dt: float) -> bool:
 		_main._sync_hud()
 	elif _frame == 98:
 		_save_shot("godot_hil_console.png")
-		print("GODOT CAPTURE VIEWS PASS: saved 12 showcase screenshots.")
+
+	# Shot 13: D04 Interactive Build Guide Stage 5/7 (rooftop dual-stage HEPA+carbon turret, Ø204 mm impeller & LOUV1)
+	elif _frame == 100:
+		_main.set_hil_console_mode(false, 0, true)
+		_main.select_machine("d04", true)
+		_main.set_build_guide_mode(true, true)
+		for _st in range(4):
+			_main.step_build_guide_stage(1)
+		_main._sync_hud()
+	elif _frame == 106:
+		_save_shot("godot_d04_build_guide.png")
+
+	# Shot 14: Live Safety HIL Console HIL-16 (D04 AC/Fan loss -> rooftop LOUV1 fail-open +85 deg + stack CO2 < 250 ppm)
+	elif _frame == 108:
+		_main.set_build_guide_mode(false, true)
+		_main.set_hil_console_mode(true, 15, true)
+		_main.set_hil_progress(0.55)
+		_main._sync_hud()
+	elif _frame == 114:
+		_save_shot("godot_d04_hil_louver.png")
+		print("GODOT CAPTURE VIEWS PASS: saved 14 showcase screenshots.")
 		quit(0)
 
 	return false

@@ -1,7 +1,7 @@
 class_name HILConsolePanel
 extends Control
 ## Native vector _draw() multi-channel oscilloscope plotting deterministic 1 ms safety HIL
-## scenarios (HIL-01..HIL-14) from catalog.json with threshold limit lines, fault-onset marker,
+## scenarios (HIL-01..HIL-17) from catalog.json with threshold limit lines, fault-onset marker,
 ## live scrubbed playhead, and interpolated hardware-state readout.
 
 var scenario: Dictionary = {}
@@ -115,6 +115,7 @@ func _draw() -> void:
 	var playhead_x: float = pad_l + progress * plot_w
 
 	# Draw channel threshold limit lines & vector polylines
+	var placed_lim_ys: Array[float] = []
 	for ch_idx in range(channels.size()):
 		var ch: Dictionary = channels[ch_idx]
 		var ck: String = str(ch.get("key", ""))
@@ -137,14 +138,28 @@ func _draw() -> void:
 				)
 				dx += 10.0
 			if font != null:
+				# Wave 9A Minor #4: high-contrast dark pill background + vertical collision guard
+				var txt_y: float = maxf(pad_t + 11.0, ly - 3.0)
+				for prev_y in placed_lim_ys:
+					if absf(txt_y - prev_y) < 13.0:
+						txt_y = minf(pad_t + plot_h - 3.0, ly + 11.0)
+				placed_lim_ys.append(txt_y)
+				var str_sz: Vector2 = font.get_string_size(lim_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 9)
+				var pill_w: float = minf(str_sz.x + 8.0, plot_w - 6.0)
+				var pill_x: float = pad_l + plot_w - pill_w - 3.0
+				draw_rect(
+					Rect2(pill_x, txt_y - 9.0, pill_w, 12.0),
+					Color(0.04, 0.06, 0.10, 0.90),
+					true
+				)
 				draw_string(
 					font,
-					Vector2(pad_l + 4.0, maxf(pad_t + 10.0, ly - 3.0)),
+					Vector2(pill_x + 4.0, txt_y),
 					lim_lbl,
-					HORIZONTAL_ALIGNMENT_RIGHT,
-					plot_w - 8.0,
+					HORIZONTAL_ALIGNMENT_LEFT,
+					pill_w - 6.0,
 					9,
-					Color(0.98, 0.78, 0.28)
+					Color(0.98, 0.80, 0.30)
 				)
 
 		if samples.size() >= 2:
@@ -156,9 +171,10 @@ func _draw() -> void:
 				pts.append(Vector2(sx, sy))
 			draw_polyline(pts, col, 2.2, true)
 		elif samples.size() == 1:
+			# Wave 9A Minor #4: align 1-sample dot X coordinate with playhead_x
 			var sd0: Dictionary = samples[0]
 			var sy0: float = pad_t + plot_h * (1.0 - clampf((float(sd0.get(ck, vmin)) - vmin) / vspan, 0.0, 1.0))
-			draw_circle(Vector2(pad_l + plot_w * 0.5, sy0), 3.5, col)
+			draw_circle(Vector2(playhead_x, sy0), 3.5, col)
 
 		if interp.has(ck):
 			var cur_y: float = pad_t + plot_h * (1.0 - clampf((float(interp[ck]) - vmin) / vspan, 0.0, 1.0))

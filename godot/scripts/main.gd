@@ -296,6 +296,7 @@ func _clear_all_hil_rigs() -> void:
 		rig.set_hil_highlight_parts(false, [])
 		rig.set_fold_angle_direct(0.0)
 		rig.set_gate_angle_direct(0.0)
+		rig.set_louver_angle_direct(10.0)
 
 
 func _active_hil_scenario() -> Dictionary:
@@ -317,6 +318,8 @@ func _update_hil_kinematics() -> void:
 		rig.set_fold_angle_direct(float(interp["fold_angle_deg"]) / 88.0)
 	if interp.has("drum_deg"):
 		rig.set_gate_angle_direct(float(interp["drum_deg"]))
+	if interp.has("louver_deg"):
+		rig.set_louver_angle_direct(float(interp["louver_deg"]))
 
 
 func _apply_hil_state(snap_camera: bool = false) -> void:
@@ -668,6 +671,8 @@ func set_exploded(amount: float) -> void:
 
 
 func set_cutaway(enabled: bool) -> void:
+	if print_kit_mode:
+		return
 	cutaway_enabled = enabled
 	for rig in _rigs.values():
 		(rig as MachineRigScript).set_cutaway(cutaway_enabled)
@@ -837,7 +842,9 @@ func _sync_hud() -> void:
 		bg_total,
 		hil_console_mode,
 		_active_hil_scenario(),
-		_printable_kit.get_part_count() if _printable_kit != null else 16
+		_printable_kit.get_part_count() if _printable_kit != null else 20,
+		_hil_scenarios.size(),
+		rig.get_louver_angle_deg()
 	)
 	_sync_inspector_hud()
 
@@ -926,7 +933,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			if not deck_folded and not build_guide_mode and not hil_console_mode:
 				set_exploded(0.0 if exploded_amount > 0.1 else 0.75)
 		KEY_X:
-			set_cutaway(not cutaway_enabled)
+			if not print_kit_mode:
+				set_cutaway(not cutaway_enabled)
 		KEY_F:
 			if _active_machine_is_foldable() and not _is_static_mode() and not showroom_mode:
 				set_deck_folded(not deck_folded, false)
@@ -974,5 +982,7 @@ func _process(dt: float) -> void:
 		_active_build_guide_stages().size(),
 		hil_console_mode,
 		_active_hil_scenario(),
-		_printable_kit.get_part_count() if _printable_kit != null else 16
+		_printable_kit.get_part_count() if _printable_kit != null else 20,
+		_hil_scenarios.size(),
+		active_rig.get_louver_angle_deg()
 	)

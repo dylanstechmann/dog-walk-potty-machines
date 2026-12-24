@@ -409,7 +409,7 @@ func _init() -> void:
 
 	pick_rig.queue_free()
 
-	# Wave 9A: PrintableKitViewer (16-part 4x4 printable_stls_kit.glb + 250x210x210 mm FDM cage)
+	# Wave 10A: PrintableKitViewer (20-part 4x5 printable_stls_kit.glb + 250x210x210 mm FDM cage)
 	var pkit_script = load("res://scripts/printable_kit_viewer.gd")
 	_assert_true(pkit_script != null, "res://scripts/printable_kit_viewer.gd must exist")
 	if pkit_script != null:
@@ -417,7 +417,7 @@ func _init() -> void:
 		root.add_child(pv)
 		var loaded_pkit: bool = pv.load_kit(catalog.get("printable_kit", {}))
 		_assert_true(loaded_pkit, "PrintableKitViewer must load printable_stls_kit.glb")
-		_assert_true(pv.get_part_count() == 16, "PrintableKitViewer must bind all 16 desktop-FDM parts, got %d" % pv.get_part_count())
+		_assert_true(pv.get_part_count() == 20, "PrintableKitViewer must bind all 20 desktop-FDM parts, got %d" % pv.get_part_count())
 		_assert_true(pv.has_build_volume_cage(), "PrintableKitViewer must render 250x210x210 mm FDM cage")
 		var latch_box: AABB = pv.get_part_aabb_world("d05_weight_interlock_latch_14mm")
 		_assert_true(
@@ -425,15 +425,23 @@ func _init() -> void:
 			"d05_weight_interlock_latch_14mm must sit on Y=0 build plate, got %.4f" % latch_box.position.y
 		)
 		var hit_part: String = pv.pick_part_by_ray(
-			Vector3(-0.250, 2.0, -0.315),
+			Vector3(-0.3375, 2.0, -0.450),
 			Vector3(0.0, -1.0, 0.0)
 		)
 		_assert_true(
 			hit_part == "d05_weight_interlock_latch_14mm",
 			"PrintableKitViewer ray-pick expected d05_weight_interlock_latch_14mm, got '%s'" % hit_part
 		)
+		var hit_d04: String = pv.pick_part_by_ray(
+			Vector3(-0.1125, 2.0, -0.225),
+			Vector3(0.0, -1.0, 0.0)
+		)
+		_assert_true(
+			hit_d04 == "d04_louver_fail_open_hinge_bracket",
+			"PrintableKitViewer D04 ray-pick expected d04_louver_fail_open_hinge_bracket, got '%s'" % hit_d04
+		)
 		var hit_d03: String = pv.pick_part_by_ray(
-			Vector3(-0.060, 2.0, -0.105),
+			Vector3(-0.1125, 2.0, 0.0),
 			Vector3(0.0, -1.0, 0.0)
 		)
 		_assert_true(
@@ -441,21 +449,21 @@ func _init() -> void:
 			"PrintableKitViewer D03 ray-pick expected d03_stow_interlock_cam_bracket, got '%s'" % hit_d03
 		)
 		var hit_d01: String = pv.pick_part_by_ray(
-			Vector3(-0.065, 2.0, 0.315),
+			Vector3(-0.1125, 2.0, 0.450),
 			Vector3(0.0, -1.0, 0.0)
 		)
 		_assert_true(
 			hit_d01 == "d01_tether_breakaway_clip_15n",
 			"PrintableKitViewer D01 ray-pick expected d01_tether_breakaway_clip_15n, got '%s'" % hit_d01
 		)
-		pv.set_selected_part("d01_tether_breakaway_clip_15n")
+		pv.set_selected_part("d04_louver_fail_open_hinge_bracket")
 		_assert_true(
-			pv.selected_part_name == "d01_tether_breakaway_clip_15n",
-			"PrintableKitViewer set_selected_part tracks selected D01 part"
+			pv.selected_part_name == "d04_louver_fail_open_hinge_bracket",
+			"PrintableKitViewer set_selected_part tracks selected D04 part"
 		)
 		pv.queue_free()
 
-	# Wave 9A: HILConsolePanel native _draw() oscilloscope & edge clamping (Review Focus #4)
+	# Wave 10A: HILConsolePanel native _draw() oscilloscope & edge clamping (17 scenarios)
 	var hil_script = load("res://scripts/hil_console_panel.gd")
 	_assert_true(hil_script != null, "res://scripts/hil_console_panel.gd must exist")
 	if hil_script != null:
@@ -463,7 +471,7 @@ func _init() -> void:
 		root.add_child(hp)
 		var shil: Dictionary = catalog.get("safety_hil", {})
 		var scs: Array = shil.get("scenarios", [])
-		_assert_true(scs.size() == 14, "catalog safety_hil must provide 14 scenarios, got %d" % scs.size())
+		_assert_true(scs.size() == 17, "catalog safety_hil must provide 17 scenarios, got %d" % scs.size())
 		for sc in scs:
 			hp.set_scenario(sc, 0.5)
 			_assert_true(hp.progress >= 0.0 and hp.progress <= 1.0, "HILConsolePanel progress in [0,1]")
@@ -471,13 +479,14 @@ func _init() -> void:
 		if not scs.is_empty():
 			hp.set_scenario(scs[0], -0.5)
 			_assert_true(is_equal_approx(hp.progress, 0.0), "Negative progress clamps to 0.0")
-			hp.set_scenario(scs[9], 1.5)
-			_assert_true(is_equal_approx(hp.progress, 1.0), "Progress > 1.0 clamps to 1.0")
+			if scs.size() > 15:
+				hp.set_scenario(scs[15], 1.5)
+				_assert_true(is_equal_approx(hp.progress, 1.0), "Progress > 1.0 clamps to 1.0")
 		var empty_sc := {"scenario_id": "EMPTY", "trace_x_key": "t_ms", "trace_x_unit": "ms", "trace_channels": [], "trace_samples": []}
 		hp.set_scenario(empty_sc, 0.5)
 		var one_sc := {"scenario_id": "ONE", "trace_x_key": "t_s", "trace_x_unit": "s", "trace_channels": [{"key": "v", "label": "V", "unit": "V", "min_val": 0.0, "max_val": 24.0}], "trace_samples": [{"t_s": 0.0, "v": 12.0}]}
 		hp.set_scenario(one_sc, 0.5)
-		_assert_true(hp.redraw_count >= 16, "HILConsolePanel triggered deterministic redraws across scenarios")
+		_assert_true(hp.redraw_count >= 19, "HILConsolePanel triggered deterministic redraws across 17 scenarios")
 		hp.queue_free()
 
 	ctrl.free()
@@ -652,9 +661,20 @@ func _process(_dt: float) -> bool:
 			_main_node.step_build_guide_stage(1)
 		_assert_true(_main_node.build_guide_stage_index == 6, "D03 Build Guide clamps cleanly at Stage 7 (index 6)")
 
+		# Wave 10A: Switch to D04 in Build Guide mode -> 7 stages (5/5 residential guides), FJ-D04-01 & LOUV1
+		_main_node.select_machine("d04", true)
+		_assert_true(_main_node.build_guide_mode, "Switching to D04 keeps Build Guide mode active")
+		_assert_true(_main_node.build_guide_stage_index == 0, "Switching to D04 resets stage index to 0")
+		var d04_bg_txt: String = _main_node._hud._inspector_body.text
+		_assert_true(d04_bg_txt.contains("STG-D04-01"), "D04 Build Guide shows STG-D04-01, got: %s" % d04_bg_txt)
+		_assert_true(d04_bg_txt.contains("FJ-D04-01"), "D04 Build Guide displays synced fastener FJ-D04-01")
+		for _s in range(10):
+			_main_node.step_build_guide_stage(1)
+		_assert_true(_main_node.build_guide_stage_index == 6, "D04 Build Guide clamps cleanly at Stage 7 (index 6)")
+
 		# Switch to D05 in Build Guide mode -> 7 stages, starts at Stage 1
 		_main_node.select_machine("d05", true)
-		_assert_true(_main_node.build_guide_mode, "Switching D02 -> D05 keeps Build Guide mode active")
+		_assert_true(_main_node.build_guide_mode, "Switching D04 -> D05 keeps Build Guide mode active")
 		_assert_true(_main_node.build_guide_stage_index == 0, "Switching to D05 resets stage index to 0")
 		_assert_true(_main_node._hud._inspector_body.text.contains("STG-D05-01"), "D05 Build Guide shows STG-D05-01")
 		for _s in range(10):
@@ -667,8 +687,15 @@ func _process(_dt: float) -> bool:
 		_assert_true(not _main_node.build_guide_mode, "Print Kit cleanly exits Build Guide mode")
 		_assert_true(_main_node._printable_kit.visible, "PrintableKitViewer visible in Print Kit mode")
 		_assert_true(not _main_node._rigs["d05"].visible, "Machine rigs hidden in Print Kit mode")
-		_assert_true(_main_node._hud._title_label.text.contains("16-Part"), "Minor #2: Print Kit title interpolates 16-Part, got: %s" % _main_node._hud._title_label.text)
-		_assert_true(_main_node._hud._interlock_banner.text.contains("16 Single-Body"), "Minor #2: Print Kit banner interpolates 16 parts")
+		_assert_true(_main_node._hud._title_label.text.contains("20-Part"), "Wave 10A: Print Kit title interpolates 20-Part, got: %s" % _main_node._hud._title_label.text)
+		_assert_true(_main_node._hud._interlock_banner.text.contains("20 Single-Body"), "Wave 10A: Print Kit banner interpolates 20 parts")
+		# Wave 9A Minor #6: KEY_X must NOT toggle cutaway_enabled while in Print Kit mode
+		var cutaway_before_x: bool = _main_node.cutaway_enabled
+		var x_ev := InputEventKey.new()
+		x_ev.keycode = KEY_X
+		x_ev.pressed = true
+		_main_node._unhandled_key_input(x_ev)
+		_assert_true(_main_node.cutaway_enabled == cutaway_before_x, "Wave 9A Minor #6: KEY_X must be blocked in Print Kit mode")
 		_main_node.select_inspected_printable("d05_weight_interlock_latch_14mm")
 		var pk_txt: String = _main_node._hud._inspector_body.text
 		_assert_true(pk_txt.contains("d05_weight_interlock_latch_14mm"), "Print Kit HUD displays selected part name")
@@ -793,14 +820,58 @@ func _process(_dt: float) -> bool:
 			_assert_true(absf(_main_node._rigs["d01"]._parts["potty_gate"].rotation.z) > 1.2, "HIL-13 t=0 shows rotary drum open ~90 deg")
 			_main_node.set_hil_progress(1.0)
 			_assert_true(absf(_main_node._rigs["d01"]._parts["potty_gate"].rotation.z) < 0.05, "HIL-13 t=100% snaps drum sealed to 0 deg")
-			# Exit HIL Console -> resets D03 fold to 0 deg, restores pre-HIL machine_id ("d02"), and restores saved live cycle
+			# Wave 10A Review Focus #4: Switch to HIL-16 (index 15: D04 AC & 80 CFM loss -> LOUV1 fail-open 10->85 deg)
+			_main_node.select_hil_scenario(15, true)
+			_assert_true(_main_node.active_machine_id == "d04", "HIL-16 switches 3D stage to D04")
+			_assert_true(_main_node._rigs["d04"].has_method("get_louver_angle_deg"), "D04 MachineRig must expose get_louver_angle_deg()")
+			if _main_node._rigs["d04"].has_method("get_louver_angle_deg"):
+				_main_node.set_hil_progress(0.0)
+				_assert_true(
+					float(_main_node._rigs["d04"].get_louver_angle_deg()) <= 11.0,
+					"HIL-16 t=0 holds LOUV1 at ~10 deg, got %.2f" % float(_main_node._rigs["d04"].get_louver_angle_deg())
+				)
+				_main_node.set_hil_progress(1.0)
+				_assert_true(
+					float(_main_node._rigs["d04"].get_louver_angle_deg()) >= 84.5,
+					"Review Focus #4: HIL-16 progress=1.0 drives D04 rooftop LOUV1 to 85 deg, got %.2f" % float(_main_node._rigs["d04"].get_louver_angle_deg())
+				)
+				# Continuous playback on HIL-16 must cause 0 extra material churn
+				_main_node.set_hil_progress(0.05)
+				var d04_ref_before: int = int(_main_node.get("hil_material_refresh_count"))
+				_main_node.set_hil_playing(true)
+				for _p16 in range(5):
+					_main_node._process(0.1)
+				var d04_ref_after: int = int(_main_node.get("hil_material_refresh_count"))
+				_assert_true(d04_ref_after == d04_ref_before, "Review Focus #4: HIL-16 playback causes 0 material churn (%d -> %d)" % [d04_ref_before, d04_ref_after])
+				_main_node.set_hil_playing(false)
+			# Exit HIL Console -> resets D03 fold to 0 deg, resets D04 LOUV1 to 10 deg, restores pre-HIL machine_id ("d02"), and restores saved live cycle
 			_main_node.set_hil_console_mode(false, 0, true)
 			_assert_true(not _main_node.hil_console_mode, "HIL Console exited cleanly")
 			_assert_true(_main_node.active_machine_id == "d02", "Important #7: exiting HIL restores pre-HIL machine_id (d02), got %s" % _main_node.active_machine_id)
 			_assert_true(absf(_main_node._rigs["d03"]._parts["belt"].rotation.z) < 0.05, "Review Focus #1: exiting HIL resets D03 fold to 0 deg")
+			if _main_node._rigs["d04"].has_method("get_louver_angle_deg"):
+				_assert_true(
+					absf(float(_main_node._rigs["d04"].get_louver_angle_deg()) - 10.0) < 1.0,
+					"Review Focus #4: exiting HIL resets D04 LOUV1 to 10 deg, got %.2f" % float(_main_node._rigs["d04"].get_louver_angle_deg())
+				)
 			for _step_i in range(12):
 				_main_node._process(0.1)
 			_assert_true(_main_node._cycle.auto_cycle and _main_node._cycle.dog_present, "Exiting HIL restores live auto cycle & dog")
+			# Live D04 power_loss / odor_fan_off opens rooftop LOUV1 from 10 -> 85 deg automatically
+			_main_node._switch_to_single_machine("d04", true)
+			_main_node._cycle.request_phase("WALK")
+			for _k in range(10):
+				_main_node._process(0.1)
+			if _main_node._rigs["d04"].has_method("get_louver_angle_deg"):
+				_assert_true(float(_main_node._rigs["d04"].get_louver_angle_deg()) <= 12.0, "Live D04 nominal WALK keeps LOUV1 cracked ~10 deg")
+				_main_node._cycle.set_fault("power_loss", true)
+				for _k in range(12):
+					_main_node._process(0.1)
+				_assert_true(
+					float(_main_node._rigs["d04"].get_louver_angle_deg()) >= 83.0,
+					"Live D04 power_loss snaps rooftop LOUV1 open to ~85 deg, got %.2f" % float(_main_node._rigs["d04"].get_louver_angle_deg())
+				)
+				_main_node._cycle.set_fault("power_loss", false)
 
 	_main_node.queue_free()
 	_finish()
@@ -809,7 +880,7 @@ func _process(_dt: float) -> bool:
 
 func _finish() -> void:
 	if _failures.is_empty():
-		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures + 16 FDM printables bound, all 14 HIL Console, D01/D02/D03/D05 Build Guide, fold/STOW1, Print Kit & ray-pick assertions passed.")
+		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures + 20 FDM printables bound, all 17 HIL Console, 5/5 Residential Build Guides, D04 LOUV1, D03 fold/STOW1, Print Kit & ray-pick assertions passed.")
 		quit(0)
 	else:
 		printerr("GODOT HEADLESS VERIFY FAILED (%d failures)" % _failures.size())

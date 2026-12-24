@@ -49,6 +49,8 @@ var _orig_part_mats: Dictionary = {}  # part_name -> Dictionary(MeshInstance3D -
 var _envelope_box: MeshInstance3D = null
 var _tier_plaque: Label3D = null
 var _d03_struts: Array[MeshInstance3D] = []
+var _d04_louver_root: Node3D = null
+var _d04_louver_blades: Array[Node3D] = []
 
 var _exploded_amount: float = 0.0
 var _cutaway_enabled: bool = false
@@ -62,6 +64,8 @@ var _bg_completed_parts: Array[String] = []
 var _hil_active: bool = false
 var _hil_highlight_parts: Array[String] = []
 var _hil_gate_deg: float = -1.0
+var _hil_louver_deg: float = -1.0
+var _louver_angle_deg: float = 10.0
 var _anim_phase: float = 0.0
 var _fan_angle: float = 0.0
 var _gate_angle: float = 0.0
@@ -104,6 +108,7 @@ func load_machine(data: Dictionary, envelopes: Dictionary) -> bool:
 
 	_cache_part_materials()
 	_build_d03_struts()
+	_build_d04_louver()
 	_build_envelope_wireframe()
 	_build_tier_plaque()
 	set_dog_size(current_dog_size_id)
@@ -128,6 +133,12 @@ func _clear_existing() -> void:
 		if is_instance_valid(st):
 			st.queue_free()
 	_d03_struts.clear()
+	if _d04_louver_root != null:
+		_d04_louver_root.queue_free()
+		_d04_louver_root = null
+	_d04_louver_blades.clear()
+	_louver_angle_deg = 10.0
+	_hil_louver_deg = -1.0
 	_parts.clear()
 	_base_pos.clear()
 	_base_rot.clear()
@@ -165,8 +176,23 @@ func set_hil_highlight_parts(enabled: bool, parts: Array) -> void:
 	else:
 		_hil_gate_deg = -1.0
 		_gate_angle = 0.0
+		_hil_louver_deg = -1.0
+		_louver_angle_deg = 10.0
 	_refresh_part_materials()
 	_apply_part_transforms()
+
+
+func set_louver_angle_direct(angle_deg: float) -> void:
+	if str(machine_data.get("machine_id", "")) != "d04":
+		return
+	var clamped: float = clampf(angle_deg, 0.0, 90.0)
+	_hil_louver_deg = clamped if _hil_active else -1.0
+	_louver_angle_deg = clamped
+	_update_d04_louver()
+
+
+func get_louver_angle_deg() -> float:
+	return _louver_angle_deg
 
 
 func set_fold_angle_direct(frac: float) -> void:
@@ -287,6 +313,92 @@ func _update_d03_struts() -> void:
 			var side_z := side_x.cross(up_axis).normalized()
 			strut.transform = Transform3D(Basis(side_x, up_axis, side_z), (p_cab + p_deck) * 0.5)
 			strut.scale = Vector3(1.0, dist, 1.0)
+
+
+func _build_d04_louver() -> void:
+	if str(machine_data.get("machine_id", "")) != "d04":
+		return
+	_d04_louver_root = Node3D.new()
+	_d04_louver_root.name = "D04FailOpenLouver"
+	# Sits atop rooftop HEPA+carbon turret at X=-410, Z=1282 mm -> Godot (-0.41, 1.282, 0.0)
+	_d04_louver_root.position = Vector3(-0.41, 1.282, 0.0)
+	add_child(_d04_louver_root)
+
+	var frame_mat := StandardMaterial3D.new()
+	frame_mat.albedo_color = Color(0.24, 0.28, 0.34, 1.0)
+	frame_mat.metallic = 0.60
+	frame_mat.roughness = 0.36
+
+	# Twin side hinge cheeks along Z = +/-0.132 m supporting opposing butterfly spring hinges
+	for sz in [-0.132, 0.132]:
+		var cheek := MeshInstance3D.new()
+		var cb := BoxMesh.new()
+		cb.size = Vector3(0.260, 0.022, 0.014)
+		cheek.mesh = cb
+		cheek.material_override = frame_mat
+		cheek.position = Vector3(0.0, 0.011, sz)
+		_d04_louver_root.add_child(cheek)
+
+	var blade_mat := StandardMaterial3D.new()
+	blade_mat.albedo_color = Color(0.88, 0.56, 0.18, 1.0)
+	blade_mat.metallic = 0.25
+	blade_mat.roughness = 0.42
+	blade_mat.emission_enabled = true
+	blade_mat.emission = Color(0.82, 0.48, 0.12)
+	blade_mat.emission_energy_multiplier = 0.22
+
+	var pin_mat := StandardMaterial3D.new()
+	pin_mat.albedo_color = Color(0.76, 0.80, 0.85, 1.0)
+	pin_mat.metallic = 0.82
+	pin_mat.roughness = 0.24
+
+	# Opposing twin butterfly blades hinged at local X = -0.122 (rear, swings +Z) & +0.122 (front, swings -Z)
+	for side_sign in [-1.0, 1.0]:
+		var pivot := Node3D.new()
+		pivot.name = "LOUV1_BladePivot_%s" % ("Rear" if side_sign < 0.0 else "Front")
+		pivot.position = Vector3(side_sign * 0.122, 0.018, 0.0)
+		_d04_louver_root.add_child(pivot)
+
+		var pin := MeshInstance3D.new()
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.006
+		cyl.bottom_radius = 0.006
+		cyl.height = 0.278
+		cyl.radial_segments = 12
+		pin.mesh = cyl
+		pin.rotation.x = PI * 0.5
+		pin.material_override = pin_mat
+		pivot.add_child(pin)
+
+		var leaf := MeshInstance3D.new()
+		var lb := BoxMesh.new()
+		lb.size = Vector3(0.118, 0.008, 0.248)
+		leaf.mesh = lb
+		leaf.material_override = blade_mat
+		# Extend inward toward X=0 from each outer hinge pin so opening lifts both blades cleanly up like wings
+		leaf.position = Vector3(-side_sign * 0.059, 0.004, 0.0)
+		pivot.add_child(leaf)
+
+		_d04_louver_blades.append(pivot)
+
+	_update_d04_louver()
+
+
+func _update_d04_louver() -> void:
+	if _d04_louver_root == null or _d04_louver_blades.size() != 2:
+		return
+	var show_louver: bool = true
+	if _build_guide_active:
+		show_louver = ("odor_fan" in _bg_active_parts) or ("odor_fan" in _bg_completed_parts)
+	_d04_louver_root.visible = show_louver
+	var fan_eo: Vector3 = _get_explode_offset_m("odor_fan") * _exploded_amount
+	var bg_lift: float = 0.045 if (_build_guide_active and ("odor_fan" in _bg_active_parts) and _bg_active_parts.size() < 6) else 0.0
+	_d04_louver_root.position = Vector3(-0.41, 1.282 + bg_lift, 0.0) + fan_eo
+	var ang_deg: float = _hil_louver_deg if (_hil_active and _hil_louver_deg >= 0.0) else _louver_angle_deg
+	var rad: float = deg_to_rad(clampf(ang_deg, 0.0, 90.0))
+	# Rear blade (extends +X): +rot.z lifts +X tip upward; Front blade (extends -X): -rot.z lifts -X tip upward
+	_d04_louver_blades[0].rotation = Vector3(0.0, 0.0, rad)
+	_d04_louver_blades[1].rotation = Vector3(0.0, 0.0, -rad)
 
 
 func _build_tier_plaque() -> void:
@@ -616,6 +728,11 @@ func apply_cycle_state(ctrl: CycleControllerScript, dt: float) -> void:
 	var target_fold: float = 1.0 if _deck_folded_target else 0.0
 	_fold_amount = move_toward(_fold_amount, target_fold, maxf(dt, 0.0) * 1.4)
 
+	if str(machine_data.get("machine_id", "")) == "d04" and not _hil_active:
+		var louver_fail_open: bool = bool(ctrl.faults.get("power_loss", false)) or bool(ctrl.faults.get("odor_fan_off", false)) or (not ctrl.fan_running)
+		var target_louver: float = 85.0 if louver_fail_open else 10.0
+		_louver_angle_deg = move_toward(_louver_angle_deg, target_louver, maxf(dt, 0.0) * 260.0)
+
 	if not ctrl.interlock_blocked:
 		var target_gate: float = 1.25 if ctrl.gate_open else 0.0
 		_gate_angle = lerpf(_gate_angle, target_gate, clampf(dt * 5.0, 0.0, 1.0))
@@ -735,3 +852,4 @@ func _apply_part_transforms(ctrl: CycleControllerScript = null) -> void:
 		n3.position = bp + eo + dyn_pos
 		n3.rotation = br + dyn_rot
 	_update_d03_struts()
+	_update_d04_louver()

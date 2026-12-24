@@ -265,6 +265,12 @@ DXF_PLATE_TO_PART: dict[str, str] = {
     "d03_relief_grate_compact": "potty_gate",
     "d03_carbon_tower_baffle": "odor_fan",
     "d03_telescoping_splash_wing": "safety_guard",
+    "d04_base_plinth_side_plate": "frame",
+    "d04_acoustic_arch_side_frame": "frame",
+    "d04_booth_relief_grate": "frame",
+    "d04_rooftop_turret_baffle": "odor_fan",
+    "d04_tpe_birch_slat_core": "belt",
+    "d04_interior_splash_liner": "safety_guard",
     "d05_birch_side_cheek": "frame",
     "d05_eddy_flywheel_disc": "frame",
     "d05_grate_support_frame": "frame",
@@ -301,6 +307,15 @@ BUILD_GUIDE_STAGE_PARTS: dict[str, dict[str, tuple[list[str], list[str]]]] = {
         "STG-D03-05": (["safety_guard"], ["frame", "belt", "potty_gate", "wash_bar", "waste_drawer", "odor_fan"]),
         "STG-D03-06": (["frame", "potty_gate", "wash_bar", "odor_fan"], ["frame", "belt", "potty_gate", "wash_bar", "waste_drawer", "odor_fan", "safety_guard"]),
         "STG-D03-07": (["frame", "belt", "potty_gate", "waste_drawer", "wash_bar", "odor_fan", "safety_guard"], ["frame", "belt", "potty_gate", "waste_drawer", "wash_bar", "odor_fan", "safety_guard"]),
+    },
+    "d04": {
+        "STG-D04-01": (["frame"], []),
+        "STG-D04-02": (["belt"], ["frame"]),
+        "STG-D04-03": (["potty_gate", "wash_bar", "waste_drawer"], ["frame", "belt"]),
+        "STG-D04-04": (["safety_guard"], ["frame", "belt", "potty_gate", "wash_bar", "waste_drawer"]),
+        "STG-D04-05": (["odor_fan"], ["frame", "belt", "potty_gate", "wash_bar", "waste_drawer", "safety_guard"]),
+        "STG-D04-06": (["frame", "potty_gate", "wash_bar", "odor_fan"], ["frame", "belt", "potty_gate", "wash_bar", "waste_drawer", "safety_guard", "odor_fan"]),
+        "STG-D04-07": (["frame", "belt", "potty_gate", "waste_drawer", "wash_bar", "odor_fan", "safety_guard"], ["frame", "belt", "potty_gate", "waste_drawer", "wash_bar", "odor_fan", "safety_guard"]),
     },
     "d05": {
         "STG-D05-01": (["frame"], []),
@@ -350,8 +365,8 @@ MACHINE_POWER_PROFILES_W: dict[str, dict[str, Any]] = {
         "standby_w": 6.0,
         "fan_w": 42.0,
         "walk_max_w": 0.0,
-        "waste_capture_w": 44.0,
-        "wash_and_dry_w": 175.0,
+        "waste_capture_w": 38.0,
+        "wash_and_dry_w": 171.0,
         "hardware_status": "unmeasured",
     },
     "d05": {
@@ -551,7 +566,7 @@ def _build_machine_build_guide(mid: str, root: Path) -> dict[str, Any]:
     }
 
 
-# Godot interactive HIL Console channel definitions & 3D highlighted subassemblies (HIL-01..HIL-14)
+# Godot interactive HIL Console channel definitions & 3D highlighted subassemblies (HIL-01..HIL-17)
 HIL_CONSOLE_META: dict[str, dict[str, Any]] = {
     "HIL-01": {
         "highlight_parts": ["belt", "wash_bar", "potty_gate"],
@@ -687,6 +702,35 @@ HIL_CONSOLE_META: dict[str, dict[str, Any]] = {
         "trace_channels": [
             {"key": "temp_c", "label": "Rinse Heater", "unit": "C", "min_val": 20.0, "max_val": 45.0, "limit_val": 40.0, "limit_label": "40.0 C TFUSE1", "color_hex": "#ef4444"},
             {"key": "wash_w", "label": "WASH_V Power", "unit": "W", "min_val": 0.0, "max_val": 180.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#38bdf8"},
+        ],
+    },
+    "HIL-15": {
+        "highlight_parts": ["belt", "potty_gate", "wash_bar"],
+        "fault_onset_x": 20.0,
+        "trace_x_key": "t_ms",
+        "trace_x_unit": "ms",
+        "trace_channels": [
+            {"key": "dom_act_v", "label": "DOM-ACT Bus", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "0.5 V Safe Cut", "color_hex": "#38bdf8"},
+        ],
+    },
+    "HIL-16": {
+        "highlight_parts": ["odor_fan", "potty_gate"],
+        "fault_onset_x": 0.02,
+        "trace_x_key": "t_s",
+        "trace_x_unit": "s",
+        "trace_channels": [
+            {"key": "louver_deg", "label": "LOUV1 Angle", "unit": "deg", "min_val": 0.0, "max_val": 95.0, "limit_val": 85.0, "limit_label": "85 deg Open", "color_hex": "#22c55e"},
+            {"key": "co2_rise_ppm", "label": "Booth CO2", "unit": "ppm", "min_val": 0.0, "max_val": 340.0, "limit_val": 250.0, "limit_label": "250 ppm Cap", "color_hex": "#f59e0b"},
+        ],
+    },
+    "HIL-17": {
+        "highlight_parts": ["wash_bar"],
+        "fault_onset_x": 0.0,
+        "trace_x_key": "t_s",
+        "trace_x_unit": "s",
+        "trace_channels": [
+            {"key": "temp_c", "label": "Booth Heater", "unit": "C", "min_val": 20.0, "max_val": 45.0, "limit_val": 40.0, "limit_label": "40.0 C TFUSE1", "color_hex": "#ef4444"},
+            {"key": "wash_w", "label": "WASH_V Power", "unit": "W", "min_val": 0.0, "max_val": 190.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#38bdf8"},
         ],
     },
 }

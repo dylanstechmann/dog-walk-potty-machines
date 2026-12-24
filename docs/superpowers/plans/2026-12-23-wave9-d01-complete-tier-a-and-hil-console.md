@@ -26,7 +26,7 @@
 
 ## Global Constraints
 
-- **Personal hobby framing (`/workspace/AGENTS.md`):** Keep AI-assisted development visible in public overviews; credit software/methods honestly; zero employment pitches, resume bullets, or solo-authorship claims.
+- **Personal hobby framing (`AGENTS.md`):** Keep AI-assisted development visible in public overviews; credit software/methods honestly; zero employment pitches, resume bullets, or solo-authorship claims.
 - **Zero third-party Python dependencies:** All `src/dog_machines/` modules and `tests/` run on stock Python 3 stdlib only.
 - **Strict honest status boundary:** Every JSON/Markdown/SVG artifact must preserve `simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: "unmeasured"`, `bench_measurements: []`, zero currency strings (`validate_no_currency`), and zero host paths (`validate_no_host_paths`).
 - **Deterministic binary/text parity:** All `12` `--check` CLIs in `.github/workflows/cad-and-godot-ci.yml` must pass cleanly from fresh checkouts; binary STLs use order-independent triangle-geometry comparison (`_stl_geometry_matches`) to prevent non-deterministic diff churn.
@@ -229,7 +229,6 @@ flowchart LR
 Every single check below will be executed fresh before claiming completion:
 
 ```bash
-cd /workspace/dog-walk-potty-machines && \
 PYTHONPATH=src python3 -m dog_machines.ledger --check && \
 PYTHONPATH=src python3 -m dog_machines.home_fit --check && \
 PYTHONPATH=src python3 -m dog_machines.sub_bom --check && \
