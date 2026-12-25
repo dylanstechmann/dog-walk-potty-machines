@@ -190,7 +190,7 @@ func _reset_camera(snap: bool) -> void:
 		var fp: Array = machines_by_id[active_machine_id]["deployed_footprint_mm"]
 		_camera_rig.focus_build_guide(float(fp[2]) * 0.001, snap)
 	elif test_rig_mode and _test_rig.approaching():
-		_camera_rig.focus_gauge(_test_rig.gauge_focus(), snap)
+		_camera_rig.focus_gauge(_test_rig.gauge_focus(), snap, _test_rig.depth_active())
 	elif test_rig_mode:
 		_camera_rig.focus_test_rig(test_rig_layout == "standalone", snap, active_machine_id in ["d03", "d04"])
 	elif showroom_mode:
@@ -546,8 +546,9 @@ func set_showroom_mode(enabled: bool, snap_camera: bool = false) -> void:
 func _sync_gauge_view() -> void:
 	var rig: MachineRigScript = _rigs[active_machine_id]
 	var closeup := test_rig_mode and _test_rig.approaching()
-	if closeup != rig.belt_isolated:
-		rig.isolate_belt(closeup)
+	var change_view := closeup != rig.belt_isolated or _test_rig.depth_active() != rig.slot_section_active()
+	rig.isolate_belt(closeup, _test_rig.opening)
+	if change_view:
 		_reset_camera(false)
 	elif closeup:
 		_camera_rig.track_gauge(_test_rig.gauge_focus())
@@ -760,7 +761,8 @@ func _apply_layout() -> void:
 	for i in range(machine_order.size()):
 		var mid: String = machine_order[i]
 		var rig: MachineRigScript = _rigs[mid]
-		rig.isolate_belt(test_rig_mode and mid == active_machine_id and _test_rig.approaching())
+		var closeup := test_rig_mode and mid == active_machine_id and _test_rig.approaching()
+		rig.isolate_belt(closeup, _test_rig.opening if closeup else {})
 		if print_kit_mode:
 			rig.visible = false
 			rig.set_plaque_visible(false)

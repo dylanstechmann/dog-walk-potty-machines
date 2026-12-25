@@ -8,6 +8,7 @@ from pathlib import Path
 
 from dog_machines.cradle_fit import belt_preview
 from dog_machines.ledger import loads_strict_json
+from dog_machines.slot_depth import slot_depth_report
 from dog_machines.scad_pipeline import (
     REQUIRED_PART_NAMES,
     compile_machine_scad,
@@ -50,6 +51,12 @@ class TestOpenScadD01ToD03(unittest.TestCase):
                             receipt.glb_path, profile["sim_tuning"]["deck_surface_height_mm"],
                             profile["canine_envelope"]["usable_deck_width_mm"],
                         ), fits[mid]["preview"], f"{mid}: fresh slats disagree with cradle preview")
+                    if mid == "d02":
+                        fit = fits[mid]
+                        self.assertEqual(
+                            slot_depth_report(receipt.glb_path, fit["preview"], fit["opening_screen"]),
+                            fit["slot_depth"], "Fresh D02 belt and frame disagree with the depth sweep",
+                        )
                     self.assertGreater(receipt.glb_report.file_size_bytes, 1024)
                     self.assertEqual(receipt.glb_report.part_names, REQUIRED_PART_NAMES)
                     self.assertIsNotNone(receipt.png_path)

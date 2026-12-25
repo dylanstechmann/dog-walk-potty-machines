@@ -42,6 +42,7 @@ var _model_root: Node3D = null
 var _dog_anim: DogAnimatorScript = null
 var _parts: Dictionary = {}
 var belt_isolated := false
+var _section_materials: Dictionary = {}
 var _base_pos: Dictionary = {}
 var _base_rot: Dictionary = {}
 var _base_scale: Dictionary = {}
@@ -232,13 +233,43 @@ func set_deck_folded(folded: bool, snap: bool = false) -> void:
 	_apply_part_transforms()
 
 
-func isolate_belt(enabled: bool) -> void:
-	if enabled == belt_isolated:
+func slot_section_active() -> bool:
+	return not _section_materials.is_empty()
+
+
+func _show_slot_section(opening: Dictionary) -> void:
+	var top: float = opening["height"]
+	var thickness: float = opening["depth_data"]["slat_thickness_mm"]
+	for part in ["belt", "frame"]:
+		if not _section_materials.has(part):
+			var paint := ShaderMaterial.new()
+			paint.shader = preload("res://scripts/slot_section.gdshader")
+			paint.set_shader_parameter("is_frame", part == "frame")
+			_section_materials[part] = paint
+			for mesh in _orig_part_mats[part]:
+				mesh.material_override = paint
+		var material: ShaderMaterial = _section_materials[part]
+		material.set_shader_parameter("cut_x", (opening["approach"]["back"] + 0.1) * 0.001)
+		material.set_shader_parameter("top", top * 0.001)
+		material.set_shader_parameter("bottom", (top - thickness) * 0.001)
+
+
+func isolate_belt(enabled: bool, opening: Dictionary = {}) -> void:
+	var section: bool = enabled and opening.get("approach", {}).has("depth_case")
+	var changed := section != slot_section_active()
+	if section:
+		_show_slot_section(opening)
+	elif changed:
+		for part in _section_materials:
+			for mesh in _orig_part_mats[part]:
+				mesh.material_override = null
+		_section_materials.clear()
+	if enabled == belt_isolated and not changed:
 		return
 	belt_isolated = enabled
 	for part in _parts:
 		if part != "belt" and part != "dog_proxy":
-			_parts[part].visible = not enabled
+			_parts[part].visible = not enabled or (section and part == "frame")
 	_update_d03_struts()
 	_update_d04_louver()
 

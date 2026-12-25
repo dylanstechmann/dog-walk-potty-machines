@@ -1,6 +1,6 @@
 extends SceneTree
 ## Graphical smoke test & showcase screenshot capture script for Godot 4.7.2 (xvfb-run + opengl3).
-## Saves 21 showcase screenshots into ../renders/:
+## Saves 24 showcase screenshots into ../renders/:
 ## 1. godot_showroom.png        — 6-Machine Interactive Showroom with articulated dogs
 ## 2. godot_d02_walk.png        — D02 Flagship active walk + articulated dog + cyan airflow + sparklines
 ## 3. godot_d02_exploded.png    — D02 Exploded + X-Ray cutaway + warm-rinse spray droplets
@@ -23,6 +23,9 @@ extends SceneTree
 ## 19. godot_d02_ctp_gap.png — D02 adjacent slat gap at the same blade setting
 ## 20. godot_d02_gauge_tip.png — 4 mm tip centered on the middle slot
 ## 21. godot_d02_gauge_row.png — same slot with the blade row centered
+## 22. godot_d02_depth_limit.png — selected tip at the slat underside
+## 23. godot_d02_depth_frame.png — long blade meets a crossbar
+## 24. godot_d02_depth_roller.png — long blade meets the front roller
 var _main: Node = null
 var _frame: int = 0
 var _renders_dir: String = ""
@@ -235,7 +238,19 @@ func _process(_dt: float) -> bool:
 		_main._reset_camera(true)
 	elif _frame == 164:
 		_save_shot("godot_d02_gauge_row.png")
-		print("GODOT CAPTURE VIEWS PASS: saved 21 showcase screenshots.")
+		_main._hud._depth_button.pressed.emit()
+		_main._reset_camera(true)
+	elif _frame == 170:
+		_save_shot("godot_d02_depth_limit.png")
+		_main._hud._opening_map.picked.emit(4)
+		_main._reset_camera(true)
+	elif _frame == 176:
+		_save_shot("godot_d02_depth_frame.png")
+		_main._hud._opening_map.picked.emit(85)
+		_main._reset_camera(true)
+	elif _frame == 182:
+		_save_shot("godot_d02_depth_roller.png")
+		print("GODOT CAPTURE VIEWS PASS: saved 24 showcase screenshots.")
 		quit(0)
 
 	return false

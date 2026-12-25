@@ -19,8 +19,8 @@ PAD_X_MM = 180.0
 PAD_Y_MM = 150.0
 
 
-def _belt_vertices(path: Path) -> Iterator[tuple[float, float, float]]:
-    """Read only the unindexed, translated belt written by this project's STL-to-GLB exporter."""
+def part_vertices(path: Path, name: str) -> Iterator[tuple[float, float, float]]:
+    """Read an unindexed, translated part written by this project's STL-to-GLB exporter."""
     data = path.read_bytes()
     try:
         magic, version, length, n, kind = struct.unpack_from("<5I", data)
@@ -30,12 +30,12 @@ def _belt_vertices(path: Path) -> Iterator[tuple[float, float, float]]:
         size, kind = struct.unpack_from("<II", data, 20 + n)
         if kind != CHUNK_BIN or size != len(data) - 28 - n:
             raise ValueError("invalid binary chunk")
-        (node,) = (part for part in doc["nodes"] if part["name"] == "belt")
+        (node,) = (part for part in doc["nodes"] if part["name"] == name)
         root = doc["nodes"][0]
         if any(k in root for k in ("scale", "rotation", "matrix", "translation")) or any(
             k in node for k in ("scale", "rotation", "matrix")
         ):
-            raise ValueError("unexpected belt transform")
+            raise ValueError("unexpected node transform")
         dx, dy, dz = node["translation"]
         (prim,) = doc["meshes"][node["mesh"]]["primitives"]
         acc = doc["accessors"][prim["attributes"]["POSITION"]]
@@ -49,15 +49,15 @@ def _belt_vertices(path: Path) -> Iterator[tuple[float, float, float]]:
             or count <= 0 or count % 3 or view["byteLength"] != 12 * count
             or start < 0 or start + 12 * count > size
         ):
-            raise ValueError("unexpected belt vertex layout")
+            raise ValueError("unexpected vertex layout")
         # Undo the pivot translation and Y-up conversion. Round away float32 noise.
         for i in range(count):
             x, y, z = struct.unpack_from("<3f", data, 28 + n + start + 12 * i)
             if not all(math.isfinite(v) for v in (x + dx, y + dy, z + dz)):
-                raise ValueError("non-finite belt vertex")
+                raise ValueError("non-finite vertex")
             yield round((x + dx) * 1000, 3), round(-(z + dz) * 1000, 3), round((y + dy) * 1000, 3)
     except (IndexError, KeyError, TypeError, ValueError, struct.error) as exc:
-        raise SchemaValidationError(f"{path.name}: cannot read belt mesh ({exc})") from exc
+        raise SchemaValidationError(f"{path.name}: cannot read {name} mesh ({exc})") from exc
 
 
 # The OpenSCAD cylinders use $fn = 24. Use that polygon, including its flat edges.
@@ -174,7 +174,7 @@ def project_pads(slats: list[list[float]], rectangles: list[list[float]], x: flo
 
 def belt_preview(path: Path, height_mm: float, width_mm: float) -> dict[str, Any]:
     """Extract deployed top slats and project each pad at 1% steps across the available travel."""
-    vertices = _belt_vertices(path)
+    vertices = part_vertices(path, "belt")
     spans = []
     for a, b, c in zip(vertices, vertices, vertices, strict=True):
         if a[2] < height_mm or not a[2] == b[2] == c[2]:

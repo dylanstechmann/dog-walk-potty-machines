@@ -47,6 +47,7 @@ from dog_machines.schemas import (
     require_strict_int,
     validate_status_boundary,
 )
+from dog_machines.slot_depth import slot_depth_report
 from dog_machines.stl_to_glb import (
     GLB_MAGIC,
     GLB_VERSION,
@@ -311,10 +312,8 @@ def _compute_deck_fit(
             raise SchemaValidationError(f"{mid}: CTP-06 target disagrees with profile mass")
         clearance = next(p for p in templates[mid]["protocols"] if p["test_id"] == "CTP-02")
         metric = next(m for m in clearance["metrics"] if m["metric_id"] == "max_slat_gap_mm")
-        preview = belt_preview(
-            root / "godot" / "assets" / "models" / f"{mid}.glb",
-            profiles[mid]["sim_tuning"]["deck_surface_height_mm"], deck_w,
-        )
+        model = root / "godot" / "assets" / "models" / f"{mid}.glb"
+        preview = belt_preview(model, profiles[mid]["sim_tuning"]["deck_surface_height_mm"], deck_w)
         screen = opening_screen(preview, deck_w, metric["limit"])
         out[mid] = {
             "usable_deck_length_mm": deck_l,
@@ -333,6 +332,8 @@ def _compute_deck_fit(
             "opening_screen": screen,
             "gauge_approach": approach_report(preview, screen),
         }
+        if mid == "d02":
+            out[mid]["slot_depth"] = slot_depth_report(model, preview, screen)
     return out
 
 
@@ -849,6 +850,52 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
         "Only tip encounters with upper slat faces count. The approach stops at the plane even "
         "when there is room below. The preview excludes other components, insertion depth, tilt, "
         "compliance and manufacturing tolerances. Physical blade rejection remains unmeasured.",
+        "",
+        "### D02 slot depth",
+        "",
+        "With D02 and **Slots** selected, choose **Slot depth**. This starts with the blade row "
+        "centered when opened from **Plan**. Switch alignment or blade, pick a slot on the map "
+        "and drag **Lower gauge**. The cutaway exposes the modeled belt and frame under the tips.",
+        "",
+    ])
+    depth = fits["d02"]["slot_depth"]
+    ids = depth["profile_by_slot"]
+    lines.extend([
+        f"The selected tip stops at the {depth['slat_thickness_mm']:.1f} mm slat underside or the "
+        "first touch of any tip with the belt or frame. Depth is positive downward from the slat top. "
+        "A negative value means that the selected tip is still above it. Slot numbers run rear to "
+        "front, with three lanes per slat in order of increasing CAD Y.",
+        "",
+        "The table compares all three blade selections with the row centered. The last column "
+        "gives the first surface touched for the 4 mm selection.",
+        "",
+        "| Slot numbers | 3 mm depth | 3.5 mm depth | 4 mm depth | 4 mm selection |",
+        "|---|---:|---:|---:|---|",
+    ])
+    labels = {"slat": "Slat top", "frame": "Frame crossbar", "belt": "Belt roller"}
+    for index, group in enumerate(depth["profiles"]):
+        runs: list[list[int]] = []
+        for slot, profile in enumerate(ids, 1):
+            if profile == index:
+                if runs and runs[-1][1] == slot - 1:
+                    runs[-1][1] = slot
+                else:
+                    runs.append([slot, slot])
+        numbers = ", ".join(f"{a}–{b}" if a != b else str(a) for a, b in runs)
+        values = " | ".join(f"{case['depth_mm']:.3f} mm" for case in group["row"])
+        hits = group["row"][-1]["contacts"]
+        result = ", ".join(sorted({labels[h["surface"]] for h in hits})) or "Underside reached"
+        lines.append(f"| {numbers} | {values} | {result} |")
+    lines.extend([
+        "",
+        "The longer 3 mm blade reaches lower features first when the 4 mm blade is selected. "
+        "Centering the tip instead of the row makes the longer blade meet the slat top with the "
+        "selected tip still 12 mm above it. The [rig summary](../machines/ctp-test-rig-summary.json) "
+        "records both alignments for every slot. Decimal places reflect model coordinates.",
+        "",
+        "This comparison covers rigid blade tips on a stationary deck. It omits the handle, other "
+        "assemblies, motion, tilt, deflection and tolerances. Reaching the underside establishes "
+        "no physical clearance or probe result. Bench measurements remain blank.",
         "",
         "## 4. Protocol assignments",
         "",

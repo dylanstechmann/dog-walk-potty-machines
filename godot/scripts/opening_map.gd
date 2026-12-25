@@ -8,6 +8,9 @@ const GOLD := Color("ffce63")
 const SLAT := Color("426989")
 const BG := Color("0a111c")
 
+const SURFACES := {"belt": "Roller", "frame": "Frame", "limit": "Limit", "slat": "Slat"}
+const COLORS := {"belt": Color("ffb451"), "frame": Color("c9a0ff"), "limit": Color("53e3d3"), "slat": Color("ff876d")}
+
 var fit: Dictionary
 var selection: Dictionary
 
@@ -40,6 +43,29 @@ static func compare(rect: Rect2, blade: Array) -> String:
 	if margin < 0:
 		return "overlap"
 	return "touch" if margin == 0 else "clear"
+
+
+static func depth_case(selected: Dictionary, index: int, mode: String) -> Dictionary:
+	var data: Dictionary = selected["depth_data"]
+	var profile: int = data["profile_by_slot"][index]
+	return data["profiles"][profile][mode][selected["blade_index"]]
+
+
+static func surface(result: Dictionary) -> String:
+	return "limit" if result["contacts"].is_empty() else result["contacts"][0]["surface"]
+
+
+func slot_surface(index: int) -> String:
+	return surface(depth_case(selection, index, selection["approach"]["mode"]))
+
+
+func jump_to_surface(key: String) -> void:
+	var count: int = selection["group"].size()
+	for step in range(1, count + 1):
+		var index: int = (selection["index"] + step) % count
+		if slot_surface(index) == key:
+			picked.emit(index)
+			return
 
 
 func _init() -> void:
@@ -98,11 +124,12 @@ func _draw() -> void:
 	for slat in preview["slats_x_min_max_z_mm"]:
 		for r in preview["slat_top_rectangles_mm"]:
 			draw_rect(_project(Rect2(slat[0] + r[0], r[1], r[2] - r[0], r[3] - r[1])), SLAT)
-	for item in group:
-		var rect := _project(item["rect"])
+	var depth: bool = selection.get("approach", {}).has("depth_case")
+	for i in range(group.size()):
+		var rect := _project(group[i]["rect"])
 		if rect.size.x < 1:
 			rect = rect.grow_individual((1 - rect.size.x) / 2, 0, (1 - rect.size.x) / 2, 0)
-		draw_rect(rect, Color("112433"))
+		draw_rect(rect, COLORS[slot_surface(i)] if depth else Color("112433"))
 	var selected := _project(selection["rect"])
-	draw_rect(selected.grow(1), GOLD)
+	draw_rect(selected.grow(1), GOLD, not depth)
 	draw_circle(selected.get_center(), 6, GOLD, false, 1.5, true)

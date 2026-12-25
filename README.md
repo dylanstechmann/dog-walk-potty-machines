@@ -193,6 +193,18 @@ Press **2** then **T** and choose **CTP-02**. Leave **Slots** and **4.0 mm** sel
 
 The [agent-run comparison](docs/CTP_BENCH_TEST_RIG.md#stepped-gauge-approach) covers both alignments at 179 openings on D01–D05. The model stops on the first touch, including edge contact, or when the selected tip reaches the reference plane. Physical insertion, access around other components and rejection of the gauge remain unverified.
 
+## D02 slot depth (Wave 16)
+
+The 87 drainage slots have identical outlines. What sits beneath them changes how far the gauge can descend. With the row centered and the **4 mm** tip selected, the longer **3 mm** blade touches a roller under six slots and a frame crossbar under six more. The selected tip stops **5.194 mm** below the slat top at the front roller, **6.253 mm** at the rear roller, and **6 mm** over either crossbar. In the other 75 slots, the selected tip reaches the **14 mm** underside limit without any tip touching the belt or frame.
+
+| Slot 86 · front roller | Slot 5 · frame crossbar | Slot 44 · underside limit |
+|---|---|---|
+| [![Long tip touching the front roller](renders/godot_d02_depth_roller.png)](renders/godot_d02_depth_roller.png) | [![Long tip touching the frame crossbar](renders/godot_d02_depth_frame.png)](renders/godot_d02_depth_frame.png) | [![Selected tip at the dashed underside line](renders/godot_d02_depth_limit.png)](renders/godot_d02_depth_limit.png) |
+
+Press **2** then **T**, choose **CTP-02**, and open **Slot depth** from **Plan**. Click **Roller**, **Frame**, or **Limit** to jump to the next matching slot. Drag **Lower gauge** to replay the movement. The end view reports the selected tip’s depth. The inspector identifies the blade that touches first and the depth of that surface.
+
+The [agent-run sweep](docs/CTP_BENCH_TEST_RIG.md#d02-slot-depth) covers all three blade selections and both alignments on the stationary OpenSCAD model. The calculation checks rigid tip faces against the belt and frame. Handle and guard clearance, motion, tolerances and physical probe access remain unverified.
+
 ## Interactive Godot 4.7.2 Simulator
 
 Open [`godot/project.godot`](godot/project.godot) in **Godot 4.7+** and press **F5** (compiled `.glb` models from OpenSCAD—including all six `D01`–`D06` machines, `ctp_test_rig.glb`, and `printable_stls_kit.glb`—are tracked in `godot/assets/models/` and loaded directly at runtime via `GLTFDocument`, so the project works immediately after `git clone` with zero pre-cached `.godot/` files).

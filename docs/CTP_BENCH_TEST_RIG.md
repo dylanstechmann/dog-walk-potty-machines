@@ -120,6 +120,25 @@ On D02, compare the 4 mm blade at the same drainage slot in both alignments. Wit
 
 Only tip encounters with upper slat faces count. The approach stops at the plane even when there is room below. The preview excludes other components, insertion depth, tilt, compliance and manufacturing tolerances. Physical blade rejection remains unmeasured.
 
+### D02 slot depth
+
+With D02 and **Slots** selected, choose **Slot depth**. This starts with the blade row centered when opened from **Plan**. Switch alignment or blade, pick a slot on the map and drag **Lower gauge**. The cutaway exposes the modeled belt and frame under the tips.
+
+The selected tip stops at the 14.0 mm slat underside or the first touch of any tip with the belt or frame. Depth is positive downward from the slat top. A negative value means that the selected tip is still above it. Slot numbers run rear to front, with three lanes per slat in order of increasing CAD Y.
+
+The table compares all three blade selections with the row centered. The last column gives the first surface touched for the 4 mm selection.
+
+| Slot numbers | 3 mm depth | 3.5 mm depth | 4 mm depth | 4 mm selection |
+|---|---:|---:|---:|---|
+| 1–3 | 14.000 mm | 11.927 mm | 6.253 mm | Belt roller |
+| 4–6, 82–84 | 14.000 mm | 12.000 mm | 6.000 mm | Frame crossbar |
+| 7–81 | 14.000 mm | 14.000 mm | 14.000 mm | Underside reached |
+| 85–87 | 14.000 mm | 11.386 mm | 5.194 mm | Belt roller |
+
+The longer 3 mm blade reaches lower features first when the 4 mm blade is selected. Centering the tip instead of the row makes the longer blade meet the slat top with the selected tip still 12 mm above it. The [rig summary](../machines/ctp-test-rig-summary.json) records both alignments for every slot. Decimal places reflect model coordinates.
+
+This comparison covers rigid blade tips on a stationary deck. It omits the handle, other assemblies, motion, tilt, deflection and tolerances. Reaching the underside establishes no physical clearance or probe result. Bench measurements remain blank.
+
 ## 4. Protocol assignments
 
 Select a protocol in Godot to inspect its targets and assigned fixtures. All hardware remains unmeasured. A fixture assignment describes the intended comparison only.

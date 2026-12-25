@@ -57,7 +57,7 @@ The [rig summary](../machines/ctp-test-rig-summary.json) stores the combined per
 
 The [bench rig](CTP_BENCH_TEST_RIG.md#ctp-02-opening-comparison) stores the slot rectangles once per deck, with separate totals for gaps and slots by blade. Each centered tip has its thickness along X and its 18 mm span along Y. The comparison rounds dimensions to 0.001 mm before checking both axes. The smaller difference determines whether the outline clears both edges, touches an edge or overlaps material. A [CAD test](../tests/cad/test_ctp_test_rig.py) checks each tip against the exported gauge.
 
-[`opening_map.gd`](../godot/scripts/opening_map.gd) constructs the openings in deck coordinates from the catalog. The map selects the nearest center of the chosen type. The 3D locator uses the higher adjacent top and converts CAD coordinates to Godot meters. The [detail view](../godot/scripts/opening_detail.gd) draws the blade and opening at the same scale. The viewer hides the cradle and excludes it from ray picking until the selection clears. Headless tests compare the three outcome counts for each blade, deck and opening type with Python. There is no insertion model or link from the comparison to recorded bench measurements.
+[`opening_map.gd`](../godot/scripts/opening_map.gd) constructs the openings in deck coordinates from the catalog. The map selects the nearest center of the chosen type. The 3D locator uses the higher adjacent top and converts CAD coordinates to Godot meters. The [detail view](../godot/scripts/opening_detail.gd) draws the blade and opening at the same scale. The viewer hides the cradle and excludes it from ray picking until the selection clears. Headless tests compare the three outcome counts for each blade, deck and opening type with Python. The plan comparison only checks outlines. Bench measurements stay separate.
 
 ### Stepped gauge approach
 
@@ -65,9 +65,19 @@ The [bench rig](CTP_BENCH_TEST_RIG.md#ctp-02-opening-comparison) stores the slot
 
 The reference height is the higher of the adjacent slat tops for a gap and the surrounding slat top for a slot. For each slat rectangle that touches or overlaps a tip in plan, the selected blade’s height at that encounter equals `slat height − reference height + touching blade length − selected blade length`. The largest nonnegative height determines the first encounter on the way down. All blades tied at that height count. An empty list of touching blades distinguishes an unobstructed approach to the plane from a touch at zero height.
 
-The [rig summary](../machines/ctp-test-rig-summary.json) groups equal outcomes by deck, opening type, selected blade and alignment. [`gauge_approach.gd`](../godot/scripts/gauge_approach.gd) computes the stop from the individual slat rectangles. The slider moves the existing gauge mesh as one rigid body from 24 mm above the reference to that stop. A longer blade can extend below the reference plane over an opening. The comparison only considers the upper faces. It omits the underside, guards, handle clearance and material response.
+The [rig summary](../machines/ctp-test-rig-summary.json) groups equal outcomes by deck, opening type, selected blade and alignment. [`gauge_approach.gd`](../godot/scripts/gauge_approach.gd) computes the stop from the individual slat rectangles. The slider moves the existing gauge mesh as one rigid body from 24 mm above the reference to that stop. A longer blade can extend below the reference plane over an opening. The default approach only considers the upper faces. D02 also offers the slot depth view below.
 
 Headless verification checks the grouped outcomes across 1,074 approaches and the world positions of the three tip centers. It also checks the slider, the isolated belt view and the return to the original fixture layout.
+
+### D02 slot depth
+
+[The slot sweep](../src/dog_machines/slot_depth.py) reads the deployed D02 belt and frame triangles in CAD millimeters. A downward-facing horizontal surface shared by every slat sets the underside limit. Some end slats merge with the rollers, so only part of that plane needs to be exposed. The simulation stops when the selected tip reaches the underside or any tip touches a surface, whichever comes first.
+
+For each blade, the sweep clips nearby triangles to its closed rectangular footprint. Interpolating Z at each cut preserves sloping roller facets and partial crossbar overlaps. The highest remaining vertex gives the first surface under that blade, including edge contact. The selected tip’s depth at that instant is `slat top − surface height + selected blade length − touching blade length`. The smallest depth wins. Ties retain all contacts. A negative depth places the selected tip above the opening.
+
+The [generated summary](CTP_BENCH_TEST_RIG.md#d02-slot-depth) uses one index per slot into a table of distinct profiles. Each profile holds both alignments and all three selections. The map and slider use the same entry. The [section shader](../godot/scripts/slot_section.gdshader) clips the rendered belt and frame to a local slice behind the gauge back. This display setting leaves the collision geometry intact. The simulation excludes the handle, guards, other assemblies, tilt, movement of the belt and material deformation.
+
+[Dimensional tests](../tests/unit/test_slot_depth.py) independently evaluate the 24-sided roller profiles and crossbar extents. The [CAD test](../tests/cad/test_scad_d01_d03.py) reruns the sweep on a fresh export. Godot checks the transformed tip centers for all 522 choices, the map controls and the restoration of assembly materials.
 
 ### Rebuild
 

@@ -1015,6 +1015,76 @@ func _verify_approach(mid: String, fit: Dictionary) -> void:
 	print("%s · %d gauge approaches checked" % [mid.to_upper(), pairs])
 
 
+func _verify_slot_depth(fit: Dictionary) -> void:
+	var viewer = _main_node._test_rig
+	var hud = _main_node._hud
+	var host = _main_node._rigs["d02"]
+	var gauge: Node3D = viewer._fixtures["paw_pinch_go_nogo_gauge"]
+	var local_tips := [Vector3(-78, 1.5, -40), Vector3(-32, 1.75, -34), Vector3(14, 2, -28)]
+	var counts := {"limit": 0, "slat": 0, "frame": 0, "belt": 0}
+	var data: Dictionary = fit["slot_depth"]
+	hud._opening_kinds["slots"].pressed.emit()
+	hud._depth_button.pressed.emit()
+	_assert_true(viewer.depth_active() and viewer.opening["approach"]["mode"] == "row", "Depth from plan centers row")
+	_assert_true(host.slot_section_active() and host._parts["frame"].visible, "Cutaway shows the frame")
+	_assert_true(hud._surface_buttons["limit"].text == "Limit · 75", "Count the unobstructed 4 mm sweeps")
+	for outcome in ["belt", "frame", "limit"]:
+		hud._surface_buttons[outcome].pressed.emit()
+		var index: int = viewer.opening["index"]
+		_assert_true(hud._opening_map.slot_surface(index) == outcome, "Jump to next " + outcome)
+		_assert_true(index == {"belt": 84, "frame": 3, "limit": 6}[outcome], "Jump wraps to rear")
+	var key := InputEventKey.new()
+	key.pressed = true
+	key.keycode = KEY_BRACKETLEFT
+	_main_node._unhandled_key_input(key)
+	_assert_true(viewer.depth_active() and viewer.opening["index"] == 5, "Bracket moves from limit to crossbar")
+	for part in ["belt", "frame"]:
+		var paint: ShaderMaterial = host._section_materials[part]
+		_assert_true(absf(paint.get_shader_parameter("cut_x") + 0.4269) < 0.000001, "Section follows slot")
+		_assert_true(paint.get_shader_parameter("is_frame") == (part == "frame"), "Color each assembly separately")
+	for mode in ["tip", "row"]:
+		hud._gauge_buttons[mode].pressed.emit()
+		for b in range(3):
+			hud._blade_buttons[b].pressed.emit()
+			for i in range(87):
+				hud._opening_map.picked.emit(i)
+				var state: Dictionary = viewer.opening["approach"]
+				var result: Dictionary = data["profiles"][int(data["profile_by_slot"][i])][mode][b]
+				var surface: String = hud._opening_map.slot_surface(i)
+				counts[surface] += 1
+				_assert_true(state["depth_case"] == result and hud._surface_buttons[surface].visible, "Slot selection and map agree")
+				var selected: Vector3 = gauge.transform * (local_tips[b] * 0.001) * 1000
+				var center: Vector2 = viewer.opening["rect"].get_center()
+				var shift := 0 if mode == "tip" else (b - 1) * 46
+				var expected := Vector3(center.x, 260 - result["depth_mm"], -center.y - shift)
+				_assert_true(selected.distance_to(expected) < 0.001, "Selected tip follows signed depth")
+				for hit in result["contacts"]:
+					var k := roundi((hit["blade_mm"] - 3) * 2)
+					var tip: Vector3 = gauge.transform * (local_tips[k] * 0.001) * 1000
+					_assert_true(absf(tip.y - (260 - hit["surface_depth_mm"])) < 0.001, "First touch on " + surface)
+					_assert_true(state["touching"].has(hit["blade_mm"]), "Highlight contacting blade")
+	_assert_true(counts == {"limit": 312, "slat": 174, "frame": 18, "belt": 18}, "All 522 rigid sweeps")
+	hud._gauge_slider.value = 50
+	var halfway: float = viewer.opening["approach"]["above"]
+	_assert_true(absf(halfway - (24.0 - 5.194) / 2) < 0.001, "Slider interpolates to front roller")
+	hud._depth_button.pressed.emit()
+	_assert_true(not host.slot_section_active() and not host._parts["frame"].visible, "Restore belt-only view")
+	_assert_true(viewer.opening["approach"]["stop"] == 0 and hud._gauge_slider.value == 50, "Restore surface stop at same progress")
+	hud._depth_button.pressed.emit()
+	hud._opening_kinds["gaps"].pressed.emit()
+	_assert_true(not hud._depth_button.visible and not viewer.depth_active(), "No slot depth on gaps")
+	_assert_true(host.belt_isolated and not host.slot_section_active(), "Gap view clears the section")
+	hud._gauge_slider.value = 100
+	hud._opening_kinds["slots"].pressed.emit()
+	hud._depth_button.pressed.emit()
+	hud._gauge_buttons["plan"].pressed.emit()
+	for part in ["belt", "frame"]:
+		for mesh in host._orig_part_mats[part]:
+			_assert_true(mesh.material_override == null, "Restore " + part + " materials")
+	_assert_true(not host.belt_isolated and host._parts["frame"].visible, "Leave section via plan")
+	print("D02 · 522 slot depth sweeps checked")
+
+
 func _verify_openings(mid: String, fit: Dictionary) -> void:
 	var hud = _main_node._hud
 	var viewer = _main_node._test_rig
@@ -1085,6 +1155,9 @@ func _verify_openings(mid: String, fit: Dictionary) -> void:
 			_assert_true(absf(widest - 14.7) < 0.001, "Slot widths independent of gap limit")
 	_assert_true(viewer.protocol_index == 1 and hud._rig_blocked == (mid == "d04"), "Inspection preserves protocol and proof warning")
 	_verify_approach(mid, fit)
+	_assert_true(hud._depth_button.visible == (mid == "d02"), "Depth only on D02 slots")
+	if mid == "d02":
+		_verify_slot_depth(fit)
 	hud._rig_fixture_buttons["paw_pinch_go_nogo_gauge"].pressed.emit()
 	_assert_true(hud._opening_detail.visible and viewer.protocol_index == -1, "Gauge inspection shares opening controls")
 	hud._gauge_buttons["tip"].pressed.emit()
@@ -1154,7 +1227,9 @@ func _verify_residential_rig() -> void:
 	hud._rig_layout_buttons["d02_overlay"].pressed.emit()
 	_assert_true(viewer.opening["kind"] == "slots", "New deck refreshes the map")
 	hud._gauge_buttons["row"].pressed.emit()
+	hud._depth_button.pressed.emit()
 	hud._rig_layout_buttons["d04_overlay"].pressed.emit()
+	_assert_true(not _main_node._rigs["d02"].slot_section_active() and not hud._depth_button.visible, "Deck switch clears cutaway")
 	_assert_true(not viewer.approaching() and not _main_node._rigs["d02"].belt_isolated, "Changing decks clears approach")
 	_assert_true(viewer.opening["kind"] == "gaps" and hud._rig_blocked, "No stale slots on D04")
 	hud._rig_layout_buttons["standalone"].pressed.emit()
@@ -1171,7 +1246,7 @@ func _verify_residential_rig() -> void:
 
 func _finish() -> void:
 	if _failures.is_empty():
-		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures, 505 cradle positions, 537 opening and blade pairs, 1074 gauge approaches, 30 protocol assignments + 20 FDM printables bound, all 22 HIL scenarios, D06 shutter, 5/5 Residential Build Guides, D04 LOUV1, D03 fold/STOW1, Print Kit & ray-pick assertions passed.")
+		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures, 505 cradle positions, 537 opening and blade pairs, 1074 gauge approaches, 522 slot depth sweeps, 30 protocol assignments + 20 FDM printables bound, all 22 HIL scenarios, D06 shutter, 5/5 Residential Build Guides, D04 LOUV1, D03 fold/STOW1, Print Kit & ray-pick assertions passed.")
 		quit(0)
 	else:
 		printerr("GODOT HEADLESS VERIFY FAILED (%d failures)" % _failures.size())

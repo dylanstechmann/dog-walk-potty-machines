@@ -5197,6 +5197,322 @@
               ]
             }
           ]
+        },
+        "slot_depth": {
+          "slat_thickness_mm": 14.0,
+          "profiles": [
+            {
+              "tip": [
+                {
+                  "depth_mm": 12.0,
+                  "contacts": [
+                    {
+                      "blade_mm": 4.0,
+                      "surface": "slat",
+                      "surface_depth_mm": 0.0
+                    }
+                  ]
+                },
+                {
+                  "depth_mm": 11.927,
+                  "contacts": [
+                    {
+                      "blade_mm": 3.0,
+                      "surface": "belt",
+                      "surface_depth_mm": 17.927
+                    }
+                  ]
+                },
+                {
+                  "depth_mm": -12.0,
+                  "contacts": [
+                    {
+                      "blade_mm": 3.0,
+                      "surface": "slat",
+                      "surface_depth_mm": 0.0
+                    }
+                  ]
+                }
+              ],
+              "row": [
+                {
+                  "depth_mm": 14.0,
+                  "contacts": []
+                },
+                {
+                  "depth_mm": 11.927,
+                  "contacts": [
+                    {
+                      "blade_mm": 3.0,
+                      "surface": "belt",
+                      "surface_depth_mm": 17.927
+                    }
+                  ]
+                },
+                {
+                  "depth_mm": 6.253,
+                  "contacts": [
+                    {
+                      "blade_mm": 3.0,
+                      "surface": "belt",
+                      "surface_depth_mm": 18.253
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tip": [
+                {
+                  "depth_mm": 12.0,
+                  "contacts": [
+                    {
+                      "blade_mm": 4.0,
+                      "surface": "slat",
+                      "surface_depth_mm": 0.0
+                    }
+                  ]
+                },
+                {
+                  "depth_mm": 12.0,
+                  "contacts": [
+                    {
+                      "blade_mm": 3.0,
+                      "surface": "frame",
+                      "surface_depth_mm": 18.0
+                    }
+                  ]
+                },
+                {
+                  "depth_mm": -12.0,
+                  "contacts": [
+                    {
+                      "blade_mm": 3.0,
+                      "surface": "slat",
+                      "surface_depth_mm": 0.0
+                    }
+                  ]
+                }
+              ],
+              "row": [
+                {
+                  "depth_mm": 14.0,
+                  "contacts": []
+                },
+                {
+                  "depth_mm": 12.0,
+                  "contacts": [
+                    {
+                      "blade_mm": 3.0,
+                      "surface": "frame",
+                      "surface_depth_mm": 18.0
+                    }
+                  ]
+                },
+                {
+                  "depth_mm": 6.0,
+                  "contacts": [
+                    {
+                      "blade_mm": 3.0,
+                      "surface": "frame",
+                      "surface_depth_mm": 18.0
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tip": [
+                {
+                  "depth_mm": 12.0,
+                  "contacts": [
+                    {
+                      "blade_mm": 4.0,
+                      "surface": "slat",
+                      "surface_depth_mm": 0.0
+                    }
+                  ]
+                },
+                {
+                  "depth_mm": 14.0,
+                  "contacts": []
+                },
+                {
+                  "depth_mm": -12.0,
+                  "contacts": [
+                    {
+                      "blade_mm": 3.0,
+                      "surface": "slat",
+                      "surface_depth_mm": 0.0
+                    }
+                  ]
+                }
+              ],
+              "row": [
+                {
+                  "depth_mm": 14.0,
+                  "contacts": []
+                },
+                {
+                  "depth_mm": 14.0,
+                  "contacts": []
+                },
+                {
+                  "depth_mm": 14.0,
+                  "contacts": []
+                }
+              ]
+            },
+            {
+              "tip": [
+                {
+                  "depth_mm": 12.0,
+                  "contacts": [
+                    {
+                      "blade_mm": 4.0,
+                      "surface": "slat",
+                      "surface_depth_mm": 0.0
+                    }
+                  ]
+                },
+                {
+                  "depth_mm": 11.386,
+                  "contacts": [
+                    {
+                      "blade_mm": 3.0,
+                      "surface": "belt",
+                      "surface_depth_mm": 17.386
+                    }
+                  ]
+                },
+                {
+                  "depth_mm": -12.0,
+                  "contacts": [
+                    {
+                      "blade_mm": 3.0,
+                      "surface": "slat",
+                      "surface_depth_mm": 0.0
+                    }
+                  ]
+                }
+              ],
+              "row": [
+                {
+                  "depth_mm": 14.0,
+                  "contacts": []
+                },
+                {
+                  "depth_mm": 11.386,
+                  "contacts": [
+                    {
+                      "blade_mm": 3.0,
+                      "surface": "belt",
+                      "surface_depth_mm": 17.386
+                    }
+                  ]
+                },
+                {
+                  "depth_mm": 5.194,
+                  "contacts": [
+                    {
+                      "blade_mm": 3.0,
+                      "surface": "belt",
+                      "surface_depth_mm": 17.194
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "profile_by_slot": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            1,
+            1,
+            1,
+            3,
+            3,
+            3
+          ]
         }
       },
       "d03": {

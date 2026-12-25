@@ -64,6 +64,9 @@ var _opening_map: OpeningMap
 var _opening_detail: OpeningDetail
 var _gauge_modes: HBoxContainer
 var _gauge_buttons: Dictionary = {}
+var _depth_button: Button
+var _depth_jumps: HBoxContainer
+var _surface_buttons: Dictionary = {}
 var _gauge_box: VBoxContainer
 var _gauge_diagram: GaugeApproach
 var _gauge_slider: HSlider
@@ -663,9 +666,22 @@ func _build_gauge_controls(parent: VBoxContainer) -> void:
 		button.pressed.connect(func(): gauge_mode_selected.emit(mode))
 		_gauge_modes.add_child(button)
 		_gauge_buttons[mode] = button
+	_depth_button = _picker_button("Slot depth")
+	_depth_button.visible = false
+	_depth_button.pressed.connect(func(): gauge_mode_selected.emit("depth"))
+	parent.add_child(_depth_button)
 	_gauge_box = VBoxContainer.new()
 	_gauge_box.visible = false
 	parent.add_child(_gauge_box)
+	_depth_jumps = HBoxContainer.new()
+	_gauge_box.add_child(_depth_jumps)
+	for key in OpeningMap.SURFACES:
+		var jump := _picker_button("")
+		jump.add_theme_color_override("font_color", OpeningMap.COLORS[key])
+		jump.tooltip_text = "Jump to the next slot with this result"
+		jump.pressed.connect(func(): _opening_map.jump_to_surface(key))
+		_depth_jumps.add_child(jump)
+		_surface_buttons[key] = jump
 	_gauge_diagram = GaugeApproach.new()
 	_gauge_box.add_child(_gauge_diagram)
 	_gauge_caption = _section_hdr("")
@@ -710,6 +726,18 @@ func _show_opening(fit: Dictionary, opening: Dictionary) -> void:
 	var screen: Dictionary = fit["opening_screen"]
 	_opening_map.show_selection(fit, opening)
 	var mode: String = opening.get("approach", {}).get("mode", "plan")
+	var depth: bool = opening.get("approach", {}).has("depth_case")
+	_depth_button.text = "Return to slat top" if depth else "Slot depth"
+	_depth_jumps.visible = depth
+	if depth:
+		var counts := {}
+		for i in range(opening["group"].size()):
+			var key := _opening_map.slot_surface(i)
+			counts[key] = counts.get(key, 0) + 1
+		for key in _surface_buttons:
+			var button: Button = _surface_buttons[key]
+			button.visible = counts.has(key)
+			button.text = "%s · %d" % [OpeningMap.SURFACES[key], counts.get(key, 0)]
 	for key in _gauge_buttons:
 		_gauge_buttons[key].disabled = key == mode
 	if mode == "plan":
@@ -733,6 +761,9 @@ func _show_opening(fit: Dictionary, opening: Dictionary) -> void:
 		note += "   ·   Step %.2f mm" % opening["step"]
 	else:
 		note += "   ·   Internal slot"
+	if depth:
+		_rig_note.text = note + "\nDashed line   ·   %.1f mm underside limit" % opening["depth_data"]["slat_thickness_mm"]
+		return
 	_rig_note.text = note + ("\nPlan only. Probe access is unverified." if mode == "plan" else "\nSlat tops only. No insertion test.")
 
 
@@ -885,6 +916,7 @@ func sync_controls(
 		_rig_profile.visible = false
 		_opening_detail.visible = false
 		_gauge_modes.visible = false
+		_depth_button.visible = false
 		_gauge_box.visible = false
 		_rig_note.visible = false
 	if _hil_panel_box != null:
@@ -1006,6 +1038,7 @@ func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, p
 	_rig_profile.visible = _cradle_controls.visible
 	_opening_controls.visible = inspecting
 	_gauge_modes.visible = inspecting
+	_depth_button.visible = inspecting and opening.has("depth_data")
 	_gauge_box.visible = inspecting and opening.has("approach")
 	_opening_detail.visible = inspecting and not _gauge_box.visible
 	_rig_note.visible = overlay
@@ -1030,7 +1063,17 @@ func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, p
 	_inspector_clear_btn.visible = not info.is_empty() or index >= 0
 	var rows: Array = data["ctp_protocol_matrix"]
 	var lines: Array[String] = []
-	if _gauge_box.visible:
+	if _gauge_box.visible and _depth_jumps.visible:
+		_inspector_title.text = "%s   ·   Slot %d   ·   %.1f mm tip" % [mid.to_upper(), opening["index"] + 1, opening["blade"][0]]
+		var result: Dictionary = opening["approach"]["depth_case"]
+		if result["contacts"].is_empty():
+			lines.append("All three tips clear the belt and frame until the selected tip reaches the underside limit.")
+		for hit in result["contacts"]:
+			var surface: String = {"belt": "roller", "frame": "frame crossbar", "slat": "slat top"}[hit["surface"]]
+			var location := "" if hit["surface"] == "slat" else ", %.3f mm below the slat top" % hit["surface_depth_mm"]
+			lines.append("First touch   ·   %.1f mm blade on the %s%s." % [hit["blade_mm"], surface, location])
+		lines.append("Static model of blade tips only. Handle and guards excluded. Hardware unmeasured.")
+	elif _gauge_box.visible:
 		_inspector_title.text = "%s   ·   CTP-02 gauge approach" % mid.to_upper()
 		var target: float = opening["blade"][0]
 		lines.append("Selected tip   %.1f mm    ·    %s %d" % [

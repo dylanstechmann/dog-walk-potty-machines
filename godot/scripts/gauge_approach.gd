@@ -1,5 +1,5 @@
 extends Control
-## Rigid vertical approach to the upper slat faces, with the three blades sharing one back.
+## Rigid vertical approach to the upper slat faces or through a D02 slot, with the three blades sharing one back.
 
 const Map := preload("res://scripts/opening_map.gd")
 const SELECTED := Color("53e3d3")
@@ -8,7 +8,7 @@ const CONTACT := Color("ff876d")
 var opening: Dictionary
 
 
-static func solve(preview: Dictionary, geometry: Dictionary, blades: Array, selected: Dictionary, mode: String) -> Dictionary:
+static func solve(preview: Dictionary, geometry: Dictionary, blades: Array, selected: Dictionary, mode: String, depth: bool = false) -> Dictionary:
 	var rect: Rect2 = selected["rect"]
 	var center := rect.get_center()
 	var index: int = selected["blade_index"]
@@ -16,8 +16,20 @@ static func solve(preview: Dictionary, geometry: Dictionary, blades: Array, sele
 	var axes: Array = geometry["blade_centers_x_mm"]
 	var anchor: float = axes[index] if mode == "tip" else (axes[0] + axes[-1]) / 2.0
 	var back: float = center.x + blades[index][0] / 2.0
-	var stop := 0.0
+	var state := {
+		"mode": mode, "back": back, "anchor": anchor, "blades": blades, "geometry": geometry,
+	}
 	var touching := []
+	if depth:
+		var result := Map.depth_case(selected, selected["index"], mode)
+		for hit in result["contacts"]:
+			if not touching.has(hit["blade_mm"]):
+				touching.append(hit["blade_mm"])
+		state["depth_case"] = result
+		state["stop"] = -float(result["depth_mm"])
+		state["touching"] = touching
+		return state
+	var stop := 0.0
 	for i in range(blades.size()):
 		var y: float = center.y + axes[i] - anchor
 		var half: float = blades[i][1] / 2.0
@@ -38,10 +50,9 @@ static func solve(preview: Dictionary, geometry: Dictionary, blades: Array, sele
 				if not touching.has(blades[i][0]):
 					touching.append(blades[i][0])
 				break
-	return {
-		"mode": mode, "stop": stop, "touching": touching, "back": back, "anchor": anchor,
-		"blades": blades, "geometry": geometry,
-	}
+	state["stop"] = stop
+	state["touching"] = touching
+	return state
 
 
 func _init() -> void:
@@ -69,18 +80,23 @@ func _draw() -> void:
 	var rect: Rect2 = opening["rect"]
 	var offset: float = axes[selected] - state["anchor"]
 	var mid := size.x * 0.5
-	var plane := 119.0
-	var scale_mm := minf(1.15, (size.x - 20) / 224.0)
+	var depth := state.has("depth_case")
+	var plane := 104.0 if depth else 119.0
+	var scale_mm := minf(0.88 if depth else 1.15, (size.x - 20) / 224.0)
 	var shoulder: float = plane - (state["above"] + lengths[selected]) * scale_mm
 	draw_rect(Rect2(Vector2.ZERO, size), Map.BG)
-	_text(mid, 16, "BLADE ROW    /    End view", Map.INK, size.x)
+	_text(mid, 16, "SLOT DEPTH    /    End view" if depth else "BLADE ROW    /    End view", Map.INK, size.x)
 	# Gold marks the reference plane. For a slot show the two ends of its opening.
 	draw_line(Vector2(10, plane), Vector2(size.x - 10, plane), Map.GOLD, 1.5)
 	if opening["kind"] == "slots":
 		var w := rect.size.y * scale_mm
 		draw_rect(Rect2(mid - w / 2, plane - 1, w, 3), Map.BG)
+		var bottom := plane + 7
+		if depth:
+			bottom = plane + opening["depth_data"]["slat_thickness_mm"] * scale_mm
+			draw_dashed_line(Vector2(10, bottom), Vector2(size.x - 10, bottom), Map.GOLD, 1, 4)
 		for edge in [mid - w / 2, mid + w / 2]:
-			draw_line(Vector2(edge, plane), Vector2(edge, plane + 7), Map.GOLD, 2)
+			draw_line(Vector2(edge, plane), Vector2(edge, bottom), Map.GOLD, 2)
 	var left: float = mid + (axes[0] - state["anchor"]) * scale_mm
 	var right: float = mid + (axes[-1] - state["anchor"]) * scale_mm
 	draw_rect(Rect2(left - 14, shoulder - 6, right - left + 28, 6), Map.SLAT)
@@ -88,6 +104,11 @@ func _draw() -> void:
 	for i in range(blades.size()):
 		var x: float = mid + (axes[i] - state["anchor"]) * scale_mm
 		var w: float = blades[i][1] * scale_mm
+		if depth:
+			for hit in state["depth_case"]["contacts"]:
+				if hit["blade_mm"] == blades[i][0]:
+					var y: float = plane + hit["surface_depth_mm"] * scale_mm
+					draw_line(Vector2(x - 14, y), Vector2(x + 14, y), Map.COLORS[hit["surface"]], 3)
 		var touched: bool = at_end and state["touching"].has(blades[i][0])
 		var tint := CONTACT if touched else (SELECTED if i == selected else Map.INK)
 		var h: float = lengths[i] * scale_mm
@@ -95,6 +116,16 @@ func _draw() -> void:
 		_text(x, shoulder - 10, "%.1f" % blades[i][0], tint, 38)
 		if touched:
 			draw_circle(Vector2(x, shoulder + h), 4, CONTACT)
+	if depth:
+		var status := "Lowering through slot" if state["above"] < 0 else "Approaching slat top"
+		if at_end:
+			status = "Underside limit reached"
+			if not state["touching"].is_empty():
+				var surface: String = Map.SURFACES[Map.surface(state["depth_case"])]
+				status = "%.1f mm blade touches %s" % [state["touching"][0], surface.to_lower()] if state["touching"].size() == 1 else "Multiple blades touch together"
+		_text(mid, 148, status, CONTACT if at_end and not state["touching"].is_empty() else Map.INK, size.x)
+		_text(mid, 166, "Selected tip   ·   %.3f mm %s" % [absf(state["above"]), "above" if state["above"] > 0 else "deep"], SELECTED, size.x)
+		return
 	var status := "Approaching the slat tops"
 	if at_end:
 		status = "Plane reached without touch"

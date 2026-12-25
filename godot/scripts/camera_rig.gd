@@ -61,12 +61,12 @@ func focus_showroom(snap: bool = false) -> void:
 		snap_to_target()
 
 
-func focus_gauge(point: Vector3, snap: bool = false) -> void:
+func focus_gauge(point: Vector3, snap: bool = false, section: bool = false) -> void:
 	_shutter_view = false
 	_gauge_view = true
 	_target_pos = point
-	_target_yaw = 0.36
-	_target_pitch = 0.42
+	_target_yaw = 0.22 if section else 0.36
+	_target_pitch = 0.125 if section else 0.42
 	_target_distance = 0.34
 	if snap:
 		snap_to_target()

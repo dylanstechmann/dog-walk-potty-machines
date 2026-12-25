@@ -345,7 +345,15 @@ func approaching() -> bool:
 	return opening.has("approach")
 
 
+func depth_active() -> bool:
+	return approaching() and opening["approach"].has("depth_case")
+
+
 func set_gauge_mode(mode: String) -> void:
+	var depth := depth_active()
+	if mode == "depth" and opening.has("depth_data"):
+		depth = not depth
+		mode = opening.get("approach", {}).get("mode", "row")
 	if opening.is_empty() or mode not in ["plan", "tip", "row"]:
 		return
 	var active := mode != "plan"
@@ -357,17 +365,17 @@ func set_gauge_mode(mode: String) -> void:
 	for part in _fixtures:
 		_fixtures[part].visible = part == GAUGE if active else part != FIXTURE_ORDER[0]
 	if active:
-		_refresh_approach(mode, opening.get("approach", {}).get("progress", 100))
+		_refresh_approach(mode, opening.get("approach", {}).get("progress", 100), depth)
 	else:
 		opening.erase("approach")
 		_fixtures[GAUGE].basis = Basis.IDENTITY
 		_apply_layout()
 
 
-func _refresh_approach(mode: String, progress: int) -> void:
+func _refresh_approach(mode: String, progress: int, depth: bool) -> void:
 	var fit: Dictionary = rig_data["deck_fit_verification"][host_id()]
 	opening["approach"] = GaugeApproach.solve(
-		fit["preview"], rig_data["gauge_geometry"], rig_data["gauge_blades_mm"], opening, mode
+		fit["preview"], rig_data["gauge_geometry"], rig_data["gauge_blades_mm"], opening, mode, depth
 	)
 	set_gauge_progress(progress)
 
@@ -385,7 +393,7 @@ func gauge_focus() -> Vector3:
 	var center: Vector2 = opening["rect"].get_center()
 	var state: Dictionary = opening["approach"]
 	var middle: float = state["geometry"]["blade_centers_x_mm"][1]
-	return Vector3(center.x, opening["height"] + 40, -center.y + state["anchor"] - middle) * 0.001
+	return Vector3(center.x, opening["height"] + (25 if depth_active() else 40), -center.y + state["anchor"] - middle) * 0.001
 
 
 func _place_gauge() -> void:
@@ -451,8 +459,11 @@ func select_opening(kind: String, index: int, blade_index: int) -> void:
 		"kind": kind, "index": index, "group": group, "rect": rect, "step": item["step"],
 		"blade_index": blade_index, "blade": blade, "relation": OpeningMap.compare(rect, blade),
 	}
+	var fit: Dictionary = rig_data["deck_fit_verification"][host_id()]
+	if kind == "slots" and fit.has("slot_depth"):
+		opening["depth_data"] = fit["slot_depth"]
 	if not previous.is_empty():
-		_refresh_approach(previous["mode"], previous["progress"])
+		_refresh_approach(previous["mode"], previous["progress"], previous.has("depth_case") and opening.has("depth_data"))
 	var center := rect.get_center()
 	_locator.position = Vector3(center.x, item["height"], -center.y) * 0.001
 	(_locator.mesh as BoxMesh).size = Vector3(rect.size.x, 4, rect.size.y) * 0.001
