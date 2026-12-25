@@ -36,3 +36,19 @@ PYTHONPATH=src python3 -m dog_machines.home_fit
 PYTHONPATH=src python3 -m dog_machines.safety_hil --check
 PYTHONPATH=src python3 -m dog_machines.home_fit --check
 ```
+
+## 3. Residential bench previews
+
+[`cradle_fit.py`](../src/dog_machines/cradle_fit.py) reads the deployed belt from each D01–D05 GLB using this project's unindexed triangle format. It restores the pivot, converts the vertices back to OpenSCAD millimeters and merges upper horizontal triangles into longitudinal slat intervals. For each of three positions, it finds the highest slat beneath each pair of pads and sets the level cradle base to the higher peak. The [rig guide](CTP_BENCH_TEST_RIG.md) documents the projection limits. CAD tests repeat the calculation on fresh OpenSCAD exports and check the four circular pad locations.
+
+[`test_rig.py`](../src/dog_machines/test_rig.py) joins these positions to validated residential intake templates by machine and protocol ID. The report keeps the profile footprint screen, clamp fit, proof ballast margin and contact status separate. A missing clamp assessment appears as `null`. [`build_manual.py`](../src/dog_machines/build_manual.py) uses the same fixture assignments. For D04 the 72 kg target stays in the template, while the standard cradle is excluded from CTP-06. The intake grader checks the reported metrics independently of kit selection.
+
+[`home_fit.py`](../src/dog_machines/home_fit.py) validates the rig summary before exporting the catalog. [`test_rig_viewer.gd`](../godot/scripts/test_rig_viewer.gd) and [`cradle_profile.gd`](../godot/scripts/cradle_profile.gd) use the same position record for the 3D view and the side profile. The overlay locks the host in its deployed, assembled pose. Only the empty cradle moves between positions. The other fixtures stay beside the host.
+
+After updating the tracked machine meshes or residential intake templates, refresh the dependent files from the repository root.
+
+```bash
+PYTHONPATH=src python3 -m dog_machines.test_rig --build
+PYTHONPATH=src python3 -m dog_machines.build_manual --build
+PYTHONPATH=src python3 -m dog_machines.home_fit
+```

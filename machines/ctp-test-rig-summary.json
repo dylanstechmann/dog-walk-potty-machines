@@ -42,6 +42,141 @@
     "interference_count": 0
   },
   "deck_fit_verification": {
+    "d01": {
+      "usable_deck_length_mm": 1320.0,
+      "usable_deck_width_mm": 560.0,
+      "cradle_footprint_mm": [
+        420.0,
+        360.0
+      ],
+      "width_clearance_mm": 200.0,
+      "length_clearance_mm": 900.0,
+      "stanchion_size_mm": null,
+      "uses_4mm_shim": null,
+      "timer_clamp_fit": null,
+      "fit_pass": true,
+      "proof_target_kg": 67.5,
+      "proof_margin_kg": 0.0,
+      "proof_within_capacity": true,
+      "preview": {
+        "slat_span_mm": 752.5,
+        "slats_x_min_max_z_mm": [
+          [
+            -166.25,
+            -127.75,
+            220.0
+          ],
+          [
+            -124.25,
+            -85.75,
+            220.0
+          ],
+          [
+            -82.25,
+            -43.75,
+            220.0
+          ],
+          [
+            -40.25,
+            -1.75,
+            220.0
+          ],
+          [
+            1.75,
+            40.25,
+            220.0
+          ],
+          [
+            43.75,
+            82.25,
+            220.0
+          ],
+          [
+            85.75,
+            124.25,
+            220.0
+          ],
+          [
+            127.75,
+            166.25,
+            220.0
+          ],
+          [
+            169.75,
+            208.25,
+            220.0
+          ],
+          [
+            211.75,
+            250.25,
+            220.0
+          ],
+          [
+            253.75,
+            292.25,
+            220.057
+          ],
+          [
+            295.75,
+            334.25,
+            220.534
+          ],
+          [
+            337.75,
+            376.25,
+            221.493
+          ],
+          [
+            379.75,
+            418.25,
+            222.934
+          ],
+          [
+            421.75,
+            460.25,
+            224.857
+          ],
+          [
+            463.75,
+            502.25,
+            227.263
+          ],
+          [
+            505.75,
+            544.25,
+            230.151
+          ],
+          [
+            547.75,
+            586.25,
+            233.521
+          ]
+        ],
+        "pad_offset_x_mm": 180.0,
+        "pad_radius_mm": 30.0,
+        "poses": {
+          "rear": {
+            "center_x_mm": 77.0,
+            "base_z_mm": 220.057,
+            "rear_gap_mm": 0.057,
+            "front_gap_mm": 0.0
+          },
+          "center": {
+            "center_x_mm": 210.0,
+            "base_z_mm": 222.934,
+            "rear_gap_mm": 2.934,
+            "front_gap_mm": 0.0
+          },
+          "front": {
+            "center_x_mm": 343.0,
+            "base_z_mm": 233.521,
+            "rear_gap_mm": 13.521,
+            "front_gap_mm": 0.0
+          }
+        },
+        "contact_verified": false
+      }
+    },
     "d02": {
       "usable_deck_length_mm": 1190.0,
       "usable_deck_width_mm": 560.0,
@@ -54,7 +189,433 @@
       "stanchion_size_mm": 28.0,
       "uses_4mm_shim": true,
       "timer_clamp_fit": true,
-      "fit_pass": true
+      "fit_pass": true,
+      "proof_target_kg": 67.5,
+      "proof_margin_kg": 0.0,
+      "proof_within_capacity": true,
+      "preview": {
+        "slat_span_mm": 1099.0,
+        "slats_x_min_max_z_mm": [
+          [
+            -484.5,
+            -449.5,
+            260.0
+          ],
+          [
+            -446.5,
+            -411.5,
+            260.0
+          ],
+          [
+            -408.5,
+            -373.5,
+            260.0
+          ],
+          [
+            -370.5,
+            -335.5,
+            260.0
+          ],
+          [
+            -332.5,
+            -297.5,
+            260.0
+          ],
+          [
+            -294.5,
+            -259.5,
+            260.0
+          ],
+          [
+            -256.5,
+            -221.5,
+            260.0
+          ],
+          [
+            -218.5,
+            -183.5,
+            260.0
+          ],
+          [
+            -180.5,
+            -145.5,
+            260.0
+          ],
+          [
+            -142.5,
+            -107.5,
+            260.0
+          ],
+          [
+            -104.5,
+            -69.5,
+            260.0
+          ],
+          [
+            -66.5,
+            -31.5,
+            260.0
+          ],
+          [
+            -28.5,
+            6.5,
+            260.0
+          ],
+          [
+            9.5,
+            44.5,
+            260.0
+          ],
+          [
+            47.5,
+            82.5,
+            260.0
+          ],
+          [
+            85.5,
+            120.5,
+            260.0
+          ],
+          [
+            123.5,
+            158.5,
+            260.0
+          ],
+          [
+            161.5,
+            196.5,
+            260.0
+          ],
+          [
+            199.5,
+            234.5,
+            260.0
+          ],
+          [
+            237.5,
+            272.5,
+            260.0
+          ],
+          [
+            275.5,
+            310.5,
+            260.0
+          ],
+          [
+            313.5,
+            348.5,
+            260.0
+          ],
+          [
+            351.5,
+            386.5,
+            260.0
+          ],
+          [
+            389.5,
+            424.5,
+            260.0
+          ],
+          [
+            427.5,
+            462.5,
+            260.0
+          ],
+          [
+            465.5,
+            500.5,
+            260.0
+          ],
+          [
+            503.5,
+            538.5,
+            260.0
+          ],
+          [
+            541.5,
+            576.5,
+            260.0
+          ],
+          [
+            579.5,
+            614.5,
+            260.0
+          ]
+        ],
+        "pad_offset_x_mm": 180.0,
+        "pad_radius_mm": 30.0,
+        "poses": {
+          "rear": {
+            "center_x_mm": -206.6,
+            "base_z_mm": 260.0,
+            "rear_gap_mm": 0.0,
+            "front_gap_mm": 0.0
+          },
+          "center": {
+            "center_x_mm": 65.0,
+            "base_z_mm": 260.0,
+            "rear_gap_mm": 0.0,
+            "front_gap_mm": 0.0
+          },
+          "front": {
+            "center_x_mm": 336.6,
+            "base_z_mm": 260.0,
+            "rear_gap_mm": 0.0,
+            "front_gap_mm": 0.0
+          }
+        },
+        "contact_verified": false
+      }
+    },
+    "d03": {
+      "usable_deck_length_mm": 1000.0,
+      "usable_deck_width_mm": 480.0,
+      "cradle_footprint_mm": [
+        420.0,
+        360.0
+      ],
+      "width_clearance_mm": 120.0,
+      "length_clearance_mm": 580.0,
+      "stanchion_size_mm": null,
+      "uses_4mm_shim": null,
+      "timer_clamp_fit": null,
+      "fit_pass": true,
+      "proof_target_kg": 39.0,
+      "proof_margin_kg": 28.5,
+      "proof_within_capacity": true,
+      "preview": {
+        "slat_span_mm": 584.5,
+        "slats_x_min_max_z_mm": [
+          [
+            -32.25,
+            6.25,
+            190.0
+          ],
+          [
+            9.75,
+            48.25,
+            190.0
+          ],
+          [
+            51.75,
+            90.25,
+            190.0
+          ],
+          [
+            93.75,
+            132.25,
+            190.0
+          ],
+          [
+            135.75,
+            174.25,
+            190.0
+          ],
+          [
+            177.75,
+            216.25,
+            190.0
+          ],
+          [
+            219.75,
+            258.25,
+            190.0
+          ],
+          [
+            261.75,
+            300.25,
+            190.0
+          ],
+          [
+            303.75,
+            342.25,
+            190.144
+          ],
+          [
+            345.75,
+            384.25,
+            190.861
+          ],
+          [
+            387.75,
+            426.25,
+            192.182
+          ],
+          [
+            429.75,
+            468.25,
+            194.105
+          ],
+          [
+            471.75,
+            510.25,
+            196.631
+          ],
+          [
+            513.75,
+            552.25,
+            199.761
+          ]
+        ],
+        "pad_offset_x_mm": 180.0,
+        "pad_radius_mm": 30.0,
+        "poses": {
+          "rear": {
+            "center_x_mm": 194.2,
+            "base_z_mm": 192.182,
+            "rear_gap_mm": 2.182,
+            "front_gap_mm": 0.0
+          },
+          "center": {
+            "center_x_mm": 260.0,
+            "base_z_mm": 194.105,
+            "rear_gap_mm": 4.105,
+            "front_gap_mm": 0.0
+          },
+          "front": {
+            "center_x_mm": 325.8,
+            "base_z_mm": 199.761,
+            "rear_gap_mm": 9.761,
+            "front_gap_mm": 0.0
+          }
+        },
+        "contact_verified": false
+      }
+    },
+    "d04": {
+      "usable_deck_length_mm": 1340.0,
+      "usable_deck_width_mm": 580.0,
+      "cradle_footprint_mm": [
+        420.0,
+        360.0
+      ],
+      "width_clearance_mm": 220.0,
+      "length_clearance_mm": 920.0,
+      "stanchion_size_mm": null,
+      "uses_4mm_shim": null,
+      "timer_clamp_fit": null,
+      "fit_pass": true,
+      "proof_target_kg": 72.0,
+      "proof_margin_kg": -4.5,
+      "proof_within_capacity": false,
+      "preview": {
+        "slat_span_mm": 752.5,
+        "slats_x_min_max_z_mm": [
+          [
+            -166.25,
+            -127.75,
+            220.0
+          ],
+          [
+            -124.25,
+            -85.75,
+            220.0
+          ],
+          [
+            -82.25,
+            -43.75,
+            220.0
+          ],
+          [
+            -40.25,
+            -1.75,
+            220.0
+          ],
+          [
+            1.75,
+            40.25,
+            220.0
+          ],
+          [
+            43.75,
+            82.25,
+            220.0
+          ],
+          [
+            85.75,
+            124.25,
+            220.0
+          ],
+          [
+            127.75,
+            166.25,
+            220.0
+          ],
+          [
+            169.75,
+            208.25,
+            220.0
+          ],
+          [
+            211.75,
+            250.25,
+            220.0
+          ],
+          [
+            253.75,
+            292.25,
+            220.048
+          ],
+          [
+            295.75,
+            334.25,
+            220.462
+          ],
+          [
+            337.75,
+            376.25,
+            221.3
+          ],
+          [
+            379.75,
+            418.25,
+            222.562
+          ],
+          [
+            421.75,
+            460.25,
+            224.248
+          ],
+          [
+            463.75,
+            502.25,
+            226.358
+          ],
+          [
+            505.75,
+            544.25,
+            228.892
+          ],
+          [
+            547.75,
+            586.25,
+            231.85
+          ]
+        ],
+        "pad_offset_x_mm": 180.0,
+        "pad_radius_mm": 30.0,
+        "poses": {
+          "rear": {
+            "center_x_mm": 77.0,
+            "base_z_mm": 220.048,
+            "rear_gap_mm": 0.048,
+            "front_gap_mm": 0.0
+          },
+          "center": {
+            "center_x_mm": 210.0,
+            "base_z_mm": 222.562,
+            "rear_gap_mm": 2.562,
+            "front_gap_mm": 0.0
+          },
+          "front": {
+            "center_x_mm": 343.0,
+            "base_z_mm": 231.85,
+            "rear_gap_mm": 11.85,
+            "front_gap_mm": 0.0
+          }
+        },
+        "contact_verified": false
+      }
     },
     "d05": {
       "usable_deck_length_mm": 1280.0,
@@ -68,7 +629,128 @@
       "stanchion_size_mm": 32.0,
       "uses_4mm_shim": false,
       "timer_clamp_fit": true,
-      "fit_pass": true
+      "fit_pass": true,
+      "proof_target_kg": 67.5,
+      "proof_margin_kg": 0.0,
+      "proof_within_capacity": true,
+      "preview": {
+        "slat_span_mm": 752.5,
+        "slats_x_min_max_z_mm": [
+          [
+            -166.25,
+            -127.75,
+            210.0
+          ],
+          [
+            -124.25,
+            -85.75,
+            210.0
+          ],
+          [
+            -82.25,
+            -43.75,
+            210.0
+          ],
+          [
+            -40.25,
+            -1.75,
+            210.0
+          ],
+          [
+            1.75,
+            40.25,
+            210.0
+          ],
+          [
+            43.75,
+            82.25,
+            210.0
+          ],
+          [
+            85.75,
+            124.25,
+            210.0
+          ],
+          [
+            127.75,
+            166.25,
+            210.0
+          ],
+          [
+            169.75,
+            208.25,
+            210.0
+          ],
+          [
+            211.75,
+            250.25,
+            210.0
+          ],
+          [
+            253.75,
+            292.25,
+            210.08
+          ],
+          [
+            295.75,
+            334.25,
+            210.722
+          ],
+          [
+            337.75,
+            376.25,
+            212.006
+          ],
+          [
+            379.75,
+            418.25,
+            213.932
+          ],
+          [
+            421.75,
+            460.25,
+            216.5
+          ],
+          [
+            463.75,
+            502.25,
+            219.71
+          ],
+          [
+            505.75,
+            544.25,
+            223.562
+          ],
+          [
+            547.75,
+            586.25,
+            228.056
+          ]
+        ],
+        "pad_offset_x_mm": 180.0,
+        "pad_radius_mm": 30.0,
+        "poses": {
+          "rear": {
+            "center_x_mm": 77.0,
+            "base_z_mm": 210.08,
+            "rear_gap_mm": 0.08,
+            "front_gap_mm": 0.0
+          },
+          "center": {
+            "center_x_mm": 210.0,
+            "base_z_mm": 213.932,
+            "rear_gap_mm": 3.932,
+            "front_gap_mm": 0.0
+          },
+          "front": {
+            "center_x_mm": 343.0,
+            "base_z_mm": 228.056,
+            "rear_gap_mm": 18.056,
+            "front_gap_mm": 0.0
+          }
+        },
+        "contact_verified": false
+      }
     }
   },
   "fixtures": [
@@ -95,7 +777,7 @@
         "size_y": 360.0,
         "size_z": 220.0
       },
-      "purpose": "Applies repeatable 5.0 kg occupancy-trip ballast (CTP-01) and stackable 67.5 kg 1.5x tip/load deadweights (CTP-06) with 420x360 mm stance.",
+      "purpose": "Models the CTP-01 occupancy load and CTP-06 proof ballast up to 67.5 kg. Pad contact and capacity are unverified.",
       "hardware_status": "unmeasured"
     },
     {
@@ -234,50 +916,672 @@
         "sto_drop_timer_mount",
         "pedal_abuse_load_adapter"
       ],
-      "d02_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash",
-      "d05_criteria": "Pedal resists 150 N foot force without rotating drum under 5 kg dummy deck load",
       "hardware_status": "unmeasured",
-      "bench_measurements": []
+      "bench_measurements": [],
+      "by_machine": {
+        "d01": {
+          "rig_fixtures": [
+            "occupancy_dummy_ballast_cradle",
+            "sto_drop_timer_mount"
+          ],
+          "metrics": [
+            {
+              "metric_id": "sto_drop_time_ms",
+              "kind": "max",
+              "limit": 25.0,
+              "unit": "ms"
+            },
+            {
+              "metric_id": "dom_act_residual_v",
+              "kind": "max",
+              "limit": 0.5,
+              "unit": "V"
+            },
+            {
+              "metric_id": "ballast_mass_kg",
+              "kind": "range",
+              "limit": [
+                5.0,
+                6.0
+              ],
+              "unit": "kg"
+            }
+          ]
+        },
+        "d02": {
+          "rig_fixtures": [
+            "occupancy_dummy_ballast_cradle",
+            "sto_drop_timer_mount"
+          ],
+          "metrics": [
+            {
+              "metric_id": "sto_drop_time_ms",
+              "kind": "max",
+              "limit": 25.0,
+              "unit": "ms"
+            },
+            {
+              "metric_id": "dom_act_residual_v",
+              "kind": "max",
+              "limit": 0.5,
+              "unit": "V"
+            },
+            {
+              "metric_id": "ballast_mass_kg",
+              "kind": "range",
+              "limit": [
+                5.0,
+                6.0
+              ],
+              "unit": "kg"
+            }
+          ]
+        },
+        "d03": {
+          "rig_fixtures": [
+            "occupancy_dummy_ballast_cradle",
+            "sto_drop_timer_mount"
+          ],
+          "metrics": [
+            {
+              "metric_id": "sto_drop_time_ms",
+              "kind": "max",
+              "limit": 25.0,
+              "unit": "ms"
+            },
+            {
+              "metric_id": "dom_act_residual_v",
+              "kind": "max",
+              "limit": 0.5,
+              "unit": "V"
+            },
+            {
+              "metric_id": "ballast_mass_kg",
+              "kind": "range",
+              "limit": [
+                5.0,
+                6.0
+              ],
+              "unit": "kg"
+            }
+          ]
+        },
+        "d04": {
+          "rig_fixtures": [
+            "occupancy_dummy_ballast_cradle",
+            "sto_drop_timer_mount"
+          ],
+          "metrics": [
+            {
+              "metric_id": "sto_drop_time_ms",
+              "kind": "max",
+              "limit": 25.0,
+              "unit": "ms"
+            },
+            {
+              "metric_id": "dom_act_residual_v",
+              "kind": "max",
+              "limit": 0.5,
+              "unit": "V"
+            },
+            {
+              "metric_id": "ballast_mass_kg",
+              "kind": "range",
+              "limit": [
+                5.0,
+                6.0
+              ],
+              "unit": "kg"
+            }
+          ]
+        },
+        "d05": {
+          "rig_fixtures": [
+            "occupancy_dummy_ballast_cradle",
+            "pedal_abuse_load_adapter"
+          ],
+          "metrics": [
+            {
+              "metric_id": "ballast_mass_kg",
+              "kind": "range",
+              "limit": [
+                5.0,
+                6.0
+              ],
+              "unit": "kg"
+            },
+            {
+              "metric_id": "pedal_abuse_force_n",
+              "kind": "min",
+              "limit": 150.0,
+              "unit": "N"
+            },
+            {
+              "metric_id": "drum_rotation_deg",
+              "kind": "max",
+              "limit": 1.0,
+              "unit": "deg"
+            }
+          ]
+        }
+      },
+      "d01_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash",
+      "d02_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash",
+      "d03_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash",
+      "d04_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash",
+      "d05_criteria": "Pedal resists 150 N foot force without rotating drum under 5 kg dummy deck load"
     },
     {
       "test_id": "CTP-02",
       "fixtures": [
         "paw_pinch_go_nogo_gauge"
       ],
-      "d02_criteria": "<= 3.0 mm slat gap gauge pass + covered roller apron probe clearance",
-      "d05_criteria": "<= 3.5 mm slat gap gauge pass + zero exposed roller nip points",
       "hardware_status": "unmeasured",
-      "bench_measurements": []
+      "bench_measurements": [],
+      "by_machine": {
+        "d01": {
+          "rig_fixtures": [
+            "paw_pinch_go_nogo_gauge"
+          ],
+          "metrics": [
+            {
+              "metric_id": "max_slat_gap_mm",
+              "kind": "max",
+              "limit": 3.5,
+              "unit": "mm"
+            },
+            {
+              "metric_id": "nogo_4mm_probe_blocked",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            },
+            {
+              "metric_id": "roller_apron_probe_blocked",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            }
+          ]
+        },
+        "d02": {
+          "rig_fixtures": [
+            "paw_pinch_go_nogo_gauge"
+          ],
+          "metrics": [
+            {
+              "metric_id": "max_slat_gap_mm",
+              "kind": "max",
+              "limit": 3.0,
+              "unit": "mm"
+            },
+            {
+              "metric_id": "nogo_4mm_probe_blocked",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            },
+            {
+              "metric_id": "roller_apron_probe_blocked",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            }
+          ]
+        },
+        "d03": {
+          "rig_fixtures": [
+            "paw_pinch_go_nogo_gauge"
+          ],
+          "metrics": [
+            {
+              "metric_id": "max_slat_gap_mm",
+              "kind": "max",
+              "limit": 3.5,
+              "unit": "mm"
+            },
+            {
+              "metric_id": "nogo_4mm_probe_blocked",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            },
+            {
+              "metric_id": "roller_apron_probe_blocked",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            }
+          ]
+        },
+        "d04": {
+          "rig_fixtures": [
+            "paw_pinch_go_nogo_gauge"
+          ],
+          "metrics": [
+            {
+              "metric_id": "max_slat_gap_mm",
+              "kind": "max",
+              "limit": 3.5,
+              "unit": "mm"
+            },
+            {
+              "metric_id": "nogo_4mm_probe_blocked",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            },
+            {
+              "metric_id": "roller_apron_probe_blocked",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            }
+          ]
+        },
+        "d05": {
+          "rig_fixtures": [
+            "paw_pinch_go_nogo_gauge"
+          ],
+          "metrics": [
+            {
+              "metric_id": "max_slat_gap_mm",
+              "kind": "max",
+              "limit": 3.5,
+              "unit": "mm"
+            },
+            {
+              "metric_id": "nogo_4mm_probe_blocked",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            },
+            {
+              "metric_id": "exposed_nip_points_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            }
+          ]
+        }
+      },
+      "d01_criteria": "<= 3.5 mm slat gap gauge pass + covered roller apron probe clearance",
+      "d02_criteria": "<= 3.0 mm slat gap gauge pass + covered roller apron probe clearance",
+      "d03_criteria": "<= 3.5 mm slat gap gauge pass + covered roller apron probe clearance",
+      "d04_criteria": "<= 3.5 mm slat gap gauge pass + covered roller apron probe clearance",
+      "d05_criteria": "<= 3.5 mm slat gap gauge pass + zero exposed roller nip points"
     },
     {
       "test_id": "CTP-03",
       "fixtures": [
         "sto_drop_timer_mount"
       ],
-      "d02_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
-      "d05_criteria": "Rotary drum returns flush against EPDM gasket in <= 0.5 s on pedal release",
       "hardware_status": "unmeasured",
-      "bench_measurements": []
+      "bench_measurements": [],
+      "by_machine": {
+        "d01": {
+          "rig_fixtures": [
+            "sto_drop_timer_mount"
+          ],
+          "metrics": [
+            {
+              "metric_id": "drum_return_time_s",
+              "kind": "max",
+              "limit": 0.5,
+              "unit": "s"
+            },
+            {
+              "metric_id": "mag_brake_coast_stop_s",
+              "kind": "max",
+              "limit": 0.5,
+              "unit": "s"
+            },
+            {
+              "metric_id": "unintended_coast_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            }
+          ]
+        },
+        "d02": {
+          "rig_fixtures": [
+            "sto_drop_timer_mount"
+          ],
+          "metrics": [
+            {
+              "metric_id": "sto_stopping_distance_mm",
+              "kind": "max",
+              "limit": 50.0,
+              "unit": "mm"
+            },
+            {
+              "metric_id": "unintended_coast_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            }
+          ]
+        },
+        "d03": {
+          "rig_fixtures": [
+            "sto_drop_timer_mount"
+          ],
+          "metrics": [
+            {
+              "metric_id": "stow_interlock_drop_ms",
+              "kind": "max",
+              "limit": 25.0,
+              "unit": "ms"
+            },
+            {
+              "metric_id": "damped_fold_rate_deg_s",
+              "kind": "max",
+              "limit": 45.0,
+              "unit": "deg/s"
+            },
+            {
+              "metric_id": "unintended_drop_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            }
+          ]
+        },
+        "d04": {
+          "rig_fixtures": [
+            "sto_drop_timer_mount"
+          ],
+          "metrics": [
+            {
+              "metric_id": "louver_fail_open_s",
+              "kind": "max",
+              "limit": 0.4,
+              "unit": "s"
+            },
+            {
+              "metric_id": "drum_return_time_s",
+              "kind": "max",
+              "limit": 0.5,
+              "unit": "s"
+            },
+            {
+              "metric_id": "unintended_coast_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            }
+          ]
+        },
+        "d05": {
+          "rig_fixtures": [
+            "sto_drop_timer_mount"
+          ],
+          "metrics": [
+            {
+              "metric_id": "drum_return_time_s",
+              "kind": "max",
+              "limit": 0.5,
+              "unit": "s"
+            },
+            {
+              "metric_id": "epdm_flush_seal_confirmed",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            }
+          ]
+        }
+      },
+      "d01_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
+      "d02_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
+      "d03_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
+      "d04_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
+      "d05_criteria": "Rotary drum returns flush against EPDM gasket in <= 0.5 s on pedal release"
     },
     {
       "test_id": "CTP-04",
       "fixtures": [
         "thermal_and_splash_probe_bracket"
       ],
-      "d02_criteria": "Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay",
-      "d05_criteria": "Zero liquid leakage past sloped birch/stainless drip tray during 500 mL rinse test",
       "hardware_status": "unmeasured",
-      "bench_measurements": []
+      "bench_measurements": [],
+      "by_machine": {
+        "d01": {
+          "rig_fixtures": [
+            "thermal_and_splash_probe_bracket"
+          ],
+          "metrics": [
+            {
+              "metric_id": "thermal_cutoff_trip_c",
+              "kind": "max",
+              "limit": 40.0,
+              "unit": "C"
+            },
+            {
+              "metric_id": "splash_test_volume_ml",
+              "kind": "min",
+              "limit": 500.0,
+              "unit": "mL"
+            },
+            {
+              "metric_id": "psu_bay_liquid_ingress_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            }
+          ]
+        },
+        "d02": {
+          "rig_fixtures": [
+            "thermal_and_splash_probe_bracket"
+          ],
+          "metrics": [
+            {
+              "metric_id": "thermal_cutoff_trip_c",
+              "kind": "max",
+              "limit": 40.0,
+              "unit": "C"
+            },
+            {
+              "metric_id": "splash_test_volume_ml",
+              "kind": "min",
+              "limit": 500.0,
+              "unit": "mL"
+            },
+            {
+              "metric_id": "psu_bay_liquid_ingress_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            }
+          ]
+        },
+        "d03": {
+          "rig_fixtures": [
+            "thermal_and_splash_probe_bracket"
+          ],
+          "metrics": [
+            {
+              "metric_id": "thermal_cutoff_trip_c",
+              "kind": "max",
+              "limit": 40.0,
+              "unit": "C"
+            },
+            {
+              "metric_id": "splash_test_volume_ml",
+              "kind": "min",
+              "limit": 500.0,
+              "unit": "mL"
+            },
+            {
+              "metric_id": "psu_bay_liquid_ingress_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            }
+          ]
+        },
+        "d04": {
+          "rig_fixtures": [
+            "thermal_and_splash_probe_bracket"
+          ],
+          "metrics": [
+            {
+              "metric_id": "thermal_cutoff_trip_c",
+              "kind": "max",
+              "limit": 40.0,
+              "unit": "C"
+            },
+            {
+              "metric_id": "splash_test_volume_ml",
+              "kind": "min",
+              "limit": 500.0,
+              "unit": "mL"
+            },
+            {
+              "metric_id": "psu_bay_liquid_ingress_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            }
+          ]
+        },
+        "d05": {
+          "rig_fixtures": [
+            "thermal_and_splash_probe_bracket"
+          ],
+          "metrics": [
+            {
+              "metric_id": "splash_test_volume_ml",
+              "kind": "min",
+              "limit": 500.0,
+              "unit": "mL"
+            },
+            {
+              "metric_id": "drip_tray_leakage_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            }
+          ]
+        }
+      },
+      "d01_criteria": "Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay",
+      "d02_criteria": "Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay",
+      "d03_criteria": "Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay",
+      "d04_criteria": "Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay",
+      "d05_criteria": "Zero liquid leakage past sloped birch/stainless drip tray during 500 mL rinse test"
     },
     {
       "test_id": "CTP-05",
       "fixtures": [
         "smoke_tracer_plenum_shroud"
       ],
-      "d02_criteria": "Inward smoke-tracer draw into carbon plenum at rated 55 CFM target",
-      "d05_criteria": "Water-seal urine siphon holds airtight barrier and charcoal cartridge swaps tool-free",
       "hardware_status": "unmeasured",
-      "bench_measurements": []
+      "bench_measurements": [],
+      "by_machine": {
+        "d01": {
+          "rig_fixtures": [
+            "smoke_tracer_plenum_shroud"
+          ],
+          "metrics": [
+            {
+              "metric_id": "inward_face_velocity_mps",
+              "kind": "min",
+              "limit": 0.25,
+              "unit": "m/s"
+            },
+            {
+              "metric_id": "smoke_backflow_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            }
+          ]
+        },
+        "d02": {
+          "rig_fixtures": [
+            "smoke_tracer_plenum_shroud"
+          ],
+          "metrics": [
+            {
+              "metric_id": "inward_face_velocity_mps",
+              "kind": "min",
+              "limit": 0.25,
+              "unit": "m/s"
+            },
+            {
+              "metric_id": "smoke_backflow_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            }
+          ]
+        },
+        "d03": {
+          "rig_fixtures": [
+            "smoke_tracer_plenum_shroud"
+          ],
+          "metrics": [
+            {
+              "metric_id": "inward_face_velocity_mps",
+              "kind": "min",
+              "limit": 0.25,
+              "unit": "m/s"
+            },
+            {
+              "metric_id": "smoke_backflow_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            }
+          ]
+        },
+        "d04": {
+          "rig_fixtures": [
+            "smoke_tracer_plenum_shroud"
+          ],
+          "metrics": [
+            {
+              "metric_id": "inward_face_velocity_mps",
+              "kind": "min",
+              "limit": 0.25,
+              "unit": "m/s"
+            },
+            {
+              "metric_id": "smoke_backflow_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            }
+          ]
+        },
+        "d05": {
+          "rig_fixtures": [
+            "smoke_tracer_plenum_shroud"
+          ],
+          "metrics": [
+            {
+              "metric_id": "siphon_water_seal_mm",
+              "kind": "min",
+              "limit": 30.0,
+              "unit": "mm"
+            },
+            {
+              "metric_id": "tool_free_charcoal_swap_ok",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            }
+          ]
+        }
+      },
+      "d01_criteria": "Inward smoke-tracer draw into carbon plenum at rated 45 CFM target",
+      "d02_criteria": "Inward smoke-tracer draw into carbon plenum at rated 55 CFM target",
+      "d03_criteria": "Inward smoke-tracer draw into carbon plenum at rated 40 CFM target",
+      "d04_criteria": "Inward smoke-tracer draw into carbon plenum at rated 80 CFM target",
+      "d05_criteria": "Water-seal urine siphon holds airtight barrier and charcoal cartridge swaps tool-free"
     },
     {
       "test_id": "CTP-06",
@@ -285,10 +1589,146 @@
         "occupancy_dummy_ballast_cradle",
         "thermal_and_splash_probe_bracket"
       ],
-      "d02_criteria": "Static 1.5x max dog load (67.5 kg) with < 3 deg tilt (antislip_leveling_feet_and_rear_wall_antitip_brackets)",
-      "d05_criteria": "Static 67.5 kg proof load (< 3 deg tilt) and eddy copper disc stays <= 45 C during 20 min spin",
       "hardware_status": "unmeasured",
-      "bench_measurements": []
+      "bench_measurements": [],
+      "by_machine": {
+        "d01": {
+          "rig_fixtures": [
+            "occupancy_dummy_ballast_cradle"
+          ],
+          "metrics": [
+            {
+              "metric_id": "static_proof_mass_kg",
+              "kind": "min",
+              "limit": 67.5,
+              "unit": "kg"
+            },
+            {
+              "metric_id": "tilt_angle_deg",
+              "kind": "max",
+              "limit": 2.99,
+              "unit": "deg"
+            },
+            {
+              "metric_id": "permanent_deformation_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            }
+          ]
+        },
+        "d02": {
+          "rig_fixtures": [
+            "occupancy_dummy_ballast_cradle"
+          ],
+          "metrics": [
+            {
+              "metric_id": "static_proof_mass_kg",
+              "kind": "min",
+              "limit": 67.5,
+              "unit": "kg"
+            },
+            {
+              "metric_id": "tilt_angle_deg",
+              "kind": "max",
+              "limit": 2.99,
+              "unit": "deg"
+            },
+            {
+              "metric_id": "permanent_deformation_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            }
+          ]
+        },
+        "d03": {
+          "rig_fixtures": [
+            "occupancy_dummy_ballast_cradle"
+          ],
+          "metrics": [
+            {
+              "metric_id": "static_proof_mass_kg",
+              "kind": "min",
+              "limit": 39.0,
+              "unit": "kg"
+            },
+            {
+              "metric_id": "tilt_angle_deg",
+              "kind": "max",
+              "limit": 2.99,
+              "unit": "deg"
+            },
+            {
+              "metric_id": "wall_cleat_slip_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            }
+          ]
+        },
+        "d04": {
+          "rig_fixtures": [],
+          "fixture_blocker": "CTP-06 blocked with this kit. The 72.0 kg target exceeds the 67.5 kg cradle limit by 4.5 kg.",
+          "metrics": [
+            {
+              "metric_id": "static_proof_mass_kg",
+              "kind": "min",
+              "limit": 72.0,
+              "unit": "kg"
+            },
+            {
+              "metric_id": "tilt_angle_deg",
+              "kind": "max",
+              "limit": 2.99,
+              "unit": "deg"
+            },
+            {
+              "metric_id": "permanent_deformation_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            }
+          ]
+        },
+        "d05": {
+          "rig_fixtures": [
+            "occupancy_dummy_ballast_cradle",
+            "thermal_and_splash_probe_bracket"
+          ],
+          "metrics": [
+            {
+              "metric_id": "static_proof_mass_kg",
+              "kind": "min",
+              "limit": 67.5,
+              "unit": "kg"
+            },
+            {
+              "metric_id": "tilt_angle_deg",
+              "kind": "max",
+              "limit": 2.99,
+              "unit": "deg"
+            },
+            {
+              "metric_id": "eddy_disc_peak_temp_c",
+              "kind": "max",
+              "limit": 45.0,
+              "unit": "C"
+            },
+            {
+              "metric_id": "spin_duration_min",
+              "kind": "min",
+              "limit": 20.0,
+              "unit": "min"
+            }
+          ]
+        }
+      },
+      "d01_criteria": "Static 1.5x max dog load (67.5 kg) with < 3 deg tilt (wide_rubber_leveling_feet_and_rear_wall_tether)",
+      "d02_criteria": "Static 1.5x max dog load (67.5 kg) with < 3 deg tilt (antislip_leveling_feet_and_rear_wall_antitip_brackets)",
+      "d03_criteria": "Static 1.5x max dog load (39.0 kg) with < 3 deg tilt (wall_stud_french_cleat_rails_with_damped_gas_struts)",
+      "d04_criteria": "Static 1.5x max dog load (72.0 kg) with < 3 deg tilt (heavy_gravity_base_with_lockable_transport_casters)",
+      "d05_criteria": "Static 67.5 kg proof load (< 3 deg tilt) and eddy copper disc stays <= 45 C during 20 min spin"
     }
   ]
 }

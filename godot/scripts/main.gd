@@ -98,7 +98,7 @@ func _ready() -> void:
 	_printable_kit.visible = false
 	_hil_scenarios = catalog.get("safety_hil", {}).get("scenarios", [])
 
-	_hud.build_ui(machines, _hil_scenarios)
+	_hud.build_ui(machines, _hil_scenarios, _test_rig.rig_data)
 	_connect_hud()
 
 	select_machine("d02", true)
@@ -135,8 +135,18 @@ func _connect_hud() -> void:
 		_sync_hud()
 	)
 	_hud.showroom_toggled.connect(func(on: bool): set_showroom_mode(on))
-	_hud.test_rig_toggled.connect(func(on: bool): set_test_rig_mode(on, test_rig_layout, false))
+	_hud.test_rig_toggled.connect(func(on: bool): _toggle_test_rig(on))
 	_hud.test_rig_layout_selected.connect(func(mode: String): set_test_rig_mode(true, mode, false))
+	_hud.rig_fixture_selected.connect(select_inspected_fixture)
+	_hud.rig_pose_selected.connect(func(pose: String):
+		_test_rig.set_pose(pose)
+		_sync_inspector_hud()
+	)
+	_hud.rig_protocol_selected.connect(func(index: int):
+		_test_rig.set_protocol(index)
+		inspected_fixture_name = ""
+		_sync_inspector_hud()
+	)
 	_hud.build_guide_toggled.connect(func(on: bool): set_build_guide_mode(on, false))
 	_hud.build_guide_stepped.connect(func(delta: int): step_build_guide_stage(delta))
 	_hud.build_guide_machine_selected.connect(func(mid: String): select_machine(mid, false))
@@ -167,7 +177,7 @@ func _reset_camera(snap: bool) -> void:
 		var fp: Array = machines_by_id[active_machine_id]["deployed_footprint_mm"]
 		_camera_rig.focus_build_guide(float(fp[2]) * 0.001, snap)
 	elif test_rig_mode:
-		_camera_rig.focus_test_rig(test_rig_layout == "standalone", snap)
+		_camera_rig.focus_test_rig(test_rig_layout == "standalone", snap, active_machine_id in ["d03", "d04"])
 	elif showroom_mode:
 		_camera_rig.focus_showroom(snap)
 	else:
@@ -518,11 +528,18 @@ func set_showroom_mode(enabled: bool, snap_camera: bool = false) -> void:
 	_sync_hud()
 
 
+func _toggle_test_rig(enabled: bool) -> void:
+	var layout := active_machine_id + "_overlay" if _test_rig.has_overlay(active_machine_id) else "standalone"
+	set_test_rig_mode(enabled, layout)
+
+
 func set_test_rig_mode(enabled: bool, layout: String = "standalone", snap_camera: bool = false) -> void:
+	var previous_protocol := _test_rig.protocol_index if test_rig_mode else -1
 	test_rig_mode = enabled
-	if layout in ["standalone", "d02_overlay", "d05_overlay"]:
-		test_rig_layout = layout
 	if test_rig_mode:
+		_test_rig.set_layout_mode(layout)
+		test_rig_layout = _test_rig.layout_mode
+		inspected_fixture_name = ""
 		_clear_deck_fold(true)
 		showroom_mode = false
 		build_guide_mode = false
@@ -537,15 +554,14 @@ func set_test_rig_mode(enabled: bool, layout: String = "standalone", snap_camera
 			(r as MachineRigScript).set_selected_part("")
 		if _printable_kit != null:
 			_printable_kit.set_selected_part("")
-		if test_rig_layout == "d02_overlay" and active_machine_id != "d02":
-			active_machine_id = "d02"
-			_cycle.configure_machine(machines_by_id["d02"])
-		elif test_rig_layout == "d05_overlay" and active_machine_id != "d05":
-			active_machine_id = "d05"
-			_cycle.configure_machine(machines_by_id["d05"])
-		# Pause live animal cycle and enforce Zero Live Dogs state while bench rig is mounted
+		var host := _test_rig.host_id()
+		if not host.is_empty():
+			if active_machine_id != host:
+				active_machine_id = host
+				_cycle.configure_machine(machines_by_id[host])
+			_test_rig.set_protocol(previous_protocol if previous_protocol >= 0 else 5)
+			set_exploded(0.0)
 		_enter_static_cycle_pause()
-		_test_rig.set_layout_mode(test_rig_layout)
 	else:
 		inspected_fixture_name = ""
 		_test_rig.set_selected_fixture("")
@@ -663,6 +679,8 @@ func set_dog_size(size_id: String) -> void:
 
 
 func set_exploded(amount: float) -> void:
+	if test_rig_mode and test_rig_layout != "standalone":
+		amount = 0.0
 	if deck_folded or build_guide_mode or hil_console_mode:
 		exploded_amount = 0.0
 		for rig in _rigs.values():
@@ -714,10 +732,7 @@ func _apply_layout() -> void:
 			rig.set_envelope_visible(false)
 			rig.set_dog_hidden_for_test_rig(false)
 		elif test_rig_mode:
-			var show_this_host: bool = (
-				(test_rig_layout == "d02_overlay" and mid == "d02")
-				or (test_rig_layout == "d05_overlay" and mid == "d05")
-			)
+			var show_this_host: bool = mid == _test_rig.host_id()
 			rig.visible = show_this_host
 			rig.position = Vector3.ZERO
 			rig.set_plaque_visible(false)
@@ -800,7 +815,7 @@ func _sync_inspector_hud() -> void:
 	elif test_rig_mode:
 		var rig_meta: Dictionary = catalog.get("ctp_test_rig", {})
 		var finfo: Dictionary = _test_rig.get_fixture_info(inspected_fixture_name)
-		_hud.update_inspector_fixture(finfo, rig_meta, test_rig_layout)
+		_hud.update_inspector_fixture(finfo, rig_meta, _test_rig.host_id(), _test_rig.pose_name, _test_rig.protocol_index)
 	else:
 		var mdata: Dictionary = machines_by_id.get(active_machine_id, {})
 		var insp_map: Dictionary = mdata.get("part_inspector", {})
@@ -838,6 +853,7 @@ func _sync_hud() -> void:
 		hil_playing,
 		hil_progress
 	)
+	_sync_inspector_hud()
 	_hud.update_state(
 		machines_by_id[active_machine_id],
 		rig.current_dog_fit_info(),
@@ -854,7 +870,6 @@ func _sync_hud() -> void:
 		_printable_kit.get_part_count() if _printable_kit != null else 20,
 		rig.get_louver_angle_deg()
 	)
-	_sync_inspector_hud()
 
 
 func _switch_to_single_machine(mid: String, snap_camera: bool = false) -> void:
@@ -903,7 +918,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_TAB:
 			set_showroom_mode(not showroom_mode)
 		KEY_T:
-			set_test_rig_mode(not test_rig_mode, test_rig_layout, false)
+			_toggle_test_rig(not test_rig_mode)
 		KEY_B:
 			set_build_guide_mode(not build_guide_mode, false)
 		KEY_P:

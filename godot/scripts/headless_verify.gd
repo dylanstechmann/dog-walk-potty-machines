@@ -915,14 +915,70 @@ func _process(_dt: float) -> bool:
 				)
 				_main_node._cycle.set_fault("power_loss", false)
 
+	_verify_residential_rig()
 	_main_node.queue_free()
 	_finish()
 	return false
 
 
+func _verify_residential_rig() -> void:
+	var hud = _main_node._hud
+	var viewer = _main_node._test_rig
+	var cradle := "occupancy_dummy_ballast_cradle"
+	_main_node._switch_to_single_machine("d03", true)
+	_main_node.set_deck_folded(true, true)
+	hud.test_rig_toggled.emit(true)
+	_assert_true(_main_node.test_rig_layout == "d03_overlay", "T opens the selected residential machine")
+	_assert_true(not _main_node.deck_folded and _main_node._rigs["d03"]._fold_amount == 0.0, "CTP deploys D03")
+	_main_node.set_deck_folded(true, true)
+	_main_node.set_exploded(0.8)
+	_assert_true(not _main_node.deck_folded and _main_node.exploded_amount == 0.0, "Keep overlays deployed and assembled")
+	_assert_true(hud._rig_layout_buttons.size() == 6, "Kit plus five residential decks")
+	for mid in ["d01", "d02", "d03", "d04", "d05"]:
+		hud._rig_layout_buttons[mid + "_overlay"].pressed.emit()
+		_assert_true(viewer.host_id() == mid and _main_node.active_machine_id == mid, mid + " overlay host")
+		_assert_true(not _main_node._cycle.dog_present and not _main_node._rigs[mid].is_animated_dog_active(), mid + " empty deck")
+		_assert_true(not hud._live_controls.visible and not hud._telemetry_box.visible, mid + " no live readings")
+		for key in _main_node._rigs:
+			_assert_true(_main_node._rigs[key].visible == (mid == key), mid + " only selected host visible")
+		var fit: Dictionary = viewer.rig_data["deck_fit_verification"][mid]
+		for pose in ["rear", "center", "front"]:
+			hud._rig_pose_buttons[pose].pressed.emit()
+			var expected: Dictionary = fit["preview"]["poses"][pose]
+			var box: AABB = viewer.get_fixture_aabb_world(cradle)
+			_assert_true(absf(box.get_center().x * 1000 - expected["center_x_mm"]) < 0.01, mid + " " + pose + " X")
+			_assert_true(absf(box.position.y * 1000 - expected["base_z_mm"]) < 0.01, mid + " " + pose + " height")
+			_assert_true(hud._rig_profile.pose_name == pose and hud._rig_profile.fit == fit, "Chart follows " + pose)
+		for i in range(6):
+			hud._rig_protocol_buttons[i].pressed.emit()
+			var row: Dictionary = viewer.rig_data["ctp_protocol_matrix"][i]
+			var assignment: Dictionary = row["by_machine"][mid]
+			_assert_true(hud._inspector_title.text.contains(row["test_id"]), mid + " protocol picker")
+			_assert_true(viewer.protocol_index == i and viewer.selected_fixture_name == "", "Protocol clears fixture")
+			_assert_true(hud._interlock_banner.text.contains("blocked") == (mid == "d04"), mid + " persistent limit warning")
+			for name in viewer._labels:
+				var assigned: bool = name in assignment["rig_fixtures"]
+				var label: Label3D = viewer._labels[name]
+				_assert_true(label.text.contains(row["test_id"]) == assigned, mid + " label " + name)
+				_assert_true((label.modulate.r > 0.9) == assigned, mid + " highlight " + name)
+		if mid == "d04":
+			_assert_true(hud._inspector_body.text.contains("4.5 kg") and not viewer._labels[cradle].text.contains("CTP-06"), "D04 excludes undersized cradle")
+		hud._rig_fixture_buttons[cradle].pressed.emit()
+		_assert_true(viewer.selected_fixture_name == cradle and viewer.protocol_index == -1, "Fixture clears protocol")
+		_assert_true(hud._inspector_body.text.contains("4.5 kg") == (mid == "d04"), mid + " inspector capacity")
+	hud._rig_layout_buttons["standalone"].pressed.emit()
+	_assert_true(not hud._rig_profile.visible and viewer.host_id().is_empty(), "Standalone kit clears overlay")
+	hud.test_rig_toggled.emit(false)
+	_main_node._switch_to_single_machine("d06", true)
+	hud.test_rig_toggled.emit(true)
+	_assert_true(_main_node.test_rig_layout == "standalone", "Commercial tunnel has no residential overlay")
+	hud.test_rig_toggled.emit(false)
+	_assert_true(hud._live_controls.visible and not hud._rig_layout_box.visible, "Live controls return on exit")
+
+
 func _finish() -> void:
 	if _failures.is_empty():
-		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures + 20 FDM printables bound, all 22 HIL scenarios, D06 shutter, 5/5 Residential Build Guides, D04 LOUV1, D03 fold/STOW1, Print Kit & ray-pick assertions passed.")
+		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures, 15 cradle poses, 30 protocol assignments + 20 FDM printables bound, all 22 HIL scenarios, D06 shutter, 5/5 Residential Build Guides, D04 LOUV1, D03 fold/STOW1, Print Kit & ray-pick assertions passed.")
 		quit(0)
 	else:
 		printerr("GODOT HEADLESS VERIFY FAILED (%d failures)" % _failures.size())

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Graphical smoke test & showcase screenshot capture script for Godot 4.7.2 (xvfb-run + opengl3).
-## Saves 15 showcase screenshots into ../renders/:
+## Saves 17 showcase screenshots into ../renders/:
 ## 1. godot_showroom.png        — 6-Machine Interactive Showroom with articulated dogs
 ## 2. godot_d02_walk.png        — D02 Flagship active walk + articulated dog + cyan airflow + sparklines
 ## 3. godot_d02_exploded.png    — D02 Exploded + X-Ray cutaway + warm-rinse spray droplets
@@ -17,6 +17,8 @@ extends SceneTree
 ## 14. godot_d04_hil_louver.png — Live Safety HIL Waveform Console (HIL-16 D04 AC/Fan Loss + LOUV1 open +85 deg)
 ## 15. godot_d06_hil_shutter.png — D06 curtain trip mid-travel with the hood supply off
 
+## 16. godot_d04_ctp_limit.png — D04 proof target exceeds the modeled cradle limit
+## 17. godot_d03_ctp_profile.png — D03 front placement with rear pad gap
 var _main: Node = null
 var _frame: int = 0
 var _renders_dir: String = ""
@@ -201,7 +203,18 @@ func _process(_dt: float) -> bool:
 		_main._sync_hud()
 	elif _frame == 122:
 		_save_shot("godot_d06_hil_shutter.png")
-		print("GODOT CAPTURE VIEWS PASS: saved 15 showcase screenshots.")
+	elif _frame == 124:
+		_main.set_hil_console_mode(false, -1, true)
+		_main.set_test_rig_mode(true, "d04_overlay", true)
+	elif _frame == 130:
+		_save_shot("godot_d04_ctp_limit.png")
+	elif _frame == 132:
+		_main.set_test_rig_mode(true, "d03_overlay", true)
+		_main._hud._rig_pose_buttons["front"].pressed.emit()
+		_main._hud._rig_protocol_buttons[2].pressed.emit()
+	elif _frame == 138:
+		_save_shot("godot_d03_ctp_profile.png")
+		print("GODOT CAPTURE VIEWS PASS: saved 17 showcase screenshots.")
 		quit(0)
 
 	return false

@@ -1,13 +1,13 @@
 """Parametric OpenSCAD CTP-01..CTP-06 bench qualification test-rig compiler & validator.
 
 Builds and verifies the 6-fixture zero-live-dog bench qualification test-rig kit
-defined in ``cad/test_rig/ctp_test_rig.scad`` for ``D02`` and ``D05``:
+defined in ``cad/test_rig/ctp_test_rig.scad`` for the residential concepts:
   - Exports all 6 OpenSCAD fixtures to binary STLs (in a temp dir)
   - Verifies non-empty watertight triangles, single connected component per fixture,
     Z=0 floor contact, and zero inter-fixture AABB overlap
   - Packs a multi-node glTF 2.0 inspection bundle ``godot/assets/models/ctp_test_rig.glb``
   - Renders ``renders/ctp_test_rig.png`` (via xvfb-run + openscad when requested)
-  - Computes deck-fit verification against D02 & D05 profiles
+  - Computes deck-fit verification against D01–D05 profiles, deployed meshes and intake templates
   - Writes & strictly validates ``machines/ctp-test-rig-summary.json`` and ``docs/CTP_BENCH_TEST_RIG.md``
 """
 
@@ -27,6 +27,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from dog_machines.bench_intake import BENCH_INTAKE_MACHINES, validate_tracked_intake_templates
+from dog_machines.cradle_fit import PAD_RADIUS_MM, PAD_X_MM, PAD_Y_MM, belt_preview
 from dog_machines.ledger import (
     loads_strict_json,
     repo_root_from_module,
@@ -35,7 +37,6 @@ from dog_machines.ledger import (
     validate_no_host_paths,
     write_json_clean,
 )
-from dog_machines.safety_wiring import validate_all_safety_wiring
 from dog_machines.schemas import (
     CTP_TEST_RIG_SCHEMA,
     REQUIRED_STATUS_BOUNDARY,
@@ -58,6 +59,7 @@ FUNNEL_INNER_R1_MM = 12.0
 FUNNEL_INNER_R2_MM = 67.0
 FUNNEL_INNER_H_MM = 94.0
 SHROUD_INNER_OPENING_MM = 220.0
+MAX_PROOF_BALLAST_KG = 67.5
 
 
 @dataclass(frozen=True)
@@ -83,7 +85,7 @@ RIG_FIXTURE_SPECS: tuple[RigFixtureSpec, ...] = (
         est_mass_kg=4.2,
         rgba=(0.32, 0.38, 0.46, 1.0),
         explode_offset_m=(-0.10, 0.08, 0.0),
-        purpose="Applies repeatable 5.0 kg occupancy-trip ballast (CTP-01) and stackable 67.5 kg 1.5x tip/load deadweights (CTP-06) with 420x360 mm stance.",
+        purpose=f"Models the CTP-01 occupancy load and CTP-06 proof ballast up to {MAX_PROOF_BALLAST_KG:.1f} kg. Pad contact and capacity are unverified.",
     ),
     RigFixtureSpec(
         part_name="paw_pinch_go_nogo_gauge",
@@ -250,53 +252,109 @@ def _aabbs_overlap(a: dict[str, float], b: dict[str, float], tol: float = 0.5) -
     )
 
 
+def proof_target_kg(protocol: dict[str, Any]) -> float:
+    metrics = [m for m in protocol["metrics"] if m["metric_id"] == "static_proof_mass_kg"]
+    if len(metrics) != 1 or metrics[0]["kind"] != "min" or metrics[0]["unit"] != "kg":
+        raise SchemaValidationError("CTP-06 requires one minimum proof mass in kg")
+    target = require_finite_num(metrics[0]["limit"], "static_proof_mass_kg")
+    if target <= 0:
+        raise SchemaValidationError("CTP-06 proof target must be positive")
+    return target
+
+
+def protocol_fixtures(mid: str, protocol: dict[str, Any]) -> dict[str, Any]:
+    """One assignment for the kit ledger, shop checklist and Godot inspector."""
+    tid = protocol["test_id"]
+    names = [s.part_name for s in RIG_FIXTURE_SPECS if tid in s.protocols]
+    if tid == "CTP-01":
+        names.remove("sto_drop_timer_mount" if mid == "d05" else "pedal_abuse_load_adapter")
+    if tid == "CTP-06":
+        if mid != "d05":
+            names.remove("thermal_and_splash_probe_bracket")
+        target = proof_target_kg(protocol)
+        if target > MAX_PROOF_BALLAST_KG:
+            names.remove("occupancy_dummy_ballast_cradle")
+            return {
+                "rig_fixtures": names,
+                "fixture_blocker": (
+                    f"CTP-06 blocked with this kit. The {target} kg target exceeds the "
+                    f"{MAX_PROOF_BALLAST_KG:.1f} kg cradle limit by {round(target - MAX_PROOF_BALLAST_KG, 6)} kg."
+                ),
+            }
+    return {"rig_fixtures": names}
+
+
 def _compute_deck_fit(
+    root: Path,
     profiles: dict[str, dict[str, Any]],
+    templates: dict[str, dict[str, Any]],
     cradle_bounds: dict[str, float],
 ) -> dict[str, dict[str, Any]]:
     cradle_len = float(cradle_bounds["size_x"])
     cradle_wid = float(cradle_bounds["size_y"])
-    stanchion_by_mid = {"d02": 28.0, "d05": 32.0}
-    out: dict[str, dict[str, Any]] = {}
-    for mid in ("d02", "d05"):
+    if (cradle_len, cradle_wid) != (2 * (PAD_X_MM + PAD_RADIUS_MM), 2 * (PAD_Y_MM + PAD_RADIUS_MM)):
+        raise SchemaValidationError("Cradle bounds disagree with the four-pad footprint")
+    stanchions = {"d02": 28.0, "d05": 32.0}
+    out = {}
+    for mid in BENCH_INTAKE_MACHINES:
         env = profiles[mid]["canine_envelope"]
         deck_l = float(env["usable_deck_length_mm"])
         deck_w = float(env["usable_deck_width_mm"])
         w_clear = deck_w - cradle_wid
         l_clear = deck_l - cradle_len
-        stanchion_mm = stanchion_by_mid[mid]
-        clamp_fit = stanchion_mm in (28.0, 32.0)
-        fit_pass = w_clear >= 50.0 and l_clear >= 200.0 and clamp_fit
+        stanchion = stanchions.get(mid)
+        proof = next(p for p in templates[mid]["protocols"] if p["test_id"] == "CTP-06")
+        target = proof_target_kg(proof)
+        if target != 1.5 * env["max_dog_mass_kg"]:
+            raise SchemaValidationError(f"{mid}: CTP-06 target disagrees with profile mass")
         out[mid] = {
-            "usable_deck_length_mm": round(deck_l, 1),
-            "usable_deck_width_mm": round(deck_w, 1),
-            "cradle_footprint_mm": [round(cradle_len, 1), round(cradle_wid, 1)],
+            "usable_deck_length_mm": deck_l,
+            "usable_deck_width_mm": deck_w,
+            "cradle_footprint_mm": [cradle_len, cradle_wid],
             "width_clearance_mm": round(w_clear, 1),
             "length_clearance_mm": round(l_clear, 1),
-            "stanchion_size_mm": stanchion_mm,
-            "uses_4mm_shim": stanchion_mm == 28.0,
-            "timer_clamp_fit": clamp_fit,
-            "fit_pass": fit_pass,
+            "stanchion_size_mm": stanchion,
+            "uses_4mm_shim": stanchion == 28.0 if stanchion else None,
+            "timer_clamp_fit": stanchion in (28.0, 32.0) if stanchion is not None else None,
+            "fit_pass": w_clear >= 50.0 and l_clear >= 200.0,
+            "proof_target_kg": target,
+            "proof_margin_kg": round(MAX_PROOF_BALLAST_KG - target, 3),
+            "proof_within_capacity": target <= MAX_PROOF_BALLAST_KG,
+            "preview": belt_preview(
+                root / "godot" / "assets" / "models" / f"{mid}.glb",
+                profiles[mid]["sim_tuning"]["deck_surface_height_mm"], deck_w,
+            ),
         }
     return out
 
 
-def _build_ctp_matrix(safety: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
-    ctp_matrix: list[dict[str, Any]] = []
-    for row_d02, row_d05 in zip(safety["d02"]["ctp_traceability"], safety["d05"]["ctp_traceability"]):
-        tid = row_d02["test_id"]
-        matched_fixtures = [s.part_name for s in RIG_FIXTURE_SPECS if tid in s.protocols]
-        ctp_matrix.append(
-            {
-                "test_id": tid,
-                "fixtures": matched_fixtures,
-                "d02_criteria": row_d02["target_criteria"],
-                "d05_criteria": row_d05["target_criteria"],
-                "hardware_status": "unmeasured",
-                "bench_measurements": [],
+def _build_ctp_matrix(templates: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    by_id = {
+        mid: {p["test_id"]: p for p in tpl["protocols"]}
+        for mid, tpl in templates.items()
+    }
+    matrix = []
+    for i in range(1, 7):
+        tid = f"CTP-0{i}"
+        row = {
+            "test_id": tid,
+            "fixtures": [s.part_name for s in RIG_FIXTURE_SPECS if tid in s.protocols],
+            "hardware_status": "unmeasured",
+            "bench_measurements": [],
+            "by_machine": {},
+        }
+        for mid in BENCH_INTAKE_MACHINES:
+            proto = by_id[mid][tid]
+            row[f"{mid}_criteria"] = proto["target_criteria"]
+            row["by_machine"][mid] = {
+                **protocol_fixtures(mid, proto),
+                "metrics": [
+                    {key: m[key] for key in ("metric_id", "kind", "limit", "unit")}
+                    for m in proto["metrics"]
+                ],
             }
-        )
-    return ctp_matrix
+        matrix.append(row)
+    return matrix
 
 
 def compile_ctp_test_rig(
@@ -308,7 +366,7 @@ def compile_ctp_test_rig(
     """Compile all 6 CTP-01..06 fixtures non-mutatingly (or to repo outputs when output_dir=None)."""
     root = repo_root or repo_root_from_module()
     profiles = validate_all_profiles(root)
-    safety = validate_all_safety_wiring(root)
+    templates = validate_tracked_intake_templates(root)
     scad_path = root / "cad" / "test_rig" / "ctp_test_rig.scad"
     if not scad_path.exists():
         raise FileNotFoundError(f"Missing OpenSCAD test-rig source: {scad_path}")
@@ -405,8 +463,8 @@ def compile_ctp_test_rig(
     kit_size = [round(kit_max[k] - kit_min[k], 2) for k in range(3)]
     portable_mass_kg = round(sum(s.est_mass_kg for s in RIG_FIXTURE_SPECS), 2)
 
-    deck_fit = _compute_deck_fit(profiles, bounds_by_name["occupancy_dummy_ballast_cradle"])
-    ctp_matrix = _build_ctp_matrix(safety)
+    deck_fit = _compute_deck_fit(root, profiles, templates, bounds_by_name["occupancy_dummy_ballast_cradle"])
+    ctp_matrix = _build_ctp_matrix(templates)
 
     summary = {
         "schema": CTP_TEST_RIG_SCHEMA,
@@ -422,7 +480,7 @@ def compile_ctp_test_rig(
             "fixture_count": len(RIG_FIXTURE_SPECS),
             "total_triangles": int(glb_report.total_triangles),
             "portable_kit_mass_kg": portable_mass_kg,
-            "max_ballast_proof_mass_kg": 67.5,
+            "max_ballast_proof_mass_kg": MAX_PROOF_BALLAST_KG,
             "funnel_capacity_ml": _funnel_capacity_ml(),
             "shroud_inner_opening_mm": SHROUD_INNER_OPENING_MM,
             "bounds_mm": {"min_mm": kit_min, "max_mm": kit_max, "size_mm": kit_size},
@@ -482,8 +540,14 @@ def validate_test_rig_summary(payload: dict[str, Any], repo_root: Path | None = 
 
     bounds_by_name: dict[str, dict[str, float]] = {}
     sum_tris = 0
-    for f in fixtures:
+    for f, spec in zip(fixtures, RIG_FIXTURE_SPECS):
         pname = f["part_name"]
+        if (
+            f.get("protocols") != list(spec.protocols)
+            or f.get("purpose") != spec.purpose
+            or require_finite_num(f.get("est_mass_kg"), pname) != spec.est_mass_kg
+        ):
+            raise SchemaValidationError(f"{src}: {pname} differs from fixture specification")
         if f.get("hardware_status") != "unmeasured":
             raise SchemaValidationError(f"{src}: fixture {pname!r} must remain unmeasured")
         tcnt = require_strict_int(f.get("triangle_count"), f"{src}.{pname}.triangle_count")
@@ -518,34 +582,27 @@ def validate_test_rig_summary(payload: dict[str, Any], repo_root: Path | None = 
                     f"{src}: fixture AABB overlap between {RIG_PART_NAMES[i]} and {RIG_PART_NAMES[j]}"
                 )
 
-    deck_fit = payload.get("deck_fit_verification", {})
-    for mid in ("d02", "d05"):
-        if mid not in deck_fit or deck_fit[mid].get("fit_pass") is not True:
-            raise SchemaValidationError(f"{src}: deck_fit_verification[{mid!r}] must pass")
-
-    matrix = payload.get("ctp_protocol_matrix", [])
-    if [m.get("test_id") for m in matrix] != [f"CTP-0{k}" for k in range(1, 7)]:
-        raise SchemaValidationError(f"{src}: ctp_protocol_matrix must cover CTP-01..CTP-06")
-    for m in matrix:
-        if not m.get("fixtures"):
-            raise SchemaValidationError(f"{src}: {m.get('test_id')!r} has no assigned fixture")
-        if m.get("hardware_status") != "unmeasured" or m.get("bench_measurements") != []:
-            raise SchemaValidationError(f"{src}: {m.get('test_id')!r} must remain unmeasured")
+    if require_finite_num(cad.get("max_ballast_proof_mass_kg"), src) != MAX_PROOF_BALLAST_KG:
+        raise SchemaValidationError(f"{src}: cradle limit differs from fixture specification")
+    root = repo_root or repo_root_from_module()
+    templates = validate_tracked_intake_templates(root)
+    expected_fit = _compute_deck_fit(
+        root, validate_all_profiles(root), templates, bounds_by_name["occupancy_dummy_ballast_cradle"]
+    )
+    if not all(fit["fit_pass"] for fit in expected_fit.values()):
+        raise SchemaValidationError(f"{src}: cradle footprint violates profile clearances")
+    for name, expected in (
+        ("deck_fit_verification", expected_fit),
+        ("ctp_protocol_matrix", _build_ctp_matrix(templates)),
+    ):
+        # JSON comparison distinguishes false/true from numeric 0/1.
+        if json.dumps(payload.get(name), sort_keys=True) != json.dumps(expected, sort_keys=True):
+            raise SchemaValidationError(f"{src}: {name} drifted from profiles, meshes or intake templates")
 
     if repo_root is not None:
         scad_path = repo_root / str(cad.get("scad_source", ""))
         if not scad_path.exists():
             raise SchemaValidationError(f"{src}: missing scad_source {scad_path}")
-
-        profiles = validate_all_profiles(repo_root)
-        expected_fit = _compute_deck_fit(profiles, bounds_by_name["occupancy_dummy_ballast_cradle"])
-        if deck_fit != expected_fit:
-            raise SchemaValidationError(f"{src}: deck_fit_verification drifted from profiles/cradle bounds")
-
-        safety = validate_all_safety_wiring(repo_root)
-        expected_matrix = _build_ctp_matrix(safety)
-        if matrix != expected_matrix:
-            raise SchemaValidationError(f"{src}: ctp_protocol_matrix drifted from safety-wiring.json")
 
         glb_path = repo_root / str(cad.get("model_glb", ""))
         if not glb_path.exists():
@@ -579,7 +636,7 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
     lines = [
         "# `CTP-01`–`CTP-06` Bench Qualification Test-Rig Kit (Zero Live Dogs)",
         "",
-        "> **Honest Status Boundary:** Personal hobby and learning concept study developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `simulation_rehearsal_only: true`, `hardware_status: \"unmeasured\"`, `bench_measurements: []`). This test-rig kit is designed so physical bench safety screening of `D02` and `D05` can be performed with deadweights, gauges, thermocouples, and smoke tracers without ever putting a live dog at risk.",
+        "> **Honest Status Boundary:** Personal hobby and learning concept study developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `simulation_rehearsal_only: true`, `hardware_status: \"unmeasured\"`, `bench_measurements: []`). This agent-run preview covers D01–D05 and awaits owner review. No physical testing has taken place.",
         "",
         "![CTP-01..06 OpenSCAD Test-Rig Kit](../renders/ctp_test_rig.png)",
         "",
@@ -587,7 +644,7 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
         "",
         f"- **OpenSCAD Source:** [`{cad['scad_source']}`](../{cad['scad_source']})",
         f"- **Multi-Node 3D Bundle:** [`{cad['model_glb']}`](../{cad['model_glb']}) (`{cad['fixture_count']}` single-body fixtures, `{cad['total_triangles']}` triangles)",
-        f"- **Portable Unloaded Kit Mass:** **`{cad['portable_kit_mass_kg']:.2f} kg`** (ballast cradle rated up to `{cad['max_ballast_proof_mass_kg']:.1f} kg` `CTP-06` static deadweight; splash funnel inner cone **`{cad['funnel_capacity_ml']:.1f} mL`**; shroud aperture **`{cad['shroud_inner_opening_mm']:.0f} × {cad['shroud_inner_opening_mm']:.0f} mm`**)",
+        f"- **Portable Unloaded Kit Mass:** **`{cad['portable_kit_mass_kg']:.2f} kg`** (modeled cradle limit of `{cad['max_ballast_proof_mass_kg']:.1f} kg` `CTP-06` static deadweight; splash funnel inner cone **`{cad['funnel_capacity_ml']:.1f} mL`**; shroud aperture **`{cad['shroud_inner_opening_mm']:.0f} × {cad['shroud_inner_opening_mm']:.0f} mm`**)",
         f"- **Layout Audit:** Kit envelope `{cad['bounds_mm']['size_mm'][0]:.1f} × {cad['bounds_mm']['size_mm'][1]:.1f} × {cad['bounds_mm']['size_mm'][2]:.1f} mm`, **`{cad['floor_clip_count']}`** floor clips (`|min_z| <= 1.0 mm`), **`{cad['interference_count']}`** inter-fixture AABB overlaps, `1` connected solid per fixture",
         "",
         "## 2. Six Modular Qualification Fixtures",
@@ -602,39 +659,87 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
             f"`{b['size_x']:.0f} × {b['size_y']:.0f} × {b['size_z']:.0f}` | {f['est_mass_kg']:.2f} kg | {f['purpose']} |"
         )
 
-    lines.extend(
-        [
-            "",
-            "## 3. `D02` & `D05` Deck-Fit Verification",
-            "",
-            "| Machine | Usable Deck (`L × W` mm) | Ballast Cradle (`L × W` mm) | Width Clearance | Length Clearance | Stanchion Clamp Fit | Result |",
-            "|---|---|---|---:|---:|---|---|",
-        ]
-    )
-    for mid in ("d02", "d05"):
-        df = summary["deck_fit_verification"][mid]
-        shim_note = " + 4 mm shim" if df["uses_4mm_shim"] else " direct"
+    lines.extend([
+        "",
+        "## 3. Residential cradle preview",
+        "",
+        "Press **T** in Godot and choose D01–D05. **Kit** shows the six loose fixtures. "
+        "Choose **Rear**, **Center** or **Front** to move the empty cradle along the stationary slats. "
+        "D03 uses the deployed deck. D06 has no residential intake template.",
+        "",
+        "### Footprint and proof ballast",
+        "",
+        "The footprint screen requires at least 200 mm of spare length and 50 mm of spare width "
+        "across the entire profile envelope. These are total differences. The slat span below is shorter.",
+        "",
+        "CTP-06 compares the [intake target](BENCH_MEASUREMENT_INTAKE.md) with the modeled ballast "
+        f"limit of {cad['max_ballast_proof_mass_kg']:.1f} kg. Both numbers describe deadweights. "
+        "The estimated empty cradle mass is separate and gives no extra capacity. "
+        "A zero margin means the target exactly equals the limit. No load or pad contact is verified.",
+        "",
+        "| Machine | Profile L × W (mm) | Spare L × W (mm) | Footprint | Timer clamp | CTP-06 target | Margin |",
+        "|---|---:|---:|---|---|---:|---:|",
+    ])
+    fits = summary["deck_fit_verification"]
+    for mid, df in fits.items():
+        clamp = "Unassessed"
+        if df["timer_clamp_fit"]:
+            clamp = "28 mm + 4 mm shim" if df["uses_4mm_shim"] else "32 mm direct"
+        result = "Within limits" if df["fit_pass"] else "Outside limits"
+        margin = f"{df['proof_margin_kg']:+.1f} kg"
+        if not df["proof_within_capacity"]:
+            margin = f"**Blocked ({margin})**"
         lines.append(
-            f"| **{mid.upper()}** | `{df['usable_deck_length_mm']:.0f} × {df['usable_deck_width_mm']:.0f}` | "
-            f"`{df['cradle_footprint_mm'][0]:.0f} × {df['cradle_footprint_mm'][1]:.0f}` | "
-            f"`+{df['width_clearance_mm']:.0f} mm` | `+{df['length_clearance_mm']:.0f} mm` | "
-            f"`{df['stanchion_size_mm']:.0f} mm` ({shim_note.strip()}, `PASS`) | **`PASS`** |"
+            f"| {mid.upper()} | {df['usable_deck_length_mm']:.0f} × {df['usable_deck_width_mm']:.0f} | "
+            f"{df['length_clearance_mm']:.0f} × {df['width_clearance_mm']:.0f} | {result} | {clamp} | "
+            f"{df['proof_target_kg']:.1f} kg | {margin} |"
         )
 
-    lines.extend(
-        [
-            "",
-            "## 4. `CTP-01`–`CTP-06` Protocol Coverage Matrix (`hardware_status: unmeasured`)",
-            "",
-            "| Protocol | Assigned Fixture(s) | `D02` Target Criteria | `D05` Target Criteria | Hardware Status |",
-            "|---|---|---|---|---|",
+    lines.extend([
+        "",
+        "### Level cradle above the slats",
+        "",
+        "The agent-run preview reads the upper faces of the deployed belt mesh. The three positions "
+        "are 10%, 50% and 90% of the available travel with the 420 × 360 mm footprint inside the slat span. "
+        "Each pair of 60 mm pads spans the same longitudinal interval. The rigid, horizontal cradle "
+        "rests at the higher of the two projected slat peaks. A gap means the lower pair would float "
+        "in this pose. A zero gap only means the peaks agree. The projection bridges drainage slots "
+        "and omits pad compression, load distribution, tilt and interference with other parts.",
+        "",
+        "| Machine | Upper slat span | Rear pose gap | Center pose gap | Front pose gap |",
+        "|---|---:|---:|---:|---:|",
+    ])
+    for mid, df in fits.items():
+        preview = df["preview"]
+        gaps = [
+            max(preview["poses"][pos]["rear_gap_mm"], preview["poses"][pos]["front_gap_mm"])
+            for pos in ("rear", "center", "front")
         ]
-    )
-    for row in summary["ctp_protocol_matrix"]:
-        fx = ", ".join(f"`{x}`" for x in row["fixtures"])
-        lines.append(
-            f"| **{row['test_id']}** | {fx} | {row['d02_criteria']} | {row['d05_criteria']} | `{row['hardware_status']}` |"
-        )
+        lines.append(f"| {mid.upper()} | {preview['slat_span_mm']:.1f} mm | "
+                     + " | ".join(f"{v:.2f} mm" for v in gaps) + " |")
+
+    lines.extend([
+        "",
+        "## 4. Protocol assignments",
+        "",
+        "Select a protocol in Godot to inspect its targets and assigned fixtures. "
+        "All hardware remains unmeasured. A fixture assignment describes the intended comparison only.",
+    ])
+    titles = {f["part_name"]: f["title"] for f in summary["fixtures"]}
+    for mid in fits:
+        lines.extend([
+            "",
+            f"### [{mid.upper()} checklist]({mid.upper()}_SHOP_CHECKLIST.md)",
+            "",
+            "| Protocol | Fixture assignment | Target |",
+            "|---|---|---|",
+        ])
+        for row in summary["ctp_protocol_matrix"]:
+            assignment = row["by_machine"][mid]
+            fx = ", ".join(titles[x] for x in assignment["rig_fixtures"])
+            if "fixture_blocker" in assignment:
+                fx += f" **{assignment['fixture_blocker']}**"
+            lines.append(f"| {row['test_id']} | {fx.strip()} | {row[mid + '_criteria']} |")
 
     lines.extend(
         [
@@ -642,8 +747,11 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
             "## 5. Verification & Rebuild Commands",
             "",
             "```bash",
+            "PYTHONPATH=src python3 -m dog_machines.test_rig --build",
+            "PYTHONPATH=src python3 -m dog_machines.build_manual --build",
+            "PYTHONPATH=src python3 -m dog_machines.home_fit",
             "PYTHONPATH=src python3 -m dog_machines.test_rig --check",
-            "PYTHONPATH=src python3 -m unittest tests/cad/test_ctp_test_rig.py -v",
+            "PYTHONPATH=src python3 -m unittest discover -s tests/cad -p test_ctp_test_rig.py -v",
             "```",
             "",
         ]
@@ -687,7 +795,7 @@ def main(argv: list[str] | None = None) -> int:
         cad = summary["rig_cad_summary"]
         print(
             f"CTP-01..06 test-rig parity PASS ({cad['fixture_count']} single-body fixtures, "
-            f"{cad['total_triangles']} tris, 0 clips, 0 overlaps, D02 & D05 deck fit PASS)"
+            f"{cad['total_triangles']} tris, 0 clips, 0 overlaps, D01–D05 geometry and proof targets checked)"
         )
         return 0
 

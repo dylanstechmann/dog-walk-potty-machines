@@ -19,6 +19,7 @@ from dog_machines.ledger import (
     write_json_clean,
 )
 from dog_machines.safety_hil import validate_hil_report
+from dog_machines.test_rig import validate_ctp_test_rig
 from dog_machines.scad_pipeline import REQUIRED_PART_NAMES, get_machine_explode_offsets_m
 from dog_machines.schemas import (
     GODOT_CATALOG_SCHEMA,
@@ -890,7 +891,7 @@ def build_godot_catalog(
             }
         )
 
-    rig_raw = loads_strict_json(root / "machines" / "ctp-test-rig-summary.json")
+    rig_raw = validate_ctp_test_rig(root)
     rig_cad = rig_raw["rig_cad_summary"]
     ctp_test_rig = {
         "model_res_path": "res://assets/models/ctp_test_rig.glb",

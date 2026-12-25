@@ -79,7 +79,7 @@
 
 - **Target Criteria:** Static 1.5x max dog load (72.0 kg) with < 3 deg tilt (heavy_gravity_base_with_lockable_transport_casters)
 - **Verified Components:** `LOUV1`
-- **OpenSCAD Bench Rig Fixtures:** `occupancy_dummy_ballast_cradle`
+- **OpenSCAD Bench Rig Fixtures:** none. **CTP-06 blocked with this kit. The 72.0 kg target exceeds the 67.5 kg cradle limit by 4.5 kg.**
 - **Calibrated Instruments:** Calibrated 72.0 kg deadweights (1.5x 48 kg cap), digital inclinometer (+/- 0.1 deg), caster-lock check, straightedge
 
 | Check | Metric ID | Rule & Limit | Unit | Measured Value | Pass/Fail |

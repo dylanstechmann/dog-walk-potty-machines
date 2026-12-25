@@ -655,7 +655,7 @@
       "preload_or_clearance": "10.0 mm nominal residential 760 mm doorway margin (W=750 mm, honest Tier B tight pass); 72.0 kg CTP-06 static proof load",
       "tolerance_ref": "TS-D04-06",
       "fastener_ref": "FJ-D04-01",
-      "verification_note": "Lock all 4 transport casters before loading 72.0 kg static proof ballast; confirm < 3 deg plinth tilt (CTP-06)."
+      "verification_note": "CTP-06 requires a separate proof fixture. The kit cradle cannot meet the 72.0 kg target. Caster locking and < 3 deg plinth tilt remain unverified."
     }
   ],
   "pre_power_safety_gates": [
@@ -929,7 +929,7 @@
       "instructions": [
         "With AC cord unplugged, pass all 5 Pre-Power Safety Gates (PPG-D04-01 through PPG-D04-05) including manual LOUV1 spring fail-open release check.",
         "Energize via GFCI outlet only after qualified owner review; confirm 24.0 V on TB2, 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR portal breakbeam/PORT1 E-stop trips, and LOUV1 snaps to 85 deg open on AC plug pull.",
-        "Execute unmanned CTP-01 through CTP-06 using docs/D04_SHOP_CHECKLIST.md and grade via python3 -m dog_machines.bench_intake --grade (zero live dogs)."
+        "Review docs/D04_SHOP_CHECKLIST.md. CTP-06 is blocked with the kit cradle. The 72.0 kg target requires a separate fixture."
       ]
     }
   ],
@@ -1122,9 +1122,8 @@
       "verified_components": [
         "LOUV1"
       ],
-      "rig_fixtures": [
-        "occupancy_dummy_ballast_cradle"
-      ],
+      "rig_fixtures": [],
+      "fixture_blocker": "CTP-06 blocked with this kit. The 72.0 kg target exceeds the 67.5 kg cradle limit by 4.5 kg.",
       "calibrated_instruments": "Calibrated 72.0 kg deadweights (1.5x 48 kg cap), digital inclinometer (+/- 0.1 deg), caster-lock check, straightedge",
       "metrics": [
         {

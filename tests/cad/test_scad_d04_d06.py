@@ -7,6 +7,8 @@ import unittest
 from pathlib import Path
 
 from dog_machines.home_fit import DOORWAY_MIN_DIM_LIMIT_MM
+from dog_machines.cradle_fit import belt_preview
+from dog_machines.ledger import loads_strict_json
 from dog_machines.scad_pipeline import (
     REQUIRED_PART_NAMES,
     compile_machine_scad,
@@ -30,6 +32,7 @@ class TestOpenScadD04ToD06(unittest.TestCase):
         extents_by_id: dict[str, tuple[float, float, float]] = {}
         with tempfile.TemporaryDirectory() as tmp:
             out_dir = Path(tmp)
+            fits = loads_strict_json(REPO_ROOT / "machines" / "ctp-test-rig-summary.json")["deck_fit_verification"]
             for mid in ("d04", "d05", "d06"):
                 with self.subTest(machine_id=mid):
                     receipt = compile_machine_scad(
@@ -41,6 +44,12 @@ class TestOpenScadD04ToD06(unittest.TestCase):
                     )
                     self.assertTrue(receipt.glb_path.is_relative_to(out_dir))
                     self.assertTrue(receipt.glb_path.exists())
+                    if mid != "d06":
+                        profile = loads_strict_json(REPO_ROOT / "machines" / mid / "profile.json")
+                        self.assertEqual(belt_preview(
+                            receipt.glb_path, profile["sim_tuning"]["deck_surface_height_mm"],
+                            profile["canine_envelope"]["usable_deck_width_mm"],
+                        ), fits[mid]["preview"], f"{mid}: fresh slats disagree with cradle preview")
                     self.assertGreater(receipt.glb_report.file_size_bytes, 1024)
                     self.assertEqual(receipt.glb_report.part_names, REQUIRED_PART_NAMES)
                     self.assertIsNotNone(receipt.png_path)

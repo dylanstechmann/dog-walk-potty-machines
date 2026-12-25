@@ -1,11 +1,7 @@
 class_name TestRigViewer
 extends Node3D
-## Loads and displays the OpenSCAD-compiled CTP-01..CTP-06 bench qualification test-rig kit
-## (res://assets/models/ctp_test_rig.glb) in three modes:
-## - "standalone": 6-fixture bench kit layout on studio floor (Y = 0)
-## - "d02_overlay": ballast cradle seated on D02 deck (Y = 0.260 m) + 5 flanking fixtures
-## - "d05_overlay": ballast cradle seated on D05 deck (Y = 0.210 m) + 5 flanking fixtures
-## Supports ray-pick selection and non-destructive cyan highlight for the HUD Inspector.
+## Empty fixture kit and residential overlays. Cradle positions come from the belt mesh
+## projection in the catalog. No ballast, contact mechanics or hardware readings are simulated.
 
 const CatalogLoaderScript := preload("res://scripts/catalog_loader.gd")
 
@@ -22,6 +18,8 @@ var rig_data: Dictionary = {}
 var machines_by_id: Dictionary = {}
 var layout_mode: String = "standalone"
 var selected_fixture_name: String = ""
+var pose_name := "center"
+var protocol_index := -1
 
 var _model_root: Node3D = null
 var _fixtures: Dictionary = {}       # part_name -> Node3D
@@ -126,11 +124,38 @@ func set_exploded(amount: float) -> void:
 	_apply_layout()
 
 
+func has_overlay(mid: String) -> bool:
+	var fits: Dictionary = rig_data.get("deck_fit_verification", {})
+	return fits.has(mid) and (machines_by_id.is_empty() or machines_by_id.has(mid))
+
+
+func host_id() -> String:
+	return layout_mode.trim_suffix("_overlay") if layout_mode != "standalone" else ""
+
+
 func set_layout_mode(mode: String) -> void:
-	if mode not in ["standalone", "d02_overlay", "d05_overlay"]:
-		mode = "standalone"
-	layout_mode = mode
+	var mid := mode.trim_suffix("_overlay")
+	layout_mode = mode if mode.ends_with("_overlay") and has_overlay(mid) else "standalone"
+	pose_name = "center"
+	# Labels follow the same per-machine eligibility as the checklist and inspector.
+	for part in _labels:
+		var ids: Array[String] = []
+		for row in rig_data["ctp_protocol_matrix"]:
+			var assigned: Array = row["fixtures"] if layout_mode == "standalone" else row["by_machine"][mid]["rig_fixtures"]
+			if part in assigned:
+				ids.append(row["test_id"])
+		var label: Label3D = _labels[part]
+		label.text = "/".join(ids) if not ids.is_empty() else "Spare"
+		if part == FIXTURE_ORDER[0]:
+			label.position.y = 0.255 if mid == "d05" else 0.305
+	set_selected_fixture("")
 	_apply_layout()
+
+
+func set_pose(pose: String) -> void:
+	if layout_mode != "standalone" and pose in ["rear", "center", "front"]:
+		pose_name = pose
+		_apply_layout()
 
 
 func _apply_layout() -> void:
@@ -147,19 +172,11 @@ func _apply_layout() -> void:
 			var radial: Vector3 = Vector3(bp.x, 0.0, bp.z) * (_exploded_amount * 0.35)
 			n3.position = bp + radial + Vector3(0.0, exp_lift, 0.0)
 	else:
-		var is_d02: bool = (layout_mode == "d02_overlay")
-		var host_id: String = "d02" if is_d02 else "d05"
-		var host_m: Dictionary = machines_by_id.get(host_id, {})
-		var sim_t: Dictionary = host_m.get("sim_tuning", {})
-		var deck_y: float = float(sim_t.get("deck_surface_height_mm", 260.0 if is_d02 else 210.0)) * 0.001
-		var deck_x: float = float(sim_t.get("walk_zone_x_mm", 80.0 if is_d02 else 180.0)) * 0.001
-		var side_z: float = 0.66 if is_d02 else 0.62
-
-		# Seat the 4-paw ballast cradle directly on the live walking deck (+X/+Y)
-		if _fixtures.has("occupancy_dummy_ballast_cradle"):
-			(_fixtures["occupancy_dummy_ballast_cradle"] as Node3D).position = Vector3(
-				deck_x, deck_y + exp_lift * 1.3, 0.0
-			)
+		var fit: Dictionary = rig_data["deck_fit_verification"][host_id()]
+		var pose: Dictionary = fit["preview"]["poses"][pose_name]
+		var side_z: float = float(fit["usable_deck_width_mm"]) * 0.0005 + 0.38
+		var cradle := _fixtures["occupancy_dummy_ballast_cradle"] as Node3D
+		cradle.position = Vector3(float(pose["center_x_mm"]), float(pose["base_z_mm"]), 0.0) * 0.001
 		# Arrange the other 5 bench fixtures cleanly on the inspection mat with non-overlapping badge lanes
 		var side_positions := {
 			"paw_pinch_go_nogo_gauge": Vector3(0.74, 0.0, side_z - 0.02),
@@ -249,11 +266,25 @@ func pick_fixture_by_ray(ray_origin: Vector3, ray_dir: Vector3) -> String:
 	return best_name
 
 
+func set_protocol(index: int) -> void:
+	var rows: Array = rig_data.get("ctp_protocol_matrix", [])
+	if host_id().is_empty() or index < 0 or index >= rows.size():
+		return
+	protocol_index = index
+	selected_fixture_name = ""
+	_highlight(rows[index]["by_machine"][host_id()]["rig_fixtures"])
+
+
 func set_selected_fixture(pname: String) -> void:
+	protocol_index = -1
 	selected_fixture_name = pname if _fixtures.has(pname) else ""
+	_highlight([selected_fixture_name])
+
+
+func _highlight(names: Array) -> void:
 	for fname in _orig_mats.keys():
 		var mats: Dictionary = _orig_mats[fname]
-		var is_sel: bool = (fname == selected_fixture_name)
+		var is_sel: bool = fname in names
 		for mi in mats.keys():
 			if not is_instance_valid(mi):
 				continue
@@ -262,7 +293,7 @@ func set_selected_fixture(pname: String) -> void:
 				var hi := (orig as StandardMaterial3D).duplicate() as StandardMaterial3D
 				hi.emission_enabled = true
 				hi.emission = Color(0.18, 0.85, 1.0)
-				hi.emission_energy_multiplier = 0.72
+				hi.emission_energy_multiplier = 0.38
 				mi.set_surface_override_material(0, hi)
 			else:
 				mi.set_surface_override_material(0, orig)

@@ -354,6 +354,8 @@ class TestBuildManual(unittest.TestCase):
         d04_svg = (REPO_ROOT / "docs" / "manuals" / "d04_harness_diagram.svg").read_text(encoding="utf-8")
         self.assertIn("W-D04-09/12 KSAFE1-&gt;TB3", d04_svg)
         for mutate in (
+            lambda d: d["shop_checklist"][-1].pop("fixture_blocker"),
+            lambda d: d["shop_checklist"][-1]["rig_fixtures"].append("occupancy_dummy_ballast_cradle"),
             lambda d: [w.__setitem__("via_terminal_block", "TB4:3") for w in d["wiring_harness"] if w["from_component"] == "TFUSE1"],
             lambda d: [w.__setitem__("to_component", "KSAFE1") for w in d["wiring_harness"] if w["from_component"] == "MCU1"],
             lambda d: [w.__setitem__("via_terminal_block", "TB3:1") for w in d["wiring_harness"] if w["from_component"] == "MCU1" and w["to_component"] == "GATE_M"],

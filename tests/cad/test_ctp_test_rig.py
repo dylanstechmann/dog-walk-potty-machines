@@ -9,6 +9,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from dog_machines.cradle_fit import PAD_RADIUS_MM, PAD_X_MM, PAD_Y_MM
+from dog_machines.stl_to_glb import parse_binary_stl
 from dog_machines.schemas import CTP_TEST_RIG_SCHEMA, SchemaValidationError
 from dog_machines.test_rig import (
     RIG_PART_NAMES,
@@ -58,7 +60,7 @@ class TestCtpTestRig(unittest.TestCase):
             self.assertEqual(summary["fixtures"], tracked["fixtures"])
             self.assertEqual(summary["deck_fit_verification"], tracked["deck_fit_verification"])
 
-            for mid in ("d02", "d05"):
+            for mid in ("d01", "d02", "d03", "d04", "d05"):
                 fit = summary["deck_fit_verification"][mid]
                 self.assertIs(fit["fit_pass"], True, f"CTP rig deck fit failed on {mid}")
                 self.assertGreater(fit["width_clearance_mm"], 50.0)
@@ -70,6 +72,23 @@ class TestCtpTestRig(unittest.TestCase):
             json_len, _ = struct.unpack_from("<II", glb_bytes, 12)
             raw_json = glb_bytes[20 : 20 + json_len].decode("utf-8")
             self.assertIsNone(re.search(r"-0\.0(?![0-9])", raw_json))
+
+    def test_cradle_preview_matches_four_pad_locations(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            mesh = parse_binary_stl(export_scad_rig_part(
+                REPO_ROOT / "cad" / "test_rig" / "ctp_test_rig.scad",
+                "occupancy_dummy_ballast_cradle", Path(tmp) / "cradle.stl",
+            ))
+        cx = (mesh.bounds_min_mm[0] + mesh.bounds_max_mm[0]) / 2
+        cy = (mesh.bounds_min_mm[1] + mesh.bounds_max_mm[1]) / 2
+        floor = {(x - cx, y - cy) for tri in mesh.triangles for x, y, z in tri if z == 0}
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                points = [(x * sx, y * sy) for x, y in floor if x * sx > 0 and y * sy > 0]
+                self.assertGreaterEqual(len(points), 12)
+                for x, y in points:
+                    radius = ((x - PAD_X_MM) ** 2 + (y - PAD_Y_MM) ** 2) ** 0.5
+                    self.assertAlmostEqual(radius, PAD_RADIUS_MM, delta=0.01)
 
     def test_invalid_rig_part_fails_closed(self) -> None:
         scad_path = REPO_ROOT / "cad" / "test_rig" / "ctp_test_rig.scad"

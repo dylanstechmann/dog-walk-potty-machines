@@ -41,7 +41,7 @@ from dog_machines.schemas import (
     require_strict_int,
     validate_status_boundary,
 )
-from dog_machines.test_rig import RIG_FIXTURE_SPECS
+from dog_machines.test_rig import protocol_fixtures
 
 BUILD_MANUAL_MACHINES: tuple[str, ...] = ("d01", "d02", "d03", "d04", "d05")
 
@@ -224,21 +224,6 @@ def _load_shared_context(repo_root: Path) -> dict[str, Any]:
     }
 
 
-def _fixtures_for_protocol(machine_id: str, test_id: str) -> list[str]:
-    out: list[str] = []
-    for spec in RIG_FIXTURE_SPECS:
-        if test_id not in spec.protocols:
-            continue
-        if machine_id in ("d01", "d02", "d03", "d04") and spec.part_name == "pedal_abuse_load_adapter":
-            continue
-        if machine_id in ("d01", "d02", "d03", "d04") and test_id == "CTP-06" and spec.part_name == "thermal_and_splash_probe_bracket":
-            continue
-        if machine_id == "d05" and test_id == "CTP-01" and spec.part_name == "sto_drop_timer_mount":
-            continue
-        out.append(spec.part_name)
-    return out
-
-
 def _build_shop_checklist_data(
     machine_id: str,
     intake_template: dict[str, Any],
@@ -259,7 +244,7 @@ def _build_shop_checklist_data(
                 "title": str(proto["title"]),
                 "target_criteria": str(proto["target_criteria"]),
                 "verified_components": list(proto["verified_components"]),
-                "rig_fixtures": _fixtures_for_protocol(machine_id, tid),
+                **protocol_fixtures(machine_id, proto),
                 "calibrated_instruments": inst_map[tid],
                 "metrics": [
                     {
@@ -1998,7 +1983,7 @@ def _build_d04_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             preload_or_clearance="10.0 mm nominal residential 760 mm doorway margin (W=750 mm, honest Tier B tight pass); 72.0 kg CTP-06 static proof load",
             tolerance_ref="TS-D04-06",
             fastener_ref="FJ-D04-01",
-            verification_note="Lock all 4 transport casters before loading 72.0 kg static proof ballast; confirm < 3 deg plinth tilt (CTP-06).",
+            verification_note="CTP-06 requires a separate proof fixture. The kit cradle cannot meet the 72.0 kg target. Caster locking and < 3 deg plinth tilt remain unverified.",
         ),
     ]
 
@@ -2136,7 +2121,7 @@ def _build_d04_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "instructions": [
                 "With AC cord unplugged, pass all 5 Pre-Power Safety Gates (PPG-D04-01 through PPG-D04-05) including manual LOUV1 spring fail-open release check.",
                 "Energize via GFCI outlet only after qualified owner review; confirm 24.0 V on TB2, 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR portal breakbeam/PORT1 E-stop trips, and LOUV1 snaps to 85 deg open on AC plug pull.",
-                "Execute unmanned CTP-01 through CTP-06 using docs/D04_SHOP_CHECKLIST.md and grade via python3 -m dog_machines.bench_intake --grade (zero live dogs).",
+                "Review docs/D04_SHOP_CHECKLIST.md. CTP-06 is blocked with the kit cradle. The 72.0 kg target requires a separate fixture.",
             ],
         },
     ]
@@ -2541,21 +2526,9 @@ def validate_build_manual(
             f"{src}: assembly stages printable STL coverage {sorted(seen_stls)} != {sorted(expected_stls)}"
         )
 
-    # Shop checklist parity against bench_logs/{d02,d05}_ctp_template.json
-    checklist = payload.get("shop_checklist", [])
-    if len(checklist) != len(intake["protocols"]):
-        raise SchemaValidationError(f"{src}: shop_checklist protocol count mismatch")
-    for c_row, i_row in zip(checklist, intake["protocols"]):
-        if c_row.get("test_id") != i_row["test_id"]:
-            raise SchemaValidationError(f"{src}: shop_checklist test_id mismatch")
-        if c_row.get("hardware_status") != "unmeasured":
-            raise SchemaValidationError(f"{src}: shop_checklist row must remain unmeasured")
-        c_metrics = [(m["metric_id"], m["kind"], m["unit"], m["limit"]) for m in c_row.get("metrics", [])]
-        i_metrics = [(m["metric_id"], m["kind"], m["unit"], m["limit"]) for m in i_row["metrics"]]
-        if c_metrics != i_metrics:
-            raise SchemaValidationError(
-                f"{src}.{i_row['test_id']}: shop_checklist metrics drifted from bench_logs template"
-            )
+    # Shop checklist parity against the validated intake and kit assignments.
+    if payload.get("shop_checklist") != _build_shop_checklist_data(expected_machine_id, intake):
+        raise SchemaValidationError(f"{src}: shop_checklist drifted from intake or fixture assignments")
 
     return payload
 
@@ -3248,7 +3221,9 @@ def render_shop_checklist_markdown(manual: dict[str, Any]) -> str:
     ]
 
     for proto in manual["shop_checklist"]:
-        fx = ", ".join(f"`{f}`" for f in proto["rig_fixtures"]) if proto["rig_fixtures"] else "none"
+        fx = ", ".join(f"`{f}`" for f in proto["rig_fixtures"]) or "none"
+        if "fixture_blocker" in proto:
+            fx += f". **{proto['fixture_blocker']}**"
         lines.extend(
             [
                 f"### [ ] {proto['test_id']}: {proto['title']}",

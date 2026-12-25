@@ -232,7 +232,10 @@ func set_deck_folded(folded: bool, snap: bool = false) -> void:
 
 
 func set_dog_hidden_for_test_rig(hidden: bool) -> void:
-	_hide_dog_for_test_rig = hidden
+	if _hide_dog_for_test_rig != hidden:
+		_hide_dog_for_test_rig = hidden
+		if machine_data.get("machine_id") == "d04":
+			_refresh_part_materials()
 	if _dog_anim != null and hidden:
 		_dog_anim.visible = false
 	if _parts.has("dog_proxy") and hidden:
@@ -619,7 +622,9 @@ func _refresh_part_materials() -> void:
 	for pname in _orig_part_mats.keys():
 		var mats: Dictionary = _orig_part_mats[pname]
 		var is_sel: bool = (pname == selected_part_name)
-		var is_xray: bool = (pname == "frame" and _cutaway_enabled)
+		var is_xray: bool = pname == "frame" and (
+			_cutaway_enabled or (_hide_dog_for_test_rig and machine_data.get("machine_id") == "d04")
+		)
 		var is_bg_active: bool = _build_guide_active and (pname in _bg_active_parts)
 		var is_bg_done: bool = _build_guide_active and (pname in _bg_completed_parts)
 		var is_bg_future: bool = _build_guide_active and (pname != "dog_proxy") and (not is_bg_active) and (not is_bg_done)

@@ -4,6 +4,7 @@ extends CanvasLayer
 ## exploded/cutaway inspection, safety fault injection, CTP-01..06 Test-Rig mode,
 ## clickable 3D subassembly Sub-BOM/STO inspector, and live odor/power sparkline graphs.
 
+const CradleProfileScript := preload("res://scripts/cradle_profile.gd")
 const CycleControllerScript := preload("res://scripts/cycle_controller.gd")
 const TelemetryGraphScript := preload("res://scripts/telemetry_graph.gd")
 const HILConsolePanelScript := preload("res://scripts/hil_console_panel.gd")
@@ -20,6 +21,9 @@ signal envelope_toggled(enabled: bool)
 signal airflow_toggled(enabled: bool)
 signal fault_toggled(fault_name: String, enabled: bool)
 signal showroom_toggled(enabled: bool)
+signal rig_pose_selected(pose: String)
+signal rig_protocol_selected(index: int)
+signal rig_fixture_selected(part: String)
 signal test_rig_toggled(enabled: bool)
 signal test_rig_layout_selected(layout_mode: String)
 signal build_guide_toggled(enabled: bool)
@@ -41,7 +45,14 @@ var _test_rig_btn: Button
 var _build_guide_btn: Button
 var _print_kit_btn: Button
 var _hil_btn: Button
-var _rig_layout_box: HBoxContainer
+var _rig_layout_box: VBoxContainer
+var _rig_overlay_box: VBoxContainer
+var _rig_profile: CradleProfileScript
+var _rig_note: Label
+var _rig_blocked := false
+var _rig_pose_buttons: Dictionary = {}
+var _rig_protocol_buttons: Array[Button] = []
+var _rig_fixture_buttons: Dictionary = {}
 var _rig_layout_buttons: Dictionary = {}
 var _build_guide_box: VBoxContainer
 var _bg_stage_label: Label
@@ -91,7 +102,7 @@ var _scorecard_label: Label
 var _summary_label: Label
 
 
-func build_ui(machines: Array, hil_scenarios: Array = []) -> void:
+func build_ui(machines: Array, hil_scenarios: Array, rig_data: Dictionary) -> void:
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -190,20 +201,7 @@ func build_ui(machines: Array, hil_scenarios: Array = []) -> void:
 	left_v.add_theme_constant_override("separation", 2)
 	left_scroll.add_child(left_v)
 
-	# CTP Test-Rig sub-mode selector bar (shown only in Test Rig mode)
-	_rig_layout_box = HBoxContainer.new()
-	_rig_layout_box.add_theme_constant_override("separation", 4)
-	_rig_layout_box.visible = false
-	left_v.add_child(_rig_layout_box)
-	for rpair in [["standalone", "6-Part Kit"], ["d02_overlay", "Fit on D02"], ["d05_overlay", "Fit on D05"]]:
-		var rmode: String = rpair[0]
-		var rbtn := Button.new()
-		rbtn.text = rpair[1]
-		rbtn.add_theme_font_size_override("font_size", 11)
-		rbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		rbtn.pressed.connect(func(): test_rig_layout_selected.emit(rmode))
-		_rig_layout_box.add_child(rbtn)
-		_rig_layout_buttons[rmode] = rbtn
+	_build_rig_picker(left_v, rig_data)
 
 	# Interactive Safety HIL Console box (shown only in HIL Console mode)
 	_hil_controls_box = VBoxContainer.new()
@@ -472,6 +470,14 @@ func build_ui(machines: Array, hil_scenarios: Array = []) -> void:
 	_interlock_banner.add_theme_font_size_override("font_size", 12)
 	right_v.add_child(_interlock_banner)
 
+	_rig_profile = CradleProfileScript.new()
+	_rig_profile.visible = false
+	right_v.add_child(_rig_profile)
+	_rig_note = _section_hdr("")
+	_rig_note.visible = false
+	_rig_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	right_v.add_child(_rig_note)
+
 	# Wave 9A: Live Safety HIL Waveform Oscilloscope container (visible only in HIL Console mode)
 	_hil_panel_box = VBoxContainer.new()
 	_hil_panel_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -553,6 +559,61 @@ func build_ui(machines: Array, hil_scenarios: Array = []) -> void:
 	_machine_details_box.add_child(_summary_label)
 
 
+func _build_rig_picker(parent: VBoxContainer, data: Dictionary) -> void:
+	_rig_layout_box = VBoxContainer.new()
+	_rig_layout_box.visible = false
+	_rig_layout_box.add_theme_constant_override("separation", 5)
+	parent.add_child(_rig_layout_box)
+	_rig_layout_box.add_child(_section_hdr("Bench kit and residential decks"))
+	var layouts := GridContainer.new()
+	layouts.columns = 3
+	_rig_layout_box.add_child(layouts)
+	var modes := {"standalone": "Kit"}
+	for mid in data.get("deck_fit_verification", {}):
+		modes[mid + "_overlay"] = mid.to_upper()
+	for mode in modes:
+		var btn := _picker_button(modes[mode])
+		btn.pressed.connect(func(): test_rig_layout_selected.emit(mode))
+		layouts.add_child(btn)
+		_rig_layout_buttons[mode] = btn
+
+	_rig_overlay_box = VBoxContainer.new()
+	_rig_layout_box.add_child(_rig_overlay_box)
+	_rig_overlay_box.add_child(_section_hdr("Empty cradle position"))
+	var poses := HBoxContainer.new()
+	_rig_overlay_box.add_child(poses)
+	for pose in ["rear", "center", "front"]:
+		var btn := _picker_button(pose.capitalize())
+		btn.pressed.connect(func(): rig_pose_selected.emit(pose))
+		poses.add_child(btn)
+		_rig_pose_buttons[pose] = btn
+	_rig_overlay_box.add_child(_section_hdr("Protocol targets"))
+	var titles := ["Occupancy", "Paw clearance", "Mechanical response", "Heat and splash", "Odor control", "Proof load"]
+	for i in range(titles.size()):
+		var btn := _picker_button("CTP-0%d    ·    %s" % [i + 1, titles[i]])
+		btn.pressed.connect(func(): rig_protocol_selected.emit(i))
+		_rig_overlay_box.add_child(btn)
+		_rig_protocol_buttons.append(btn)
+
+	_rig_layout_box.add_child(_section_hdr("Inspect a fixture"))
+	var fixtures := GridContainer.new()
+	fixtures.columns = 2
+	_rig_layout_box.add_child(fixtures)
+	var names := ["Cradle", "Gap gauge", "Timer clamp", "Pedal adapter", "Splash stand", "Tracer shroud"]
+	var parts: Array = data.get("fixtures", [])
+	for i in range(parts.size()):
+		var part: String = parts[i]["part_name"]
+		var btn := _picker_button(names[i])
+		btn.tooltip_text = parts[i]["title"]
+		btn.pressed.connect(func(): rig_fixture_selected.emit(part))
+		fixtures.add_child(btn)
+		_rig_fixture_buttons[part] = btn
+
+	var exit_btn := _picker_button("Exit test rig (T)")
+	exit_btn.pressed.connect(func(): test_rig_toggled.emit(false))
+	_rig_layout_box.add_child(exit_btn)
+
+
 func _build_hil_picker(machines: Array, scenarios: Array) -> void:
 	_hil_controls_box.add_child(_section_hdr("Browse by machine"))
 	var grid := GridContainer.new()
@@ -562,7 +623,7 @@ func _build_hil_picker(machines: Array, scenarios: Array) -> void:
 		var mid: String = machine["machine_id"]
 		for i in range(scenarios.size()):
 			if scenarios[i]["machine_id"] == mid:
-				var btn := _hil_button(str(machine["code"]))
+				var btn := _picker_button(str(machine["code"]))
 				btn.tooltip_text = machine["display_name"]
 				btn.pressed.connect(func(): hil_scenario_selected.emit(i))
 				grid.add_child(btn)
@@ -572,7 +633,7 @@ func _build_hil_picker(machines: Array, scenarios: Array) -> void:
 	_hil_controls_box.add_child(_section_hdr("Fault scenarios"))
 	for i in range(scenarios.size()):
 		var sc: Dictionary = scenarios[i]
-		var btn := _hil_button("%s   ·   %s" % [sc["scenario_id"], sc["short_title"]])
+		var btn := _picker_button("%s   ·   %s" % [sc["scenario_id"], sc["short_title"]])
 		btn.tooltip_text = sc["title"]
 		btn.pressed.connect(func(): hil_scenario_selected.emit(i))
 		_hil_controls_box.add_child(btn)
@@ -601,19 +662,19 @@ func _build_hil_picker(machines: Array, scenarios: Array) -> void:
 		for label in markers:
 			var stamp: float = markers[label]
 			var progress := (stamp - start) / maxf(end - start, 1e-9)
-			var btn := _hil_button("%s    ·    %s %s" % [label, stamp, sc["trace_x_unit"]])
+			var btn := _picker_button("%s    ·    %s %s" % [label, stamp, sc["trace_x_unit"]])
 			btn.pressed.connect(func():
 				hil_play_toggled.emit(false)
 				hil_progress_changed.emit(progress)
 			)
 			btn.name = label
 			events.add_child(btn)
-	var exit_btn := _hil_button("Exit console (Esc)")
+	var exit_btn := _picker_button("Exit console (Esc)")
 	exit_btn.pressed.connect(func(): hil_console_toggled.emit(false))
 	_hil_controls_box.add_child(exit_btn)
 
 
-func _hil_button(label: String) -> Button:
+func _picker_button(label: String) -> Button:
 	var btn := Button.new()
 	btn.text = label
 	btn.clip_text = true
@@ -697,7 +758,9 @@ func sync_controls(
 	for rmode in _rig_layout_buttons.keys():
 		(_rig_layout_buttons[rmode] as Button).disabled = (rmode == rig_layout)
 	_hil_controls_box.visible = hil_console_on
-	_live_controls.visible = not hil_console_on
+	_live_controls.visible = not (hil_console_on or test_rig_on)
+	_rig_profile.visible = test_rig_on and rig_layout != "standalone"
+	_rig_note.visible = _rig_profile.visible
 	if _hil_panel_box != null:
 		_hil_panel_box.visible = hil_console_on
 	if hil_console_on:
@@ -720,9 +783,9 @@ func sync_controls(
 		for bmid in _bg_machine_buttons.keys():
 			(_bg_machine_buttons[bmid] as Button).disabled = (bmid == machine_id)
 	if _telemetry_box != null:
-		_telemetry_box.visible = not (build_guide_on or print_kit_on or hil_console_on)
+		_telemetry_box.visible = not static_mode
 	if _machine_details_box != null:
-		_machine_details_box.visible = not (print_kit_on or hil_console_on)
+		_machine_details_box.visible = not (print_kit_on or hil_console_on or test_rig_on)
 	_explode_slider.set_value_no_signal(exploded_val)
 	_explode_slider.editable = (not deck_folded_val) and (not build_guide_on) and (not hil_console_on)
 	_cutaway_btn.set_pressed_no_signal(cutaway_val)
@@ -731,7 +794,7 @@ func sync_controls(
 	_fold_deck_btn.disabled = (not can_fold_deck) or static_mode or showroom
 	_envelope_btn.disabled = static_mode or deck_folded_val
 	_airflow_btn.disabled = static_mode
-	_fit_banner.visible = not (build_guide_on or print_kit_on or hil_console_on)
+	_fit_banner.visible = not static_mode
 	_auto_btn.set_pressed_no_signal(auto_val)
 	_auto_btn.disabled = static_mode
 	_speed_slider.max_value = max_speed_mps
@@ -786,42 +849,91 @@ func update_inspector_part(part_info: Dictionary, machine_code: String) -> void:
 	_inspector_body.text = "\n".join(lines)
 
 
-func update_inspector_fixture(fixture_info: Dictionary, rig_meta: Dictionary, layout_mode: String) -> void:
-	if fixture_info.is_empty():
-		_inspector_title.text = "CTP-01..06 Bench Test-Rig Kit"
-		_inspector_clear_btn.visible = false
-		var deck_note: String = "Standalone 6-fixture kit (%.2f kg portable; up to %.1f kg ballast)." % [
-			float(rig_meta.get("portable_kit_mass_kg", 6.31)),
-			float(rig_meta.get("max_ballast_proof_mass_kg", 67.5)),
-		]
-		if layout_mode == "d02_overlay" or layout_mode == "d05_overlay":
-			var mid: String = "d02" if layout_mode == "d02_overlay" else "d05"
-			var df: Dictionary = rig_meta.get("deck_fit_verification", {}).get(mid, {})
-			deck_note = "Zero-live-dog %s deck-fit PASS (+%.0f mm width, +%.0f mm length clearance; 67.5 kg proof cradle seated on deck)." % [
-				mid.to_upper(),
-				float(df.get("width_clearance_mm", 0.0)),
-				float(df.get("length_clearance_mm", 0.0)),
-			]
-		_inspector_body.text = deck_note + "\nClick any 3D fixture to inspect its CTP-01..06 protocol criteria."
-		return
+func _rig_metric(metric: Dictionary) -> String:
+	var label := str(metric["metric_id"]).replace("_", " ")
+	var unit := str(metric["unit"])
+	if metric["kind"] == "bool_true":
+		if label.ends_with(" zero"):
+			return "No " + label.trim_suffix(" zero")
+		return label.capitalize().replace("Nogo 4mm", "4 mm no-go").replace("Epdm", "EPDM") + "  ·  required"
+	var limit = metric["limit"]
+	var value := ""
+	if metric["kind"] == "range":
+		value = "%s–%s" % [limit[0], limit[1]]
+	else:
+		value = ("≤ " if metric["kind"] == "max" else "≥ ") + str(limit)
+	label = label.trim_suffix(" " + unit.to_lower().replace("/", " ")).trim_suffix(" mps")
+	label = label.capitalize().replace("Sto ", "STO ").replace("Dom Act", "DOM-ACT")
+	return "%s   %s %s" % [label, value, "°C" if unit == "C" else unit]
 
-	_inspector_title.text = "Fixture: %s" % str(fixture_info.get("title", ""))
-	_inspector_clear_btn.visible = true
-	var b: Dictionary = fixture_info.get("bounds_mm", {})
-	var protos: Array = fixture_info.get("protocols", [])
-	var lines: Array[String] = [
-		"Part: %s | Protocols: %s" % [str(fixture_info.get("part_name", "")), ", ".join(protos)],
-		"Process: %s (%s)" % [str(fixture_info.get("process", "")), str(fixture_info.get("material", ""))],
-		"Size: %.0f × %.0f × %.0f mm | Est. Mass: %.2f kg" % [
-			float(b.get("size_x", 0.0)),
-			float(b.get("size_y", 0.0)),
-			float(b.get("size_z", 0.0)),
-			float(fixture_info.get("est_mass_kg", 0.0)),
-		],
-		"Purpose: %s" % str(fixture_info.get("purpose", "")),
-		"Status: simulation_rehearsal_only · hardware_status: unmeasured",
-	]
-	_inspector_body.text = "\n".join(lines)
+
+func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, pose: String, index: int) -> void:
+	var fit: Dictionary = data["deck_fit_verification"].get(mid, {})
+	var overlay := not fit.is_empty()
+	var capacity := float(data["max_ballast_proof_mass_kg"])
+	var part: String = info.get("part_name", "")
+	_rig_overlay_box.visible = overlay
+	_rig_profile.visible = overlay
+	_rig_note.visible = overlay
+	_rig_blocked = overlay and not fit["proof_within_capacity"]
+	if overlay:
+		_rig_profile.show_pose(fit, pose, capacity)
+		_rig_note.text = "Profile clearance   ·   %.0f × %.0f mm (L × W)\nEmpty cradle only. Contact is unverified." % [
+			fit["length_clearance_mm"], fit["width_clearance_mm"]
+		]
+	for key in _rig_pose_buttons:
+		_rig_pose_buttons[key].disabled = key == pose
+	for key in _rig_fixture_buttons:
+		_rig_fixture_buttons[key].disabled = key == part
+	for i in range(_rig_protocol_buttons.size()):
+		_rig_protocol_buttons[i].disabled = i == index
+
+	_inspector_clear_btn.visible = not info.is_empty() or index >= 0
+	var rows: Array = data["ctp_protocol_matrix"]
+	var lines: Array[String] = []
+	if overlay and index >= 0:
+		var row: Dictionary = rows[index]
+		var assignment: Dictionary = row["by_machine"][mid]
+		_inspector_title.text = "%s   ·   %s targets" % [mid.to_upper(), row["test_id"]]
+		if assignment.has("fixture_blocker"):
+			lines.append(assignment["fixture_blocker"])
+		else:
+			lines.append(row[mid + "_criteria"])
+		for m in assignment["metrics"]:
+			lines.append("• " + _rig_metric(m))
+		for fixture in data["fixtures"]:
+			if fixture["part_name"] in assignment["rig_fixtures"]:
+				lines.append("↳ " + str(fixture["title"]))
+		if "sto_drop_timer_mount" in assignment["rig_fixtures"] and fit["timer_clamp_fit"] == null:
+			lines.append("Timer clamp fit unassessed.")
+	elif not info.is_empty():
+		_inspector_title.text = info["title"]
+		var b: Dictionary = info["bounds_mm"]
+		lines.append("%.0f × %.0f × %.0f mm   ·   %.2f kg estimated" % [
+			b["size_x"], b["size_y"], b["size_z"], info["est_mass_kg"]
+		])
+		lines.append(info["process"])
+		if overlay:
+			var assigned: Array[String] = []
+			for row in rows:
+				if part in row["by_machine"][mid]["rig_fixtures"]:
+					assigned.append(row["test_id"])
+			lines.append("%s assignments   ·   %s" % [
+				mid.to_upper(), ", ".join(assigned) if not assigned.is_empty() else "None"
+			])
+			if part == "sto_drop_timer_mount" and fit["timer_clamp_fit"] == null:
+				lines.append("Timer clamp fit unassessed.")
+		else:
+			lines.append(", ".join(info["protocols"]))
+		if part != "occupancy_dummy_ballast_cradle" or not _rig_blocked:
+			lines.append(info["purpose"])
+		else:
+			lines.append(rows[5]["by_machine"][mid]["fixture_blocker"])
+	else:
+		_inspector_title.text = "Six fixtures   ·   %.2f kg unloaded" % data["portable_kit_mass_kg"]
+		lines.append("Select a fixture to inspect its dimensions and purpose. Choose a residential deck to compare the projected pad gaps and protocol targets.")
+		lines.append("Modeled proof ballast limit   ·   %.1f kg" % capacity)
+	_inspector_body.text = "\n\n".join(lines)
 
 
 func update_inspector_build_guide(stage_info: Dictionary, bg_meta: Dictionary, machine_code: String) -> void:
@@ -1008,17 +1120,15 @@ func update_state(
 	elif build_guide_on:
 		_title_label.text = "%s Interactive Build Guide — Stage %d of %d" % [code, bg_stage_idx + 1, maxi(bg_stage_total, 1)]
 	elif test_rig_on:
-		var lbl_map := {
-			"standalone": "CTP-01..06 Bench Test-Rig Kit (6 Single-Body Fixtures)",
-			"d02_overlay": "CTP-01..06 Bench Rig Seated on D02 (Zero Live Dogs)",
-			"d05_overlay": "CTP-01..06 Bench Rig Seated on D05 (Zero Live Dogs)",
-		}
-		_title_label.text = str(lbl_map.get(rig_layout, "CTP-01..06 Test Rig"))
+		_title_label.text = "CTP bench kit   /   Six fixtures" if rig_layout == "standalone" else (
+			"%s   /   Empty cradle on deployed deck" % code
+		)
 	elif showroom:
 		_title_label.text = "Showroom — All 6 OpenSCAD Concepts (Active: %s)" % code
 	else:
 		_title_label.text = str(machine_data.get("display_name", code))
 
+	_tier_badge.visible = not (test_rig_on and rig_layout == "standalone")
 	_tier_badge.text = " %s " % tier
 	if tier == "Tier A":
 		_tier_badge.add_theme_color_override("font_color", Color(0.32, 0.92, 0.56))
@@ -1062,8 +1172,8 @@ func update_state(
 		_interlock_banner.text = "BUILD GUIDE MODE: Cyan=Active · Solid=Done · Ghost=Upcoming"
 		_interlock_banner.add_theme_color_override("font_color", Color(0.45, 0.88, 0.98))
 	elif test_rig_on:
-		_interlock_banner.text = "BENCH TEST-RIG MODE: ZERO LIVE DOGS (Cycle Paused)"
-		_interlock_banner.add_theme_color_override("font_color", Color(0.45, 0.88, 0.98))
+		_interlock_banner.text = "CTP-06 blocked   ·   Above cradle limit" if _rig_blocked else "Bench preview   ·   Hardware unmeasured"
+		_interlock_banner.add_theme_color_override("font_color", Color(1.0, 0.48, 0.38) if _rig_blocked else Color(0.45, 0.88, 0.98))
 	elif ctrl.interlock_blocked:
 		_interlock_banner.text = "SAFETY HALT: " + ctrl.interlock_reason
 		_interlock_banner.add_theme_color_override("font_color", Color(0.99, 0.32, 0.32))
