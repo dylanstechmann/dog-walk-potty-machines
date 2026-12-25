@@ -139,6 +139,10 @@ func _connect_hud() -> void:
 	_hud.test_rig_layout_selected.connect(func(mode: String): set_test_rig_mode(true, mode, false))
 	_hud.rig_fixture_selected.connect(select_inspected_fixture)
 	_hud.rig_travel_changed.connect(_set_rig_travel)
+	_hud.opening_selected.connect(func(kind: String, index: int, blade: int):
+		_test_rig.select_opening(kind, index, blade)
+		_sync_inspector_hud()
+	)
 	_hud.rig_pose_selected.connect(func(pose: String):
 		_test_rig.set_pose(pose)
 		_sync_inspector_hud()
@@ -535,6 +539,14 @@ func _set_rig_travel(step: int) -> void:
 		_sync_inspector_hud()
 
 
+func _step_rig(delta: int) -> void:
+	if _test_rig.opening.is_empty():
+		_set_rig_travel(_test_rig.pose.get("step", 0) + delta)
+	else:
+		_test_rig.step_opening(delta)
+		_sync_inspector_hud()
+
+
 func _toggle_test_rig(enabled: bool) -> void:
 	var layout := active_machine_id + "_overlay" if _test_rig.has_overlay(active_machine_id) else "standalone"
 	set_test_rig_mode(enabled, layout)
@@ -822,7 +834,7 @@ func _sync_inspector_hud() -> void:
 	elif test_rig_mode:
 		var rig_meta: Dictionary = catalog.get("ctp_test_rig", {})
 		var finfo: Dictionary = _test_rig.get_fixture_info(inspected_fixture_name)
-		_hud.update_inspector_fixture(finfo, rig_meta, _test_rig.host_id(), _test_rig.pose, _test_rig.protocol_index)
+		_hud.update_inspector_fixture(finfo, rig_meta, _test_rig.host_id(), _test_rig.pose, _test_rig.protocol_index, _test_rig.opening)
 	else:
 		var mdata: Dictionary = machines_by_id.get(active_machine_id, {})
 		var insp_map: Dictionary = mdata.get("part_inspector", {})
@@ -938,14 +950,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			elif build_guide_mode:
 				step_build_guide_stage(-1)
 			elif test_rig_mode:
-				_set_rig_travel(_test_rig.pose.get("step", 0) - 1)
+				_step_rig(-1)
 		KEY_BRACKETRIGHT:
 			if hil_console_mode:
 				step_hil_scenario(1)
 			elif build_guide_mode:
 				step_build_guide_stage(1)
 			elif test_rig_mode:
-				_set_rig_travel(_test_rig.pose.get("step", 0) + 1)
+				_step_rig(1)
 		KEY_ESCAPE:
 			if hil_console_mode:
 				set_hil_console_mode(false, -1, false)

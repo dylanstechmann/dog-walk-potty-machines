@@ -3,6 +3,7 @@ extends Node3D
 ## Empty fixture kit and residential overlays. Cradle positions come from the belt mesh
 ## projection in the catalog. No ballast, contact mechanics or hardware readings are simulated.
 
+const OpeningMap := preload("res://scripts/opening_map.gd")
 const PadCoverage := preload("res://scripts/pad_coverage.gd")
 const CatalogLoaderScript := preload("res://scripts/catalog_loader.gd")
 
@@ -21,6 +22,10 @@ var layout_mode: String = "standalone"
 var selected_fixture_name: String = ""
 var pose: Dictionary = {}
 var protocol_index := -1
+var opening: Dictionary = {}
+var _groups: Dictionary = {}
+var _locator: MeshInstance3D
+var _locator_label: Label3D
 
 var _model_root: Node3D = null
 var _fixtures: Dictionary = {}       # part_name -> Node3D
@@ -61,6 +66,28 @@ func load_rig(data: Dictionary, machines_map: Dictionary = {}) -> bool:
 			_orig_mats[pname] = mats
 			_attach_protocol_label(pname, n3)
 
+	_locator = MeshInstance3D.new()
+	_locator.mesh = BoxMesh.new()
+	var marker_mat := StandardMaterial3D.new()
+	marker_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	marker_mat.albedo_color = OpeningMap.GOLD
+	marker_mat.no_depth_test = true
+	# Keep the locator legible through the translucent booth and side panels.
+	marker_mat.render_priority = 10
+	_locator.material_override = marker_mat
+	_locator.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_model_root.add_child(_locator)
+	_locator_label = Label3D.new()
+	_locator_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_locator_label.modulate = OpeningMap.GOLD
+	_locator_label.no_depth_test = true
+	_locator_label.outline_render_priority = 11
+	_locator_label.render_priority = 12
+	_locator_label.font_size = 22
+	_locator_label.pixel_size = 0.00195
+	_locator_label.outline_size = 8
+	_locator_label.position.y = 0.095
+	_locator.add_child(_locator_label)
 	set_layout_mode(layout_mode)
 	return _fixtures.size() == FIXTURE_ORDER.size()
 
@@ -138,6 +165,8 @@ func set_layout_mode(mode: String) -> void:
 	var mid := mode.trim_suffix("_overlay")
 	layout_mode = mode if mode.ends_with("_overlay") and has_overlay(mid) else "standalone"
 	pose = {}
+	opening = {}
+	_groups = {} if layout_mode == "standalone" else OpeningMap.openings(rig_data["deck_fit_verification"][mid])
 	# Labels follow the same per-machine eligibility as the checklist and inspector.
 	for part in _labels:
 		var ids: Array[String] = []
@@ -162,7 +191,7 @@ func set_pose(preset: String) -> void:
 
 
 func set_travel(step: int) -> void:
-	if layout_mode == "standalone":
+	if layout_mode == "standalone" or not opening.is_empty():
 		return
 	var fit: Dictionary = rig_data["deck_fit_verification"][host_id()]
 	var next_pose := PadCoverage.project(fit["preview"], clampi(step, 0, 100))
@@ -267,7 +296,7 @@ func pick_fixture_by_ray(ray_origin: Vector3, ray_dir: Vector3) -> String:
 	var best_dist := INF
 	var seg_end := ray_origin + ray_dir.normalized() * 40.0
 	for pname in FIXTURE_ORDER:
-		if not _fixtures.has(pname):
+		if not _fixtures.has(pname) or not _fixtures[pname].visible:
 			continue
 		var box := get_fixture_aabb_world(pname)
 		if box.size.length_squared() < 1e-6:
@@ -281,18 +310,59 @@ func pick_fixture_by_ray(ray_origin: Vector3, ray_dir: Vector3) -> String:
 	return best_name
 
 
+func _update_opening(active: bool) -> void:
+	if _locator == null:
+		return
+	_locator.visible = active
+	if _fixtures.has(FIXTURE_ORDER[0]):
+		_fixtures[FIXTURE_ORDER[0]].visible = not active
+	if not active:
+		opening = {}
+	elif opening.is_empty():
+		# Start at the middle drainage slot when present, otherwise a middle seam.
+		select_opening("gaps" if _groups["slots"].is_empty() else "slots", -1, 2)
+
+
+func select_opening(kind: String, index: int, blade_index: int) -> void:
+	if not _locator.visible or not _groups.has(kind) or _groups[kind].is_empty():
+		return
+	var group: Array = _groups[kind]
+	var blades: Array = rig_data["gauge_blades_mm"]
+	if blade_index < 0 or blade_index >= blades.size():
+		return
+	index = floori(group.size() * 0.5) if index == -1 else clampi(index, 0, group.size() - 1)
+	var item: Dictionary = group[index]
+	var rect: Rect2 = item["rect"]
+	var blade: Array = blades[blade_index]
+	opening = {
+		"kind": kind, "index": index, "group": group, "rect": rect, "step": item["step"],
+		"blade_index": blade_index, "blade": blade, "relation": OpeningMap.compare(rect, blade),
+	}
+	var center := rect.get_center()
+	_locator.position = Vector3(center.x, item["height"], -center.y) * 0.001
+	(_locator.mesh as BoxMesh).size = Vector3(rect.size.x, 4, rect.size.y) * 0.001
+	_locator_label.text = "%s %d  ·  %.1f mm\n▼" % ["Gap" if kind == "gaps" else "Slot", index + 1, rect.size.x]
+
+
+func step_opening(delta: int) -> void:
+	if not opening.is_empty():
+		select_opening(opening["kind"], maxi(0, opening["index"] + delta), opening["blade_index"])
+
+
 func set_protocol(index: int) -> void:
 	var rows: Array = rig_data.get("ctp_protocol_matrix", [])
 	if host_id().is_empty() or index < 0 or index >= rows.size():
 		return
 	protocol_index = index
 	selected_fixture_name = ""
+	_update_opening(rows[index]["test_id"] == "CTP-02")
 	_highlight(rows[index]["by_machine"][host_id()]["rig_fixtures"])
 
 
 func set_selected_fixture(pname: String) -> void:
 	protocol_index = -1
 	selected_fixture_name = pname if _fixtures.has(pname) else ""
+	_update_opening(not host_id().is_empty() and selected_fixture_name == "paw_pinch_go_nogo_gauge")
 	_highlight([selected_fixture_name])
 
 

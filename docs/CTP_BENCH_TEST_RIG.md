@@ -16,7 +16,7 @@
 | Part Name | Protocols | Process / Material | Size (`X × Y × Z` mm) | Est. Mass | Purpose |
 |---|---|---|---|---:|---|
 | `occupancy_dummy_ballast_cradle` | CTP-01, CTP-06 | CNC/bolted frame + rubber foot pads (`aluminum_6061_and_hdpe`) | `420 × 360 × 220` | 4.20 kg | Models the CTP-01 occupancy load and CTP-06 proof ballast up to 67.5 kg. Pad contact and capacity are unverified. |
-| `paw_pinch_go_nogo_gauge` | CTP-02 | FDM 3D print (0.2 mm layers, 4 perimeters) (`petg_fdm`) | `210 × 80 × 22` | 0.14 kg | Verifies <= 3.0 mm (D02) and <= 3.5 mm (D05) slat gaps, rejects >= 4.0 mm claw gaps, and probes roller aprons with an integral 12 mm probe spine. |
+| `paw_pinch_go_nogo_gauge` | CTP-02 | FDM 3D print (0.2 mm layers, 4 perimeters) (`petg_fdm`) | `210 × 80 × 22` | 0.14 kg | Compares slat openings with three 18 mm wide blade tips. The separate 12 mm apron probe and physical blade access remain unverified. |
 | `sto_drop_timer_mount` | CTP-01, CTP-03 | FDM 3D print + M5 split-ear through-bolt + 4 mm D02 shim (`petg_fdm`) | `146 × 110 × 95` | 0.22 kg | Clamps onto D05 (32 mm) or D02 (28 mm with 4 mm shim) stanchions via twin M5 split ears to time <= 25 ms STO drop and <= 0.5 s drum spring closure. |
 | `pedal_abuse_load_adapter` | CTP-01 | 100%-infill PETG-CF (~0.45 kg) or CNC 6061-T6 (~0.95 kg) (`petg_cf_or_6061`) | `160 × 64 × 76` | 0.45 kg | Slim 64 mm U-saddle engaging D05's 34x34x14 mm foot treadle (with overhead Z=34 mm locking pin) and crane-scale eye for 150 N lockout proof (requires outboard pedal clearance). |
 | `thermal_and_splash_probe_bracket` | CTP-04, CTP-06 | FDM 3D print + slotted Ø6.5 mm K-type thermocouple clip (`petg_and_silicone`) | `230 × 170 × 178` | 0.52 kg | Holds slotted K-type thermocouple clip and >= 500 mL (535 mL cone) calibrated splash funnel for D02 <= 40 C rinse/PSU splash and D05 <= 45 C eddy-disc tests. |
@@ -69,6 +69,35 @@ The table gives the percentage of the four footprints combined that lies over ma
 On D02 at center, both gaps are zero. The material at the plane covers 53.66% of the footprints and the remaining 46.34% lies over openings. These are geometric projections of the empty kit. They omit tilt, compression, pressure, load sharing, stability and interference with other parts. D04’s proof load remains blocked.
 
 The [rig summary](../machines/ctp-test-rig-summary.json) records the four pad areas at each preset and the combined percentage at every slider position.
+
+### CTP-02 opening comparison
+
+Choose **CTP-02** or **Gap gauge** to expose the deployed deck. Select **Gaps** or **Slots**, then click the map or step with `[` and `]`. Switch blades to compare the centered tip outlines. The deck marker locates the opening. The enlarged plan shows the blade at the same scale as the opening.
+
+| Deck | Slat gaps | Widest gap | Intake limit | Above limit | Largest height step | Internal slots |
+|---|---:|---:|---:|---:|---:|---:|
+| D01 | 17 | 3.5 mm | 3.5 mm | 0 | 3.370 mm | 0 |
+| D02 | 28 | 3.0 mm | 3.0 mm | 0 | 0.000 mm | 87 |
+| D03 | 13 | 3.5 mm | 3.5 mm | 0 | 3.130 mm | 0 |
+| D04 | 17 | 3.5 mm | 3.5 mm | 0 | 2.958 mm | 0 |
+| D05 | 17 | 3.5 mm | 3.5 mm | 0 | 4.494 mm | 0 |
+
+The intake limit applies to the horizontal gap between successive upper slats. The height step is the absolute difference between their top elevations. Slots are enclosed openings within a single slat and are counted separately.
+
+Each count below compares a blade tip to an opening in plan. **Clear** leaves space on both axes. **Touch** means an exact nominal match on at least one axis with no overlap. **Overlap** means the tip extends over material. Equality leaves no allowance for tolerances.
+
+| Opening type | Blade tip | Clear | Touch | Overlap |
+|---|---|---:|---:|---:|
+| Gaps | 3.0 × 18 mm | 64 | 28 | 0 |
+| Gaps | 3.5 × 18 mm | 0 | 64 | 28 |
+| Gaps | 4.0 × 18 mm | 0 | 0 | 92 |
+| Slots | 3.0 × 18 mm | 87 | 0 | 0 |
+| Slots | 3.5 × 18 mm | 87 | 0 | 0 |
+| Slots | 4.0 × 18 mm | 87 | 0 | 0 |
+
+**D02 review.** The 4 mm blade outline has space on both axes in 87 drainage slots. Review these separately from the 28 inter-slat gaps when interpreting the 4 mm probe requirement.
+
+This stationary top view omits insertion depth, the rest of the gauge, deck ends, rollers, guards, deformation and motion. Probe access and rejection remain unverified. The preview writes no bench measurements.
 
 ## 4. Protocol assignments
 

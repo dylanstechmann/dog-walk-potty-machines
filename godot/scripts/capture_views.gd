@@ -1,6 +1,6 @@
 extends SceneTree
 ## Graphical smoke test & showcase screenshot capture script for Godot 4.7.2 (xvfb-run + opengl3).
-## Saves 17 showcase screenshots into ../renders/:
+## Saves 19 showcase screenshots into ../renders/:
 ## 1. godot_showroom.png        — 6-Machine Interactive Showroom with articulated dogs
 ## 2. godot_d02_walk.png        — D02 Flagship active walk + articulated dog + cyan airflow + sparklines
 ## 3. godot_d02_exploded.png    — D02 Exploded + X-Ray cutaway + warm-rinse spray droplets
@@ -19,6 +19,8 @@ extends SceneTree
 
 ## 16. godot_d04_ctp_limit.png — D04 proof target exceeds the modeled cradle limit
 ## 17. godot_d03_ctp_profile.png — D03 front placement with rear pad gap
+## 18. godot_d02_ctp_slot.png — D02 central drainage slot with the 4 mm blade outline
+## 19. godot_d02_ctp_gap.png — D02 adjacent slat gap at the same blade setting
 var _main: Node = null
 var _frame: int = 0
 var _renders_dir: String = ""
@@ -214,7 +216,15 @@ func _process(_dt: float) -> bool:
 		_main._hud._rig_protocol_buttons[2].pressed.emit()
 	elif _frame == 138:
 		_save_shot("godot_d03_ctp_profile.png")
-		print("GODOT CAPTURE VIEWS PASS: saved 17 showcase screenshots.")
+	elif _frame == 140:
+		_main.set_test_rig_mode(true, "d02_overlay", true)
+		_main._hud._rig_protocol_buttons[1].pressed.emit()
+	elif _frame == 146:
+		_save_shot("godot_d02_ctp_slot.png")
+		_main._hud._opening_kinds["gaps"].pressed.emit()
+	elif _frame == 152:
+		_save_shot("godot_d02_ctp_gap.png")
+		print("GODOT CAPTURE VIEWS PASS: saved 19 showcase screenshots.")
 		quit(0)
 
 	return false

@@ -37,6 +37,7 @@ from dog_machines.ledger import (
     validate_no_host_paths,
     write_json_clean,
 )
+from dog_machines.opening_fit import BLADES_MM, opening_screen
 from dog_machines.schemas import (
     CTP_TEST_RIG_SCHEMA,
     REQUIRED_STATUS_BOUNDARY,
@@ -96,7 +97,7 @@ RIG_FIXTURE_SPECS: tuple[RigFixtureSpec, ...] = (
         est_mass_kg=0.14,
         rgba=(0.88, 0.42, 0.16, 1.0),
         explode_offset_m=(0.12, 0.06, -0.06),
-        purpose="Verifies <= 3.0 mm (D02) and <= 3.5 mm (D05) slat gaps, rejects >= 4.0 mm claw gaps, and probes roller aprons with an integral 12 mm probe spine.",
+        purpose="Compares slat openings with three 18 mm wide blade tips. The separate 12 mm apron probe and physical blade access remain unverified.",
     ),
     RigFixtureSpec(
         part_name="sto_drop_timer_mount",
@@ -307,6 +308,12 @@ def _compute_deck_fit(
         target = proof_target_kg(proof)
         if target != 1.5 * env["max_dog_mass_kg"]:
             raise SchemaValidationError(f"{mid}: CTP-06 target disagrees with profile mass")
+        clearance = next(p for p in templates[mid]["protocols"] if p["test_id"] == "CTP-02")
+        metric = next(m for m in clearance["metrics"] if m["metric_id"] == "max_slat_gap_mm")
+        preview = belt_preview(
+            root / "godot" / "assets" / "models" / f"{mid}.glb",
+            profiles[mid]["sim_tuning"]["deck_surface_height_mm"], deck_w,
+        )
         out[mid] = {
             "usable_deck_length_mm": deck_l,
             "usable_deck_width_mm": deck_w,
@@ -320,10 +327,8 @@ def _compute_deck_fit(
             "proof_target_kg": target,
             "proof_margin_kg": round(MAX_PROOF_BALLAST_KG - target, 3),
             "proof_within_capacity": target <= MAX_PROOF_BALLAST_KG,
-            "preview": belt_preview(
-                root / "godot" / "assets" / "models" / f"{mid}.glb",
-                profiles[mid]["sim_tuning"]["deck_surface_height_mm"], deck_w,
-            ),
+            "preview": preview,
+            "opening_screen": opening_screen(preview, deck_w, metric["limit"]),
         }
     return out
 
@@ -481,6 +486,7 @@ def compile_ctp_test_rig(
             "total_triangles": int(glb_report.total_triangles),
             "portable_kit_mass_kg": portable_mass_kg,
             "max_ballast_proof_mass_kg": MAX_PROOF_BALLAST_KG,
+            "gauge_blades_mm": [list(blade) for blade in BLADES_MM],
             "funnel_capacity_ml": _funnel_capacity_ml(),
             "shroud_inner_opening_mm": SHROUD_INNER_OPENING_MM,
             "bounds_mm": {"min_mm": kit_min, "max_mm": kit_max, "size_mm": kit_size},
@@ -582,6 +588,8 @@ def validate_test_rig_summary(payload: dict[str, Any], repo_root: Path | None = 
                     f"{src}: fixture AABB overlap between {RIG_PART_NAMES[i]} and {RIG_PART_NAMES[j]}"
                 )
 
+    if cad.get("gauge_blades_mm") != [list(blade) for blade in BLADES_MM]:
+        raise SchemaValidationError(f"{src}: blade footprints differ from gauge specification")
     if require_finite_num(cad.get("max_ballast_proof_mass_kg"), src) != MAX_PROOF_BALLAST_KG:
         raise SchemaValidationError(f"{src}: cradle limit differs from fixture specification")
     root = repo_root or repo_root_from_module()
@@ -752,6 +760,51 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
     ])
 
     lines.extend([
+        "",
+        "### CTP-02 opening comparison",
+        "",
+        "Choose **CTP-02** or **Gap gauge** to expose the deployed deck. Select **Gaps** or **Slots**, "
+        "then click the map or step with `[` and `]`. Switch blades to compare the centered tip outlines. "
+        "The deck marker locates the opening. The enlarged plan shows the blade at the same scale as the opening.",
+        "",
+        "| Deck | Slat gaps | Widest gap | Intake limit | Above limit | Largest height step | Internal slots |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ])
+    for mid, fit in fits.items():
+        screen = fit["opening_screen"]
+        lines.append(
+            f"| {mid.upper()} | {screen['gaps']['count']} | {screen['max_gap_width_mm']:.1f} mm "
+            f"| {screen['slat_gap_limit_mm']:.1f} mm | {screen['gaps_above_limit']} "
+            f"| {screen['max_height_step_mm']:.3f} mm | {screen['slots']['count']} |"
+        )
+    lines.extend([
+        "",
+        "The intake limit applies to the horizontal gap between successive upper slats. "
+        "The height step is the absolute difference between their top elevations. "
+        "Slots are enclosed openings within a single slat and are counted separately.",
+        "",
+        "Each count below compares a blade tip to an opening in plan. **Clear** leaves space on both axes. "
+        "**Touch** means an exact nominal match on at least one axis with no overlap. "
+        "**Overlap** means the tip extends over material. Equality leaves no allowance for tolerances.",
+        "",
+        "| Opening type | Blade tip | Clear | Touch | Overlap |",
+        "|---|---|---:|---:|---:|",
+    ])
+    for kind in ("gaps", "slots"):
+        for index, (thickness, span) in enumerate(summary["rig_cad_summary"]["gauge_blades_mm"]):
+            rows = [fit["opening_screen"][kind]["by_blade"][index] for fit in fits.values()]
+            counts = " | ".join(str(sum(row[key] for row in rows)) for key in ("clear", "touch", "overlap"))
+            lines.append(f"| {kind.capitalize()} | {thickness:.1f} × {span:.0f} mm | {counts} |")
+    d02 = fits["d02"]["opening_screen"]
+    lines.extend([
+        "",
+        f"**D02 review.** The 4 mm blade outline has space on both axes in "
+        f"{d02['slots']['by_blade'][-1]['clear']} drainage slots. Review these separately from the "
+        f"{d02['gaps']['count']} inter-slat gaps when interpreting the 4 mm probe requirement.",
+        "",
+        "This stationary top view omits insertion depth, the rest of the gauge, deck ends, "
+        "rollers, guards, deformation and motion. Probe access and rejection remain unverified. "
+        "The preview writes no bench measurements.",
         "",
         "## 4. Protocol assignments",
         "",

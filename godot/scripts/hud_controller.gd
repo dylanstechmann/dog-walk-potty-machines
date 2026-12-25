@@ -4,6 +4,8 @@ extends CanvasLayer
 ## exploded/cutaway inspection, safety fault injection, CTP-01..06 Test-Rig mode,
 ## clickable 3D subassembly Sub-BOM/STO inspector, and live odor/power sparkline graphs.
 
+const OpeningMap := preload("res://scripts/opening_map.gd")
+const OpeningDetail := preload("res://scripts/opening_detail.gd")
 const PadCoverage := preload("res://scripts/pad_coverage.gd")
 const CradleProfileScript := preload("res://scripts/cradle_profile.gd")
 const CycleControllerScript := preload("res://scripts/cycle_controller.gd")
@@ -22,6 +24,7 @@ signal envelope_toggled(enabled: bool)
 signal airflow_toggled(enabled: bool)
 signal fault_toggled(fault_name: String, enabled: bool)
 signal showroom_toggled(enabled: bool)
+signal opening_selected(kind: String, index: int, blade_index: int)
 signal rig_travel_changed(step: int)
 signal rig_pose_selected(pose: String)
 signal rig_protocol_selected(index: int)
@@ -52,6 +55,12 @@ var _rig_overlay_box: VBoxContainer
 var _rig_profile: CradleProfileScript
 var _rig_note: Label
 var _rig_blocked := false
+var _cradle_controls: VBoxContainer
+var _opening_controls: VBoxContainer
+var _opening_map: OpeningMap
+var _opening_detail: OpeningDetail
+var _opening_kinds: Dictionary = {}
+var _blade_buttons: Array[Button] = []
 var _rig_travel: HSlider
 var _rig_travel_label: Label
 var _pad_coverage: PadCoverage
@@ -478,6 +487,9 @@ func build_ui(machines: Array, hil_scenarios: Array, rig_data: Dictionary) -> vo
 	_rig_profile = CradleProfileScript.new()
 	_rig_profile.visible = false
 	right_v.add_child(_rig_profile)
+	_opening_detail = OpeningDetail.new()
+	_opening_detail.visible = false
+	right_v.add_child(_opening_detail)
 	_rig_note = _section_hdr("")
 	_rig_note.visible = false
 	_rig_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -584,23 +596,26 @@ func _build_rig_picker(parent: VBoxContainer, data: Dictionary) -> void:
 
 	_rig_overlay_box = VBoxContainer.new()
 	_rig_layout_box.add_child(_rig_overlay_box)
+	_cradle_controls = VBoxContainer.new()
+	_rig_overlay_box.add_child(_cradle_controls)
 	_rig_travel_label = _section_hdr("")
-	_rig_overlay_box.add_child(_rig_travel_label)
+	_cradle_controls.add_child(_rig_travel_label)
 	_rig_travel = HSlider.new()
 	_rig_travel.min_value = 0
 	_rig_travel.max_value = 100
 	_rig_travel.step = 1
 	_rig_travel.value_changed.connect(func(value: float): rig_travel_changed.emit(int(value)))
-	_rig_overlay_box.add_child(_rig_travel)
+	_cradle_controls.add_child(_rig_travel)
 	var poses := HBoxContainer.new()
-	_rig_overlay_box.add_child(poses)
+	_cradle_controls.add_child(poses)
 	for pose in ["rear", "center", "front"]:
 		var btn := _picker_button(pose.capitalize())
 		btn.pressed.connect(func(): rig_pose_selected.emit(pose))
 		poses.add_child(btn)
 		_rig_pose_buttons[pose] = btn
 	_pad_coverage = PadCoverage.new()
-	_rig_overlay_box.add_child(_pad_coverage)
+	_cradle_controls.add_child(_pad_coverage)
+	_build_opening_picker(data["gauge_blades_mm"])
 	_rig_overlay_box.add_child(_section_hdr("Protocol targets"))
 	var titles := ["Occupancy", "Paw clearance", "Mechanical response", "Heat and splash", "Odor control", "Proof load"]
 	for i in range(titles.size()):
@@ -626,6 +641,56 @@ func _build_rig_picker(parent: VBoxContainer, data: Dictionary) -> void:
 	var exit_btn := _picker_button("Exit test rig (T)")
 	exit_btn.pressed.connect(func(): test_rig_toggled.emit(false))
 	_rig_layout_box.add_child(exit_btn)
+
+
+func _build_opening_picker(blades: Array) -> void:
+	_opening_controls = VBoxContainer.new()
+	_rig_overlay_box.add_child(_opening_controls)
+	var kinds := HBoxContainer.new()
+	_opening_controls.add_child(kinds)
+	for kind in ["gaps", "slots"]:
+		var button := _picker_button(kind.capitalize())
+		button.pressed.connect(func(): opening_selected.emit(kind, -1, _opening_map.selection["blade_index"]))
+		kinds.add_child(button)
+		_opening_kinds[kind] = button
+	_opening_map = OpeningMap.new()
+	_opening_map.picked.connect(func(index: int):
+		var current := _opening_map.selection
+		opening_selected.emit(current["kind"], index, current["blade_index"])
+	)
+	_opening_controls.add_child(_opening_map)
+	var row := HBoxContainer.new()
+	_opening_controls.add_child(row)
+	for i in range(blades.size()):
+		var button := _picker_button("%.1f mm" % blades[i][0])
+		button.tooltip_text = "Blade thickness across the opening"
+		button.pressed.connect(func():
+			var current := _opening_map.selection
+			opening_selected.emit(current["kind"], current["index"], i)
+		)
+		row.add_child(button)
+		_blade_buttons.append(button)
+
+
+func _show_opening(fit: Dictionary, opening: Dictionary) -> void:
+	var screen: Dictionary = fit["opening_screen"]
+	_opening_map.show_selection(fit, opening)
+	_opening_detail.show_selection(opening)
+	for kind in _opening_kinds:
+		var button: Button = _opening_kinds[kind]
+		var count := int(screen[kind]["count"])
+		button.text = "%s   %d" % [kind.capitalize(), count]
+		button.disabled = kind == opening["kind"] or count == 0
+		button.visible = count > 0
+	for i in range(_blade_buttons.size()):
+		_blade_buttons[i].disabled = i == opening["blade_index"]
+	var center: Vector2 = opening["rect"].get_center()
+	var note := "X %.1f   ·   Y %.1f mm" % [center.x, center.y]
+	if opening["kind"] == "gaps":
+		note += "   ·   Step %.2f mm" % opening["step"]
+	else:
+		note += "   ·   Internal slot"
+	_rig_note.text = note + "\nPlan only. Probe access is unverified."
 
 
 func _build_hil_picker(machines: Array, scenarios: Array) -> void:
@@ -773,8 +838,10 @@ func sync_controls(
 		(_rig_layout_buttons[rmode] as Button).disabled = (rmode == rig_layout)
 	_hil_controls_box.visible = hil_console_on
 	_live_controls.visible = not (hil_console_on or test_rig_on)
-	_rig_profile.visible = test_rig_on and rig_layout != "standalone"
-	_rig_note.visible = _rig_profile.visible
+	if not test_rig_on:
+		_rig_profile.visible = false
+		_opening_detail.visible = false
+		_rig_note.visible = false
 	if _hil_panel_box != null:
 		_hil_panel_box.visible = hil_console_on
 	if hil_console_on:
@@ -867,9 +934,11 @@ func _rig_metric(metric: Dictionary) -> String:
 	var label := str(metric["metric_id"]).replace("_", " ")
 	var unit := str(metric["unit"])
 	if metric["kind"] == "bool_true":
+		if metric["metric_id"] == "nogo_4mm_probe_blocked":
+			return "4 mm no-go blade must be blocked"
 		if label.ends_with(" zero"):
 			return "No " + label.trim_suffix(" zero")
-		return label.capitalize().replace("Nogo 4mm", "4 mm no-go").replace("Epdm", "EPDM") + "  ·  required"
+		return label.capitalize().replace("Epdm", "EPDM") + "  ·  required"
 	var limit = metric["limit"]
 	var value := ""
 	if metric["kind"] == "range":
@@ -881,16 +950,22 @@ func _rig_metric(metric: Dictionary) -> String:
 	return "%s   %s %s" % [label, value, "°C" if unit == "C" else unit]
 
 
-func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, pose: Dictionary, index: int) -> void:
+func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, pose: Dictionary, index: int, opening: Dictionary) -> void:
 	var fit: Dictionary = data["deck_fit_verification"].get(mid, {})
 	var overlay := not fit.is_empty() and not pose.is_empty()
 	var capacity := float(data["max_ballast_proof_mass_kg"])
 	var part: String = info.get("part_name", "")
+	var inspecting := overlay and not opening.is_empty()
 	_rig_overlay_box.visible = overlay
-	_rig_profile.visible = overlay
+	_cradle_controls.visible = overlay and not inspecting
+	_rig_profile.visible = _cradle_controls.visible
+	_opening_controls.visible = inspecting
+	_opening_detail.visible = inspecting
 	_rig_note.visible = overlay
 	_rig_blocked = overlay and not fit["proof_within_capacity"]
-	if overlay:
+	if inspecting:
+		_show_opening(fit, opening)
+	elif overlay:
 		_rig_travel.set_value_no_signal(pose["step"])
 		_rig_travel_label.text = "Travel %d%%   ·   X %.1f mm   ·   [ / ]" % [pose["step"], pose["center_x_mm"]]
 		_pad_coverage.show_pose(pose)
@@ -912,11 +987,20 @@ func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, p
 		var row: Dictionary = rows[index]
 		var assignment: Dictionary = row["by_machine"][mid]
 		_inspector_title.text = "%s   ·   %s targets" % [mid.to_upper(), row["test_id"]]
-		if assignment.has("fixture_blocker"):
+		if inspecting:
+			var screen: Dictionary = fit["opening_screen"]
+			lines.append("Widest slat gap   %.1f mm    ·    Target ≤ %.1f mm" % [
+				screen["max_gap_width_mm"], screen["slat_gap_limit_mm"]])
+			if screen["slots"]["count"] > 0:
+				var clear: int = screen["slots"]["by_blade"][-1]["clear"]
+				lines.append("The 4 mm blade outline clears %d internal slots in plan. Review these separately from slat gaps." % clear)
+		elif assignment.has("fixture_blocker"):
 			lines.append(assignment["fixture_blocker"])
 		else:
 			lines.append(row[mid + "_criteria"])
 		for m in assignment["metrics"]:
+			if inspecting and m["metric_id"] == "max_slat_gap_mm":
+				continue  # The first line already compares this target with the mesh.
 			lines.append("• " + _rig_metric(m))
 		for fixture in data["fixtures"]:
 			if fixture["part_name"] in assignment["rig_fixtures"]:
@@ -1138,7 +1222,7 @@ func update_state(
 		_title_label.text = "%s Interactive Build Guide — Stage %d of %d" % [code, bg_stage_idx + 1, maxi(bg_stage_total, 1)]
 	elif test_rig_on:
 		_title_label.text = "CTP bench kit   /   Six fixtures" if rig_layout == "standalone" else (
-			"%s   /   Empty cradle on deployed deck" % code
+			"%s   /   CTP-02 opening inspector" % code if _opening_detail.visible else "%s   /   Empty cradle on deployed deck" % code
 		)
 	elif showroom:
 		_title_label.text = "Showroom — All 6 OpenSCAD Concepts (Active: %s)" % code

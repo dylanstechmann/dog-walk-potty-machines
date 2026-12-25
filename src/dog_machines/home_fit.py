@@ -900,6 +900,7 @@ def build_godot_catalog(
         "funnel_capacity_ml": float(rig_cad["funnel_capacity_ml"]),
         "shroud_inner_opening_mm": float(rig_cad["shroud_inner_opening_mm"]),
         "deck_fit_verification": rig_raw["deck_fit_verification"],
+        "gauge_blades_mm": rig_cad["gauge_blades_mm"],
         "fixtures": rig_raw["fixtures"],
         "ctp_protocol_matrix": rig_raw["ctp_protocol_matrix"],
         "hardware_status": "unmeasured",

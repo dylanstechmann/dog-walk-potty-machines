@@ -19,6 +19,20 @@
     "total_triangles": 3394,
     "portable_kit_mass_kg": 6.31,
     "max_ballast_proof_mass_kg": 67.5,
+    "gauge_blades_mm": [
+      [
+        3.0,
+        18.0
+      ],
+      [
+        3.5,
+        18.0
+      ],
+      [
+        4.0,
+        18.0
+      ]
+    ],
     "funnel_capacity_ml": 535.2,
     "shroud_inner_opening_mm": 220.0,
     "bounds_mm": {
@@ -374,6 +388,54 @@
           }
         },
         "contact_verified": false
+      },
+      "opening_screen": {
+        "slat_gap_limit_mm": 3.5,
+        "max_gap_width_mm": 3.5,
+        "gaps_above_limit": 0,
+        "max_height_step_mm": 3.37,
+        "slot_rectangles_mm": [],
+        "gaps": {
+          "count": 17,
+          "by_blade": [
+            {
+              "clear": 17,
+              "touch": 0,
+              "overlap": 0
+            },
+            {
+              "clear": 0,
+              "touch": 17,
+              "overlap": 0
+            },
+            {
+              "clear": 0,
+              "touch": 0,
+              "overlap": 17
+            }
+          ]
+        },
+        "slots": {
+          "count": 0,
+          "by_blade": [
+            {
+              "clear": 0,
+              "touch": 0,
+              "overlap": 0
+            },
+            {
+              "clear": 0,
+              "touch": 0,
+              "overlap": 0
+            },
+            {
+              "clear": 0,
+              "touch": 0,
+              "overlap": 0
+            }
+          ]
+        },
+        "probe_access_verified": false
       }
     },
     "d02": {
@@ -793,6 +855,73 @@
           }
         },
         "contact_verified": false
+      },
+      "opening_screen": {
+        "slat_gap_limit_mm": 3.0,
+        "max_gap_width_mm": 3.0,
+        "gaps_above_limit": 0,
+        "max_height_step_mm": 0.0,
+        "slot_rectangles_mm": [
+          [
+            10.15,
+            -240.8,
+            24.85,
+            -117.6
+          ],
+          [
+            10.15,
+            -61.6,
+            24.85,
+            61.6
+          ],
+          [
+            10.15,
+            117.6,
+            24.85,
+            240.8
+          ]
+        ],
+        "gaps": {
+          "count": 28,
+          "by_blade": [
+            {
+              "clear": 0,
+              "touch": 28,
+              "overlap": 0
+            },
+            {
+              "clear": 0,
+              "touch": 0,
+              "overlap": 28
+            },
+            {
+              "clear": 0,
+              "touch": 0,
+              "overlap": 28
+            }
+          ]
+        },
+        "slots": {
+          "count": 87,
+          "by_blade": [
+            {
+              "clear": 87,
+              "touch": 0,
+              "overlap": 0
+            },
+            {
+              "clear": 87,
+              "touch": 0,
+              "overlap": 0
+            },
+            {
+              "clear": 87,
+              "touch": 0,
+              "overlap": 0
+            }
+          ]
+        },
+        "probe_access_verified": false
       }
     },
     "d03": {
@@ -1107,6 +1236,54 @@
           }
         },
         "contact_verified": false
+      },
+      "opening_screen": {
+        "slat_gap_limit_mm": 3.5,
+        "max_gap_width_mm": 3.5,
+        "gaps_above_limit": 0,
+        "max_height_step_mm": 3.13,
+        "slot_rectangles_mm": [],
+        "gaps": {
+          "count": 13,
+          "by_blade": [
+            {
+              "clear": 13,
+              "touch": 0,
+              "overlap": 0
+            },
+            {
+              "clear": 0,
+              "touch": 13,
+              "overlap": 0
+            },
+            {
+              "clear": 0,
+              "touch": 0,
+              "overlap": 13
+            }
+          ]
+        },
+        "slots": {
+          "count": 0,
+          "by_blade": [
+            {
+              "clear": 0,
+              "touch": 0,
+              "overlap": 0
+            },
+            {
+              "clear": 0,
+              "touch": 0,
+              "overlap": 0
+            },
+            {
+              "clear": 0,
+              "touch": 0,
+              "overlap": 0
+            }
+          ]
+        },
+        "probe_access_verified": false
       }
     },
     "d04": {
@@ -1441,6 +1618,54 @@
           }
         },
         "contact_verified": false
+      },
+      "opening_screen": {
+        "slat_gap_limit_mm": 3.5,
+        "max_gap_width_mm": 3.5,
+        "gaps_above_limit": 0,
+        "max_height_step_mm": 2.958,
+        "slot_rectangles_mm": [],
+        "gaps": {
+          "count": 17,
+          "by_blade": [
+            {
+              "clear": 17,
+              "touch": 0,
+              "overlap": 0
+            },
+            {
+              "clear": 0,
+              "touch": 17,
+              "overlap": 0
+            },
+            {
+              "clear": 0,
+              "touch": 0,
+              "overlap": 17
+            }
+          ]
+        },
+        "slots": {
+          "count": 0,
+          "by_blade": [
+            {
+              "clear": 0,
+              "touch": 0,
+              "overlap": 0
+            },
+            {
+              "clear": 0,
+              "touch": 0,
+              "overlap": 0
+            },
+            {
+              "clear": 0,
+              "touch": 0,
+              "overlap": 0
+            }
+          ]
+        },
+        "probe_access_verified": false
       }
     },
     "d05": {
@@ -1775,6 +2000,54 @@
           }
         },
         "contact_verified": false
+      },
+      "opening_screen": {
+        "slat_gap_limit_mm": 3.5,
+        "max_gap_width_mm": 3.5,
+        "gaps_above_limit": 0,
+        "max_height_step_mm": 4.494,
+        "slot_rectangles_mm": [],
+        "gaps": {
+          "count": 17,
+          "by_blade": [
+            {
+              "clear": 17,
+              "touch": 0,
+              "overlap": 0
+            },
+            {
+              "clear": 0,
+              "touch": 17,
+              "overlap": 0
+            },
+            {
+              "clear": 0,
+              "touch": 0,
+              "overlap": 17
+            }
+          ]
+        },
+        "slots": {
+          "count": 0,
+          "by_blade": [
+            {
+              "clear": 0,
+              "touch": 0,
+              "overlap": 0
+            },
+            {
+              "clear": 0,
+              "touch": 0,
+              "overlap": 0
+            },
+            {
+              "clear": 0,
+              "touch": 0,
+              "overlap": 0
+            }
+          ]
+        },
+        "probe_access_verified": false
       }
     }
   },
@@ -1827,7 +2100,7 @@
         "size_y": 80.0,
         "size_z": 22.0
       },
-      "purpose": "Verifies <= 3.0 mm (D02) and <= 3.5 mm (D05) slat gaps, rejects >= 4.0 mm claw gaps, and probes roller aprons with an integral 12 mm probe spine.",
+      "purpose": "Compares slat openings with three 18 mm wide blade tips. The separate 12 mm apron probe and physical blade access remain unverified.",
       "hardware_status": "unmeasured"
     },
     {

@@ -10,6 +10,7 @@ import unittest
 from pathlib import Path
 
 from dog_machines.cradle_fit import PAD, PAD_X_MM, PAD_Y_MM
+from dog_machines.opening_fit import BLADES_MM
 from dog_machines.stl_to_glb import parse_binary_stl
 from dog_machines.schemas import CTP_TEST_RIG_SCHEMA, SchemaValidationError
 from dog_machines.test_rig import (
@@ -89,6 +90,23 @@ class TestCtpTestRig(unittest.TestCase):
                 for dx, dy in PAD:
                     distance_sq = min((x - PAD_X_MM - dx) ** 2 + (y - PAD_Y_MM - dy) ** 2 for x, y in points)
                     self.assertLess(distance_sq, 0.001**2, "Pad polygon differs from the CAD floor vertices")
+
+    def test_gauge_blade_tips_match_opening_screen(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            mesh = parse_binary_stl(export_scad_rig_part(
+                REPO_ROOT / "cad" / "test_rig" / "ctp_test_rig.scad",
+                "paw_pinch_go_nogo_gauge", Path(tmp) / "gauge.stl",
+            ))
+        # Beyond the 34 mm handle, only the three rectangular tips face +Y.
+        handle_edge = mesh.bounds_min_mm[1] + 34
+        tips = {}
+        for tri in mesh.triangles:
+            y = tri[0][1]
+            if y > handle_edge and all(v[1] == y for v in tri):
+                tips.setdefault(y, set()).update((x, z) for x, _, z in tri)
+        for y, (thickness, span) in zip(sorted(tips, reverse=True), BLADES_MM, strict=True):
+            left = min(x for x, _ in tips[y])
+            self.assertEqual(tips[y], {(left + dx, z) for dx in (0, span) for z in (0, thickness)})
 
     def test_invalid_rig_part_fails_closed(self) -> None:
         scad_path = REPO_ROOT / "cad" / "test_rig" / "ctp_test_rig.scad"

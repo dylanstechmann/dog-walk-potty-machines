@@ -957,6 +957,83 @@ func _verify_pad_sweep(mid: String, preview: Dictionary) -> void:
 	_assert_true(viewer.pose["step"] == 1 and hud._rig_travel.value == 1, "Right bracket moves slider")
 
 
+func _verify_openings(mid: String, fit: Dictionary) -> void:
+	var hud = _main_node._hud
+	var viewer = _main_node._test_rig
+	var screen: Dictionary = fit["opening_screen"]
+	var before: int = viewer.pose["step"]
+	var cradle := "occupancy_dummy_ballast_cradle"
+	var ray: Vector3 = viewer.get_fixture_aabb_world(cradle).get_center() + Vector3.UP
+	hud._rig_protocol_buttons[1].pressed.emit()
+	_assert_true(hud._opening_detail.visible and not hud._rig_profile.visible, mid + " CTP-02 plan")
+	_assert_true(not viewer._fixtures[cradle].visible and viewer.pick_fixture_by_ray(ray, Vector3.DOWN) == "", "Hidden cradle excluded from picking")
+	_assert_true(hud._opening_kinds["slots"].visible == (mid == "d02"), mid + " slot availability")
+	_assert_true(viewer.opening["kind"] == ("slots" if mid == "d02" else "gaps"), "Default group")
+	var key := InputEventKey.new()
+	key.pressed = true
+	var pairs := 0
+	for kind in ["gaps", "slots"]:
+		var reference: Dictionary = screen[kind]
+		var count := int(reference["count"])
+		if count == 0:
+			continue
+		hud._opening_kinds[kind].pressed.emit()
+		_assert_true(viewer.opening["group"].size() == count, "Map count for " + kind)
+		# Pick both ends of the deck through the map, including the outer D02 lanes.
+		var map = hud._opening_map
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = true
+		var deck: Rect2 = map._deck()
+		click.position = Vector2(deck.end.x - 1, deck.position.y + 1)
+		map._gui_input(click)
+		key.keycode = KEY_BRACKETRIGHT
+		_main_node._unhandled_key_input(key)
+		_assert_true(viewer.opening["index"] == count - 1, mid + " final " + kind)
+		click.position = Vector2(deck.position.x + 1, deck.end.y - 1)
+		map._gui_input(click)
+		key.keycode = KEY_BRACKETLEFT
+		_main_node._unhandled_key_input(key)
+		_assert_true(viewer.opening["index"] == 0, mid + " first " + kind)
+		key.keycode = KEY_BRACKETRIGHT
+		_main_node._unhandled_key_input(key)
+		_assert_true(viewer.opening["index"] == 1, "Bracket advances the opening")
+		var max_step := 0.0
+		var widest := 0.0
+		for b in range(3):
+			hud._blade_buttons[b].pressed.emit()
+			var counts := {"clear": 0, "touch": 0, "overlap": 0}
+			for i in range(count):
+				map.picked.emit(i)
+				var chosen: Dictionary = viewer.opening
+				var rect: Rect2 = chosen["rect"]
+				var pos: Vector3 = viewer._locator.position * 1000
+				counts[chosen["relation"]] += 1
+				pairs += 1
+				widest = maxf(widest, rect.size.x)
+				max_step = maxf(max_step, chosen["step"])
+				_assert_true(chosen["blade_index"] == b and chosen["kind"] == kind and chosen["index"] == i, "Selection persists")
+				_assert_true(viewer._locator.visible and Vector2(pos.x, -pos.z).distance_to(rect.get_center()) < 0.001, "Locator follows map")
+				_assert_true(absf(pos.y - chosen["group"][i]["height"]) < 0.001, "Locator at upper edge")
+				_assert_true(hud._opening_detail.selection["rect"] == rect and map.selection["rect"] == rect, "Plan and deck agree")
+			# JSON counts are floats. Compare numeric values without requiring identical Variant types.
+			for outcome in counts:
+				var expected: float = reference["by_blade"][b][outcome]
+				_assert_true(counts[outcome] == expected, "%s %s blade %d %s count" % [mid, kind, b, outcome])
+		if kind == "gaps":
+			_assert_true(absf(max_step - screen["max_height_step_mm"]) < 0.001, mid + " height change")
+			_assert_true(absf(widest - screen["max_gap_width_mm"]) < 0.001, mid + " maximum gap")
+		else:
+			_assert_true(absf(widest - 14.7) < 0.001, "Slot widths independent of gap limit")
+	_assert_true(viewer.protocol_index == 1 and hud._rig_blocked == (mid == "d04"), "Inspection preserves protocol and proof warning")
+	hud._rig_fixture_buttons["paw_pinch_go_nogo_gauge"].pressed.emit()
+	_assert_true(hud._opening_detail.visible and viewer.protocol_index == -1, "Gauge inspection shares opening controls")
+	_main_node.select_inspected_fixture("")
+	_assert_true(viewer.opening.is_empty() and not viewer._locator.visible and not hud._opening_detail.visible, "Clear opening")
+	_assert_true(viewer.pick_fixture_by_ray(ray, Vector3.DOWN) == cradle and viewer.pose["step"] == before, "Restore previous cradle position")
+	print("%s · %d opening and blade pairs checked" % [mid.to_upper(), pairs])
+
+
 func _verify_residential_rig() -> void:
 	var hud = _main_node._hud
 	var viewer = _main_node._test_rig
@@ -994,6 +1071,7 @@ func _verify_residential_rig() -> void:
 				for field in ["gap_mm", "at_plane_mm2", "below_mm2", "opening_mm2"]:
 					_assert_true(absf(pad[field] - reference[field]) < 0.01, mid + " " + pose + " " + names[k] + " " + field)
 			_assert_true(hud._rig_travel.value == viewer.pose["step"], mid + " preset updates travel")
+		_verify_openings(mid, fit)
 		for i in range(6):
 			hud._rig_protocol_buttons[i].pressed.emit()
 			var row: Dictionary = viewer.rig_data["ctp_protocol_matrix"][i]
@@ -1011,7 +1089,14 @@ func _verify_residential_rig() -> void:
 		hud._rig_fixture_buttons[cradle].pressed.emit()
 		_assert_true(viewer.selected_fixture_name == cradle and viewer.protocol_index == -1, "Fixture clears protocol")
 		_assert_true(hud._inspector_body.text.contains("4.5 kg") == (mid == "d04"), mid + " inspector capacity")
+	hud._rig_protocol_buttons[1].pressed.emit()
+	hud._rig_layout_buttons["d02_overlay"].pressed.emit()
+	_assert_true(viewer.opening["kind"] == "slots", "New deck refreshes the map")
+	hud._rig_layout_buttons["d04_overlay"].pressed.emit()
+	_assert_true(viewer.opening["kind"] == "gaps" and hud._rig_blocked, "No stale slots on D04")
 	hud._rig_layout_buttons["standalone"].pressed.emit()
+	hud._rig_fixture_buttons["paw_pinch_go_nogo_gauge"].pressed.emit()
+	_assert_true(viewer.opening.is_empty() and not hud._opening_detail.visible and not viewer._locator.visible, "No map on loose kit")
 	_assert_true(not hud._rig_profile.visible and viewer.host_id().is_empty(), "Standalone kit clears overlay")
 	hud.test_rig_toggled.emit(false)
 	_main_node._switch_to_single_machine("d06", true)
@@ -1023,7 +1108,7 @@ func _verify_residential_rig() -> void:
 
 func _finish() -> void:
 	if _failures.is_empty():
-		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures, 505 cradle positions, 30 protocol assignments + 20 FDM printables bound, all 22 HIL scenarios, D06 shutter, 5/5 Residential Build Guides, D04 LOUV1, D03 fold/STOW1, Print Kit & ray-pick assertions passed.")
+		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures, 505 cradle positions, 537 opening and blade pairs, 30 protocol assignments + 20 FDM printables bound, all 22 HIL scenarios, D06 shutter, 5/5 Residential Build Guides, D04 LOUV1, D03 fold/STOW1, Print Kit & ray-pick assertions passed.")
 		quit(0)
 	else:
 		printerr("GODOT HEADLESS VERIFY FAILED (%d failures)" % _failures.size())

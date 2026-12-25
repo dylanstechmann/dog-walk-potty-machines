@@ -47,9 +47,19 @@ The [rig summary](../machines/ctp-test-rig-summary.json) stores the combined per
 
 [`test_rig.py`](../src/dog_machines/test_rig.py) joins these positions to validated residential intake templates by machine and protocol ID. The report keeps the profile footprint screen, clamp fit, proof ballast margin and contact status separate. A missing clamp assessment appears as `null`. [`build_manual.py`](../src/dog_machines/build_manual.py) uses the same fixture assignments. For D04 the 72 kg target stays in the template, while the standard cradle is excluded from CTP-06. The intake grader checks the reported metrics independently of kit selection.
 
-[`home_fit.py`](../src/dog_machines/home_fit.py) validates the rig summary before exporting the catalog. At each slider position, [`pad_coverage.gd`](../godot/scripts/pad_coverage.gd) computes the intersections directly with Godot’s `Geometry2D.intersect_polygons`. The pad maps, [3D cradle](../godot/scripts/test_rig_viewer.gd) and [side profile](../godot/scripts/cradle_profile.gd) share the resulting pose. The host stays deployed and assembled. Only the empty cradle moves. The other fixtures stay beside the host.
+[`home_fit.py`](../src/dog_machines/home_fit.py) validates the rig summary before exporting the catalog. At each slider position, [`pad_coverage.gd`](../godot/scripts/pad_coverage.gd) computes the intersections directly with Godot’s `Geometry2D.intersect_polygons`. The pad maps, [3D cradle](../godot/scripts/test_rig_viewer.gd) and [side profile](../godot/scripts/cradle_profile.gd) share the resulting pose. The host stays deployed and assembled. The other fixtures stay beside the host.
 
 [Headless verification](../godot/scripts/headless_verify.gd) drives all 505 slider positions and compares Godot’s combined percentages with Python’s to within 0.001 percentage points. At the 15 presets it also compares each pad’s gap and three areas. The slider never interpolates between presets.
+
+### CTP-02 opening comparison
+
+[`opening_fit.py`](../src/dog_machines/opening_fit.py) takes the spaces between successive slat tops as horizontal gaps. It recovers internal slots by finding the uncovered intervals in each band of the common slat pattern. Adjacent intervals with identical endpoints form one rectangular slot. Edge cutouts and stepped openings cause validation to stop because the rectangular comparison cannot represent them.
+
+The [bench rig](CTP_BENCH_TEST_RIG.md#ctp-02-opening-comparison) stores the slot rectangles once per deck, with separate totals for gaps and slots by blade. Each centered tip has its thickness along X and its 18 mm span along Y. The comparison rounds dimensions to 0.001 mm before checking both axes. The smaller difference determines whether the outline clears both edges, touches an edge or overlaps material. A [CAD test](../tests/cad/test_ctp_test_rig.py) checks each tip against the exported gauge.
+
+[`opening_map.gd`](../godot/scripts/opening_map.gd) constructs the openings in deck coordinates from the catalog. The map selects the nearest center of the chosen type. The 3D locator uses the higher adjacent top and converts CAD coordinates to Godot meters. The [detail view](../godot/scripts/opening_detail.gd) draws the blade and opening at the same scale. The viewer hides the cradle and excludes it from ray picking until the selection clears. Headless tests compare the three outcome counts for each blade, deck and opening type with Python. There is no insertion model or link from the comparison to recorded bench measurements.
+
+### Rebuild
 
 After updating the tracked machine meshes or residential intake templates, refresh the dependent files from the repository root.
 
