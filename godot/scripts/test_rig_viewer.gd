@@ -3,6 +3,7 @@ extends Node3D
 ## Empty fixture kit and residential overlays. Cradle positions come from the belt mesh
 ## projection in the catalog. No ballast, contact mechanics or hardware readings are simulated.
 
+const PadCoverage := preload("res://scripts/pad_coverage.gd")
 const CatalogLoaderScript := preload("res://scripts/catalog_loader.gd")
 
 const FIXTURE_ORDER := [
@@ -18,7 +19,7 @@ var rig_data: Dictionary = {}
 var machines_by_id: Dictionary = {}
 var layout_mode: String = "standalone"
 var selected_fixture_name: String = ""
-var pose_name := "center"
+var pose: Dictionary = {}
 var protocol_index := -1
 
 var _model_root: Node3D = null
@@ -136,7 +137,7 @@ func host_id() -> String:
 func set_layout_mode(mode: String) -> void:
 	var mid := mode.trim_suffix("_overlay")
 	layout_mode = mode if mode.ends_with("_overlay") and has_overlay(mid) else "standalone"
-	pose_name = "center"
+	pose = {}
 	# Labels follow the same per-machine eligibility as the checklist and inspector.
 	for part in _labels:
 		var ids: Array[String] = []
@@ -149,13 +150,26 @@ func set_layout_mode(mode: String) -> void:
 		if part == FIXTURE_ORDER[0]:
 			label.position.y = 0.255 if mid == "d05" else 0.305
 	set_selected_fixture("")
-	_apply_layout()
-
-
-func set_pose(pose: String) -> void:
-	if layout_mode != "standalone" and pose in ["rear", "center", "front"]:
-		pose_name = pose
+	if layout_mode == "standalone":
 		_apply_layout()
+	else:
+		set_pose("center")
+
+
+func set_pose(preset: String) -> void:
+	if PadCoverage.PRESETS.has(preset):
+		set_travel(PadCoverage.PRESETS[preset])
+
+
+func set_travel(step: int) -> void:
+	if layout_mode == "standalone":
+		return
+	var fit: Dictionary = rig_data["deck_fit_verification"][host_id()]
+	var next_pose := PadCoverage.project(fit["preview"], clampi(step, 0, 100))
+	if next_pose.is_empty():
+		return
+	pose = next_pose
+	_apply_layout()
 
 
 func _apply_layout() -> void:
@@ -173,7 +187,8 @@ func _apply_layout() -> void:
 			n3.position = bp + radial + Vector3(0.0, exp_lift, 0.0)
 	else:
 		var fit: Dictionary = rig_data["deck_fit_verification"][host_id()]
-		var pose: Dictionary = fit["preview"]["poses"][pose_name]
+		if pose.is_empty():
+			return
 		var side_z: float = float(fit["usable_deck_width_mm"]) * 0.0005 + 0.38
 		var cradle := _fixtures["occupancy_dummy_ballast_cradle"] as Node3D
 		cradle.position = Vector3(float(pose["center_x_mm"]), float(pose["base_z_mm"]), 0.0) * 0.001

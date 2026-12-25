@@ -4,6 +4,7 @@ extends CanvasLayer
 ## exploded/cutaway inspection, safety fault injection, CTP-01..06 Test-Rig mode,
 ## clickable 3D subassembly Sub-BOM/STO inspector, and live odor/power sparkline graphs.
 
+const PadCoverage := preload("res://scripts/pad_coverage.gd")
 const CradleProfileScript := preload("res://scripts/cradle_profile.gd")
 const CycleControllerScript := preload("res://scripts/cycle_controller.gd")
 const TelemetryGraphScript := preload("res://scripts/telemetry_graph.gd")
@@ -21,6 +22,7 @@ signal envelope_toggled(enabled: bool)
 signal airflow_toggled(enabled: bool)
 signal fault_toggled(fault_name: String, enabled: bool)
 signal showroom_toggled(enabled: bool)
+signal rig_travel_changed(step: int)
 signal rig_pose_selected(pose: String)
 signal rig_protocol_selected(index: int)
 signal rig_fixture_selected(part: String)
@@ -50,6 +52,9 @@ var _rig_overlay_box: VBoxContainer
 var _rig_profile: CradleProfileScript
 var _rig_note: Label
 var _rig_blocked := false
+var _rig_travel: HSlider
+var _rig_travel_label: Label
+var _pad_coverage: PadCoverage
 var _rig_pose_buttons: Dictionary = {}
 var _rig_protocol_buttons: Array[Button] = []
 var _rig_fixture_buttons: Dictionary = {}
@@ -579,7 +584,14 @@ func _build_rig_picker(parent: VBoxContainer, data: Dictionary) -> void:
 
 	_rig_overlay_box = VBoxContainer.new()
 	_rig_layout_box.add_child(_rig_overlay_box)
-	_rig_overlay_box.add_child(_section_hdr("Empty cradle position"))
+	_rig_travel_label = _section_hdr("")
+	_rig_overlay_box.add_child(_rig_travel_label)
+	_rig_travel = HSlider.new()
+	_rig_travel.min_value = 0
+	_rig_travel.max_value = 100
+	_rig_travel.step = 1
+	_rig_travel.value_changed.connect(func(value: float): rig_travel_changed.emit(int(value)))
+	_rig_overlay_box.add_child(_rig_travel)
 	var poses := HBoxContainer.new()
 	_rig_overlay_box.add_child(poses)
 	for pose in ["rear", "center", "front"]:
@@ -587,6 +599,8 @@ func _build_rig_picker(parent: VBoxContainer, data: Dictionary) -> void:
 		btn.pressed.connect(func(): rig_pose_selected.emit(pose))
 		poses.add_child(btn)
 		_rig_pose_buttons[pose] = btn
+	_pad_coverage = PadCoverage.new()
+	_rig_overlay_box.add_child(_pad_coverage)
 	_rig_overlay_box.add_child(_section_hdr("Protocol targets"))
 	var titles := ["Occupancy", "Paw clearance", "Mechanical response", "Heat and splash", "Odor control", "Proof load"]
 	for i in range(titles.size()):
@@ -867,9 +881,9 @@ func _rig_metric(metric: Dictionary) -> String:
 	return "%s   %s %s" % [label, value, "°C" if unit == "C" else unit]
 
 
-func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, pose: String, index: int) -> void:
+func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, pose: Dictionary, index: int) -> void:
 	var fit: Dictionary = data["deck_fit_verification"].get(mid, {})
-	var overlay := not fit.is_empty()
+	var overlay := not fit.is_empty() and not pose.is_empty()
 	var capacity := float(data["max_ballast_proof_mass_kg"])
 	var part: String = info.get("part_name", "")
 	_rig_overlay_box.visible = overlay
@@ -877,12 +891,15 @@ func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, p
 	_rig_note.visible = overlay
 	_rig_blocked = overlay and not fit["proof_within_capacity"]
 	if overlay:
+		_rig_travel.set_value_no_signal(pose["step"])
+		_rig_travel_label.text = "Travel %d%%   ·   X %.1f mm   ·   [ / ]" % [pose["step"], pose["center_x_mm"]]
+		_pad_coverage.show_pose(pose)
 		_rig_profile.show_pose(fit, pose, capacity)
 		_rig_note.text = "Profile clearance   ·   %.0f × %.0f mm (L × W)\nEmpty cradle only. Contact is unverified." % [
 			fit["length_clearance_mm"], fit["width_clearance_mm"]
 		]
 	for key in _rig_pose_buttons:
-		_rig_pose_buttons[key].disabled = key == pose
+		_rig_pose_buttons[key].disabled = PadCoverage.PRESETS[key] == pose.get("step", -1)
 	for key in _rig_fixture_buttons:
 		_rig_fixture_buttons[key].disabled = key == part
 	for i in range(_rig_protocol_buttons.size()):

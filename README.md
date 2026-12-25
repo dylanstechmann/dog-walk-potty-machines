@@ -157,15 +157,25 @@ Two findings from the agent-run [cradle comparison](docs/CTP_BENCH_TEST_RIG.md) 
 - **D03** has a 1,000 mm usable profile and a 584.5 mm upper slat span. Moving a level cradle from the rear to the front changes the projected rear pad gap from 2.18 to 9.76 mm.
 - **D04** has room for the cradle, but its 72.0 kg proof ballast target exceeds the modeled 67.5 kg limit by **4.5 kg**. The [D04 checklist](docs/D04_SHOP_CHECKLIST.md) marks CTP-06 blocked with this kit. The empty cradle remains available for the occupancy preview.
 
-The side view exaggerates height and bridges drainage slots. The gaps describe a rigid, level pose. Pad contact, load distribution and physical capacity remain unverified. All [bench logs](bench_logs/) are blank.
+## Four-pad coverage on the residential decks (Wave 13)
+
+On D02, all four pads show a **0.00 mm gap** at center, yet **46.34%** of their combined footprint lies over drainage slots and spaces between slats. The remaining **53.66%** lies over material at the height of the empty cradle.
+
+![D02 at center with four pad maps, the slat profile and the empty cradle](renders/godot_ctp_test_rig.png)
+
+Press **2** then **T** to try this view. Drag **Travel** or use `[` and `]` to move in 1% steps. **Rear**, **Center** and **Front** jump to 10%, 50% and 90%. Each map shows the share of one pad at the cradle plane in teal. Amber marks lower material and gray marks openings. The totals beneath the maps combine all four pads.
+
+For a different example, choose **D03** and **Front**. The rear pads sit 9.76 mm above the nearest slats. Across the four pads, 16.62% of the area is at the cradle plane, 76.01% is over lower slats and 7.37% is over openings. The [rig guide](docs/CTP_BENCH_TEST_RIG.md#four-pad-footprints) compares all five decks.
+
+The side view exaggerates height. Even a sliver of a higher slat can set the height of the entire rigid, level cradle. These agent-run projections leave physical contact, stability and load distribution unverified. All [bench logs](bench_logs/) are blank.
 
 ## Interactive Godot 4.7.2 Simulator
 
 Open [`godot/project.godot`](godot/project.godot) in **Godot 4.7+** and press **F5** (compiled `.glb` models from OpenSCAD—including all six `D01`–`D06` machines, `ctp_test_rig.glb`, and `printable_stls_kit.glb`—are tracked in `godot/assets/models/` and loaded directly at runtime via `GLTFDocument`, so the project works immediately after `git clone` with zero pre-cached `.godot/` files).
 
-| Flagship `D02` Articulated Walk & Sparklines | `D02` Clickable BOM/STO Subassembly Inspector | `CTP-01`–`CTP-06` Bench Rig Preview on `D02` |
-|---|---|---|
-| ![D02 Walk](renders/godot_d02_walk.png) | ![D02 Inspector](renders/godot_d02_inspector.png) | ![CTP Bench Rig](renders/godot_ctp_test_rig.png) |
+| Flagship `D02` Articulated Walk & Sparklines | `D02` Clickable BOM/STO Subassembly Inspector |
+|---|---|
+| ![D02 Walk](renders/godot_d02_walk.png) | ![D02 Inspector](renders/godot_d02_inspector.png) |
 
 | `D02` Exploded + X-Ray Cutaway & Rinse Spray | `D03` Large-Dog Out-of-Envelope & Odor Fault |
 |---|---|
@@ -177,7 +187,7 @@ Open [`godot/project.godot`](godot/project.godot) in **Godot 4.7+** and press **
 - **Interactive Build Guide (`B`, `[` / `]`):** Step progressively through all `5/5` residential machines — `D01` (Stages `1–7`), `D02` (Stages `1–8`), `D03` (Stages `1–7`), `D04` (Stages `1–7`), and `D05` (Stages `1–7`) — with cyan-highlighted active subassemblies, auto-X-ray chassis for under-deck assembly stages, solid completed assemblies, translucent blueprint-ghosted upcoming parts, and synced `FJ-*` torques, `TS-*` tolerances, DXFs, STLs, and numbered shop steps (`Esc` exits cleanly).
 - **Interactive `D03` Fold / Stow Deck (`F`):** On compact wall-mount `D03`, toggle **Fold / Stow Deck (`F`)** to fold the hinged `726 mm` slat deck and front feet smoothly `+88°` upright (with live kinematic outboard `STRUT1` gas struts, `280 mm` upper cabinet depth / `757 mm` folded base vs `1280 mm` deployed, automatically locking Exploded View while stowed) while retracting the telescoping splash wings and engaging the live `STOW1` Hardware-STO lockout (`0 W` actuators, continuous `24 W` standby+blower).
 - **Interactive Desktop-FDM Printable Kit (`P`):** Inspect all `20` desktop-FDM parts (`D01` violet-indigo, `D02` sky-cyan, `D03` emerald, `D04` rose-magenta, `D05` amber) in `printable_stls_kit.glb` seated at `Z = 0` on a `4 × 5` platter inside a live `250 × 210 × 210 mm` build-volume wireframe cage; click any part to highlight it, slide the FDM envelope around it, and view material, print profile, `0` degenerate triangles, and FDM-vs-CNC fit notes.
-- **Bench rig (`T`)** — Inspect the six fixtures, compare cradle positions on D01–D05 and review machine-specific CTP-01 through CTP-06 targets. The live cycle pauses during inspection. Press `Esc` to clear a selection or `T` to exit.
+- **Bench rig (`T`)** — Inspect the six fixtures, move the cradle with `[` and `]` to compare pad coverage on D01–D05 and review machine-specific CTP-01 through CTP-06 targets. The live cycle pauses during inspection. Press `Esc` to clear a selection or `T` to exit.
 - **Clickable 3D Subassembly & Fixture BOM/STO Inspector (`Left-Click` / `Esc`):** Click any 3D subassembly on `D01`–`D06` (or any `CTP` fixture in Test-Rig mode) to highlight it in cyan and inspect its reconciled Sub-BOM mass, component breakdown, DXF plate references (`D01`–`D05`), zero-software Hardware-STO cutoff path, and `CTP-01`–`CTP-06` protocol links (`Esc` or empty click clears).
 - **Articulated 4-Leg Canine Rig & Dog Size Envelopes:** Switch between `Small (~8 kg)`, `Medium (~22 kg)`, and `Large (~38 kg)`—drives a dynamically scaled 4-leg articulated dog rig (diagonal trot gait on `WALK`, rear-squat relief posture on `POTTY_PAUSE`, smooth deck exit on unoccupied wash phases; transitions cleanly to the rigid OpenSCAD `dog_proxy` above `20%` Exploded View) plus color-coded clearance wireframes (green = pass, red = explicit overflow alert such as `Large` on compact `D03`).
 - **Walk → Potty → Clean Cycle, Fluid Visualizer & Live Sparklines:** Toggle **Auto Cycle (`Space`)** or jump directly to `Idle`, `Walk`, `Potty Pause`, `Waste Capture`, `Wash & Dry`, or `Odor Purge`, adjust walk speed, observe warm-rinse spray droplets & air-knife streaks (halting instantaneously whenever occupancy/STO interlocks trip), and monitor the live 30-second rolling Odor (`0–40 ppm`) & analytical Electrical Power (`0 W` on `D05`; up to `225 / 288 W` on `D02`) sparkline chart.

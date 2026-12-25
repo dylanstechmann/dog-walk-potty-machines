@@ -7,7 +7,7 @@ const AMBER := Color(1.0, 0.72, 0.32)
 const RED := Color(1.0, 0.44, 0.38)
 
 var fit: Dictionary = {}
-var pose_name := "center"
+var pose: Dictionary = {}
 var capacity := 0.0
 
 
@@ -16,9 +16,9 @@ func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
-func show_pose(data: Dictionary, pose: String, limit_kg: float) -> void:
+func show_pose(data: Dictionary, projection: Dictionary, limit_kg: float) -> void:
 	fit = data
-	pose_name = pose
+	pose = projection
 	capacity = limit_kg
 	queue_redraw()
 
@@ -28,12 +28,11 @@ func _text(x: float, y: float, caption: String, color: Color = INK) -> void:
 
 
 func _draw() -> void:
-	if fit.is_empty():
+	if fit.is_empty() or pose.is_empty():
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.045, 0.067, 0.105))
 	var width := size.x - 24.0
 	var preview: Dictionary = fit["preview"]
-	var pose: Dictionary = preview["poses"][pose_name]
 	var slats: Array = preview["slats_x_min_max_z_mm"]
 	var span := float(preview["slat_span_mm"])
 	var left := float(slats[0][0])

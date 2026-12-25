@@ -664,7 +664,8 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
         "## 3. Residential cradle preview",
         "",
         "Press **T** in Godot and choose D01–D05. **Kit** shows the six loose fixtures. "
-        "Choose **Rear**, **Center** or **Front** to move the empty cradle along the stationary slats. "
+        "Use the slider or **[** and **]** to move the empty cradle in 1% steps. "
+        "**Rear**, **Center** and **Front** jump to 10%, 50% and 90% of the available travel. "
         "D03 uses the deployed deck. D06 has no residential intake template.",
         "",
         "### Footprint and proof ballast",
@@ -699,12 +700,10 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
         "",
         "### Level cradle above the slats",
         "",
-        "The agent-run preview reads the upper faces of the deployed belt mesh. The three positions "
-        "are 10%, 50% and 90% of the available travel with the 420 × 360 mm footprint inside the slat span. "
-        "Each pair of 60 mm pads spans the same longitudinal interval. The rigid, horizontal cradle "
-        "rests at the higher of the two projected slat peaks. A gap means the lower pair would float "
-        "in this pose. A zero gap only means the peaks agree. The projection bridges drainage slots "
-        "and omits pad compression, load distribution, tilt and interference with other parts.",
+        "The preview keeps the 420 × 360 mm footprint inside the upper slat span. "
+        "The level cradle base is set by the highest slat with positive area beneath any pad. "
+        "A gap is the distance from that plane to the highest material beneath the indicated pair. "
+        "The side view exaggerates height. A zero gap can coincide with substantial openings.",
         "",
         "| Machine | Upper slat span | Rear pose gap | Center pose gap | Front pose gap |",
         "|---|---:|---:|---:|---:|",
@@ -717,6 +716,40 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
         ]
         lines.append(f"| {mid.upper()} | {preview['slat_span_mm']:.1f} mm | "
                      + " | ".join(f"{v:.2f} mm" for v in gaps) + " |")
+
+    lines.extend([
+        "",
+        "### Four pad footprints",
+        "",
+        f"Each 60 mm pad has {fits['d02']['preview']['pad_sides']} sides in the OpenSCAD model "
+        f"and covers {fits['d02']['preview']['pad_area_mm2']:,.2f} mm² in plan view. "
+        "The maps split each footprint into slat tops at the cradle plane (teal), "
+        "slat tops below it (amber) and openings (gray). Openings include both slat gaps and drainage slots.",
+        "",
+        "The table gives the percentage of the four footprints combined that lies over material "
+        "at the cradle plane. The range covers 101 evenly spaced positions, including both ends. "
+        "Values can jump when a pad first overlaps a higher slat. No interpolation or load rating is implied.",
+        "",
+        "| Machine | Rear | Center | Front | Sampled range |",
+        "|---|---:|---:|---:|---:|",
+    ])
+    for mid, df in fits.items():
+        preview = df["preview"]
+        sweep = preview["sweep_at_plane_pct"]
+        row = " | ".join(f"{preview['poses'][name]['at_plane_pct']:.2f}%" for name in ("rear", "center", "front"))
+        lines.append(f"| {mid.upper()} | {row} | {min(sweep):.2f}–{max(sweep):.2f}% |")
+
+    center = fits["d02"]["preview"]["poses"]["center"]
+    lines.extend([
+        "",
+        f"On D02 at center, both gaps are zero. The material at the plane covers {center['at_plane_pct']:.2f}% "
+        f"of the footprints and the remaining {100 - center['at_plane_pct']:.2f}% lies over openings. "
+        "These are geometric projections of the empty kit. They omit tilt, compression, pressure, "
+        "load sharing, stability and interference with other parts. D04’s proof load remains blocked.",
+        "",
+        "The [rig summary](../machines/ctp-test-rig-summary.json) records the four pad areas at each preset "
+        "and the combined percentage at every slider position.",
+    ])
 
     lines.extend([
         "",

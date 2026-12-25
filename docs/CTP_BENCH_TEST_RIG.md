@@ -24,7 +24,7 @@
 
 ## 3. Residential cradle preview
 
-Press **T** in Godot and choose D01–D05. **Kit** shows the six loose fixtures. Choose **Rear**, **Center** or **Front** to move the empty cradle along the stationary slats. D03 uses the deployed deck. D06 has no residential intake template.
+Press **T** in Godot and choose D01–D05. **Kit** shows the six loose fixtures. Use the slider or **[** and **]** to move the empty cradle in 1% steps. **Rear**, **Center** and **Front** jump to 10%, 50% and 90% of the available travel. D03 uses the deployed deck. D06 has no residential intake template.
 
 ### Footprint and proof ballast
 
@@ -42,7 +42,7 @@ CTP-06 compares the [intake target](BENCH_MEASUREMENT_INTAKE.md) with the modele
 
 ### Level cradle above the slats
 
-The agent-run preview reads the upper faces of the deployed belt mesh. The three positions are 10%, 50% and 90% of the available travel with the 420 × 360 mm footprint inside the slat span. Each pair of 60 mm pads spans the same longitudinal interval. The rigid, horizontal cradle rests at the higher of the two projected slat peaks. A gap means the lower pair would float in this pose. A zero gap only means the peaks agree. The projection bridges drainage slots and omits pad compression, load distribution, tilt and interference with other parts.
+The preview keeps the 420 × 360 mm footprint inside the upper slat span. The level cradle base is set by the highest slat with positive area beneath any pad. A gap is the distance from that plane to the highest material beneath the indicated pair. The side view exaggerates height. A zero gap can coincide with substantial openings.
 
 | Machine | Upper slat span | Rear pose gap | Center pose gap | Front pose gap |
 |---|---:|---:|---:|---:|
@@ -51,6 +51,24 @@ The agent-run preview reads the upper faces of the deployed belt mesh. The three
 | D03 | 584.5 mm | 2.18 mm | 4.11 mm | 9.76 mm |
 | D04 | 752.5 mm | 0.05 mm | 2.56 mm | 11.85 mm |
 | D05 | 752.5 mm | 0.08 mm | 3.93 mm | 18.06 mm |
+
+### Four pad footprints
+
+Each 60 mm pad has 24 sides in the OpenSCAD model and covers 2,795.25 mm² in plan view. The maps split each footprint into slat tops at the cradle plane (teal), slat tops below it (amber) and openings (gray). Openings include both slat gaps and drainage slots.
+
+The table gives the percentage of the four footprints combined that lies over material at the cradle plane. The range covers 101 evenly spaced positions, including both ends. Values can jump when a pad first overlaps a higher slat. No interpolation or load rating is implied.
+
+| Machine | Rear | Center | Front | Sampled range |
+|---|---:|---:|---:|---:|
+| D01 | 28.46% | 35.36% | 2.06% | 0.02–92.09% |
+| D02 | 52.74% | 53.66% | 52.74% | 52.68–54.30% |
+| D03 | 11.06% | 35.36% | 16.62% | 0.06–36.35% |
+| D04 | 28.46% | 35.36% | 2.06% | 0.02–92.09% |
+| D05 | 28.46% | 35.36% | 2.06% | 0.02–92.09% |
+
+On D02 at center, both gaps are zero. The material at the plane covers 53.66% of the footprints and the remaining 46.34% lies over openings. These are geometric projections of the empty kit. They omit tilt, compression, pressure, load sharing, stability and interference with other parts. D04’s proof load remains blocked.
+
+The [rig summary](../machines/ctp-test-rig-summary.json) records the four pad areas at each preset and the combined percentage at every slider position.
 
 ## 4. Protocol assignments
 

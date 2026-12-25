@@ -921,6 +921,42 @@ func _process(_dt: float) -> bool:
 	return false
 
 
+func _verify_pad_sweep(mid: String, preview: Dictionary) -> void:
+	var hud = _main_node._hud
+	var viewer = _main_node._test_rig
+	var targets: Array = preview["sweep_at_plane_pct"]
+	var old_protocol: int = viewer.protocol_index
+	_assert_true(targets.size() == 101 and viewer.pose["step"] == 50, mid + " starts at center")
+	var max_error := 0.0
+	for step in range(101):
+		hud._rig_travel.value = step
+		var projection: Dictionary = viewer.pose
+		_assert_true(projection["step"] == step and hud._pad_coverage.pose["step"] == step, mid + " synchronized slider")
+		var error := absf(projection["at_plane_pct"] - targets[step])
+		max_error = maxf(error, max_error)
+		var box: AABB = viewer.get_fixture_aabb_world("occupancy_dummy_ballast_cradle")
+		_assert_true(absf(box.get_center().x * 1000 - projection["center_x_mm"]) < 0.01, mid + " sweep X")
+		_assert_true(absf(box.position.y * 1000 - projection["base_z_mm"]) < 0.01, mid + " sweep height")
+		_assert_true(viewer.protocol_index == old_protocol, mid + " travel preserves protocol")
+		_assert_true(hud._rig_blocked == (mid == "d04"), mid + " travel preserves proof warning")
+	_assert_true(max_error < 0.001, "%s sweep disagrees with Python by %.6f percentage points" % [mid, max_error])
+	print("%s · 101 positions · max overlap difference %.6f percentage points" % [mid.to_upper(), max_error])
+	var key := InputEventKey.new()
+	key.pressed = true
+	key.keycode = KEY_BRACKETRIGHT
+	_main_node._unhandled_key_input(key)
+	_assert_true(viewer.pose["step"] == 100, "Clamp travel at front")
+	key.keycode = KEY_BRACKETLEFT
+	_main_node._unhandled_key_input(key)
+	_assert_true(viewer.pose["step"] == 99 and hud._rig_travel.value == 99, "Left bracket moves slider")
+	hud._rig_travel.value = 0
+	_main_node._unhandled_key_input(key)
+	_assert_true(viewer.pose["step"] == 0, "Clamp travel at rear")
+	key.keycode = KEY_BRACKETRIGHT
+	_main_node._unhandled_key_input(key)
+	_assert_true(viewer.pose["step"] == 1 and hud._rig_travel.value == 1, "Right bracket moves slider")
+
+
 func _verify_residential_rig() -> void:
 	var hud = _main_node._hud
 	var viewer = _main_node._test_rig
@@ -942,13 +978,22 @@ func _verify_residential_rig() -> void:
 		for key in _main_node._rigs:
 			_assert_true(_main_node._rigs[key].visible == (mid == key), mid + " only selected host visible")
 		var fit: Dictionary = viewer.rig_data["deck_fit_verification"][mid]
+		hud._rig_protocol_buttons[5].pressed.emit()
+		_verify_pad_sweep(mid, fit["preview"])
 		for pose in ["rear", "center", "front"]:
 			hud._rig_pose_buttons[pose].pressed.emit()
 			var expected: Dictionary = fit["preview"]["poses"][pose]
 			var box: AABB = viewer.get_fixture_aabb_world(cradle)
 			_assert_true(absf(box.get_center().x * 1000 - expected["center_x_mm"]) < 0.01, mid + " " + pose + " X")
 			_assert_true(absf(box.position.y * 1000 - expected["base_z_mm"]) < 0.01, mid + " " + pose + " height")
-			_assert_true(hud._rig_profile.pose_name == pose and hud._rig_profile.fit == fit, "Chart follows " + pose)
+			_assert_true(absf(hud._rig_profile.pose["center_x_mm"] - expected["center_x_mm"]) < 0.001 and hud._rig_profile.fit == fit, "Chart follows " + pose)
+			var names := ["rear_left", "rear_right", "front_left", "front_right"]
+			for k in range(4):
+				var pad: Dictionary = hud._pad_coverage.pose["pads"][k]
+				var reference: Dictionary = expected["pads"][names[k]]
+				for field in ["gap_mm", "at_plane_mm2", "below_mm2", "opening_mm2"]:
+					_assert_true(absf(pad[field] - reference[field]) < 0.01, mid + " " + pose + " " + names[k] + " " + field)
+			_assert_true(hud._rig_travel.value == viewer.pose["step"], mid + " preset updates travel")
 		for i in range(6):
 			hud._rig_protocol_buttons[i].pressed.emit()
 			var row: Dictionary = viewer.rig_data["ctp_protocol_matrix"][i]
@@ -978,7 +1023,7 @@ func _verify_residential_rig() -> void:
 
 func _finish() -> void:
 	if _failures.is_empty():
-		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures, 15 cradle poses, 30 protocol assignments + 20 FDM printables bound, all 22 HIL scenarios, D06 shutter, 5/5 Residential Build Guides, D04 LOUV1, D03 fold/STOW1, Print Kit & ray-pick assertions passed.")
+		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures, 505 cradle positions, 30 protocol assignments + 20 FDM printables bound, all 22 HIL scenarios, D06 shutter, 5/5 Residential Build Guides, D04 LOUV1, D03 fold/STOW1, Print Kit & ray-pick assertions passed.")
 		quit(0)
 	else:
 		printerr("GODOT HEADLESS VERIFY FAILED (%d failures)" % _failures.size())

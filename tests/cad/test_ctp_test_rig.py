@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dog_machines.cradle_fit import PAD_RADIUS_MM, PAD_X_MM, PAD_Y_MM
+from dog_machines.cradle_fit import PAD, PAD_X_MM, PAD_Y_MM
 from dog_machines.stl_to_glb import parse_binary_stl
 from dog_machines.schemas import CTP_TEST_RIG_SCHEMA, SchemaValidationError
 from dog_machines.test_rig import (
@@ -85,10 +85,10 @@ class TestCtpTestRig(unittest.TestCase):
         for sx in (-1, 1):
             for sy in (-1, 1):
                 points = [(x * sx, y * sy) for x, y in floor if x * sx > 0 and y * sy > 0]
-                self.assertGreaterEqual(len(points), 12)
-                for x, y in points:
-                    radius = ((x - PAD_X_MM) ** 2 + (y - PAD_Y_MM) ** 2) ** 0.5
-                    self.assertAlmostEqual(radius, PAD_RADIUS_MM, delta=0.01)
+                self.assertEqual(len(points), 24)
+                for dx, dy in PAD:
+                    distance_sq = min((x - PAD_X_MM - dx) ** 2 + (y - PAD_Y_MM - dy) ** 2 for x, y in points)
+                    self.assertLess(distance_sq, 0.001**2, "Pad polygon differs from the CAD floor vertices")
 
     def test_invalid_rig_part_fails_closed(self) -> None:
         scad_path = REPO_ROOT / "cad" / "test_rig" / "ctp_test_rig.scad"
