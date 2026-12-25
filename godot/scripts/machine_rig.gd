@@ -41,6 +41,7 @@ var selected_part_name: String = ""
 var _model_root: Node3D = null
 var _dog_anim: DogAnimatorScript = null
 var _parts: Dictionary = {}
+var belt_isolated := false
 var _base_pos: Dictionary = {}
 var _base_rot: Dictionary = {}
 var _base_scale: Dictionary = {}
@@ -231,6 +232,17 @@ func set_deck_folded(folded: bool, snap: bool = false) -> void:
 	_apply_part_transforms()
 
 
+func isolate_belt(enabled: bool) -> void:
+	if enabled == belt_isolated:
+		return
+	belt_isolated = enabled
+	for part in _parts:
+		if part != "belt" and part != "dog_proxy":
+			_parts[part].visible = not enabled
+	_update_d03_struts()
+	_update_d04_louver()
+
+
 func set_dog_hidden_for_test_rig(hidden: bool) -> void:
 	if _hide_dog_for_test_rig != hidden:
 		_hide_dog_for_test_rig = hidden
@@ -311,7 +323,7 @@ func _update_d03_struts() -> void:
 	var sides := [-0.320, 0.320]
 	for i in range(2):
 		var strut: MeshInstance3D = _d03_struts[i]
-		strut.visible = show_struts
+		strut.visible = show_struts and not belt_isolated
 		if not show_struts:
 			continue
 		var sz: float = sides[i]
@@ -474,7 +486,7 @@ func _update_d04_louver() -> void:
 	var show_louver: bool = true
 	if _build_guide_active:
 		show_louver = ("odor_fan" in _bg_active_parts) or ("odor_fan" in _bg_completed_parts)
-	_d04_louver_root.visible = show_louver
+	_d04_louver_root.visible = show_louver and not belt_isolated
 	var fan_eo: Vector3 = _get_explode_offset_m("odor_fan") * _exploded_amount
 	var bg_lift: float = 0.045 if (_build_guide_active and ("odor_fan" in _bg_active_parts) and _bg_active_parts.size() < 6) else 0.0
 	_d04_louver_root.position = Vector3(-0.41, 1.282 + bg_lift, 0.0) + fan_eo

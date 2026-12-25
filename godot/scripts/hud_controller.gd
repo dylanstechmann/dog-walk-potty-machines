@@ -4,6 +4,7 @@ extends CanvasLayer
 ## exploded/cutaway inspection, safety fault injection, CTP-01..06 Test-Rig mode,
 ## clickable 3D subassembly Sub-BOM/STO inspector, and live odor/power sparkline graphs.
 
+const GaugeApproach := preload("res://scripts/gauge_approach.gd")
 const OpeningMap := preload("res://scripts/opening_map.gd")
 const OpeningDetail := preload("res://scripts/opening_detail.gd")
 const PadCoverage := preload("res://scripts/pad_coverage.gd")
@@ -24,6 +25,8 @@ signal envelope_toggled(enabled: bool)
 signal airflow_toggled(enabled: bool)
 signal fault_toggled(fault_name: String, enabled: bool)
 signal showroom_toggled(enabled: bool)
+signal gauge_mode_selected(mode: String)
+signal gauge_progress_changed(progress: int)
 signal opening_selected(kind: String, index: int, blade_index: int)
 signal rig_travel_changed(step: int)
 signal rig_pose_selected(pose: String)
@@ -59,6 +62,12 @@ var _cradle_controls: VBoxContainer
 var _opening_controls: VBoxContainer
 var _opening_map: OpeningMap
 var _opening_detail: OpeningDetail
+var _gauge_modes: HBoxContainer
+var _gauge_buttons: Dictionary = {}
+var _gauge_box: VBoxContainer
+var _gauge_diagram: GaugeApproach
+var _gauge_slider: HSlider
+var _gauge_caption: Label
 var _opening_kinds: Dictionary = {}
 var _blade_buttons: Array[Button] = []
 var _rig_travel: HSlider
@@ -487,6 +496,7 @@ func build_ui(machines: Array, hil_scenarios: Array, rig_data: Dictionary) -> vo
 	_rig_profile = CradleProfileScript.new()
 	_rig_profile.visible = false
 	right_v.add_child(_rig_profile)
+	_build_gauge_controls(right_v)
 	_opening_detail = OpeningDetail.new()
 	_opening_detail.visible = false
 	right_v.add_child(_opening_detail)
@@ -643,6 +653,30 @@ func _build_rig_picker(parent: VBoxContainer, data: Dictionary) -> void:
 	_rig_layout_box.add_child(exit_btn)
 
 
+func _build_gauge_controls(parent: VBoxContainer) -> void:
+	_gauge_modes = HBoxContainer.new()
+	_gauge_modes.visible = false
+	parent.add_child(_gauge_modes)
+	var names := {"plan": "Plan", "tip": "Center tip", "row": "Center row"}
+	for mode in names:
+		var button := _picker_button(names[mode])
+		button.pressed.connect(func(): gauge_mode_selected.emit(mode))
+		_gauge_modes.add_child(button)
+		_gauge_buttons[mode] = button
+	_gauge_box = VBoxContainer.new()
+	_gauge_box.visible = false
+	parent.add_child(_gauge_box)
+	_gauge_diagram = GaugeApproach.new()
+	_gauge_box.add_child(_gauge_diagram)
+	_gauge_caption = _section_hdr("")
+	_gauge_box.add_child(_gauge_caption)
+	_gauge_slider = HSlider.new()
+	_gauge_slider.step = 1
+	_gauge_slider.max_value = 100
+	_gauge_slider.value_changed.connect(func(v: float): gauge_progress_changed.emit(int(v)))
+	_gauge_box.add_child(_gauge_slider)
+
+
 func _build_opening_picker(blades: Array) -> void:
 	_opening_controls = VBoxContainer.new()
 	_rig_overlay_box.add_child(_opening_controls)
@@ -675,7 +709,16 @@ func _build_opening_picker(blades: Array) -> void:
 func _show_opening(fit: Dictionary, opening: Dictionary) -> void:
 	var screen: Dictionary = fit["opening_screen"]
 	_opening_map.show_selection(fit, opening)
-	_opening_detail.show_selection(opening)
+	var mode: String = opening.get("approach", {}).get("mode", "plan")
+	for key in _gauge_buttons:
+		_gauge_buttons[key].disabled = key == mode
+	if mode == "plan":
+		_opening_detail.show_selection(opening)
+	else:
+		var state: Dictionary = opening["approach"]
+		_gauge_diagram.show_opening(opening)
+		_gauge_slider.set_value_no_signal(state["progress"])
+		_gauge_caption.text = "Lower gauge   ·   %d%% of approach" % state["progress"]
 	for kind in _opening_kinds:
 		var button: Button = _opening_kinds[kind]
 		var count := int(screen[kind]["count"])
@@ -690,7 +733,7 @@ func _show_opening(fit: Dictionary, opening: Dictionary) -> void:
 		note += "   ·   Step %.2f mm" % opening["step"]
 	else:
 		note += "   ·   Internal slot"
-	_rig_note.text = note + "\nPlan only. Probe access is unverified."
+	_rig_note.text = note + ("\nPlan only. Probe access is unverified." if mode == "plan" else "\nSlat tops only. No insertion test.")
 
 
 func _build_hil_picker(machines: Array, scenarios: Array) -> void:
@@ -841,6 +884,8 @@ func sync_controls(
 	if not test_rig_on:
 		_rig_profile.visible = false
 		_opening_detail.visible = false
+		_gauge_modes.visible = false
+		_gauge_box.visible = false
 		_rig_note.visible = false
 	if _hil_panel_box != null:
 		_hil_panel_box.visible = hil_console_on
@@ -960,7 +1005,9 @@ func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, p
 	_cradle_controls.visible = overlay and not inspecting
 	_rig_profile.visible = _cradle_controls.visible
 	_opening_controls.visible = inspecting
-	_opening_detail.visible = inspecting
+	_gauge_modes.visible = inspecting
+	_gauge_box.visible = inspecting and opening.has("approach")
+	_opening_detail.visible = inspecting and not _gauge_box.visible
 	_rig_note.visible = overlay
 	_rig_blocked = overlay and not fit["proof_within_capacity"]
 	if inspecting:
@@ -983,7 +1030,15 @@ func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, p
 	_inspector_clear_btn.visible = not info.is_empty() or index >= 0
 	var rows: Array = data["ctp_protocol_matrix"]
 	var lines: Array[String] = []
-	if overlay and index >= 0:
+	if _gauge_box.visible:
+		_inspector_title.text = "%s   ·   CTP-02 gauge approach" % mid.to_upper()
+		var target: float = opening["blade"][0]
+		lines.append("Selected tip   %.1f mm    ·    %s %d" % [
+			target, "Slot" if opening["kind"] == "slots" else "Gap", opening["index"] + 1])
+		lines.append("Center tip aligns the selected blade. Center row aligns the middle blade along the opening.")
+		lines.append("The gauge stops at first touch or when the selected tip reaches the upper plane. Edge contact counts.")
+		lines.append("Only the belt and gauge are shown. Physical probe access is unverified.")
+	elif overlay and index >= 0:
 		var row: Dictionary = rows[index]
 		var assignment: Dictionary = row["by_machine"][mid]
 		_inspector_title.text = "%s   ·   %s targets" % [mid.to_upper(), row["test_id"]]
@@ -1222,7 +1277,7 @@ func update_state(
 		_title_label.text = "%s Interactive Build Guide — Stage %d of %d" % [code, bg_stage_idx + 1, maxi(bg_stage_total, 1)]
 	elif test_rig_on:
 		_title_label.text = "CTP bench kit   /   Six fixtures" if rig_layout == "standalone" else (
-			"%s   /   CTP-02 opening inspector" % code if _opening_detail.visible else "%s   /   Empty cradle on deployed deck" % code
+			"%s   /   CTP-02 opening inspector" % code if _gauge_modes.visible else "%s   /   Empty cradle on deployed deck" % code
 		)
 	elif showroom:
 		_title_label.text = "Showroom — All 6 OpenSCAD Concepts (Active: %s)" % code

@@ -901,6 +901,7 @@ def build_godot_catalog(
         "shroud_inner_opening_mm": float(rig_cad["shroud_inner_opening_mm"]),
         "deck_fit_verification": rig_raw["deck_fit_verification"],
         "gauge_blades_mm": rig_cad["gauge_blades_mm"],
+        "gauge_geometry": rig_cad["gauge_geometry"],
         "fixtures": rig_raw["fixtures"],
         "ctp_protocol_matrix": rig_raw["ctp_protocol_matrix"],
         "hardware_status": "unmeasured",

@@ -99,6 +99,27 @@ Each count below compares a blade tip to an opening in plan. **Clear** leaves sp
 
 This stationary top view omits insertion depth, the rest of the gauge, deck ends, rollers, guards, deformation and motion. Probe access and rejection remain unverified. The preview writes no bench measurements.
 
+### Stepped gauge approach
+
+Choose **Center tip** to align the selected blade with the middle of the opening. **Center row** aligns the middle blade along the length of the opening while keeping the selected blade centered across its width. **Plan** returns to the single-tip comparison.
+
+The three blades project 46, 40 and 34 mm from one shoulder. Their centers are 46 mm apart. Moving the slider lowers the rigid gauge from 24 mm above the reference plane to the first touch by any blade, including edge contact, or until the selected tip reaches that plane. The reference is the higher adjacent slat top for a gap, or the surrounding slat top for a slot.
+
+The counts below cover the five deployed decks. The last column counts modeled touches before the selected blade reaches the plane.
+
+| Alignment | Selected blade | Plane reached without contact | Touch at plane | Earlier touch |
+|---|---:|---:|---:|---:|
+| Center tip | 3.0 mm | 151 | 28 | 0 |
+| Center tip | 3.5 mm | 87 | 0 | 92 |
+| Center tip | 4.0 mm | 0 | 0 | 179 |
+| Center row | 3.0 mm | 151 | 28 | 0 |
+| Center row | 3.5 mm | 87 | 0 | 92 |
+| Center row | 4.0 mm | 87 | 0 | 92 |
+
+On D02, compare the 4 mm blade at the same drainage slot in both alignments. With the tip centered, the longer 3 mm blade touches the slat while the selected tip is 12 mm above it. Centering the row moves the blades sideways by 46 mm and allows the selected tip to reach the plane without a modeled touch.
+
+Only tip encounters with upper slat faces count. The approach stops at the plane even when there is room below. The preview excludes other components, insertion depth, tilt, compliance and manufacturing tolerances. Physical blade rejection remains unmeasured.
+
 ## 4. Protocol assignments
 
 Select a protocol in Godot to inspect its targets and assigned fixtures. All hardware remains unmeasured. A fixture assignment describes the intended comparison only.

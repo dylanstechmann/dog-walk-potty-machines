@@ -181,6 +181,18 @@ Press **2** then **T** and choose **CTP-02**. Switch between **Slots** and **Gap
 
 Across D01–D05, all 92 modeled inter-slat gaps equal their respective intake limits. The [agent-run comparison](docs/CTP_BENCH_TEST_RIG.md#ctp-02-opening-comparison) keeps the height changes on curved decks separate from the horizontal widths. Physical probe access, blade rejection and roller coverage remain unverified.
 
+## Stepped gauge approach (Wave 15)
+
+The 4 mm blade fits inside a D02 slot in plan view. What happens when all three blades move together? With the 4 mm tip centered on the slot, the longer 3 mm blade touches a slat first. The selected tip is still **12 mm above the opening**. Shifting the row by **46 mm** puts all three tips over the slot and lets the selected tip reach the upper plane.
+
+| Center tip | Center row |
+|---|---|
+| [![Long blade touching the slat with the 4 mm tip 12 mm above the opening](renders/godot_d02_gauge_tip.png)](renders/godot_d02_gauge_tip.png) | [![All three blades over the same D02 slot with the 4 mm tip at the plane](renders/godot_d02_gauge_row.png)](renders/godot_d02_gauge_row.png) |
+
+Press **2** then **T** and choose **CTP-02**. Leave **Slots** and **4.0 mm** selected. Compare **Center tip** and **Center row**, then drag **Lower gauge** to replay the approach. Teal marks the selected blade and red marks first contact. **Plan** restores the full machine.
+
+The [agent-run comparison](docs/CTP_BENCH_TEST_RIG.md#stepped-gauge-approach) covers both alignments at 179 openings on D01–D05. The model stops on the first touch, including edge contact, or when the selected tip reaches the reference plane. Physical insertion, access around other components and rejection of the gauge remain unverified.
+
 ## Interactive Godot 4.7.2 Simulator
 
 Open [`godot/project.godot`](godot/project.godot) in **Godot 4.7+** and press **F5** (compiled `.glb` models from OpenSCAD—including all six `D01`–`D06` machines, `ctp_test_rig.glb`, and `printable_stls_kit.glb`—are tracked in `godot/assets/models/` and loaded directly at runtime via `GLTFDocument`, so the project works immediately after `git clone` with zero pre-cached `.godot/` files).

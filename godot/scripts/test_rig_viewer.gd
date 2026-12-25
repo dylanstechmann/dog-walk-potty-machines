@@ -3,6 +3,8 @@ extends Node3D
 ## Empty fixture kit and residential overlays. Cradle positions come from the belt mesh
 ## projection in the catalog. No ballast, contact mechanics or hardware readings are simulated.
 
+const GaugeApproach := preload("res://scripts/gauge_approach.gd")
+const GAUGE := "paw_pinch_go_nogo_gauge"
 const OpeningMap := preload("res://scripts/opening_map.gd")
 const PadCoverage := preload("res://scripts/pad_coverage.gd")
 const CatalogLoaderScript := preload("res://scripts/catalog_loader.gd")
@@ -26,6 +28,8 @@ var opening: Dictionary = {}
 var _groups: Dictionary = {}
 var _locator: MeshInstance3D
 var _locator_label: Label3D
+var _gauge_paint: ShaderMaterial
+var _gauge_marks: Node3D
 
 var _model_root: Node3D = null
 var _fixtures: Dictionary = {}       # part_name -> Node3D
@@ -66,6 +70,8 @@ func load_rig(data: Dictionary, machines_map: Dictionary = {}) -> bool:
 			_orig_mats[pname] = mats
 			_attach_protocol_label(pname, n3)
 
+	if _fixtures.has(GAUGE):
+		_build_gauge_marks()
 	_locator = MeshInstance3D.new()
 	_locator.mesh = BoxMesh.new()
 	var marker_mat := StandardMaterial3D.new()
@@ -165,7 +171,6 @@ func set_layout_mode(mode: String) -> void:
 	var mid := mode.trim_suffix("_overlay")
 	layout_mode = mode if mode.ends_with("_overlay") and has_overlay(mid) else "standalone"
 	pose = {}
-	opening = {}
 	_groups = {} if layout_mode == "standalone" else OpeningMap.openings(rig_data["deck_fit_verification"][mid])
 	# Labels follow the same per-machine eligibility as the checklist and inspector.
 	for part in _labels:
@@ -203,6 +208,9 @@ func set_travel(step: int) -> void:
 
 func _apply_layout() -> void:
 	if _fixtures.is_empty():
+		return
+	if approaching():
+		_place_gauge()
 		return
 	var exp_lift: float = _exploded_amount * 0.14
 	if layout_mode == "standalone":
@@ -310,10 +318,113 @@ func pick_fixture_by_ray(ray_origin: Vector3, ray_dir: Vector3) -> String:
 	return best_name
 
 
+func _build_gauge_marks() -> void:
+	var geometry: Dictionary = rig_data["gauge_geometry"]
+	var bounds: Dictionary = _fixtures_meta[GAUGE]["bounds_mm"]
+	_gauge_paint = ShaderMaterial.new()
+	_gauge_paint.shader = preload("res://scripts/gauge_blades.gdshader")
+	_gauge_paint.set_shader_parameter("shoulder", bounds["size_y"] / 2 - geometry["shoulder_y_mm"])
+	_gauge_marks = Node3D.new()
+	_fixtures[GAUGE].add_child(_gauge_marks)
+	_gauge_marks.visible = false
+	for i in range(rig_data["gauge_blades_mm"].size()):
+		var mark := Label3D.new()
+		mark.text = "%.1f" % rig_data["gauge_blades_mm"][i][0]
+		mark.font_size = 42
+		mark.pixel_size = 0.00022
+		mark.outline_size = 0
+		mark.basis = Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN)
+		mark.position = Vector3(
+			geometry["blade_centers_x_mm"][i] - bounds["size_x"] / 2, -0.12,
+			(bounds["size_y"] - geometry["shoulder_y_mm"]) / 2
+		) * 0.001
+		_gauge_marks.add_child(mark)
+
+
+func approaching() -> bool:
+	return opening.has("approach")
+
+
+func set_gauge_mode(mode: String) -> void:
+	if opening.is_empty() or mode not in ["plan", "tip", "row"]:
+		return
+	var active := mode != "plan"
+	_locator.visible = not active
+	_labels[GAUGE].visible = not active
+	_gauge_marks.visible = active
+	for mesh in _orig_mats[GAUGE]:
+		mesh.material_override = _gauge_paint if active else null
+	for part in _fixtures:
+		_fixtures[part].visible = part == GAUGE if active else part != FIXTURE_ORDER[0]
+	if active:
+		_refresh_approach(mode, opening.get("approach", {}).get("progress", 100))
+	else:
+		opening.erase("approach")
+		_fixtures[GAUGE].basis = Basis.IDENTITY
+		_apply_layout()
+
+
+func _refresh_approach(mode: String, progress: int) -> void:
+	var fit: Dictionary = rig_data["deck_fit_verification"][host_id()]
+	opening["approach"] = GaugeApproach.solve(
+		fit["preview"], rig_data["gauge_geometry"], rig_data["gauge_blades_mm"], opening, mode
+	)
+	set_gauge_progress(progress)
+
+
+func set_gauge_progress(progress: int) -> void:
+	if not approaching():
+		return
+	var state: Dictionary = opening["approach"]
+	state["progress"] = clampi(progress, 0, 100)
+	state["above"] = lerpf(state["geometry"]["start_above_mm"], state["stop"], state["progress"] * 0.01)
+	_place_gauge()
+
+
+func gauge_focus() -> Vector3:
+	var center: Vector2 = opening["rect"].get_center()
+	var state: Dictionary = opening["approach"]
+	var middle: float = state["geometry"]["blade_centers_x_mm"][1]
+	return Vector3(center.x, opening["height"] + 40, -center.y + state["anchor"] - middle) * 0.001
+
+
+func _place_gauge() -> void:
+	var state: Dictionary = opening["approach"]
+	var gauge: Node3D = _fixtures[GAUGE]
+	var bounds: Dictionary = _fixtures_meta[GAUGE]["bounds_mm"]
+	var geometry: Dictionary = state["geometry"]
+	var length: float = geometry["blade_lengths_mm"][opening["blade_index"]]
+	var touch_x := Vector3(999, 999, 999)
+	for i in range(state["blades"].size()):
+		var x: float = geometry["blade_centers_x_mm"][i] - bounds["size_x"] / 2
+		var touching: bool = state["progress"] == 100 and state["touching"].has(state["blades"][i][0])
+		var mark := _gauge_marks.get_child(i) as Label3D
+		mark.modulate = OpeningMap.INK
+		if i == opening["blade_index"]:
+			_gauge_paint.set_shader_parameter("selected_x", x)
+			_gauge_paint.set_shader_parameter("half_span", state["blades"][i][1] / 2)
+			mark.modulate = GaugeApproach.SELECTED
+		if touching:
+			touch_x[i] = x
+			mark.modulate = GaugeApproach.CONTACT
+	_gauge_paint.set_shader_parameter("touch_x", touch_x)
+	var center: Vector2 = opening["rect"].get_center()
+	# The GLB pivot is the CAD bounds center in XY, at Z=0. Orient the blade row
+	# along deck +Y and the blade lengths downward, with the flat back at +X.
+	gauge.basis = Basis(Vector3.FORWARD, Vector3.LEFT, Vector3.UP)
+	gauge.position = Vector3(
+		state["back"],
+		opening["height"] + state["above"] + length + geometry["shoulder_y_mm"] - bounds["size_y"] / 2,
+		-center.y + state["anchor"] - bounds["size_x"] / 2
+	) * 0.001
+
+
 func _update_opening(active: bool) -> void:
 	if _locator == null:
 		return
-	_locator.visible = active
+	if not active and approaching():
+		set_gauge_mode("plan")
+	_locator.visible = active and not approaching()
 	if _fixtures.has(FIXTURE_ORDER[0]):
 		_fixtures[FIXTURE_ORDER[0]].visible = not active
 	if not active:
@@ -324,7 +435,7 @@ func _update_opening(active: bool) -> void:
 
 
 func select_opening(kind: String, index: int, blade_index: int) -> void:
-	if not _locator.visible or not _groups.has(kind) or _groups[kind].is_empty():
+	if (not _locator.visible and not approaching()) or not _groups.has(kind) or _groups[kind].is_empty():
 		return
 	var group: Array = _groups[kind]
 	var blades: Array = rig_data["gauge_blades_mm"]
@@ -334,10 +445,14 @@ func select_opening(kind: String, index: int, blade_index: int) -> void:
 	var item: Dictionary = group[index]
 	var rect: Rect2 = item["rect"]
 	var blade: Array = blades[blade_index]
+	var previous: Dictionary = opening.get("approach", {})
 	opening = {
+		"height": item["height"],
 		"kind": kind, "index": index, "group": group, "rect": rect, "step": item["step"],
 		"blade_index": blade_index, "blade": blade, "relation": OpeningMap.compare(rect, blade),
 	}
+	if not previous.is_empty():
+		_refresh_approach(previous["mode"], previous["progress"])
 	var center := rect.get_center()
 	_locator.position = Vector3(center.x, item["height"], -center.y) * 0.001
 	(_locator.mesh as BoxMesh).size = Vector3(rect.size.x, 4, rect.size.y) * 0.001
@@ -362,7 +477,7 @@ func set_protocol(index: int) -> void:
 func set_selected_fixture(pname: String) -> void:
 	protocol_index = -1
 	selected_fixture_name = pname if _fixtures.has(pname) else ""
-	_update_opening(not host_id().is_empty() and selected_fixture_name == "paw_pinch_go_nogo_gauge")
+	_update_opening(not host_id().is_empty() and selected_fixture_name == GAUGE)
 	_highlight([selected_fixture_name])
 
 

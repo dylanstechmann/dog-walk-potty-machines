@@ -139,9 +139,17 @@ func _connect_hud() -> void:
 	_hud.test_rig_layout_selected.connect(func(mode: String): set_test_rig_mode(true, mode, false))
 	_hud.rig_fixture_selected.connect(select_inspected_fixture)
 	_hud.rig_travel_changed.connect(_set_rig_travel)
+	_hud.gauge_mode_selected.connect(func(mode: String):
+		_test_rig.set_gauge_mode(mode)
+		_sync_gauge_view()
+	)
+	_hud.gauge_progress_changed.connect(func(progress: int):
+		_test_rig.set_gauge_progress(progress)
+		_sync_inspector_hud()
+	)
 	_hud.opening_selected.connect(func(kind: String, index: int, blade: int):
 		_test_rig.select_opening(kind, index, blade)
-		_sync_inspector_hud()
+		_sync_gauge_view()
 	)
 	_hud.rig_pose_selected.connect(func(pose: String):
 		_test_rig.set_pose(pose)
@@ -150,7 +158,7 @@ func _connect_hud() -> void:
 	_hud.rig_protocol_selected.connect(func(index: int):
 		_test_rig.set_protocol(index)
 		inspected_fixture_name = ""
-		_sync_inspector_hud()
+		_sync_gauge_view()
 	)
 	_hud.build_guide_toggled.connect(func(on: bool): set_build_guide_mode(on, false))
 	_hud.build_guide_stepped.connect(func(delta: int): step_build_guide_stage(delta))
@@ -181,6 +189,8 @@ func _reset_camera(snap: bool) -> void:
 	elif build_guide_mode:
 		var fp: Array = machines_by_id[active_machine_id]["deployed_footprint_mm"]
 		_camera_rig.focus_build_guide(float(fp[2]) * 0.001, snap)
+	elif test_rig_mode and _test_rig.approaching():
+		_camera_rig.focus_gauge(_test_rig.gauge_focus(), snap)
 	elif test_rig_mode:
 		_camera_rig.focus_test_rig(test_rig_layout == "standalone", snap, active_machine_id in ["d03", "d04"])
 	elif showroom_mode:
@@ -533,6 +543,17 @@ func set_showroom_mode(enabled: bool, snap_camera: bool = false) -> void:
 	_sync_hud()
 
 
+func _sync_gauge_view() -> void:
+	var rig: MachineRigScript = _rigs[active_machine_id]
+	var closeup := test_rig_mode and _test_rig.approaching()
+	if closeup != rig.belt_isolated:
+		rig.isolate_belt(closeup)
+		_reset_camera(false)
+	elif closeup:
+		_camera_rig.track_gauge(_test_rig.gauge_focus())
+	_sync_inspector_hud()
+
+
 func _set_rig_travel(step: int) -> void:
 	if test_rig_mode and test_rig_layout != "standalone":
 		_test_rig.set_travel(step)
@@ -544,7 +565,7 @@ func _step_rig(delta: int) -> void:
 		_set_rig_travel(_test_rig.pose.get("step", 0) + delta)
 	else:
 		_test_rig.step_opening(delta)
-		_sync_inspector_hud()
+		_sync_gauge_view()
 
 
 func _toggle_test_rig(enabled: bool) -> void:
@@ -687,7 +708,7 @@ func select_inspected_part(part_name: String) -> void:
 func select_inspected_fixture(fixture_name: String) -> void:
 	_test_rig.set_selected_fixture(fixture_name)
 	inspected_fixture_name = _test_rig.selected_fixture_name
-	_sync_inspector_hud()
+	_sync_gauge_view()
 
 
 func set_dog_size(size_id: String) -> void:
@@ -739,6 +760,7 @@ func _apply_layout() -> void:
 	for i in range(machine_order.size()):
 		var mid: String = machine_order[i]
 		var rig: MachineRigScript = _rigs[mid]
+		rig.isolate_belt(test_rig_mode and mid == active_machine_id and _test_rig.approaching())
 		if print_kit_mode:
 			rig.visible = false
 			rig.set_plaque_visible(false)

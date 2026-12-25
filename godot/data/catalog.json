@@ -4526,6 +4526,69 @@
             ]
           },
           "probe_access_verified": false
+        },
+        "gauge_approach": {
+          "gaps": [
+            {
+              "selected_mm": 3.0,
+              "tip": [
+                {
+                  "above_mm": 0.0,
+                  "touching_blades_mm": [],
+                  "count": 17
+                }
+              ],
+              "row": [
+                {
+                  "above_mm": 0.0,
+                  "touching_blades_mm": [],
+                  "count": 17
+                }
+              ]
+            },
+            {
+              "selected_mm": 3.5,
+              "tip": [
+                {
+                  "above_mm": 6.0,
+                  "touching_blades_mm": [
+                    3.0
+                  ],
+                  "count": 17
+                }
+              ],
+              "row": [
+                {
+                  "above_mm": 6.0,
+                  "touching_blades_mm": [
+                    3.0
+                  ],
+                  "count": 17
+                }
+              ]
+            },
+            {
+              "selected_mm": 4.0,
+              "tip": [
+                {
+                  "above_mm": 12.0,
+                  "touching_blades_mm": [
+                    3.0
+                  ],
+                  "count": 17
+                }
+              ],
+              "row": [
+                {
+                  "above_mm": 12.0,
+                  "touching_blades_mm": [
+                    3.0
+                  ],
+                  "count": 17
+                }
+              ]
+            }
+          ]
         }
       },
       "d02": {
@@ -5012,6 +5075,128 @@
             ]
           },
           "probe_access_verified": false
+        },
+        "gauge_approach": {
+          "gaps": [
+            {
+              "selected_mm": 3.0,
+              "tip": [
+                {
+                  "above_mm": 0.0,
+                  "touching_blades_mm": [
+                    3.0
+                  ],
+                  "count": 28
+                }
+              ],
+              "row": [
+                {
+                  "above_mm": 0.0,
+                  "touching_blades_mm": [
+                    3.0
+                  ],
+                  "count": 28
+                }
+              ]
+            },
+            {
+              "selected_mm": 3.5,
+              "tip": [
+                {
+                  "above_mm": 6.0,
+                  "touching_blades_mm": [
+                    3.0
+                  ],
+                  "count": 28
+                }
+              ],
+              "row": [
+                {
+                  "above_mm": 6.0,
+                  "touching_blades_mm": [
+                    3.0
+                  ],
+                  "count": 28
+                }
+              ]
+            },
+            {
+              "selected_mm": 4.0,
+              "tip": [
+                {
+                  "above_mm": 12.0,
+                  "touching_blades_mm": [
+                    3.0
+                  ],
+                  "count": 28
+                }
+              ],
+              "row": [
+                {
+                  "above_mm": 12.0,
+                  "touching_blades_mm": [
+                    3.0
+                  ],
+                  "count": 28
+                }
+              ]
+            }
+          ],
+          "slots": [
+            {
+              "selected_mm": 3.0,
+              "tip": [
+                {
+                  "above_mm": 0.0,
+                  "touching_blades_mm": [],
+                  "count": 87
+                }
+              ],
+              "row": [
+                {
+                  "above_mm": 0.0,
+                  "touching_blades_mm": [],
+                  "count": 87
+                }
+              ]
+            },
+            {
+              "selected_mm": 3.5,
+              "tip": [
+                {
+                  "above_mm": 0.0,
+                  "touching_blades_mm": [],
+                  "count": 87
+                }
+              ],
+              "row": [
+                {
+                  "above_mm": 0.0,
+                  "touching_blades_mm": [],
+                  "count": 87
+                }
+              ]
+            },
+            {
+              "selected_mm": 4.0,
+              "tip": [
+                {
+                  "above_mm": 12.0,
+                  "touching_blades_mm": [
+                    3.0
+                  ],
+                  "count": 87
+                }
+              ],
+              "row": [
+                {
+                  "above_mm": 0.0,
+                  "touching_blades_mm": [],
+                  "count": 87
+                }
+              ]
+            }
+          ]
         }
       },
       "d03": {
@@ -5374,6 +5559,69 @@
             ]
           },
           "probe_access_verified": false
+        },
+        "gauge_approach": {
+          "gaps": [
+            {
+              "selected_mm": 3.0,
+              "tip": [
+                {
+                  "above_mm": 0.0,
+                  "touching_blades_mm": [],
+                  "count": 13
+                }
+              ],
+              "row": [
+                {
+                  "above_mm": 0.0,
+                  "touching_blades_mm": [],
+                  "count": 13
+                }
+              ]
+            },
+            {
+              "selected_mm": 3.5,
+              "tip": [
+                {
+                  "above_mm": 6.0,
+                  "touching_blades_mm": [
+                    3.0
+                  ],
+                  "count": 13
+                }
+              ],
+              "row": [
+                {
+                  "above_mm": 6.0,
+                  "touching_blades_mm": [
+                    3.0
+                  ],
+                  "count": 13
+                }
+              ]
+            },
+            {
+              "selected_mm": 4.0,
+              "tip": [
+                {
+                  "above_mm": 12.0,
+                  "touching_blades_mm": [
+                    3.0
+                  ],
+                  "count": 13
+                }
+              ],
+              "row": [
+                {
+                  "above_mm": 12.0,
+                  "touching_blades_mm": [
+                    3.0
+                  ],
+                  "count": 13
+                }
+              ]
+            }
+          ]
         }
       },
       "d04": {
@@ -5756,6 +6004,69 @@
             ]
           },
           "probe_access_verified": false
+        },
+        "gauge_approach": {
+          "gaps": [
+            {
+              "selected_mm": 3.0,
+              "tip": [
+                {
+                  "above_mm": 0.0,
+                  "touching_blades_mm": [],
+                  "count": 17
+                }
+              ],
+              "row": [
+                {
+                  "above_mm": 0.0,
+                  "touching_blades_mm": [],
+                  "count": 17
+                }
+              ]
+            },
+            {
+              "selected_mm": 3.5,
+              "tip": [
+                {
+                  "above_mm": 6.0,
+                  "touching_blades_mm": [
+                    3.0
+                  ],
+                  "count": 17
+                }
+              ],
+              "row": [
+                {
+                  "above_mm": 6.0,
+                  "touching_blades_mm": [
+                    3.0
+                  ],
+                  "count": 17
+                }
+              ]
+            },
+            {
+              "selected_mm": 4.0,
+              "tip": [
+                {
+                  "above_mm": 12.0,
+                  "touching_blades_mm": [
+                    3.0
+                  ],
+                  "count": 17
+                }
+              ],
+              "row": [
+                {
+                  "above_mm": 12.0,
+                  "touching_blades_mm": [
+                    3.0
+                  ],
+                  "count": 17
+                }
+              ]
+            }
+          ]
         }
       },
       "d05": {
@@ -6138,6 +6449,69 @@
             ]
           },
           "probe_access_verified": false
+        },
+        "gauge_approach": {
+          "gaps": [
+            {
+              "selected_mm": 3.0,
+              "tip": [
+                {
+                  "above_mm": 0.0,
+                  "touching_blades_mm": [],
+                  "count": 17
+                }
+              ],
+              "row": [
+                {
+                  "above_mm": 0.0,
+                  "touching_blades_mm": [],
+                  "count": 17
+                }
+              ]
+            },
+            {
+              "selected_mm": 3.5,
+              "tip": [
+                {
+                  "above_mm": 6.0,
+                  "touching_blades_mm": [
+                    3.0
+                  ],
+                  "count": 17
+                }
+              ],
+              "row": [
+                {
+                  "above_mm": 6.0,
+                  "touching_blades_mm": [
+                    3.0
+                  ],
+                  "count": 17
+                }
+              ]
+            },
+            {
+              "selected_mm": 4.0,
+              "tip": [
+                {
+                  "above_mm": 12.0,
+                  "touching_blades_mm": [
+                    3.0
+                  ],
+                  "count": 17
+                }
+              ],
+              "row": [
+                {
+                  "above_mm": 12.0,
+                  "touching_blades_mm": [
+                    3.0
+                  ],
+                  "count": 17
+                }
+              ]
+            }
+          ]
         }
       }
     },
@@ -6155,6 +6529,20 @@
         18.0
       ]
     ],
+    "gauge_geometry": {
+      "blade_centers_x_mm": [
+        27.0,
+        73.0,
+        119.0
+      ],
+      "blade_lengths_mm": [
+        46.0,
+        40.0,
+        34.0
+      ],
+      "shoulder_y_mm": 34.0,
+      "start_above_mm": 24.0
+    },
     "fixtures": [
       {
         "part_name": "occupancy_dummy_ballast_cradle",

@@ -29,6 +29,7 @@ from typing import Any
 
 from dog_machines.bench_intake import BENCH_INTAKE_MACHINES, validate_tracked_intake_templates
 from dog_machines.cradle_fit import PAD_RADIUS_MM, PAD_X_MM, PAD_Y_MM, belt_preview
+from dog_machines.gauge_approach import approach_report, gauge_geometry
 from dog_machines.ledger import (
     loads_strict_json,
     repo_root_from_module,
@@ -314,6 +315,7 @@ def _compute_deck_fit(
             root / "godot" / "assets" / "models" / f"{mid}.glb",
             profiles[mid]["sim_tuning"]["deck_surface_height_mm"], deck_w,
         )
+        screen = opening_screen(preview, deck_w, metric["limit"])
         out[mid] = {
             "usable_deck_length_mm": deck_l,
             "usable_deck_width_mm": deck_w,
@@ -328,7 +330,8 @@ def _compute_deck_fit(
             "proof_margin_kg": round(MAX_PROOF_BALLAST_KG - target, 3),
             "proof_within_capacity": target <= MAX_PROOF_BALLAST_KG,
             "preview": preview,
-            "opening_screen": opening_screen(preview, deck_w, metric["limit"]),
+            "opening_screen": screen,
+            "gauge_approach": approach_report(preview, screen),
         }
     return out
 
@@ -487,6 +490,7 @@ def compile_ctp_test_rig(
             "portable_kit_mass_kg": portable_mass_kg,
             "max_ballast_proof_mass_kg": MAX_PROOF_BALLAST_KG,
             "gauge_blades_mm": [list(blade) for blade in BLADES_MM],
+            "gauge_geometry": gauge_geometry(),
             "funnel_capacity_ml": _funnel_capacity_ml(),
             "shroud_inner_opening_mm": SHROUD_INNER_OPENING_MM,
             "bounds_mm": {"min_mm": kit_min, "max_mm": kit_max, "size_mm": kit_size},
@@ -588,6 +592,8 @@ def validate_test_rig_summary(payload: dict[str, Any], repo_root: Path | None = 
                     f"{src}: fixture AABB overlap between {RIG_PART_NAMES[i]} and {RIG_PART_NAMES[j]}"
                 )
 
+    if cad.get("gauge_geometry") != gauge_geometry():
+        raise SchemaValidationError(f"{src}: blade positions differ from gauge specification")
     if cad.get("gauge_blades_mm") != [list(blade) for blade in BLADES_MM]:
         raise SchemaValidationError(f"{src}: blade footprints differ from gauge specification")
     if require_finite_num(cad.get("max_ballast_proof_mass_kg"), src) != MAX_PROOF_BALLAST_KG:
@@ -805,6 +811,44 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
         "This stationary top view omits insertion depth, the rest of the gauge, deck ends, "
         "rollers, guards, deformation and motion. Probe access and rejection remain unverified. "
         "The preview writes no bench measurements.",
+        "",
+        "### Stepped gauge approach",
+        "",
+        "Choose **Center tip** to align the selected blade with the middle of the opening. "
+        "**Center row** aligns the middle blade along the length of the opening while keeping the "
+        "selected blade centered across its width. **Plan** returns to the single-tip comparison.",
+        "",
+        "The three blades project 46, 40 and 34 mm from one shoulder. Their centers are 46 mm apart. "
+        "Moving the slider lowers the rigid gauge from 24 mm above the reference plane to the first "
+        "touch by any blade, including edge contact, or until the selected tip reaches that plane. "
+        "The reference is the higher adjacent slat top for a gap, or the surrounding slat top for a slot.",
+        "",
+        "The counts below cover the five deployed decks. The last column counts modeled touches "
+        "before the selected blade reaches the plane.",
+        "",
+        "| Alignment | Selected blade | Plane reached without contact | Touch at plane | Earlier touch |",
+        "|---|---:|---:|---:|---:|",
+    ])
+    for mode, title in (("tip", "Center tip"), ("row", "Center row")):
+        for i, (thickness, _) in enumerate(BLADES_MM):
+            outcomes = [
+                value for fit in fits.values() for rows in fit["gauge_approach"].values()
+                for value in rows[i][mode]
+            ]
+            free = sum(v["count"] for v in outcomes if not v["touching_blades_mm"])
+            level = sum(v["count"] for v in outcomes if v["touching_blades_mm"] and v["above_mm"] == 0)
+            early = sum(v["count"] for v in outcomes if v["above_mm"] > 0)
+            lines.append(f"| {title} | {thickness:.1f} mm | {free} | {level} | {early} |")
+    lines.extend([
+        "",
+        "On D02, compare the 4 mm blade at the same drainage slot in both alignments. "
+        "With the tip centered, the longer 3 mm blade touches the slat while the selected tip is "
+        "12 mm above it. Centering the row moves the blades sideways by 46 mm and allows the "
+        "selected tip to reach the plane without a modeled touch.",
+        "",
+        "Only tip encounters with upper slat faces count. The approach stops at the plane even "
+        "when there is room below. The preview excludes other components, insertion depth, tilt, "
+        "compliance and manufacturing tolerances. Physical blade rejection remains unmeasured.",
         "",
         "## 4. Protocol assignments",
         "",

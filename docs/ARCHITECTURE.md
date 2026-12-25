@@ -59,6 +59,16 @@ The [bench rig](CTP_BENCH_TEST_RIG.md#ctp-02-opening-comparison) stores the slot
 
 [`opening_map.gd`](../godot/scripts/opening_map.gd) constructs the openings in deck coordinates from the catalog. The map selects the nearest center of the chosen type. The 3D locator uses the higher adjacent top and converts CAD coordinates to Godot meters. The [detail view](../godot/scripts/opening_detail.gd) draws the blade and opening at the same scale. The viewer hides the cradle and excludes it from ray picking until the selection clears. Headless tests compare the three outcome counts for each blade, deck and opening type with Python. There is no insertion model or link from the comparison to recorded bench measurements.
 
+### Stepped gauge approach
+
+[`gauge_approach.py`](../src/dog_machines/gauge_approach.py) models a vertical approach with the three blades on a common flat back. The selected tip is centered across the width of the opening. Along its length, **Center tip** aligns the selected tip with the opening center and **Center row** aligns the midpoint of the outer tips. The [CAD test](../tests/cad/test_ctp_test_rig.py) compares the position and size of all three end faces with a fresh OpenSCAD export.
+
+The reference height is the higher of the adjacent slat tops for a gap and the surrounding slat top for a slot. For each slat rectangle that touches or overlaps a tip in plan, the selected blade’s height at that encounter equals `slat height − reference height + touching blade length − selected blade length`. The largest nonnegative height determines the first encounter on the way down. All blades tied at that height count. An empty list of touching blades distinguishes an unobstructed approach to the plane from a touch at zero height.
+
+The [rig summary](../machines/ctp-test-rig-summary.json) groups equal outcomes by deck, opening type, selected blade and alignment. [`gauge_approach.gd`](../godot/scripts/gauge_approach.gd) computes the stop from the individual slat rectangles. The slider moves the existing gauge mesh as one rigid body from 24 mm above the reference to that stop. A longer blade can extend below the reference plane over an opening. The comparison only considers the upper faces. It omits the underside, guards, handle clearance and material response.
+
+Headless verification checks the grouped outcomes across 1,074 approaches and the world positions of the three tip centers. It also checks the slider, the isolated belt view and the return to the original fixture layout.
+
 ### Rebuild
 
 After updating the tracked machine meshes or residential intake templates, refresh the dependent files from the repository root.

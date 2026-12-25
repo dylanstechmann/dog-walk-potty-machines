@@ -10,6 +10,7 @@ import unittest
 from pathlib import Path
 
 from dog_machines.cradle_fit import PAD, PAD_X_MM, PAD_Y_MM
+from dog_machines.gauge_approach import CENTERS_X, LENGTHS, SHOULDER_Y
 from dog_machines.opening_fit import BLADES_MM
 from dog_machines.stl_to_glb import parse_binary_stl
 from dog_machines.schemas import CTP_TEST_RIG_SCHEMA, SchemaValidationError
@@ -98,14 +99,17 @@ class TestCtpTestRig(unittest.TestCase):
                 "paw_pinch_go_nogo_gauge", Path(tmp) / "gauge.stl",
             ))
         # Beyond the 34 mm handle, only the three rectangular tips face +Y.
-        handle_edge = mesh.bounds_min_mm[1] + 34
+        handle_edge = mesh.bounds_min_mm[1] + SHOULDER_Y
         tips = {}
         for tri in mesh.triangles:
             y = tri[0][1]
             if y > handle_edge and all(v[1] == y for v in tri):
                 tips.setdefault(y, set()).update((x, z) for x, _, z in tri)
-        for y, (thickness, span) in zip(sorted(tips, reverse=True), BLADES_MM, strict=True):
-            left = min(x for x, _ in tips[y])
+        for y, (thickness, span), center, length in zip(
+            sorted(tips, reverse=True), BLADES_MM, CENTERS_X, LENGTHS, strict=True
+        ):
+            self.assertEqual(y, handle_edge + length)
+            left = mesh.bounds_min_mm[0] + center - span / 2
             self.assertEqual(tips[y], {(left + dx, z) for dx in (0, span) for z in (0, thickness)})
 
     def test_invalid_rig_part_fails_closed(self) -> None:

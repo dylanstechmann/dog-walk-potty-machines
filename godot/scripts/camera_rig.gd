@@ -15,6 +15,7 @@ var _target_distance: float = 2.65
 var _target_pos: Vector3 = Vector3(0.0, 0.46, 0.0)
 
 var _shutter_view := false
+var _gauge_view := false
 var _orbiting: bool = false
 var _panning: bool = false
 var _press_pos: Vector2 = Vector2.ZERO
@@ -27,6 +28,7 @@ func _ready() -> void:
 
 
 func focus_single(machine_height_m: float = 0.95, snap: bool = false) -> void:
+	_gauge_view = false
 	_shutter_view = false
 	_target_pos = Vector3(0.0, machine_height_m * 0.46, 0.0)
 	_target_yaw = 0.64
@@ -37,6 +39,7 @@ func focus_single(machine_height_m: float = 0.95, snap: bool = false) -> void:
 
 
 func focus_shutter(snap: bool = false) -> void:
+	_gauge_view = false
 	_shutter_view = true
 	# View the D06 shutter from inside the tunnel, below the overhead hood.
 	_target_pos = Vector3(-0.46, 1.01, 0.0)
@@ -48,6 +51,7 @@ func focus_shutter(snap: bool = false) -> void:
 
 
 func focus_showroom(snap: bool = false) -> void:
+	_gauge_view = false
 	_shutter_view = false
 	_target_pos = Vector3(0.0, 0.35, 0.05)
 	_target_yaw = 0.88
@@ -57,7 +61,30 @@ func focus_showroom(snap: bool = false) -> void:
 		snap_to_target()
 
 
+func focus_gauge(point: Vector3, snap: bool = false) -> void:
+	_shutter_view = false
+	_gauge_view = true
+	_target_pos = point
+	_target_yaw = 0.36
+	_target_pitch = 0.42
+	_target_distance = 0.34
+	if snap:
+		snap_to_target()
+
+
+func track_gauge(point: Vector3) -> void:
+	# Keep the user's orbit and zoom when comparing neighboring openings.
+	_target_pos = point
+
+
+func _min_distance() -> float:
+	if _gauge_view:
+		return 0.2
+	return 0.72 if _shutter_view else 1.1
+
+
 func focus_test_rig(standalone: bool = true, snap: bool = false, tall_host: bool = false) -> void:
+	_gauge_view = false
 	_shutter_view = false
 	if standalone:
 		_target_pos = Vector3(0.02, 0.12, 0.02)
@@ -74,6 +101,7 @@ func focus_test_rig(standalone: bool = true, snap: bool = false, tall_host: bool
 
 
 func focus_build_guide(machine_height_m: float = 0.95, snap: bool = false) -> void:
+	_gauge_view = false
 	_shutter_view = false
 	_target_pos = Vector3(0.0, machine_height_m * 0.42, 0.02)
 	_target_yaw = 0.72
@@ -84,6 +112,7 @@ func focus_build_guide(machine_height_m: float = 0.95, snap: bool = false) -> vo
 
 
 func focus_printable_kit(snap: bool = false) -> void:
+	_gauge_view = false
 	_shutter_view = false
 	_target_pos = Vector3(0.0, 0.05, 0.0)
 	_target_yaw = 1.26
@@ -115,9 +144,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif mb.button_index == MOUSE_BUTTON_RIGHT or mb.button_index == MOUSE_BUTTON_MIDDLE:
 			_panning = mb.pressed
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
-			_target_distance = clampf(_target_distance * 0.90, 0.72 if _shutter_view else 1.1, 14.0)
+			_target_distance = clampf(_target_distance * 0.90, _min_distance(), 14.0)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
-			_target_distance = clampf(_target_distance * 1.11, 0.72 if _shutter_view else 1.1, 14.0)
+			_target_distance = clampf(_target_distance * 1.11, _min_distance(), 14.0)
 	elif event is InputEventMouseMotion:
 		var mm := event as InputEventMouseMotion
 		if _orbiting:

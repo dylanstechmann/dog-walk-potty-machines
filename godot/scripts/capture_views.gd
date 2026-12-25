@@ -1,6 +1,6 @@
 extends SceneTree
 ## Graphical smoke test & showcase screenshot capture script for Godot 4.7.2 (xvfb-run + opengl3).
-## Saves 19 showcase screenshots into ../renders/:
+## Saves 21 showcase screenshots into ../renders/:
 ## 1. godot_showroom.png        — 6-Machine Interactive Showroom with articulated dogs
 ## 2. godot_d02_walk.png        — D02 Flagship active walk + articulated dog + cyan airflow + sparklines
 ## 3. godot_d02_exploded.png    — D02 Exploded + X-Ray cutaway + warm-rinse spray droplets
@@ -21,6 +21,8 @@ extends SceneTree
 ## 17. godot_d03_ctp_profile.png — D03 front placement with rear pad gap
 ## 18. godot_d02_ctp_slot.png — D02 central drainage slot with the 4 mm blade outline
 ## 19. godot_d02_ctp_gap.png — D02 adjacent slat gap at the same blade setting
+## 20. godot_d02_gauge_tip.png — 4 mm tip centered on the middle slot
+## 21. godot_d02_gauge_row.png — same slot with the blade row centered
 var _main: Node = null
 var _frame: int = 0
 var _renders_dir: String = ""
@@ -224,7 +226,16 @@ func _process(_dt: float) -> bool:
 		_main._hud._opening_kinds["gaps"].pressed.emit()
 	elif _frame == 152:
 		_save_shot("godot_d02_ctp_gap.png")
-		print("GODOT CAPTURE VIEWS PASS: saved 19 showcase screenshots.")
+		_main._hud._opening_kinds["slots"].pressed.emit()
+		_main._hud._gauge_buttons["tip"].pressed.emit()
+		_main._reset_camera(true)
+	elif _frame == 158:
+		_save_shot("godot_d02_gauge_tip.png")
+		_main._hud._gauge_buttons["row"].pressed.emit()
+		_main._reset_camera(true)
+	elif _frame == 164:
+		_save_shot("godot_d02_gauge_row.png")
+		print("GODOT CAPTURE VIEWS PASS: saved 21 showcase screenshots.")
 		quit(0)
 
 	return false

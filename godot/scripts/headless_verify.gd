@@ -957,6 +957,64 @@ func _verify_pad_sweep(mid: String, preview: Dictionary) -> void:
 	_assert_true(viewer.pose["step"] == 1 and hud._rig_travel.value == 1, "Right bracket moves slider")
 
 
+func _verify_approach(mid: String, fit: Dictionary) -> void:
+	var viewer = _main_node._test_rig
+	var hud = _main_node._hud
+	var host = _main_node._rigs[mid]
+	var gauge: Node3D = viewer._fixtures["paw_pinch_go_nogo_gauge"]
+	var parked := gauge.transform
+	var pairs := 0
+	var local_tips := [Vector3(-78, 1.5, -40), Vector3(-32, 1.75, -34), Vector3(14, 2, -28)]
+	for mode in ["tip", "row"]:
+		hud._gauge_buttons[mode].pressed.emit()
+		_assert_true(host.belt_isolated and hud._gauge_box.visible and not hud._opening_detail.visible, mid + " gauge view")
+		_assert_true(host._parts["belt"].visible and not host._parts["frame"].visible and not viewer._locator.visible, "Only the belt and gauge remain")
+		_assert_true(viewer.protocol_index == 1 and hud._rig_blocked == (mid == "d04"), "Approach preserves protocol and warning")
+		for kind in fit["gauge_approach"]:
+			hud._opening_kinds[kind].pressed.emit()
+			var count := int(fit["opening_screen"][kind]["count"])
+			for b in range(3):
+				hud._blade_buttons[b].pressed.emit()
+				var cases: Array = fit["gauge_approach"][kind][b][mode]
+				var remaining := []
+				for outcome in cases:
+					remaining.append(int(outcome["count"]))
+				for i in range(count):
+					hud._opening_map.picked.emit(i)
+					var chosen: Dictionary = viewer.opening
+					var state: Dictionary = chosen["approach"]
+					var matched := false
+					for j in range(cases.size()):
+						if absf(cases[j]["above_mm"] - state["above"]) < 0.001 and cases[j]["touching_blades_mm"] == state["touching"]:
+							remaining[j] -= 1
+							matched = true
+							break
+					_assert_true(matched and state["mode"] == mode, "%s %s %s %d blade %d stop" % [mid, kind, mode, i, b])
+					# These local coordinates are the CAD tip centers in the GLB pivot frame.
+					var center: Vector2 = chosen["rect"].get_center()
+					var anchor: int = b if mode == "tip" else 1
+					for k in range(3):
+						var actual: Vector3 = gauge.transform * (local_tips[k] * 0.001) * 1000
+						var expected := Vector3(center.x + (b - k) * 0.25,
+							chosen["height"] + state["stop"] + (k - b) * 6, -center.y - (k - anchor) * 46)
+						_assert_true(actual.distance_to(expected) < 0.001, mid + " transformed tip center")
+					pairs += 1
+				_assert_true(remaining.all(func(n): return n == 0), mid + " approach counts match Python")
+		var end_pose := gauge.transform
+		var stop: float = viewer.opening["approach"]["stop"]
+		for progress in [0, 50, 100]:
+			hud._gauge_slider.value = progress
+			var rise: float = (24.0 - stop) * (1.0 - progress * 0.01)
+			var expected := end_pose.origin + Vector3.UP * rise * 0.001
+			_assert_true(gauge.position.distance_to(expected) < 0.000001 and gauge.basis == end_pose.basis, "Rigid vertical motion")
+			_assert_true(hud._gauge_diagram.opening["approach"]["progress"] == progress, "Gauge slider and diagram agree")
+	hud._gauge_buttons["plan"].pressed.emit()
+	_assert_true(not host.belt_isolated and host._parts["frame"].visible, "Plan restores frame")
+	_assert_true(gauge.transform.is_equal_approx(parked) and not viewer._gauge_marks.visible, "Plan parks the gauge")
+	_assert_true(not _main_node._camera_rig._gauge_view and viewer._locator.visible, "Restore deck camera and marker")
+	print("%s · %d gauge approaches checked" % [mid.to_upper(), pairs])
+
+
 func _verify_openings(mid: String, fit: Dictionary) -> void:
 	var hud = _main_node._hud
 	var viewer = _main_node._test_rig
@@ -1026,9 +1084,12 @@ func _verify_openings(mid: String, fit: Dictionary) -> void:
 		else:
 			_assert_true(absf(widest - 14.7) < 0.001, "Slot widths independent of gap limit")
 	_assert_true(viewer.protocol_index == 1 and hud._rig_blocked == (mid == "d04"), "Inspection preserves protocol and proof warning")
+	_verify_approach(mid, fit)
 	hud._rig_fixture_buttons["paw_pinch_go_nogo_gauge"].pressed.emit()
 	_assert_true(hud._opening_detail.visible and viewer.protocol_index == -1, "Gauge inspection shares opening controls")
+	hud._gauge_buttons["tip"].pressed.emit()
 	_main_node.select_inspected_fixture("")
+	_assert_true(not hud._gauge_box.visible and not _main_node._rigs[mid].belt_isolated, "Clearing the gauge restores host")
 	_assert_true(viewer.opening.is_empty() and not viewer._locator.visible and not hud._opening_detail.visible, "Clear opening")
 	_assert_true(viewer.pick_fixture_by_ray(ray, Vector3.DOWN) == cradle and viewer.pose["step"] == before, "Restore previous cradle position")
 	print("%s · %d opening and blade pairs checked" % [mid.to_upper(), pairs])
@@ -1092,7 +1153,9 @@ func _verify_residential_rig() -> void:
 	hud._rig_protocol_buttons[1].pressed.emit()
 	hud._rig_layout_buttons["d02_overlay"].pressed.emit()
 	_assert_true(viewer.opening["kind"] == "slots", "New deck refreshes the map")
+	hud._gauge_buttons["row"].pressed.emit()
 	hud._rig_layout_buttons["d04_overlay"].pressed.emit()
+	_assert_true(not viewer.approaching() and not _main_node._rigs["d02"].belt_isolated, "Changing decks clears approach")
 	_assert_true(viewer.opening["kind"] == "gaps" and hud._rig_blocked, "No stale slots on D04")
 	hud._rig_layout_buttons["standalone"].pressed.emit()
 	hud._rig_fixture_buttons["paw_pinch_go_nogo_gauge"].pressed.emit()
@@ -1108,7 +1171,7 @@ func _verify_residential_rig() -> void:
 
 func _finish() -> void:
 	if _failures.is_empty():
-		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures, 505 cradle positions, 537 opening and blade pairs, 30 protocol assignments + 20 FDM printables bound, all 22 HIL scenarios, D06 shutter, 5/5 Residential Build Guides, D04 LOUV1, D03 fold/STOW1, Print Kit & ray-pick assertions passed.")
+		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures, 505 cradle positions, 537 opening and blade pairs, 1074 gauge approaches, 30 protocol assignments + 20 FDM printables bound, all 22 HIL scenarios, D06 shutter, 5/5 Residential Build Guides, D04 LOUV1, D03 fold/STOW1, Print Kit & ray-pick assertions passed.")
 		quit(0)
 	else:
 		printerr("GODOT HEADLESS VERIFY FAILED (%d failures)" % _failures.size())
