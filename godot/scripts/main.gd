@@ -159,7 +159,9 @@ func _connect_hud() -> void:
 
 
 func _reset_camera(snap: bool) -> void:
-	if print_kit_mode:
+	if hil_console_mode and _rigs[active_machine_id].hil_shutter_visible():
+		_camera_rig.focus_shutter(snap)
+	elif print_kit_mode:
 		_camera_rig.focus_printable_kit(snap)
 	elif build_guide_mode:
 		var fp: Array = machines_by_id[active_machine_id]["deployed_footprint_mm"]
@@ -318,6 +320,8 @@ func _update_hil_kinematics() -> void:
 		rig.set_fold_angle_direct(float(interp["fold_angle_deg"]) / 88.0)
 	if interp.has("drum_deg"):
 		rig.set_gate_angle_direct(float(interp["drum_deg"]))
+	if interp.has("shutter_pct"):
+		rig.set_hil_shutter(float(interp["shutter_pct"]), float(interp.get("hood_v", 0.0)) > 0.0)
 	if interp.has("louver_deg"):
 		rig.set_louver_angle_direct(float(interp["louver_deg"]))
 
@@ -374,6 +378,11 @@ func set_hil_console_mode(enabled: bool, scenario_idx: int = -1, snap_camera: bo
 		_enter_static_cycle_pause()
 		if scenario_idx >= 0:
 			hil_scenario_index = clampi(scenario_idx, 0, _hil_scenarios.size() - 1)
+		elif _active_hil_scenario().get("machine_id") != active_machine_id:
+			for i in range(_hil_scenarios.size()):
+				if _hil_scenarios[i]["machine_id"] == active_machine_id:
+					hil_scenario_index = i
+					break
 		_hil_bound_scenario_id = ""
 		hil_playing = false
 		_apply_hil_state(snap_camera)
@@ -843,7 +852,6 @@ func _sync_hud() -> void:
 		hil_console_mode,
 		_active_hil_scenario(),
 		_printable_kit.get_part_count() if _printable_kit != null else 20,
-		_hil_scenarios.size(),
 		rig.get_louver_angle_deg()
 	)
 	_sync_inspector_hud()
@@ -983,6 +991,5 @@ func _process(dt: float) -> void:
 		hil_console_mode,
 		_active_hil_scenario(),
 		_printable_kit.get_part_count() if _printable_kit != null else 20,
-		_hil_scenarios.size(),
 		active_rig.get_louver_angle_deg()
 	)

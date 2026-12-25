@@ -8,3 +8,7 @@
 - **Architecture:** Heavy-duty stainless kennel/daycare washdown tunnel with bolted floor flanges, plumbed hot-water macerator drain, `120 CFM` exhaust, and empty-bay interlocked overhead UV-C hood. Included as the honest non-home Tier C baseline.
 - **OpenSCAD Source:** `cad/machines/d06_commercial_tunnel.scad`
 - **Godot Asset:** `godot/assets/models/d06.glb`
+
+## Inspect the simulated interlocks
+
+Press **6** then **H** in Godot to open the [five D06 fault cases](../../docs/SAFETY_HIL_VERIFICATION.md#reading-the-commercial-tunnel-traces). Compare the [timing diagram](../../docs/manuals/d06_hil_timing_diagram.svg) with the [safety netlist](safety-wiring.json). In HIL-20 and HIL-22 the shutter view separates hood power from blade position. The modeled travel time is an assumption. Hardware remains unmeasured and the simulation does not evaluate UV shielding or exposure.

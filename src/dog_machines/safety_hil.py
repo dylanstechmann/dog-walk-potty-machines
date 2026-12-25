@@ -1,14 +1,7 @@
-"""Zero-dependency 1 ms deterministic safety-state & fault-injection HIL verifier (D02, D03 & D05).
+"""Zero-dependency deterministic safety-state and fault-injection verifier for D01-D06.
 
-Simulates discrete-time (1 ms tick; plus documented 1 s lumped thermal integration for
-D05's 20 min copper eddy-disc run, tau ~ 501 s) hardware interlocks, thermal cutoffs,
-passive brakes, dual-channel cross-fault latches, D03 STOW1 fold-stow + damped gas-strut
-kinematics, and D05 0 W mechanical lockouts across 11 FMEA-linked fault-injection scenarios
-(HIL-01..HIL-11), generating & strictly validating:
-  - machines/safety-hil-report.json
-  - docs/manuals/d02_hil_timing_diagram.svg
-  - docs/manuals/d03_hil_timing_diagram.svg
-  - docs/SAFETY_HIL_VERIFICATION.md
+Generates machines/safety-hil-report.json, timing diagrams and the verification guide.
+The 1 ms models include documented longer thermal and ventilation steps on D05 and D04.
 
 Honest Status Boundary: strictly simulation_only=true, physical_operation_authorized=false,
 manufacturing_release=false, human_review_required=true, veterinary_or_animal_tested=false,
@@ -20,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
 import math
 import sys
 import xml.etree.ElementTree as ET
@@ -29,6 +23,7 @@ from typing import Any
 
 from dog_machines.bench_intake import _protocol_metric_specs
 from dog_machines.bench_pack import D04_PASSIVE_STACK_CONSTANTS, d04_passive_buoyancy_flows
+from dog_machines.d06_hil import CASES as D06_CASES, d06_console_meta, run_d06_scenarios
 from dog_machines.ledger import (
     loads_strict_json,
     repo_root_from_module,
@@ -43,26 +38,6 @@ from dog_machines.schemas import (
     require_finite_num,
     require_strict_int,
     validate_status_boundary,
-)
-
-EXPECTED_HIL_SCENARIO_IDS: tuple[str, ...] = (
-    "HIL-01",
-    "HIL-02",
-    "HIL-03",
-    "HIL-04",
-    "HIL-05",
-    "HIL-06",
-    "HIL-07",
-    "HIL-08",
-    "HIL-09",
-    "HIL-10",
-    "HIL-11",
-    "HIL-12",
-    "HIL-13",
-    "HIL-14",
-    "HIL-15",
-    "HIL-16",
-    "HIL-17",
 )
 
 EXPECTED_SCENARIO_META: dict[str, tuple[str, str, str]] = {
@@ -83,7 +58,10 @@ EXPECTED_SCENARIO_META: dict[str, tuple[str, str, str]] = {
     "HIL-15": ("d04", "FMEA-D04-01", "CTP-01"),
     "HIL-16": ("d04", "FMEA-D04-05", "CTP-03"),
     "HIL-17": ("d04", "FMEA-D04-04", "CTP-04"),
+    **{sid: ("d06", case.fmea, case.ctp) for sid, case in D06_CASES.items()},
 }
+EXPECTED_HIL_SCENARIO_IDS = tuple(EXPECTED_SCENARIO_META)
+PASS_VERDICT = f"ALL_{len(EXPECTED_HIL_SCENARIO_IDS)}_SIMULATED_PASS"
 
 
 def _load_hil_thresholds(repo_root: Path) -> dict[str, Any]:
@@ -1586,6 +1564,7 @@ def run_all_hil_scenarios(repo_root: Path | None = None) -> dict[str, Any]:
         _run_hil_15_d04_occ1_interlock(thresholds),
         _run_hil_16_d04_ac_fan_loss_louver_and_stack(thresholds),
         _run_hil_17_d04_wash_heater_tfuse1(thresholds),
+        *run_d06_scenarios(root),
     ]
     passed_cnt = sum(1 for s in scenarios if s["passed"])
     report: dict[str, Any] = {
@@ -1596,13 +1575,14 @@ def run_all_hil_scenarios(repo_root: Path | None = None) -> dict[str, Any]:
         "timing_svg_path": "docs/manuals/d02_hil_timing_diagram.svg",
         "d03_timing_svg_path": "docs/manuals/d03_hil_timing_diagram.svg",
         "d04_timing_svg_path": "docs/manuals/d04_hil_timing_diagram.svg",
+        "d06_timing_svg_path": "docs/manuals/d06_hil_timing_diagram.svg",
         "markdown_doc_path": "docs/SAFETY_HIL_VERIFICATION.md",
         "status_boundary": dict(REQUIRED_STATUS_BOUNDARY),
         "hardware_status": "unmeasured",
         "bench_measurements": [],
         "scenario_count": len(scenarios),
         "passed_count": passed_cnt,
-        "overall_simulation_verdict": "ALL_17_SIMULATED_PASS" if passed_cnt == len(scenarios) else "SIMULATION_FAIL",
+        "overall_simulation_verdict": PASS_VERDICT if passed_cnt == len(scenarios) else "SIMULATION_FAIL",
         "scenarios": scenarios,
     }
     return validate_hil_report(report, root)
@@ -1638,7 +1618,7 @@ def validate_hil_report(payload: dict[str, Any], repo_root: Path | None = None) 
         raise SchemaValidationError(f"{src}: scenario_count mismatch")
     if require_strict_int(payload.get("passed_count"), f"{src}.passed_count") != len(EXPECTED_HIL_SCENARIO_IDS):
         raise SchemaValidationError(f"{src}: passed_count must equal {len(EXPECTED_HIL_SCENARIO_IDS)}")
-    if payload.get("overall_simulation_verdict") != "ALL_17_SIMULATED_PASS":
+    if payload.get("overall_simulation_verdict") != PASS_VERDICT:
         raise SchemaValidationError(f"{src}: unexpected verdict {payload.get('overall_simulation_verdict')!r}")
 
     for idx, sc in enumerate(scenarios):
@@ -1660,6 +1640,13 @@ def validate_hil_report(payload: dict[str, Any], repo_root: Path | None = None) 
             )
         if not isinstance(sc.get("measured_sim_metrics"), dict):
             raise SchemaValidationError(f"{src}.{sid}: measured_sim_metrics must be a JSON object")
+
+    # D06 has a commercial netlist instead of a residential bench pack. Replay
+    # its entire run, including the plotted steps. JSON distinguishes 0 from false.
+    for expected in run_d06_scenarios(root):
+        sid = expected["scenario_id"]
+        if json.dumps(by_id[sid], sort_keys=True) != json.dumps(expected, sort_keys=True):
+            raise SchemaValidationError(f"{sid}: D06 scenario differs from simulated trace or metrics")
 
     # Independent safety-invariant checks sourced from bench-prototype-pack.json & bench_intake.py
     max_drop_ms = thresholds["d02_sto_drop_limit_ms"]
@@ -2144,9 +2131,88 @@ def render_d04_hil_timing_svg(report: dict[str, Any]) -> str:
     return xml_text
 
 
+def render_d06_hil_timing_svg(report: dict[str, Any]) -> str:
+    """Compare switched loads against their trip inputs or mechanical response."""
+    by_id = {sc["scenario_id"]: sc for sc in report["scenarios"]}
+    svg = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="810" viewBox="0 0 1200 810" '
+        'font-family="system-ui,sans-serif">',
+        '<title>D06 commercial tunnel · Five simulated interlock events</title>',
+        '<rect width="1200" height="810" fill="#0b111b"/>',
+    ]
+
+    def text(x: int, y: int, label: str, size: int = 14, color: str = "#e2e8f0") -> None:
+        svg.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}">{html.escape(label)}</text>')
+
+    text(36, 40, "D06   /   Commercial tunnel interlocks", 24)
+    text(36, 68, "Each trace starts under load. The red marker shows the fault at 20 ms.", 15, "#aabdd4")
+    text(917, 40, "SIMULATION ONLY   ·   1 ms ticks", 15, "#fbbf24")
+    text(917, 68, "Hardware unmeasured", 14, "#aabdd4")
+    for i, (sid, meta) in enumerate(d06_console_meta().items()):
+        y = 90 + 132 * i
+        sc = by_id[sid]
+        metrics = sc["measured_sim_metrics"]
+        samples = sc["trace_samples"]
+        duration = samples[-1]["t_ms"]
+        svg.append(f'<rect data-role="hil-panel" data-id="{sid}" x="20" y="{y}" width="1160" '
+                   'height="120" rx="8" fill="#131d2d" stroke="#28374b"/>')
+        text(38, y + 29, f"{sid}   /   {meta['short_title']}", 16)
+        svg.append(f'<rect x="296" y="{y+12}" width="592" height="80" fill="#090f1a"/>')
+        for tick in range(5):
+            x = 296 + 148 * tick
+            svg.append(f'<path d="M{x} {y+12} v80" stroke="#26364c"/>')
+            text(x - 4, y + 109, str(duration * tick // 4) + (" ms" if tick == 4 else ""), 11, "#aabdd4")
+        fault_x = 296 + 592 * meta["fault_onset_x"] / duration
+        svg.append(f'<path d="M{fault_x:.1f} {y+12} v80" stroke="#f87171" stroke-width="2"/>')
+        svg.append(f'<path d="M{fault_x-5:.1f} {y+5} h10 l-5 8 Z" fill="#f87171"/>')
+        for row, ch in enumerate(meta["trace_channels"]):
+            key, col = ch["key"], ch["color_hex"]
+            low, high = ch["min_val"], ch["max_val"]
+            label = f'{ch["label"]}   {samples[0][key]:g} → {samples[-1][key]:g} {ch["unit"]}'
+            if not ch["unit"]:
+                label = f'{ch["label"]}   0 / 1'
+            text(38, y + 60 + 26 * row, label, 14, col)
+            points = []
+            prev_y = None
+            for sample in samples:
+                sx = 296 + 592 * sample["t_ms"] / duration
+                sy = y + 92 - 80 * (sample[key] - low) / (high - low)
+                if ch["step"] and prev_y is not None and sy != prev_y:
+                    points.append(f"{sx:.1f},{prev_y:.1f}")
+                points.append(f"{sx:.1f},{sy:.1f}")
+                prev_y = sy
+            svg.append(f'<polyline data-channel="{key}" points="{" ".join(points)}" '
+                       f'fill="none" stroke="{col}" stroke-width="2.5"/>')
+        text(944, y + 33, sc["fmea_ref"], 13, "#aabdd4")
+        if "trip_elapsed_ms" in metrics:
+            text(944, y + 62, f'TFUSE1 at {metrics["thermal_cutoff_trip_c"]} °C', 16)
+            text(944, y + 87, f'{metrics["trip_elapsed_ms"]} ms after short')
+        else:
+            text(944, y + 62, f'Power off in {metrics["sto_drop_time_ms"]} ms', 16)
+            if "fault_to_closed_ms" in metrics:
+                text(944, y + 87, f'Closed in {metrics["fault_to_closed_ms"]} ms', 14, "#34d399")
+            else:
+                text(944, y + 87, "FAN1 stays on")
+    text(36, 782, "The 25 ms target applies to the relay. Shutter travel is an illustrative 120 ms. No UV exposure or belt coast is modeled.", 14, "#aabdd4")
+    svg.append("</svg>\n")
+    out = "\n".join(svg)
+    validate_no_host_paths(out, report["d06_timing_svg_path"])
+    validate_no_currency(out, report["d06_timing_svg_path"])
+    return out
+
+
+TIMING_DIAGRAMS = {
+    "d01_timing_svg_path": render_d01_hil_timing_svg,
+    "timing_svg_path": render_hil_timing_svg,
+    "d03_timing_svg_path": render_d03_hil_timing_svg,
+    "d04_timing_svg_path": render_d04_hil_timing_svg,
+    "d06_timing_svg_path": render_d06_hil_timing_svg,
+}
+
+
 def render_hil_markdown(report: dict[str, Any]) -> str:
     lines = [
-        "# Deterministic `1 ms` Safety-State & Fault-Injection HIL Verification (`D01`–`D05`, All 5 Residential Concepts)",
+        "# Deterministic `1 ms` Safety-State & Fault-Injection HIL Verification (`D01`–`D06`)",
         "",
         "> **Honest Status Boundary:** Personal hobby concept study developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: unmeasured`, `bench_measurements: []`). These results prove deterministic software-simulated interlock behavior only and **never** replace unmanned physical `CTP-01`–`CTP-06` bench qualification.",
         "",
@@ -2161,7 +2227,27 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
         "",
         "![D04 Enclosed Carbon-Pod Booth 1 ms HIL Timing Waveforms](manuals/d04_hil_timing_diagram.svg)",
         "",
-        "## Fault-Injection Matrix (`HIL-01`–`HIL-17`)",
+        "![D06 commercial tunnel interlocks and shutter travel](manuals/d06_hil_timing_diagram.svg)",
+        "",
+        "## Reading the commercial tunnel traces",
+        "",
+        "Each D06 run starts with an energized load. At `20 ms` a single input changes. "
+        "The [D06 netlist](../machines/d06/safety-wiring.json) supplies the `25 ms` relay target "
+        "and the `40 °C` thermal limit. The following parameters are simulation assumptions.",
+        "",
+        "- The model uses a `48 V` conveyor drive and a `24 V` control and wash supply. "
+        "A pad, curtain or pull cord starts a `14 ms` relay delay. The trip latches for the run, "
+        "even after a `40 ms` pull or curtain pulse ends. Only mains loss cuts the separate fan rail.",
+        "- The heater short drives a linear `5 °C/s` rise from `36 °C` to a modeled `39.6 °C` fuse trip. "
+        "Temperature is held after the trip. The model omits residual heat and water flow.",
+        "- The spring shutter travels linearly for `120 ms` after hood power drops. "
+        "The closure time includes any relay delay. No shutter deadline is specified in the netlist.",
+        "",
+        "CTP links identify related components. These traces cover electrical isolation and illustrative "
+        "travel only. They cannot establish UV shielding or exposure, belt stopping distance, "
+        "pinch clearance, water ingress protection or physical qualification.",
+        "",
+        f"## Fault-Injection Matrix (`HIL-01`–`{EXPECTED_HIL_SCENARIO_IDS[-1]}`)",
         "",
         "| ID | Machine | FMEA / CTP | Fault Injected | Simulated Metrics (`unmeasured` hardware) | Verdict |",
         "|---|---|---|---|---|---|",
@@ -2194,10 +2280,8 @@ def write_hil_report(repo_root: Path | None = None) -> dict[str, Any]:
     report = run_all_hil_scenarios(root)
     write_json_clean(root / "machines" / "safety-hil-report.json", report)
     (root / "docs" / "manuals").mkdir(parents=True, exist_ok=True)
-    (root / report["d01_timing_svg_path"]).write_text(render_d01_hil_timing_svg(report), encoding="utf-8")
-    (root / report["timing_svg_path"]).write_text(render_hil_timing_svg(report), encoding="utf-8")
-    (root / report["d03_timing_svg_path"]).write_text(render_d03_hil_timing_svg(report), encoding="utf-8")
-    (root / report["d04_timing_svg_path"]).write_text(render_d04_hil_timing_svg(report), encoding="utf-8")
+    for key, render in TIMING_DIAGRAMS.items():
+        (root / report[key]).write_text(render(report), encoding="utf-8")
     (root / report["markdown_doc_path"]).write_text(render_hil_markdown(report), encoding="utf-8")
     return report
 
@@ -2212,29 +2296,12 @@ def validate_tracked_hil_report(repo_root: Path | None = None) -> dict[str, Any]
     if actual != expected:
         raise SchemaValidationError("machines/safety-hil-report.json drifted from deterministic HIL simulation")
 
-    d01_svg_path = root / actual["d01_timing_svg_path"]
-    exp_d01_svg = render_d01_hil_timing_svg(actual)
-    if not d01_svg_path.exists() or d01_svg_path.read_text(encoding="utf-8") != exp_d01_svg:
-        raise SchemaValidationError(f"{actual['d01_timing_svg_path']} drifted from safety-hil-report.json")
-    ET.fromstring(exp_d01_svg)
-
-    svg_path = root / actual["timing_svg_path"]
-    exp_svg = render_hil_timing_svg(actual)
-    if not svg_path.exists() or svg_path.read_text(encoding="utf-8") != exp_svg:
-        raise SchemaValidationError(f"{actual['timing_svg_path']} drifted from safety-hil-report.json")
-    ET.fromstring(exp_svg)
-
-    d03_svg_path = root / actual["d03_timing_svg_path"]
-    exp_d03_svg = render_d03_hil_timing_svg(actual)
-    if not d03_svg_path.exists() or d03_svg_path.read_text(encoding="utf-8") != exp_d03_svg:
-        raise SchemaValidationError(f"{actual['d03_timing_svg_path']} drifted from safety-hil-report.json")
-    ET.fromstring(exp_d03_svg)
-
-    d04_svg_path = root / actual["d04_timing_svg_path"]
-    exp_d04_svg = render_d04_hil_timing_svg(actual)
-    if not d04_svg_path.exists() or d04_svg_path.read_text(encoding="utf-8") != exp_d04_svg:
-        raise SchemaValidationError(f"{actual['d04_timing_svg_path']} drifted from safety-hil-report.json")
-    ET.fromstring(exp_d04_svg)
+    for key, render in TIMING_DIAGRAMS.items():
+        path = root / actual[key]
+        svg = render(actual)
+        if not path.exists() or path.read_text(encoding="utf-8") != svg:
+            raise SchemaValidationError(f"{actual[key]} drifted from safety-hil-report.json")
+        ET.fromstring(svg)
 
     md_path = root / actual["markdown_doc_path"]
     exp_md = render_hil_markdown(actual)
@@ -2244,9 +2311,9 @@ def validate_tracked_hil_report(repo_root: Path | None = None) -> dict[str, Any]
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run or verify D01/D02/D03/D05 deterministic 1 ms safety HIL suite.")
+    parser = argparse.ArgumentParser(description="Run or verify D01-D06 deterministic 1 ms safety HIL suite.")
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--build", action="store_true", help="Run all 14 HIL scenarios and emit JSON, SVGs & Markdown.")
+    mode.add_argument("--build", action="store_true", help="Run all HIL scenarios and emit JSON, SVGs & Markdown.")
     mode.add_argument("--check", action="store_true", help="Fail-closed verification of HIL report, SVGs & Markdown.")
     args = parser.parse_args(argv)
 
@@ -2261,7 +2328,7 @@ def main(argv: list[str] | None = None) -> int:
     rep = validate_tracked_hil_report(root)
     print(
         f"Deterministic 1 ms safety HIL parity PASS ({rep['passed_count']}/{rep['scenario_count']} scenarios, "
-        f"D01/D02/D03/D04 timing SVGs & Markdown synced, hardware_status=unmeasured)"
+        f"D01/D02/D03/D04/D06 timing SVGs & Markdown synced, hardware_status=unmeasured)"
     )
     return 0
 

@@ -1,7 +1,7 @@
 class_name HILConsolePanel
 extends Control
 ## Native vector _draw() multi-channel oscilloscope plotting deterministic 1 ms safety HIL
-## scenarios (HIL-01..HIL-17) from catalog.json with threshold limit lines, fault-onset marker,
+## scenarios (HIL-01..HIL-22) from catalog.json with threshold limit lines, fault-onset marker,
 ## live scrubbed playhead, and interpolated hardware-state readout.
 
 var scenario: Dictionary = {}
@@ -9,6 +9,7 @@ var progress: float = 0.65
 var redraw_count: int = 0
 
 var _last_sig: String = ""
+var _step_keys: Array = []
 
 
 func _init() -> void:
@@ -18,6 +19,7 @@ func _init() -> void:
 
 func set_scenario(sc: Dictionary, prog: float) -> void:
 	scenario = sc
+	_step_keys = sc.get("step_keys", [])
 	if is_nan(prog) or is_inf(prog):
 		prog = 0.0
 	progress = clampf(prog, 0.0, 1.0)
@@ -54,7 +56,11 @@ func get_interpolated_sample() -> Dictionary:
 			for k in s0.keys():
 				var v0: float = float(s0.get(k, 0.0))
 				var v1: float = float(s1.get(k, v0))
-				out[k] = lerpf(v0, v1, t)
+				# Preserve discrete electrical edges during both forward and reverse scrubs.
+				if k in _step_keys:
+					out[k] = v0 if target_x < b - 1e-9 else v1
+				else:
+					out[k] = lerpf(v0, v1, t)
 			out[xk] = target_x
 			return out
 	return (samples[samples.size() - 1] as Dictionary).duplicate()
@@ -168,6 +174,8 @@ func _draw() -> void:
 				var sd: Dictionary = s
 				var sx: float = pad_l + clampf((float(sd.get(xk, x_min)) - x_min) / x_span, 0.0, 1.0) * plot_w
 				var sy: float = pad_t + plot_h * (1.0 - clampf((float(sd.get(ck, vmin)) - vmin) / vspan, 0.0, 1.0))
+				if ck in _step_keys and not pts.is_empty() and pts[-1].y != sy:
+					pts.append(Vector2(sx, pts[-1].y))
 				pts.append(Vector2(sx, sy))
 			draw_polyline(pts, col, 2.2, true)
 		elif samples.size() == 1:

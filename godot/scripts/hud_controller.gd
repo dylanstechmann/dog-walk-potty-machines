@@ -48,6 +48,12 @@ var _bg_stage_label: Label
 var _bg_prev_btn: Button
 var _bg_next_btn: Button
 var _bg_machine_buttons: Dictionary = {}
+var _live_controls: VBoxContainer
+var _hil_machine_buttons: Dictionary = {}
+var _hil_case_buttons: Array[Button] = []
+var _hil_machine_ids: Array[String] = []
+var _hil_events: Array[VBoxContainer] = []
+var _hil_visible_index := -1
 var _hil_controls_box: VBoxContainer
 var _hil_selector: OptionButton
 var _hil_prev_btn: Button
@@ -208,13 +214,15 @@ func build_ui(machines: Array, hil_scenarios: Array = []) -> void:
 	_hil_selector = OptionButton.new()
 	_hil_selector.add_theme_font_size_override("font_size", 11)
 	_hil_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hil_selector.fit_to_longest_item = false
+	_hil_selector.clip_text = true
 	_hil_selector.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	for i in range(hil_scenarios.size()):
 		var sc: Dictionary = hil_scenarios[i]
 		var lbl := "%s [%s] %s" % [
 			str(sc.get("scenario_id", "HIL")),
 			str(sc.get("machine_id", "")).to_upper(),
-			str(sc.get("ctp_ref", "")),
+			str(sc.get("short_title", "")),
 		]
 		_hil_selector.add_item(lbl, i)
 	_hil_selector.item_selected.connect(func(idx: int): hil_scenario_selected.emit(idx))
@@ -248,10 +256,11 @@ func build_ui(machines: Array, hil_scenarios: Array = []) -> void:
 	_hil_scrubber = HSlider.new()
 	_hil_scrubber.min_value = 0.0
 	_hil_scrubber.max_value = 1.0
-	_hil_scrubber.step = 0.01
+	_hil_scrubber.step = 0.001
 	_hil_scrubber.value = 0.65
 	_hil_scrubber.value_changed.connect(func(v: float): hil_progress_changed.emit(v))
 	_hil_controls_box.add_child(_hil_scrubber)
+	_build_hil_picker(machines, hil_scenarios)
 
 	# Interactive Build Guide stepper bar (shown only in Build Guide mode)
 	_build_guide_box = VBoxContainer.new()
@@ -294,12 +303,15 @@ func build_ui(machines: Array, hil_scenarios: Array = []) -> void:
 	_bg_next_btn.pressed.connect(func(): build_guide_stepped.emit(1))
 	bg_step_row.add_child(_bg_next_btn)
 
-	left_v.add_child(_section_hdr("1. Machine Concept (Keys 1–6)"))
+	_live_controls = VBoxContainer.new()
+	_live_controls.add_theme_constant_override("separation", 2)
+	left_v.add_child(_live_controls)
+	_live_controls.add_child(_section_hdr("1. Machine Concept (Keys 1–6)"))
 	var m_grid := GridContainer.new()
 	m_grid.columns = 3
 	m_grid.add_theme_constant_override("h_separation", 4)
 	m_grid.add_theme_constant_override("v_separation", 3)
-	left_v.add_child(m_grid)
+	_live_controls.add_child(m_grid)
 	for m in machines:
 		var mid: String = str(m["machine_id"])
 		var btn := Button.new()
@@ -311,10 +323,10 @@ func build_ui(machines: Array, hil_scenarios: Array = []) -> void:
 		m_grid.add_child(btn)
 		_machine_buttons[mid] = btn
 
-	left_v.add_child(_section_hdr("2. Dog Size Envelope"))
+	_live_controls.add_child(_section_hdr("2. Dog Size Envelope"))
 	var d_box := HBoxContainer.new()
 	d_box.add_theme_constant_override("separation", 4)
-	left_v.add_child(d_box)
+	_live_controls.add_child(d_box)
 	for pair in [["small_8kg", "Small 8kg"], ["medium_22kg", "Med 22kg"], ["large_38kg", "Large 38kg"]]:
 		var sid: String = pair[0]
 		var dbtn := Button.new()
@@ -328,20 +340,20 @@ func build_ui(machines: Array, hil_scenarios: Array = []) -> void:
 	_fit_banner = Label.new()
 	_fit_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_fit_banner.add_theme_font_size_override("font_size", 11)
-	left_v.add_child(_fit_banner)
+	_live_controls.add_child(_fit_banner)
 
-	left_v.add_child(_section_hdr("3. Walk → Potty → Clean Cycle"))
+	_live_controls.add_child(_section_hdr("3. Walk → Potty → Clean Cycle"))
 	_auto_btn = CheckButton.new()
 	_auto_btn.text = "Auto Cycle (Space)"
 	_auto_btn.add_theme_font_size_override("font_size", 12)
 	_auto_btn.toggled.connect(func(on: bool): auto_cycle_toggled.emit(on))
-	left_v.add_child(_auto_btn)
+	_live_controls.add_child(_auto_btn)
 
 	var p_grid := GridContainer.new()
 	p_grid.columns = 2
 	p_grid.add_theme_constant_override("h_separation", 4)
 	p_grid.add_theme_constant_override("v_separation", 3)
-	left_v.add_child(p_grid)
+	_live_controls.add_child(p_grid)
 	for p_item in [
 		["IDLE", "Idle"],
 		["WALK", "Walk"],
@@ -362,7 +374,7 @@ func build_ui(machines: Array, hil_scenarios: Array = []) -> void:
 	_speed_label = Label.new()
 	_speed_label.text = "Walk Pace: 1.1 m/s"
 	_speed_label.add_theme_font_size_override("font_size", 11)
-	left_v.add_child(_speed_label)
+	_live_controls.add_child(_speed_label)
 	_speed_slider = HSlider.new()
 	_speed_slider.min_value = 0.3
 	_speed_slider.max_value = 2.0
@@ -372,48 +384,48 @@ func build_ui(machines: Array, hil_scenarios: Array = []) -> void:
 		_speed_label.text = "Walk Pace: %.1f m/s" % v
 		walk_speed_changed.emit(v)
 	)
-	left_v.add_child(_speed_slider)
+	_live_controls.add_child(_speed_slider)
 
-	left_v.add_child(_section_hdr("4. CAD Inspection (Click Part)"))
+	_live_controls.add_child(_section_hdr("4. CAD Inspection (Click Part)"))
 	var exp_lbl := Label.new()
 	exp_lbl.text = "Exploded View (Key E)"
 	exp_lbl.add_theme_font_size_override("font_size", 11)
-	left_v.add_child(exp_lbl)
+	_live_controls.add_child(exp_lbl)
 	_explode_slider = HSlider.new()
 	_explode_slider.min_value = 0.0
 	_explode_slider.max_value = 1.0
 	_explode_slider.step = 0.02
 	_explode_slider.value = 0.0
 	_explode_slider.value_changed.connect(func(v: float): exploded_changed.emit(v))
-	left_v.add_child(_explode_slider)
+	_live_controls.add_child(_explode_slider)
 
 	_cutaway_btn = CheckButton.new()
 	_cutaway_btn.text = "X-Ray Frame Cutaway (X)"
 	_cutaway_btn.add_theme_font_size_override("font_size", 12)
 	_cutaway_btn.toggled.connect(func(on: bool): cutaway_toggled.emit(on))
-	left_v.add_child(_cutaway_btn)
+	_live_controls.add_child(_cutaway_btn)
 
 	_fold_deck_btn = CheckButton.new()
 	_fold_deck_btn.text = "Fold / Stow Deck (F · D03)"
 	_fold_deck_btn.add_theme_font_size_override("font_size", 12)
 	_fold_deck_btn.toggled.connect(func(on: bool): fold_deck_toggled.emit(on))
-	left_v.add_child(_fold_deck_btn)
+	_live_controls.add_child(_fold_deck_btn)
 
 	_envelope_btn = CheckButton.new()
 	_envelope_btn.text = "Dog Clearance Wireframe"
 	_envelope_btn.add_theme_font_size_override("font_size", 12)
 	_envelope_btn.button_pressed = true
 	_envelope_btn.toggled.connect(func(on: bool): envelope_toggled.emit(on))
-	left_v.add_child(_envelope_btn)
+	_live_controls.add_child(_envelope_btn)
 
 	_airflow_btn = CheckButton.new()
 	_airflow_btn.text = "Airflow, Spray & Odor Plume"
 	_airflow_btn.add_theme_font_size_override("font_size", 12)
 	_airflow_btn.button_pressed = true
 	_airflow_btn.toggled.connect(func(on: bool): airflow_toggled.emit(on))
-	left_v.add_child(_airflow_btn)
+	_live_controls.add_child(_airflow_btn)
 
-	left_v.add_child(_section_hdr("5. Safety Fault Injection"))
+	_live_controls.add_child(_section_hdr("5. Safety Fault Injection"))
 	for f_item in [
 		["occupancy_override", "Occupancy Override (Block Wash)"],
 		["paw_guard_tripped", "Paw / Tail Guard Trip"],
@@ -425,7 +437,7 @@ func build_ui(machines: Array, hil_scenarios: Array = []) -> void:
 		cb.text = f_item[1]
 		cb.add_theme_font_size_override("font_size", 11)
 		cb.toggled.connect(func(on: bool): fault_toggled.emit(fkey, on))
-		left_v.add_child(cb)
+		_live_controls.add_child(cb)
 		_fault_checks[fkey] = cb
 
 	# --- RIGHT TELEMETRY, SPARKLINES & SUBASSEMBLY INSPECTOR PANEL ---
@@ -541,6 +553,93 @@ func build_ui(machines: Array, hil_scenarios: Array = []) -> void:
 	_machine_details_box.add_child(_summary_label)
 
 
+func _build_hil_picker(machines: Array, scenarios: Array) -> void:
+	_hil_controls_box.add_child(_section_hdr("Browse by machine"))
+	var grid := GridContainer.new()
+	grid.columns = 3
+	_hil_controls_box.add_child(grid)
+	for machine in machines:
+		var mid: String = machine["machine_id"]
+		for i in range(scenarios.size()):
+			if scenarios[i]["machine_id"] == mid:
+				var btn := _hil_button(str(machine["code"]))
+				btn.tooltip_text = machine["display_name"]
+				btn.pressed.connect(func(): hil_scenario_selected.emit(i))
+				grid.add_child(btn)
+				_hil_machine_buttons[mid] = btn
+				break
+
+	_hil_controls_box.add_child(_section_hdr("Fault scenarios"))
+	for i in range(scenarios.size()):
+		var sc: Dictionary = scenarios[i]
+		var btn := _hil_button("%s   ·   %s" % [sc["scenario_id"], sc["short_title"]])
+		btn.tooltip_text = sc["title"]
+		btn.pressed.connect(func(): hil_scenario_selected.emit(i))
+		_hil_controls_box.add_child(btn)
+		_hil_case_buttons.append(btn)
+		_hil_machine_ids.append(sc["machine_id"])
+
+	_hil_controls_box.add_child(_section_hdr("Pause at an event"))
+	for sc in scenarios:
+		var events := VBoxContainer.new()
+		_hil_controls_box.add_child(events)
+		_hil_events.append(events)
+		var samples: Array = sc["trace_samples"]
+		if samples.size() < 2:
+			continue
+		var axis: String = sc["trace_x_key"]
+		var start := float(samples[0][axis])
+		var end := float(samples[-1][axis])
+		var onset := float(sc["fault_onset_x"])
+		var markers := {"Start": start}
+		if onset > start:
+			markers["Fault injected"] = onset
+		var extra: Dictionary = sc.get("events", {})
+		for label in extra:
+			markers[label] = extra[label]
+		markers["End"] = end
+		for label in markers:
+			var stamp: float = markers[label]
+			var progress := (stamp - start) / maxf(end - start, 1e-9)
+			var btn := _hil_button("%s    ·    %s %s" % [label, stamp, sc["trace_x_unit"]])
+			btn.pressed.connect(func():
+				hil_play_toggled.emit(false)
+				hil_progress_changed.emit(progress)
+			)
+			btn.name = label
+			events.add_child(btn)
+	var exit_btn := _hil_button("Exit console (Esc)")
+	exit_btn.pressed.connect(func(): hil_console_toggled.emit(false))
+	_hil_controls_box.add_child(exit_btn)
+
+
+func _hil_button(label: String) -> Button:
+	var btn := Button.new()
+	btn.text = label
+	btn.clip_text = true
+	btn.custom_minimum_size = Vector2(0, 25)
+	btn.add_theme_color_override("font_disabled_color", Color(0.42, 0.88, 1.0))
+	var active := StyleBoxFlat.new()
+	active.bg_color = Color(0.08, 0.23, 0.31)
+	active.set_corner_radius_all(3)
+	btn.add_theme_stylebox_override("disabled", active)
+	btn.add_theme_font_size_override("font_size", 12)
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return btn
+
+
+func _sync_hil_picker(idx: int, mid: String) -> void:
+	if _hil_visible_index == idx:
+		return
+	_hil_visible_index = idx
+	for key in _hil_machine_buttons:
+		_hil_machine_buttons[key].disabled = key == mid
+	for i in range(_hil_case_buttons.size()):
+		_hil_case_buttons[i].visible = _hil_machine_ids[i] == mid
+		_hil_case_buttons[i].disabled = i == idx
+		_hil_events[i].visible = i == idx
+
+
 func _make_panel(bg: Color) -> PanelContainer:
 	var pc := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
@@ -598,9 +697,11 @@ func sync_controls(
 	for rmode in _rig_layout_buttons.keys():
 		(_rig_layout_buttons[rmode] as Button).disabled = (rmode == rig_layout)
 	_hil_controls_box.visible = hil_console_on
+	_live_controls.visible = not hil_console_on
 	if _hil_panel_box != null:
 		_hil_panel_box.visible = hil_console_on
 	if hil_console_on:
+		_sync_hil_picker(hil_idx, machine_id)
 		var htot: int = maxi(hil_total, 1)
 		if _hil_selector.item_count > 0:
 			_hil_selector.select(clampi(hil_idx, 0, _hil_selector.item_count - 1))
@@ -861,14 +962,16 @@ func update_inspector_hil(scenario: Dictionary, progress: float) -> void:
 	]
 	var lines: Array[String] = [
 		str(scenario.get("title", "")),
-		"Fault: " + str(scenario.get("fault_injected", "")),
-		"Safe Response: " + str(scenario.get("expected_safe_behavior", "")),
+		str(scenario.get("fault_injected", "")),
+		str(scenario.get("expected_safe_behavior", "")),
 	]
 	var metrics: Dictionary = scenario.get("measured_sim_metrics", {})
 	if not metrics.is_empty():
-		lines.append("Simulated Metrics (unmeasured hardware):")
+		if metrics.has("shutter_travel_ms"):
+			lines.append("Teal blades show assumed travel. The blue strip indicates power only.")
+		lines.append("Simulated results · Hardware unmeasured")
 		for k in metrics.keys():
-			lines.append(" • %s = %s" % [str(k), str(metrics[k])])
+			lines.append(" • %s = %s" % [str(k).replace("_", " "), str(metrics[k])])
 	var hl: Array = scenario.get("highlight_parts", [])
 	if not hl.is_empty():
 		lines.append("3D Highlighted Parts: " + ", ".join(hl))
@@ -890,7 +993,6 @@ func update_state(
 	hil_console_on: bool = false,
 	hil_scenario: Dictionary = {},
 	print_kit_count: int = 20,
-	hil_total: int = 17,
 	louver_deg: float = 10.0,
 ) -> void:
 	var code: String = str(machine_data.get("code", "D01"))
@@ -950,7 +1052,8 @@ func update_state(
 		_fit_banner.add_theme_color_override("font_color", Color(0.98, 0.30, 0.30))
 
 	if hil_console_on:
-		_interlock_banner.text = "SAFETY HIL CONSOLE (%d/%d SIM PASS): Orange=Faulted Subsystem" % [hil_total, hil_total]
+		var verdict := "Simulation passed" if hil_scenario.get("passed", false) else "Simulation failed"
+		_interlock_banner.text = "%s   ·   %s" % [hil_scenario.get("short_title", ""), verdict]
 		_interlock_banner.add_theme_color_override("font_color", Color(0.98, 0.72, 0.24))
 	elif print_kit_on:
 		_interlock_banner.text = "PRINTABLE KIT MODE: %d Single-Body Desktop-FDM STLs (Z=0)" % print_kit_count

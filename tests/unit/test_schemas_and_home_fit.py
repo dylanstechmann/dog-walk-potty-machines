@@ -203,21 +203,36 @@ class TestSchemasAndHomeFit(unittest.TestCase):
                 )
         self.assertEqual(by_id["d06"].get("build_guide", {}), {})
 
-        # Wave 10A: catalog.json embeds full 17-scenario safety_hil payload with trace_channels & trace_samples
+        # catalog.json embeds full 22-scenario safety_hil payload with trace_channels & trace_samples
         self.assertIn("safety_hil", cat)
         shil = cat["safety_hil"]
-        self.assertEqual(shil.get("scenario_count"), 17)
-        self.assertEqual(shil.get("passed_count"), 17)
-        self.assertEqual(shil.get("overall_simulation_verdict"), "ALL_17_SIMULATED_PASS")
+        self.assertEqual(shil.get("scenario_count"), 22)
+        self.assertEqual(shil.get("passed_count"), 22)
+        self.assertEqual(shil.get("overall_simulation_verdict"), "ALL_22_SIMULATED_PASS")
         self.assertEqual(shil.get("hardware_status"), "unmeasured")
         scenarios = shil.get("scenarios", [])
-        self.assertEqual(len(scenarios), 17)
+        self.assertEqual(len(scenarios), 22)
         by_sid = {sc["scenario_id"]: sc for sc in scenarios}
         for sc in scenarios:
             self.assertTrue(sc.get("trace_channels"), f"{sc['scenario_id']} missing trace_channels")
             self.assertTrue(sc.get("highlight_parts"), f"{sc['scenario_id']} missing highlight_parts")
             self.assertTrue(set(sc["highlight_parts"]).issubset(valid_rig_parts))
             self.assertGreaterEqual(len(sc.get("trace_samples", [])), 8)
+            self.assertTrue(sc["short_title"])
+            if sc["machine_id"] == "d06":
+                discrete = set(sc["trace_samples"][0]) - {"t_ms", "shutter_pct", "temp_c"}
+                self.assertEqual(set(sc["step_keys"]), discrete)
+                self.assertEqual(sc["fault_onset_x"], 20)
+                for channel in sc["trace_channels"]:
+                    self.assertEqual(channel["step"], channel["key"] in discrete)
+                    for sample in sc["trace_samples"]:
+                        self.assertLessEqual(channel["min_val"], sample[channel["key"]])
+                        self.assertLessEqual(sample[channel["key"]], channel["max_val"])
+        self.assertEqual({sc["machine_id"] for sc in scenarios}, set(EXPECTED_MACHINE_IDS))
+        self.assertEqual(by_sid["HIL-20"]["events"], {"Shutter halfway": 80, "Shutter closed": 140})
+        self.assertEqual(by_sid["HIL-21"]["events"], {"Thermal cutoff": 740})
+        self.assertEqual(by_sid["HIL-22"]["events"],
+                         {"Relay open": 34, "Shutter halfway": 94, "Shutter closed": 154})
         hil16_keys = [ch["key"] for ch in by_sid["HIL-16"]["trace_channels"]]
         self.assertEqual(hil16_keys, ["louver_deg", "co2_rise_ppm"])
 

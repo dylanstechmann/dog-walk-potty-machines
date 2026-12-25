@@ -463,7 +463,7 @@ func _init() -> void:
 		)
 		pv.queue_free()
 
-	# Wave 10A: HILConsolePanel native _draw() oscilloscope & edge clamping (17 scenarios)
+	# HILConsolePanel native _draw() oscilloscope & edge clamping
 	var hil_script = load("res://scripts/hil_console_panel.gd")
 	_assert_true(hil_script != null, "res://scripts/hil_console_panel.gd must exist")
 	if hil_script != null:
@@ -471,7 +471,7 @@ func _init() -> void:
 		root.add_child(hp)
 		var shil: Dictionary = catalog.get("safety_hil", {})
 		var scs: Array = shil.get("scenarios", [])
-		_assert_true(scs.size() == 17, "catalog safety_hil must provide 17 scenarios, got %d" % scs.size())
+		_assert_true(scs.size() == 22, "catalog safety_hil must provide 22 scenarios, got %d" % scs.size())
 		for sc in scs:
 			hp.set_scenario(sc, 0.5)
 			_assert_true(hp.progress >= 0.0 and hp.progress <= 1.0, "HILConsolePanel progress in [0,1]")
@@ -486,7 +486,7 @@ func _init() -> void:
 		hp.set_scenario(empty_sc, 0.5)
 		var one_sc := {"scenario_id": "ONE", "trace_x_key": "t_s", "trace_x_unit": "s", "trace_channels": [{"key": "v", "label": "V", "unit": "V", "min_val": 0.0, "max_val": 24.0}], "trace_samples": [{"t_s": 0.0, "v": 12.0}]}
 		hp.set_scenario(one_sc, 0.5)
-		_assert_true(hp.redraw_count >= 19, "HILConsolePanel triggered deterministic redraws across 17 scenarios")
+		_assert_true(hp.redraw_count >= scs.size() + 2, "HILConsolePanel triggered deterministic redraws across all scenarios")
 		hp.queue_free()
 
 	ctrl.free()
@@ -844,9 +844,46 @@ func _process(_dt: float) -> bool:
 				var d04_ref_after: int = int(_main_node.get("hil_material_refresh_count"))
 				_assert_true(d04_ref_after == d04_ref_before, "Review Focus #4: HIL-16 playback causes 0 material churn (%d -> %d)" % [d04_ref_before, d04_ref_after])
 				_main_node.set_hil_playing(false)
+			# D06 hood supply must switch on a tick while the leaves move continuously.
+			var hud = _main_node._hud
+			_assert_true(not hud._live_controls.visible, "HIL replaces the live-cycle controls")
+			hud._hil_machine_buttons["d06"].pressed.emit()
+			_assert_true(_main_node.hil_scenario_index == 17, "D06 picker jumps to HIL-18")
+			_assert_true(not hud._hil_case_buttons[15].visible and hud._hil_case_buttons[21].visible, "HIL picker filters by machine")
+			hud._hil_case_buttons[21].pressed.emit()
+			_assert_true(_main_node.hil_scenario_index == 21, "D06 case picker reaches HIL-22")
+			_main_node.set_hil_playing(true)
+			hud._hil_events[21].get_node("Relay open").pressed.emit()
+			_assert_true(not _main_node.hil_playing and is_equal_approx(_main_node.hil_progress, 0.17), "Pause at relay opening")
+			hud._hil_events[21].get_node("Shutter halfway").pressed.emit()
+			_assert_true(is_equal_approx(_main_node.hil_progress, 0.47), "Jump to shutter halfway")
+
+			var tunnel = _main_node._rigs["d06"]
+			_assert_true(_main_node.active_machine_id == "d06", "HIL-22 selects the commercial tunnel")
+			_assert_true(tunnel._d06_shutter.visible and tunnel._d06_leaves.size() == 2, "HIL-22 shows two shutter leaves")
+			_assert_true(not tunnel.is_animated_dog_active(), "No dog in the shutter playback")
+			var tunnel_refreshes: int = _main_node.hil_material_refresh_count
+			for tick in [0.0, 33.5, 34.0, 94.0, 154.0, 200.0, 94.0, 33.5]:
+				_main_node.set_hil_progress(tick / 200.0)
+				var state: Dictionary = _main_node._hud._hil_panel.get_interpolated_sample()
+				var expected_open := clampf((154.0 - tick) / 120.0, 0.0, 1.0)
+				var gap := float(tunnel._d06_leaves[1].position.x - tunnel._d06_leaves[0].position.x) - 0.048
+				_assert_true(absf(gap - 0.096 * expected_open) < 0.00001, "HIL-22 leaf separation at %s ms" % tick)
+				_assert_true(float(state["hood_v"]) == (24.0 if tick < 34.0 else 0.0), "HIL-22 voltage step at %s ms" % tick)
+				_assert_true(tunnel._d06_supply_indicator.emission_enabled == (tick < 34.0), "HIL-22 indicator at %s ms" % tick)
+			_assert_true(tunnel_refreshes == _main_node.hil_material_refresh_count, "HIL-22 scrubbing reuses materials")
+			_main_node.select_hil_scenario(20, true)
+			_assert_true(not tunnel._d06_shutter.visible, "HIL-21 hides the shutter overlay")
+			_main_node.select_hil_scenario(19, true)
+			_main_node.set_hil_progress(0.40)
+			_assert_true(tunnel._d06_shutter.visible and not tunnel._d06_supply_indicator.emission_enabled, "HIL-20 mains loss")
+			_assert_true(is_equal_approx(tunnel._d06_leaves[1].position.x, 0.048), "HIL-20 halfway closed at 80 ms")
+
 			# Exit HIL Console -> resets D03 fold to 0 deg, resets D04 LOUV1 to 10 deg, restores pre-HIL machine_id ("d02"), and restores saved live cycle
 			_main_node.set_hil_console_mode(false, 0, true)
 			_assert_true(not _main_node.hil_console_mode, "HIL Console exited cleanly")
+			_assert_true(not tunnel._d06_shutter.visible, "HIL exit clears the D06 shutter overlay")
+			_assert_true(hud._live_controls.visible, "Exiting HIL restores live controls")
 			_assert_true(_main_node.active_machine_id == "d02", "Important #7: exiting HIL restores pre-HIL machine_id (d02), got %s" % _main_node.active_machine_id)
 			_assert_true(absf(_main_node._rigs["d03"]._parts["belt"].rotation.z) < 0.05, "Review Focus #1: exiting HIL resets D03 fold to 0 deg")
 			if _main_node._rigs["d04"].has_method("get_louver_angle_deg"):
@@ -857,6 +894,11 @@ func _process(_dt: float) -> bool:
 			for _step_i in range(12):
 				_main_node._process(0.1)
 			_assert_true(_main_node._cycle.auto_cycle and _main_node._cycle.dog_present, "Exiting HIL restores live auto cycle & dog")
+			_main_node._switch_to_single_machine("d06", true)
+			_main_node.select_hil_scenario(0)
+			_main_node.set_hil_console_mode(true, -1, true)
+			_assert_true(_main_node.hil_scenario_index == 17, "Opening HIL on D06 loads its first case")
+			_main_node.set_hil_console_mode(false, -1, true)
 			# Live D04 power_loss / odor_fan_off opens rooftop LOUV1 from 10 -> 85 deg automatically
 			_main_node._switch_to_single_machine("d04", true)
 			_main_node._cycle.request_phase("WALK")
@@ -880,7 +922,7 @@ func _process(_dt: float) -> bool:
 
 func _finish() -> void:
 	if _failures.is_empty():
-		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures + 20 FDM printables bound, all 17 HIL Console, 5/5 Residential Build Guides, D04 LOUV1, D03 fold/STOW1, Print Kit & ray-pick assertions passed.")
+		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures + 20 FDM printables bound, all 22 HIL scenarios, D06 shutter, 5/5 Residential Build Guides, D04 LOUV1, D03 fold/STOW1, Print Kit & ray-pick assertions passed.")
 		quit(0)
 	else:
 		printerr("GODOT HEADLESS VERIFY FAILED (%d failures)" % _failures.size())

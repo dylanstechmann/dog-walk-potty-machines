@@ -21,3 +21,18 @@
    - `machine_rig.gd`: binds all 8 named subassembly nodes from each `.glb`, animates mechanical joints around their OpenSCAD pivots, renders the green/red dog-clearance wireframe, and handles exploded/X-ray cutaway modes.
    - `airflow_visualizer.gd`, `camera_rig.gd`, `hud_controller.gd`, `main.gd`: studio lighting, airflow/odor streamline visualization, orbital camera, engineering HUD, and 2×3 Showroom layout.
    - `headless_verify.gd` & `capture_views.gd`: automated headless assertions and `xvfb-run` Mesa OpenGL screenshot verification.
+
+## 2. Fault traces and Godot playback
+
+[`safety_hil.py`](../src/dog_machines/safety_hil.py) produces the [simulation ledger](../machines/safety-hil-report.json), timing diagrams and [verification guide](SAFETY_HIL_VERIFICATION.md). For D06, [`d06_hil.py`](../src/dog_machines/d06_hil.py) checks the commercial netlist against its blueprint and runs one case per failure mode. It evaluates the complete run at 1 ms intervals before retaining plot samples. Samples on both sides of each switching event preserve its timing.
+
+[`home_fit.py`](../src/dog_machines/home_fit.py) validates the report before copying the traces into the Godot catalog. D06 includes discrete signal keys and absolute event times. [`hil_console_panel.gd`](../godot/scripts/hil_console_panel.gd) holds each discrete value until its next sample and interpolates continuous channels. The graph and the 3D shutter use the same sample, including during reverse scrubbing. The shutter is a playback overlay attached to the wash bar. The tracked OpenSCAD geometry and parts list stay unchanged.
+
+To refresh the agent-run simulation and catalog together, run the following commands from the project root.
+
+```bash
+PYTHONPATH=src python3 -m dog_machines.safety_hil --build
+PYTHONPATH=src python3 -m dog_machines.home_fit
+PYTHONPATH=src python3 -m dog_machines.safety_hil --check
+PYTHONPATH=src python3 -m dog_machines.home_fit --check
+```

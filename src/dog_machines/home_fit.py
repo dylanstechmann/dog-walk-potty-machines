@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from dog_machines.d06_hil import CONTINUOUS_KEYS, d06_console_meta, playback_markers
 from dog_machines.dog_envelopes import DogEnvelope, check_dog_fit, load_dog_envelopes
 from dog_machines.ledger import (
     EXPECTED_MACHINE_IDS,
@@ -17,6 +18,7 @@ from dog_machines.ledger import (
     validate_no_host_paths,
     write_json_clean,
 )
+from dog_machines.safety_hil import validate_hil_report
 from dog_machines.scad_pipeline import REQUIRED_PART_NAMES, get_machine_explode_offsets_m
 from dog_machines.schemas import (
     GODOT_CATALOG_SCHEMA,
@@ -566,9 +568,10 @@ def _build_machine_build_guide(mid: str, root: Path) -> dict[str, Any]:
     }
 
 
-# Godot interactive HIL Console channel definitions & 3D highlighted subassemblies (HIL-01..HIL-17)
+# Godot interactive HIL Console channel definitions & 3D highlighted subassemblies
 HIL_CONSOLE_META: dict[str, dict[str, Any]] = {
     "HIL-01": {
+        "short_title": "Occupied wash cycle",
         "highlight_parts": ["belt", "wash_bar", "potty_gate"],
         "fault_onset_x": 20.0,
         "trace_x_key": "t_ms",
@@ -578,6 +581,7 @@ HIL_CONSOLE_META: dict[str, dict[str, Any]] = {
         ],
     },
     "HIL-02": {
+        "short_title": "Apron trip",
         "highlight_parts": ["belt", "safety_guard"],
         "fault_onset_x": 20.0,
         "trace_x_key": "t_ms",
@@ -588,6 +592,7 @@ HIL_CONSOLE_META: dict[str, dict[str, Any]] = {
         ],
     },
     "HIL-03": {
+        "short_title": "Mains loss in motion",
         "highlight_parts": ["frame", "belt"],
         "fault_onset_x": 20.0,
         "trace_x_key": "t_ms",
@@ -598,6 +603,7 @@ HIL_CONSOLE_META: dict[str, dict[str, Any]] = {
         ],
     },
     "HIL-04": {
+        "short_title": "Heater short",
         "highlight_parts": ["wash_bar"],
         "fault_onset_x": 0.0,
         "trace_x_key": "t_s",
@@ -608,6 +614,7 @@ HIL_CONSOLE_META: dict[str, dict[str, Any]] = {
         ],
     },
     "HIL-05": {
+        "short_title": "Blower stall",
         "highlight_parts": ["odor_fan", "wash_bar"],
         "fault_onset_x": 0.0,
         "trace_x_key": "t_s",
@@ -618,6 +625,7 @@ HIL_CONSOLE_META: dict[str, dict[str, Any]] = {
         ],
     },
     "HIL-06": {
+        "short_title": "Welded occupancy contact",
         "highlight_parts": ["frame", "belt", "wash_bar"],
         "fault_onset_x": 20.0,
         "trace_x_key": "t_ms",
@@ -627,6 +635,7 @@ HIL_CONSOLE_META: dict[str, dict[str, Any]] = {
         ],
     },
     "HIL-07": {
+        "short_title": "Pedal lockout",
         "highlight_parts": ["potty_gate", "belt"],
         "fault_onset_x": 0.0,
         "trace_x_key": "t_ms",
@@ -637,6 +646,7 @@ HIL_CONSOLE_META: dict[str, dict[str, Any]] = {
         ],
     },
     "HIL-08": {
+        "short_title": "Drum return and brake heat",
         "highlight_parts": ["frame", "potty_gate"],
         "fault_onset_x": 0.0,
         "trace_x_key": "t_s",
@@ -647,6 +657,7 @@ HIL_CONSOLE_META: dict[str, dict[str, Any]] = {
         ],
     },
     "HIL-09": {
+        "short_title": "Occupied mist cycle",
         "highlight_parts": ["belt", "potty_gate", "wash_bar"],
         "fault_onset_x": 20.0,
         "trace_x_key": "t_ms",
@@ -656,6 +667,7 @@ HIL_CONSOLE_META: dict[str, dict[str, Any]] = {
         ],
     },
     "HIL-10": {
+        "short_title": "Deck unlatch",
         "highlight_parts": ["belt", "safety_guard"],
         "fault_onset_x": 0.02,
         "trace_x_key": "t_s",
@@ -666,6 +678,7 @@ HIL_CONSOLE_META: dict[str, dict[str, Any]] = {
         ],
     },
     "HIL-11": {
+        "short_title": "Mist heater short",
         "highlight_parts": ["wash_bar"],
         "fault_onset_x": 0.0,
         "trace_x_key": "t_s",
@@ -676,6 +689,7 @@ HIL_CONSOLE_META: dict[str, dict[str, Any]] = {
         ],
     },
     "HIL-12": {
+        "short_title": "Occupied rinse cycle",
         "highlight_parts": ["belt", "potty_gate", "wash_bar"],
         "fault_onset_x": 20.0,
         "trace_x_key": "t_ms",
@@ -685,6 +699,7 @@ HIL_CONSOLE_META: dict[str, dict[str, Any]] = {
         ],
     },
     "HIL-13": {
+        "short_title": "Drum return on power loss",
         "highlight_parts": ["potty_gate", "belt"],
         "fault_onset_x": 20.0,
         "trace_x_key": "t_ms",
@@ -695,6 +710,7 @@ HIL_CONSOLE_META: dict[str, dict[str, Any]] = {
         ],
     },
     "HIL-14": {
+        "short_title": "Rinse heater short",
         "highlight_parts": ["wash_bar"],
         "fault_onset_x": 0.0,
         "trace_x_key": "t_s",
@@ -705,6 +721,7 @@ HIL_CONSOLE_META: dict[str, dict[str, Any]] = {
         ],
     },
     "HIL-15": {
+        "short_title": "Occupied booth",
         "highlight_parts": ["belt", "potty_gate", "wash_bar"],
         "fault_onset_x": 20.0,
         "trace_x_key": "t_ms",
@@ -714,6 +731,7 @@ HIL_CONSOLE_META: dict[str, dict[str, Any]] = {
         ],
     },
     "HIL-16": {
+        "short_title": "Fan loss and louver travel",
         "highlight_parts": ["odor_fan", "potty_gate"],
         "fault_onset_x": 0.02,
         "trace_x_key": "t_s",
@@ -724,6 +742,7 @@ HIL_CONSOLE_META: dict[str, dict[str, Any]] = {
         ],
     },
     "HIL-17": {
+        "short_title": "Booth heater short",
         "highlight_parts": ["wash_bar"],
         "fault_onset_x": 0.0,
         "trace_x_key": "t_s",
@@ -733,15 +752,20 @@ HIL_CONSOLE_META: dict[str, dict[str, Any]] = {
             {"key": "wash_w", "label": "WASH_V Power", "unit": "W", "min_val": 0.0, "max_val": 190.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#38bdf8"},
         ],
     },
+    **d06_console_meta(),
 }
 
 
 def _build_safety_hil_catalog(root: Path) -> dict[str, Any]:
-    raw = loads_strict_json(root / "machines" / "safety-hil-report.json")
+    raw = validate_hil_report(loads_strict_json(root / "machines" / "safety-hil-report.json"), root)
     scenarios_out: list[dict[str, Any]] = []
     for sc in raw.get("scenarios", []):
         sid = str(sc["scenario_id"])
         meta = HIL_CONSOLE_META[sid]
+        playback = {}
+        if sc["machine_id"] == "d06":
+            playback["step_keys"] = [k for k in sc["trace_samples"][0] if k not in CONTINUOUS_KEYS]
+            playback["events"] = playback_markers(sc["measured_sim_metrics"])
         scenarios_out.append(
             {
                 "scenario_id": sid,
@@ -749,6 +773,7 @@ def _build_safety_hil_catalog(root: Path) -> dict[str, Any]:
                 "fmea_ref": str(sc["fmea_ref"]),
                 "ctp_ref": str(sc["ctp_ref"]),
                 "title": str(sc["title"]),
+                "short_title": meta["short_title"],
                 "fault_injected": str(sc["fault_injected"]),
                 "expected_safe_behavior": str(sc["expected_safe_behavior"]),
                 "measured_sim_metrics": dict(sc["measured_sim_metrics"]),
@@ -760,6 +785,7 @@ def _build_safety_hil_catalog(root: Path) -> dict[str, Any]:
                 "trace_x_unit": str(meta["trace_x_unit"]),
                 "trace_channels": list(meta["trace_channels"]),
                 "trace_samples": list(sc.get("trace_samples", [])),
+                **playback,
             }
         )
     return {

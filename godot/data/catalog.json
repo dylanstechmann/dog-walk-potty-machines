@@ -5053,9 +5053,9 @@
   },
   "safety_hil": {
     "tick_resolution_ms": 1,
-    "scenario_count": 17,
-    "passed_count": 17,
-    "overall_simulation_verdict": "ALL_17_SIMULATED_PASS",
+    "scenario_count": 22,
+    "passed_count": 22,
+    "overall_simulation_verdict": "ALL_22_SIMULATED_PASS",
     "hardware_status": "unmeasured",
     "scenarios": [
       {
@@ -5064,6 +5064,7 @@
         "fmea_ref": "FMEA-D02-01",
         "ctp_ref": "CTP-01",
         "title": "Frozen MCU1 Wash Command Under 5.0 kg Deck Occupancy",
+        "short_title": "Occupied wash cycle",
         "fault_injected": "MCU1 forces continuous wash/scraper command while 5.0 kg ballast lands at t=20 ms",
         "expected_safe_behavior": "Dual-NC OCC1 drops KSAFE1 within <= 25 ms, forcing DOM-ACT <= 0.5 V and 0.0 W wash/scraper power",
         "measured_sim_metrics": {
@@ -5318,6 +5319,7 @@
         "fmea_ref": "FMEA-D02-02",
         "ctp_ref": "CTP-02 / CTP-03",
         "title": "PAW1 Apron / E-Stop Trip During 0.45 m/s Wash Index",
+        "short_title": "Apron trip",
         "fault_injected": "PAW1 dual-NC apron/E-stop opens at t=20 ms while belt indexes at 0.45 m/s",
         "expected_safe_behavior": "Both S11-S12 & S21-S22 open (complementing CTP-02 gauge); KSAFE1 drops and 8.0 Nm SPR_BRK halts belt <= 50.0 mm",
         "measured_sim_metrics": {
@@ -5615,6 +5617,7 @@
         "fmea_ref": "FMEA-D02-03",
         "ctp_ref": "CTP-03",
         "title": "Sudden 120 V AC Mains Plug Pull (0.45 m/s Wash Index & 1.8 m/s Mid-Trot)",
+        "short_title": "Mains loss in motion",
         "fault_injected": "AC mains lost at t=20 ms during both 0.45 m/s wash index (CTP-03) and max 1.80 m/s trot",
         "expected_safe_behavior": "PSU1 & DOM-ACT collapse to 0 V, SPR_BRK stops wash index <= 50.0 mm and max trot <= 251.4 mm smoothly",
         "measured_sim_metrics": {
@@ -5864,6 +5867,7 @@
         "fmea_ref": "FMEA-D02-04",
         "ctp_ref": "CTP-04",
         "title": "Shorted Heater MOSFET + Frozen MCU1 Thermistor (TFUSE1 Cutoff)",
+        "short_title": "Heater short",
         "fault_injected": "140 W rinse heater shorts ON continuously while MCU1 thermistor freezes at 22 C",
         "expected_safe_behavior": "Series mechanical bimetallic TFUSE1 snaps open <= 40.0 C, cutting WASH_V power to 0.0 W",
         "measured_sim_metrics": {
@@ -6115,6 +6119,7 @@
         "fmea_ref": "FMEA-D02-05",
         "ctp_ref": "CTP-05",
         "title": "55 CFM Carbon Blower Stall Fault Handling",
+        "short_title": "Blower stall",
         "fault_injected": "FAN1 tachometer drops to 0 RPM for 5.0 s while wash cycle is requested",
         "expected_safe_behavior": "Tach fault blocks automated wash queuing (0 W) while enclosed sump keeps simulated odor < 10 ppm over 5 s",
         "measured_sim_metrics": {
@@ -6292,6 +6297,7 @@
         "fmea_ref": "FMEA-D02-01",
         "ctp_ref": "CTP-01",
         "title": "Single-Fault Welded OCC1 Ch1 Contact Cross-Fault Latch",
+        "short_title": "Welded occupancy contact",
         "fault_injected": "OCC1 Ch1 welded closed while Ch2 opens on 5.0 kg dog at t=20 ms; dog exits at t=60 ms",
         "expected_safe_behavior": "KSAFE1 detects Ch1/Ch2 discrepancy, drops DOM-ACT to 0.0 V, and latches restart lockout even after dog exits",
         "measured_sim_metrics": {
@@ -6595,6 +6601,7 @@
         "fmea_ref": "FMEA-D05-01",
         "ctp_ref": "CTP-01",
         "title": "D05 0 W Mechanical Weight-Latch Lockout Under 150 N Pedal Abuse (1 ms Elastic Loop)",
+        "short_title": "Pedal lockout",
         "fault_injected": "150 N pedal force ramped 0->50 ms & held 100 ms while 5.0 kg ballast occupies curved deck",
         "expected_safe_behavior": "POM-C latch engages keyed \u00d890 mm stop collar with 0 W power, restricting elastic drum rotation <= 1.0 deg",
         "measured_sim_metrics": {
@@ -6799,6 +6806,7 @@
         "fmea_ref": "FMEA-D05-04",
         "ctp_ref": "CTP-06",
         "title": "D05 Torsion-Spring Drum Snapback (1 ms) & 20 min Copper Eddy-Brake Thermal Run (1 s Lumped, tau=501 s)",
+        "short_title": "Drum return and brake heat",
         "fault_injected": "Abrupt mid-stroke pedal release from 90 deg (1 ms loop) + sustained 20 min 45 W spin (1 s thermal cadence)",
         "expected_safe_behavior": "Dual torsion springs reseat drum <= 0.50 s and vented C110 copper disc stays <= 45.0 C at 0 W",
         "measured_sim_metrics": {
@@ -7057,6 +7065,7 @@
         "fmea_ref": "FMEA-D03-01",
         "ctp_ref": "CTP-01",
         "title": "D03 Frozen MCU1 Gate/Mist Command Under 5.0 kg Deck Occupancy",
+        "short_title": "Occupied mist cycle",
         "fault_injected": "MCU1 forces continuous GATE_M + MIST_V command while 5.0 kg ballast lands on D03 deck at t=20 ms",
         "expected_safe_behavior": "Dual-NC OCC1 drops KSAFE1 within <= 25 ms, forcing DOM-ACT <= 0.5 V and 0.0 W gate/mist power",
         "measured_sim_metrics": {
@@ -7268,6 +7277,7 @@
         "fmea_ref": "FMEA-D03-05",
         "ctp_ref": "CTP-03",
         "title": "D03 Mid-Rinse Deck Unlatch (STOW1 Hardware-STO + STRUT1 Full 88 deg Damped Lift)",
+        "short_title": "Deck unlatch",
         "fault_injected": "Hinged walking deck unlatched & lifted through full 88 deg stow stroke mid-rinse at t=20 ms",
         "expected_safe_behavior": "Positive-opening STOW1 drops KSAFE1 <= 25 ms (0 W mist) while twin damped struts limit full-stroke fold rate <= 45 deg/s",
         "measured_sim_metrics": {
@@ -7725,6 +7735,7 @@
         "fmea_ref": "FMEA-D03-04",
         "ctp_ref": "CTP-04",
         "title": "D03 Shorted Mist-Rinse Heater + Frozen MCU1 Thermistor (TFUSE1 Cutoff)",
+        "short_title": "Mist heater short",
         "fault_injected": "105 W D03 mist-rinse heater shorts ON continuously while MCU1 thermistor freezes at 22 C",
         "expected_safe_behavior": "Series 40 C mechanical bimetallic TFUSE1 snaps open <= 40.0 C, cutting MIST_V power to 0.0 W",
         "measured_sim_metrics": {
@@ -7981,6 +7992,7 @@
         "fmea_ref": "FMEA-D01-01",
         "ctp_ref": "CTP-01",
         "title": "D01 Frozen MCU1 Gate/Rinse Command Under 5.0 kg Deck Occupancy",
+        "short_title": "Occupied rinse cycle",
         "fault_injected": "MCU1 forces continuous GATE_M + WASH_V command while 5.0 kg ballast lands on D01 deck at t=20 ms",
         "expected_safe_behavior": "Dual-NC OCC1 drops KSAFE1 within <= 25 ms, forcing DOM-ACT <= 0.5 V and 0.0 W gate/rinse power",
         "measured_sim_metrics": {
@@ -8192,6 +8204,7 @@
         "fmea_ref": "FMEA-D01-03",
         "ctp_ref": "CTP-03",
         "title": "D01 Mains AC Loss Mid-Dump (SPR_BRK Spring Drum Seal & Passive Mag-Brake Coast Stop)",
+        "short_title": "Drum return on power loss",
         "fault_injected": "120 V AC mains unplugged at t=20 ms while rotary drum is open 90 deg and slat deck spins at 1.6 m/s",
         "expected_safe_behavior": "PSU1 & DOM-ACT collapse to 0 V, SPR_BRK torsion springs seal drum <= 0.50 s, and magnetic drag halts slats <= 0.50 s",
         "measured_sim_metrics": {
@@ -8552,6 +8565,7 @@
         "fmea_ref": "FMEA-D01-04",
         "ctp_ref": "CTP-04",
         "title": "D01 Shorted Under-Dock Rinse Heater + Frozen MCU1 Thermistor (TFUSE1 Cutoff)",
+        "short_title": "Rinse heater short",
         "fault_injected": "143 W D01 under-dock rinse heater shorts ON continuously while MCU1 thermistor freezes at 22 C",
         "expected_safe_behavior": "Series 40 C mechanical bimetallic TFUSE1 snaps open <= 40.0 C, cutting WASH_V power to 0.0 W",
         "measured_sim_metrics": {
@@ -8808,6 +8822,7 @@
         "fmea_ref": "FMEA-D04-01",
         "ctp_ref": "CTP-01",
         "title": "D04 Frozen MCU1 Booth Gate/Wash Command Under 5.0 kg Deck Occupancy",
+        "short_title": "Occupied booth",
         "fault_injected": "MCU1 forces continuous GATE_M + WASH_V command while 5.0 kg ballast lands on D04 deck at t=20 ms",
         "expected_safe_behavior": "Dual-NC OCC1 drops KSAFE1 within <= 25 ms, forcing DOM-ACT <= 0.5 V and 0.0 W gate/wash power",
         "measured_sim_metrics": {
@@ -8891,6 +8906,7 @@
         "fmea_ref": "FMEA-D04-05",
         "ctp_ref": "CTP-03",
         "title": "D04 AC & 80 CFM Turret Loss (Fail-Open Rooftop LOUV1 10->85 deg & 60 s Passive Stack Vent)",
+        "short_title": "Fan loss and louver travel",
         "fault_injected": "120 V AC mains & 80 CFM turret blower lost at t=20 ms with LOUV1 at 10 deg, drum open 90 deg, and 48 kg dog inside booth",
         "expected_safe_behavior": "Torsion-spring LOUV1 opens 10->85 deg <= 0.40 s, drum seals <= 0.50 s, and open portal + stack vent hold CO2 < 250 ppm & dT < 2.5 C",
         "measured_sim_metrics": {
@@ -9086,6 +9102,7 @@
         "fmea_ref": "FMEA-D04-04",
         "ctp_ref": "CTP-04",
         "title": "D04 Shorted Wall/Grate Wash Heater MOSFET + Frozen Thermistor (Mechanical TFUSE1)",
+        "short_title": "Booth heater short",
         "fault_injected": "WASH_V heater MOSFET shorted closed at 155 W while MCU1 thermistor stays frozen at 28 C",
         "expected_safe_behavior": "Series 40 C mechanical bimetallic TFUSE1 snaps open <= 40.0 C, dropping WASH_V to 0.0 W",
         "measured_sim_metrics": {
@@ -9295,6 +9312,2071 @@
             "wash_w": 0.0
           }
         ]
+      },
+      {
+        "scenario_id": "HIL-18",
+        "machine_id": "d06",
+        "fmea_ref": "FMEA-D06-01",
+        "ctp_ref": "CTP-01",
+        "title": "D06 \u00b7 Occupancy during a frozen wash command",
+        "short_title": "Occupied wash cycle",
+        "fault_injected": "A 5 kg ballast trips one pad while MCU1 holds rinse and macerator on.",
+        "expected_safe_behavior": "OCC1 opens KSAFE1. MAC_P and the rinse supply lose power while FAN1 stays on.",
+        "measured_sim_metrics": {
+          "sto_drop_time_ms": 14,
+          "post_drop_ksafe_v": 0
+        },
+        "passed": true,
+        "hardware_status": "unmeasured",
+        "highlight_parts": [
+          "potty_gate",
+          "wash_bar"
+        ],
+        "fault_onset_x": 20.0,
+        "trace_x_key": "t_ms",
+        "trace_x_unit": "ms",
+        "trace_channels": [
+          {
+            "key": "mac_v",
+            "label": "MAC_P",
+            "unit": "V",
+            "min_val": 0.0,
+            "max_val": 30,
+            "limit_val": 0.0,
+            "limit_label": "",
+            "color_hex": "#38bdf8",
+            "step": true
+          },
+          {
+            "key": "occ_trip",
+            "label": "Pad trip",
+            "unit": "",
+            "min_val": 0.0,
+            "max_val": 1.1,
+            "limit_val": 0.0,
+            "limit_label": "",
+            "color_hex": "#fbbf24",
+            "step": true
+          }
+        ],
+        "trace_samples": [
+          {
+            "t_ms": 0,
+            "occ_trip": 0,
+            "ksafe_v": 24,
+            "mac_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 5,
+            "occ_trip": 0,
+            "ksafe_v": 24,
+            "mac_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 10,
+            "occ_trip": 0,
+            "ksafe_v": 24,
+            "mac_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 15,
+            "occ_trip": 0,
+            "ksafe_v": 24,
+            "mac_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 19,
+            "occ_trip": 0,
+            "ksafe_v": 24,
+            "mac_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 20,
+            "occ_trip": 1,
+            "ksafe_v": 24,
+            "mac_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 25,
+            "occ_trip": 1,
+            "ksafe_v": 24,
+            "mac_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 30,
+            "occ_trip": 1,
+            "ksafe_v": 24,
+            "mac_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 33,
+            "occ_trip": 1,
+            "ksafe_v": 24,
+            "mac_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 34,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 35,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 40,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 45,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 50,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 55,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 60,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 65,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 70,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 75,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 80,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 85,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 90,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 95,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 100,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 105,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 110,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 115,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 120,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 125,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 130,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 135,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 140,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 145,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 150,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 155,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 160,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 165,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 170,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 175,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 180,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 185,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 190,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 195,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 200,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "mac_v": 0,
+            "rinse_v": 0,
+            "fan_on": 1
+          }
+        ],
+        "step_keys": [
+          "occ_trip",
+          "ksafe_v",
+          "mac_v",
+          "rinse_v",
+          "fan_on"
+        ],
+        "events": {
+          "Relay open": 34
+        }
+      },
+      {
+        "scenario_id": "HIL-19",
+        "machine_id": "d06",
+        "fmea_ref": "FMEA-D06-02",
+        "ctp_ref": "CTP-02",
+        "title": "D06 \u00b7 Conveyor pull cord",
+        "short_title": "Conveyor pull cord",
+        "fault_injected": "The exit cord trips PULL1 for 40 ms with the conveyor drive enabled.",
+        "expected_safe_behavior": "KSAFE1 cuts CONV_M and stays open after release. Belt coast is outside this model.",
+        "measured_sim_metrics": {
+          "sto_drop_time_ms": 14,
+          "post_drop_ksafe_v": 0
+        },
+        "passed": true,
+        "hardware_status": "unmeasured",
+        "highlight_parts": [
+          "belt",
+          "safety_guard"
+        ],
+        "fault_onset_x": 20.0,
+        "trace_x_key": "t_ms",
+        "trace_x_unit": "ms",
+        "trace_channels": [
+          {
+            "key": "conv_v",
+            "label": "CONV_M",
+            "unit": "V",
+            "min_val": 0.0,
+            "max_val": 60,
+            "limit_val": 0.0,
+            "limit_label": "",
+            "color_hex": "#38bdf8",
+            "step": true
+          },
+          {
+            "key": "pull_trip",
+            "label": "Pull cord",
+            "unit": "",
+            "min_val": 0.0,
+            "max_val": 1.1,
+            "limit_val": 0.0,
+            "limit_label": "",
+            "color_hex": "#fbbf24",
+            "step": true
+          }
+        ],
+        "trace_samples": [
+          {
+            "t_ms": 0,
+            "pull_trip": 0,
+            "ksafe_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 5,
+            "pull_trip": 0,
+            "ksafe_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 10,
+            "pull_trip": 0,
+            "ksafe_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 15,
+            "pull_trip": 0,
+            "ksafe_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 19,
+            "pull_trip": 0,
+            "ksafe_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 20,
+            "pull_trip": 1,
+            "ksafe_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 25,
+            "pull_trip": 1,
+            "ksafe_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 30,
+            "pull_trip": 1,
+            "ksafe_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 33,
+            "pull_trip": 1,
+            "ksafe_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 34,
+            "pull_trip": 1,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 35,
+            "pull_trip": 1,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 40,
+            "pull_trip": 1,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 45,
+            "pull_trip": 1,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 50,
+            "pull_trip": 1,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 55,
+            "pull_trip": 1,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 59,
+            "pull_trip": 1,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 60,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 65,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 70,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 75,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 80,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 85,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 90,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 95,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 100,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 105,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 110,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 115,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 120,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 125,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 130,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 135,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 140,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 145,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 150,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 155,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 160,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 165,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 170,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 175,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 180,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 185,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 190,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 195,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 200,
+            "pull_trip": 0,
+            "ksafe_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          }
+        ],
+        "step_keys": [
+          "pull_trip",
+          "ksafe_v",
+          "conv_v",
+          "fan_on"
+        ],
+        "events": {
+          "Relay open": 34
+        }
+      },
+      {
+        "scenario_id": "HIL-20",
+        "machine_id": "d06",
+        "fmea_ref": "FMEA-D06-03",
+        "ctp_ref": "CTP-03",
+        "title": "D06 \u00b7 Mains loss with hood active",
+        "short_title": "Mains loss at hood",
+        "fault_injected": "PSU1 loses mains power while the hood supply is on and UV_SH is open.",
+        "expected_safe_behavior": "Both the hood and FAN1 lose power. The modeled shutter then closes passively.",
+        "measured_sim_metrics": {
+          "sto_drop_time_ms": 0,
+          "post_drop_ksafe_v": 0,
+          "shutter_travel_ms": 120,
+          "fault_to_closed_ms": 120
+        },
+        "passed": true,
+        "hardware_status": "unmeasured",
+        "highlight_parts": [
+          "wash_bar",
+          "odor_fan"
+        ],
+        "fault_onset_x": 20.0,
+        "trace_x_key": "t_ms",
+        "trace_x_unit": "ms",
+        "trace_channels": [
+          {
+            "key": "hood_v",
+            "label": "Hood supply",
+            "unit": "V",
+            "min_val": 0.0,
+            "max_val": 30,
+            "limit_val": 0.0,
+            "limit_label": "",
+            "color_hex": "#38bdf8",
+            "step": true
+          },
+          {
+            "key": "shutter_pct",
+            "label": "UV_SH open",
+            "unit": "%",
+            "min_val": 0.0,
+            "max_val": 105,
+            "limit_val": 0.0,
+            "limit_label": "",
+            "color_hex": "#34d399",
+            "step": false
+          }
+        ],
+        "trace_samples": [
+          {
+            "t_ms": 0,
+            "ksafe_v": 24,
+            "hood_v": 24,
+            "fan_on": 1,
+            "shutter_pct": 100.0
+          },
+          {
+            "t_ms": 5,
+            "ksafe_v": 24,
+            "hood_v": 24,
+            "fan_on": 1,
+            "shutter_pct": 100.0
+          },
+          {
+            "t_ms": 10,
+            "ksafe_v": 24,
+            "hood_v": 24,
+            "fan_on": 1,
+            "shutter_pct": 100.0
+          },
+          {
+            "t_ms": 15,
+            "ksafe_v": 24,
+            "hood_v": 24,
+            "fan_on": 1,
+            "shutter_pct": 100.0
+          },
+          {
+            "t_ms": 19,
+            "ksafe_v": 24,
+            "hood_v": 24,
+            "fan_on": 1,
+            "shutter_pct": 100.0
+          },
+          {
+            "t_ms": 20,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 100.0
+          },
+          {
+            "t_ms": 25,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 95.833
+          },
+          {
+            "t_ms": 30,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 91.667
+          },
+          {
+            "t_ms": 35,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 87.5
+          },
+          {
+            "t_ms": 40,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 83.333
+          },
+          {
+            "t_ms": 45,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 79.167
+          },
+          {
+            "t_ms": 50,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 75.0
+          },
+          {
+            "t_ms": 55,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 70.833
+          },
+          {
+            "t_ms": 60,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 66.667
+          },
+          {
+            "t_ms": 65,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 62.5
+          },
+          {
+            "t_ms": 70,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 58.333
+          },
+          {
+            "t_ms": 75,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 54.167
+          },
+          {
+            "t_ms": 80,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 50.0
+          },
+          {
+            "t_ms": 85,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 45.833
+          },
+          {
+            "t_ms": 90,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 41.667
+          },
+          {
+            "t_ms": 95,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 37.5
+          },
+          {
+            "t_ms": 100,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 33.333
+          },
+          {
+            "t_ms": 105,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 29.167
+          },
+          {
+            "t_ms": 110,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 25.0
+          },
+          {
+            "t_ms": 115,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 20.833
+          },
+          {
+            "t_ms": 120,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 16.667
+          },
+          {
+            "t_ms": 125,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 12.5
+          },
+          {
+            "t_ms": 130,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 8.333
+          },
+          {
+            "t_ms": 135,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 4.167
+          },
+          {
+            "t_ms": 139,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 0.833
+          },
+          {
+            "t_ms": 140,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 0.0
+          },
+          {
+            "t_ms": 145,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 0.0
+          },
+          {
+            "t_ms": 150,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 0.0
+          },
+          {
+            "t_ms": 155,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 0.0
+          },
+          {
+            "t_ms": 160,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 0.0
+          },
+          {
+            "t_ms": 165,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 0.0
+          },
+          {
+            "t_ms": 170,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 0.0
+          },
+          {
+            "t_ms": 175,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 0.0
+          },
+          {
+            "t_ms": 180,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 0.0
+          },
+          {
+            "t_ms": 185,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 0.0
+          },
+          {
+            "t_ms": 190,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 0.0
+          },
+          {
+            "t_ms": 195,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 0.0
+          },
+          {
+            "t_ms": 200,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 0,
+            "shutter_pct": 0.0
+          }
+        ],
+        "step_keys": [
+          "ksafe_v",
+          "hood_v",
+          "fan_on"
+        ],
+        "events": {
+          "Shutter halfway": 80.0,
+          "Shutter closed": 140
+        }
+      },
+      {
+        "scenario_id": "HIL-21",
+        "machine_id": "d06",
+        "fmea_ref": "FMEA-D06-04",
+        "ctp_ref": "CTP-04",
+        "title": "D06 \u00b7 Shorted rinse heater",
+        "short_title": "Rinse heater short",
+        "fault_injected": "A short forces heating despite the thermostat's off command at 36 C.",
+        "expected_safe_behavior": "TFUSE1 isolates the rinse and hood branch alone. KSAFE1 and FAN1 remain on.",
+        "measured_sim_metrics": {
+          "thermal_cutoff_trip_c": 39.6,
+          "trip_elapsed_ms": 720,
+          "post_trip_rinse_v": 0
+        },
+        "passed": true,
+        "hardware_status": "unmeasured",
+        "highlight_parts": [
+          "wash_bar"
+        ],
+        "fault_onset_x": 20.0,
+        "trace_x_key": "t_ms",
+        "trace_x_unit": "ms",
+        "trace_channels": [
+          {
+            "key": "rinse_v",
+            "label": "Rinse supply",
+            "unit": "V",
+            "min_val": 0.0,
+            "max_val": 30,
+            "limit_val": 0.0,
+            "limit_label": "",
+            "color_hex": "#38bdf8",
+            "step": true
+          },
+          {
+            "key": "temp_c",
+            "label": "Heater",
+            "unit": "C",
+            "min_val": 35,
+            "max_val": 41,
+            "limit_val": 40,
+            "limit_label": "40 C TFUSE1",
+            "color_hex": "#fb7185",
+            "step": false
+          }
+        ],
+        "trace_samples": [
+          {
+            "t_ms": 0,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 0,
+            "temp_c": 36.0
+          },
+          {
+            "t_ms": 19,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 0,
+            "temp_c": 36.0
+          },
+          {
+            "t_ms": 20,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 36.0
+          },
+          {
+            "t_ms": 40,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 36.1
+          },
+          {
+            "t_ms": 60,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 36.2
+          },
+          {
+            "t_ms": 80,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 36.3
+          },
+          {
+            "t_ms": 100,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 36.4
+          },
+          {
+            "t_ms": 120,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 36.5
+          },
+          {
+            "t_ms": 140,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 36.6
+          },
+          {
+            "t_ms": 160,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 36.7
+          },
+          {
+            "t_ms": 180,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 36.8
+          },
+          {
+            "t_ms": 200,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 36.9
+          },
+          {
+            "t_ms": 220,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 37.0
+          },
+          {
+            "t_ms": 240,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 37.1
+          },
+          {
+            "t_ms": 260,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 37.2
+          },
+          {
+            "t_ms": 280,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 37.3
+          },
+          {
+            "t_ms": 300,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 37.4
+          },
+          {
+            "t_ms": 320,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 37.5
+          },
+          {
+            "t_ms": 340,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 37.6
+          },
+          {
+            "t_ms": 360,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 37.7
+          },
+          {
+            "t_ms": 380,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 37.8
+          },
+          {
+            "t_ms": 400,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 37.9
+          },
+          {
+            "t_ms": 420,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 38.0
+          },
+          {
+            "t_ms": 440,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 38.1
+          },
+          {
+            "t_ms": 460,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 38.2
+          },
+          {
+            "t_ms": 480,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 38.3
+          },
+          {
+            "t_ms": 500,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 38.4
+          },
+          {
+            "t_ms": 520,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 38.5
+          },
+          {
+            "t_ms": 540,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 38.6
+          },
+          {
+            "t_ms": 560,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 38.7
+          },
+          {
+            "t_ms": 580,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 38.8
+          },
+          {
+            "t_ms": 600,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 38.9
+          },
+          {
+            "t_ms": 620,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 39.0
+          },
+          {
+            "t_ms": 640,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 39.1
+          },
+          {
+            "t_ms": 660,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 39.2
+          },
+          {
+            "t_ms": 680,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 39.3
+          },
+          {
+            "t_ms": 700,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 39.4
+          },
+          {
+            "t_ms": 720,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 39.5
+          },
+          {
+            "t_ms": 739,
+            "ksafe_v": 24,
+            "rinse_v": 24,
+            "fan_on": 1,
+            "heater_on": 1,
+            "temp_c": 39.595
+          },
+          {
+            "t_ms": 740,
+            "ksafe_v": 24,
+            "rinse_v": 0,
+            "fan_on": 1,
+            "heater_on": 0,
+            "temp_c": 39.6
+          },
+          {
+            "t_ms": 760,
+            "ksafe_v": 24,
+            "rinse_v": 0,
+            "fan_on": 1,
+            "heater_on": 0,
+            "temp_c": 39.6
+          },
+          {
+            "t_ms": 780,
+            "ksafe_v": 24,
+            "rinse_v": 0,
+            "fan_on": 1,
+            "heater_on": 0,
+            "temp_c": 39.6
+          },
+          {
+            "t_ms": 800,
+            "ksafe_v": 24,
+            "rinse_v": 0,
+            "fan_on": 1,
+            "heater_on": 0,
+            "temp_c": 39.6
+          },
+          {
+            "t_ms": 820,
+            "ksafe_v": 24,
+            "rinse_v": 0,
+            "fan_on": 1,
+            "heater_on": 0,
+            "temp_c": 39.6
+          },
+          {
+            "t_ms": 840,
+            "ksafe_v": 24,
+            "rinse_v": 0,
+            "fan_on": 1,
+            "heater_on": 0,
+            "temp_c": 39.6
+          },
+          {
+            "t_ms": 860,
+            "ksafe_v": 24,
+            "rinse_v": 0,
+            "fan_on": 1,
+            "heater_on": 0,
+            "temp_c": 39.6
+          },
+          {
+            "t_ms": 880,
+            "ksafe_v": 24,
+            "rinse_v": 0,
+            "fan_on": 1,
+            "heater_on": 0,
+            "temp_c": 39.6
+          },
+          {
+            "t_ms": 900,
+            "ksafe_v": 24,
+            "rinse_v": 0,
+            "fan_on": 1,
+            "heater_on": 0,
+            "temp_c": 39.6
+          },
+          {
+            "t_ms": 920,
+            "ksafe_v": 24,
+            "rinse_v": 0,
+            "fan_on": 1,
+            "heater_on": 0,
+            "temp_c": 39.6
+          },
+          {
+            "t_ms": 940,
+            "ksafe_v": 24,
+            "rinse_v": 0,
+            "fan_on": 1,
+            "heater_on": 0,
+            "temp_c": 39.6
+          },
+          {
+            "t_ms": 960,
+            "ksafe_v": 24,
+            "rinse_v": 0,
+            "fan_on": 1,
+            "heater_on": 0,
+            "temp_c": 39.6
+          },
+          {
+            "t_ms": 980,
+            "ksafe_v": 24,
+            "rinse_v": 0,
+            "fan_on": 1,
+            "heater_on": 0,
+            "temp_c": 39.6
+          },
+          {
+            "t_ms": 1000,
+            "ksafe_v": 24,
+            "rinse_v": 0,
+            "fan_on": 1,
+            "heater_on": 0,
+            "temp_c": 39.6
+          }
+        ],
+        "step_keys": [
+          "ksafe_v",
+          "rinse_v",
+          "fan_on",
+          "heater_on"
+        ],
+        "events": {
+          "Thermal cutoff": 740
+        }
+      },
+      {
+        "scenario_id": "HIL-22",
+        "machine_id": "d06",
+        "fmea_ref": "FMEA-D06-05",
+        "ctp_ref": "CTP-01",
+        "title": "D06 \u00b7 Entry curtain with hood active",
+        "short_title": "Entry curtain at hood",
+        "fault_injected": "A simulated entry blocks the light curtain for 40 ms. Both floor pads stay clear.",
+        "expected_safe_behavior": "OCC1 cuts the hood supply through KSAFE1. UV_SH closes and stays closed.",
+        "measured_sim_metrics": {
+          "sto_drop_time_ms": 14,
+          "post_drop_ksafe_v": 0,
+          "shutter_travel_ms": 120,
+          "fault_to_closed_ms": 134
+        },
+        "passed": true,
+        "hardware_status": "unmeasured",
+        "highlight_parts": [
+          "wash_bar",
+          "safety_guard"
+        ],
+        "fault_onset_x": 20.0,
+        "trace_x_key": "t_ms",
+        "trace_x_unit": "ms",
+        "trace_channels": [
+          {
+            "key": "hood_v",
+            "label": "Hood supply",
+            "unit": "V",
+            "min_val": 0.0,
+            "max_val": 30,
+            "limit_val": 0.0,
+            "limit_label": "",
+            "color_hex": "#38bdf8",
+            "step": true
+          },
+          {
+            "key": "shutter_pct",
+            "label": "UV_SH open",
+            "unit": "%",
+            "min_val": 0.0,
+            "max_val": 105,
+            "limit_val": 0.0,
+            "limit_label": "",
+            "color_hex": "#34d399",
+            "step": false
+          }
+        ],
+        "trace_samples": [
+          {
+            "t_ms": 0,
+            "occ_trip": 0,
+            "ksafe_v": 24,
+            "hood_v": 24,
+            "fan_on": 1,
+            "shutter_pct": 100.0
+          },
+          {
+            "t_ms": 5,
+            "occ_trip": 0,
+            "ksafe_v": 24,
+            "hood_v": 24,
+            "fan_on": 1,
+            "shutter_pct": 100.0
+          },
+          {
+            "t_ms": 10,
+            "occ_trip": 0,
+            "ksafe_v": 24,
+            "hood_v": 24,
+            "fan_on": 1,
+            "shutter_pct": 100.0
+          },
+          {
+            "t_ms": 15,
+            "occ_trip": 0,
+            "ksafe_v": 24,
+            "hood_v": 24,
+            "fan_on": 1,
+            "shutter_pct": 100.0
+          },
+          {
+            "t_ms": 19,
+            "occ_trip": 0,
+            "ksafe_v": 24,
+            "hood_v": 24,
+            "fan_on": 1,
+            "shutter_pct": 100.0
+          },
+          {
+            "t_ms": 20,
+            "occ_trip": 1,
+            "ksafe_v": 24,
+            "hood_v": 24,
+            "fan_on": 1,
+            "shutter_pct": 100.0
+          },
+          {
+            "t_ms": 25,
+            "occ_trip": 1,
+            "ksafe_v": 24,
+            "hood_v": 24,
+            "fan_on": 1,
+            "shutter_pct": 100.0
+          },
+          {
+            "t_ms": 30,
+            "occ_trip": 1,
+            "ksafe_v": 24,
+            "hood_v": 24,
+            "fan_on": 1,
+            "shutter_pct": 100.0
+          },
+          {
+            "t_ms": 33,
+            "occ_trip": 1,
+            "ksafe_v": 24,
+            "hood_v": 24,
+            "fan_on": 1,
+            "shutter_pct": 100.0
+          },
+          {
+            "t_ms": 34,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 100.0
+          },
+          {
+            "t_ms": 35,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 99.167
+          },
+          {
+            "t_ms": 40,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 95.0
+          },
+          {
+            "t_ms": 45,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 90.833
+          },
+          {
+            "t_ms": 50,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 86.667
+          },
+          {
+            "t_ms": 55,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 82.5
+          },
+          {
+            "t_ms": 59,
+            "occ_trip": 1,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 79.167
+          },
+          {
+            "t_ms": 60,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 78.333
+          },
+          {
+            "t_ms": 65,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 74.167
+          },
+          {
+            "t_ms": 70,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 70.0
+          },
+          {
+            "t_ms": 75,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 65.833
+          },
+          {
+            "t_ms": 80,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 61.667
+          },
+          {
+            "t_ms": 85,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 57.5
+          },
+          {
+            "t_ms": 90,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 53.333
+          },
+          {
+            "t_ms": 95,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 49.167
+          },
+          {
+            "t_ms": 100,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 45.0
+          },
+          {
+            "t_ms": 105,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 40.833
+          },
+          {
+            "t_ms": 110,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 36.667
+          },
+          {
+            "t_ms": 115,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 32.5
+          },
+          {
+            "t_ms": 120,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 28.333
+          },
+          {
+            "t_ms": 125,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 24.167
+          },
+          {
+            "t_ms": 130,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 20.0
+          },
+          {
+            "t_ms": 135,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 15.833
+          },
+          {
+            "t_ms": 140,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 11.667
+          },
+          {
+            "t_ms": 145,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 7.5
+          },
+          {
+            "t_ms": 150,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 3.333
+          },
+          {
+            "t_ms": 153,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 0.833
+          },
+          {
+            "t_ms": 154,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 0.0
+          },
+          {
+            "t_ms": 155,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 0.0
+          },
+          {
+            "t_ms": 160,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 0.0
+          },
+          {
+            "t_ms": 165,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 0.0
+          },
+          {
+            "t_ms": 170,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 0.0
+          },
+          {
+            "t_ms": 175,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 0.0
+          },
+          {
+            "t_ms": 180,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 0.0
+          },
+          {
+            "t_ms": 185,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 0.0
+          },
+          {
+            "t_ms": 190,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 0.0
+          },
+          {
+            "t_ms": 195,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 0.0
+          },
+          {
+            "t_ms": 200,
+            "occ_trip": 0,
+            "ksafe_v": 0,
+            "hood_v": 0,
+            "fan_on": 1,
+            "shutter_pct": 0.0
+          }
+        ],
+        "step_keys": [
+          "occ_trip",
+          "ksafe_v",
+          "hood_v",
+          "fan_on"
+        ],
+        "events": {
+          "Relay open": 34,
+          "Shutter halfway": 94.0,
+          "Shutter closed": 154
+        }
       }
     ]
   }

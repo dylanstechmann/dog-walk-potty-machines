@@ -2,7 +2,7 @@
 <rect width="1320" height="460" fill="#0b111b"/>
 <rect x="16" y="14" width="1288" height="60" rx="10" fill="#131c2c" stroke="#334155" stroke-width="1.4"/>
 <text x="32" y="39" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="17" font-weight="700">D04 Enclosed Carbon-Pod Booth 1 ms Safety HIL Waveforms (HIL-15 OCC1, HIL-16 LOUV1/Stack, HIL-17 TFUSE1)</text>
-<text x="32" y="60" fill="#f9a8d4" font-family="ui-monospace,monospace" font-size="11">All 17/17 HIL scenarios SIMULATED PASS | Tier B Booth (hardware_status=unmeasured, physical_operation_authorized=false)</text>
+<text x="32" y="60" fill="#f9a8d4" font-family="ui-monospace,monospace" font-size="11">All 22/22 HIL scenarios SIMULATED PASS | Tier B Booth (hardware_status=unmeasured, physical_operation_authorized=false)</text>
 <rect data-role="hil-panel" data-id="HIL-15" x="24" y="92" width="408" height="286" rx="8" fill="#111927" stroke="#334155" stroke-width="1.3"/>
 <text x="36" y="116" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">HIL-15: OCC1 5 kg Entry (t=20 ms)</text>
 <text x="36" y="134" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="9.5">OCC1 -&gt; 14 ms drop (&lt;= 25 ms)</text>

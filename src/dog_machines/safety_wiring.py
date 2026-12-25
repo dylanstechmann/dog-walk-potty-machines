@@ -36,6 +36,11 @@ from dog_machines.sub_bom import validate_all_sub_boms
 
 SAFETY_WIRING_SCHEMA = "dog-walk-potty-machines/safety-wiring-netlist/1"
 
+# Targets shared by the powered netlists and the commercial tunnel simulation.
+STO_DROP_LIMIT_MS = 25
+THERMAL_CUTOFF_LIMIT_C = 40
+OCCUPANCY_TEST_KG = 5
+
 VALID_SAFETY_ROLES: tuple[str, ...] = (
     "power_source",
     "hardware_cutoff",
@@ -93,7 +98,7 @@ def _powered_blueprint(
         {
             "domain_id": "DOM-STO",
             "name": "Zero-Software Hardware STO Safety Chain",
-            "nominal_rating": "Dual-channel NC interlocks -> force-guided safety relay (<= 25 ms target, unmeasured)",
+            "nominal_rating": f"Dual-channel NC interlocks -> force-guided safety relay (<= {STO_DROP_LIMIT_MS} ms target, unmeasured)",
             "safety_isolated": True,
         },
         {
@@ -194,10 +199,10 @@ def _powered_blueprint(
     ]
 
     ctp = [
-        {"test_id": "CTP-01", "title": "Occupancy Interlock Zero-Motion Proof", "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash", "verified_components": ["OCC1", "KSAFE1"], "hardware_status": "unmeasured", "bench_measurements": []},
+        {"test_id": "CTP-01", "title": "Occupancy Interlock Zero-Motion Proof", "target_criteria": f"Wash/gate actuator rail reads 0 V within <= {STO_DROP_LIMIT_MS} ms under {OCCUPANCY_TEST_KG} kg dummy load while MCU commands wash", "verified_components": ["OCC1", "KSAFE1"], "hardware_status": "unmeasured", "bench_measurements": []},
         {"test_id": "CTP-02", "title": "Paw/Tail Pinch & Slat-Gap Gauge Proof", "target_criteria": f"<= {profile['mechanics']['slat_gap_mm']} mm slat gap gauge pass + covered roller apron probe clearance", "verified_components": [extra_interlock[0], actuators[0][0]], "hardware_status": "unmeasured", "bench_measurements": []},
         {"test_id": "CTP-03", "title": "Mains Power-Loss Safe-Stop Proof", "target_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds", "verified_components": ["PSU1", passive_element[0]], "hardware_status": "unmeasured", "bench_measurements": []},
-        {"test_id": "CTP-04", "title": "40 C Thermal Cutoff & Splash Barrier Proof", "target_criteria": "Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay", "verified_components": ["TFUSE1", actuators[-1][0]], "hardware_status": "unmeasured", "bench_measurements": []},
+        {"test_id": "CTP-04", "title": "40 C Thermal Cutoff & Splash Barrier Proof", "target_criteria": f"Series thermal fuse trips <= {THERMAL_CUTOFF_LIMIT_C} C on forced heater fault; zero liquid ingress into PSU bay", "verified_components": ["TFUSE1", actuators[-1][0]], "hardware_status": "unmeasured", "bench_measurements": []},
         {"test_id": "CTP-05", "title": "Negative-Pressure Odor Capture Proof", "target_criteria": f"Inward smoke-tracer draw into carbon plenum at rated {profile['odor_and_hygiene']['negative_pressure_fan_cfm']:.0f} CFM target", "verified_components": ["FAN1"], "hardware_status": "unmeasured", "bench_measurements": []},
         {"test_id": "CTP-06", "title": "Tip/Slide & Anchor Structural Load Proof", "target_criteria": f"Static 1.5x max dog load ({profile['canine_envelope']['max_dog_mass_kg'] * 1.5:.1f} kg) with < 3 deg tilt ({profile['safety_architecture']['anchoring_method']})", "verified_components": [passive_element[0]], "hardware_status": "unmeasured", "bench_measurements": []},
     ]

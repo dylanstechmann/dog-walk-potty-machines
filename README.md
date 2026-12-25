@@ -17,7 +17,7 @@ Six parametric indoor dog walk, odor-controlled potty, and washdown machine conc
 | **D05** | Zero-Electronics Passive Gravity-Slat Unit | Track 2 (`0 W`) / **Tier A** | PASS (`680 mm`) | `1480 × 680 × 900 mm` (`1.01 m²`) | `0.00 kg` | Medium (`0 CFM`, foot-pedal rotary trapdoor + charcoal bin) | Small, Medium, Large | [`d05_passive_gravity_slat.scad`](cad/machines/d05_passive_gravity_slat.scad) | [PNG](renders/d05.png) |
 | **D06** | Commercial Multi-Dog Washdown Tunnel | Commercial / **Tier C** | FAIL (`940 mm`) | `2100 × 940 × 1340 mm` (`1.97 m²`) | `4.20 kg` | High (`120 CFM`, plumbed hot flush + macerator) | Small, Medium, Large (`<= 65 kg`) | [`d06_commercial_tunnel.scad`](cad/machines/d06_commercial_tunnel.scad) | [PNG](renders/d06.png) |
 
-See the full published gate rules and side-by-side comparison in [`docs/HOME_FIT.md`](docs/HOME_FIT.md), technical pipeline details in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), canine mechanical safety & odor-control notes in [`docs/SAFETY_AND_ODOR_DESIGN.md`](docs/SAFETY_AND_ODOR_DESIGN.md), zero-software hardware safety schematics & sub-BOMs in [`docs/SAFETY_SCHEMATICS_AND_SUB_BOMS.md`](docs/SAFETY_SCHEMATICS_AND_SUB_BOMS.md), all five residential (`D01`–`D05`) 2D CNC/laser DXF packs in [`docs/D02_D05_ENGINEERING_PACKS.md`](docs/D02_D05_ENGINEERING_PACKS.md), closed-form bench-prototype packages in [`docs/D01_BENCH_PROTOTYPE.md`](docs/D01_BENCH_PROTOTYPE.md), [`docs/D02_BENCH_PROTOTYPE.md`](docs/D02_BENCH_PROTOTYPE.md), [`docs/D03_BENCH_PROTOTYPE.md`](docs/D03_BENCH_PROTOTYPE.md), [`docs/D04_BENCH_PROTOTYPE.md`](docs/D04_BENCH_PROTOTYPE.md) & [`docs/D05_BENCH_PROTOTYPE.md`](docs/D05_BENCH_PROTOTYPE.md), the zero-live-dog qualification kit in [`docs/CTP_BENCH_TEST_RIG.md`](docs/CTP_BENCH_TEST_RIG.md), and the `17`-scenario `1 ms` safety HIL verifier in [`docs/SAFETY_HIL_VERIFICATION.md`](docs/SAFETY_HIL_VERIFICATION.md).
+See the full published gate rules and side-by-side comparison in [`docs/HOME_FIT.md`](docs/HOME_FIT.md), technical pipeline details in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), canine mechanical safety & odor-control notes in [`docs/SAFETY_AND_ODOR_DESIGN.md`](docs/SAFETY_AND_ODOR_DESIGN.md), zero-software hardware safety schematics & sub-BOMs in [`docs/SAFETY_SCHEMATICS_AND_SUB_BOMS.md`](docs/SAFETY_SCHEMATICS_AND_SUB_BOMS.md), all five residential (`D01`–`D05`) 2D CNC/laser DXF packs in [`docs/D02_D05_ENGINEERING_PACKS.md`](docs/D02_D05_ENGINEERING_PACKS.md), closed-form bench-prototype packages in [`docs/D01_BENCH_PROTOTYPE.md`](docs/D01_BENCH_PROTOTYPE.md), [`docs/D02_BENCH_PROTOTYPE.md`](docs/D02_BENCH_PROTOTYPE.md), [`docs/D03_BENCH_PROTOTYPE.md`](docs/D03_BENCH_PROTOTYPE.md), [`docs/D04_BENCH_PROTOTYPE.md`](docs/D04_BENCH_PROTOTYPE.md) & [`docs/D05_BENCH_PROTOTYPE.md`](docs/D05_BENCH_PROTOTYPE.md), the zero-live-dog qualification kit in [`docs/CTP_BENCH_TEST_RIG.md`](docs/CTP_BENCH_TEST_RIG.md), and the `22`-scenario `1 ms` safety HIL verifier in [`docs/SAFETY_HIL_VERIFICATION.md`](docs/SAFETY_HIL_VERIFICATION.md).
 
 ## Engineering Packs, Safety Schematics & Sub-BOMs (Wave 2)
 
@@ -126,7 +126,25 @@ See the full published gate rules and side-by-side comparison in [`docs/HOME_FIT
 
 ![D04 Enclosed Carbon-Pod Booth 1 ms Safety HIL Waveforms](docs/manuals/d04_hil_timing_diagram.svg)
 
-## Interactive Godot 4.7.2 Simulator (Waves 4, 7, 8, 9 & 10)
+## D06 commercial tunnel fault playback (Wave 11)
+
+Press **6** then **H** to inspect the commercial tunnel. The console now covers all six concepts. Use **Browse by machine** to switch concepts without leaving playback. Pick a case and use **Pause at an event** to compare the inputs, electrical cutoff and mechanical response.
+
+| Case | Simulated fault | What to look for |
+|---|---|---|
+| HIL-18 | Occupancy with the wash command stuck on | The pad trips while the macerator and rinse supplies are energized. Both drop out while the fan stays on. |
+| HIL-19 | Conveyor pull cord | The conveyor drive stays off after the cord is released. |
+| HIL-20 | Mains loss | The fan and hood lose power together. The shutter continues moving. |
+| HIL-21 | Heater short | The thermal cutoff isolates the rinse and hood branch while the upstream relay stays closed. |
+| HIL-22 | Entry light curtain | The curtain alone trips the relay while both floor pads are clear. |
+
+In **HIL-22**, select **Relay open** at `34 ms`, **Shutter halfway** at `94 ms` and **Shutter closed** at `154 ms`. The fault starts at `20 ms`. The blue strip indicates hood power and the teal blades show the assumed `120 ms` shutter travel. The [simulated waveforms and assumptions](docs/SAFETY_HIL_VERIFICATION.md#reading-the-commercial-tunnel-traces) describe the distinction between the relay target and shutter travel.
+
+![D06 HIL-22 at 94 ms with hood power off and the shutter halfway closed](renders/godot_d06_hil_shutter.png)
+
+D06 remains a Tier C commercial concept. These agent-run simulations provide no physical qualification, UV exposure assessment or authorization for operation. Hardware remains unmeasured.
+
+## Interactive Godot 4.7.2 Simulator
 
 Open [`godot/project.godot`](godot/project.godot) in **Godot 4.7+** and press **F5** (compiled `.glb` models from OpenSCAD—including all six `D01`–`D06` machines, `ctp_test_rig.glb`, and `printable_stls_kit.glb`—are tracked in `godot/assets/models/` and loaded directly at runtime via `GLTFDocument`, so the project works immediately after `git clone` with zero pre-cached `.godot/` files).
 
@@ -140,7 +158,7 @@ Open [`godot/project.godot`](godot/project.godot) in **Godot 4.7+** and press **
 
 **Interactive Controls & Simulator Features:**
 - **Keys `1`–`6` / Left Panel:** Switch between `D01`–`D06`; press **`Tab`** (or click **Showroom (Tab)**) to compare all six OpenSCAD assemblies side by side.
-- **Interactive Safety HIL Waveform & Fault-Injection Console (`H`, `[` / `]`, `Space`):** Inspect and scrub all `17` deterministic `1 ms` safety HIL scenarios (`HIL-01`–`HIL-17`) across `D01`, `D02`, `D03`, `D04`, and `D05` on a live native `_draw()` multi-channel oscilloscope (`HILConsolePanel`), with Play/Pause (`Space`), scenario stepping (`[` / `]`), automatic 3D machine switching, fault-orange subsystem highlighting, and live synchronized 3D kinematics (`HIL-10` `D03` `0° -> +88°` damped fold, `HIL-13` `D01` `90° -> 0°` torsion-spring rotary drum close, and `HIL-16` `D04` rooftop `LOUV1` fail-open butterfly damper `10° -> +85°`; `Esc` exits cleanly).
+- **Safety HIL Console (`H`):** Open the selected machine’s simulated fault cases. Choose a machine and case, step with `[` / `]`, scrub the graph or toggle playback with `Space`. The 22 traces include the D03 fold (`HIL-10`), D01 drum return (`HIL-13`), D04 rooftop damper (`HIL-16`) and D06 shutter (`HIL-20` and `HIL-22`). Press `Esc` to return to the previous machine.
 - **Interactive Build Guide (`B`, `[` / `]`):** Step progressively through all `5/5` residential machines — `D01` (Stages `1–7`), `D02` (Stages `1–8`), `D03` (Stages `1–7`), `D04` (Stages `1–7`), and `D05` (Stages `1–7`) — with cyan-highlighted active subassemblies, auto-X-ray chassis for under-deck assembly stages, solid completed assemblies, translucent blueprint-ghosted upcoming parts, and synced `FJ-*` torques, `TS-*` tolerances, DXFs, STLs, and numbered shop steps (`Esc` exits cleanly).
 - **Interactive `D03` Fold / Stow Deck (`F`):** On compact wall-mount `D03`, toggle **Fold / Stow Deck (`F`)** to fold the hinged `726 mm` slat deck and front feet smoothly `+88°` upright (with live kinematic outboard `STRUT1` gas struts, `280 mm` upper cabinet depth / `757 mm` folded base vs `1280 mm` deployed, automatically locking Exploded View while stowed) while retracting the telescoping splash wings and engaging the live `STOW1` Hardware-STO lockout (`0 W` actuators, continuous `24 W` standby+blower).
 - **Interactive Desktop-FDM Printable Kit (`P`):** Inspect all `20` desktop-FDM parts (`D01` violet-indigo, `D02` sky-cyan, `D03` emerald, `D04` rose-magenta, `D05` amber) in `printable_stls_kit.glb` seated at `Z = 0` on a `4 × 5` platter inside a live `250 × 210 × 210 mm` build-volume wireframe cage; click any part to highlight it, slide the FDM envelope around it, and view material, print profile, `0` degenerate triangles, and FDM-vs-CNC fit notes.

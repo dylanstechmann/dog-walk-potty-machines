@@ -1,4 +1,4 @@
-"""Unit tests for deterministic 1 ms safety-state & fault-injection HIL verifier (D02, D03 & D05)."""
+"""Unit tests for deterministic 1 ms safety-state & fault-injection HIL verifier (D01–D06)."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from dog_machines.safety_hil import (
     render_d01_hil_timing_svg,
     render_d03_hil_timing_svg,
     render_d04_hil_timing_svg,
+    render_d06_hil_timing_svg,
     render_hil_timing_svg,
     run_all_hil_scenarios,
     validate_hil_report,
@@ -71,17 +72,17 @@ def _check_svg_no_overlap(svg_text: str) -> int:
 
 
 class TestSafetyHil(unittest.TestCase):
-    def test_tracked_hil_report_and_timing_svgs_pass_all_14_scenarios(self) -> None:
+    def test_tracked_hil_report_and_timing_svgs_pass_all_scenarios(self) -> None:
         report = validate_tracked_hil_report(REPO_ROOT)
         self.assertEqual(report["schema"], SAFETY_HIL_SCHEMA)
         self.assertEqual(report["hardware_status"], "unmeasured")
         self.assertEqual(report["bench_measurements"], [])
-        self.assertEqual(report["scenario_count"], 17)
-        self.assertEqual(report["passed_count"], 17)
-        self.assertEqual(report["overall_simulation_verdict"], "ALL_17_SIMULATED_PASS")
+        self.assertEqual(report["scenario_count"], 22)
+        self.assertEqual(report["passed_count"], 22)
+        self.assertEqual(report["overall_simulation_verdict"], "ALL_22_SIMULATED_PASS")
         self.assertEqual(tuple(s["scenario_id"] for s in report["scenarios"]), EXPECTED_HIL_SCENARIO_IDS)
 
-        # Every one of the 14 HIL scenarios must provide >= 8 waveform trace_samples for Godot HIL Console
+        # Every HIL scenario must provide >= 8 waveform trace_samples for Godot HIL Console
         for sc in report["scenarios"]:
             self.assertGreaterEqual(
                 len(sc.get("trace_samples", [])),
@@ -119,6 +120,13 @@ class TestSafetyHil(unittest.TestCase):
         self.assertIn('data-channel="co2_rise_ppm"', d04_svg_txt)
         self.assertIn("85 deg Open", d04_svg_txt)
         self.assertGreaterEqual(d04_svg_txt.count("<polyline"), 4)
+
+        d06_svg = (REPO_ROOT / report["d06_timing_svg_path"]).read_text(encoding="utf-8")
+        self.assertEqual(_check_svg_no_overlap(d06_svg), 5)
+        self.assertEqual(d06_svg, render_d06_hil_timing_svg(report))
+        self.assertEqual(d06_svg.count('data-channel="shutter_pct"'), 2)
+        self.assertIn("Closed in 134 ms", d06_svg)
+        self.assertIn("Closed in 120 ms", d06_svg)
 
         # Review Important #2 & #4 + Wave 7A Minor #9: t=0 anchor, inclusive 14.0 ms STO drop, HIL-03 dual regimes, D03 HIL-09..11
         by_id = {s["scenario_id"]: s for s in report["scenarios"]}
@@ -329,6 +337,13 @@ class TestSafetyHil(unittest.TestCase):
             lambda d: d["scenarios"][4]["measured_sim_metrics"].__setitem__("blocked_wash_power_w", 152.0),
             lambda d: d["scenarios"][4]["measured_sim_metrics"].__setitem__("sump_odor_5s_ppm", 18.0),
             lambda d: d["scenarios"][5]["measured_sim_metrics"].__setitem__("post_exit_wash_power_w", 152.0),
+            # D06 rejects inconsistent metrics, links and playback values even with a PASS flag.
+            lambda d: d["scenarios"][17]["measured_sim_metrics"].__setitem__("sto_drop_time_ms", 26),
+            lambda d: d["scenarios"][18]["trace_samples"][-1].__setitem__("conv_v", False),
+            lambda d: d["scenarios"][19]["trace_samples"][-1].__setitem__("shutter_pct", 100),
+            lambda d: d["scenarios"][20]["measured_sim_metrics"].__setitem__("thermal_cutoff_trip_c", 42.0),
+            lambda d: d["scenarios"][21]["trace_samples"].pop(1),
+            lambda d: d["scenarios"][21].__setitem__("fmea_ref", "FMEA-D06-01"),
             # D03 HIL-09..11 tamper checks:
             lambda d: d["scenarios"][8]["measured_sim_metrics"].__setitem__("sto_drop_time_ms", 42.0),
             lambda d: d["scenarios"][9]["measured_sim_metrics"].__setitem__("peak_fold_rate_deg_s", 75.0),

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Graphical smoke test & showcase screenshot capture script for Godot 4.7.2 (xvfb-run + opengl3).
-## Saves 14 showcase screenshots into ../renders/:
+## Saves 15 showcase screenshots into ../renders/:
 ## 1. godot_showroom.png        — 6-Machine Interactive Showroom with articulated dogs
 ## 2. godot_d02_walk.png        — D02 Flagship active walk + articulated dog + cyan airflow + sparklines
 ## 3. godot_d02_exploded.png    — D02 Exploded + X-Ray cutaway + warm-rinse spray droplets
@@ -15,6 +15,7 @@ extends SceneTree
 ## 12. godot_hil_console.png    — Live Safety HIL Waveform Console (HIL-10 D03 STOW1 + mid-fold 3D playback)
 ## 13. godot_d04_build_guide.png — D04 Interactive Build Guide (Stage 5/7 rooftop HEPA+carbon turret & LOUV1)
 ## 14. godot_d04_hil_louver.png — Live Safety HIL Waveform Console (HIL-16 D04 AC/Fan Loss + LOUV1 open +85 deg)
+## 15. godot_d06_hil_shutter.png — D06 curtain trip mid-travel with the hood supply off
 
 var _main: Node = null
 var _frame: int = 0
@@ -192,7 +193,15 @@ func _process(_dt: float) -> bool:
 		_main._sync_hud()
 	elif _frame == 114:
 		_save_shot("godot_d04_hil_louver.png")
-		print("GODOT CAPTURE VIEWS PASS: saved 14 showcase screenshots.")
+
+	# Shot 15: D06 curtain trip. At 94 ms the hood supply is off and UV_SH is halfway closed.
+	elif _frame == 116:
+		_main.select_hil_scenario(21, true)
+		_main.set_hil_progress(0.47)
+		_main._sync_hud()
+	elif _frame == 122:
+		_save_shot("godot_d06_hil_shutter.png")
+		print("GODOT CAPTURE VIEWS PASS: saved 15 showcase screenshots.")
 		quit(0)
 
 	return false

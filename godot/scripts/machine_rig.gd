@@ -49,6 +49,9 @@ var _orig_part_mats: Dictionary = {}  # part_name -> Dictionary(MeshInstance3D -
 var _envelope_box: MeshInstance3D = null
 var _tier_plaque: Label3D = null
 var _d03_struts: Array[MeshInstance3D] = []
+var _d06_shutter: Node3D = null
+var _d06_leaves: Array[MeshInstance3D] = []
+var _d06_supply_indicator: StandardMaterial3D = null
 var _d04_louver_root: Node3D = null
 var _d04_louver_blades: Array[Node3D] = []
 
@@ -109,6 +112,7 @@ func load_machine(data: Dictionary, envelopes: Dictionary) -> bool:
 	_cache_part_materials()
 	_build_d03_struts()
 	_build_d04_louver()
+	_build_d06_shutter()
 	_build_envelope_wireframe()
 	_build_tier_plaque()
 	set_dog_size(current_dog_size_id)
@@ -137,6 +141,10 @@ func _clear_existing() -> void:
 		_d04_louver_root.queue_free()
 		_d04_louver_root = null
 	_d04_louver_blades.clear()
+	# UV_SH is freed with its parent in the GLB subtree.
+	_d06_shutter = null
+	_d06_leaves.clear()
+	_d06_supply_indicator = null
 	_louver_angle_deg = 10.0
 	_hil_louver_deg = -1.0
 	_parts.clear()
@@ -174,6 +182,7 @@ func set_hil_highlight_parts(enabled: bool, parts: Array) -> void:
 		if _parts.has("dog_proxy"):
 			(_parts["dog_proxy"] as Node3D).visible = false
 	else:
+		set_hil_shutter(0.0, false)
 		_hil_gate_deg = -1.0
 		_gate_angle = 0.0
 		_hil_louver_deg = -1.0
@@ -313,6 +322,78 @@ func _update_d03_struts() -> void:
 			var side_z := side_x.cross(up_axis).normalized()
 			strut.transform = Transform3D(Basis(side_x, up_axis, side_z), (p_cab + p_deck) * 0.5)
 			strut.scale = Vector3(1.0, dist, 1.0)
+
+
+func _build_d06_shutter() -> void:
+	if machine_data.get("machine_id") != "d06" or not _parts.has("wash_bar"):
+		return
+	# The 96 x 680 mm hood underside is at CAD Z=1028 mm. Its parent wash_bar
+	# pivots at Z=232 mm. Keep the illustrative overlay local to this part.
+	_d06_shutter = Node3D.new()
+	_d06_shutter.name = "UV_SH"
+	_d06_shutter.position = Vector3(0.0, 0.796, 0.0)
+	_parts["wash_bar"].add_child(_d06_shutter)
+	_d06_shutter.visible = false
+
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color(0.17, 0.24, 0.31)
+	steel.metallic = 0.5
+	steel.emission_enabled = true
+	steel.emission = Color(0.12, 0.17, 0.22)
+	var blade := StandardMaterial3D.new()
+	blade.albedo_color = Color(0.09, 0.64, 0.57)
+	blade.metallic = 0.25
+	blade.emission_enabled = true
+	blade.emission = Color(0.05, 0.68, 0.55)
+	blade.emission_energy_multiplier = 0.65
+	var edge := StandardMaterial3D.new()
+	edge.albedo_color = Color(0.68, 0.92, 0.84)
+	edge.emission_enabled = true
+	edge.emission = Color(0.32, 0.87, 0.77)
+
+	# The central strip indicates electrical state only. There is no light source.
+	_d06_supply_indicator = StandardMaterial3D.new()
+	_d06_supply_indicator.albedo_color = Color(0.20, 0.27, 0.36)
+	_d06_supply_indicator.emission = Color(0.12, 0.62, 1.0)
+	_shutter_box(_d06_shutter, Vector3(0.094, 0.004, 0.660), Vector3(0, -0.002, 0), steel)
+	_shutter_box(_d06_shutter, Vector3(0.025, 0.004, 0.630), Vector3(0, -0.006, 0), _d06_supply_indicator)
+	for side in [-1.0, 1.0]:
+		# Transverse guides support the two translating leaves at both ends.
+		var guide := _shutter_box(_d06_shutter, Vector3(0.204, 0.028, 0.018), Vector3(0, -0.014, side * 0.339), steel)
+		_shutter_box(guide, Vector3(0.178, 0.002, 0.004), Vector3(0, -0.015, 0), edge)
+		_shutter_box(_d06_shutter, Vector3(0.008, 0.018, 0.660), Vector3(side * 0.100, -0.009, 0), steel)
+		var leaf := _shutter_box(_d06_shutter, Vector3(0.048, 0.008, 0.660), Vector3(0, -0.015, 0), blade)
+		_shutter_box(leaf, Vector3(0.004, 0.002, 0.656), Vector3(-side * 0.020, -0.005, 0), edge)
+		for end_sign in [-1.0, 1.0]:
+			var runner := _shutter_box(leaf, Vector3(0.022, 0.012, 0.030), Vector3(0, -0.010, end_sign * 0.313), steel)
+			_shutter_box(runner, Vector3(0.010, 0.002, 0.014), Vector3(0, -0.007, 0), edge)
+		_d06_leaves.append(leaf)
+
+
+func _shutter_box(parent: Node3D, dimensions: Vector3, at: Vector3, mat: Material) -> MeshInstance3D:
+	var piece := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = dimensions
+	piece.mesh = box
+	piece.position = at
+	piece.material_override = mat
+	parent.add_child(piece)
+	return piece
+
+
+func hil_shutter_visible() -> bool:
+	return _d06_shutter != null and _d06_shutter.visible
+
+
+func set_hil_shutter(open_pct: float, powered: bool) -> void:
+	if _d06_shutter == null:
+		return
+	_d06_shutter.visible = _hil_active
+	if _d06_supply_indicator.emission_enabled != powered:
+		_d06_supply_indicator.emission_enabled = powered
+	var offset := 0.024 + 0.048 * clampf(open_pct * 0.01, 0.0, 1.0)
+	_d06_leaves[0].position.x = -offset
+	_d06_leaves[1].position.x = offset
 
 
 func _build_d04_louver() -> void:
