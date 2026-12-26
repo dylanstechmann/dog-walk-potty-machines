@@ -160,6 +160,10 @@ func _connect_hud() -> void:
 		inspected_fixture_name = ""
 		_sync_gauge_view()
 	)
+	_hud.rig_zone_selected.connect(func(mode: String):
+		_test_rig.set_zone_mode(mode)
+		_sync_gauge_view()
+	)
 	_hud.build_guide_toggled.connect(func(on: bool): set_build_guide_mode(on, false))
 	_hud.build_guide_stepped.connect(func(delta: int): step_build_guide_stage(delta))
 	_hud.build_guide_machine_selected.connect(func(mid: String): select_machine(mid, false))
@@ -859,7 +863,7 @@ func _sync_inspector_hud() -> void:
 	elif test_rig_mode:
 		var rig_meta: Dictionary = catalog.get("ctp_test_rig", {})
 		var finfo: Dictionary = _test_rig.get_fixture_info(inspected_fixture_name)
-		_hud.update_inspector_fixture(finfo, rig_meta, _test_rig.host_id(), _test_rig.pose, _test_rig.protocol_index, _test_rig.opening)
+		_hud.update_inspector_fixture(finfo, rig_meta, _test_rig.host_id(), _test_rig.pose, _test_rig.protocol_index, _test_rig.opening, _test_rig.zone_mode)
 	else:
 		var mdata: Dictionary = machines_by_id.get(active_machine_id, {})
 		var insp_map: Dictionary = mdata.get("part_inspector", {})

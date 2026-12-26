@@ -29,6 +29,10 @@ extends SceneTree
 ## 25. godot_d02_guard_post.png — integral rod overlaps guard and post
 ## 26. godot_d02_guard_flip.png — same opening with the gauge reversed
 ## 27. godot_d02_guard_edge.png — reversed rod beyond the guard end
+## 28. godot_d02_ctp_apron.png — D02 front roller apron 6.0 mm solid overlap & Ø12 mm probe zone
+## 29. godot_d01_ctp_grate.png — D01 stationary rear relief grate 3D-vs-DXF & drum clearance
+## 30. godot_d05_ctp_fixtures.png — D05 pedal adapter vs -Y birch cheek 3.0 mm gap & crank conflict
+## 31. godot_d03_hil_events.png — HIL-10 D03 residential event jump (Fold halfway · 4.2 s) & step-hold waveform
 var _main: Node = null
 var _frame: int = 0
 var _renders_dir: String = ""
@@ -268,7 +272,32 @@ func _process(_dt: float) -> bool:
 		_main._reset_camera(true)
 	elif _frame == 200:
 		_save_shot("godot_d02_guard_edge.png")
-		print("GODOT CAPTURE VIEWS PASS: saved 27 showcase screenshots.")
+		# Shot 28: Wave 18 D02 front roller apron 6.0 mm solid overlap + Ø12 mm probe zone
+		_main._hud._rig_zone_buttons["apron"].pressed.emit()
+		_main._reset_camera(true)
+	elif _frame == 206:
+		_save_shot("godot_d02_ctp_apron.png")
+		# Shot 29: Wave 18 D01 stationary rear relief grate (3D vs DXF slots, drum clearance, 5.0 mm plenum overlap)
+		_main.set_test_rig_mode(true, "d01_overlay", true)
+		_main._hud._rig_protocol_buttons[1].pressed.emit()
+		_main._hud._rig_zone_buttons["grate"].pressed.emit()
+		_main._reset_camera(true)
+	elif _frame == 212:
+		_save_shot("godot_d01_ctp_grate.png")
+		# Shot 30: Wave 18 D05 pedal_abuse_load_adapter vs -Y birch cheek & crank arm
+		_main.set_test_rig_mode(true, "d05_overlay", true)
+		_main._hud._rig_fixture_buttons["pedal_abuse_load_adapter"].pressed.emit()
+		_main._reset_camera(true)
+	elif _frame == 218:
+		_save_shot("godot_d05_ctp_fixtures.png")
+		# Shot 31: Wave 18 residential HIL-10 (D03) event-jump parity ("Fold halfway · 4.2 s") + step-hold waveform
+		_main.set_test_rig_mode(false, "standalone", true)
+		_main.set_hil_console_mode(true, 9, true)
+		_main._hud._hil_events[9].get_node("Fold halfway").pressed.emit()
+		_main._sync_hud()
+	elif _frame == 224:
+		_save_shot("godot_d03_hil_events.png")
+		print("GODOT CAPTURE VIEWS PASS: saved 31 showcase screenshots.")
 		quit(0)
 
 	return false

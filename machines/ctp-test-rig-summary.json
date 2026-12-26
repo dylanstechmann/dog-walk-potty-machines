@@ -513,6 +513,229 @@
             ]
           }
         ]
+      },
+      "roller_aprons": {
+        "probe_diameter_mm": 12.0,
+        "rear": {
+          "slat_edge_x_mm": -166.25,
+          "slat_top_z_mm": 220.0,
+          "roller_x_mm": [
+            -215.0,
+            -147.0
+          ],
+          "roller_z_mm": [
+            145.0,
+            213.0
+          ],
+          "roller_diameter_mm": 68.0,
+          "exposed_roller_x_mm": 48.75,
+          "nearest_obstacle": {
+            "part": "frame",
+            "label": "Exit paw-rinse grate lip",
+            "x_mm": [
+              -286.0,
+              -244.0
+            ],
+            "z_mm": [
+              208.0,
+              220.0
+            ]
+          },
+          "slat_to_obstacle_gap_mm": 77.75,
+          "roller_to_obstacle_gap_mm": 29.0,
+          "wash_bar_to_roller_gap_mm": 21.0,
+          "solid_overlap_mm": 0.0,
+          "admits_12mm_probe": true,
+          "status": "exposed_roller_admits_probe"
+        },
+        "front": {
+          "slat_edge_x_mm": 586.25,
+          "slat_top_z_mm": 233.521,
+          "roller_x_mm": [
+            567.0,
+            635.0
+          ],
+          "roller_z_mm": [
+            145.0,
+            213.0
+          ],
+          "roller_diameter_mm": 68.0,
+          "exposed_roller_x_mm": 48.75,
+          "nearest_obstacle": {
+            "part": "frame",
+            "label": "Front entry ramp",
+            "x_mm": [
+              665.0,
+              765.0
+            ],
+            "z_mm": [
+              18.0,
+              216.0
+            ]
+          },
+          "slat_to_obstacle_gap_mm": 78.75,
+          "roller_to_obstacle_gap_mm": 30.0,
+          "wash_bar_to_roller_gap_mm": null,
+          "solid_overlap_mm": 0.0,
+          "admits_12mm_probe": true,
+          "status": "exposed_roller_admits_probe"
+        },
+        "has_solid_overlap": false,
+        "apron_probe_verified": false
+      },
+      "relief_grate": {
+        "present": true,
+        "dxf_plate_id": "d01_rear_potty_relief_grate",
+        "grate_x_mm": [
+          -620.0,
+          -300.0
+        ],
+        "grate_y_mm": [
+          -274.0,
+          274.0
+        ],
+        "grate_z_mm": [
+          208.0,
+          220.0
+        ],
+        "grate_thickness_mm": 12.0,
+        "dxf_thickness_mm": 3.0,
+        "slot_count": 6,
+        "slot_rectangles_mm": [
+          [
+            -597.147,
+            -256.0,
+            -569.52,
+            256.0
+          ],
+          [
+            -547.813,
+            -256.0,
+            -520.187,
+            256.0
+          ],
+          [
+            -498.48,
+            -256.0,
+            -470.853,
+            256.0
+          ],
+          [
+            -449.147,
+            -256.0,
+            -421.52,
+            256.0
+          ],
+          [
+            -399.813,
+            -256.0,
+            -372.187,
+            256.0
+          ],
+          [
+            -350.48,
+            -256.0,
+            -322.853,
+            256.0
+          ]
+        ],
+        "slot_width_x_mm": 27.627,
+        "slot_span_y_mm": 512.0,
+        "dxf_slot_count": 6,
+        "dxf_slot_width_x_mm": 24.0,
+        "dxf_slot_span_y_mm": 484.0,
+        "width_delta_vs_dxf_mm": 3.627,
+        "span_delta_vs_dxf_mm": 28.0,
+        "plenum_overlap_x_mm": 5.0,
+        "drum_core_z_max_mm": 174.684,
+        "drum_flange_z_max_mm": 187.803,
+        "gate_overall_z_max_mm": 187.803,
+        "clearance_to_drum_core_mm": 33.316,
+        "clearance_to_drum_flange_mm": 20.197,
+        "admits_4mm_blade": true,
+        "admits_12mm_rod": true,
+        "grate_access_verified": false
+      },
+      "fixture_fits": {
+        "timer_clamp": {
+          "fixture_geometry": {
+            "collar_height_mm": 95.0,
+            "outer_width_mm": 56.0,
+            "jaw_width_mm": 32.0,
+            "wall_thickness_mm": 12.0,
+            "throat_width_mm": 8.0
+          },
+          "candidates": [
+            {
+              "location": "Front arch stanchion",
+              "x_mm": 690.0,
+              "section_mm": [
+                30.0,
+                30.0
+              ],
+              "clear_span_z_mm": 527.0,
+              "shim_needed_mm": 2.0,
+              "guard_gap_mm": 900.0,
+              "fits_section": true,
+              "fits_height": true,
+              "clears_guard_wall": true,
+              "end_thread_required": true
+            },
+            {
+              "location": "Rear guide-rail post",
+              "x_mm": -250.0,
+              "section_mm": [
+                28.0,
+                28.0
+              ],
+              "clear_span_z_mm": 527.0,
+              "shim_needed_mm": 4.0,
+              "guard_gap_mm": 0.0,
+              "fits_section": true,
+              "fits_height": true,
+              "clears_guard_wall": false,
+              "end_thread_required": true
+            }
+          ],
+          "status": "conditional_shim_and_end_thread",
+          "summary": "Front 30.0 mm stanchion needs a 2.0 mm shim (kit only lists a 4.0 mm D02 shim); rear 28.0 mm post matches the 4.0 mm shim only with the rear splash guard removed; 8.0 mm throat requires end-threading before upper rail assembly.",
+          "clamp_fit_verified": false
+        },
+        "pedal_adapter": {
+          "applicable": false,
+          "status": "not_assigned",
+          "summary": "Assigned only to D05 (0 W mechanical foot-pedal lockout).",
+          "pedal_fit_verified": false
+        },
+        "plenum_shroud": {
+          "fixture_geometry": {
+            "outer_x_mm": 256.0,
+            "outer_y_mm": 256.0,
+            "aperture_x_mm": 220.0,
+            "aperture_y_mm": 220.0,
+            "height_mm": 170.0
+          },
+          "port_face": "-X",
+          "port_diameter_mm": 180.0,
+          "aperture_margin_mm": 40.0,
+          "plenum_face_mm": [
+            320.0,
+            260.0
+          ],
+          "flange_overhang_mm": [
+            0.0,
+            0.0
+          ],
+          "top_overhang_x_mm": 0.0,
+          "rear_wall_gap_mm": null,
+          "guard_intersects_plenum": true,
+          "guard_overlap_z_mm": 170.0,
+          "bulkhead_obstructs_port": false,
+          "louv1_conflict": false,
+          "status": "aperture_clears_guard_overlap_in_cad",
+          "summary": "\u00d8180 mm port fits inside the 220 mm shroud aperture (+40 mm), but the rear polycarbonate splash guard (X = -690..-680 mm) slices 170 mm vertically through the carbon plenum housing in CAD.",
+          "shroud_fit_verified": false
+        }
       }
     },
     "d02": {
@@ -1121,6 +1344,176 @@
             ]
           }
         ]
+      },
+      "roller_aprons": {
+        "probe_diameter_mm": 12.0,
+        "rear": {
+          "slat_edge_x_mm": -484.5,
+          "slat_top_z_mm": 260.0,
+          "roller_x_mm": [
+            -530.0,
+            -458.0
+          ],
+          "roller_z_mm": [
+            181.0,
+            253.0
+          ],
+          "roller_diameter_mm": 72.0,
+          "exposed_roller_x_mm": 45.5,
+          "nearest_obstacle": {
+            "part": "frame",
+            "label": "Carbon plenum housing",
+            "x_mm": [
+              -646.0,
+              -540.0
+            ],
+            "z_mm": [
+              24.0,
+              420.0
+            ]
+          },
+          "slat_to_obstacle_gap_mm": 55.5,
+          "roller_to_obstacle_gap_mm": 10.0,
+          "wash_bar_to_roller_gap_mm": null,
+          "solid_overlap_mm": 0.0,
+          "admits_12mm_probe": true,
+          "status": "exposed_roller_admits_probe"
+        },
+        "front": {
+          "slat_edge_x_mm": 614.5,
+          "slat_top_z_mm": 260.0,
+          "roller_x_mm": [
+            588.0,
+            660.0
+          ],
+          "roller_z_mm": [
+            181.0,
+            253.0
+          ],
+          "roller_diameter_mm": 72.0,
+          "exposed_roller_x_mm": 45.5,
+          "nearest_obstacle": {
+            "part": "frame",
+            "label": "Front anti-pinch roller apron",
+            "x_mm": [
+              654.0,
+              690.0
+            ],
+            "z_mm": [
+              36.0,
+              260.0
+            ]
+          },
+          "slat_to_obstacle_gap_mm": 39.5,
+          "roller_to_obstacle_gap_mm": -6.0,
+          "wash_bar_to_roller_gap_mm": null,
+          "solid_overlap_mm": 6.0,
+          "admits_12mm_probe": true,
+          "status": "solid_overlap_and_open_top"
+        },
+        "has_solid_overlap": true,
+        "apron_probe_verified": false
+      },
+      "relief_grate": {
+        "present": false,
+        "reason": "Uses continuous perforated drainage belt instead of a stationary rear relief grate.",
+        "grate_access_verified": false
+      },
+      "fixture_fits": {
+        "timer_clamp": {
+          "fixture_geometry": {
+            "collar_height_mm": 95.0,
+            "outer_width_mm": 56.0,
+            "jaw_width_mm": 32.0,
+            "wall_thickness_mm": 12.0,
+            "throat_width_mm": 8.0
+          },
+          "candidates": [
+            {
+              "location": "Front corner stanchion",
+              "x_mm": 645.0,
+              "section_mm": [
+                28.0,
+                28.0
+              ],
+              "clear_span_z_mm": 632.0,
+              "shim_needed_mm": 4.0,
+              "guard_gap_mm": 41.0,
+              "fits_section": true,
+              "fits_height": true,
+              "clears_guard_wall": true,
+              "end_thread_required": true
+            },
+            {
+              "location": "Mid perimeter stanchion",
+              "x_mm": -180.0,
+              "section_mm": [
+                28.0,
+                28.0
+              ],
+              "clear_span_z_mm": 632.0,
+              "shim_needed_mm": 4.0,
+              "guard_gap_mm": 0.0,
+              "fits_section": true,
+              "fits_height": true,
+              "clears_guard_wall": false,
+              "end_thread_required": true
+            },
+            {
+              "location": "Rear corner stanchion",
+              "x_mm": -645.0,
+              "section_mm": [
+                28.0,
+                28.0
+              ],
+              "clear_span_z_mm": 516.0,
+              "shim_needed_mm": 4.0,
+              "guard_gap_mm": 0.0,
+              "fits_section": true,
+              "fits_height": true,
+              "clears_guard_wall": false,
+              "end_thread_required": true
+            }
+          ],
+          "status": "shim_fit_end_thread",
+          "summary": "Front 28.0 mm stanchion fits with the 4.0 mm shim and clears the splash guard by 41.0 mm (mid and rear posts intersect the splash panels); 8.0 mm throat still requires end-threading before top rail.",
+          "clamp_fit_verified": false
+        },
+        "pedal_adapter": {
+          "applicable": false,
+          "status": "not_assigned",
+          "summary": "Assigned only to D05 (0 W mechanical foot-pedal lockout).",
+          "pedal_fit_verified": false
+        },
+        "plenum_shroud": {
+          "fixture_geometry": {
+            "outer_x_mm": 256.0,
+            "outer_y_mm": 256.0,
+            "aperture_x_mm": 220.0,
+            "aperture_y_mm": 220.0,
+            "height_mm": 170.0
+          },
+          "port_face": "-X",
+          "port_diameter_mm": 188.0,
+          "aperture_margin_mm": 32.0,
+          "plenum_face_mm": [
+            380.0,
+            260.0
+          ],
+          "flange_overhang_mm": [
+            0.0,
+            0.0
+          ],
+          "top_overhang_x_mm": 0.0,
+          "rear_wall_gap_mm": null,
+          "guard_intersects_plenum": true,
+          "guard_overlap_z_mm": 160.0,
+          "bulkhead_obstructs_port": true,
+          "louv1_conflict": false,
+          "status": "aperture_clears_bulkhead_and_guard_overlap",
+          "summary": "\u00d8188 mm port fits inside the 220 mm aperture (+32 mm), but the solid rear bulkhead (Z <= 376 mm) covers the -X blower port and the rear splash guard slices 160 mm through the carbon plenum housing.",
+          "shroud_fit_verified": false
+        }
       },
       "slot_depth": {
         "slat_thickness_mm": 14.0,
@@ -2078,6 +2471,229 @@
             ]
           }
         ]
+      },
+      "roller_aprons": {
+        "probe_diameter_mm": 12.0,
+        "rear": {
+          "slat_edge_x_mm": -32.25,
+          "slat_top_z_mm": 190.0,
+          "roller_x_mm": [
+            -80.0,
+            -12.0
+          ],
+          "roller_z_mm": [
+            115.0,
+            183.0
+          ],
+          "roller_diameter_mm": 68.0,
+          "exposed_roller_x_mm": 47.75,
+          "nearest_obstacle": {
+            "part": "frame",
+            "label": "Stationary rear relief grate",
+            "x_mm": [
+              -158.453,
+              -140.0
+            ],
+            "z_mm": [
+              178.0,
+              190.0
+            ]
+          },
+          "slat_to_obstacle_gap_mm": 107.75,
+          "roller_to_obstacle_gap_mm": 60.0,
+          "wash_bar_to_roller_gap_mm": 41.0,
+          "solid_overlap_mm": 0.0,
+          "admits_12mm_probe": true,
+          "status": "exposed_roller_admits_probe"
+        },
+        "front": {
+          "slat_edge_x_mm": 552.25,
+          "slat_top_z_mm": 199.761,
+          "roller_x_mm": [
+            532.0,
+            600.0
+          ],
+          "roller_z_mm": [
+            115.0,
+            183.0
+          ],
+          "roller_diameter_mm": 68.0,
+          "exposed_roller_x_mm": 47.75,
+          "nearest_obstacle": {
+            "part": "belt",
+            "label": "Front fold-deck crossbar bumper",
+            "x_mm": [
+              604.0,
+              640.0
+            ],
+            "z_mm": [
+              116.0,
+              188.0
+            ]
+          },
+          "slat_to_obstacle_gap_mm": 51.75,
+          "roller_to_obstacle_gap_mm": 4.0,
+          "wash_bar_to_roller_gap_mm": null,
+          "solid_overlap_mm": 0.0,
+          "admits_12mm_probe": true,
+          "status": "exposed_roller_admits_probe"
+        },
+        "has_solid_overlap": false,
+        "apron_probe_verified": false
+      },
+      "relief_grate": {
+        "present": true,
+        "dxf_plate_id": "d03_relief_grate_compact",
+        "grate_x_mm": [
+          -340.0,
+          -140.0
+        ],
+        "grate_y_mm": [
+          -232.0,
+          232.0
+        ],
+        "grate_z_mm": [
+          178.0,
+          190.0
+        ],
+        "grate_thickness_mm": 12.0,
+        "dxf_thickness_mm": 3.0,
+        "slot_count": 6,
+        "slot_rectangles_mm": [
+          [
+            -321.547,
+            -214.0,
+            -305.12,
+            214.0
+          ],
+          [
+            -292.213,
+            -214.0,
+            -275.787,
+            214.0
+          ],
+          [
+            -262.88,
+            -214.0,
+            -246.453,
+            214.0
+          ],
+          [
+            -233.547,
+            -214.0,
+            -217.12,
+            214.0
+          ],
+          [
+            -204.213,
+            -214.0,
+            -187.787,
+            214.0
+          ],
+          [
+            -174.88,
+            -214.0,
+            -158.453,
+            214.0
+          ]
+        ],
+        "slot_width_x_mm": 16.427,
+        "slot_span_y_mm": 428.0,
+        "dxf_slot_count": 6,
+        "dxf_slot_width_x_mm": 16.0,
+        "dxf_slot_span_y_mm": 412.0,
+        "width_delta_vs_dxf_mm": 0.427,
+        "span_delta_vs_dxf_mm": 16.0,
+        "plenum_overlap_x_mm": 0.0,
+        "drum_core_z_max_mm": 161.848,
+        "drum_flange_z_max_mm": 173.825,
+        "gate_overall_z_max_mm": 173.825,
+        "clearance_to_drum_core_mm": 16.152,
+        "clearance_to_drum_flange_mm": 4.175,
+        "admits_4mm_blade": true,
+        "admits_12mm_rod": true,
+        "grate_access_verified": false
+      },
+      "fixture_fits": {
+        "timer_clamp": {
+          "fixture_geometry": {
+            "collar_height_mm": 95.0,
+            "outer_width_mm": 56.0,
+            "jaw_width_mm": 32.0,
+            "wall_thickness_mm": 12.0,
+            "throat_width_mm": 8.0
+          },
+          "candidates": [
+            {
+              "location": "Rear dock support leg (stationary)",
+              "x_mm": -112.0,
+              "section_mm": [
+                28.0,
+                28.0
+              ],
+              "clear_span_z_mm": 92.0,
+              "shim_needed_mm": 4.0,
+              "guard_gap_mm": null,
+              "fits_section": true,
+              "fits_height": false,
+              "clears_guard_wall": true,
+              "end_thread_required": true
+            },
+            {
+              "location": "Front fold-deck leg (hinged)",
+              "x_mm": 590.0,
+              "section_mm": [
+                32.0,
+                32.0
+              ],
+              "clear_span_z_mm": 92.0,
+              "shim_needed_mm": 0.0,
+              "guard_gap_mm": null,
+              "fits_section": true,
+              "fits_height": false,
+              "clears_guard_wall": true,
+              "end_thread_required": true
+            }
+          ],
+          "status": "blocked_span_shortfall",
+          "summary": "No upper stanchions; both rear 28.0 mm dock legs and front 32.0 mm folding legs have only 92.0 mm clear span vs the 95.0 mm collar height (-3.0 mm shortfall), plus 8.0 mm jaw throat.",
+          "clamp_fit_verified": false
+        },
+        "pedal_adapter": {
+          "applicable": false,
+          "status": "not_assigned",
+          "summary": "Assigned only to D05 (0 W mechanical foot-pedal lockout).",
+          "pedal_fit_verified": false
+        },
+        "plenum_shroud": {
+          "fixture_geometry": {
+            "outer_x_mm": 256.0,
+            "outer_y_mm": 256.0,
+            "aperture_x_mm": 220.0,
+            "aperture_y_mm": 220.0,
+            "height_mm": 170.0
+          },
+          "port_face": "+X",
+          "port_diameter_mm": 204.0,
+          "aperture_margin_mm": 16.0,
+          "plenum_face_mm": [
+            330.0,
+            310.0
+          ],
+          "flange_overhang_mm": [
+            0.0,
+            0.0
+          ],
+          "top_overhang_x_mm": 0.0,
+          "rear_wall_gap_mm": null,
+          "guard_intersects_plenum": false,
+          "guard_overlap_z_mm": 0.0,
+          "bulkhead_obstructs_port": false,
+          "louv1_conflict": false,
+          "status": "aperture_and_flange_fit",
+          "summary": "\u00d8204 mm cabinet intake clears the 220 mm aperture (+16 mm) on a 330 \u00d7 310 mm face with zero splash-guard interference.",
+          "shroud_fit_verified": false
+        }
       }
     },
     "d04": {
@@ -2523,6 +3139,214 @@
             ]
           }
         ]
+      },
+      "roller_aprons": {
+        "probe_diameter_mm": 12.0,
+        "rear": {
+          "slat_edge_x_mm": -166.25,
+          "slat_top_z_mm": 220.0,
+          "roller_x_mm": [
+            -220.0,
+            -152.0
+          ],
+          "roller_z_mm": [
+            145.0,
+            213.0
+          ],
+          "roller_diameter_mm": 68.0,
+          "exposed_roller_x_mm": 53.75,
+          "nearest_obstacle": {
+            "part": "frame",
+            "label": "Stationary rear relief grate",
+            "x_mm": [
+              -292.853,
+              -270.0
+            ],
+            "z_mm": [
+              208.0,
+              220.0
+            ]
+          },
+          "slat_to_obstacle_gap_mm": 103.75,
+          "roller_to_obstacle_gap_mm": 50.0,
+          "wash_bar_to_roller_gap_mm": 11.0,
+          "solid_overlap_mm": 0.0,
+          "admits_12mm_probe": true,
+          "status": "exposed_roller_admits_probe"
+        },
+        "front": {
+          "slat_edge_x_mm": 586.25,
+          "slat_top_z_mm": 231.85,
+          "roller_x_mm": [
+            572.0,
+            640.0
+          ],
+          "roller_z_mm": [
+            145.0,
+            213.0
+          ],
+          "roller_diameter_mm": 68.0,
+          "exposed_roller_x_mm": 53.75,
+          "nearest_obstacle": {
+            "part": "frame",
+            "label": "Front step-in threshold ramp",
+            "x_mm": [
+              708.0,
+              780.0
+            ],
+            "z_mm": [
+              26.0,
+              218.0
+            ]
+          },
+          "slat_to_obstacle_gap_mm": 121.75,
+          "roller_to_obstacle_gap_mm": 68.0,
+          "wash_bar_to_roller_gap_mm": null,
+          "solid_overlap_mm": 0.0,
+          "admits_12mm_probe": true,
+          "status": "exposed_roller_admits_probe"
+        },
+        "has_solid_overlap": false,
+        "apron_probe_verified": false
+      },
+      "relief_grate": {
+        "present": true,
+        "dxf_plate_id": "d04_booth_relief_grate",
+        "grate_x_mm": [
+          -590.0,
+          -270.0
+        ],
+        "grate_y_mm": [
+          -283.0,
+          283.0
+        ],
+        "grate_z_mm": [
+          208.0,
+          220.0
+        ],
+        "grate_thickness_mm": 12.0,
+        "dxf_thickness_mm": 3.0,
+        "slot_count": 6,
+        "slot_rectangles_mm": [
+          [
+            -567.147,
+            -265.0,
+            -539.52,
+            265.0
+          ],
+          [
+            -517.813,
+            -265.0,
+            -490.187,
+            265.0
+          ],
+          [
+            -468.48,
+            -265.0,
+            -440.853,
+            265.0
+          ],
+          [
+            -419.147,
+            -265.0,
+            -391.52,
+            265.0
+          ],
+          [
+            -369.813,
+            -265.0,
+            -342.187,
+            265.0
+          ],
+          [
+            -320.48,
+            -265.0,
+            -292.853,
+            265.0
+          ]
+        ],
+        "slot_width_x_mm": 27.627,
+        "slot_span_y_mm": 530.0,
+        "dxf_slot_count": 6,
+        "dxf_slot_width_x_mm": 24.0,
+        "dxf_slot_span_y_mm": 502.0,
+        "width_delta_vs_dxf_mm": 3.627,
+        "span_delta_vs_dxf_mm": 28.0,
+        "plenum_overlap_x_mm": 0.0,
+        "drum_core_z_max_mm": 174.684,
+        "drum_flange_z_max_mm": 187.803,
+        "gate_overall_z_max_mm": 187.803,
+        "clearance_to_drum_core_mm": 33.316,
+        "clearance_to_drum_flange_mm": 20.197,
+        "admits_4mm_blade": true,
+        "admits_12mm_rod": true,
+        "grate_access_verified": false
+      },
+      "fixture_fits": {
+        "timer_clamp": {
+          "fixture_geometry": {
+            "collar_height_mm": 95.0,
+            "outer_width_mm": 56.0,
+            "jaw_width_mm": 32.0,
+            "wall_thickness_mm": 12.0,
+            "throat_width_mm": 8.0
+          },
+          "candidates": [
+            {
+              "location": "Acoustic arch shell side wall (no square stanchions)",
+              "x_mm": 0.0,
+              "section_mm": [
+                38.0,
+                1540.0
+              ],
+              "clear_span_z_mm": 960.0,
+              "shim_needed_mm": -6.0,
+              "guard_gap_mm": 0.0,
+              "fits_section": false,
+              "fits_height": true,
+              "clears_guard_wall": false,
+              "end_thread_required": true
+            }
+          ],
+          "status": "blocked_no_stanchion",
+          "summary": "Acoustic arch shell has 38.0 mm walls (exceeds 32.0 mm jaw by 6.0 mm) and no square stanchions; clamp cannot mount.",
+          "clamp_fit_verified": false
+        },
+        "pedal_adapter": {
+          "applicable": false,
+          "status": "not_assigned",
+          "summary": "Assigned only to D05 (0 W mechanical foot-pedal lockout).",
+          "pedal_fit_verified": false
+        },
+        "plenum_shroud": {
+          "fixture_geometry": {
+            "outer_x_mm": 256.0,
+            "outer_y_mm": 256.0,
+            "aperture_x_mm": 220.0,
+            "aperture_y_mm": 220.0,
+            "height_mm": 170.0
+          },
+          "port_face": "+Z",
+          "port_diameter_mm": 224.0,
+          "aperture_margin_mm": -4.0,
+          "plenum_face_mm": [
+            400.0,
+            340.0
+          ],
+          "flange_overhang_mm": [
+            0.0,
+            0.0
+          ],
+          "top_overhang_x_mm": 0.0,
+          "rear_wall_gap_mm": null,
+          "guard_intersects_plenum": false,
+          "guard_overlap_z_mm": 0.0,
+          "bulkhead_obstructs_port": false,
+          "louv1_conflict": true,
+          "status": "blocked_port_exceeds_aperture_and_louv1",
+          "summary": "Rooftop \u00d8224 mm exhaust port exceeds the 220 mm shroud aperture by 4 mm (-4 mm) and shares the turret with LOUV1 fail-open louver.",
+          "shroud_fit_verified": false
+        }
       }
     },
     "d05": {
@@ -2968,6 +3792,278 @@
             ]
           }
         ]
+      },
+      "roller_aprons": {
+        "probe_diameter_mm": 12.0,
+        "rear": {
+          "slat_edge_x_mm": -166.25,
+          "slat_top_z_mm": 210.0,
+          "roller_x_mm": [
+            -210.0,
+            -142.0
+          ],
+          "roller_z_mm": [
+            135.0,
+            203.0
+          ],
+          "roller_diameter_mm": 68.0,
+          "exposed_roller_x_mm": 43.75,
+          "nearest_obstacle": {
+            "part": "frame",
+            "label": "Stationary rear relief grate",
+            "x_mm": [
+              -312.12,
+              -290.0
+            ],
+            "z_mm": [
+              198.0,
+              210.0
+            ]
+          },
+          "slat_to_obstacle_gap_mm": 123.75,
+          "roller_to_obstacle_gap_mm": 80.0,
+          "wash_bar_to_roller_gap_mm": 16.0,
+          "solid_overlap_mm": 0.0,
+          "admits_12mm_probe": true,
+          "status": "exposed_roller_admits_probe"
+        },
+        "front": {
+          "slat_edge_x_mm": 586.25,
+          "slat_top_z_mm": 228.056,
+          "roller_x_mm": [
+            562.0,
+            630.0
+          ],
+          "roller_z_mm": [
+            135.0,
+            203.0
+          ],
+          "roller_diameter_mm": 68.0,
+          "exposed_roller_x_mm": 43.75,
+          "nearest_obstacle": {
+            "part": "none",
+            "label": "None (open deck end; no front apron)",
+            "x_mm": null,
+            "z_mm": null
+          },
+          "slat_to_obstacle_gap_mm": null,
+          "roller_to_obstacle_gap_mm": null,
+          "wash_bar_to_roller_gap_mm": null,
+          "solid_overlap_mm": 0.0,
+          "admits_12mm_probe": true,
+          "status": "open_end_no_apron"
+        },
+        "has_solid_overlap": false,
+        "apron_probe_verified": false
+      },
+      "relief_grate": {
+        "present": true,
+        "dxf_plate_id": "d05_grate_support_frame",
+        "grate_x_mm": [
+          -590.0,
+          -290.0
+        ],
+        "grate_y_mm": [
+          -263.0,
+          263.0
+        ],
+        "grate_z_mm": [
+          198.0,
+          210.0
+        ],
+        "grate_thickness_mm": 12.0,
+        "dxf_thickness_mm": 3.0,
+        "slot_count": 6,
+        "slot_rectangles_mm": [
+          [
+            -567.88,
+            -245.0,
+            -542.12,
+            245.0
+          ],
+          [
+            -521.88,
+            -245.0,
+            -496.12,
+            245.0
+          ],
+          [
+            -475.88,
+            -245.0,
+            -450.12,
+            245.0
+          ],
+          [
+            -429.88,
+            -245.0,
+            -404.12,
+            245.0
+          ],
+          [
+            -383.88,
+            -245.0,
+            -358.12,
+            245.0
+          ],
+          [
+            -337.88,
+            -245.0,
+            -312.12,
+            245.0
+          ]
+        ],
+        "slot_width_x_mm": 25.76,
+        "slot_span_y_mm": 490.0,
+        "dxf_slot_count": 6,
+        "dxf_slot_width_x_mm": 24.0,
+        "dxf_slot_span_y_mm": 470.0,
+        "width_delta_vs_dxf_mm": 1.76,
+        "span_delta_vs_dxf_mm": 20.0,
+        "plenum_overlap_x_mm": 0.0,
+        "drum_core_z_max_mm": 173.266,
+        "drum_flange_z_max_mm": 185.814,
+        "gate_overall_z_max_mm": 196.753,
+        "clearance_to_drum_core_mm": 24.734,
+        "clearance_to_drum_flange_mm": 12.186,
+        "admits_4mm_blade": true,
+        "admits_12mm_rod": true,
+        "grate_access_verified": false
+      },
+      "fixture_fits": {
+        "timer_clamp": {
+          "fixture_geometry": {
+            "collar_height_mm": 95.0,
+            "outer_width_mm": 56.0,
+            "jaw_width_mm": 32.0,
+            "wall_thickness_mm": 12.0,
+            "throat_width_mm": 8.0
+          },
+          "candidates": [
+            {
+              "location": "Front arch stanchion",
+              "x_mm": 712.0,
+              "section_mm": [
+                32.0,
+                32.0
+              ],
+              "clear_span_z_mm": 496.0,
+              "shim_needed_mm": 0.0,
+              "guard_gap_mm": 891.0,
+              "fits_section": true,
+              "fits_height": true,
+              "clears_guard_wall": true,
+              "end_thread_required": true
+            },
+            {
+              "location": "Mid guide-rail stanchion",
+              "x_mm": -220.0,
+              "section_mm": [
+                32.0,
+                32.0
+              ],
+              "clear_span_z_mm": 496.0,
+              "shim_needed_mm": 0.0,
+              "guard_gap_mm": 0.0,
+              "fits_section": true,
+              "fits_height": true,
+              "clears_guard_wall": false,
+              "end_thread_required": true
+            }
+          ],
+          "status": "direct_fit_end_thread",
+          "summary": "Front 32.0 mm stanchion fits directly (zero shim) clear of the rear splash guard (mid 32.0 mm post intersects the rear splash guard in CAD); 8.0 mm throat requires end-threading before upper crossbar assembly.",
+          "clamp_fit_verified": false
+        },
+        "pedal_adapter": {
+          "applicable": true,
+          "fixture_geometry": {
+            "saddle_length_mm": 84.0,
+            "saddle_width_mm": 64.0,
+            "saddle_height_mm": 46.0,
+            "pocket_x_mm": 40.0,
+            "pocket_y_mm": 40.0,
+            "wall_thickness_mm": 12.0,
+            "front_wall_x_mm": 22.0,
+            "seat_floor_z_mm": 12.0,
+            "pin_center_z_mm": 34.0,
+            "pin_diameter_mm": 10.0
+          },
+          "treadle_bounds_mm": {
+            "x_mm": [
+              -376.0,
+              -340.0
+            ],
+            "y_mm": [
+              -338.0,
+              -314.0
+            ],
+            "z_mm": [
+              127.0,
+              141.0
+            ],
+            "size_mm": [
+              36.0,
+              24.0,
+              14.0
+            ]
+          },
+          "crank_arm_bounds_mm": {
+            "x_mm": [
+              -442.0,
+              -354.0
+            ],
+            "y_mm": [
+              -324.0,
+              -316.0
+            ],
+            "z_mm": [
+              133.0,
+              151.0
+            ]
+          },
+          "birch_cheek_outer_y_mm": -311.0,
+          "treadle_to_cheek_gap_mm": 3.0,
+          "min_cheek_overlap_mm": 9.0,
+          "centered_cheek_overlap_mm": 17.0,
+          "pin_bore_z_seated_mm": [
+            144.0,
+            154.0
+          ],
+          "crank_arm_wall_overlap": true,
+          "crank_arm_pin_overlap": true,
+          "status": "blocked_cheek_and_crank_overlap",
+          "summary": "Only 3.0 mm separates the treadle from the -Y birch cheek vs the 12.0 mm U-saddle wall (9.0 mm flush / 17.0 mm centered cheek overlap), and the crank arm enters through the solid -X saddle wall and locking-pin band.",
+          "pedal_fit_verified": false
+        },
+        "plenum_shroud": {
+          "fixture_geometry": {
+            "outer_x_mm": 256.0,
+            "outer_y_mm": 256.0,
+            "aperture_x_mm": 220.0,
+            "aperture_y_mm": 220.0,
+            "height_mm": 170.0
+          },
+          "port_face": "-X / +Z",
+          "port_diameter_mm": 90.0,
+          "aperture_margin_mm": 130.0,
+          "plenum_face_mm": [
+            120.0,
+            280.0
+          ],
+          "flange_overhang_mm": [
+            136.0,
+            0.0
+          ],
+          "top_overhang_x_mm": 136.0,
+          "rear_wall_gap_mm": 8.0,
+          "guard_intersects_plenum": true,
+          "guard_overlap_z_mm": 295.0,
+          "bulkhead_obstructs_port": false,
+          "louv1_conflict": false,
+          "status": "blocked_rear_wall_gap_overhang_and_guard",
+          "summary": "Only 8.0 mm separates the rear frame wall from the chimney -X port (vs 170 mm shroud depth); top mounting overhangs the 120 mm chimney by 136 mm total, and the rear splash guard slices 295 mm through the chimney.",
+          "shroud_fit_verified": false
+        }
       }
     }
   },

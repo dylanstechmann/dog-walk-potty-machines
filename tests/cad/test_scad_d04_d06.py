@@ -13,6 +13,7 @@ from dog_machines.scad_pipeline import (
     REQUIRED_PART_NAMES,
     compile_machine_scad,
 )
+from dog_machines.zone_fit import fixture_fits_report, relief_grate_report, roller_apron_report
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -46,10 +47,27 @@ class TestOpenScadD04ToD06(unittest.TestCase):
                     self.assertTrue(receipt.glb_path.exists())
                     if mid != "d06":
                         profile = loads_strict_json(REPO_ROOT / "machines" / mid / "profile.json")
+                        deck_z = float(profile["sim_tuning"]["deck_surface_height_mm"])
+                        rig_glb = REPO_ROOT / "godot" / "assets" / "models" / "ctp_test_rig.glb"
                         self.assertEqual(belt_preview(
-                            receipt.glb_path, profile["sim_tuning"]["deck_surface_height_mm"],
+                            receipt.glb_path, deck_z,
                             profile["canine_envelope"]["usable_deck_width_mm"],
                         ), fits[mid]["preview"], f"{mid}: fresh slats disagree with cradle preview")
+                        self.assertEqual(
+                            roller_apron_report(mid, receipt.glb_path, rig_glb, fits[mid]["preview"], deck_z),
+                            fits[mid]["roller_aprons"],
+                            f"{mid}: fresh GLB disagrees with roller-apron report",
+                        )
+                        self.assertEqual(
+                            relief_grate_report(mid, REPO_ROOT, receipt.glb_path, rig_glb, deck_z),
+                            fits[mid]["relief_grate"],
+                            f"{mid}: fresh GLB disagrees with relief-grate report",
+                        )
+                        self.assertEqual(
+                            fixture_fits_report(mid, REPO_ROOT, receipt.glb_path, rig_glb, deck_z),
+                            fits[mid]["fixture_fits"],
+                            f"{mid}: fresh GLB disagrees with fixture-fit report",
+                        )
                     self.assertGreater(receipt.glb_report.file_size_bytes, 1024)
                     self.assertEqual(receipt.glb_report.part_names, REQUIRED_PART_NAMES)
                     self.assertIsNotNone(receipt.png_path)

@@ -14,6 +14,7 @@ defined in ``cad/test_rig/ctp_test_rig.scad`` for the residential concepts:
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import math
 import re
@@ -49,6 +50,7 @@ from dog_machines.schemas import (
     validate_status_boundary,
 )
 from dog_machines.slot_depth import slot_depth_report
+from dog_machines.zone_fit import fixture_fits_report, relief_grate_report, roller_apron_report
 from dog_machines.stl_to_glb import (
     GLB_MAGIC,
     GLB_VERSION,
@@ -288,6 +290,42 @@ def protocol_fixtures(mid: str, protocol: dict[str, Any]) -> dict[str, Any]:
     return {"rig_fixtures": names}
 
 
+_DECK_FIT_CACHE: dict[tuple[Any, ...], dict[str, dict[str, Any]]] = {}
+
+
+def _deck_fit_cache_key(
+    root: Path,
+    profiles: dict[str, dict[str, Any]],
+    templates: dict[str, dict[str, Any]],
+    cradle_bounds: dict[str, float],
+    gauge_model: Path,
+) -> tuple[Any, ...] | None:
+    try:
+        gauge_res = gauge_model.resolve()
+        g_st = gauge_res.stat()
+        file_stats: list[tuple[str, str, int, int]] = []
+        for mid in BENCH_INTAKE_MACHINES:
+            for p in (
+                root / "godot" / "assets" / "models" / f"{mid}.glb",
+                root / "cad" / "dxf" / f"{mid}_plates.scad",
+                root / "machines" / mid / "dxf-pack.json",
+                root / "machines" / mid / "safety-wiring.json",
+            ):
+                rp = p.resolve()
+                st = rp.stat()
+                file_stats.append((mid, str(rp), st.st_mtime_ns, st.st_size))
+    except OSError:
+        return None
+    return (
+        str(root.resolve()),
+        json.dumps(profiles, sort_keys=True),
+        json.dumps(templates, sort_keys=True),
+        tuple(sorted((k, float(v)) for k, v in cradle_bounds.items())),
+        (str(gauge_res), g_st.st_mtime_ns, g_st.st_size),
+        tuple(file_stats),
+    )
+
+
 def _compute_deck_fit(
     root: Path,
     profiles: dict[str, dict[str, Any]],
@@ -295,6 +333,9 @@ def _compute_deck_fit(
     cradle_bounds: dict[str, float],
     gauge_model: Path,
 ) -> dict[str, dict[str, Any]]:
+    cache_key = _deck_fit_cache_key(root, profiles, templates, cradle_bounds, gauge_model)
+    if cache_key is not None and cache_key in _DECK_FIT_CACHE:
+        return copy.deepcopy(_DECK_FIT_CACHE[cache_key])
     cradle_len = float(cradle_bounds["size_x"])
     cradle_wid = float(cradle_bounds["size_y"])
     if (cradle_len, cradle_wid) != (2 * (PAD_X_MM + PAD_RADIUS_MM), 2 * (PAD_Y_MM + PAD_RADIUS_MM)):
@@ -314,8 +355,9 @@ def _compute_deck_fit(
             raise SchemaValidationError(f"{mid}: CTP-06 target disagrees with profile mass")
         clearance = next(p for p in templates[mid]["protocols"] if p["test_id"] == "CTP-02")
         metric = next(m for m in clearance["metrics"] if m["metric_id"] == "max_slat_gap_mm")
+        deck_z = float(profiles[mid]["sim_tuning"]["deck_surface_height_mm"])
         model = root / "godot" / "assets" / "models" / f"{mid}.glb"
-        preview = belt_preview(model, profiles[mid]["sim_tuning"]["deck_surface_height_mm"], deck_w)
+        preview = belt_preview(model, deck_z, deck_w)
         screen = opening_screen(preview, deck_w, metric["limit"])
         out[mid] = {
             "usable_deck_length_mm": deck_l,
@@ -333,10 +375,15 @@ def _compute_deck_fit(
             "preview": preview,
             "opening_screen": screen,
             "gauge_approach": approach_report(preview, screen),
+            "roller_aprons": roller_apron_report(mid, model, gauge_model, preview, deck_z),
+            "relief_grate": relief_grate_report(mid, root, model, gauge_model, deck_z),
+            "fixture_fits": fixture_fits_report(mid, root, model, gauge_model, deck_z),
         }
         if mid == "d02":
             out[mid]["slot_depth"] = slot_depth_report(model, preview, screen)
             out[mid]["guard_check"] = guard_report(model, gauge_model, out[mid])
+    if cache_key is not None:
+        _DECK_FIT_CACHE[cache_key] = copy.deepcopy(out)
     return out
 
 
@@ -701,10 +748,16 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
         "|---|---:|---:|---|---|---:|---:|",
     ])
     fits = summary["deck_fit_verification"]
+    clamp_labels = {
+        "conditional_shim_and_end_thread": "30/28 mm (2/4 mm shim, end-thread)",
+        "shim_fit_end_thread": "28 mm + 4 mm shim (end-thread)",
+        "blocked_span_shortfall": "**Blocked (92 < 95 mm span)**",
+        "blocked_no_stanchion": "**Blocked (38 mm wall, no post)**",
+        "direct_fit_end_thread": "32 mm direct (end-thread)",
+    }
     for mid, df in fits.items():
-        clamp = "Unassessed"
-        if df["timer_clamp_fit"]:
-            clamp = "28 mm + 4 mm shim" if df["uses_4mm_shim"] else "32 mm direct"
+        tc_status = df["fixture_fits"]["timer_clamp"]["status"]
+        clamp = clamp_labels.get(tc_status, tc_status)
         result = "Within limits" if df["fit_pass"] else "Outside limits"
         margin = f"{df['proof_margin_kg']:+.1f} kg"
         if not df["proof_within_capacity"]:
@@ -940,6 +993,85 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
         "This checks the integral rod against the stationary side guards and frame only. "
         "It excludes the grip, hand access and motion between poses. The slot depth view uses "
         "the original +Y orientation. The CTP-02 roller-apron probe result remains unmeasured.",
+        "",
+        "### Deck-end roller-apron probe zones (D01–D05)",
+        "",
+        "Choose **CTP-02** (or **Gap gauge**) and press **Aprons** to inspect the rear and front "
+        "deck ends along the Y = 0 centerline against the integral Ø12 mm gauge rod. All measurements "
+        "come directly from the stationary `belt`, `frame`, and `wash_bar` GLB meshes.",
+        "",
+        "| Machine | End | Exposed roller | Nearest structure | Slat-to-structure gap | Roller-to-structure | Solid overlap | Ø12 mm probe |",
+        "|---|---|---:|---|---:|---:|---:|---|",
+    ])
+    for mid, df in fits.items():
+        ap = df["roller_aprons"]
+        for end in ("rear", "front"):
+            e = ap[end]
+            obs = e["nearest_obstacle"]["label"]
+            sgap = "Open end" if e["slat_to_obstacle_gap_mm"] is None else f"{e['slat_to_obstacle_gap_mm']:.2f} mm"
+            rgap = "Open end" if e["roller_to_obstacle_gap_mm"] is None else f"{e['roller_to_obstacle_gap_mm']:+.2f} mm"
+            ov = f"**{e['solid_overlap_mm']:.1f} mm**" if e["solid_overlap_mm"] > 0 else "0.0 mm"
+            admit = "Admitted (open top)" if e["admits_12mm_probe"] else "Blocked"
+            lines.append(
+                f"| {mid.upper()} | {end.capitalize()} | {e['exposed_roller_x_mm']:.2f} mm | {obs} | "
+                f"{sgap} | {rgap} | {ov} | {admit} |"
+            )
+    d02_front = fits["d02"]["roller_aprons"]["front"]
+    lines.extend([
+        "",
+        f"**D02 front overlap.** The `d02_frame` front anti-pinch roller apron "
+        f"(X = {d02_front['nearest_obstacle']['x_mm'][0]:.0f}..{d02_front['nearest_obstacle']['x_mm'][1]:.0f} mm) "
+        f"intersects the front Ø{d02_front['roller_diameter_mm']:.0f} mm belt roller "
+        f"(X = {d02_front['roller_x_mm'][0]:.0f}..{d02_front['roller_x_mm'][1]:.0f} mm) by "
+        f"**{d02_front['solid_overlap_mm']:.1f} mm** while leaving a {d02_front['slat_to_obstacle_gap_mm']:.1f} mm "
+        "top opening above the exposed roller. On D05, the front deck end has no roller apron at deck height. "
+        "Physical roller-apron probe rejection remains unmeasured.",
+        "",
+        "### Stationary rear relief grates (D01, D03, D04, D05)",
+        "",
+        "On D01, D03, D04, and D05, press **Grate** inside **CTP-02** to inspect the stationary rear "
+        "`potty_relief_grate` openings, closed `potty_gate` rotary drum clearances, and 3D-vs-DXF slot deltas. "
+        "(D02 uses a continuous perforated drainage belt and has no stationary rear grate.)",
+        "",
+        "| Machine | 3D slot (X × Y mm) | DXF nominal (X × Y mm) | Δ width / span | Drum core clearance | Drum flange clearance | Plenum overlap |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ])
+    for mid, df in fits.items():
+        gr = df["relief_grate"]
+        if not gr["present"]:
+            continue
+        ov = f"**{gr['plenum_overlap_x_mm']:.1f} mm**" if gr["plenum_overlap_x_mm"] > 0 else "0.0 mm"
+        lines.append(
+            f"| {mid.upper()} | {gr['slot_count']} × {gr['slot_width_x_mm']:.3f} × {gr['slot_span_y_mm']:.0f} | "
+            f"{gr['dxf_slot_count']} × {gr['dxf_slot_width_x_mm']:.1f} × {gr['dxf_slot_span_y_mm']:.0f} | "
+            f"{gr['width_delta_vs_dxf_mm']:+.3f} / {gr['span_delta_vs_dxf_mm']:+.0f} mm | "
+            f"{gr['clearance_to_drum_core_mm']:.3f} mm | {gr['clearance_to_drum_flange_mm']:.3f} mm | {ov} |"
+        )
+    lines.extend([
+        "",
+        "All 24 modeled relief-grate slots across D01, D03, D04, and D05 admit both the 4.0 mm no-go blade "
+        "and the Ø12.0 mm probe rod by design (waste-drop zone separate from the walking slat deck). "
+        "Modeled grates are 12.0 mm thick in 3D versus 3.0 mm 304 stainless DXF plates, and D01's "
+        "`carbon_plenum_housing` intrudes 5.0 mm into the rear edge of the grate at X = −620..−615 mm.",
+        "",
+        "### Remaining CTP fixture fits (timer clamp, pedal adapter & plenum shroud)",
+        "",
+        "Select **Timer clamp**, **Pedal adapter**, or **Tracer shroud** (or **CTP-05**) on any residential "
+        "deck in Godot to view the 2D fixture-fit cross-section derived from `ctp_test_rig.glb` and the host GLB.",
+        "",
+        "| Machine | `sto_drop_timer_mount` (32 mm jaw / 95 mm tall / 8 mm throat) | `pedal_abuse_load_adapter` (64 mm saddle / 12 mm walls) | `smoke_tracer_plenum_shroud` (220 mm aperture / 256 mm flange) |",
+        "|---|---|---|---|",
+    ])
+    for mid, df in fits.items():
+        ff = df["fixture_fits"]
+        lines.append(
+            f"| {mid.upper()} | {ff['timer_clamp']['summary']} | {ff['pedal_adapter']['summary']} | "
+            f"{ff['plenum_shroud']['summary']} |"
+        )
+    lines.extend([
+        "",
+        "These checks evaluate static CAD solids only; fixture tolerance stacks, hand access, and physical "
+        "bench readings remain unmeasured (`hardware_status: \"unmeasured\"`, `bench_measurements: []`).",
         "",
         "## 4. Protocol assignments",
         "",

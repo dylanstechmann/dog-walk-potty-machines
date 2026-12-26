@@ -219,6 +219,25 @@ The [agent-run check](docs/CTP_BENCH_TEST_RIG.md#d02-guard-check) found **57 ove
 
 Only the integral rod, side guards and frame posts enter this comparison. Grip clearance, hand access and the physical roller-apron test remain unverified.
 
+## Residential CTP zones, fixture fits, and HIL event parity (Wave 18)
+
+Agent-run static CAD checks now extend across all five residential assemblies (`D01`–`D05`) without modifying tracked `.scad`, `.dxf`, `.stl`, or `.glb` binaries, and Wave 11's discrete step-hold and **Pause at an event** playback controls now span all 22 Safety HIL scenarios (`HIL-01`–`HIL-22`).
+
+| D02 front roller apron (6.0 mm CAD overlap) | D01 rear relief grate (3D vs DXF & drum clearance) |
+|---|---|
+| [![D02 front apron intersecting the Ø72 mm front roller by 6.0 mm](renders/godot_d02_ctp_apron.png)](renders/godot_d02_ctp_apron.png) | [![D01 rear relief grate slots, drum clearance, and 5.0 mm plenum edge overlap](renders/godot_d01_ctp_grate.png)](renders/godot_d01_ctp_grate.png) |
+
+| D05 pedal adapter vs -Y birch cheek & crank | HIL-10 D03 residential event jumps & step hold |
+|---|---|
+| [![D05 pedal adapter cheek overlap and crank-arm conflict](renders/godot_d05_ctp_fixtures.png)](renders/godot_d05_ctp_fixtures.png) | [![HIL-10 D03 Pause at an event jump to Fold halfway at 4.2 s](renders/godot_d03_hil_events.png)](renders/godot_d03_hil_events.png) |
+
+- **Deck-end roller aprons (`CTP-02 → Aprons`):** Measures all 10 rear/front roller-apron zones along `Y = 0` against the integral `Ø12 mm` gauge rod. All 10 modeled deck ends admit the `Ø12 mm` rod from above; `D02`'s front apron (`X = 654..690 mm`) overlaps the front `Ø72 mm` roller (`X = 588..660 mm`) by **6.0 mm**, and `D05` has no front roller apron at deck height.
+- **Stationary rear relief grates (`CTP-02 → Grate`):** Compares 3D grate openings (`12.0 mm` modeled thickness) against `3.0 mm` DXF plates and closed `potty_gate` rotary drum clearances on `D01`, `D03`, `D04`, and `D05`, flagging `D01`'s **5.0 mm** `carbon_plenum_housing` rear-edge intrusion.
+- **Remaining CTP fixtures (`Timer clamp`, `Pedal adapter`, `Tracer shroud`):** Resolves `sto_drop_timer_mount` across `D01`–`D05` (flagging `D03`'s `92.0 < 95.0 mm` clear leg-span shortfall and `D04`'s `38.0 mm` arch wall with no square stanchions), `pedal_abuse_load_adapter` on `D05` (`3.0 mm` cheek gap vs `12.0 mm` U-saddle wall → `9.0 mm` flush / `17.0 mm` centered overlap plus crank-arm interference), and `smoke_tracer_plenum_shroud` across `D01`–`D05` (`D04` `Ø224 > 220 mm` port + `LOUV1` conflict; `D05` `8.0 mm` rear wall gap / `136 mm` top overhang; `D01`/`D02`/`D05` rear splash-guard plenum slices). See the [agent-run bench rig summary](docs/CTP_BENCH_TEST_RIG.md).
+- **Residential HIL playback parity (`HIL-01`–`HIL-17`):** Every residential and commercial fault scenario (`22/22`) now exposes discrete `step_keys` staircase holding for switched electrical/digital channels and monotonic **Pause at an event** jump markers with gold top/bottom oscilloscope ticks.
+
+All Wave 18 checks evaluate static CAD solids and deterministic 1 ms plant simulations only (`simulation_only: true`, `hardware_status: "unmeasured"`, `physical_operation_authorized: false`, `manufacturing_release: false`).
+
 ## Interactive Godot 4.7.2 Simulator
 
 Open [`godot/project.godot`](godot/project.godot) in **Godot 4.7+** and press **F5** (compiled `.glb` models from OpenSCAD—including all six `D01`–`D06` machines, `ctp_test_rig.glb`, and `printable_stls_kit.glb`—are tracked in `godot/assets/models/` and loaded directly at runtime via `GLTFDocument`, so the project works immediately after `git clone` with zero pre-cached `.godot/` files).
@@ -233,11 +252,11 @@ Open [`godot/project.godot`](godot/project.godot) in **Godot 4.7+** and press **
 
 **Interactive Controls & Simulator Features:**
 - **Keys `1`–`6` / Left Panel:** Switch between `D01`–`D06`; press **`Tab`** (or click **Showroom (Tab)**) to compare all six OpenSCAD assemblies side by side.
-- **Safety HIL Console (`H`):** Open the selected machine’s simulated fault cases. Choose a machine and case, step with `[` / `]`, scrub the graph or toggle playback with `Space`. The 22 traces include the D03 fold (`HIL-10`), D01 drum return (`HIL-13`), D04 rooftop damper (`HIL-16`) and D06 shutter (`HIL-20` and `HIL-22`). Press `Esc` to return to the previous machine.
+- **Safety HIL Console (`H`):** Open the selected machine’s simulated fault cases. Choose a machine and case, jump directly via **Pause at an event** markers, step with `[` / `]`, scrub the step-held/continuous oscilloscope graph, or toggle playback with `Space`. All 22 traces (`HIL-01`–`HIL-22`) include discrete step-held channels and semantic event jumps across `D01`–`D06` (including the D03 fold `HIL-10`, D01 drum return `HIL-13`, D04 rooftop damper `HIL-16`, and D06 shutter `HIL-20` and `HIL-22`). Press `Esc` to return to the previous machine.
 - **Interactive Build Guide (`B`, `[` / `]`):** Step progressively through all `5/5` residential machines — `D01` (Stages `1–7`), `D02` (Stages `1–8`), `D03` (Stages `1–7`), `D04` (Stages `1–7`), and `D05` (Stages `1–7`) — with cyan-highlighted active subassemblies, auto-X-ray chassis for under-deck assembly stages, solid completed assemblies, translucent blueprint-ghosted upcoming parts, and synced `FJ-*` torques, `TS-*` tolerances, DXFs, STLs, and numbered shop steps (`Esc` exits cleanly).
 - **Interactive `D03` Fold / Stow Deck (`F`):** On compact wall-mount `D03`, toggle **Fold / Stow Deck (`F`)** to fold the hinged `726 mm` slat deck and front feet smoothly `+88°` upright (with live kinematic outboard `STRUT1` gas struts, `280 mm` upper cabinet depth / `757 mm` folded base vs `1280 mm` deployed, automatically locking Exploded View while stowed) while retracting the telescoping splash wings and engaging the live `STOW1` Hardware-STO lockout (`0 W` actuators, continuous `24 W` standby+blower).
 - **Interactive Desktop-FDM Printable Kit (`P`):** Inspect all `20` desktop-FDM parts (`D01` violet-indigo, `D02` sky-cyan, `D03` emerald, `D04` rose-magenta, `D05` amber) in `printable_stls_kit.glb` seated at `Z = 0` on a `4 × 5` platter inside a live `250 × 210 × 210 mm` build-volume wireframe cage; click any part to highlight it, slide the FDM envelope around it, and view material, print profile, `0` degenerate triangles, and FDM-vs-CNC fit notes.
-- **Bench rig (`T`)** — Inspect the six fixtures and review protocol targets on D01–D05. Use `[` and `]` to move the cradle or step through openings when **CTP-02** or **Gap gauge** is selected. The live cycle pauses during inspection. Press `Esc` to clear a selection or `T` to exit.
+- **Bench rig (`T`)** — Inspect the six fixtures and review protocol targets on D01–D05. Use `[` and `]` to move the cradle or step through openings when **CTP-02** or **Gap gauge** is selected, open **Aprons** / **Grate** cross-sections inside **CTP-02**, or select **Timer clamp**, **Pedal adapter**, or **Tracer shroud** on any residential deck for static CAD fit diagrams. The live cycle pauses during inspection. Press `Esc` to clear a selection or `T` to exit.
 - **Clickable 3D Subassembly & Fixture BOM/STO Inspector (`Left-Click` / `Esc`):** Click any 3D subassembly on `D01`–`D06` (or any `CTP` fixture in Test-Rig mode) to highlight it in cyan and inspect its reconciled Sub-BOM mass, component breakdown, DXF plate references (`D01`–`D05`), zero-software Hardware-STO cutoff path, and `CTP-01`–`CTP-06` protocol links (`Esc` or empty click clears).
 - **Articulated 4-Leg Canine Rig & Dog Size Envelopes:** Switch between `Small (~8 kg)`, `Medium (~22 kg)`, and `Large (~38 kg)`—drives a dynamically scaled 4-leg articulated dog rig (diagonal trot gait on `WALK`, rear-squat relief posture on `POTTY_PAUSE`, smooth deck exit on unoccupied wash phases; transitions cleanly to the rigid OpenSCAD `dog_proxy` above `20%` Exploded View) plus color-coded clearance wireframes (green = pass, red = explicit overflow alert such as `Large` on compact `D03`).
 - **Walk → Potty → Clean Cycle, Fluid Visualizer & Live Sparklines:** Toggle **Auto Cycle (`Space`)** or jump directly to `Idle`, `Walk`, `Potty Pause`, `Waste Capture`, `Wash & Dry`, or `Odor Purge`, adjust walk speed, observe warm-rinse spray droplets & air-knife streaks (halting instantaneously whenever occupancy/STO interlocks trip), and monitor the live 30-second rolling Odor (`0–40 ppm`) & analytical Electrical Power (`0 W` on `D05`; up to `225 / 288 W` on `D02`) sparkline chart.
@@ -253,7 +272,7 @@ All Python scripts use strictly **stock Python 3.11+ stdlib** (zero third-party 
 # 1. Zero-dependency Python unit tests (schemas, envelopes, STL->GLB, sub-BOMs, safety schematics, bench packs, nesting & HIL)
 PYTHONPATH=src python3 -m unittest discover -s tests/unit -v
 
-# 2. Validate all 12 parity & schema ledgers (profiles, Home-Fit, sub-BOMs, safety, DXFs, bench packs, rig, printables, intake, build manuals, stock nesting & safety HIL)
+# 2. Validate all 13 parity & schema ledgers (profiles, Home-Fit, sub-BOMs, safety, DXFs, bench packs, rig, printables, intake, build manuals, stock nesting, safety HIL & CTP zone/fixture fits)
 PYTHONPATH=src python3 -m dog_machines.ledger --check
 PYTHONPATH=src python3 -m dog_machines.home_fit --check
 PYTHONPATH=src python3 -m dog_machines.sub_bom --check
@@ -266,6 +285,7 @@ PYTHONPATH=src python3 -m dog_machines.bench_intake --check
 PYTHONPATH=src python3 -m dog_machines.build_manual --check
 PYTHONPATH=src python3 -m dog_machines.sheet_nesting --check
 PYTHONPATH=src python3 -m dog_machines.safety_hil --check
+PYTHONPATH=src python3 -m dog_machines.zone_fit --check
 
 # 3. Recompile OpenSCAD 3D models, 30 2D DXF plates, 6 CTP fixtures & 20 FDM printables and run non-mutating CAD tests
 PYTHONPATH=src python3 -m dog_machines.scad_pipeline --machine all --render-png

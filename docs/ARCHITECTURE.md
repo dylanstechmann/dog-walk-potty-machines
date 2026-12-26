@@ -89,6 +89,20 @@ For each slot, the selected blade stays centered across X. Reversing the gauge c
 
 [Godot](../godot/scripts/guard_check.gd) intersects the projected rectangles independently and compares the results with the recorded slot lists in headless verification. The [unit tests](../tests/unit/test_guard_check.py) use the CAD dimensions and center distances. A [fresh D02 export](../tests/cad/test_scad_d01_d03.py) and [fresh gauge export](../tests/cad/test_ctp_test_rig.py) also reproduce the report. The poses are independent. The model does not simulate turning a tool through nearby parts, assess the grip or grade the roller-apron requirement.
 
+### Residential CTP zones and fixture fits
+
+[The zone-fit analyzer](../src/dog_machines/zone_fit.py) reads the stationary `belt`, `frame`, `wash_bar`, `potty_gate`, `safety_guard`, and `odor_fan` meshes from `godot/assets/models/d01..d05.glb`, fixture geometry from `ctp_test_rig.glb`, and 2D plate sources from `cad/dxf/d0*_plates.scad`. Without modifying tracked CAD binaries, it computes three read-only reports embedded in [the rig summary](CTP_BENCH_TEST_RIG.md) and `godot/data/catalog.json`:
+
+- **Deck-end roller aprons (`roller_aprons`):** Slices the `Y = 0` centerline at both deck ends against the integral `Ø12 mm` probe rod, measuring slat-to-structure gaps, roller-to-structure clearances, and solid overlaps (surfacing `D02`'s `6.0 mm` front apron-to-roller intersection and `D05`'s open front end).
+- **Stationary rear relief grates (`relief_grate`):** Cancels shared interior edges on the rear grate top plane of `D01`, `D03`, `D04`, and `D05` to recover exact 3D slot rectangles, thickness (`12.0 mm` vs `3.0 mm` DXF), closed `potty_gate` rotary drum core/flange clearances, and `D01`'s `5.0 mm` plenum intrusion (`present: false` on `D02`).
+- **Remaining fixture fits (`fixture_fits`):** Evaluates `sto_drop_timer_mount` across all five decks, `pedal_abuse_load_adapter` against `D05`'s outboard treadle, `-Y` birch cheek, and crank arm, and `smoke_tracer_plenum_shroud` against each machine's plenum port, `LOUV1` turret, rear frame wall, and splash guard.
+
+[ZoneFitDiagram](../godot/scripts/zone_fit_diagram.gd) renders native 2D cross-section and plan diagrams inside `Test Rig (T)`, while [test_zone_fit.py](../tests/unit/test_zone_fit.py) and fresh OpenSCAD exports in [test_scad_d01_d03.py](../tests/cad/test_scad_d01_d03.py) / [test_scad_d04_d06.py](../tests/cad/test_scad_d04_d06.py) enforce fail-closed parity.
+
+### Residential HIL step-hold and event-jump parity
+
+[home_fit.py](../src/dog_machines/home_fit.py) (`residential_step_keys` and `residential_playback_markers`) extends Wave 11's `D06` playback schema to all 17 residential scenarios (`HIL-01`–`HIL-17`). Switched electrical/digital channels (`occupied`, `cross_fault`, `wash_w`, `mist_w`, and binary `{0, 24}` `dom_act_v`) are flagged with `step: true` for staircase holding, while strictly monotonic in-bounds milestones (`STO drop`, `STOW1 STO drop`, `Thermal cutoff`, `Cross-fault latch`, `Drum sealed 0°`, `Fold halfway`, `Fold latch 88°`, `LOUV1 halfway`, `LOUV1 open 85°`, `150 N full load`, etc.) populate **Pause at an event** buttons in [hud_controller.gd](../godot/scripts/hud_controller.gd) and gold top/bottom plot rail ticks in [hil_console_panel.gd](../godot/scripts/hil_console_panel.gd). [headless_verify.gd](../godot/scripts/headless_verify.gd) checks all 22 scenarios and live 3D kinematic pose updates on event jumps.
+
 ### Rebuild
 
 After updating the tracked machine meshes or residential intake templates, refresh the dependent files from the repository root.
@@ -97,4 +111,5 @@ After updating the tracked machine meshes or residential intake templates, refre
 PYTHONPATH=src python3 -m dog_machines.test_rig --build
 PYTHONPATH=src python3 -m dog_machines.build_manual --build
 PYTHONPATH=src python3 -m dog_machines.home_fit
+PYTHONPATH=src python3 -m dog_machines.zone_fit --check
 ```

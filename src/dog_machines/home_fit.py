@@ -757,16 +757,159 @@ HIL_CONSOLE_META: dict[str, dict[str, Any]] = {
 }
 
 
+RESIDENTIAL_ALWAYS_STEP_KEYS: frozenset[str] = frozenset({"occupied", "cross_fault", "wash_w", "mist_w"})
+
+
+def residential_step_keys(samples: list[dict[str, Any]]) -> list[str]:
+    """Identify discrete switched electrical/digital trace keys for staircase holding."""
+    if not samples:
+        return []
+    keys: list[str] = []
+    for k in samples[0]:
+        if k in RESIDENTIAL_ALWAYS_STEP_KEYS:
+            keys.append(k)
+        elif k == "dom_act_v":
+            uniq = {float(s[k]) for s in samples}
+            if uniq.issubset({0.0, 24.0}):
+                keys.append(k)
+    return keys
+
+
+def residential_playback_markers(
+    sid: str,
+    x_key: str,
+    fault_onset: float,
+    samples: list[dict[str, Any]],
+) -> dict[str, float]:
+    """Derive monotonic in-bounds semantic event jump markers from residential trace samples."""
+    if len(samples) < 2:
+        raise SchemaValidationError(f"{sid}: trace_samples must have at least 2 points")
+    start = float(samples[0][x_key])
+    end = float(samples[-1][x_key])
+    keys = set(samples[0].keys())
+    raw_events: list[tuple[float, str]] = []
+
+    def _first_where(pred: Any) -> float | None:
+        for s in samples:
+            if pred(s):
+                return float(s[x_key])
+        return None
+
+    def _nearest_to(target: float, key: str) -> float:
+        return float(min(samples, key=lambda s: abs(float(s[key]) - target))[x_key])
+
+    if "cross_fault" in keys:
+        t = _first_where(lambda s: float(s["cross_fault"]) >= 1.0)
+        if t is not None:
+            raw_events.append((t, "Cross-fault latch"))
+
+    if "dom_act_v" in keys:
+        t = _first_where(lambda s: float(s["dom_act_v"]) <= 0.5)
+        if t is not None:
+            if "fold_angle_deg" in keys:
+                lbl = "STOW1 STO drop"
+            elif "dom_act_v" in residential_step_keys(samples):
+                lbl = "STO drop"
+            else:
+                lbl = "Bus 0 V"
+            raw_events.append((t, lbl))
+
+    if "psu_v" in keys:
+        t = _first_where(lambda s: float(s["psu_v"]) <= 0.5)
+        if t is not None:
+            raw_events.append((t, "PSU bus 0 V"))
+
+    for pwr_key in ("wash_w", "mist_w"):
+        if pwr_key in keys and float(samples[0][pwr_key]) > 0.0:
+            t = _first_where(lambda s, pk=pwr_key: float(s[pk]) <= 0.0)
+            if t is not None:
+                raw_events.append((t, "Thermal cutoff"))
+
+    if "louver_deg" in keys:
+        hi = max(float(s["louver_deg"]) for s in samples)
+        lo = float(samples[0]["louver_deg"])
+        t_mid = _nearest_to((lo + hi) / 2.0, "louver_deg")
+        t_open = _first_where(lambda s: float(s["louver_deg"]) >= hi - 1e-6)
+        raw_events.append((t_mid, "LOUV1 halfway"))
+        if t_open is not None:
+            raw_events.append((t_open, f"LOUV1 open {hi:.0f}°"))
+
+    if "fold_angle_deg" in keys:
+        hi = max(float(s["fold_angle_deg"]) for s in samples)
+        t_mid = _nearest_to(hi / 2.0, "fold_angle_deg")
+        t_full = _first_where(lambda s: float(s["fold_angle_deg"]) >= hi - 1e-6)
+        raw_events.append((t_mid, "Fold halfway"))
+        if t_full is not None:
+            raw_events.append((t_full, f"Fold latch {hi:.0f}°"))
+
+    drum_t = None
+    if "drum_deg" in keys and float(samples[0]["drum_deg"]) > 0.0:
+        drum_t = _first_where(lambda s: float(s["drum_deg"]) <= 0.0)
+
+    deck_t = None
+    if "deck_mps" in keys and float(samples[0]["deck_mps"]) > 0.0:
+        deck_t = _first_where(lambda s: float(s["deck_mps"]) <= 0.0)
+
+    if drum_t is not None and deck_t is not None and abs(drum_t - deck_t) < 1e-9:
+        raw_events.append((drum_t, "Drum & deck stop"))
+    else:
+        if drum_t is not None:
+            raw_events.append((drum_t, "Drum sealed 0°"))
+        if deck_t is not None:
+            raw_events.append((deck_t, "Deck stopped"))
+
+    if "belt_mps" in keys and float(samples[0]["belt_mps"]) > 0.0:
+        t = _first_where(lambda s: float(s["belt_mps"]) <= 0.0)
+        if t is not None:
+            raw_events.append((t, "Belt stopped"))
+
+    if "pedal_n" in keys:
+        peak = max(float(s["pedal_n"]) for s in samples)
+        t_peak = _first_where(lambda s: float(s["pedal_n"]) >= peak - 1e-6)
+        if t_peak is not None:
+            raw_events.append((t_peak, f"{peak:.0f} N full load"))
+            t_hold = _nearest_to((t_peak + end) / 2.0, x_key)
+            if t_peak < t_hold < end:
+                raw_events.append((t_hold, "Hold check"))
+
+    if "eddy_temp_c" in keys:
+        t_mid = _nearest_to((start + end) / 2.0, x_key)
+        raw_events.append((t_mid, f"{round(t_mid / 60.0):.0f} min spin"))
+
+    if not raw_events:
+        t_mid = _nearest_to((start + end) / 2.0, x_key)
+        raw_events.append((t_mid, "Mid-hold check"))
+
+    raw_events.sort(key=lambda item: item[0])
+    events: dict[str, float] = {}
+    prev_t = fault_onset if fault_onset > start else start
+    for t, label in raw_events:
+        if not (prev_t < t < end):
+            raise SchemaValidationError(
+                f"{sid}: event {label!r} at {t} outside monotonic bounds ({prev_t}, {end})"
+            )
+        events[label] = t
+        prev_t = t
+    return events
+
+
 def _build_safety_hil_catalog(root: Path) -> dict[str, Any]:
     raw = validate_hil_report(loads_strict_json(root / "machines" / "safety-hil-report.json"), root)
     scenarios_out: list[dict[str, Any]] = []
     for sc in raw.get("scenarios", []):
         sid = str(sc["scenario_id"])
         meta = HIL_CONSOLE_META[sid]
-        playback = {}
+        samples = list(sc.get("trace_samples", []))
         if sc["machine_id"] == "d06":
-            playback["step_keys"] = [k for k in sc["trace_samples"][0] if k not in CONTINUOUS_KEYS]
-            playback["events"] = playback_markers(sc["measured_sim_metrics"])
+            step_keys = [k for k in samples[0] if k not in CONTINUOUS_KEYS]
+            events = playback_markers(sc["measured_sim_metrics"])
+            channels = [dict(ch) for ch in meta["trace_channels"]]
+        else:
+            step_keys = residential_step_keys(samples)
+            events = residential_playback_markers(
+                sid, str(meta["trace_x_key"]), float(meta["fault_onset_x"]), samples
+            )
+            channels = [{**ch, "step": ch["key"] in step_keys} for ch in meta["trace_channels"]]
         scenarios_out.append(
             {
                 "scenario_id": sid,
@@ -784,9 +927,10 @@ def _build_safety_hil_catalog(root: Path) -> dict[str, Any]:
                 "fault_onset_x": float(meta["fault_onset_x"]),
                 "trace_x_key": str(meta["trace_x_key"]),
                 "trace_x_unit": str(meta["trace_x_unit"]),
-                "trace_channels": list(meta["trace_channels"]),
-                "trace_samples": list(sc.get("trace_samples", [])),
-                **playback,
+                "trace_channels": channels,
+                "trace_samples": samples,
+                "step_keys": step_keys,
+                "events": events,
             }
         )
     return {

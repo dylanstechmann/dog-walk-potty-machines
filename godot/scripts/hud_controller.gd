@@ -9,6 +9,7 @@ const GaugeApproach := preload("res://scripts/gauge_approach.gd")
 const OpeningMap := preload("res://scripts/opening_map.gd")
 const OpeningDetail := preload("res://scripts/opening_detail.gd")
 const PadCoverage := preload("res://scripts/pad_coverage.gd")
+const ZoneFitDiagram := preload("res://scripts/zone_fit_diagram.gd")
 const CradleProfileScript := preload("res://scripts/cradle_profile.gd")
 const CycleControllerScript := preload("res://scripts/cycle_controller.gd")
 const TelemetryGraphScript := preload("res://scripts/telemetry_graph.gd")
@@ -33,6 +34,7 @@ signal rig_travel_changed(step: int)
 signal rig_pose_selected(pose: String)
 signal rig_protocol_selected(index: int)
 signal rig_fixture_selected(part: String)
+signal rig_zone_selected(mode: String)
 signal test_rig_toggled(enabled: bool)
 signal test_rig_layout_selected(layout_mode: String)
 signal build_guide_toggled(enabled: bool)
@@ -68,6 +70,10 @@ var _gauge_buttons: Dictionary = {}
 var _slot_modes: HBoxContainer
 var _depth_button: Button
 var _guard_button: Button
+var _zone_modes: HBoxContainer
+var _apron_end_row: HBoxContainer
+var _rig_zone_buttons: Dictionary = {}
+var _zone_diagram: ZoneFitDiagram
 var _guard_controls: HBoxContainer
 var _guard_diagram: GuardCheck
 var _flip_button: Button
@@ -287,7 +293,7 @@ func build_ui(machines: Array, hil_scenarios: Array, rig_data: Dictionary) -> vo
 	_hil_scrubber = HSlider.new()
 	_hil_scrubber.min_value = 0.0
 	_hil_scrubber.max_value = 1.0
-	_hil_scrubber.step = 0.001
+	_hil_scrubber.step = 0.0001
 	_hil_scrubber.value = 0.65
 	_hil_scrubber.value_changed.connect(func(v: float): hil_progress_changed.emit(v))
 	_hil_controls_box.add_child(_hil_scrubber)
@@ -510,6 +516,9 @@ func build_ui(machines: Array, hil_scenarios: Array, rig_data: Dictionary) -> vo
 	_opening_detail = OpeningDetail.new()
 	_opening_detail.visible = false
 	right_v.add_child(_opening_detail)
+	_zone_diagram = ZoneFitDiagram.new()
+	_zone_diagram.visible = false
+	right_v.add_child(_zone_diagram)
 	_rig_note = _section_hdr("")
 	_rig_note.visible = false
 	_rig_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -682,6 +691,30 @@ func _build_gauge_controls(parent: VBoxContainer) -> void:
 	_guard_button = _picker_button("Guard check")
 	_guard_button.pressed.connect(func(): gauge_mode_selected.emit("guard"))
 	_slot_modes.add_child(_guard_button)
+	_zone_modes = HBoxContainer.new()
+	_zone_modes.visible = false
+	parent.add_child(_zone_modes)
+	var apron_btn := _picker_button("Aprons")
+	apron_btn.tooltip_text = "Inspect rear and front deck-end roller aprons against the Ø12 mm probe"
+	apron_btn.pressed.connect(func(): rig_zone_selected.emit("apron_front"))
+	_zone_modes.add_child(apron_btn)
+	_rig_zone_buttons["apron"] = apron_btn
+	var grate_btn := _picker_button("Grate")
+	grate_btn.tooltip_text = "Inspect stationary rear potty_relief_grate slots & closed drum clearance"
+	grate_btn.pressed.connect(func(): rig_zone_selected.emit("grate"))
+	_zone_modes.add_child(grate_btn)
+	_rig_zone_buttons["grate"] = grate_btn
+	_apron_end_row = HBoxContainer.new()
+	_apron_end_row.visible = false
+	parent.add_child(_apron_end_row)
+	var rear_btn := _picker_button("Rear end")
+	rear_btn.pressed.connect(func(): rig_zone_selected.emit("apron_rear"))
+	_apron_end_row.add_child(rear_btn)
+	_rig_zone_buttons["rear"] = rear_btn
+	var front_btn := _picker_button("Front end")
+	front_btn.pressed.connect(func(): rig_zone_selected.emit("apron_front"))
+	_apron_end_row.add_child(front_btn)
+	_rig_zone_buttons["front"] = front_btn
 	_gauge_box = VBoxContainer.new()
 	_gauge_box.visible = false
 	parent.add_child(_gauge_box)
@@ -745,7 +778,7 @@ func _build_opening_picker(blades: Array) -> void:
 		_blade_buttons.append(button)
 
 
-func _show_opening(fit: Dictionary, opening: Dictionary) -> void:
+func _show_opening(fit: Dictionary, opening: Dictionary, zone_mode: String = "") -> void:
 	var screen: Dictionary = fit["opening_screen"]
 	_opening_map.show_selection(fit, opening)
 	var mode: String = opening.get("approach", {}).get("mode", "plan")
@@ -769,8 +802,17 @@ func _show_opening(fit: Dictionary, opening: Dictionary) -> void:
 			button.visible = counts.has(key)
 			button.text = "%s · %d" % [OpeningMap.SURFACES[key], counts.get(key, 0)]
 	for key in _gauge_buttons:
-		_gauge_buttons[key].disabled = key == mode
-	if mode == "plan":
+		_gauge_buttons[key].disabled = (key == mode and zone_mode.is_empty())
+	var has_grate := bool(fit.get("relief_grate", {}).get("present", false))
+	_rig_zone_buttons["grate"].visible = has_grate
+	_rig_zone_buttons["apron"].disabled = zone_mode.begins_with("apron_")
+	_rig_zone_buttons["grate"].disabled = zone_mode == "grate"
+	_apron_end_row.visible = zone_mode.begins_with("apron_")
+	_rig_zone_buttons["rear"].disabled = zone_mode == "apron_rear"
+	_rig_zone_buttons["front"].disabled = zone_mode == "apron_front"
+	if not zone_mode.is_empty():
+		pass
+	elif mode == "plan":
 		_opening_detail.show_selection(opening)
 	elif guard:
 		_guard_diagram.show_opening(opening)
@@ -784,10 +826,23 @@ func _show_opening(fit: Dictionary, opening: Dictionary) -> void:
 		var button: Button = _opening_kinds[kind]
 		var count := int(screen[kind]["count"])
 		button.text = "%s   %d" % [kind.capitalize(), count]
-		button.disabled = kind == opening["kind"] or count == 0
+		button.disabled = (kind == opening["kind"] and zone_mode.is_empty()) or count == 0
 		button.visible = count > 0
 	for i in range(_blade_buttons.size()):
-		_blade_buttons[i].disabled = i == opening["blade_index"]
+		_blade_buttons[i].disabled = i == opening["blade_index"] and zone_mode.is_empty()
+	if zone_mode == "grate":
+		var gr: Dictionary = fit["relief_grate"]
+		_rig_note.text = "Rear grate X %.0f..%.0f mm · 12 mm 3D vs %.0f mm DXF\nStationary relief zone · unmeasured" % [
+			float(gr["grate_x_mm"][0]), float(gr["grate_x_mm"][1]), float(gr["dxf_thickness_mm"])
+		]
+		return
+	if zone_mode.begins_with("apron_"):
+		var end := zone_mode.trim_prefix("apron_")
+		var e: Dictionary = fit["roller_aprons"][end]
+		_rig_note.text = "%s roller X %.0f..%.0f mm · Ø%.0f mm\nY = 0 centerline · probe access unmeasured" % [
+			end.capitalize(), float(e["roller_x_mm"][0]), float(e["roller_x_mm"][1]), float(e["roller_diameter_mm"])
+		]
+		return
 	var center: Vector2 = opening["rect"].get_center()
 	var note := "X %.1f   ·   Y %.1f mm" % [center.x, center.y]
 	if opening["kind"] == "gaps":
@@ -951,8 +1006,11 @@ func sync_controls(
 	if not test_rig_on:
 		_rig_profile.visible = false
 		_opening_detail.visible = false
+		_zone_diagram.visible = false
 		_gauge_modes.visible = false
 		_slot_modes.visible = false
+		_zone_modes.visible = false
+		_apron_end_row.visible = false
 		_depth_button.visible = false
 		_guard_button.visible = false
 		_gauge_box.visible = false
@@ -1065,34 +1123,53 @@ func _rig_metric(metric: Dictionary) -> String:
 	return "%s   %s %s" % [label, value, "°C" if unit == "C" else unit]
 
 
-func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, pose: Dictionary, index: int, opening: Dictionary) -> void:
+func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, pose: Dictionary, index: int, opening: Dictionary, zone_mode: String = "") -> void:
 	var fit: Dictionary = data["deck_fit_verification"].get(mid, {})
 	var overlay := not fit.is_empty() and not pose.is_empty()
 	var capacity := float(data["max_ballast_proof_mass_kg"])
 	var part: String = info.get("part_name", "")
 	var inspecting := overlay and not opening.is_empty()
+	var zone_active := inspecting and not zone_mode.is_empty()
+	var fixture_diag := ""
+	if overlay and not inspecting:
+		if part == "sto_drop_timer_mount":
+			fixture_diag = "timer_clamp"
+		elif part == "pedal_abuse_load_adapter":
+			fixture_diag = "pedal_adapter"
+		elif part == "smoke_tracer_plenum_shroud" or index == 4:
+			fixture_diag = "plenum_shroud"
 	_rig_overlay_box.visible = overlay
 	_cradle_controls.visible = overlay and not inspecting
-	_rig_profile.visible = _cradle_controls.visible
+	_rig_profile.visible = _cradle_controls.visible and fixture_diag.is_empty()
 	_opening_controls.visible = inspecting
 	_gauge_modes.visible = inspecting
 	_slot_modes.visible = inspecting and opening.has("depth_data")
+	_zone_modes.visible = inspecting
 	_depth_button.visible = _slot_modes.visible
 	_guard_button.visible = _slot_modes.visible and opening.has("guard_data")
-	_gauge_box.visible = inspecting and opening.has("approach")
-	_opening_detail.visible = inspecting and not _gauge_box.visible
+	_gauge_box.visible = inspecting and opening.has("approach") and not zone_active
+	_opening_detail.visible = inspecting and not _gauge_box.visible and not zone_active
+	_zone_diagram.visible = zone_active or not fixture_diag.is_empty()
+	if not inspecting:
+		_apron_end_row.visible = false
 	_rig_note.visible = overlay
 	_rig_blocked = overlay and not fit["proof_within_capacity"]
 	if inspecting:
-		_show_opening(fit, opening)
+		_show_opening(fit, opening, zone_mode)
+		if zone_active:
+			_zone_diagram.show_zone(zone_mode, mid, fit)
 	elif overlay:
 		_rig_travel.set_value_no_signal(pose["step"])
 		_rig_travel_label.text = "Travel %d%%   ·   X %.1f mm   ·   [ / ]" % [pose["step"], pose["center_x_mm"]]
 		_pad_coverage.show_pose(pose)
-		_rig_profile.show_pose(fit, pose, capacity)
-		_rig_note.text = "Profile clearance   ·   %.0f × %.0f mm (L × W)\nEmpty cradle only. Contact is unverified." % [
-			fit["length_clearance_mm"], fit["width_clearance_mm"]
-		]
+		if not fixture_diag.is_empty():
+			_zone_diagram.show_zone(fixture_diag, mid, fit)
+			_rig_note.text = "Static CAD fixture fit · %s\nBench measurements remain unmeasured." % mid.to_upper()
+		else:
+			_rig_profile.show_pose(fit, pose, capacity)
+			_rig_note.text = "Profile clearance   ·   %.0f × %.0f mm (L × W)\nEmpty cradle only. Contact is unverified." % [
+				fit["length_clearance_mm"], fit["width_clearance_mm"]
+			]
 	for key in _rig_pose_buttons:
 		_rig_pose_buttons[key].disabled = PadCoverage.PRESETS[key] == pose.get("step", -1)
 	for key in _rig_fixture_buttons:
@@ -1103,7 +1180,41 @@ func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, p
 	_inspector_clear_btn.visible = not info.is_empty() or index >= 0
 	var rows: Array = data["ctp_protocol_matrix"]
 	var lines: Array[String] = []
-	if _gauge_box.visible and _guard_controls.visible:
+	if zone_active:
+		if zone_mode == "grate":
+			var gr: Dictionary = fit["relief_grate"]
+			_inspector_title.text = "%s   ·   Rear relief grate" % mid.to_upper()
+			lines.append("%d slots at %.3f × %.0f mm in 3D vs %.1f × %.0f mm DXF (%s)." % [
+				int(gr["slot_count"]), float(gr["slot_width_x_mm"]), float(gr["slot_span_y_mm"]),
+				float(gr["dxf_slot_width_x_mm"]), float(gr["dxf_slot_span_y_mm"]), str(gr["dxf_plate_id"])
+			])
+			lines.append("Closed rotary drum sits %.3f mm below grate underside (%.3f mm to end flange)." % [
+				float(gr["clearance_to_drum_core_mm"]), float(gr["clearance_to_drum_flange_mm"])
+			])
+			if float(gr.get("plenum_overlap_x_mm", 0.0)) > 0.0:
+				lines.append("CAD overlap: carbon_plenum_housing intrudes %.1f mm into the rear grate edge." % float(gr["plenum_overlap_x_mm"]))
+			lines.append("All slots admit both the 4.0 mm blade and Ø12.0 mm probe rod. Review separately from walking slat gaps.")
+		else:
+			var end := zone_mode.trim_prefix("apron_")
+			var e: Dictionary = fit["roller_aprons"][end]
+			var obs: Dictionary = e["nearest_obstacle"]
+			_inspector_title.text = "%s   ·   %s roller apron" % [mid.to_upper(), end.capitalize()]
+			if float(e.get("solid_overlap_mm", 0.0)) > 0.0:
+				lines.append("CAD SOLID OVERLAP: %s intersects the front Ø%.0f mm roller by %.1f mm (X = %.0f..%.0f mm)." % [
+					str(obs["label"]), float(e["roller_diameter_mm"]), float(e["solid_overlap_mm"]),
+					float(obs["x_mm"][0]), float(e["roller_x_mm"][1])
+				])
+				lines.append("Top gap from last slat to apron is %.1f mm over the exposed roller (admits Ø12 mm probe)." % float(e["slat_to_obstacle_gap_mm"]))
+			elif e.get("slat_to_obstacle_gap_mm") == null:
+				lines.append("Open deck end: no front roller apron at deck height. Roller extends %.2f mm past front slat." % float(e["exposed_roller_x_mm"]))
+			else:
+				lines.append("%s leaves %.2f mm from the outermost slat (%.2f mm from roller edge; %.2f mm exposed roller)." % [
+					str(obs["label"]), float(e["slat_to_obstacle_gap_mm"]), float(e["roller_to_obstacle_gap_mm"]), float(e["exposed_roller_x_mm"])
+				])
+				if e.get("wash_bar_to_roller_gap_mm") != null:
+					lines.append("Under-deck wash bar clears the rear roller by %.1f mm." % float(e["wash_bar_to_roller_gap_mm"]))
+			lines.append("Static centerline mesh check only. Physical roller-apron probe rejection remains unmeasured.")
+	elif _gauge_box.visible and _guard_controls.visible:
 		var check: Dictionary = opening["approach"]["guard"]
 		_inspector_title.text = "%s   ·   Slot %d   ·   %.1f mm tip" % [mid.to_upper(), opening["index"] + 1, opening["blade"][0]]
 		if check["hits"].is_empty():
@@ -1152,8 +1263,13 @@ func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, p
 		for fixture in data["fixtures"]:
 			if fixture["part_name"] in assignment["rig_fixtures"]:
 				lines.append("↳ " + str(fixture["title"]))
-		if "sto_drop_timer_mount" in assignment["rig_fixtures"] and fit["timer_clamp_fit"] == null:
-			lines.append("Timer clamp fit unassessed.")
+		var ff: Dictionary = fit.get("fixture_fits", {})
+		if "sto_drop_timer_mount" in assignment["rig_fixtures"] and ff.has("timer_clamp"):
+			lines.append("Timer clamp CAD fit: " + str(ff["timer_clamp"]["summary"]))
+		if "pedal_abuse_load_adapter" in assignment["rig_fixtures"] and ff.has("pedal_adapter"):
+			lines.append("Pedal adapter CAD fit: " + str(ff["pedal_adapter"]["summary"]))
+		if "smoke_tracer_plenum_shroud" in assignment["rig_fixtures"] and ff.has("plenum_shroud"):
+			lines.append("Plenum shroud CAD fit: " + str(ff["plenum_shroud"]["summary"]))
 	elif not info.is_empty():
 		_inspector_title.text = info["title"]
 		var b: Dictionary = info["bounds_mm"]
@@ -1169,8 +1285,13 @@ func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, p
 			lines.append("%s assignments   ·   %s" % [
 				mid.to_upper(), ", ".join(assigned) if not assigned.is_empty() else "None"
 			])
-			if part == "sto_drop_timer_mount" and fit["timer_clamp_fit"] == null:
-				lines.append("Timer clamp fit unassessed.")
+			var ff: Dictionary = fit.get("fixture_fits", {})
+			if part == "sto_drop_timer_mount" and ff.has("timer_clamp"):
+				lines.append("CAD fit: " + str(ff["timer_clamp"]["summary"]))
+			elif part == "pedal_abuse_load_adapter" and ff.has("pedal_adapter"):
+				lines.append("CAD fit: " + str(ff["pedal_adapter"]["summary"]))
+			elif part == "smoke_tracer_plenum_shroud" and ff.has("plenum_shroud"):
+				lines.append("CAD fit: " + str(ff["plenum_shroud"]["summary"]))
 		else:
 			lines.append(", ".join(info["protocols"]))
 		if part != "occupancy_dummy_ballast_cradle" or not _rig_blocked:

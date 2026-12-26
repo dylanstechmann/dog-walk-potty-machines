@@ -236,6 +236,50 @@ class TestSchemasAndHomeFit(unittest.TestCase):
         hil16_keys = [ch["key"] for ch in by_sid["HIL-16"]["trace_channels"]]
         self.assertEqual(hil16_keys, ["louver_deg", "co2_rise_ppm"])
 
+    def test_wave18_all_22_hil_scenarios_have_step_keys_and_monotonic_events(self) -> None:
+        from dog_machines.ledger import loads_strict_json
+
+        cat = loads_strict_json(REPO_ROOT / "godot" / "data" / "catalog.json")
+        scenarios = cat["safety_hil"]["scenarios"]
+        self.assertEqual(len(scenarios), 22)
+        by_sid = {sc["scenario_id"]: sc for sc in scenarios}
+        for sc in scenarios:
+            sid = sc["scenario_id"]
+            with self.subTest(scenario=sid):
+                self.assertIn("step_keys", sc)
+                self.assertIsInstance(sc["step_keys"], list)
+                self.assertIn("events", sc)
+                self.assertIsInstance(sc["events"], dict)
+                self.assertTrue(sc["events"], f"{sid} must expose at least one semantic event jump")
+                samples = sc["trace_samples"]
+                xk = sc["trace_x_key"]
+                start = float(samples[0][xk])
+                end = float(samples[-1][xk])
+                prev = max(start, float(sc["fault_onset_x"]))
+                for label, stamp in sc["events"].items():
+                    t = float(stamp)
+                    self.assertGreater(t, prev, f"{sid} event {label!r} not strictly monotonic")
+                    self.assertLess(t, end, f"{sid} event {label!r} not inside trace bounds")
+                    prev = t
+                sample_keys = set(samples[0].keys())
+                self.assertTrue(set(sc["step_keys"]).issubset(sample_keys))
+                for ch in sc["trace_channels"]:
+                    self.assertIn("step", ch)
+                    self.assertEqual(ch["step"], ch["key"] in sc["step_keys"])
+
+        # Spot-check residential discrete step_keys and semantic event milestones
+        self.assertEqual(by_sid["HIL-01"]["step_keys"], ["dom_act_v", "occupied"])
+        self.assertEqual(by_sid["HIL-01"]["events"], {"STO drop": 33.0})
+        self.assertEqual(by_sid["HIL-04"]["step_keys"], ["wash_w"])
+        self.assertEqual(by_sid["HIL-04"]["events"], {"Thermal cutoff": 5.81})
+        self.assertEqual(by_sid["HIL-06"]["events"], {"Cross-fault latch": 22.0, "STO drop": 33.0})
+        self.assertEqual(by_sid["HIL-10"]["events"], {"STOW1 STO drop": 0.03, "Fold halfway": 4.2, "Fold latch 88°": 5.9})
+        self.assertEqual(by_sid["HIL-13"]["events"], {"Bus 0 V": 26.0, "Drum sealed 0°": 260.0, "Deck stopped": 290.0})
+        self.assertEqual(
+            by_sid["HIL-16"]["events"],
+            {"Bus 0 V": 0.06, "LOUV1 halfway": 0.12, "LOUV1 open 85°": 0.24, "Drum & deck stop": 0.32},
+        )
+
     def test_part_inspector_safety_notes_match_safety_wiring_components(self) -> None:
         cat = json.loads((REPO_ROOT / "godot" / "data" / "catalog.json").read_text(encoding="utf-8"))
         by_id = {m["machine_id"]: m for m in cat["machines"]}
