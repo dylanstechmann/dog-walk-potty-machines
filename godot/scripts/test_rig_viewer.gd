@@ -538,7 +538,7 @@ func _place_zone_locator(fit: Dictionary) -> void:
 		elif is_open:
 			_locator_label.text = "%s roller · OPEN END\n▼" % end.capitalize()
 		elif not admits:
-			_locator_label.text = "%s apron · %.1f mm (blocked)\n▼" % [end.capitalize(), float(e["slat_to_obstacle_gap_mm"])]
+			_locator_label.text = "%s apron · %.1f mm (< Ø12)\n▼" % [end.capitalize(), float(e["slat_to_obstacle_gap_mm"])]
 		else:
 			_locator_label.text = "%s end · %.1f mm gap\n▼" % [end.capitalize(), float(e["slat_to_obstacle_gap_mm"])]
 

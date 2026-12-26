@@ -300,7 +300,7 @@ def shroud_geometry(rig_glb: Path) -> dict[str, float]:
 
 
 def _extract_roller_bounds(
-    belt_segs: list[Seg2], slat_edge_x: float, end: str, deck_z: float
+    belt_segs: list[Seg2], slat_edge_x: float, slat_top_z: float, end: str, deck_z: float
 ) -> tuple[tuple[float, float], tuple[float, float], list[Seg2]]:
     """Find the roller X/Z bounds from Y=0 belt slice segments below deck_z - 6.5, plus any non-roller belt guard segments."""
     # Roller cylinder top is strictly deck_z - 7.0 mm (slat_t = 14 mm); filter to roller band first
@@ -328,16 +328,22 @@ def _extract_roller_bounds(
     if not (50.0 <= diam <= 100.0 and rz[1] < deck_z):
         raise SchemaValidationError(f"Unexpected {end} roller diameter {diam} or top {rz[1]}")
 
-    # Any belt segment on the end side strictly outside the roller cylinder (e.g., D03 hinged deck aprons & bumper)
+    # Any belt segment on the end side strictly outside the roller cylinder and walking slats (e.g., D03 hinged deck aprons & bumper)
     rcx = (rx[0] + rx[1]) * 0.5
     rcz = (rz[0] + rz[1]) * 0.5
     rad = diam * 0.5
     guard_segs: list[Seg2] = []
     for seg in belt_segs:
         (x0, z0), (x1, z1) = seg
-        if end == "rear" and max(x0, x1) >= slat_edge_x - 0.5:
+        # Exclude segments extending inboard into the walking slats
+        if end == "rear" and max(x0, x1) > slat_edge_x + 0.5:
             continue
-        if end == "front" and min(x0, x1) <= slat_edge_x + 0.5:
+        if end == "front" and min(x0, x1) < slat_edge_x - 0.5:
+            continue
+        # Exclude vertical end faces of the outermost walking slat itself
+        if end == "rear" and min(x0, x1) >= slat_edge_x - 0.1 and max(z0, z1) <= slat_top_z + 0.1:
+            continue
+        if end == "front" and max(x0, x1) <= slat_edge_x + 0.1 and max(z0, z1) <= slat_top_z + 0.1:
             continue
         if max(z0, z1) < rz[0] - 10.0:
             continue
@@ -348,19 +354,87 @@ def _extract_roller_bounds(
 
 def _obstacle_label(mid: str, end: str, part: str) -> str:
     labels = {
-        ("d01", "rear", "frame"): "Rear anti-pinch roller apron hood",
-        ("d01", "front", "frame"): "Front anti-pinch roller apron hood",
-        ("d02", "rear", "frame"): "Rear anti-pinch roller apron hood",
-        ("d02", "front", "frame"): "Front anti-pinch roller apron hood",
+        ("d01", "rear", "frame"): "Rear above-slat anti-pinch roller apron hood",
+        ("d01", "front", "frame"): "Front above-slat anti-pinch roller apron hood",
+        ("d02", "rear", "frame"): "Rear above-slat anti-pinch roller apron hood",
+        ("d02", "front", "frame"): "Front above-slat anti-pinch roller apron hood",
+        ("d03", "rear", "frame+belt"): "Fold-safe rear apron hood & stationary cowl",
         ("d03", "rear", "belt"): "Rear fold-deck anti-pinch apron hood",
         ("d03", "front", "belt"): "Front fold-deck bumper & sloped apron hood",
-        ("d04", "rear", "frame"): "Rear anti-pinch roller apron hood",
-        ("d04", "front", "frame"): "Front anti-pinch roller apron hood",
-        ("d05", "rear", "frame"): "Rear anti-pinch roller apron hood",
-        ("d05", "front", "frame"): "Front anti-pinch roller apron hood",
+        ("d04", "rear", "frame"): "Rear above-slat anti-pinch roller apron hood",
+        ("d04", "front", "frame"): "Front above-slat anti-pinch roller apron hood",
+        ("d05", "rear", "frame"): "Rear above-slat anti-pinch roller apron hood",
+        ("d05", "front", "frame"): "Front above-slat anti-pinch roller apron hood",
         ("d05", "front", "none"): "None (open deck end; no front apron)",
     }
     return labels.get((mid, end, part), f"{part} structure")
+
+
+def _seg_to_seg_dist(a: Seg2, b: Seg2) -> float:
+    return min(
+        _point_to_seg_dist(a[0][0], a[0][1], b),
+        _point_to_seg_dist(a[1][0], a[1][1], b),
+        _point_to_seg_dist(b[0][0], b[0][1], a),
+        _point_to_seg_dist(b[1][0], b[1][1], a),
+    )
+
+
+def _seg_components(segs: list[Seg2], weld_tol: float = 0.15) -> list[list[Seg2]]:
+    """Group 2D segments into endpoint-connected components."""
+    if not segs:
+        return []
+    n = len(segs)
+    visited = [False] * n
+    comps: list[list[Seg2]] = []
+    for i in range(n):
+        if visited[i]:
+            continue
+        comp: list[Seg2] = []
+        stack = [i]
+        visited[i] = True
+        while stack:
+            cur = stack.pop()
+            comp.append(segs[cur])
+            (ax0, az0), (ax1, az1) = segs[cur]
+            for j in range(n):
+                if visited[j]:
+                    continue
+                (bx0, bz0), (bx1, bz1) = segs[j]
+                if (
+                    math.hypot(ax0 - bx0, az0 - bz0) <= weld_tol
+                    or math.hypot(ax0 - bx1, az0 - bz1) <= weld_tol
+                    or math.hypot(ax1 - bx0, az1 - bz0) <= weld_tol
+                    or math.hypot(ax1 - bx1, az1 - bz1) <= weld_tol
+                ):
+                    visited[j] = True
+                    stack.append(j)
+        comps.append(comp)
+    return comps
+
+
+def _max_component_seam_gap(segs: list[Seg2]) -> float:
+    """Return the widest minimum-spanning-tree seam gap between disjoint 2D hood components (0.0 if single body)."""
+    comps = _seg_components(segs)
+    if len(comps) <= 1:
+        return 0.0
+    k = len(comps)
+    # Prim's MST over component-to-component Euclidean distances
+    in_tree = {0}
+    max_edge = 0.0
+    while len(in_tree) < k:
+        best_d = float("inf")
+        best_j = -1
+        for i in in_tree:
+            for j in range(k):
+                if j in in_tree:
+                    continue
+                d = min(_seg_to_seg_dist(sa, sb) for sa in comps[i] for sb in comps[j])
+                if d < best_d:
+                    best_d = d
+                    best_j = j
+        in_tree.add(best_j)
+        max_edge = max(max_edge, best_d)
+    return round(max_edge, 3)
 
 
 def _select_nearest_obstacle_segs(
@@ -372,18 +446,18 @@ def _select_nearest_obstacle_segs(
     roller_z: tuple[float, float],
     end: str,
 ) -> tuple[str, list[Seg2]]:
-    """Collect 2D Y=0 cross-section segments of the nearest stationary or deck-mounted apron structure."""
-    z_floor = max(65.0, roller_z[0] - 25.0)
+    """Collect 2D Y=0 cross-section segments of stationary and/or deck-mounted apron hoods enclosing the roller."""
+    z_floor = max(30.0, roller_z[0] - 25.0)
     z_ceil = slat_top_z + 30.0
-    # Window around the roller extending 95 mm past the roller outer edge
-    if end == "rear":
-        x_lo = roller_x[0] - 95.0
-        x_hi = slat_edge_x - 0.5
-    else:
-        x_lo = slat_edge_x + 0.5
-        x_hi = roller_x[1] + 95.0
-
-    def _filter(segs: list[Seg2]) -> list[Seg2]:
+    # Primary local capture band (within 42 mm outside the bare roller) avoids distant grates/plenums;
+    # falls back to 95 mm if no close apron exists.
+    def _filter(segs: list[Seg2], outer_reach: float) -> list[Seg2]:
+        if end == "rear":
+            x_lo = roller_x[0] - outer_reach
+            x_hi = slat_edge_x + 0.5
+        else:
+            x_lo = slat_edge_x - 0.5
+            x_hi = roller_x[1] + outer_reach
         out: list[Seg2] = []
         for seg in segs:
             (x0, z0), (x1, z1) = seg
@@ -391,27 +465,67 @@ def _select_nearest_obstacle_segs(
                 continue
             if max(x0, x1) < x_lo or min(x0, x1) > x_hi:
                 continue
-            # Exclude segments extending back under the walking slats
-            if end == "rear" and max(x0, x1) > slat_edge_x - 0.5:
+            # Exclude segments extending inboard past the outermost slat edge (walking slats / under-slat rails)
+            if end == "rear" and max(x0, x1) > slat_edge_x + 0.5:
                 continue
-            if end == "front" and min(x0, x1) < slat_edge_x + 0.5:
+            if end == "front" and min(x0, x1) < slat_edge_x - 0.5:
                 continue
             out.append(seg)
         return out
 
-    f_local = _filter(frame_segs)
-    b_local = _filter(belt_guard_segs)
-    if b_local and not f_local:
-        return "belt", b_local
-    if f_local and not b_local:
-        return "frame", f_local
+    def _prune_behind_closed_skirt(segs: list[Seg2]) -> list[Seg2]:
+        """Drop disconnected background structures (e.g. distant grates/plenums) strictly outside a closed apron skirt."""
+        comps = _seg_components(segs)
+        if len(comps) <= 1:
+            return segs
+        rcz = (roller_z[0] + roller_z[1]) * 0.5
+        # Find the nearest component that already encloses the roller outer vertical skirt across [rcz, roller_z[1]]
+        skirt_limit: float | None = None
+        for comp in comps:
+            z_spans: list[tuple[float, float]] = []
+            outer_xs: list[float] = []
+            for (sx0, sz0), (sx1, sz1) in comp:
+                on_outer = (
+                    (min(sx0, sx1) <= roller_x[0] + 0.5)
+                    if end == "rear"
+                    else (max(sx0, sx1) >= roller_x[1] - 0.5)
+                )
+                if on_outer and abs(sz1 - sz0) > 0.05:
+                    z_spans.append((min(sz0, sz1), max(sz0, sz1)))
+                    outer_xs.extend((sx0, sx1))
+            merged: list[tuple[float, float]] = []
+            for zl, zh in sorted(z_spans):
+                if merged and zl <= merged[-1][1] + 0.1:
+                    merged[-1] = (merged[-1][0], max(merged[-1][1], zh))
+                else:
+                    merged.append((zl, zh))
+            if any(zl <= rcz + 0.5 and zh >= roller_z[1] - 0.5 for zl, zh in merged):
+                bound = min(outer_xs) if end == "rear" else max(outer_xs)
+                if skirt_limit is None or (end == "rear" and bound > skirt_limit) or (end == "front" and bound < skirt_limit):
+                    skirt_limit = bound
+        if skirt_limit is None:
+            return segs
+        kept: list[Seg2] = []
+        for comp in comps:
+            cxs = [p[0] for s in comp for p in s]
+            if end == "rear" and max(cxs) < skirt_limit - 0.5:
+                continue
+            if end == "front" and min(cxs) > skirt_limit + 0.5:
+                continue
+            kept.extend(comp)
+        return kept or segs
+
+    f_local = _prune_behind_closed_skirt(_filter(frame_segs, 42.0))
+    b_local = _prune_behind_closed_skirt(_filter(belt_guard_segs, 42.0))
+    if not f_local and not b_local:
+        f_local = _prune_behind_closed_skirt(_filter(frame_segs, 95.0))
+        b_local = _prune_behind_closed_skirt(_filter(belt_guard_segs, 95.0))
     if f_local and b_local:
-        # Choose whichever source comes closer to the outermost slat edge
-        def _slat_dist(segs: list[Seg2]) -> float:
-            if end == "rear":
-                return min(slat_edge_x - max(s[0][0], s[1][0]) for s in segs)
-            return min(min(s[0][0], s[1][0]) - slat_edge_x for s in segs)
-        return ("belt", b_local) if _slat_dist(b_local) <= _slat_dist(f_local) else ("frame", f_local)
+        return "frame+belt", f_local + b_local
+    if b_local:
+        return "belt", b_local
+    if f_local:
+        return "frame", f_local
     return "none", []
 
 
@@ -422,10 +536,11 @@ def roller_apron_report(
     preview: dict[str, Any],
     deck_z: float,
 ) -> dict[str, Any]:
-    """Measure rear and front deck-end roller-apron clearances & overlaps against Ø12 mm probe using exact Y=0 2D slices."""
+    """Measure rear and front deck-end roller-apron clearances, moving-slat corner envelopes & Ø12 mm probe zones."""
     rod = rod_geometry(rig_glb)
     probe_d = round(float(rod["width_mm"]), 3)
     slats = preview["slats_x_min_max_z_mm"]
+    slat_w = round(float(slats[0][1]) - float(slats[0][0]), 3)
     belt_tris = _part_tris(model, "belt")
     frame_tris = _part_tris(model, "frame")
     wash_tris = _part_tris(model, "wash_bar")
@@ -437,11 +552,17 @@ def roller_apron_report(
     for end in ("rear", "front"):
         slat_edge_x = float(slats[0][0] if end == "rear" else slats[-1][1])
         slat_top_z = float(slats[0][2] if end == "rear" else slats[-1][2])
-        roller_x, roller_z, belt_guard_segs = _extract_roller_bounds(belt_segs, slat_edge_x, end, deck_z)
+        roller_x, roller_z, belt_guard_segs = _extract_roller_bounds(
+            belt_segs, slat_edge_x, slat_top_z, end, deck_z
+        )
         diam = round(roller_z[1] - roller_z[0], 3)
         rcx = (roller_x[0] + roller_x[1]) * 0.5
         rcz = (roller_z[0] + roller_z[1]) * 0.5
         rad = diam * 0.5
+        # Slat midplane rides on the roller cylinder (deck_z - roller_top = slat_t / 2 = 7.0 mm)
+        slat_half_t = round(deck_z - roller_z[1], 3)
+        slat_outer_r = round(rad + slat_half_t, 3)
+        slat_corner_r = round(math.hypot(slat_outer_r, slat_w * 0.5), 3)
         exposed_x = round(
             (slat_edge_x - roller_x[0]) if end == "rear" else (roller_x[1] - slat_edge_x), 3
         )
@@ -456,6 +577,9 @@ def roller_apron_report(
             slat_gap = None
             top_open_2d = None
             roller_gap = None
+            slat_outer_clr = None
+            slat_corner_clr = None
+            seam_gap = None
             overlap = 0.0
             outer_end_closed = False
             admits = True
@@ -467,36 +591,45 @@ def roller_apron_report(
             obs_x = [round(min(ox_vals), 3), round(max(ox_vals), 3)]
             obs_z = [round(min(oz_vals), 3), round(max(oz_vals), 3)]
 
-            # Exact signed clearance from roller circle (rcx, rcz, rad) to obstacle 2D slice
-            # Always run point-in-slice ray casting on the COMPLETE unfiltered closed cross-section
-            # (never a clipped X/Z window, which would leave open loops and invert parity).
-            all_part_segs = frame_segs if obs_part == "frame" else belt_guard_segs
+            # Exact signed clearance from roller circle (rcx, rcz, rad) to obstacle 2D slice.
+            # Run even-odd point-in-slice on each participating part's COMPLETE unfiltered closed cross-section.
+            full_slices: list[list[Seg2]] = []
+            if "frame" in obs_part:
+                full_slices.append(frame_segs)
+            if "belt" in obs_part:
+                full_slices.append(belt_guard_segs)
             min_center_dist = min(_point_to_seg_dist(rcx, rcz, seg) for seg in obs_segs)
-            if _point_in_slice(rcx, rcz, all_part_segs):
+            if any(_point_in_slice(rcx, rcz, slc) for slc in full_slices):
                 signed_clr = -min_center_dist - rad
             else:
                 signed_clr = min_center_dist - rad
             roller_gap = round(signed_clr, 3)
+            slat_outer_clr = round(signed_clr - (slat_outer_r - rad), 3)
+            slat_corner_clr = round(signed_clr - (slat_corner_r - rad), 3)
             overlap = round(max(0.0, -signed_clr), 3)
 
-            # Top probe opening: horizontal gap in the upper entry band + exact 2D corner-to-hood distance
-            top_pts_x = [
-                p[0]
-                for seg in obs_segs
-                for p in seg
-                if p[1] >= roller_z[1] - 0.5 and p[1] <= slat_top_z + 15.0
-            ]
-            if top_pts_x:
-                slat_gap = round(
-                    (slat_edge_x - max(top_pts_x)) if end == "rear" else (min(top_pts_x) - slat_edge_x), 3
-                )
-            else:
-                slat_gap = round(
-                    (slat_edge_x - obs_x[1]) if end == "rear" else (obs_x[0] - slat_edge_x), 3
-                )
+            # Exact 2D opening from outermost walking slat top corner (slat_edge_x, slat_top_z) to hood.
+            # Check horizontal distance to any hood point in the upper cover zone [roller_z[1]-0.5, slat_top_z+20]:
+            # if the hood overhangs directly above slat_edge_x (horiz <= 0.05 mm), the entry opening is the
+            # vertical/2D clearance top_open_2d; otherwise report the horizontal slat-to-apron gap.
             top_open_2d = round(
                 min(_point_to_seg_dist(slat_edge_x, slat_top_z, seg) for seg in obs_segs), 3
             )
+            upper_pts_x = [
+                p[0]
+                for seg in obs_segs
+                for p in seg
+                if roller_z[1] - 0.5 <= p[1] <= slat_top_z + 20.0
+            ]
+            if upper_pts_x:
+                horiz_gap = round(
+                    (slat_edge_x - max(upper_pts_x)) if end == "rear" else (min(upper_pts_x) - slat_edge_x), 3
+                )
+            else:
+                horiz_gap = round(
+                    (slat_edge_x - obs_x[1]) if end == "rear" else (obs_x[0] - slat_edge_x), 3
+                )
+            slat_gap = top_open_2d if horiz_gap <= 0.05 else max(horiz_gap, top_open_2d)
 
             # Verify continuous vertical skirt coverage across [rcz, roller_z[1]] outside the roller
             # (merging collinear segments split by quad triangulation diagonals at Y=0).
@@ -516,10 +649,18 @@ def roller_apron_report(
                 else:
                     merged_z.append((zl, zh))
             outer_end_closed = any(zl <= rcz + 0.5 and zh >= roller_z[1] - 0.5 for zl, zh in merged_z)
+            seam_gap = _max_component_seam_gap(obs_segs)
 
-            admits = (slat_gap >= probe_d) or (top_open_2d >= probe_d) or (not outer_end_closed)
+            admits = (
+                (slat_gap >= probe_d)
+                or (top_open_2d >= probe_d)
+                or (seam_gap >= probe_d)
+                or (not outer_end_closed)
+            )
             if overlap > 0.0:
                 status = "solid_overlap_and_open_top" if admits else "solid_overlap"
+            elif slat_corner_clr < 0.0:
+                status = "slat_wrap_interference"
             elif not admits:
                 status = "covered_apron_blocks_probe"
             else:
@@ -544,6 +685,8 @@ def roller_apron_report(
             "roller_x_mm": [roller_x[0], roller_x[1]],
             "roller_z_mm": [roller_z[0], roller_z[1]],
             "roller_diameter_mm": diam,
+            "slat_outer_radius_mm": slat_outer_r,
+            "slat_corner_radius_mm": slat_corner_r,
             "exposed_roller_x_mm": exposed_x,
             "nearest_obstacle": {
                 "part": obs_part,
@@ -555,6 +698,9 @@ def roller_apron_report(
             "slat_to_obstacle_gap_mm": slat_gap,
             "top_opening_2d_mm": top_open_2d,
             "roller_to_obstacle_gap_mm": roller_gap,
+            "slat_outer_clearance_mm": slat_outer_clr,
+            "slat_corner_clearance_mm": slat_corner_clr,
+            "max_hood_seam_gap_mm": seam_gap,
             "outer_end_closed": outer_end_closed,
             "wash_bar_to_roller_gap_mm": wash_gap,
             "solid_overlap_mm": overlap,
@@ -567,6 +713,11 @@ def roller_apron_report(
         "rear": ends_out["rear"],
         "front": ends_out["front"],
         "has_solid_overlap": any(ends_out[e]["solid_overlap_mm"] > 0.0 for e in ("rear", "front")),
+        "has_slat_wrap_interference": any(
+            ends_out[e]["slat_corner_clearance_mm"] is not None
+            and ends_out[e]["slat_corner_clearance_mm"] < 0.0
+            for e in ("rear", "front")
+        ),
         "apron_probe_verified": False,
     }
 
@@ -861,31 +1012,33 @@ def _timer_clamp_fit(
                 "end_thread_required": min(sx, sy) > throat,
             })
     elif mid == "d04":
-        # Open front walk-in portal jamb wall (X = 690..770, Y = 337..375 -> 38.0 mm thick, Z = 220..1100 -> 880 mm clear)
-        jamb_ys = sorted({
-            round(p[1], 3)
-            for t in frame_tris
+        # Extract open front walk-in portal jamb wall directly from d04.glb (ahead of side viewing cutout)
+        jamb_tris = [
+            t for t in frame_tris
             if min(q[2] for q in t) <= 650.0 <= max(q[2] for q in t)
-            and max(q[0] for q in t) >= 700.0
-            for p in t
-            if p[1] >= 310.0
-        })
-        if len(jamb_ys) < 2:
-            raise SchemaValidationError("D04: cannot locate front walk-in portal jamb wall thickness")
+            and min(q[1] for q in t) >= 310.0
+            and min(q[0] for q in t) >= 520.0
+        ]
+        jamb_ys = sorted({round(p[1], 3) for t in jamb_tris for p in t})
+        jamb_xs = sorted({round(p[0], 3) for t in jamb_tris for p in t})
+        if len(jamb_ys) < 2 or len(jamb_xs) < 2:
+            raise SchemaValidationError("D04: cannot locate front walk-in portal jamb wall bounds")
         wall_thick = round(jamb_ys[-1] - jamb_ys[0], 3)
-        jamb_x0 = 690.0
-        jamb_x1 = 770.0
+        jamb_x0 = jamb_xs[0]
+        jamb_x1 = jamb_xs[-1]
         portal_top_z = min(
             p[2] for t in frame_tris
-            if max(q[0] for q in t) >= 720.0 and _straddles_y(t, 0.0)
+            if max(q[0] for q in t) >= jamb_x1 - 50.0 and _straddles_y(t, 0.0)
             for p in t
             if p[2] > 900.0
         )
         span_z = round(portal_top_z - deck_z, 3)
-        ggap = _guard_gap_for_post(guard_tris, jamb_x0, jamb_x1, jamb_ys[0], jamb_ys[-1], deck_z, portal_top_z)
+        # Measure clearance from seated C-clamp envelope on +X portal edge [jamb_x1 - outer_width, jamb_x1] to viewing pane
+        clamp_x0 = round(jamb_x1 - clamp["outer_width_mm"], 3)
+        ggap = _guard_gap_for_post(guard_tris, clamp_x0, jamb_x1, jamb_ys[0], jamb_ys[-1], deck_z, portal_top_z)
         candidates.append({
             "location": "Front walk-in portal arch jamb wall",
-            "x_mm": round((jamb_x0 + jamb_x1) / 2.0, 3),
+            "x_mm": round(jamb_x1, 3),
             "section_mm": [wall_thick, round(jamb_x1 - jamb_x0, 3)],
             "clear_span_z_mm": span_z,
             "shim_needed_mm": round(jaw - wall_thick, 3),
@@ -995,7 +1148,7 @@ def _pedal_adapter_fit(mid: str, model: Path, adapter: dict[str, float]) -> dict
     tx0, tx1, ty0, ty1, tz0, tz1 = _aabb(treadle_pts)
     crank_pts = [
         p for p in gate_pts
-        if -431.0 <= p[0] <= -353.5
+        if -445.0 <= p[0] <= -353.5
         and ty1 - 12.5 <= p[1] <= ty1 - 3.5
         and 132.5 <= p[2] <= 151.5
     ]
@@ -1122,7 +1275,7 @@ def _plenum_shroud_fit(
             )
     elif mid == "d02":
         port_face = "-X"
-        plenum_pts = [p for p in frame_pts if -680.5 <= p[0] <= -539.5 and abs(p[1]) <= 190.5 and 159.5 <= p[2] <= 420.5]
+        plenum_pts = [p for p in frame_pts if -680.5 <= p[0] <= -547.5 and abs(p[1]) <= 190.5 and 159.5 <= p[2] <= 420.5]
         plenum_box = _aabb(plenum_pts)
         guard_intersects = rear_guard_box is not None and _boxes_overlap_3d(plenum_box, rear_guard_box)
         if guard_intersects and rear_guard_box is not None:

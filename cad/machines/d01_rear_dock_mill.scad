@@ -20,8 +20,8 @@ module d01_frame() {
     for (sy = [-1, 1]) {
         translate([0, sy * (W / 2 - 25), 42])
             cube([L - 36, 50, 36], center = true);
-        translate([80, sy * (W / 2 - 22), DECK_Z - 32])
-            cube([L - 160, 44, 64], center = true);
+        translate([70, sy * (W / 2 - 22), DECK_Z - 32])
+            cube([L - 140, 44, 64], center = true);
         for (px = [-720, -250, 260, 720]) {
             translate([px, sy * (W / 2 - 22), 24])
                 extrusion_beam_z(DECK_Z - 24, 34);
@@ -60,21 +60,19 @@ module d01_frame() {
     // Exit paw-rinse grate lip
     translate([-265, 0, DECK_Z - 6])
         cube([42, INNER_W - 20, 12], center = true);
-    // Wave 19: Covered rear & front anti-pinch roller apron hoods (8.0 mm slat gap blocks Ø12 mm probe;
-    // >= +2.5 mm vertical & +4.0 mm horizontal roller clearance, zero belt shroud or wash_bar overlap)
-    // Rear roller apron hood (rear roller X = -215..-147, Z = 145..213; rear slat edge X = -166.25)
-    translate([-223, 0, 188])
-        cube([8, 620, 64], center = true);
-    translate([-200.625, 0, 217.75])
-        cube([52.75, INNER_W - 8, 4.5], center = true);
-    // Front roller apron hood (front roller X = 567..635, Z = 145..213; curved front slat edge X = 586.25, Z_top = 233.52)
-    translate([652, 0, 188])
-        cube([26, 620, 64], center = true);
-    hull() {
-        translate([595.25, 0, 224.75]) cube([2, INNER_W - 8, 17.5], center = true);
-        translate([645.0, 0, 224.75]) cube([2, INNER_W - 8, 17.5], center = true);
-        translate([664.0, 0, 218.0]) cube([2, INNER_W - 8, 4.0], center = true);
-    }
+    // Wave 19: Above-slat anti-pinch roller apron hoods clearing the full moving rigid-slat corner envelope
+    // (R_outer = 41.0 mm, R_corner = hypot(41.0, 19.25) = 45.29 mm) by >= +1.71 mm while leaving <= 6.0 mm
+    // vertical entry clearance above the walking slats (blocking the Ø12 mm probe rod with zero belt jamming)
+    // Rear roller apron hood (roller center X=-181, Z=179, r=34; R_corner X=-226.29, Z=224.29; wash_bar X_max=-232)
+    translate([-229.5, 0, 192.5])
+        cube([3, 620, 73], center = true);
+    translate([-198.625, 0, 227.5])
+        cube([64.75, 620, 3], center = true);
+    // Front roller apron hood (roller center X=601, Z=179, r=34; R_corner X=646.29; front slat X=586.25, Z_top=233.52)
+    translate([656.75, 0, 198.75])
+        cube([16.5, 620, 85.5], center = true);
+    translate([625.625, 0, 240.0])
+        cube([78.75, 620, 3], center = true);
     // Rev C: twin curved under-slat POM-C glide rails (Y = +/-93.35 mm, 186.7 mm clear span)
     // supported by two transverse 6061-T6 tie-bars (|Y| <= 280 mm, clearing d01_belt side shrouds at |Y| = 283..297 mm
     // and return slats at Z <= 143.6 mm) plus front riser pedestals bridging the curved nose rise.
@@ -136,14 +134,15 @@ module d01_odor_fan() {
 }
 
 module d01_safety_guard() {
-    // Wave 19: Side panels inset at |Y| = 300 (panel [295..305], curb [290..310]) clearing rear stanchion (|Y|=312..340)
-    // and guide rail (|Y|=313..339); rear panel at X = -620..-610 (+3.0 mm clear of carbon_plenum_housing X = -745..-623)
+    // Wave 19: Side panels seated squarely on upper side rails (|Y| = 328 on rail [306..350], X = -620..-278
+    // covering full rear grate and clearing rear stanchion [-264..-236] by +14 mm for timer-clamp access);
+    // rear panel at X = -620..-610 (+3.0 mm clear of carbon_plenum_housing X = -745..-623)
     for (sy = [-1, 1]) {
-        translate([-390, sy * 300, DECK_Z])
-            splash_shield_panel(len_x = 460, wall_h = 600, thick = 10);
+        translate([-449, sy * 328, DECK_Z])
+            splash_shield_panel(len_x = 342, wall_h = 600, thick = 10);
     }
     translate([-615, 0, DECK_Z + 300])
-        cube([10, 610, 600], center = true);
+        cube([10, 666, 600], center = true);
 }
 
 module d01_dog_proxy() {

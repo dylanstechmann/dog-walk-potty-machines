@@ -160,20 +160,20 @@ This checks the integral rod against the stationary side guards and frame only. 
 
 Choose **CTP-02** (or **Gap gauge**) and press **Aprons** to inspect the rear and front deck ends along the Y = 0 centerline against the integral Ø12 mm gauge rod. All measurements come directly from the stationary `belt`, `frame`, and `wash_bar` GLB meshes.
 
-| Machine | End | Exposed roller | Nearest structure | Slat-to-structure gap | Roller-to-structure | Solid overlap | Ø12 mm probe |
+| Machine | End | Exposed roller | Nearest structure | Entry opening | Roller / slat-corner clr | Solid overlap | Ø12 mm probe |
 |---|---|---:|---|---:|---:|---:|---|
-| D01 | Rear | 48.75 mm | Rear anti-pinch roller apron hood | 8.00 mm | +2.50 mm | 0.0 mm | Blocked |
-| D01 | Front | 48.75 mm | Front anti-pinch roller apron hood | 8.00 mm | +3.00 mm | 0.0 mm | Blocked |
-| D02 | Rear | 45.50 mm | Rear anti-pinch roller apron hood | 8.00 mm | +2.50 mm | 0.0 mm | Blocked |
-| D02 | Front | 45.50 mm | Front anti-pinch roller apron hood | 8.00 mm | +2.50 mm | 0.0 mm | Blocked |
-| D03 | Rear | 47.75 mm | Rear fold-deck anti-pinch apron hood | 8.00 mm | +2.50 mm | 0.0 mm | Blocked |
-| D03 | Front | 47.75 mm | Front fold-deck bumper & sloped apron hood | 8.00 mm | +4.00 mm | 0.0 mm | Blocked |
-| D04 | Rear | 53.75 mm | Rear anti-pinch roller apron hood | 8.00 mm | +2.50 mm | 0.0 mm | Blocked |
-| D04 | Front | 53.75 mm | Front anti-pinch roller apron hood | 8.00 mm | +3.00 mm | 0.0 mm | Blocked |
-| D05 | Rear | 43.75 mm | Rear anti-pinch roller apron hood | 8.00 mm | +2.50 mm | 0.0 mm | Blocked |
-| D05 | Front | 43.75 mm | Front anti-pinch roller apron hood | 8.00 mm | +3.00 mm | 0.0 mm | Blocked |
+| D01 | Rear | 48.75 mm | Rear above-slat anti-pinch roller apron hood | 6.00 mm | +13.00 / +1.71 mm | 0.0 mm | Blocked |
+| D01 | Front | 48.75 mm | Front above-slat anti-pinch roller apron hood | 4.98 mm | +13.50 / +2.21 mm | 0.0 mm | Blocked |
+| D02 | Rear | 45.50 mm | Rear above-slat anti-pinch roller apron hood | 5.50 mm | +12.50 / +2.08 mm | 0.0 mm | Blocked |
+| D02 | Front | 45.50 mm | Front above-slat anti-pinch roller apron hood | 5.50 mm | +12.50 / +2.08 mm | 0.0 mm | Blocked |
+| D03 | Rear | 47.75 mm | Fold-safe rear apron hood & stationary cowl | 6.50 mm | +13.10 / +1.80 mm | 0.0 mm | Blocked |
+| D03 | Front | 47.75 mm | Front fold-deck bumper & sloped apron hood | 4.70 mm | +14.00 / +2.71 mm | 0.0 mm | Blocked |
+| D04 | Rear | 53.75 mm | Rear above-slat anti-pinch roller apron hood | 6.00 mm | +13.00 / +1.71 mm | 0.0 mm | Blocked |
+| D04 | Front | 53.75 mm | Front above-slat anti-pinch roller apron hood | 5.15 mm | +13.50 / +2.21 mm | 0.0 mm | Blocked |
+| D05 | Rear | 43.75 mm | Rear above-slat anti-pinch roller apron hood | 6.00 mm | +13.00 / +1.71 mm | 0.0 mm | Blocked |
+| D05 | Front | 43.75 mm | Front above-slat anti-pinch roller apron hood | 4.94 mm | +13.50 / +2.21 mm | 0.0 mm | Blocked |
 
-All 10 residential deck ends (D01–D05 rear and front, including D02's remediated front apron and D05's added front apron hood) now report **0.0 mm** solid roller overlap, positive radial/vertical roller clearance (`>= +2.50 mm`), and covered `8.00 mm` top lips blocking the `Ø12.0 mm` probe rod in static CAD. Physical roller-apron probe rejection remains unmeasured.
+All 10 residential deck ends (D01–D05 rear and front, including D02's remediated front apron, D03's fold-safe two-part rear cowl, and D05's added front apron hood) now report **0.0 mm** solid roller overlap, positive bare-roller clearance (`>= +12.50 mm`), positive moving rigid-slat corner clearance (`>= +1.71 mm` outside `R_corner = hypot(r + slat_t/2, slat_w/2)`), and above-slat anti-pinch entry openings (`4.70`–`6.50 mm < 12.0 mm`) blocking the `Ø12.0 mm` probe rod in static CAD. Physical roller-apron probe rejection remains unmeasured.
 
 ### Stationary rear relief grates (D01, D03, D04, D05)
 
@@ -194,11 +194,11 @@ Select **Timer clamp**, **Pedal adapter**, or **Tracer shroud** (or **CTP-05**) 
 
 | Machine | `sto_drop_timer_mount` (40 mm C-jaw / 76 mm tall / 40 mm open throat) | `pedal_abuse_load_adapter` (44 mm open-front cradle / 8 mm walls) | `smoke_tracer_plenum_shroud` (236 mm aperture / 260 mm flange) |
 |---|---|---|---|
-| D01 | Front arch stanchion (30 mm, 527 mm span >= 76 mm) mounts laterally through the 40 mm open C-jaw (10 mm snap shim + captive M5 bolt, clears splash guard by 835 mm; zero end-threading). | Assigned only to D05 (0 W mechanical foot-pedal lockout). | Ø180 mm port clears the 236 mm shroud aperture (+56 mm) on the 320 × 260 mm face with zero overhang and zero splash-guard overlap. |
+| D01 | Front arch stanchion (30 mm, 527 mm span >= 76 mm) mounts laterally through the 40 mm open C-jaw (10 mm snap shim + captive M5 bolt, clears splash guard by 953 mm; zero end-threading). | Assigned only to D05 (0 W mechanical foot-pedal lockout). | Ø180 mm port clears the 236 mm shroud aperture (+56 mm) on the 320 × 260 mm face with zero overhang and zero splash-guard overlap. |
 | D02 | Front corner stanchion (28 mm, 632 mm span >= 76 mm) mounts laterally through the 40 mm open C-jaw (12 mm snap shim + captive M5 bolt, clears splash guard by 41 mm; zero end-threading). | Assigned only to D05 (0 W mechanical foot-pedal lockout). | Ø188 mm port clears the 236 mm aperture (+48 mm) through the open rear bulkhead window on the 380 × 260 mm face with zero overhang and zero splash-guard overlap. |
 | D03 | Rear dock support leg (stationary) (28 mm, 92 mm span >= 76 mm) mounts laterally through the 40 mm open C-jaw (12 mm snap shim + captive M5 bolt; zero end-threading). | Assigned only to D05 (0 W mechanical foot-pedal lockout). | Ø204 mm cabinet intake clears the 236 mm aperture (+32 mm) on the 330 × 310 mm face with zero overhang and zero splash-guard interference. |
-| D04 | Front walk-in portal arch jamb wall (38 mm, 880 mm span >= 76 mm) mounts laterally through the 40 mm open C-jaw (2 mm EPDM pad + twin M5 side pinch screws, clears splash guard by 165 mm; zero end-threading). | Assigned only to D05 (0 W mechanical foot-pedal lockout). | Rooftop Ø224 mm exhaust port clears the 236 mm shroud aperture (+12 mm) with zero flange overhang on the 400 × 340 mm turret (unpin LOUV1 fail-open damper hinge pins for flush anemometer seating). |
-| D05 | Front arch stanchion (32 mm, 496 mm span >= 76 mm) mounts laterally through the 40 mm open C-jaw (8 mm snap shim + captive M5 bolt, clears splash guard by 844 mm; zero end-threading). | Slim 44 mm open-front U-cradle (8 mm walls) clears the -Y birch cheek by +3.0 mm flush (+1.0 mm centered on 11.0 mm gap); open -X throat and raised Ø10 mm pin clear the crank arm by +3.0 mm. | Flush exterior -X chimney face (280 × 320 mm, Ø90 mm port) clears the rear frame cutout with zero overhang on the 260 mm flange (+146 mm aperture margin; zero splash-guard overlap; uses EPDM reducer collar). |
+| D04 | Front walk-in portal arch jamb wall (38 mm, 880 mm span >= 76 mm) mounts laterally through the 40 mm open C-jaw (2 mm EPDM pad + twin M5 side pinch screws, clears splash guard by 181 mm; zero end-threading). | Assigned only to D05 (0 W mechanical foot-pedal lockout). | Rooftop Ø224 mm exhaust port clears the 236 mm shroud aperture (+12 mm) with zero flange overhang on the 400 × 340 mm turret (unpin LOUV1 fail-open damper hinge pins for flush anemometer seating). |
+| D05 | Front arch stanchion (32 mm, 496 mm span >= 76 mm) mounts laterally through the 40 mm open C-jaw (8 mm snap shim + captive M5 bolt, clears splash guard by 946 mm; zero end-threading). | Slim 44 mm open-front U-cradle (8 mm walls) clears the -Y birch cheek by +3.0 mm flush (+1.0 mm centered on 11.0 mm gap); open -X throat and raised Ø10 mm pin clear the crank arm by +3.0 mm. | Flush exterior -X chimney face (280 × 320 mm, Ø90 mm port) clears the rear frame cutout with zero overhang on the 260 mm flange (+146 mm aperture margin; zero splash-guard overlap; uses EPDM reducer collar). |
 
 These checks evaluate static CAD solids only; fixture tolerance stacks, hand access, and physical bench readings remain unmeasured (`hardware_status: "unmeasured"`, `bench_measurements: []`).
 

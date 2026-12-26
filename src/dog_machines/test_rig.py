@@ -1016,7 +1016,7 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
         "deck ends along the Y = 0 centerline against the integral Ø12 mm gauge rod. All measurements "
         "come directly from the stationary `belt`, `frame`, and `wash_bar` GLB meshes.",
         "",
-        "| Machine | End | Exposed roller | Nearest structure | Slat-to-structure gap | Roller-to-structure | Solid overlap | Ø12 mm probe |",
+        "| Machine | End | Exposed roller | Nearest structure | Entry opening | Roller / slat-corner clr | Solid overlap | Ø12 mm probe |",
         "|---|---|---:|---|---:|---:|---:|---|",
     ])
     for mid, df in fits.items():
@@ -1025,7 +1025,10 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
             e = ap[end]
             obs = e["nearest_obstacle"]["label"]
             sgap = "Open end" if e["slat_to_obstacle_gap_mm"] is None else f"{e['slat_to_obstacle_gap_mm']:.2f} mm"
-            rgap = "Open end" if e["roller_to_obstacle_gap_mm"] is None else f"{e['roller_to_obstacle_gap_mm']:+.2f} mm"
+            if e["roller_to_obstacle_gap_mm"] is None:
+                rgap = "Open end"
+            else:
+                rgap = f"{e['roller_to_obstacle_gap_mm']:+.2f} / {e['slat_corner_clearance_mm']:+.2f} mm"
             ov = f"**{e['solid_overlap_mm']:.1f} mm**" if e["solid_overlap_mm"] > 0 else "0.0 mm"
             admit = "Admitted (open top)" if e["admits_12mm_probe"] else "Blocked"
             lines.append(
@@ -1033,20 +1036,23 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
                 f"{sgap} | {rgap} | {ov} | {admit} |"
             )
     any_apron_overlap = any(df["roller_aprons"]["has_solid_overlap"] for df in fits.values())
+    any_slat_jam = any(df["roller_aprons"]["has_slat_wrap_interference"] for df in fits.values())
     any_apron_admit = any(
         df["roller_aprons"][e]["admits_12mm_probe"] for df in fits.values() for e in ("rear", "front")
     )
-    if any_apron_overlap or any_apron_admit:
+    if any_apron_overlap or any_slat_jam or any_apron_admit:
         apron_note = (
-            "One or more residential deck ends still report roller-apron overlap or open Ø12 mm probe admission. "
-            "Physical roller-apron probe rejection remains unmeasured."
+            "One or more residential deck ends still report roller-apron overlap, moving-slat corner interference, "
+            "or open Ø12 mm probe admission. Physical roller-apron probe rejection remains unmeasured."
         )
     else:
         apron_note = (
-            "All 10 residential deck ends (D01–D05 rear and front, including D02's remediated front apron and "
-            "D05's added front apron hood) now report **0.0 mm** solid roller overlap, positive radial/vertical "
-            "roller clearance (`>= +2.50 mm`), and covered `8.00 mm` top lips blocking the `Ø12.0 mm` probe rod "
-            "in static CAD. Physical roller-apron probe rejection remains unmeasured."
+            "All 10 residential deck ends (D01–D05 rear and front, including D02's remediated front apron, "
+            "D03's fold-safe two-part rear cowl, and D05's added front apron hood) now report **0.0 mm** solid "
+            "roller overlap, positive bare-roller clearance (`>= +12.50 mm`), positive moving rigid-slat corner "
+            "clearance (`>= +1.71 mm` outside `R_corner = hypot(r + slat_t/2, slat_w/2)`), and above-slat anti-pinch "
+            "entry openings (`4.70`–`6.50 mm < 12.0 mm`) blocking the `Ø12.0 mm` probe rod in static CAD. "
+            "Physical roller-apron probe rejection remains unmeasured."
         )
     lines.extend([
         "",

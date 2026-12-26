@@ -65,18 +65,18 @@ module d04_frame() {
     translate([-410, 0, 1220])
         rotate([0, 90, 0])
             carbon_plenum_housing(box_x = 100, box_y = 400, box_z = 340, port_r = 112);
-    // Wave 19: Covered rear & front anti-pinch roller apron hoods (8.0 mm slat gap blocks Ø12 mm probe;
-    // >= +2.5 mm vertical & >= +3.0 mm horizontal roller clearance, zero belt shroud or wash_bar overlap)
-    // Rear roller apron hood (rear roller X = -220..-152, Z = 145..213; wash_bar X_max = -227; rear slat X = -166.25)
-    translate([-224.5, 0, 185])
-        cube([3, 624, 70], center = true);
-    translate([-200.125, 0, 217.75])
-        cube([51.75, INNER_W - 8, 4.5], center = true);
-    // Front roller apron hood (front roller X = 572..640, Z = 145..213; curved front slat X = 586.25, Z_top = 231.85)
-    translate([652, 0, 185])
-        cube([16, 624, 70], center = true);
-    translate([627.125, 0, 224])
-        cube([65.75, INNER_W - 8, 16.0], center = true);
+    // Wave 19: Above-slat anti-pinch roller apron hoods clearing the full moving rigid-slat corner envelope
+    // (R_outer = 41.0 mm, R_corner = 45.29 mm) by >= +1.71 mm with <= 6.0 mm vertical entry clearance above slats
+    // Rear roller apron hood (roller center X=-186, Z=179; R_corner X=-231.29, Z=224.29; wash_bar X_max=-237)
+    translate([-234.5, 0, 189.5])
+        cube([3, 624, 79], center = true);
+    translate([-201.125, 0, 227.5])
+        cube([69.75, 624, 3], center = true);
+    // Front roller apron hood (roller center X=606, Z=179; R_corner X=651.29; front slat X=586.25, Z_top=231.85)
+    translate([660.75, 0, 195.0])
+        cube([14.5, 624, 90], center = true);
+    translate([627.125, 0, 238.5])
+        cube([81.75, 624, 3], center = true);
 
     // Rev C: twin curved under-slat POM-C glide rails (Y = +/-96.65 mm, 193.3 mm clear span)
     // supported by two transverse 6061-T6 tie-bars (|Y| <= 290 mm, clearing d04_belt shrouds at |Y|=293..307
@@ -120,7 +120,8 @@ module d04_waste_drawer() {
 }
 
 module d04_wash_bar() {
-    translate([-260, 0, 0])
+    // Recessed 10 mm rearward (X = -303..-237) to clear rear moving-slat apron skirt (X = -236..-233) by +1.0 mm
+    translate([-270, 0, 0])
         wash_and_airknife_bar(wid_y = INNER_W - 22, z_center = 194);
 }
 

@@ -1209,8 +1209,9 @@ func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, p
 			elif e.get("slat_to_obstacle_gap_mm") == null:
 				lines.append("Open deck end: no front roller apron at deck height. Roller extends %.2f mm past front slat." % float(e["exposed_roller_x_mm"]))
 			elif not bool(e.get("admits_12mm_probe", true)):
-				lines.append("Covered apron blocks Ø12 mm probe: %s leaves %.2f mm top gap (%+.2f mm roller clearance, 0.0 mm solid overlap)." % [
-					str(obs["label"]), float(e["slat_to_obstacle_gap_mm"]), float(e["roller_to_obstacle_gap_mm"])
+				lines.append("Covered apron blocks Ø12 mm probe: %s leaves %.2f mm entry gap (%+.2f mm slat-corner / %+.2f mm roller clearance, 0.0 mm solid overlap)." % [
+					str(obs["label"]), float(e["slat_to_obstacle_gap_mm"]),
+					float(e.get("slat_corner_clearance_mm", 0.0)), float(e["roller_to_obstacle_gap_mm"])
 				])
 				if e.get("wash_bar_to_roller_gap_mm") != null:
 					lines.append("Under-deck wash bar clears the rear roller by %.1f mm." % float(e["wash_bar_to_roller_gap_mm"]))

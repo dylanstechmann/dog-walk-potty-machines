@@ -231,6 +231,14 @@ class TestOpenScadD01ToD03(unittest.TestCase):
                                         self.fail(
                                             f"D03 folded belt at 88 deg clips retracted safety_guard at ({rx:.1f}, {vy:.1f}, {rz:.1f})"
                                         )
+                                    # Wave 19: Folded belt + rear hood must clear stationary rear apron cowl across 0..88 deg
+                                    if abs(vy) <= 272.0 and (
+                                        (-116.0 <= rx <= -113.5 and 116.0 <= rz <= 203.5)
+                                        or (-116.0 <= rx <= -94.5 and 200.5 <= rz <= 203.5)
+                                    ):
+                                        self.fail(
+                                            f"D03 folded belt at {deg} deg clips stationary rear cowl at ({rx:.1f}, {vy:.1f}, {rz:.1f})"
+                                        )
 
                         # Frame/struts must NOT pierce the polycarbonate splash wing panels (X>-348, |Y| in [297,307], Z in [196,685])
                         for tri in fmesh.triangles:

@@ -24,28 +24,29 @@ module d02_frame() {
     // Rev C: bottom sump pan Z = 24..34 mm (matches 10 mm DXF sill, leaving +2.0 mm clearance below Z = 36..116 drawer)
     translate([30, 0, 29])
         cube([L - 120, W - 72, 10], center = true);
-    // Wave 19: Front anti-pinch roller apron hood (vertical wall X = 664..690 clears Ø72 mm front roller X = 588..660
-    // by +4.0 mm, eliminating the 6.0 mm solid overlap; top overhang hood X = 622.5..664.0 at Z = 255.5..260.0 clears
-    // roller top Z = 253.0 by +2.5 mm and leaves 8.0 mm gap to front slat X = 614.5, blocking Ø12 mm probe)
-    translate([L / 2 - 13, 0, 148])
-        cube([26, W - 16, 224], center = true);
-    translate([643.25, 0, 257.75])
-        cube([41.5, INNER_W - 4, 4.5], center = true);
-    // Wave 19: Rear anti-pinch roller apron hood (vertical skirt X = -540..-534 clears rear roller X = -530..-458 by
-    // +4.0 mm; top overhang hood X = -540.0..-492.5 at Z = 255.5..260.0 leaves 8.0 mm gap to rear slat X = -484.5)
-    translate([-537, 0, 220.5])
-        cube([6, 624, 79], center = true);
-    translate([-516.25, 0, 257.75])
-        cube([47.5, INNER_W - 4, 4.5], center = true);
+    // Wave 19: Above-slat anti-pinch roller apron hoods clearing the full moving rigid-slat corner envelope
+    // (Ø72 mm rollers r=36, R_outer=43.0 mm, R_corner=hypot(43.0, 17.5)=46.42 mm) by +2.08 mm while leaving
+    // a 5.50 mm vertical entry clearance above DECK_Z = 260 (blocking the Ø12 mm probe rod with zero belt jamming)
+    // Front apron (front roller center X=624, Z=217; R_corner X=670.42, Z=263.42; wall X=672.5..690.0)
+    translate([681.25, 0, 152.5])
+        cube([17.5, W - 16, 233], center = true);
+    translate([652.25, 0, 267.25])
+        cube([75.5, 628, 3.5], center = true);
+    // Rear apron (rear roller center X=-494, Z=217; R_corner X=-540.42, Z=263.42; skirt X=-546.0..-542.5)
+    translate([-544.25, 0, 225.0])
+        cube([3.5, 628, 88], center = true);
+    translate([-515.25, 0, 267.25])
+        cube([61.5, 628, 3.5], center = true);
     // Rear bulkhead with unobstructed 382 x 262 mm carbon-plenum window + stationary negative-pressure carbon plenum
+    // (X = -680..-548 -> +2.0 mm clear of rear apron skirt & rear splash guard; -X port face stays at X = -680)
     difference() {
         translate([-L / 2 + 22, 0, 200])
             cube([44, W - 16, 352], center = true);
         translate([-L / 2 + 22, 0, 290])
             cube([50, 382, 262], center = true);
     }
-    translate([-610, 0, 290])
-        carbon_plenum_housing(box_x = 140, box_y = 380, box_z = 260, port_r = 94);
+    translate([-614, 0, 290])
+        carbon_plenum_housing(box_x = 132, box_y = 380, box_z = 260, port_r = 94);
     for (sy = [-1, 1]) {
         translate([-L / 2 + 12, sy * 220, 460])
             cube([24, 48, 80], center = true);
@@ -110,16 +111,17 @@ module d02_odor_fan() {
 }
 
 module d02_safety_guard() {
+    // Wave 19: Rear side panels start flush at X = -546 (eliminating cantilevered flaps past rear guard and
+    // clearing rear corner stanchions at X = -659..-631 while preserving D02 guard_check window X = -479..609)
     for (sy = [-1, 1]) {
-        translate([-240, sy * (W / 2 - 22), DECK_Z])
-            splash_shield_panel(len_x = 800, wall_h = 600, thick = 10);
+        translate([-193, sy * (W / 2 - 22), DECK_Z])
+            splash_shield_panel(len_x = 706, wall_h = 600, thick = 10);
         translate([375, sy * (W / 2 - 22), DECK_Z])
             splash_shield_panel(len_x = 430, wall_h = 260, thick = 10);
     }
-    // Wave 19: Rear splash guard seated at X = -538..-528 (+2.0 mm forward of carbon plenum X = -680..-540,
-    // keeping carbon filter hatch dry/accessible and preserving D02 guard_check side window X = -479..609)
-    translate([-533, 0, DECK_Z + 300])
-        cube([10, W - 44, 600], center = true);
+    // Rear splash guard seated cleanly atop rear apron hood (Z = 269..860) at X = -546..-536 (+2.0 mm ahead of plenum X = -680..-548)
+    translate([-541, 0, 564.5])
+        cube([10, W - 44, 591], center = true);
 }
 
 module d02_dog_proxy() {

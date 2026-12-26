@@ -111,10 +111,14 @@ func _draw_roller_apron(end: String) -> void:
 		draw_rect(srect, SLAT, true)
 		draw_rect(srect, INK, false, 1.0)
 
-	# Roller circle
+	# Roller circle + moving-slat corner sweep arc (R_corner)
 	var rc: Vector2 = to_px.call(r_cx, r_cz)
 	draw_circle(rc, r_rad * sc, Color(BLUE, 0.35))
 	draw_arc(rc, r_rad * sc, 0.0, TAU, 36, BLUE, 1.6, true)
+	var slat_cor_r := float(e.get("slat_corner_radius_mm", 0.0))
+	if slat_cor_r > r_rad:
+		var cor_clr := float(e.get("slat_corner_clearance_mm", 0.0))
+		draw_arc(rc, slat_cor_r * sc, 0.0, TAU, 40, Color(HIT if cor_clr < 0.0 else TEAL, 0.45), 1.0, true)
 
 	# Exact 2D Y=0 cross-section segments of the roller apron hood / obstacle
 	if not prof_segs.is_empty():
@@ -140,13 +144,12 @@ func _draw_roller_apron(end: String) -> void:
 		var open_x: float = (to_px.call(float(rx[1]) + 18.0, slat_z)).x
 		draw_dashed_line(Vector2(open_x, plot.position.y + 8), Vector2(open_x, plot.end.y - 8), HIT, 1.2, 4.0)
 
-	# Ø12 mm probe circle: sits blocked above the 8 mm gap when covered, or over exposed roller when admitted
+	# Ø12 mm probe circle: sits blocked outside the above-slat entry gap when covered, or over exposed roller when admitted
 	var probe_x: float
 	var probe_z: float
 	if not admits and e.get("slat_to_obstacle_gap_mm") != null:
-		var gap_x := float(e["slat_to_obstacle_gap_mm"])
-		probe_x = slat_x - gap_x * 0.5 if end == "rear" else slat_x + gap_x * 0.5
-		probe_z = slat_z + probe_d * 0.5 + 1.5
+		probe_x = slat_x + probe_d * 0.55 if end == "rear" else slat_x - probe_d * 0.55
+		probe_z = slat_z + probe_d * 0.5 + 1.0
 	else:
 		probe_x = (slat_x + float(rx[0])) * 0.5 if end == "rear" else (slat_x + float(rx[1])) * 0.5
 		probe_z = float(rz[1]) + probe_d * 0.5 + 1.0
@@ -157,16 +160,17 @@ func _draw_roller_apron(end: String) -> void:
 	draw_rect(plot, Color(0.24, 0.36, 0.48, 0.8), false, 1.0)
 
 	if ov > 0.0:
-		_label(172, "SOLID OVERLAP %.1f mm  ·  Top gap %.1f mm" % [ov, float(e["slat_to_obstacle_gap_mm"])], HIT, 11)
+		_label(172, "SOLID OVERLAP %.1f mm  ·  Entry gap %.1f mm" % [ov, float(e["slat_to_obstacle_gap_mm"])], HIT, 11)
 		_label(190, "Apron intersects Ø%.0f mm roller" % float(e["roller_diameter_mm"]), GOLD, 10)
 	elif e.get("slat_to_obstacle_gap_mm") == null:
 		_label(172, "OPEN DECK END  ·  No roller apron", HIT, 11)
 		_label(190, "Exposed roller %.1f mm  ·  Ø12 mm rod admitted" % float(e["exposed_roller_x_mm"]), GOLD, 10)
 	elif not admits:
-		_label(172, "COVERED  ·  Top gap %.1f mm (< 12 mm probe)" % float(e["slat_to_obstacle_gap_mm"]), TEAL, 11)
-		_label(190, "Roller clr %+.1f mm · 0.0 mm overlap · Skirt closed" % float(e["roller_to_obstacle_gap_mm"]), GOLD, 10)
+		var cor_clr := float(e.get("slat_corner_clearance_mm", 0.0))
+		_label(172, "COVERED  ·  Entry gap %.1f mm (< 12 mm probe)" % float(e["slat_to_obstacle_gap_mm"]), TEAL, 11)
+		_label(190, "Slat corner %+.1f mm · Roller %+.1f mm · 0.0 mm overlap" % [cor_clr, float(e["roller_to_obstacle_gap_mm"])], GOLD, 10)
 	else:
-		_label(172, "Top gap %.1f mm  ·  Roller clr %+.1f mm" % [
+		_label(172, "Entry gap %.1f mm  ·  Roller clr %+.1f mm" % [
 			float(e["slat_to_obstacle_gap_mm"]), float(e["roller_to_obstacle_gap_mm"])
 		], GOLD, 11)
 		_label(190, "Exposed %.1f mm  ·  Ø12 mm rod admitted" % float(e["exposed_roller_x_mm"]), AMBER, 10)
@@ -296,10 +300,15 @@ func _draw_timer_clamp() -> void:
 		Vector2(wall * sc_p + 2.0, throat * sc_p)
 	)
 	draw_rect(thr_r, Color("101b29"), true)
-	# Host post/wall section inside jaw
-	var host_w := minf(sec_x, 42.0) * sc_p
-	var host_h := (48.0 if machine_id == "d04" else minf(sec_x, 42.0)) * sc_p
-	var host_r := Rect2(left_c - Vector2(host_w, host_h) * 0.5, Vector2(host_w, host_h))
+	# Host post/wall section inside jaw (D04 continuous 38 mm jamb wall extends horizontally out the open -X throat)
+	var host_r: Rect2
+	if machine_id == "d04":
+		var wall_h := minf(sec_x, 42.0) * sc_p
+		var wall_left := maxf(plot.position.x + 8.0, out_r.position.x - 16.0)
+		host_r = Rect2(Vector2(wall_left, left_c.y - wall_h * 0.5), Vector2(jaw_r.end.x - wall_left, wall_h))
+	else:
+		var host_dim := minf(sec_x, 42.0) * sc_p
+		host_r = Rect2(left_c - Vector2(host_dim, host_dim) * 0.5, Vector2(host_dim, host_dim))
 	var sec_hit := sec_x > jaw
 	draw_rect(host_r, Color(HIT if sec_hit else TEAL, 0.72), true)
 	draw_rect(host_r, HIT if sec_hit else INK, false, 1.2)

@@ -272,19 +272,19 @@ func _process(_dt: float) -> bool:
 		_main._reset_camera(true)
 	elif _frame == 200:
 		_save_shot("godot_d02_guard_edge.png")
-		# Shot 28: Wave 18 D02 front roller apron 6.0 mm solid overlap + Ø12 mm probe zone
+		# Shot 28: Wave 19 D02 remediated above-slat front roller apron hood (0.0 mm overlap, +2.08 mm slat-corner clearance)
 		_main._hud._rig_zone_buttons["apron"].pressed.emit()
 		_main._reset_camera(true)
 	elif _frame == 206:
 		_save_shot("godot_d02_ctp_apron.png")
-		# Shot 29: Wave 18 D01 stationary rear relief grate (3D vs DXF slots, drum clearance, 5.0 mm plenum overlap)
+		# Shot 29: Wave 19 D01 stationary rear relief grate (1:1 3D-vs-DXF match, 0.0 mm plenum overlap)
 		_main.set_test_rig_mode(true, "d01_overlay", true)
 		_main._hud._rig_protocol_buttons[1].pressed.emit()
 		_main._hud._rig_zone_buttons["grate"].pressed.emit()
 		_main._reset_camera(true)
 	elif _frame == 212:
 		_save_shot("godot_d01_ctp_grate.png")
-		# Shot 30: Wave 18 D05 pedal_abuse_load_adapter vs -Y birch cheek & crank arm
+		# Shot 30: Wave 19 D05 slim open-front pedal_abuse_load_adapter clearing -Y birch cheek & crank arm
 		_main.set_test_rig_mode(true, "d05_overlay", true)
 		_main._hud._rig_fixture_buttons["pedal_abuse_load_adapter"].pressed.emit()
 		_main._reset_camera(true)

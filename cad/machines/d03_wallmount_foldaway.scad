@@ -54,6 +54,13 @@ module d03_frame() {
             len_x = 200, wid_y = INNER_W - 16, z_center = DECK_Z - 1.5,
             slot_count = 6, slot_w = 16, slot_span = 412, slot_pitch = 26, thick = 3
         );
+    // Wave 19: Stationary rear anti-pinch roller apron cowl clearing d03_wash_bar (X_max = -117) by +1.0 mm
+    // and clearing the entire 0..88 deg hinged d03_belt + folding top hood sweep by >= +1.65 mm
+    // (width 544 mm -> |Y| <= 272 clears rear leg clamp zone |Y| >= 280 and splash wings |Y| >= 292)
+    translate([-114.75, 0, 159.75])
+        cube([2.5, 544, 87.5], center = true);
+    translate([-105.25, 0, 202.0])
+        cube([21.5, 544, 3.0], center = true);
 }
 
 module d03_belt() {
@@ -75,24 +82,31 @@ module d03_belt() {
     translate([-58, 0, DECK_Z - 38])
         rotate([90, 0, 0])
             cylinder(h = W - 12, r = 6, center = true);
-    // Front deck crossbar bumper (X = 604..640, +4.0 mm ahead of front roller X = 532..600)
-    translate([622, 0, DECK_Z - 38])
-        cube([36, W - 16, 72], center = true);
-    // Wave 19: Fold-safe rear & front anti-pinch roller apron hoods riding with d03_belt
-    // (8.0 mm top gap blocks Ø12 mm probe; rear top Z = 189.5 < DECK_Z and sloped front hood keep belt_preview clean;
-    // rear skirt X = -86..-83 clears rear roller X = -80 by +3.0 mm and clears wash_bar by >= 14 mm across 0..88 deg sweep)
-    translate([-84.5, 0, 153.5])
-        cube([3, 560, 67], center = true);
-    translate([-63.125, 0, 187.5])
-        cube([45.75, INNER_W - 8, 4.0], center = true);
-    // Sloped front roller apron hood (zero flat horizontal top face >= DECK_Z so belt_preview isolates walking slats cleanly)
+    // Front deck crossbar bumper recessed to X = 614..640 (+2.71 mm clear of front moving-slat R_corner = 611.29)
+    translate([627, 0, DECK_Z - 38])
+        cube([26, W - 16, 72], center = true);
+    // Wave 19: Fold-safe above-slat anti-pinch roller apron hoods riding with d03_belt
+    // Both hoods use strictly sloped upper/lower faces (zero flat horizontal face >= DECK_Z = 190 so belt_preview
+    // isolates walking slats cleanly) and clear the moving rigid-slat corner envelope (R_corner = 45.29 mm) by >= +1.80 mm.
+    // Rear folding top hood (X = -86.0..-32.25, 6.50 mm entry gap above DECK_Z = 190; mates with stationary frame cowl at 2.5 mm seam)
     rotate([90, 0, 0])
-        linear_extrude(height = INNER_W - 8, center = true)
+        linear_extrude(height = 560, center = true)
             polygon(points = [
-                [560.25, 195.5],
-                [560.25, 199.5],
+                [-32.25, 196.5],
+                [-32.25, 199.5],
+                [-86.0, 198.0],
+                [-86.0, 195.0]
+            ]);
+    // Front sloped above-slat roller apron hood (4.74 mm entry gap above front slat Z = 199.76; joins bumper X = 614..640)
+    rotate([90, 0, 0])
+        linear_extrude(height = 560, center = true)
+            polygon(points = [
+                [552.25, 204.5],
+                [552.25, 207.5],
+                [640.0, 199.0],
                 [640.0, 188.0],
-                [640.0, 184.0]
+                [614.0, 188.0],
+                [614.0, 196.0]
             ]);
     // Compact dog-paced slat-mill deck (X = -80..+600)
     translate([260, 0, 0])

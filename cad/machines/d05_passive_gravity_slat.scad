@@ -105,18 +105,20 @@ module d05_frame() {
             len_x = 300, wid_y = INNER_W - 14, z_center = DECK_Z - 1.5,
             slot_count = 6, slot_w = 24, slot_span = 470, slot_pitch = 42, thick = 3
         );
-    // Wave 19: Covered rear & front anti-pinch roller apron hoods (closes D05's previously open front end;
-    // 8.0 mm top gap blocks Ø12 mm probe; >= +2.5 mm vertical & +4.0 mm horizontal roller clearance)
-    // Rear roller apron hood (rear roller X = -210..-142, Z = 135..203; wash_bar X_max = -222; rear slat X = -166.25)
-    translate([-217, 0, 175])
-        cube([6, 590, 70], center = true);
-    translate([-197.125, 0, 207.75])
-        cube([45.75, INNER_W - 4, 4.5], center = true);
-    // Front roller apron hood (front roller X = 562..630, Z = 135..203; curved front slat X = 586.25, Z_top = 228.06)
-    translate([642, 0, 175])
-        cube([16, 590, 76], center = true);
-    translate([622.125, 0, 217])
-        cube([55.75, INNER_W - 4, 22.0], center = true);
+    // Wave 19: Above-slat anti-pinch roller apron hoods closing D05's previously open front end and clearing
+    // the full moving rigid-slat corner envelope (R_outer = 41.0 mm, R_corner = 45.29 mm) by >= +1.71 mm
+    // Rear roller apron hood (roller center X=-176, Z=169; R_corner X=-221.29, Z=214.29; wash_bar X_max=-228)
+    translate([-225.0, 0, 175.0])
+        cube([3, 590, 70], center = true);
+    translate([-225.0, 0, 214.5])
+        cube([3, 560, 9], center = true);
+    translate([-196.375, 0, 217.5])
+        cube([60.25, 560, 3], center = true);
+    // Front roller apron hood (roller center X=596, Z=169; R_corner X=641.29; front slat X=586.25, Z_top=228.06)
+    translate([650.75, 0, 186.5])
+        cube([14.5, 590, 99], center = true);
+    translate([622.125, 0, 234.5])
+        cube([71.75, 590, 3], center = true);
 }
 
 module d05_belt() {
@@ -137,7 +139,8 @@ module d05_potty_gate() {
         rotate([90, 0, 0])
             cylinder(h = 16, r = 45, center = true);
     // Wave 19: Mechanical foot-pedal crank arm & treadle spaced 11.0 mm outboard of -Y birch cheek (Y = -311)
-    // Treadle Y = -346..-322 clears the slim 8.0 mm U-saddle wall of pedal_abuse_load_adapter even when centered (W <= 682 mm)
+    // Treadle Y = -346..-322 clears the slim 8.0 mm U-saddle wall of pedal_abuse_load_adapter even when centered
+    // while keeping total D05 GLB width at exact 680.0 mm (Y = -346..+334)
     translate([-440, -330, 152]) {
         translate([42, 0, -10])
             cube([88, 8, 18], center = true);
@@ -152,10 +155,12 @@ module d05_waste_drawer() {
 }
 
 module d05_wash_bar() {
-    translate([-255, 0, 0])
+    // Recessed 6 mm rearward (X = -294..-228) to clear rear moving-slat apron skirt (X = -226.5..-223.5) by +1.5 mm;
+    // +Y manifold block mounted outboard of birch cheek (Y = 312..334 -> exact 680.0 mm total width, zero frame overlap)
+    translate([-261, 0, 0])
         wash_and_airknife_bar(wid_y = INNER_W - 24, z_center = 186);
-    translate([-255, W / 2 - 22, 186])
-        cube([24, 40, 60], center = true);
+    translate([-261, 323, 186])
+        cube([24, 22, 60], center = true);
 }
 
 module d05_odor_fan() {
@@ -166,14 +171,16 @@ module d05_odor_fan() {
 }
 
 module d05_safety_guard() {
-    // Wave 19: Side panels shifted to |Y| = 326 (panel [321..331], curb [316..336]) clearing mid 32 mm post (|Y|=282..314);
-    // rear panel at X = -598..-588 (+2.0 mm forward of charcoal chimney X = -740..-600)
+    // Wave 19: Side panels seated squarely atop the 18 mm birch cheeks (Z = 218, |Y| = 302 -> curb [292..312],
+    // X = -598..-250 clearing mid stanchion [-236..-204] by +14 mm, clearing wash_bar top Z=216 by +2 mm, and
+    // leaving unobstructed foot access over the -Y pedal treadle at Y = -346..-322);
+    // rear panel at X = -598..-588, Z = 218..808 (+2.0 mm clear of charcoal chimney X = -740..-600, zero cheek overlap)
     for (sy = [-1, 1]) {
-        translate([-373, sy * 326, DECK_Z])
-            splash_shield_panel(len_x = 450, wall_h = 590, thick = 10);
+        translate([-424, sy * 302, 218])
+            splash_shield_panel(len_x = 348, wall_h = 590, thick = 10);
     }
-    translate([-593, 0, DECK_Z + 295])
-        cube([10, 642, 590], center = true);
+    translate([-593, 0, 218 + 295])
+        cube([10, 614, 590], center = true);
 }
 
 module d05_dog_proxy() {

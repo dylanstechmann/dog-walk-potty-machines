@@ -1389,10 +1389,10 @@ func _verify_zone_modes(mid: String, fit: Dictionary) -> void:
 	hud._rig_zone_buttons["apron"].pressed.emit()
 	_assert_true(viewer.zone_mode == "apron_front" and hud._zone_diagram.visible and hud._apron_end_row.visible, mid + " Front apron mode active")
 	_assert_true(not hud._opening_detail.visible and viewer._locator.visible, mid + " Apron replaces plan detail and keeps 3D locator")
-	_assert_true(hud._inspector_body.text.contains("Covered apron blocks Ø12 mm probe") and hud._inspector_body.text.contains("0.0 mm solid overlap"), mid + " Front apron blocks probe with 0.0 mm overlap")
+	_assert_true(hud._inspector_body.text.contains("Covered apron blocks Ø12 mm probe") and hud._inspector_body.text.contains("slat-corner") and hud._inspector_body.text.contains("0.0 mm solid overlap"), mid + " Front apron blocks probe with moving-slat clearance and 0.0 mm overlap")
 	hud._rig_zone_buttons["rear"].pressed.emit()
 	_assert_true(viewer.zone_mode == "apron_rear" and hud._zone_diagram.mode == "apron_rear", mid + " Rear apron mode active")
-	_assert_true(hud._inspector_body.text.contains("Covered apron blocks Ø12 mm probe") and hud._inspector_body.text.contains("0.0 mm solid overlap"), mid + " Rear apron blocks probe with 0.0 mm overlap")
+	_assert_true(hud._inspector_body.text.contains("Covered apron blocks Ø12 mm probe") and hud._inspector_body.text.contains("slat-corner") and hud._inspector_body.text.contains("0.0 mm solid overlap"), mid + " Rear apron blocks probe with moving-slat clearance and 0.0 mm overlap")
 	if has_grate:
 		hud._rig_zone_buttons["grate"].pressed.emit()
 		_assert_true(viewer.zone_mode == "grate" and hud._zone_diagram.mode == "grate" and not hud._apron_end_row.visible, mid + " Rear grate mode active")
