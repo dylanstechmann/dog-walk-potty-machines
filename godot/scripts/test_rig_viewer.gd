@@ -4,6 +4,7 @@ extends Node3D
 ## projection in the catalog. No ballast, contact mechanics or hardware readings are simulated.
 
 const GaugeApproach := preload("res://scripts/gauge_approach.gd")
+const GuardCheck := preload("res://scripts/guard_check.gd")
 const GAUGE := "paw_pinch_go_nogo_gauge"
 const OpeningMap := preload("res://scripts/opening_map.gd")
 const PadCoverage := preload("res://scripts/pad_coverage.gd")
@@ -349,12 +350,32 @@ func depth_active() -> bool:
 	return approaching() and opening["approach"].has("depth_case")
 
 
+func guard_active() -> bool:
+	return approaching() and opening["approach"].has("guard")
+
+
 func set_gauge_mode(mode: String) -> void:
-	var depth := depth_active()
-	if mode == "depth" and opening.has("depth_data"):
-		depth = not depth
-		mode = opening.get("approach", {}).get("mode", "row")
-	if opening.is_empty() or mode not in ["plan", "tip", "row"]:
+	if opening.is_empty():
+		return
+	var previous: Dictionary = opening.get("approach", {})
+	var view: String = previous.get("view", "top")
+	var direction: int = previous.get("guard", {}).get("direction", 1)
+	if mode in ["guard", "depth"] and opening.has(mode + "_data"):
+		view = "top" if view == mode else mode
+		mode = previous.get("mode", "tip" if view == "guard" else "row")
+	elif mode == "flip" and guard_active():
+		direction *= -1
+		mode = previous["mode"]
+	elif mode == "find_overlap" and guard_active():
+		var target := GuardCheck.next_overlap(opening)
+		if target.is_empty():
+			return
+		for i in range(rig_data["gauge_blades_mm"].size()):
+			if rig_data["gauge_blades_mm"][i][0] == target["blade"]:
+				select_opening("slots", target["index"], i)
+				break
+		mode = target["mode"]
+	elif mode not in ["plan", "tip", "row"]:
 		return
 	var active := mode != "plan"
 	_locator.visible = not active
@@ -365,17 +386,17 @@ func set_gauge_mode(mode: String) -> void:
 	for part in _fixtures:
 		_fixtures[part].visible = part == GAUGE if active else part != FIXTURE_ORDER[0]
 	if active:
-		_refresh_approach(mode, opening.get("approach", {}).get("progress", 100), depth)
+		_refresh_approach(mode, previous.get("progress", 100), view, direction)
 	else:
 		opening.erase("approach")
 		_fixtures[GAUGE].basis = Basis.IDENTITY
 		_apply_layout()
 
 
-func _refresh_approach(mode: String, progress: int, depth: bool) -> void:
+func _refresh_approach(mode: String, progress: int, view: String, direction: int) -> void:
 	var fit: Dictionary = rig_data["deck_fit_verification"][host_id()]
 	opening["approach"] = GaugeApproach.solve(
-		fit["preview"], rig_data["gauge_geometry"], rig_data["gauge_blades_mm"], opening, mode, depth
+		fit["preview"], rig_data["gauge_geometry"], rig_data["gauge_blades_mm"], opening, mode, view, direction
 	)
 	set_gauge_progress(progress)
 
@@ -385,13 +406,17 @@ func set_gauge_progress(progress: int) -> void:
 		return
 	var state: Dictionary = opening["approach"]
 	state["progress"] = clampi(progress, 0, 100)
-	state["above"] = lerpf(state["geometry"]["start_above_mm"], state["stop"], state["progress"] * 0.01)
+	var start: float = state["geometry"]["start_above_mm"]
+	state["above"] = lerpf(start, state["stop"], state["progress"] * 0.01)
 	_place_gauge()
 
 
 func gauge_focus() -> Vector3:
 	var center: Vector2 = opening["rect"].get_center()
 	var state: Dictionary = opening["approach"]
+	if guard_active():
+		var pivot: Vector3 = _fixtures[GAUGE].position
+		return Vector3(pivot.x, (opening["height"] + 52) * 0.001, pivot.z)
 	var middle: float = state["geometry"]["blade_centers_x_mm"][1]
 	return Vector3(center.x, opening["height"] + (25 if depth_active() else 40), -center.y + state["anchor"] - middle) * 0.001
 
@@ -402,11 +427,19 @@ func _place_gauge() -> void:
 	var bounds: Dictionary = _fixtures_meta[GAUGE]["bounds_mm"]
 	var geometry: Dictionary = state["geometry"]
 	var length: float = geometry["blade_lengths_mm"][opening["blade_index"]]
+	var direction: int = state.get("guard", {}).get("direction", 1)
+	_gauge_paint.set_shader_parameter("show_rod", guard_active())
+	if guard_active():
+		var start: float = opening["guard_data"]["rod"]["start_mm"]
+		_gauge_paint.set_shader_parameter("rod_start", start - bounds["size_x"] / 2)
+		_gauge_paint.set_shader_parameter("rod_hit", not state["guard"]["hits"].is_empty())
 	var touch_x := Vector3(999, 999, 999)
 	for i in range(state["blades"].size()):
 		var x: float = geometry["blade_centers_x_mm"][i] - bounds["size_x"] / 2
 		var touching: bool = state["progress"] == 100 and state["touching"].has(state["blades"][i][0])
 		var mark := _gauge_marks.get_child(i) as Label3D
+		mark.basis = Basis(Vector3.RIGHT * direction, Vector3.BACK, Vector3.DOWN * direction)
+		mark.position.y = (-0.12 if direction > 0 else bounds["size_z"] + 0.12) * 0.001
 		mark.modulate = OpeningMap.INK
 		if i == opening["blade_index"]:
 			_gauge_paint.set_shader_parameter("selected_x", x)
@@ -418,12 +451,12 @@ func _place_gauge() -> void:
 	_gauge_paint.set_shader_parameter("touch_x", touch_x)
 	var center: Vector2 = opening["rect"].get_center()
 	# The GLB pivot is the CAD bounds center in XY, at Z=0. Orient the blade row
-	# along deck +Y and the blade lengths downward, with the flat back at +X.
-	gauge.basis = Basis(Vector3.FORWARD, Vector3.LEFT, Vector3.UP)
+	# along deck Y. Turning around the vertical axis also swaps the flat back.
+	gauge.basis = Basis(Vector3.FORWARD * direction, Vector3.LEFT * direction, Vector3.UP)
 	gauge.position = Vector3(
 		state["back"],
 		opening["height"] + state["above"] + length + geometry["shoulder_y_mm"] - bounds["size_y"] / 2,
-		-center.y + state["anchor"] - bounds["size_x"] / 2
+		-center.y + direction * (state["anchor"] - bounds["size_x"] / 2)
 	) * 0.001
 
 
@@ -462,8 +495,11 @@ func select_opening(kind: String, index: int, blade_index: int) -> void:
 	var fit: Dictionary = rig_data["deck_fit_verification"][host_id()]
 	if kind == "slots" and fit.has("slot_depth"):
 		opening["depth_data"] = fit["slot_depth"]
+		opening["guard_data"] = fit["guard_check"]
 	if not previous.is_empty():
-		_refresh_approach(previous["mode"], previous["progress"], previous.has("depth_case") and opening.has("depth_data"))
+		var view: String = previous["view"] if kind == "slots" else "top"
+		var direction: int = previous.get("guard", {}).get("direction", 1)
+		_refresh_approach(previous["mode"], previous["progress"], view, direction)
 	var center := rect.get_center()
 	_locator.position = Vector3(center.x, item["height"], -center.y) * 0.001
 	(_locator.mesh as BoxMesh).size = Vector3(rect.size.x, 4, rect.size.y) * 0.001

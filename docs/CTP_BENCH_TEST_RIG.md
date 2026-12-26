@@ -16,7 +16,7 @@
 | Part Name | Protocols | Process / Material | Size (`X × Y × Z` mm) | Est. Mass | Purpose |
 |---|---|---|---|---:|---|
 | `occupancy_dummy_ballast_cradle` | CTP-01, CTP-06 | CNC/bolted frame + rubber foot pads (`aluminum_6061_and_hdpe`) | `420 × 360 × 220` | 4.20 kg | Models the CTP-01 occupancy load and CTP-06 proof ballast up to 67.5 kg. Pad contact and capacity are unverified. |
-| `paw_pinch_go_nogo_gauge` | CTP-02 | FDM 3D print (0.2 mm layers, 4 perimeters) (`petg_fdm`) | `210 × 80 × 22` | 0.14 kg | Compares slat openings with three 18 mm wide blade tips. The separate 12 mm apron probe and physical blade access remain unverified. |
+| `paw_pinch_go_nogo_gauge` | CTP-02 | FDM 3D print (0.2 mm layers, 4 perimeters) (`petg_fdm`) | `210 × 80 × 22` | 0.14 kg | Compares slat openings with three 18 mm wide blade tips. The integral 12 mm rod and blades remain physically unverified. |
 | `sto_drop_timer_mount` | CTP-01, CTP-03 | FDM 3D print + M5 split-ear through-bolt + 4 mm D02 shim (`petg_fdm`) | `146 × 110 × 95` | 0.22 kg | Clamps onto D05 (32 mm) or D02 (28 mm with 4 mm shim) stanchions via twin M5 split ears to time <= 25 ms STO drop and <= 0.5 s drum spring closure. |
 | `pedal_abuse_load_adapter` | CTP-01 | 100%-infill PETG-CF (~0.45 kg) or CNC 6061-T6 (~0.95 kg) (`petg_cf_or_6061`) | `160 × 64 × 76` | 0.45 kg | Slim 64 mm U-saddle engaging D05's 34x34x14 mm foot treadle (with overhead Z=34 mm locking pin) and crane-scale eye for 150 N lockout proof (requires outboard pedal clearance). |
 | `thermal_and_splash_probe_bracket` | CTP-04, CTP-06 | FDM 3D print + slotted Ø6.5 mm K-type thermocouple clip (`petg_and_silicone`) | `230 × 170 × 178` | 0.52 kg | Holds slotted K-type thermocouple clip and >= 500 mL (535 mL cone) calibrated splash funnel for D02 <= 40 C rinse/PSU splash and D05 <= 45 C eddy-disc tests. |
@@ -138,6 +138,23 @@ The table compares all three blade selections with the row centered. The last co
 The longer 3 mm blade reaches lower features first when the 4 mm blade is selected. Centering the tip instead of the row makes the longer blade meet the slat top with the selected tip still 12 mm above it. The [rig summary](../machines/ctp-test-rig-summary.json) records both alignments for every slot. Decimal places reflect model coordinates.
 
 This comparison covers rigid blade tips on a stationary deck. It omits the handle, other assemblies, motion, tilt, deflection and tolerances. Reaching the underside establishes no physical clearance or probe result. Bench measurements remain blank.
+
+### D02 guard check
+
+Choose **Guard check** on a D02 slot. **Find overlap** selects an affected placement. Use **Flip rod** to turn the whole gauge 180° about the deck normal while keeping the same slot and alignment. The gauge stays at the start of the approach, with the selected blade 24 mm above the slat. Red marks an intersection in that pose.
+
+The 12 mm rod extends 62 mm beyond the handle. The side guard and frame sections are constant from Z = 291 to 353 mm throughout the sampled X range. That band covers the rod from the start of the approach down to the selected tip’s underside limit. A side overlap is already present at the start.
+
+The table lists every setting with an overlap. A slot can intersect both parts.
+
+| Rod points toward | Alignment | Blade | Guard overlap count | Slot numbers with post overlap |
+|---|---|---:|---:|---|
+| +Y | Center tip | 3 mm | 29 | 27 |
+| −Y | Center tip | 3 mm | 28 | 22 |
+
+The [rig summary](../machines/ctp-test-rig-summary.json) covers 1,044 placements. Slot 85 is just beyond the front edge of the guard with the 3 mm tip centered and the rod pointing toward −Y. Turning the gauge also moves its flat back across the slot.
+
+This checks the integral rod against the stationary side guards and frame only. It excludes the grip, hand access and motion between poses. The slot depth view uses the original +Y orientation. The CTP-02 roller-apron probe result remains unmeasured.
 
 ## 4. Protocol assignments
 

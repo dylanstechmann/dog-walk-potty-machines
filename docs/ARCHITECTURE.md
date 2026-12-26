@@ -79,6 +79,16 @@ The [generated summary](CTP_BENCH_TEST_RIG.md#d02-slot-depth) uses one index per
 
 [Dimensional tests](../tests/unit/test_slot_depth.py) independently evaluate the 24-sided roller profiles and crossbar extents. The [CAD test](../tests/cad/test_scad_d01_d03.py) reruns the sweep on a fresh export. Godot checks the transformed tip centers for all 522 choices, the map controls and the restoration of assembly materials.
 
+### D02 gauge and side guards
+
+[The guard check](../src/dog_machines/guard_check.py) recovers the integral rod from the terminal extrusion of the gauge GLB. The rod spans 148–210 mm along the printed handle. Its round side and flat print spine together project to a 62 × 12 mm rectangle in the deployed plan. The 12 mm width matters at the front edge of the side guard.
+
+The model uses the selected blade length and the rod’s offset from the shoulder to bound all possible rod heights. It includes the starting pose and extends to the underside limit even where the blade tips would stop earlier. Within that band and the sampled X range, the frame and guard triangles form vertical, axis-aligned surfaces. The check rejects a change in section, slices each triangle at mid-height and pairs the resulting boundaries into rectangles. The same plan therefore applies throughout the vertical travel. The viewer holds the gauge at the start so a side overlap is visible before any blade descends.
+
+For each slot, the selected blade stays centered across X. Reversing the gauge changes the signs of both the offset of the flat back in X and the rod’s extension in Y. The comparison includes shared edges. The [rig summary](CTP_BENCH_TEST_RIG.md#d02-guard-check) records the affected slot numbers separately for the guard and post. The map counts a slot once even if both parts overlap.
+
+[Godot](../godot/scripts/guard_check.gd) intersects the projected rectangles independently and compares the results with the recorded slot lists in headless verification. The [unit tests](../tests/unit/test_guard_check.py) use the CAD dimensions and center distances. A [fresh D02 export](../tests/cad/test_scad_d01_d03.py) and [fresh gauge export](../tests/cad/test_ctp_test_rig.py) also reproduce the report. The poses are independent. The model does not simulate turning a tool through nearby parts, assess the grip or grade the roller-apron requirement.
+
 ### Rebuild
 
 After updating the tracked machine meshes or residential intake templates, refresh the dependent files from the repository root.

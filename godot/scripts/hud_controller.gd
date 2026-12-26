@@ -4,6 +4,7 @@ extends CanvasLayer
 ## exploded/cutaway inspection, safety fault injection, CTP-01..06 Test-Rig mode,
 ## clickable 3D subassembly Sub-BOM/STO inspector, and live odor/power sparkline graphs.
 
+const GuardCheck := preload("res://scripts/guard_check.gd")
 const GaugeApproach := preload("res://scripts/gauge_approach.gd")
 const OpeningMap := preload("res://scripts/opening_map.gd")
 const OpeningDetail := preload("res://scripts/opening_detail.gd")
@@ -64,7 +65,13 @@ var _opening_map: OpeningMap
 var _opening_detail: OpeningDetail
 var _gauge_modes: HBoxContainer
 var _gauge_buttons: Dictionary = {}
+var _slot_modes: HBoxContainer
 var _depth_button: Button
+var _guard_button: Button
+var _guard_controls: HBoxContainer
+var _guard_diagram: GuardCheck
+var _flip_button: Button
+var _find_overlap: Button
 var _depth_jumps: HBoxContainer
 var _surface_buttons: Dictionary = {}
 var _gauge_box: VBoxContainer
@@ -666,10 +673,15 @@ func _build_gauge_controls(parent: VBoxContainer) -> void:
 		button.pressed.connect(func(): gauge_mode_selected.emit(mode))
 		_gauge_modes.add_child(button)
 		_gauge_buttons[mode] = button
+	_slot_modes = HBoxContainer.new()
+	_slot_modes.visible = false
+	parent.add_child(_slot_modes)
 	_depth_button = _picker_button("Slot depth")
-	_depth_button.visible = false
 	_depth_button.pressed.connect(func(): gauge_mode_selected.emit("depth"))
-	parent.add_child(_depth_button)
+	_slot_modes.add_child(_depth_button)
+	_guard_button = _picker_button("Guard check")
+	_guard_button.pressed.connect(func(): gauge_mode_selected.emit("guard"))
+	_slot_modes.add_child(_guard_button)
 	_gauge_box = VBoxContainer.new()
 	_gauge_box.visible = false
 	parent.add_child(_gauge_box)
@@ -682,6 +694,17 @@ func _build_gauge_controls(parent: VBoxContainer) -> void:
 		jump.pressed.connect(func(): _opening_map.jump_to_surface(key))
 		_depth_jumps.add_child(jump)
 		_surface_buttons[key] = jump
+	_guard_controls = HBoxContainer.new()
+	_gauge_box.add_child(_guard_controls)
+	_flip_button = _picker_button("Flip rod")
+	_flip_button.pressed.connect(func(): gauge_mode_selected.emit("flip"))
+	_guard_controls.add_child(_flip_button)
+	_find_overlap = _picker_button("Find overlap")
+	_find_overlap.tooltip_text = "Jump to the next affected slot with the 3 mm tip centered"
+	_find_overlap.pressed.connect(func(): gauge_mode_selected.emit("find_overlap"))
+	_guard_controls.add_child(_find_overlap)
+	_guard_diagram = GuardCheck.new()
+	_gauge_box.add_child(_guard_diagram)
 	_gauge_diagram = GaugeApproach.new()
 	_gauge_box.add_child(_gauge_diagram)
 	_gauge_caption = _section_hdr("")
@@ -727,7 +750,14 @@ func _show_opening(fit: Dictionary, opening: Dictionary) -> void:
 	_opening_map.show_selection(fit, opening)
 	var mode: String = opening.get("approach", {}).get("mode", "plan")
 	var depth: bool = opening.get("approach", {}).has("depth_case")
-	_depth_button.text = "Return to slat top" if depth else "Slot depth"
+	var guard: bool = opening.get("approach", {}).has("guard")
+	_depth_button.text = "Slat top" if depth else "Slot depth"
+	_guard_button.text = "Slat top" if guard else "Guard check"
+	_guard_controls.visible = guard
+	_guard_diagram.visible = guard
+	_gauge_caption.visible = not guard
+	_gauge_slider.visible = not guard
+	_gauge_diagram.visible = not guard
 	_depth_jumps.visible = depth
 	if depth:
 		var counts := {}
@@ -742,6 +772,9 @@ func _show_opening(fit: Dictionary, opening: Dictionary) -> void:
 		_gauge_buttons[key].disabled = key == mode
 	if mode == "plan":
 		_opening_detail.show_selection(opening)
+	elif guard:
+		_guard_diagram.show_opening(opening)
+		_flip_button.text = "Flip rod to −Y" if opening["approach"]["guard"]["direction"] > 0 else "Flip rod to +Y"
 	else:
 		var state: Dictionary = opening["approach"]
 		_gauge_diagram.show_opening(opening)
@@ -761,6 +794,9 @@ func _show_opening(fit: Dictionary, opening: Dictionary) -> void:
 		note += "   ·   Step %.2f mm" % opening["step"]
 	else:
 		note += "   ·   Internal slot"
+	if guard:
+		_rig_note.text = note + "\nSelected tip   ·   %.0f mm above slat" % opening["approach"]["above"]
+		return
 	if depth:
 		_rig_note.text = note + "\nDashed line   ·   %.1f mm underside limit" % opening["depth_data"]["slat_thickness_mm"]
 		return
@@ -916,7 +952,9 @@ func sync_controls(
 		_rig_profile.visible = false
 		_opening_detail.visible = false
 		_gauge_modes.visible = false
+		_slot_modes.visible = false
 		_depth_button.visible = false
+		_guard_button.visible = false
 		_gauge_box.visible = false
 		_rig_note.visible = false
 	if _hil_panel_box != null:
@@ -1038,7 +1076,9 @@ func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, p
 	_rig_profile.visible = _cradle_controls.visible
 	_opening_controls.visible = inspecting
 	_gauge_modes.visible = inspecting
-	_depth_button.visible = inspecting and opening.has("depth_data")
+	_slot_modes.visible = inspecting and opening.has("depth_data")
+	_depth_button.visible = _slot_modes.visible
+	_guard_button.visible = _slot_modes.visible and opening.has("guard_data")
 	_gauge_box.visible = inspecting and opening.has("approach")
 	_opening_detail.visible = inspecting and not _gauge_box.visible
 	_rig_note.visible = overlay
@@ -1063,7 +1103,16 @@ func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, p
 	_inspector_clear_btn.visible = not info.is_empty() or index >= 0
 	var rows: Array = data["ctp_protocol_matrix"]
 	var lines: Array[String] = []
-	if _gauge_box.visible and _depth_jumps.visible:
+	if _gauge_box.visible and _guard_controls.visible:
+		var check: Dictionary = opening["approach"]["guard"]
+		_inspector_title.text = "%s   ·   Slot %d   ·   %.1f mm tip" % [mid.to_upper(), opening["index"] + 1, opening["blade"][0]]
+		if check["hits"].is_empty():
+			lines.append("The rod misses both side parts in this pose. Find overlap selects an affected slot and centers the 3 mm tip.")
+		else:
+			lines.append("The rod already intersects the side guard at the start. Flip the gauge or center the row to compare.")
+		lines.append("Blue marks the guard, violet the post. Red marks overlap on the map and rod.")
+		lines.append("Rod only. Grip access and the roller-apron test remain unverified.")
+	elif _gauge_box.visible and _depth_jumps.visible:
 		_inspector_title.text = "%s   ·   Slot %d   ·   %.1f mm tip" % [mid.to_upper(), opening["index"] + 1, opening["blade"][0]]
 		var result: Dictionary = opening["approach"]["depth_case"]
 		if result["contacts"].is_empty():

@@ -1,6 +1,7 @@
 extends Control
 ## Rigid vertical approach to the upper slat faces or through a D02 slot, with the three blades sharing one back.
 
+const GuardCheck := preload("res://scripts/guard_check.gd")
 const Map := preload("res://scripts/opening_map.gd")
 const SELECTED := Color("53e3d3")
 const CONTACT := Color("ff876d")
@@ -8,7 +9,10 @@ const CONTACT := Color("ff876d")
 var opening: Dictionary
 
 
-static func solve(preview: Dictionary, geometry: Dictionary, blades: Array, selected: Dictionary, mode: String, depth: bool = false) -> Dictionary:
+static func solve(
+	preview: Dictionary, geometry: Dictionary, blades: Array, selected: Dictionary,
+	mode: String, view: String, direction: int,
+) -> Dictionary:
 	var rect: Rect2 = selected["rect"]
 	var center := rect.get_center()
 	var index: int = selected["blade_index"]
@@ -17,10 +21,16 @@ static func solve(preview: Dictionary, geometry: Dictionary, blades: Array, sele
 	var anchor: float = axes[index] if mode == "tip" else (axes[0] + axes[-1]) / 2.0
 	var back: float = center.x + blades[index][0] / 2.0
 	var state := {
-		"mode": mode, "back": back, "anchor": anchor, "blades": blades, "geometry": geometry,
+		"view": view, "mode": mode, "back": back, "anchor": anchor, "blades": blades, "geometry": geometry,
 	}
 	var touching := []
-	if depth:
+	if view == "guard":
+		state["back"] = center.x + direction * blades[index][0] / 2.0
+		state["guard"] = GuardCheck.solve(selected, state, direction)
+		state["touching"] = touching
+		state["stop"] = geometry["start_above_mm"]
+		return state
+	if view == "depth":
 		var result := Map.depth_case(selected, selected["index"], mode)
 		for hit in result["contacts"]:
 			if not touching.has(hit["blade_mm"]):

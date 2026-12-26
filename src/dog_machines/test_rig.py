@@ -30,6 +30,7 @@ from typing import Any
 from dog_machines.bench_intake import BENCH_INTAKE_MACHINES, validate_tracked_intake_templates
 from dog_machines.cradle_fit import PAD_RADIUS_MM, PAD_X_MM, PAD_Y_MM, belt_preview
 from dog_machines.gauge_approach import approach_report, gauge_geometry
+from dog_machines.guard_check import guard_report
 from dog_machines.ledger import (
     loads_strict_json,
     repo_root_from_module,
@@ -99,7 +100,7 @@ RIG_FIXTURE_SPECS: tuple[RigFixtureSpec, ...] = (
         est_mass_kg=0.14,
         rgba=(0.88, 0.42, 0.16, 1.0),
         explode_offset_m=(0.12, 0.06, -0.06),
-        purpose="Compares slat openings with three 18 mm wide blade tips. The separate 12 mm apron probe and physical blade access remain unverified.",
+        purpose="Compares slat openings with three 18 mm wide blade tips. The integral 12 mm rod and blades remain physically unverified.",
     ),
     RigFixtureSpec(
         part_name="sto_drop_timer_mount",
@@ -292,6 +293,7 @@ def _compute_deck_fit(
     profiles: dict[str, dict[str, Any]],
     templates: dict[str, dict[str, Any]],
     cradle_bounds: dict[str, float],
+    gauge_model: Path,
 ) -> dict[str, dict[str, Any]]:
     cradle_len = float(cradle_bounds["size_x"])
     cradle_wid = float(cradle_bounds["size_y"])
@@ -334,6 +336,7 @@ def _compute_deck_fit(
         }
         if mid == "d02":
             out[mid]["slot_depth"] = slot_depth_report(model, preview, screen)
+            out[mid]["guard_check"] = guard_report(model, gauge_model, out[mid])
     return out
 
 
@@ -472,7 +475,7 @@ def compile_ctp_test_rig(
     kit_size = [round(kit_max[k] - kit_min[k], 2) for k in range(3)]
     portable_mass_kg = round(sum(s.est_mass_kg for s in RIG_FIXTURE_SPECS), 2)
 
-    deck_fit = _compute_deck_fit(root, profiles, templates, bounds_by_name["occupancy_dummy_ballast_cradle"])
+    deck_fit = _compute_deck_fit(root, profiles, templates, bounds_by_name["occupancy_dummy_ballast_cradle"], glb_dest)
     ctp_matrix = _build_ctp_matrix(templates)
 
     summary = {
@@ -602,7 +605,8 @@ def validate_test_rig_summary(payload: dict[str, Any], repo_root: Path | None = 
     root = repo_root or repo_root_from_module()
     templates = validate_tracked_intake_templates(root)
     expected_fit = _compute_deck_fit(
-        root, validate_all_profiles(root), templates, bounds_by_name["occupancy_dummy_ballast_cradle"]
+        root, validate_all_profiles(root), templates, bounds_by_name["occupancy_dummy_ballast_cradle"],
+        root / "godot" / "assets" / "models" / "ctp_test_rig.glb",
     )
     if not all(fit["fit_pass"] for fit in expected_fit.values()):
         raise SchemaValidationError(f"{src}: cradle footprint violates profile clearances")
@@ -896,6 +900,46 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
         "This comparison covers rigid blade tips on a stationary deck. It omits the handle, other "
         "assemblies, motion, tilt, deflection and tolerances. Reaching the underside establishes "
         "no physical clearance or probe result. Bench measurements remain blank.",
+        "",
+        "### D02 guard check",
+        "",
+        "Choose **Guard check** on a D02 slot. **Find overlap** selects an affected placement. "
+        "Use **Flip rod** to turn the whole gauge 180° about the deck normal while keeping the "
+        "same slot and alignment. The gauge stays at the start of the approach, with the selected "
+        "blade 24 mm above the slat. Red marks an intersection in that pose.",
+        "",
+    ])
+    check = fits["d02"]["guard_check"]
+    rod = check["rod"]
+    low, high = check["height_band_mm"]
+    lines.extend([
+        f"The {rod['width_mm']:g} mm rod extends {rod['end_mm'] - rod['start_mm']:g} mm beyond the handle. "
+        f"The side guard and frame sections are constant from Z = {low:g} to {high:g} mm throughout "
+        "the sampled X range. That band covers the rod from the start of the approach down to "
+        "the selected tip’s underside limit. A side overlap is already present at the start.",
+        "",
+        "The table lists every setting with an overlap. A slot can intersect both parts.",
+        "",
+        "| Rod points toward | Alignment | Blade | Guard overlap count | Slot numbers with post overlap |",
+        "|---|---|---:|---:|---|",
+    ])
+    for case in check["cases"]:
+        hits = case["slots_by_part"]
+        if any(hits.values()):
+            posts = ", ".join(map(str, hits["frame"])) or "None"
+            lines.append(
+                f"| {'+Y' if case['direction_y'] > 0 else '−Y'} | Center {case['mode']} "
+                f"| {case['blade_mm']:g} mm | {len(hits['safety_guard'])} | {posts} |"
+            )
+    lines.extend([
+        "",
+        f"The [rig summary](../machines/ctp-test-rig-summary.json) covers {check['placements']:,} placements. "
+        "Slot 85 is just beyond the front edge of the guard with the 3 mm tip centered and the "
+        "rod pointing toward −Y. Turning the gauge also moves its flat back across the slot.",
+        "",
+        "This checks the integral rod against the stationary side guards and frame only. "
+        "It excludes the grip, hand access and motion between poses. The slot depth view uses "
+        "the original +Y orientation. The CTP-02 roller-apron probe result remains unmeasured.",
         "",
         "## 4. Protocol assignments",
         "",

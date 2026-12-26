@@ -7,13 +7,14 @@ import unittest
 from pathlib import Path
 
 from dog_machines.cradle_fit import belt_preview
+from dog_machines.guard_check import guard_report
 from dog_machines.ledger import loads_strict_json
-from dog_machines.slot_depth import slot_depth_report
 from dog_machines.scad_pipeline import (
     REQUIRED_PART_NAMES,
     compile_machine_scad,
     export_scad_part_stl,
 )
+from dog_machines.slot_depth import slot_depth_report
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -57,6 +58,8 @@ class TestOpenScadD01ToD03(unittest.TestCase):
                             slot_depth_report(receipt.glb_path, fit["preview"], fit["opening_screen"]),
                             fit["slot_depth"], "Fresh D02 belt and frame disagree with the depth sweep",
                         )
+                        gauge = REPO_ROOT / "godot" / "assets" / "models" / "ctp_test_rig.glb"
+                        self.assertEqual(guard_report(receipt.glb_path, gauge, fit), fit["guard_check"])
                     self.assertGreater(receipt.glb_report.file_size_bytes, 1024)
                     self.assertEqual(receipt.glb_report.part_names, REQUIRED_PART_NAMES)
                     self.assertIsNotNone(receipt.png_path)

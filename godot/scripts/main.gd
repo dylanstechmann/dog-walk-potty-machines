@@ -190,7 +190,7 @@ func _reset_camera(snap: bool) -> void:
 		var fp: Array = machines_by_id[active_machine_id]["deployed_footprint_mm"]
 		_camera_rig.focus_build_guide(float(fp[2]) * 0.001, snap)
 	elif test_rig_mode and _test_rig.approaching():
-		_camera_rig.focus_gauge(_test_rig.gauge_focus(), snap, _test_rig.depth_active())
+		_camera_rig.focus_gauge(_test_rig.gauge_focus(), snap, _test_rig.depth_active(), _test_rig.guard_active())
 	elif test_rig_mode:
 		_camera_rig.focus_test_rig(test_rig_layout == "standalone", snap, active_machine_id in ["d03", "d04"])
 	elif showroom_mode:
@@ -547,6 +547,7 @@ func _sync_gauge_view() -> void:
 	var rig: MachineRigScript = _rigs[active_machine_id]
 	var closeup := test_rig_mode and _test_rig.approaching()
 	var change_view := closeup != rig.belt_isolated or _test_rig.depth_active() != rig.slot_section_active()
+	change_view = change_view or _test_rig.guard_active() != rig.guard_visible
 	rig.isolate_belt(closeup, _test_rig.opening)
 	if change_view:
 		_reset_camera(false)

@@ -203,7 +203,21 @@ The 87 drainage slots have identical outlines. What sits beneath them changes ho
 
 Press **2** then **T**, choose **CTP-02**, and open **Slot depth** from **Plan**. Click **Roller**, **Frame**, or **Limit** to jump to the next matching slot. Drag **Lower gauge** to replay the movement. The end view reports the selected tip’s depth. The inspector identifies the blade that touches first and the depth of that surface.
 
-The [agent-run sweep](docs/CTP_BENCH_TEST_RIG.md#d02-slot-depth) covers all three blade selections and both alignments on the stationary OpenSCAD model. The calculation checks rigid tip faces against the belt and frame. Handle and guard clearance, motion, tolerances and physical probe access remain unverified.
+The [agent-run sweep](docs/CTP_BENCH_TEST_RIG.md#d02-slot-depth) covers all three blade selections and both alignments on the stationary OpenSCAD model. The calculation checks rigid tip faces against the belt and frame. This view omits the grip, guards, belt motion and tolerances. Physical probe access remains unverified.
+
+## D02 gauge and side guards (Wave 17)
+
+At slot 27, the selected blade is still **24 mm above the deck** when the rod at the end of the handle intersects both the side guard and a frame post. Turn the gauge around the same opening and the rod points back over the deck.
+
+| Slot 27 · rod toward +Y | Slot 27 · rod toward −Y |
+|---|---|
+| [![Rod crossing the blue guard and violet frame post](renders/godot_d02_guard_post.png)](renders/godot_d02_guard_post.png) | [![Reversed gauge with the rod pointing over the belt](renders/godot_d02_guard_flip.png)](renders/godot_d02_guard_flip.png) |
+
+Press **2** then **T** and select **CTP-02 → Guard check → Find overlap**. Use **Flip rod** to compare directions. The map marks affected slots in red. **Center row** shifts the gauge along the same slot.
+
+The [agent-run check](docs/CTP_BENCH_TEST_RIG.md#d02-guard-check) found **57 overlaps in 1,044 placements** across 87 slots, three blade selections, two alignments and two directions. All 57 involved the 3 mm tip centered on an outer slot. The two orientations differ at the front of the deck. At [slot 85](renders/godot_d02_guard_edge.png), the reversed rod misses the end of the guard by 5.5 mm along X.
+
+Only the integral rod, side guards and frame posts enter this comparison. Grip clearance, hand access and the physical roller-apron test remain unverified.
 
 ## Interactive Godot 4.7.2 Simulator
 

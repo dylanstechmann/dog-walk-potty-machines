@@ -125,11 +125,15 @@ func _draw() -> void:
 		for r in preview["slat_top_rectangles_mm"]:
 			draw_rect(_project(Rect2(slat[0] + r[0], r[1], r[2] - r[0], r[3] - r[1])), SLAT)
 	var depth: bool = selection.get("approach", {}).has("depth_case")
+	var guard: Dictionary = selection.get("approach", {}).get("guard", {})
 	for i in range(group.size()):
 		var rect := _project(group[i]["rect"])
 		if rect.size.x < 1:
 			rect = rect.grow_individual((1 - rect.size.x) / 2, 0, (1 - rect.size.x) / 2, 0)
-		draw_rect(rect, COLORS[slot_surface(i)] if depth else Color("112433"))
+		var color: Color = COLORS[slot_surface(i)] if depth else Color("112433")
+		if not guard.is_empty():
+			color = COLORS["slat"] if guard["slots"].has(i) else Color("27516c")
+		draw_rect(rect, color)
 	var selected := _project(selection["rect"])
-	draw_rect(selected.grow(1), GOLD, not depth)
+	draw_rect(selected.grow(1), GOLD, not depth and guard.is_empty())
 	draw_circle(selected.get_center(), 6, GOLD, false, 1.5, true)

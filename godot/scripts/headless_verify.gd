@@ -1085,6 +1085,73 @@ func _verify_slot_depth(fit: Dictionary) -> void:
 	print("D02 · 522 slot depth sweeps checked")
 
 
+func _verify_guard_check(fit: Dictionary) -> void:
+	var viewer = _main_node._test_rig
+	var hud = _main_node._hud
+	var host = _main_node._rigs["d02"]
+	var gauge: Node3D = viewer._fixtures["paw_pinch_go_nogo_gauge"]
+	var parked := gauge.transform
+	hud._opening_map.picked.emit(43)
+	hud._guard_button.pressed.emit()
+	_assert_true(viewer.guard_active() and host.guard_visible, "Open guard check from plan")
+	_assert_true(host._parts["safety_guard"].visible and host._parts["frame"].visible, "Guard and frame band")
+	_assert_true(not hud._gauge_slider.visible and hud._guard_diagram.visible, "Hold gauge at start")
+	hud._find_overlap.pressed.emit()
+	_assert_true(viewer.opening["index"] == 44 and viewer.opening["blade_index"] == 0, "Find next affected slot")
+	_assert_true(viewer.opening["approach"]["mode"] == "tip", "Find overlap centers 3 mm tip")
+	var count := 0
+	var conflicts := 0
+	var posts := 0
+	for case in fit["guard_check"]["cases"]:
+		var direction: int = case["direction_y"]
+		if viewer.opening["approach"]["guard"]["direction"] != direction:
+			hud._flip_button.pressed.emit()
+		hud._gauge_buttons[case["mode"]].pressed.emit()
+		var blade := roundi(2 * (case["blade_mm"] - 3))
+		hud._blade_buttons[blade].pressed.emit()
+		for i in range(87):
+			hud._opening_map.picked.emit(i)
+			var state: Dictionary = viewer.opening["approach"]
+			var check: Dictionary = state["guard"]
+			_assert_true(check["direction"] == direction and state["above"] == 24, "Guard check orientation and start")
+			for part in case["slots_by_part"]:
+				# JSON arrays store these slot numbers as floats.
+				var expected: bool = case["slots_by_part"][part].has(float(i + 1))
+				_assert_true(check["hits"].has(part) == expected, "Rod and " + part + " agree with Python")
+			var overlap: bool = not check["hits"].is_empty()
+			_assert_true(check["slots"].has(i) == overlap, "Map color follows section")
+			conflicts += int(overlap)
+			posts += int(check["hits"].has("frame"))
+			# The rod end is at the gauge's +X end, with its axis 6 mm from the back.
+			var end: Vector3 = gauge.transform * Vector3(0.105, 0.006, 0.023) * 1000
+			var rect: Rect2 = check["footprint"]
+			var expected_y: float = rect.end.y if direction > 0 else rect.position.y
+			var expected_end := Vector3(rect.get_center().x, 347 - 6 * blade, -expected_y)
+			_assert_true(end.distance_to(expected_end) < 0.001, "Gauge rod end follows plan")
+			count += 1
+	_assert_true(count == 1044 and conflicts == 57 and posts == 2, "Guard and post totals")
+	hud._gauge_buttons["tip"].pressed.emit()
+	hud._blade_buttons[0].pressed.emit()
+	hud._opening_map.picked.emit(84)
+	_assert_true(viewer.opening["approach"]["guard"]["hits"].is_empty(), "Reversed rod misses front edge at slot 85")
+	hud._find_overlap.pressed.emit()
+	_assert_true(viewer.opening["index"] == 0, "Search wraps at end of map")
+	hud._depth_button.pressed.emit()
+	_assert_true(viewer.depth_active() and not host.guard_visible and host.slot_section_active(), "Return to original depth orientation")
+	_assert_true(hud._gauge_slider.visible and gauge.basis.x == Vector3.FORWARD, "Restore slider and +Y direction")
+	hud._guard_button.pressed.emit()
+	hud._opening_kinds["gaps"].pressed.emit()
+	_assert_true(not host.guard_visible and not hud._guard_button.visible and not host._parts["frame"].visible, "Gap clears side section")
+	hud._opening_kinds["slots"].pressed.emit()
+	hud._guard_button.pressed.emit()
+	hud._gauge_buttons["plan"].pressed.emit()
+	for part in ["frame", "safety_guard", "belt"]:
+		for mesh in host._orig_part_mats[part]:
+			_assert_true(mesh.material_override == null, "Clear guard material on " + part)
+	_assert_true(gauge.transform.is_equal_approx(parked), "Guard check restores fixture")
+	print("D02 · %d rod placements · %d side overlaps · %d include a post" % [count, conflicts, posts])
+
+
 func _verify_openings(mid: String, fit: Dictionary) -> void:
 	var hud = _main_node._hud
 	var viewer = _main_node._test_rig
@@ -1158,6 +1225,7 @@ func _verify_openings(mid: String, fit: Dictionary) -> void:
 	_assert_true(hud._depth_button.visible == (mid == "d02"), "Depth only on D02 slots")
 	if mid == "d02":
 		_verify_slot_depth(fit)
+		_verify_guard_check(fit)
 	hud._rig_fixture_buttons["paw_pinch_go_nogo_gauge"].pressed.emit()
 	_assert_true(hud._opening_detail.visible and viewer.protocol_index == -1, "Gauge inspection shares opening controls")
 	hud._gauge_buttons["tip"].pressed.emit()
@@ -1246,7 +1314,7 @@ func _verify_residential_rig() -> void:
 
 func _finish() -> void:
 	if _failures.is_empty():
-		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures, 505 cradle positions, 537 opening and blade pairs, 1074 gauge approaches, 522 slot depth sweeps, 30 protocol assignments + 20 FDM printables bound, all 22 HIL scenarios, D06 shutter, 5/5 Residential Build Guides, D04 LOUV1, D03 fold/STOW1, Print Kit & ray-pick assertions passed.")
+		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures, 505 cradle positions, 537 opening and blade pairs, 1074 gauge approaches, 522 slot depth sweeps, 1044 rod placements, 30 protocol assignments + 20 FDM printables bound, all 22 HIL scenarios, D06 shutter, 5/5 Residential Build Guides, D04 LOUV1, D03 fold/STOW1, Print Kit & ray-pick assertions passed.")
 		quit(0)
 	else:
 		printerr("GODOT HEADLESS VERIFY FAILED (%d failures)" % _failures.size())
