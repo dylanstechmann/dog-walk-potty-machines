@@ -48,14 +48,33 @@ module d01_frame() {
     }
     translate([690, 0, 945])
         cube([30, W - 18, 30], center = true);
-    // Stationary slotted rear potty relief grate & rear carbon filter housing
+    // Stationary slotted rear potty relief grate (1:1 with d01_rear_potty_relief_grate.dxf: 6x 24x484x3 mm, 42 mm pitch)
+    // and rear carbon filter housing (X = -745..-623 -> +3.0 mm clear of grate rear edge at X = -620)
     translate([-460, 0, 0])
-        potty_relief_grate(len_x = 320, wid_y = INNER_W - 12, z_center = DECK_Z - 6);
-    translate([-680, 0, 260])
-        carbon_plenum_housing(box_x = 130, box_y = 320, box_z = 260, port_r = 90);
+        potty_relief_grate(
+            len_x = 320, wid_y = INNER_W - 12, z_center = DECK_Z - 1.5,
+            slot_count = 6, slot_w = 24, slot_span = 484, slot_pitch = 42, thick = 3
+        );
+    translate([-684, 0, 260])
+        carbon_plenum_housing(box_x = 122, box_y = 320, box_z = 260, port_r = 90);
     // Exit paw-rinse grate lip
     translate([-265, 0, DECK_Z - 6])
         cube([42, INNER_W - 20, 12], center = true);
+    // Wave 19: Covered rear & front anti-pinch roller apron hoods (8.0 mm slat gap blocks Ø12 mm probe;
+    // >= +2.5 mm vertical & +4.0 mm horizontal roller clearance, zero belt shroud or wash_bar overlap)
+    // Rear roller apron hood (rear roller X = -215..-147, Z = 145..213; rear slat edge X = -166.25)
+    translate([-223, 0, 188])
+        cube([8, 620, 64], center = true);
+    translate([-200.625, 0, 217.75])
+        cube([52.75, INNER_W - 8, 4.5], center = true);
+    // Front roller apron hood (front roller X = 567..635, Z = 145..213; curved front slat edge X = 586.25, Z_top = 233.52)
+    translate([652, 0, 188])
+        cube([26, 620, 64], center = true);
+    hull() {
+        translate([595.25, 0, 224.75]) cube([2, INNER_W - 8, 17.5], center = true);
+        translate([645.0, 0, 224.75]) cube([2, INNER_W - 8, 17.5], center = true);
+        translate([664.0, 0, 218.0]) cube([2, INNER_W - 8, 4.0], center = true);
+    }
     // Rev C: twin curved under-slat POM-C glide rails (Y = +/-93.35 mm, 186.7 mm clear span)
     // supported by two transverse 6061-T6 tie-bars (|Y| <= 280 mm, clearing d01_belt side shrouds at |Y| = 283..297 mm
     // and return slats at Z <= 143.6 mm) plus front riser pedestals bridging the curved nose rise.
@@ -117,12 +136,14 @@ module d01_odor_fan() {
 }
 
 module d01_safety_guard() {
+    // Wave 19: Side panels inset at |Y| = 300 (panel [295..305], curb [290..310]) clearing rear stanchion (|Y|=312..340)
+    // and guide rail (|Y|=313..339); rear panel at X = -620..-610 (+3.0 mm clear of carbon_plenum_housing X = -745..-623)
     for (sy = [-1, 1]) {
-        translate([-455, sy * (W / 2 - 20), DECK_Z])
+        translate([-390, sy * 300, DECK_Z])
             splash_shield_panel(len_x = 460, wall_h = 600, thick = 10);
     }
-    translate([-685, 0, DECK_Z + 300])
-        cube([10, W - 40, 600], center = true);
+    translate([-615, 0, DECK_Z + 300])
+        cube([10, 610, 600], center = true);
 }
 
 module d01_dog_proxy() {

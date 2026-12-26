@@ -91,11 +91,32 @@ module d05_frame() {
                     rotate([0, 0, a]) translate([58, 0, 0]) cube([44, 16, 8], center = true);
                 }
             }
-    translate([-724, 0, 210])
-        cube([32, W - 64, 360], center = true);
-    // Stationary slotted rear potty grate (never rotates with pedal drum)
+    // Wave 19: Rear frame wall with unobstructed 284 x 324 mm charcoal chimney bay cutout
+    // exposing the 280 x 320 mm -X exterior chimney face flush at X = -740 for CTP-05 tracer shroud
+    difference() {
+        translate([-724, 0, 210])
+            cube([32, W - 64, 360], center = true);
+        translate([-724, 0, 320])
+            cube([40, 284, 324], center = true);
+    }
+    // Stationary slotted rear potty grate (Wave 19: 1:1 with d05_grate_support_frame.dxf: 6x 24x470x3 mm, 42 mm pitch)
     translate([-440, 0, 0])
-        potty_relief_grate(len_x = 300, wid_y = INNER_W - 14, z_center = DECK_Z - 6);
+        potty_relief_grate(
+            len_x = 300, wid_y = INNER_W - 14, z_center = DECK_Z - 1.5,
+            slot_count = 6, slot_w = 24, slot_span = 470, slot_pitch = 42, thick = 3
+        );
+    // Wave 19: Covered rear & front anti-pinch roller apron hoods (closes D05's previously open front end;
+    // 8.0 mm top gap blocks Ø12 mm probe; >= +2.5 mm vertical & +4.0 mm horizontal roller clearance)
+    // Rear roller apron hood (rear roller X = -210..-142, Z = 135..203; wash_bar X_max = -222; rear slat X = -166.25)
+    translate([-217, 0, 175])
+        cube([6, 590, 70], center = true);
+    translate([-197.125, 0, 207.75])
+        cube([45.75, INNER_W - 4, 4.5], center = true);
+    // Front roller apron hood (front roller X = 562..630, Z = 135..203; curved front slat X = 586.25, Z_top = 228.06)
+    translate([642, 0, 175])
+        cube([16, 590, 76], center = true);
+    translate([622.125, 0, 217])
+        cube([55.75, INNER_W - 4, 22.0], center = true);
 }
 
 module d05_belt() {
@@ -107,19 +128,20 @@ module d05_potty_gate() {
     // Rev B: rotary odor trapdoor drum at Z = 152 mm + continuous Ø18 mm shaft through cheek + keyed Ø90 mm stop collar + outboard foot treadle
     translate([-440, 0, 0])
         rotary_odor_drum(wid_y = INNER_W - 14, z_center = 152, drum_r = 30);
-    // Extended continuous Ø18 mm rotary drive shaft linking drum (Y=-278), Ø90 stop collar (Y=-280), through cheek (Y=-302) to outboard crank (Y=-320)
-    translate([-440, -298, 152])
+    // Extended continuous Ø18 mm rotary drive shaft linking drum (Y=-278), Ø90 stop collar (Y=-280), through cheek (Y=-302) to outboard crank (Y=-330)
+    translate([-440, -302, 152])
         rotate([90, 0, 0])
-            cylinder(h = 56, r = 9, center = true);
+            cylinder(h = 64, r = 9, center = true);
     // Keyed Ø90 mm (r = 45 mm) steel stop collar for 14 mm POM-C deck-weight latch engagement (Z = 107..197)
     translate([-440, -280, 152])
         rotate([90, 0, 0])
             cylinder(h = 16, r = 45, center = true);
-    // Mechanical foot-pedal crank arm & treadle cleanly outboard of -Y birch cheek (Y = -314..-338 mm)
-    translate([-440, -320, 152]) {
+    // Wave 19: Mechanical foot-pedal crank arm & treadle spaced 11.0 mm outboard of -Y birch cheek (Y = -311)
+    // Treadle Y = -346..-322 clears the slim 8.0 mm U-saddle wall of pedal_abuse_load_adapter even when centered (W <= 682 mm)
+    translate([-440, -330, 152]) {
         translate([42, 0, -10])
             cube([88, 8, 18], center = true);
-        translate([82, -6, -18])
+        translate([82, -4, -18])
             cube([36, 24, 14], center = true);
     }
 }
@@ -138,17 +160,20 @@ module d05_wash_bar() {
 
 module d05_odor_fan() {
     // Passive 0 W removable charcoal chimney cartridge (stays stationary in Godot)
-    translate([-640, 0, 320])
-        carbon_plenum_housing(box_x = 120, box_y = 280, box_z = 340, port_r = 45);
+    // Wave 19: Flush exterior -X vent face (280 x 320 mm at X = -740) clears rear frame wall cutout & splash guard
+    translate([-670, 0, 320])
+        carbon_plenum_housing(box_x = 140, box_y = 280, box_z = 320, port_r = 45);
 }
 
 module d05_safety_guard() {
+    // Wave 19: Side panels shifted to |Y| = 326 (panel [321..331], curb [316..336]) clearing mid 32 mm post (|Y|=282..314);
+    // rear panel at X = -598..-588 (+2.0 mm forward of charcoal chimney X = -740..-600)
     for (sy = [-1, 1]) {
-        translate([-420, sy * (W / 2 - 22), DECK_Z])
+        translate([-373, sy * 326, DECK_Z])
             splash_shield_panel(len_x = 450, wall_h = 590, thick = 10);
     }
-    translate([-645, 0, DECK_Z + 295])
-        cube([10, W - 44, 590], center = true);
+    translate([-593, 0, DECK_Z + 295])
+        cube([10, 642, 590], center = true);
 }
 
 module d05_dog_proxy() {

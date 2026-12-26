@@ -64,8 +64,8 @@ from dog_machines.stl_to_glb import (
 FUNNEL_INNER_R1_MM = 12.0
 FUNNEL_INNER_R2_MM = 67.0
 FUNNEL_INNER_H_MM = 94.0
-SHROUD_INNER_OPENING_MM = 220.0
-MAX_PROOF_BALLAST_KG = 67.5
+SHROUD_INNER_OPENING_MM = 236.0
+MAX_PROOF_BALLAST_KG = 75.0
 
 
 @dataclass(frozen=True)
@@ -87,11 +87,11 @@ RIG_FIXTURE_SPECS: tuple[RigFixtureSpec, ...] = (
         title="4-Paw Occupancy & Proof-Load Ballast Cradle",
         protocols=("CTP-01", "CTP-06"),
         material="aluminum_6061_and_hdpe",
-        process="CNC/bolted frame + rubber foot pads",
-        est_mass_kg=4.2,
+        process="CNC/bolted cruciform-rib frame + rubber foot pads",
+        est_mass_kg=4.8,
         rgba=(0.32, 0.38, 0.46, 1.0),
         explode_offset_m=(-0.10, 0.08, 0.0),
-        purpose=f"Models the CTP-01 occupancy load and CTP-06 proof ballast up to {MAX_PROOF_BALLAST_KG:.1f} kg. Pad contact and capacity are unverified.",
+        purpose=f"Models the CTP-01 occupancy load and CTP-06 proof ballast up to {MAX_PROOF_BALLAST_KG:.1f} kg across D01-D05 (including D04's 72.0 kg target with +3.0 kg margin). Pad contact and capacity are unverified.",
     ),
     RigFixtureSpec(
         part_name="paw_pinch_go_nogo_gauge",
@@ -109,22 +109,22 @@ RIG_FIXTURE_SPECS: tuple[RigFixtureSpec, ...] = (
         title="STO Voltage-Divider & Optical Drop-Timer Clamp",
         protocols=("CTP-01", "CTP-03"),
         material="petg_fdm",
-        process="FDM 3D print + M5 split-ear through-bolt + 4 mm D02 shim",
-        est_mass_kg=0.22,
+        process="FDM 3D print + M5 captive-bolt ears + side pinch screws + snap shim set",
+        est_mass_kg=0.24,
         rgba=(0.16, 0.62, 0.86, 1.0),
         explode_offset_m=(0.12, 0.08, 0.0),
-        purpose="Clamps onto D05 (32 mm) or D02 (28 mm with 4 mm shim) stanchions via twin M5 split ears to time <= 25 ms STO drop and <= 0.5 s drum spring closure.",
+        purpose="Compact 76 mm-tall, 40 mm open-throat side-entry C-clamp fitting D01-D05 stanchions (28-32 mm), D03 92 mm legs, and D04 38 mm front portal walls with zero end-threading.",
     ),
     RigFixtureSpec(
         part_name="pedal_abuse_load_adapter",
         title="D05 Foot-Pedal 150 N Lockout Load Adapter",
         protocols=("CTP-01",),
         material="petg_cf_or_6061",
-        process="100%-infill PETG-CF (~0.45 kg) or CNC 6061-T6 (~0.95 kg)",
-        est_mass_kg=0.45,
+        process="100%-infill PETG-CF (~0.42 kg) or CNC 6061-T6 (~0.88 kg)",
+        est_mass_kg=0.42,
         rgba=(0.66, 0.72, 0.78, 1.0),
         explode_offset_m=(0.12, 0.08, 0.08),
-        purpose="Slim 64 mm U-saddle engaging D05's 34x34x14 mm foot treadle (with overhead Z=34 mm locking pin) and crane-scale eye for 150 N lockout proof (requires outboard pedal clearance).",
+        purpose="Slim 44 mm open-front U-cradle (8 mm walls, 28 mm pocket, raised Z=44 mm Ø10 mm locking pin) clearing D05's -Y birch cheek (11.0 mm gap) and crank arm for 150 N lockout proof.",
     ),
     RigFixtureSpec(
         part_name="thermal_and_splash_probe_bracket",
@@ -143,10 +143,10 @@ RIG_FIXTURE_SPECS: tuple[RigFixtureSpec, ...] = (
         protocols=("CTP-05",),
         material="petg_fdm",
         process="FDM 3D print + EPDM base seal + D05 reducer gasket collar",
-        est_mass_kg=0.78,
+        est_mass_kg=0.84,
         rgba=(0.52, 0.44, 0.78, 1.0),
         explode_offset_m=(-0.08, 0.12, 0.10),
-        purpose="220x220 mm inner opening clears D02's Ø188 mm carbon port & rear relief slots (uses removable EPDM reducer gasket on D05's 120 mm charcoal chimney) with Ø72 mm anemometer collar.",
+        purpose="236x236 mm inner opening on a 260x260 mm flange clears D01-D05 ports (including D04 Ø224 mm turret and D05 flush -X chimney face) with zero flange overhang and Ø72 mm anemometer collar.",
     ),
 )
 
@@ -340,7 +340,6 @@ def _compute_deck_fit(
     cradle_wid = float(cradle_bounds["size_y"])
     if (cradle_len, cradle_wid) != (2 * (PAD_X_MM + PAD_RADIUS_MM), 2 * (PAD_Y_MM + PAD_RADIUS_MM)):
         raise SchemaValidationError("Cradle bounds disagree with the four-pad footprint")
-    stanchions = {"d02": 28.0, "d05": 32.0}
     out = {}
     for mid in BENCH_INTAKE_MACHINES:
         env = profiles[mid]["canine_envelope"]
@@ -348,7 +347,6 @@ def _compute_deck_fit(
         deck_w = float(env["usable_deck_width_mm"])
         w_clear = deck_w - cradle_wid
         l_clear = deck_l - cradle_len
-        stanchion = stanchions.get(mid)
         proof = next(p for p in templates[mid]["protocols"] if p["test_id"] == "CTP-06")
         target = proof_target_kg(proof)
         if target != 1.5 * env["max_dog_mass_kg"]:
@@ -359,6 +357,15 @@ def _compute_deck_fit(
         model = root / "godot" / "assets" / "models" / f"{mid}.glb"
         preview = belt_preview(model, deck_z, deck_w)
         screen = opening_screen(preview, deck_w, metric["limit"])
+        fits = fixture_fits_report(mid, root, model, gauge_model, deck_z)
+        primary_tc = fits["timer_clamp"]["candidates"][0]
+        stanchion = float(primary_tc["section_mm"][0])
+        tc_fits = (
+            bool(primary_tc["fits_section"])
+            and bool(primary_tc["fits_height"])
+            and bool(primary_tc["clears_guard_wall"])
+            and not bool(primary_tc["end_thread_required"])
+        )
         out[mid] = {
             "usable_deck_length_mm": deck_l,
             "usable_deck_width_mm": deck_w,
@@ -366,8 +373,8 @@ def _compute_deck_fit(
             "width_clearance_mm": round(w_clear, 1),
             "length_clearance_mm": round(l_clear, 1),
             "stanchion_size_mm": stanchion,
-            "uses_4mm_shim": stanchion == 28.0 if stanchion else None,
-            "timer_clamp_fit": stanchion in (28.0, 32.0) if stanchion is not None else None,
+            "uses_shim_mm": float(primary_tc["shim_needed_mm"]),
+            "timer_clamp_fit": tc_fits,
             "fit_pass": w_clear >= 50.0 and l_clear >= 200.0,
             "proof_target_kg": target,
             "proof_margin_kg": round(MAX_PROOF_BALLAST_KG - target, 3),
@@ -377,7 +384,7 @@ def _compute_deck_fit(
             "gauge_approach": approach_report(preview, screen),
             "roller_aprons": roller_apron_report(mid, model, gauge_model, preview, deck_z),
             "relief_grate": relief_grate_report(mid, root, model, gauge_model, deck_z),
-            "fixture_fits": fixture_fits_report(mid, root, model, gauge_model, deck_z),
+            "fixture_fits": fits,
         }
         if mid == "d02":
             out[mid]["slot_depth"] = slot_depth_report(model, preview, screen)
@@ -589,8 +596,8 @@ def validate_test_rig_summary(payload: dict[str, Any], repo_root: Path | None = 
     total_tris = require_strict_int(cad.get("total_triangles"), f"{src}.total_triangles")
     if require_finite_num(cad.get("funnel_capacity_ml"), f"{src}.funnel_capacity_ml") < 500.0:
         raise SchemaValidationError(f"{src}: funnel_capacity_ml must be >= 500 mL")
-    if require_finite_num(cad.get("shroud_inner_opening_mm"), f"{src}.shroud_inner_opening_mm") < 200.0:
-        raise SchemaValidationError(f"{src}: shroud_inner_opening_mm must clear D02 Ø188 mm port")
+    if require_finite_num(cad.get("shroud_inner_opening_mm"), f"{src}.shroud_inner_opening_mm") < 224.0:
+        raise SchemaValidationError(f"{src}: shroud_inner_opening_mm must clear D04 Ø224 mm port")
 
     fixtures = payload.get("fixtures", [])
     if not isinstance(fixtures, list):
@@ -748,16 +755,18 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
         "|---|---:|---:|---|---|---:|---:|",
     ])
     fits = summary["deck_fit_verification"]
-    clamp_labels = {
-        "conditional_shim_and_end_thread": "30/28 mm (2/4 mm shim, end-thread)",
-        "shim_fit_end_thread": "28 mm + 4 mm shim (end-thread)",
-        "blocked_span_shortfall": "**Blocked (92 < 95 mm span)**",
-        "blocked_no_stanchion": "**Blocked (38 mm wall, no post)**",
-        "direct_fit_end_thread": "32 mm direct (end-thread)",
-    }
     for mid, df in fits.items():
-        tc_status = df["fixture_fits"]["timer_clamp"]["status"]
-        clamp = clamp_labels.get(tc_status, tc_status)
+        tc = df["fixture_fits"]["timer_clamp"]
+        primary = tc["candidates"][0]
+        tc_status = tc["status"]
+        if tc_status == "side_entry_fit_with_shim":
+            clamp = f"{primary['section_mm'][0]:.0f} mm ({primary['shim_needed_mm']:.0f} mm shim, side-entry)"
+        elif tc_status == "blocked_span_shortfall":
+            clamp = f"**Blocked ({primary['clear_span_z_mm']:.0f} < {tc['fixture_geometry']['collar_height_mm']:.0f} mm span)**"
+        elif tc_status == "blocked_no_stanchion":
+            clamp = f"**Blocked ({primary['section_mm'][0]:.0f} mm wall > {tc['fixture_geometry']['jaw_width_mm']:.0f} mm jaw)**"
+        else:
+            clamp = tc_status
         result = "Within limits" if df["fit_pass"] else "Outside limits"
         margin = f"{df['proof_margin_kg']:+.1f} kg"
         if not df["proof_within_capacity"]:
@@ -812,12 +821,19 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
         lines.append(f"| {mid.upper()} | {row} | {min(sweep):.2f}–{max(sweep):.2f}% |")
 
     center = fits["d02"]["preview"]["poses"]["center"]
+    d04_margin = fits["d04"]["proof_margin_kg"]
+    d04_note = (
+        f"D04’s {fits['d04']['proof_target_kg']:.1f} kg proof target clears the upgraded "
+        f"{cad['max_ballast_proof_mass_kg']:.1f} kg cradle limit with {d04_margin:+.1f} kg margin."
+        if fits["d04"]["proof_within_capacity"]
+        else "D04’s proof load remains blocked."
+    )
     lines.extend([
         "",
         f"On D02 at center, both gaps are zero. The material at the plane covers {center['at_plane_pct']:.2f}% "
         f"of the footprints and the remaining {100 - center['at_plane_pct']:.2f}% lies over openings. "
-        "These are geometric projections of the empty kit. They omit tilt, compression, pressure, "
-        "load sharing, stability and interference with other parts. D04’s proof load remains blocked.",
+        f"These are geometric projections of the empty kit. They omit tilt, compression, pressure, "
+        f"load sharing, stability and interference with other parts. {d04_note}",
         "",
         "The [rig summary](../machines/ctp-test-rig-summary.json) records the four pad areas at each preset "
         "and the combined percentage at every slider position.",
@@ -1016,16 +1032,25 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
                 f"| {mid.upper()} | {end.capitalize()} | {e['exposed_roller_x_mm']:.2f} mm | {obs} | "
                 f"{sgap} | {rgap} | {ov} | {admit} |"
             )
-    d02_front = fits["d02"]["roller_aprons"]["front"]
+    any_apron_overlap = any(df["roller_aprons"]["has_solid_overlap"] for df in fits.values())
+    any_apron_admit = any(
+        df["roller_aprons"][e]["admits_12mm_probe"] for df in fits.values() for e in ("rear", "front")
+    )
+    if any_apron_overlap or any_apron_admit:
+        apron_note = (
+            "One or more residential deck ends still report roller-apron overlap or open Ø12 mm probe admission. "
+            "Physical roller-apron probe rejection remains unmeasured."
+        )
+    else:
+        apron_note = (
+            "All 10 residential deck ends (D01–D05 rear and front, including D02's remediated front apron and "
+            "D05's added front apron hood) now report **0.0 mm** solid roller overlap, positive radial/vertical "
+            "roller clearance (`>= +2.50 mm`), and covered `8.00 mm` top lips blocking the `Ø12.0 mm` probe rod "
+            "in static CAD. Physical roller-apron probe rejection remains unmeasured."
+        )
     lines.extend([
         "",
-        f"**D02 front overlap.** The `d02_frame` front anti-pinch roller apron "
-        f"(X = {d02_front['nearest_obstacle']['x_mm'][0]:.0f}..{d02_front['nearest_obstacle']['x_mm'][1]:.0f} mm) "
-        f"intersects the front Ø{d02_front['roller_diameter_mm']:.0f} mm belt roller "
-        f"(X = {d02_front['roller_x_mm'][0]:.0f}..{d02_front['roller_x_mm'][1]:.0f} mm) by "
-        f"**{d02_front['solid_overlap_mm']:.1f} mm** while leaving a {d02_front['slat_to_obstacle_gap_mm']:.1f} mm "
-        "top opening above the exposed roller. On D05, the front deck end has no roller apron at deck height. "
-        "Physical roller-apron probe rejection remains unmeasured.",
+        apron_note,
         "",
         "### Stationary rear relief grates (D01, D03, D04, D05)",
         "",
@@ -1051,15 +1076,15 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
         "",
         "All 24 modeled relief-grate slots across D01, D03, D04, and D05 admit both the 4.0 mm no-go blade "
         "and the Ø12.0 mm probe rod by design (waste-drop zone separate from the walking slat deck). "
-        "Modeled grates are 12.0 mm thick in 3D versus 3.0 mm 304 stainless DXF plates, and D01's "
-        "`carbon_plenum_housing` intrudes 5.0 mm into the rear edge of the grate at X = −620..−615 mm.",
+        "All four 3D relief grates now match their 3.0 mm 304 stainless DXF plates with `0.000 mm` slot width, "
+        "span, and thickness deltas and `0.0 mm` carbon-plenum overlap.",
         "",
         "### Remaining CTP fixture fits (timer clamp, pedal adapter & plenum shroud)",
         "",
         "Select **Timer clamp**, **Pedal adapter**, or **Tracer shroud** (or **CTP-05**) on any residential "
         "deck in Godot to view the 2D fixture-fit cross-section derived from `ctp_test_rig.glb` and the host GLB.",
         "",
-        "| Machine | `sto_drop_timer_mount` (32 mm jaw / 95 mm tall / 8 mm throat) | `pedal_abuse_load_adapter` (64 mm saddle / 12 mm walls) | `smoke_tracer_plenum_shroud` (220 mm aperture / 256 mm flange) |",
+        "| Machine | `sto_drop_timer_mount` (40 mm C-jaw / 76 mm tall / 40 mm open throat) | `pedal_abuse_load_adapter` (44 mm open-front cradle / 8 mm walls) | `smoke_tracer_plenum_shroud` (236 mm aperture / 260 mm flange) |",
         "|---|---|---|---|",
     ])
     for mid, df in fits.items():

@@ -36,7 +36,7 @@ See the full published gate rules and side-by-side comparison in [`docs/HOME_FIT
 ## Bench-Prototype Packs (`D02`, `D05`) & `CTP-01`–`CTP-06` Test Rig (Wave 3)
 
 - **Closed-Form Bench-Prototype Packages (`D02` & `D05`):** [`docs/D02_BENCH_PROTOTYPE.md`](docs/D02_BENCH_PROTOTYPE.md) and [`docs/D05_BENCH_PROTOTYPE.md`](docs/D05_BENCH_PROTOTYPE.md) (generated from `machines/{d02,d05}/bench-prototype-pack.json`) add `12` worst-case & 3-sigma RSS 1D tolerance stack-ups (`TS-D02-01..06`, `TS-D05-01..06`), `45 kg` dynamic `2g` canine trot slat-bending screening (explicitly rejecting unsupported full-width slats in favor of twin under-belt glide rails), drum-shaft & ISO 281 bearing $L_{10h}$ life, tip-stability thresholds, fastener joint stress/torque schedules + machine-readable cut/fastener CSVs (`fabrication/{d02,d05}/*_cut_and_fastener_schedule.csv`), and active carbon breakthrough (`D02`) vs. `0 W` copper eddy-brake thermal & POM-C latch lockout (`D05`) analyses.
-- **Parametric OpenSCAD `CTP-01`–`CTP-06` Bench Qualification Test-Rig Kit:** [`cad/test_rig/ctp_test_rig.scad`](cad/test_rig/ctp_test_rig.scad) models `6` zero-live-dog bench qualification fixtures (ballast cradle up to `67.5 kg`, stepped `3.0/3.5/4.0 mm` paw-pinch go/no-go gauge, STO voltage/optical drop-timer clamp, `D05` `150 N` foot-pedal abuse load adapter, `500 mL` splash-funnel + thermocouple stand, and anemometer/smoke-tracer plenum shroud), packed into [`godot/assets/models/ctp_test_rig.glb`](godot/assets/models/ctp_test_rig.glb) and screened for residential deck fit in [`docs/CTP_BENCH_TEST_RIG.md`](docs/CTP_BENCH_TEST_RIG.md).
+- **Parametric OpenSCAD `CTP-01`–`CTP-06` Bench Qualification Test-Rig Kit:** [`cad/test_rig/ctp_test_rig.scad`](cad/test_rig/ctp_test_rig.scad) models `6` zero-live-dog bench qualification fixtures (reinforced cruciform-rib ballast cradle up to `75.0 kg`, stepped `3.0/3.5/4.0 mm` paw-pinch go/no-go gauge, `76 mm`-tall `40 mm` open-throat side-entry STO drop-timer C-clamp, `D05` slim `44 mm` open-front `150 N` foot-pedal abuse load adapter, `500 mL` splash-funnel + thermocouple stand, and `236 mm`-aperture / `260 mm`-flange anemometer/smoke-tracer plenum shroud), packed into [`godot/assets/models/ctp_test_rig.glb`](godot/assets/models/ctp_test_rig.glb) and screened for residential deck fit in [`docs/CTP_BENCH_TEST_RIG.md`](docs/CTP_BENCH_TEST_RIG.md).
 
 ![CTP-01..06 OpenSCAD Bench Qualification Test-Rig Kit](renders/ctp_test_rig.png)
 
@@ -148,14 +148,14 @@ D06 remains a Tier C commercial concept. These agent-run simulations provide no 
 
 Press **T** on D01–D05 to see the empty cradle on the deployed deck. Choose **Rear**, **Center** or **Front** to compare the 3D position with the slat profile. Select a protocol to see its intake limits and highlight the assigned fixtures. **Kit** shows all six loose fixtures and is the default on D06, which has no residential intake template.
 
-| D03 compact deck, front placement | D04 booth, CTP-06 proof target |
+| D03 compact deck, front placement | D04 booth, CTP-06 proof target (upgraded 75.0 kg cradle) |
 |---|---|
-| ![D03 front placement with a 9.76 mm projected rear gap](renders/godot_d03_ctp_profile.png) | ![D04 empty cradle with a 4.5 kg shortfall against the proof target](renders/godot_d04_ctp_limit.png) |
+| ![D03 front placement with a 9.76 mm projected rear gap](renders/godot_d03_ctp_profile.png) | ![D04 empty cradle clearing the 72.0 kg proof target with +3.0 kg margin](renders/godot_d04_ctp_limit.png) |
 
 Two findings from the agent-run [cradle comparison](docs/CTP_BENCH_TEST_RIG.md) matter when reading the previews.
 
 - **D03** has a 1,000 mm usable profile and a 584.5 mm upper slat span. Moving a level cradle from the rear to the front changes the projected rear pad gap from 2.18 to 9.76 mm.
-- **D04** has room for the cradle, but its 72.0 kg proof ballast target exceeds the modeled 67.5 kg limit by **4.5 kg**. The [D04 checklist](docs/D04_SHOP_CHECKLIST.md) marks CTP-06 blocked with this kit. The empty cradle remains available for the occupancy preview.
+- **D04** originally surfaced a `-4.5 kg` shortfall against the Wave 12 `67.5 kg` cradle; Wave 19 reinforced the cradle with cruciform load-transfer ribs, an `18 mm` ballast deck, and a `250 mm` Olympic barbell post (`75.0 kg` modeled limit), clearing D04's `72.0 kg` target with **`+3.0 kg` margin** while keeping all hardware unmeasured.
 
 ## Four-pad coverage on the residential decks (Wave 13)
 
@@ -219,24 +219,28 @@ The [agent-run check](docs/CTP_BENCH_TEST_RIG.md#d02-guard-check) found **57 ove
 
 Only the integral rod, side guards and frame posts enter this comparison. Grip clearance, hand access and the physical roller-apron test remain unverified.
 
-## Residential CTP zones, fixture fits, and HIL event parity (Wave 18)
+## Residential CTP zones, CAD remediation & HIL event parity (Waves 18–19)
 
-Agent-run static CAD checks now extend across all five residential assemblies (`D01`–`D05`) without modifying tracked `.scad`, `.dxf`, `.stl`, or `.glb` binaries, and Wave 11's discrete step-hold and **Pause at an event** playback controls now span all 22 Safety HIL scenarios (`HIL-01`–`HIL-22`).
+Wave 18 extended read-only static CAD qualification across all five residential assemblies (`D01`–`D05`) and unified discrete step-hold + **Pause at an event** playback across all 22 Safety HIL scenarios (`HIL-01`–`HIL-22`). Wave 19 physically remediated the surfaced OpenSCAD machine and `CTP` bench-rig fixture interferences and 3D-vs-2D mismatches while keeping all hardware unmeasured:
 
-| D02 front roller apron (6.0 mm CAD overlap) | D01 rear relief grate (3D vs DXF & drum clearance) |
+| D02 remediated front roller apron (0.0 mm overlap) | D01 rear relief grate (1:1 DXF match & 0.0 mm plenum overlap) |
 |---|---|
-| [![D02 front apron intersecting the Ø72 mm front roller by 6.0 mm](renders/godot_d02_ctp_apron.png)](renders/godot_d02_ctp_apron.png) | [![D01 rear relief grate slots, drum clearance, and 5.0 mm plenum edge overlap](renders/godot_d01_ctp_grate.png)](renders/godot_d01_ctp_grate.png) |
+| [![D02 covered front roller apron hood clearing the Ø72 mm roller by +2.5 mm and blocking the Ø12 mm probe](renders/godot_d02_ctp_apron.png)](renders/godot_d02_ctp_apron.png) | [![D01 rear relief grate 1:1 3D-vs-DXF match with 0.0 mm plenum overlap](renders/godot_d01_ctp_grate.png)](renders/godot_d01_ctp_grate.png) |
 
-| D05 pedal adapter vs -Y birch cheek & crank | HIL-10 D03 residential event jumps & step hold |
+| D05 slim open-front pedal adapter (0.0 mm overlap) | HIL-10 D03 residential event jumps & step hold |
 |---|---|
-| [![D05 pedal adapter cheek overlap and crank-arm conflict](renders/godot_d05_ctp_fixtures.png)](renders/godot_d05_ctp_fixtures.png) | [![HIL-10 D03 Pause at an event jump to Fold halfway at 4.2 s](renders/godot_d03_hil_events.png)](renders/godot_d03_hil_events.png) |
+| [![D05 slim 44 mm open-front pedal adapter clearing -Y birch cheek and crank arm](renders/godot_d05_ctp_fixtures.png)](renders/godot_d05_ctp_fixtures.png) | [![HIL-10 D03 Pause at an event jump to Fold halfway at 4.2 s](renders/godot_d03_hil_events.png)](renders/godot_d03_hil_events.png) |
 
-- **Deck-end roller aprons (`CTP-02 → Aprons`):** Measures all 10 rear/front roller-apron zones along `Y = 0` against the integral `Ø12 mm` gauge rod. All 10 modeled deck ends admit the `Ø12 mm` rod from above; `D02`'s front apron (`X = 654..690 mm`) overlaps the front `Ø72 mm` roller (`X = 588..660 mm`) by **6.0 mm**, and `D05` has no front roller apron at deck height.
-- **Stationary rear relief grates (`CTP-02 → Grate`):** Compares 3D grate openings (`12.0 mm` modeled thickness) against `3.0 mm` DXF plates and closed `potty_gate` rotary drum clearances on `D01`, `D03`, `D04`, and `D05`, flagging `D01`'s **5.0 mm** `carbon_plenum_housing` rear-edge intrusion.
-- **Remaining CTP fixtures (`Timer clamp`, `Pedal adapter`, `Tracer shroud`):** Resolves `sto_drop_timer_mount` across `D01`–`D05` (flagging `D03`'s `92.0 < 95.0 mm` clear leg-span shortfall and `D04`'s `38.0 mm` arch wall with no square stanchions), `pedal_abuse_load_adapter` on `D05` (`3.0 mm` cheek gap vs `12.0 mm` U-saddle wall → `9.0 mm` flush / `17.0 mm` centered overlap plus crank-arm interference), and `smoke_tracer_plenum_shroud` across `D01`–`D05` (`D04` `Ø224 > 220 mm` port + `LOUV1` conflict; `D05` `8.0 mm` rear wall gap / `136 mm` top overhang; `D01`/`D02`/`D05` rear splash-guard plenum slices). See the [agent-run bench rig summary](docs/CTP_BENCH_TEST_RIG.md).
-- **Residential HIL playback parity (`HIL-01`–`HIL-17`):** Every residential and commercial fault scenario (`22/22`) now exposes discrete `step_keys` staircase holding for switched electrical/digital channels and monotonic **Pause at an event** jump markers with gold top/bottom oscilloscope ticks.
+- **Deck-end roller aprons (`CTP-02 → Aprons`):** Exact `Y = 0` 2D cross-section checks across all 10 residential deck ends (`D01`–`D05` rear & front) now verify **0.0 mm** solid roller overlap (eliminating `D02`'s `6.0 mm` front overlap), positive radial/vertical roller clearances (`+2.5..+4.0 mm`), closed outer skirts, and `8.00 mm` top lips blocking the `Ø12.0 mm` probe rod across all 10/10 ends (including `D05`'s newly covered front end and fold-safe aprons on `D03`).
+- **Stationary rear relief grates & housings (`CTP-02 → Grate`):** All four stationary rear grates (`D01`, `D03`, `D04`, `D05`) now match their `3.0 mm` 304 stainless DXF plates with `0.000 mm` width, span, and thickness deltas and `0.0 mm` carbon-plenum overlap (eliminating `D01`'s `5.0 mm` plenum intrusion). Rear splash guards on `D01`, `D02`, and `D05` now clear their plenum/chimney housings (`0.0 mm` overlap), `D02`'s rear bulkhead opens a `382 × 262 mm` window around the carbon plenum port, and `D05`'s rear frame wall opens a `284 × 324 mm` bay exposing the flush `280 × 320 mm` `-X` chimney face.
+- **Upgraded `CTP` bench-rig fixtures (`Timer clamp`, `Pedal adapter`, `Tracer shroud`, `Cradle`):**
+  - `occupancy_dummy_ballast_cradle` reinforced to **`75.0 kg`** modeled static proof capacity (`420 × 360 × 250 mm`, preserving exact 4-pad coverage across `D01`–`D05` while clearing `D04`'s `72.0 kg` target with `+3.0 kg` margin).
+  - `sto_drop_timer_mount` redesigned as a compact **`76 mm`-tall, `40 mm` open-throat side-entry C-clamp** with captive M5 ears and side pinch-screw bores, fitting `D01` (`30 mm`), `D02` (`28 mm`), `D03` (`28/32 mm` on `92 mm` leg span), `D04` (`38 mm` front walk-in portal jamb wall, `880 mm` clear height), and `D05` (`32 mm`) laterally with **zero end-threading**.
+  - `pedal_abuse_load_adapter` slimmed to a **`44 mm` open-front U-cradle** (`8 mm` walls, `28 mm` pocket, open `-X` crank-arm throat, raised `Z = 44 mm` `Ø10 mm` locking pin) paired with `D05`'s `11.0 mm` outboard treadle clearance (`0.0 mm` cheek overlap flush and centered; `+3.0 mm` pin clearance above crank arm).
+  - `smoke_tracer_plenum_shroud` widened to a **`236 × 236 mm` clear inner aperture on a `260 × 260 mm` flange**, clearing all five ports (`D01` `+56 mm`, `D02` `+48 mm`, `D03` `+32 mm`, `D04` `Ø224 mm` `+12 mm` with LOUV1 hinge pins unpinned for seating, and `D05` `Ø90 mm` `+146 mm` on its flush `-X` exterior face) with **`0.0 mm` flange overhang** across `D01`–`D05`. See the [agent-run bench rig summary](docs/CTP_BENCH_TEST_RIG.md).
+- **Residential HIL playback parity (`HIL-01`–`HIL-17`):** Every residential and commercial fault scenario (`22/22`) exposes discrete `step_keys` staircase holding for switched electrical/digital channels and monotonic **Pause at an event** jump markers with gold top/bottom oscilloscope ticks.
 
-All Wave 18 checks evaluate static CAD solids and deterministic 1 ms plant simulations only (`simulation_only: true`, `hardware_status: "unmeasured"`, `physical_operation_authorized: false`, `manufacturing_release: false`).
+All Wave 18–19 checks evaluate static CAD solids and deterministic 1 ms plant simulations only (`simulation_only: true`, `hardware_status: "unmeasured"`, `physical_operation_authorized: false`, `manufacturing_release: false`).
 
 ## Interactive Godot 4.7.2 Simulator
 

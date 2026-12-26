@@ -6,37 +6,40 @@ $fn = 24;
 part = "assembly";
 
 module occupancy_dummy_ballast_cradle() {
-    // CTP-01 (5 kg trip) & CTP-06 (67.5 kg static proof): 420 x 360 x 220 mm single-body cradle
-    // Fits D02 (560 mm usable deck width) & D05 (540 mm usable deck width) with generous margin.
+    // CTP-01 (5 kg trip) & CTP-06 (75.0 kg static proof): 420 x 360 x 250 mm reinforced single-body cradle
+    // Preserves exact 4x Ø60 mm foot-pad footprint (360 x 300 mm centers) across D01-D05 while adding
+    // cruciform load-transfer ribs, 18 mm deck, and 178 mm Olympic barbell post clearing D04's 72.0 kg target (+3.0 kg margin).
     translate([-110, 0, 0]) {
         // 4 canine-stance rubber-shod foot pads seated cleanly at Z = 0
         for (sx = [-1, 1], sy = [-1, 1]) {
             translate([sx * 180, sy * 150, 0]) {
                 cylinder(h = 16, r = 30);
-                translate([0, 0, 16]) cylinder(h = 44, r = 18);
+                translate([0, 0, 16]) cylinder(h = 44, r = 20);
             }
         }
-        // Lower perimeter frame rails (Z = 34..58) bridging all 4 uprights
+        // Reinforced perimeter frame rails + central cruciform cross-ribs (Z = 30..60) bridging all 4 uprights
         for (sy = [-1, 1]) {
-            translate([0, sy * 150, 46]) cube([360, 28, 24], center = true);
+            translate([0, sy * 150, 45]) cube([360, 32, 30], center = true);
         }
         for (sx = [-1, 1]) {
-            translate([sx * 180, 0, 46]) cube([28, 300, 24], center = true);
+            translate([sx * 180, 0, 45]) cube([32, 300, 30], center = true);
         }
-        // Full-span load-bearing ballast deck overlapping all 4 perimeter rails (Z = 54..68)
-        translate([0, 0, 61]) cube([388, 328, 14], center = true);
-        // Perimeter containment lip fused onto deck top (Z = 66..94)
+        translate([0, 0, 46]) cube([360, 32, 28], center = true);
+        translate([0, 0, 46]) cube([32, 300, 28], center = true);
+        // Reinforced 18 mm full-span load-bearing ballast deck overlapping all rails & cruciform ribs (Z = 56..74)
+        translate([0, 0, 65]) cube([388, 328, 18], center = true);
+        // Perimeter containment lip fused onto deck top (Z = 72..106)
         for (sy = [-1, 1]) {
-            translate([0, sy * 158, 80]) cube([388, 12, 28], center = true);
+            translate([0, sy * 157, 89]) cube([388, 14, 34], center = true);
         }
         for (sx = [-1, 1]) {
-            translate([sx * 188, 0, 80]) cube([12, 328, 28], center = true);
+            translate([sx * 187, 0, 89]) cube([14, 328, 34], center = true);
         }
-        // Central Ø49 mm Olympic barbell / deadweight centering post fused onto deck (Z = 66..220)
-        translate([0, 0, 66]) {
-            cylinder(h = 14, r = 42);
-            cylinder(h = 154, r = 24.5);
-            translate([0, 0, 140]) cylinder(h = 14, r = 30);
+        // Central Ø49 mm Olympic barbell / deadweight centering post fused onto deck (Z = 72..250 -> 75.0 kg stack)
+        translate([0, 0, 72]) {
+            cylinder(h = 16, r = 46);
+            cylinder(h = 178, r = 24.5);
+            translate([0, 0, 164]) cylinder(h = 14, r = 30);
         }
     }
 }
@@ -62,60 +65,63 @@ module paw_pinch_go_nogo_gauge() {
 }
 
 module sto_drop_timer_mount() {
-    // CTP-01 & CTP-03: Split-ear stanchion clamp (32 mm D05 direct / 28 mm D02 via 4 mm shim)
-    // + oscilloscope voltage-divider breakout tray + optical belt/drum timing fork
-    // Bounds: X = [180, 326], Y = [-60, 50], Z = [0, 95] -> 146 x 110 x 95 mm
-    translate([180, -60, 0]) {
+    // CTP-01 & CTP-03 (Wave 19): Compact 76 mm-tall, 40 mm open-throat side-entry C-clamp
+    // Fits D01 (30/28 mm), D02 (28 mm), D03 (28/32 mm, 92 mm span > 76 mm), D04 (38 mm portal wall), and D05 (32 mm)
+    // laterally with zero top-rail end-threading via removable M5 captive-bolt ears + side pinch-screw bores + shim set.
+    // Bounds: X = [180, 332], Y = [-64, 50], Z = [0, 76] -> 152 x 114 x 76 mm
+    translate([180, -64, 0]) {
         difference() {
             union() {
-                // Main stanchion clamp collar (32 mm opening with 10 mm walls)
-                cube([56, 56, 95]);
-                // Twin Y-axis split clamping ears bridging the X-exit slot (Y = 12..24 and 32..44)
-                translate([54, 12, 34]) cube([20, 12, 28]);
-                translate([54, 32, 34]) cube([20, 12, 28]);
+                // Main 40 mm open-throat C-clamp body (X = 16..68, Y = 0..64, Z = 0..76; 12 mm walls)
+                translate([16, 0, 0]) cube([52, 64, 76]);
+                // Twin -X captive M5 cross-bolt ears outside the 40 mm open mouth (Y = 0..12 and 52..64)
+                translate([0, 0, 24]) cube([18, 12, 28]);
+                translate([0, 52, 24]) cube([18, 12, 28]);
             }
-            // 32 x 32 mm stanchion jaw pocket (use 4 mm PETG snap shim for 28 mm D02 stanchion)
-            translate([12, 12, -1]) cube([32, 32, 97]);
-            // Flex relief slot exiting between split clamping ears (Y = 24..32)
-            translate([43, 24, -1]) cube([33, 8, 97]);
-            // M5 clamping through-bolt bore spanning BOTH split ears along Y axis
-            translate([64, 10, 48]) rotate([-90, 0, 0]) cylinder(h = 36, r = 2.75);
+            // Full 40 mm open-throat side-entry C-jaw pocket (X = 14..56, Y = 12..52) -> zero end-threading
+            translate([14, 12, -1]) cube([42, 40, 78]);
+            // M5 captive retaining through-bolt bore spanning both -X ears along Y axis
+            translate([8, -1, 38]) rotate([-90, 0, 0]) cylinder(h = 66, r = 2.75);
+            // Twin M5 side pinch-screw bores through -Y jaw arm for D04 38 mm continuous portal wall clamping
+            translate([36, -1, 22]) rotate([-90, 0, 0]) cylinder(h = 15, r = 2.75);
+            translate([36, -1, 54]) rotate([-90, 0, 0]) cylinder(h = 15, r = 2.75);
         }
-        // Horizontal oscilloscope / voltage-divider breakout tray (X = 56..146, Y = 0..76)
-        translate([56, 0, 0]) {
-            cube([90, 76, 12]);
-            cube([90, 8, 28]);
-            translate([0, 68, 0]) cube([90, 8, 28]);
-            translate([82, 0, 0]) cube([8, 76, 28]);
+        // Horizontal oscilloscope / voltage-divider breakout tray fused to solid +X back wall (X = 68..152, Y = 0..64)
+        translate([68, 0, 0]) {
+            cube([84, 64, 12]);
+            cube([84, 8, 28]);
+            translate([0, 56, 0]) cube([84, 8, 28]);
+            translate([76, 0, 0]) cube([8, 64, 28]);
         }
-        // Optical belt/drum timing flag fork arm (Y = 56..110, Z = 0..42)
-        translate([12, 56, 0]) {
-            cube([38, 54, 14]);
-            translate([0, 34, 14]) cube([10, 20, 28]);
-            translate([28, 34, 14]) cube([10, 20, 28]);
+        // Optical belt/drum timing flag fork arm fused to +Y jaw arm (X = 26..64, Y = 64..114, Z = 0..42)
+        translate([26, 64, 0]) {
+            cube([38, 50, 14]);
+            translate([0, 30, 14]) cube([10, 20, 28]);
+            translate([28, 30, 14]) cube([10, 20, 28]);
         }
     }
 }
 
 module pedal_abuse_load_adapter() {
-    // CTP-01 (D05): Slim 64 mm U-saddle engaging D05 34 x 34 x 14 mm foot treadle
-    // Transverse Ø10 mm locking pin sits at Z = 34 (clears 14 mm treadle top at Z = 26 by 3 mm)
-    // Bounds: X = [180, 340], Y = [100, 164], Z = [0, 76] -> 160 x 64 x 76 mm
+    // CTP-01 (D05, Wave 19): Slim 44 mm open-front U-cradle (8 mm walls, 28 mm pocket) engaging D05's 36 x 24 x 14 mm
+    // outboard foot treadle (11.0 mm cheek clearance -> zero -Y birch cheek overlap even centered).
+    // Open -X throat admits the 8 mm crank arm cleanly, and raised Ø10 mm pin at Z = 44 (Z = 39..49) clears crank top by +3 mm.
+    // Bounds: X = [180, 332], Y = [100, 144], Z = [0, 76] -> 152 x 44 x 76 mm
     translate([180, 100, 0]) {
         difference() {
-            cube([84, 64, 46]);
-            // Treadle pocket: 40 x 40 mm open-top seat resting at Z = 12 (treadle Z = 12..26)
-            translate([22, 12, 12]) cube([40, 40, 36]);
-            // Overhead transverse locking-pin bore at Z = 34 (Z = 29..39 clears treadle top cleanly)
-            translate([42, -1, 34]) rotate([-90, 0, 0]) cylinder(h = 66, r = 5.0);
+            cube([76, 44, 56]);
+            // Open-front -X treadle & crank-arm channel seated at Z = 12 (X = 0..56, Y = 8..36, Z = 12..56)
+            translate([-1, 8, 12]) cube([57, 28, 46]);
+            // Raised overhead transverse Ø10 mm locking-pin bore at Z = 44 (clears crank top at local Z = 36 by +3 mm)
+            translate([36, -1, 44]) rotate([-90, 0, 0]) cylinder(h = 46, r = 5.0);
         }
-        // Reinforced extension arm & upright crane-scale pulling eye (X = 84..160, Z = 0..76)
-        translate([84, 12, 0]) cube([76, 40, 22]);
-        for (gy = [12, 44]) {
-            translate([84, gy, 22]) cube([56, 8, 24]);
+        // Reinforced extension arm & upright crane-scale pulling eye (X = 76..152, Y = 4..40, Z = 0..76)
+        translate([76, 4, 0]) cube([76, 36, 22]);
+        for (gy = [4, 32]) {
+            translate([76, gy, 22]) cube([56, 8, 24]);
         }
         // Upright crane-scale clevis lug with Ø17 mm shackle bore
-        translate([132, 17, 22]) {
+        translate([124, 7, 22]) {
             difference() {
                 cube([28, 30, 54]);
                 translate([14, -1, 34]) rotate([-90, 0, 0]) cylinder(h = 32, r = 8.5);
@@ -163,32 +169,33 @@ module thermal_and_splash_probe_bracket() {
 }
 
 module smoke_tracer_plenum_shroud() {
-    // CTP-05: 256 x 256 x 170 mm sealed plenum capture shroud with 220 x 220 mm inner opening
-    // Clears D02's Ø188 mm carbon intake port & rear relief slots; pairs with EPDM reducer collar on D05.
-    // Bounds: X = [-328, -72], Y = [230, 486], Z = [0, 170] -> 256 x 256 x 170 mm
-    translate([-200, 358, 0]) {
-        // Gasketed base flange (256 x 256 x 12 mm outer, 220 x 220 mm clear inner aperture)
+    // CTP-05 (Wave 19): 260 x 260 x 170 mm sealed plenum capture shroud with 236 x 236 mm clear inner opening
+    // Clears D01 (Ø180), D02 (Ø188), D03 (Ø204), D04 (Ø224, +12 mm margin), and D05 (Ø90 on 280 x 320 mm -X chimney face)
+    // with zero flange overhang across all 5 residential machines (min plenum face dimension is 260 mm).
+    // Bounds: X = [-330, -70], Y = [230, 490], Z = [0, 170] -> 260 x 260 x 170 mm
+    translate([-200, 360, 0]) {
+        // Gasketed base flange (260 x 260 x 12 mm outer, 236 x 236 mm clear inner aperture)
         difference() {
-            translate([0, 0, 6]) cube([256, 256, 12], center = true);
-            translate([0, 0, 6]) cube([220, 220, 16], center = true);
+            translate([0, 0, 6]) cube([260, 260, 12], center = true);
+            translate([0, 0, 6]) cube([236, 236, 16], center = true);
         }
         // Sealed stepped capture hood with solid transition roofs, Ø72 mm anemometer collar & Ø22 mm smoke port
         difference() {
             union() {
-                translate([0, 0, 42]) cube([236, 236, 60], center = true);
-                translate([0, 0, 100]) cube([164, 164, 60], center = true);
+                translate([0, 0, 42]) cube([252, 252, 60], center = true);
+                translate([0, 0, 100]) cube([168, 168, 60], center = true);
                 translate([0, 0, 130]) cylinder(h = 40, r = 41);
-                // Side Ø22 mm theatrical smoke-wand port boss on +X face (X <= -72)
-                translate([112, 0, 44]) rotate([0, 90, 0]) cylinder(h = 16, r = 15);
+                // Side Ø22 mm theatrical smoke-wand port boss on +X face flush with 260 mm flange (X <= -70)
+                translate([118, 0, 44]) rotate([0, 90, 0]) cylinder(h = 12, r = 15);
             }
-            // Lower plenum cavity (220 x 220 mm, stops below transition shoulder at Z = 64)
-            translate([0, 0, 38]) cube([220, 220, 56], center = true);
-            // Upper plenum cavity (148 x 148 mm, stops below top roof at Z = 122)
-            translate([0, 0, 92]) cube([148, 148, 62], center = true);
+            // Lower plenum cavity (236 x 236 mm, stops below transition shoulder at Z = 66)
+            translate([0, 0, 38]) cube([236, 236, 56], center = true);
+            // Upper plenum cavity (152 x 152 mm, stops below top roof at Z = 123)
+            translate([0, 0, 92]) cube([152, 152, 62], center = true);
             // Continuous Ø72 mm anemometer exhaust throat through top roof & collar
             translate([0, 0, 118]) cylinder(h = 54, r = 36);
             // Continuous Ø22 mm smoke-wand injection bore into lower plenum chamber
-            translate([102, 0, 44]) rotate([0, 90, 0]) cylinder(h = 30, r = 11);
+            translate([106, 0, 44]) rotate([0, 90, 0]) cylinder(h = 30, r = 11);
         }
     }
 }

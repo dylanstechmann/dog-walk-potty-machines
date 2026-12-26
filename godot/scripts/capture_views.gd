@@ -17,7 +17,7 @@ extends SceneTree
 ## 14. godot_d04_hil_louver.png — Live Safety HIL Waveform Console (HIL-16 D04 AC/Fan Loss + LOUV1 open +85 deg)
 ## 15. godot_d06_hil_shutter.png — D06 curtain trip mid-travel with the hood supply off
 
-## 16. godot_d04_ctp_limit.png — D04 proof target exceeds the modeled cradle limit
+## 16. godot_d04_ctp_limit.png — D04 72.0 kg proof target clears upgraded 75.0 kg cradle (+3.0 kg margin)
 ## 17. godot_d03_ctp_profile.png — D03 front placement with rear pad gap
 ## 18. godot_d02_ctp_slot.png — D02 central drainage slot with the 4 mm blade outline
 ## 19. godot_d02_ctp_gap.png — D02 adjacent slat gap at the same blade setting
@@ -29,9 +29,9 @@ extends SceneTree
 ## 25. godot_d02_guard_post.png — integral rod overlaps guard and post
 ## 26. godot_d02_guard_flip.png — same opening with the gauge reversed
 ## 27. godot_d02_guard_edge.png — reversed rod beyond the guard end
-## 28. godot_d02_ctp_apron.png — D02 front roller apron 6.0 mm solid overlap & Ø12 mm probe zone
-## 29. godot_d01_ctp_grate.png — D01 stationary rear relief grate 3D-vs-DXF & drum clearance
-## 30. godot_d05_ctp_fixtures.png — D05 pedal adapter vs -Y birch cheek 3.0 mm gap & crank conflict
+## 28. godot_d02_ctp_apron.png — D02 remediated front roller apron hood (0.0 mm overlap, 8.0 mm top gap blocking Ø12 mm probe)
+## 29. godot_d01_ctp_grate.png — D01 stationary rear relief grate (1:1 3D-vs-DXF match, 0.0 mm plenum overlap)
+## 30. godot_d05_ctp_fixtures.png — D05 slim 44 mm open-front pedal adapter clearing -Y birch cheek & crank arm
 ## 31. godot_d03_hil_events.png — HIL-10 D03 residential event jump (Fold halfway · 4.2 s) & step-hold waveform
 var _main: Node = null
 var _frame: int = 0

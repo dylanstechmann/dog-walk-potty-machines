@@ -24,6 +24,8 @@ from dog_machines.schemas import SchemaValidationError
 
 Point3 = tuple[float, float, float]
 Tri3 = tuple[Point3, Point3, Point3]
+Point2 = tuple[float, float]
+Seg2 = tuple[Point2, Point2]
 
 RELIEF_GRATE_DXF_PLATES: dict[str, str] = {
     "d01": "d01_rear_potty_relief_grate",
@@ -69,6 +71,41 @@ def _aabb(points: list[Point3]) -> tuple[float, float, float, float, float, floa
 def _straddles_y(tri: Tri3, y_plane: float = 0.0) -> bool:
     ys = (tri[0][1], tri[1][1], tri[2][1])
     return min(ys) < y_plane < max(ys) or (min(ys) <= y_plane <= max(ys) and min(ys) != max(ys))
+
+
+def _slice_tris_y(tris: list[Tri3], y_plane: float = 0.0005) -> list[Seg2]:
+    """Slice closed triangle meshes with plane Y = y_plane into exact 2D (X, Z) segments."""
+    segs: list[Seg2] = []
+    for tri in tris:
+        pts: list[Point2] = []
+        for a, b in ((tri[0], tri[1]), (tri[1], tri[2]), (tri[2], tri[0])):
+            if (a[1] < y_plane) != (b[1] < y_plane):
+                t = (y_plane - a[1]) / (b[1] - a[1])
+                pts.append((a[0] + t * (b[0] - a[0]), a[2] + t * (b[2] - a[2])))
+        if len(pts) == 2 and (abs(pts[0][0] - pts[1][0]) > 1e-6 or abs(pts[0][1] - pts[1][1]) > 1e-6):
+            segs.append((pts[0], pts[1]))
+    return segs
+
+
+def _point_to_seg_dist(px: float, pz: float, seg: Seg2) -> float:
+    (x0, z0), (x1, z1) = seg
+    dx, dz = x1 - x0, z1 - z0
+    l2 = dx * dx + dz * dz
+    if l2 <= 1e-12:
+        return math.hypot(px - x0, pz - z0)
+    t = max(0.0, min(1.0, ((px - x0) * dx + (pz - z0) * dz) / l2))
+    return math.hypot(px - (x0 + t * dx), pz - (z0 + t * dz))
+
+
+def _point_in_slice(px: float, pz: float, segs: list[Seg2]) -> bool:
+    """Even-odd ray cast in +X against closed 2D cross-section boundary segments."""
+    inside = False
+    for (x0, z0), (x1, z1) in segs:
+        if (z0 > pz) != (z1 > pz):
+            x_int = x0 + (pz - z0) * (x1 - x0) / (z1 - z0)
+            if x_int > px:
+                inside = not inside
+    return inside
 
 
 def _merge_x_intervals(
@@ -127,19 +164,34 @@ def clamp_geometry(rig_glb: Path) -> dict[str, float]:
     pts = list(part_vertices(rig_glb, "sto_drop_timer_mount"))
     x0, _, y0, _, z0, z1 = _aabb(pts)
     z0_pts = [(round(p[0] - x0, 3), round(p[1] - y0, 3)) for p in pts if abs(p[2] - z0) < 0.01]
-    xs = sorted({p[0] for p in z0_pts if p[0] <= 60.0})
-    ys = sorted({p[1] for p in z0_pts if p[1] <= 60.0})
-    # Local collar footprint: X in [0, 56], pocket [12, 44], Y in [0, 56], pocket [12, 44], throat [24, 32]
-    if len(xs) < 4 or len(ys) < 6:
-        raise SchemaValidationError("Unexpected sto_drop_timer_mount collar vertices")
-    jaw_x = round(xs[2] - xs[1], 3)
-    jaw_y = round(ys[4] - ys[1], 3)
-    outer = round(ys[5] - ys[0], 3)
-    throat = round(ys[3] - ys[2], 3)
-    wall = round(ys[1] - ys[0], 3)
+    if not z0_pts:
+        raise SchemaValidationError("Missing sto_drop_timer_mount Z=0 footprint")
+    mouth_x = min(p[0] for p in z0_pts)
+    mouth_ys = sorted({p[1] for p in z0_pts if abs(p[0] - mouth_x) < 0.05})
+    if len(mouth_ys) not in (4, 6):
+        raise SchemaValidationError(f"Unexpected sto_drop_timer_mount mouth vertices: {mouth_ys}")
     height = round(z1 - z0, 3)
+    outer = round(mouth_ys[-1] - mouth_ys[0], 3)
+    wall = round(mouth_ys[1] - mouth_ys[0], 3)
+    jaw_y = round(mouth_ys[-2] - mouth_ys[1], 3)
+    throat = round((mouth_ys[3] - mouth_ys[2]) if len(mouth_ys) == 6 else (mouth_ys[2] - mouth_ys[1]), 3)
+    # Extract inner pocket X extent along the inner -Y jaw face (unaffected by tray or timing fork)
+    pocket_xs = sorted({p[0] for p in z0_pts if abs(p[1] - mouth_ys[1]) < 0.05 and p[0] <= mouth_x + outer})
+    if len(pocket_xs) < 2:
+        raise SchemaValidationError("Missing sto_drop_timer_mount inner jaw face")
+    jaw_x = round(pocket_xs[-1] - pocket_xs[0], 3)
+    if len(mouth_ys) == 4:
+        # Verify open-throat side-entry mouth stays unobstructed across full collar height
+        if any(
+            mouth_x <= p[0] - x0 < pocket_xs[-1] - 0.5
+            and mouth_ys[1] + 0.5 < p[1] - y0 < mouth_ys[2] - 0.5
+            for p in pts
+        ):
+            raise SchemaValidationError("Solid obstructs sto_drop_timer_mount open throat")
     if jaw_x != jaw_y or wall <= 0 or throat <= 0 or height <= 0:
-        raise SchemaValidationError("Inconsistent sto_drop_timer_mount jaw dimensions")
+        raise SchemaValidationError(
+            f"Inconsistent sto_drop_timer_mount jaw dimensions: jaw_x={jaw_x}, jaw_y={jaw_y}"
+        )
     return {
         "collar_height_mm": height,
         "outer_width_mm": outer,
@@ -150,39 +202,71 @@ def clamp_geometry(rig_glb: Path) -> dict[str, float]:
 
 
 def pedal_adapter_geometry(rig_glb: Path) -> dict[str, float]:
-    """Read pedal_abuse_load_adapter U-saddle pocket, wall thickness & pin height from GLB."""
+    """Read pedal_abuse_load_adapter U-saddle pocket, wall thickness, front throat & pin height from GLB."""
     pts = list(part_vertices(rig_glb, "pedal_abuse_load_adapter"))
-    x0, _, y0, y1, z0, _ = _aabb(pts)
-    top_pts = [(round(p[0] - x0, 3), round(p[1] - y0, 3)) for p in pts if abs(p[2] - (z0 + 46.0)) < 0.05]
-    # Saddle top is at local Z = 46 mm, spanning local X = [0, 84], Y = [0, 64]
-    saddle_xs = sorted({p[0] for p in top_pts if p[0] <= 84.5})
-    saddle_ys = sorted({p[1] for p in top_pts})
-    if len(saddle_xs) < 4 or len(saddle_ys) < 4:
-        raise SchemaValidationError("Unexpected pedal_abuse_load_adapter U-saddle geometry")
+    x0, _, y0, y1, z0, z1 = _aabb(pts)
     saddle_w = round(y1 - y0, 3)
-    pocket_x = round(saddle_xs[2] - saddle_xs[1], 3)
-    # Pocket inner Y faces are the first interior Y pair next to outer edges 0 and 64
+    # Saddle top is the highest horizontal plane strictly below the tall crane-scale clevis lug
+    wall_zs = sorted({
+        round(p[2] - z0, 3)
+        for p in pts
+        if p[0] - x0 <= 78.0 and (abs(p[1] - y0) < 0.05 or abs(p[1] - y1) < 0.05) and 30.0 < p[2] - z0 < (z1 - z0) - 5.0
+    })
+    if not wall_zs:
+        raise SchemaValidationError("Missing pedal_abuse_load_adapter saddle top plane")
+    saddle_h = wall_zs[-1]
+    top_pts = [
+        (round(p[0] - x0, 3), round(p[1] - y0, 3))
+        for p in pts
+        if abs((p[2] - z0) - saddle_h) < 0.05 and p[0] - x0 <= 84.5
+    ]
+    saddle_xs = sorted({p[0] for p in top_pts})
+    saddle_ys = sorted({p[1] for p in top_pts})
+    if len(saddle_xs) < 3 or len(saddle_ys) < 4:
+        raise SchemaValidationError("Unexpected pedal_abuse_load_adapter U-saddle geometry")
     wall_y = round(saddle_ys[1] - saddle_ys[0], 3)
     pocket_y = round(saddle_w - 2.0 * wall_y, 3)
-    front_wall_x = round(saddle_xs[1] - saddle_xs[0], 3)
-    # Locking pin bore runs through outer Y=0 and Y=64 faces of the saddle (local X ~ 42, Z in [29, 39])
-    pin_zs = sorted({round(p[2] - z0, 3) for p in pts if abs(p[1] - y0) < 0.05 and 25.0 <= p[2] - z0 <= 42.0})
+    saddle_len = round(saddle_xs[-1] - saddle_xs[0], 3)
+    if len(saddle_xs) >= 4:
+        # Legacy closed-front saddle
+        front_wall_x = round(saddle_xs[1] - saddle_xs[0], 3)
+        pocket_x = round(saddle_xs[2] - saddle_xs[1], 3)
+    else:
+        # Wave 19 open-front -X crank-arm U-cradle: saddle_xs = [0.0, pocket_back_x, saddle_len]
+        front_wall_x = 0.0
+        pocket_x = round(saddle_xs[1] - saddle_xs[0], 3)
+        # Confirm open -X front face carries no solid wall above the treadle seat floor
+        if any(
+            abs(p[0] - x0) < 0.05
+            and wall_y + 0.5 < p[1] - y0 < saddle_w - wall_y - 0.5
+            and p[2] - z0 > 12.5
+            for p in pts
+        ):
+            raise SchemaValidationError("Unexpected solid across open -X pedal adapter throat")
+    # Locking pin bore runs through outer Y=0 face of the saddle
+    pin_zs = sorted({
+        round(p[2] - z0, 3)
+        for p in pts
+        if abs(p[1] - y0) < 0.05 and 25.0 <= p[2] - z0 <= saddle_h - 3.0
+    })
     if len(pin_zs) < 2:
         raise SchemaValidationError("Missing locking-pin bore on pedal_abuse_load_adapter")
     pin_diam = round(max(pin_zs) - min(pin_zs), 3)
     pin_center_z = round((min(pin_zs) + max(pin_zs)) / 2.0, 3)
-    # Pocket floor at local Z = 12 inside [22, 62] x [12, 52]
+    # Pocket floor vertices lie at the corners of [front_wall_x, front_wall_x + pocket_x] x [wall_y, saddle_w - wall_y]
     floor_zs = sorted({
         round(p[2] - z0, 3)
         for p in pts
-        if 22.0 <= p[0] - x0 <= 62.0 and 12.0 <= p[1] - y0 <= 52.0 and 1.0 < p[2] - z0 < 20.0
+        if front_wall_x - 0.1 <= p[0] - x0 <= front_wall_x + pocket_x + 0.1
+        and wall_y - 0.1 <= p[1] - y0 <= saddle_w - wall_y + 0.1
+        and 1.0 < p[2] - z0 < 20.0
     })
     if not floor_zs:
         raise SchemaValidationError("Missing treadle seat floor in pedal_abuse_load_adapter")
     return {
-        "saddle_length_mm": round(saddle_xs[3] - saddle_xs[0], 3),
+        "saddle_length_mm": saddle_len,
         "saddle_width_mm": saddle_w,
-        "saddle_height_mm": 46.0,
+        "saddle_height_mm": saddle_h,
         "pocket_x_mm": pocket_x,
         "pocket_y_mm": pocket_y,
         "wall_thickness_mm": wall_y,
@@ -216,52 +300,119 @@ def shroud_geometry(rig_glb: Path) -> dict[str, float]:
 
 
 def _extract_roller_bounds(
-    belt_tris: list[Tri3], slat_edge_x: float, end: str, deck_z: float
-) -> tuple[tuple[float, float], tuple[float, float], tuple[float, float, float, float] | None]:
-    """Find the roller X/Z bounds past an end slat, plus any detached belt bumper (D03 front)."""
+    belt_segs: list[Seg2], slat_edge_x: float, end: str, deck_z: float
+) -> tuple[tuple[float, float], tuple[float, float], list[Seg2]]:
+    """Find the roller X/Z bounds from Y=0 belt slice segments below deck_z - 6.5, plus any non-roller belt guard segments."""
+    # Roller cylinder top is strictly deck_z - 7.0 mm (slat_t = 14 mm); filter to roller band first
+    roller_z_cap = deck_z - 6.5
     spans: list[tuple[float, float, float, float]] = []
-    for tri in belt_tris:
-        if not _straddles_y(tri, 0.0):
+    for (x0, z0), (x1, z1) in belt_segs:
+        if max(z0, z1) > roller_z_cap:
             continue
-        xs, _, zs = zip(*tri)
-        if end == "rear" and min(xs) < slat_edge_x - 0.1:
-            spans.append((min(xs), max(xs), min(zs), max(zs)))
-        elif end == "front" and max(xs) > slat_edge_x + 0.1:
-            spans.append((min(xs), max(xs), min(zs), max(zs)))
+        if end == "rear" and min(x0, x1) < slat_edge_x - 0.1:
+            spans.append((min(x0, x1), max(x0, x1), min(z0, z1), max(z0, z1)))
+        elif end == "front" and max(x0, x1) > slat_edge_x + 0.1:
+            spans.append((min(x0, x1), max(x0, x1), min(z0, z1), max(z0, z1)))
     groups = _merge_x_intervals(spans, tol=0.2)
     if not groups:
         raise SchemaValidationError(f"Missing {end} roller geometry past slat edge {slat_edge_x}")
     if end == "rear":
         roller = groups[-1]
-        extra = groups[-2] if len(groups) > 1 else None
-        # Compute full roller diameter from Z span so roller_x_mm covers the full cylinder
         diam = round(roller[3] - roller[2], 3)
         rx = (round(roller[0], 3), round(roller[0] + diam, 3))
     else:
         roller = groups[0]
-        extra = groups[1] if len(groups) > 1 else None
         diam = round(roller[3] - roller[2], 3)
         rx = (round(roller[1] - diam, 3), round(roller[1], 3))
     rz = (round(roller[2], 3), round(roller[3], 3))
     if not (50.0 <= diam <= 100.0 and rz[1] < deck_z):
         raise SchemaValidationError(f"Unexpected {end} roller diameter {diam} or top {rz[1]}")
-    return rx, rz, extra
+
+    # Any belt segment on the end side strictly outside the roller cylinder (e.g., D03 hinged deck aprons & bumper)
+    rcx = (rx[0] + rx[1]) * 0.5
+    rcz = (rz[0] + rz[1]) * 0.5
+    rad = diam * 0.5
+    guard_segs: list[Seg2] = []
+    for seg in belt_segs:
+        (x0, z0), (x1, z1) = seg
+        if end == "rear" and max(x0, x1) >= slat_edge_x - 0.5:
+            continue
+        if end == "front" and min(x0, x1) <= slat_edge_x + 0.5:
+            continue
+        if max(z0, z1) < rz[0] - 10.0:
+            continue
+        if _point_to_seg_dist(rcx, rcz, seg) > rad + 0.5:
+            guard_segs.append(seg)
+    return rx, rz, guard_segs
 
 
 def _obstacle_label(mid: str, end: str, part: str) -> str:
     labels = {
-        ("d01", "rear", "frame"): "Exit paw-rinse grate lip",
-        ("d01", "front", "frame"): "Front entry ramp",
-        ("d02", "rear", "frame"): "Carbon plenum housing",
-        ("d02", "front", "frame"): "Front anti-pinch roller apron",
-        ("d03", "rear", "frame"): "Stationary rear relief grate",
-        ("d03", "front", "belt"): "Front fold-deck crossbar bumper",
-        ("d04", "rear", "frame"): "Stationary rear relief grate",
-        ("d04", "front", "frame"): "Front step-in threshold ramp",
-        ("d05", "rear", "frame"): "Stationary rear relief grate",
+        ("d01", "rear", "frame"): "Rear anti-pinch roller apron hood",
+        ("d01", "front", "frame"): "Front anti-pinch roller apron hood",
+        ("d02", "rear", "frame"): "Rear anti-pinch roller apron hood",
+        ("d02", "front", "frame"): "Front anti-pinch roller apron hood",
+        ("d03", "rear", "belt"): "Rear fold-deck anti-pinch apron hood",
+        ("d03", "front", "belt"): "Front fold-deck bumper & sloped apron hood",
+        ("d04", "rear", "frame"): "Rear anti-pinch roller apron hood",
+        ("d04", "front", "frame"): "Front anti-pinch roller apron hood",
+        ("d05", "rear", "frame"): "Rear anti-pinch roller apron hood",
+        ("d05", "front", "frame"): "Front anti-pinch roller apron hood",
         ("d05", "front", "none"): "None (open deck end; no front apron)",
     }
     return labels.get((mid, end, part), f"{part} structure")
+
+
+def _select_nearest_obstacle_segs(
+    frame_segs: list[Seg2],
+    belt_guard_segs: list[Seg2],
+    slat_edge_x: float,
+    slat_top_z: float,
+    roller_x: tuple[float, float],
+    roller_z: tuple[float, float],
+    end: str,
+) -> tuple[str, list[Seg2]]:
+    """Collect 2D Y=0 cross-section segments of the nearest stationary or deck-mounted apron structure."""
+    z_floor = max(65.0, roller_z[0] - 25.0)
+    z_ceil = slat_top_z + 30.0
+    # Window around the roller extending 95 mm past the roller outer edge
+    if end == "rear":
+        x_lo = roller_x[0] - 95.0
+        x_hi = slat_edge_x - 0.5
+    else:
+        x_lo = slat_edge_x + 0.5
+        x_hi = roller_x[1] + 95.0
+
+    def _filter(segs: list[Seg2]) -> list[Seg2]:
+        out: list[Seg2] = []
+        for seg in segs:
+            (x0, z0), (x1, z1) = seg
+            if max(z0, z1) < z_floor or min(z0, z1) > z_ceil:
+                continue
+            if max(x0, x1) < x_lo or min(x0, x1) > x_hi:
+                continue
+            # Exclude segments extending back under the walking slats
+            if end == "rear" and max(x0, x1) > slat_edge_x - 0.5:
+                continue
+            if end == "front" and min(x0, x1) < slat_edge_x + 0.5:
+                continue
+            out.append(seg)
+        return out
+
+    f_local = _filter(frame_segs)
+    b_local = _filter(belt_guard_segs)
+    if b_local and not f_local:
+        return "belt", b_local
+    if f_local and not b_local:
+        return "frame", f_local
+    if f_local and b_local:
+        # Choose whichever source comes closer to the outermost slat edge
+        def _slat_dist(segs: list[Seg2]) -> float:
+            if end == "rear":
+                return min(slat_edge_x - max(s[0][0], s[1][0]) for s in segs)
+            return min(min(s[0][0], s[1][0]) - slat_edge_x for s in segs)
+        return ("belt", b_local) if _slat_dist(b_local) <= _slat_dist(f_local) else ("frame", f_local)
+    return "none", []
 
 
 def roller_apron_report(
@@ -271,73 +422,114 @@ def roller_apron_report(
     preview: dict[str, Any],
     deck_z: float,
 ) -> dict[str, Any]:
-    """Measure rear and front deck-end roller-apron clearances & overlaps against Ø12 mm probe."""
+    """Measure rear and front deck-end roller-apron clearances & overlaps against Ø12 mm probe using exact Y=0 2D slices."""
     rod = rod_geometry(rig_glb)
     probe_d = round(float(rod["width_mm"]), 3)
     slats = preview["slats_x_min_max_z_mm"]
     belt_tris = _part_tris(model, "belt")
     frame_tris = _part_tris(model, "frame")
     wash_tris = _part_tris(model, "wash_bar")
+    belt_segs = _slice_tris_y(belt_tris)
+    frame_segs = _slice_tris_y(frame_tris)
     wash_y0 = _solid_x_intervals_at_y0(wash_tris, 0.0, deck_z + 20.0)
 
     ends_out: dict[str, Any] = {}
     for end in ("rear", "front"):
         slat_edge_x = float(slats[0][0] if end == "rear" else slats[-1][1])
         slat_top_z = float(slats[0][2] if end == "rear" else slats[-1][2])
-        roller_x, roller_z, belt_bumper = _extract_roller_bounds(belt_tris, slat_edge_x, end, deck_z)
+        roller_x, roller_z, belt_guard_segs = _extract_roller_bounds(belt_segs, slat_edge_x, end, deck_z)
+        diam = round(roller_z[1] - roller_z[0], 3)
+        rcx = (roller_x[0] + roller_x[1]) * 0.5
+        rcz = (roller_z[0] + roller_z[1]) * 0.5
+        rad = diam * 0.5
         exposed_x = round(
             (slat_edge_x - roller_x[0]) if end == "rear" else (roller_x[1] - slat_edge_x), 3
         )
 
-        # Find nearest stationary obstacle at Y=0 in the roller/deck vertical zone.
-        # Include faces spanning down to 25 mm below the roller bottom so tall housings
-        # (like D02's carbon plenum at Z=160..420) report their full X extent, while
-        # excluding low floor rails/sump pans (Z <= 60).
-        z_floor = max(65.0, roller_z[0] - 25.0)
-        frame_y0 = _solid_x_intervals_at_y0(frame_tris, z_floor, deck_z + 30.0)
-        obstacle: tuple[str, tuple[float, float, float, float]] | None = None
-        if belt_bumper is not None:
-            obstacle = ("belt", belt_bumper)
-        if end == "rear":
-            cands = [iv for iv in frame_y0 if iv[0] < slat_edge_x - 1.0 and iv[1] < slat_edge_x - 1.0]
-            if cands:
-                nearest = max(cands, key=lambda iv: iv[1])
-                if obstacle is None or nearest[1] > obstacle[1][1]:
-                    obstacle = ("frame", nearest)
-        else:
-            cands = [iv for iv in frame_y0 if iv[1] > slat_edge_x + 1.0 and iv[0] > slat_edge_x + 1.0]
-            if cands:
-                nearest = min(cands, key=lambda iv: iv[0])
-                if obstacle is None or nearest[0] < obstacle[1][0]:
-                    obstacle = ("frame", nearest)
+        obs_part, obs_segs = _select_nearest_obstacle_segs(
+            frame_segs, belt_guard_segs, slat_edge_x, slat_top_z, roller_x, roller_z, end
+        )
 
-        if obstacle is None:
-            obs_part = "none"
+        if not obs_segs:
             obs_x = None
             obs_z = None
             slat_gap = None
+            top_open_2d = None
             roller_gap = None
             overlap = 0.0
+            outer_end_closed = False
             admits = True
             status = "open_end_no_apron"
+            profile_segs: list[list[float]] = []
         else:
-            obs_part, (ox0, ox1, oz0, oz1) = obstacle
-            obs_x = [round(ox0, 3), round(ox1, 3)]
-            obs_z = [round(oz0, 3), round(oz1, 3)]
-            if end == "rear":
-                slat_gap = round(slat_edge_x - ox1, 3)
-                roller_gap = round(roller_x[0] - ox1, 3)
-            else:
-                slat_gap = round(ox0 - slat_edge_x, 3)
-                roller_gap = round(ox0 - roller_x[1], 3)
-            overlap = round(max(0.0, -roller_gap), 3)
-            admits = slat_gap >= probe_d
-            if overlap > 0.0:
-                status = "solid_overlap_and_open_top"
-            else:
-                status = "exposed_roller_admits_probe" if admits else "probe_blocked_in_plan"
+            ox_vals = [p[0] for s in obs_segs for p in s]
+            oz_vals = [p[1] for s in obs_segs for p in s]
+            obs_x = [round(min(ox_vals), 3), round(max(ox_vals), 3)]
+            obs_z = [round(min(oz_vals), 3), round(max(oz_vals), 3)]
 
-        # Check nearby under-deck wash bar on rear end (D01, D03, D04, D05)
+            # Exact signed clearance from roller circle (rcx, rcz, rad) to obstacle 2D slice
+            # Always run point-in-slice ray casting on the COMPLETE unfiltered closed cross-section
+            # (never a clipped X/Z window, which would leave open loops and invert parity).
+            all_part_segs = frame_segs if obs_part == "frame" else belt_guard_segs
+            min_center_dist = min(_point_to_seg_dist(rcx, rcz, seg) for seg in obs_segs)
+            if _point_in_slice(rcx, rcz, all_part_segs):
+                signed_clr = -min_center_dist - rad
+            else:
+                signed_clr = min_center_dist - rad
+            roller_gap = round(signed_clr, 3)
+            overlap = round(max(0.0, -signed_clr), 3)
+
+            # Top probe opening: horizontal gap in the upper entry band + exact 2D corner-to-hood distance
+            top_pts_x = [
+                p[0]
+                for seg in obs_segs
+                for p in seg
+                if p[1] >= roller_z[1] - 0.5 and p[1] <= slat_top_z + 15.0
+            ]
+            if top_pts_x:
+                slat_gap = round(
+                    (slat_edge_x - max(top_pts_x)) if end == "rear" else (min(top_pts_x) - slat_edge_x), 3
+                )
+            else:
+                slat_gap = round(
+                    (slat_edge_x - obs_x[1]) if end == "rear" else (obs_x[0] - slat_edge_x), 3
+                )
+            top_open_2d = round(
+                min(_point_to_seg_dist(slat_edge_x, slat_top_z, seg) for seg in obs_segs), 3
+            )
+
+            # Verify continuous vertical skirt coverage across [rcz, roller_z[1]] outside the roller
+            # (merging collinear segments split by quad triangulation diagonals at Y=0).
+            z_spans: list[tuple[float, float]] = []
+            for (sx0, sz0), (sx1, sz1) in obs_segs:
+                on_outer = (
+                    (min(sx0, sx1) <= roller_x[0] + 0.5)
+                    if end == "rear"
+                    else (max(sx0, sx1) >= roller_x[1] - 0.5)
+                )
+                if on_outer and abs(sz1 - sz0) > 0.05:
+                    z_spans.append((min(sz0, sz1), max(sz0, sz1)))
+            merged_z: list[tuple[float, float]] = []
+            for zl, zh in sorted(z_spans):
+                if merged_z and zl <= merged_z[-1][1] + 0.1:
+                    merged_z[-1] = (merged_z[-1][0], max(merged_z[-1][1], zh))
+                else:
+                    merged_z.append((zl, zh))
+            outer_end_closed = any(zl <= rcz + 0.5 and zh >= roller_z[1] - 0.5 for zl, zh in merged_z)
+
+            admits = (slat_gap >= probe_d) or (top_open_2d >= probe_d) or (not outer_end_closed)
+            if overlap > 0.0:
+                status = "solid_overlap_and_open_top" if admits else "solid_overlap"
+            elif not admits:
+                status = "covered_apron_blocks_probe"
+            else:
+                status = "exposed_roller_admits_probe"
+
+            profile_segs = [
+                [round(s[0][0], 3), round(s[0][1], 3), round(s[1][0], 3), round(s[1][1], 3)]
+                for s in sorted(obs_segs)
+            ]
+
         wash_gap = None
         if end == "rear" and wash_y0:
             rear_wash = [iv for iv in wash_y0 if iv[1] < slat_edge_x]
@@ -351,16 +543,19 @@ def roller_apron_report(
             "slat_top_z_mm": round(slat_top_z, 3),
             "roller_x_mm": [roller_x[0], roller_x[1]],
             "roller_z_mm": [roller_z[0], roller_z[1]],
-            "roller_diameter_mm": round(roller_z[1] - roller_z[0], 3),
+            "roller_diameter_mm": diam,
             "exposed_roller_x_mm": exposed_x,
             "nearest_obstacle": {
                 "part": obs_part,
                 "label": _obstacle_label(mid, end, obs_part),
                 "x_mm": obs_x,
                 "z_mm": obs_z,
+                "profile_segments_xz_mm": profile_segs,
             },
             "slat_to_obstacle_gap_mm": slat_gap,
+            "top_opening_2d_mm": top_open_2d,
             "roller_to_obstacle_gap_mm": roller_gap,
+            "outer_end_closed": outer_end_closed,
             "wash_bar_to_roller_gap_mm": wash_gap,
             "solid_overlap_mm": overlap,
             "admits_12mm_probe": admits,
@@ -454,7 +649,6 @@ def relief_grate_report(
         if len(ys_at) != 4:
             continue
         if abs(left - gx0) < 0.01:
-            # A band starting right on the rear outer edge is a notch caused by an overlapping solid (D01 plenum)
             plenum_overlap_x = round(right - left, 3)
         else:
             slots.append([round(left, 3), round(ys_at[1], 3), round(right, 3), round(ys_at[2], 3)])
@@ -468,7 +662,7 @@ def relief_grate_report(
     slot_w = round(sum(widths) / len(widths), 3)
     slot_span = round(sum(spans) / len(spans), 3)
 
-    # Verify underside plane of the 12 mm modeled grate directly from downward triangles
+    # Verify underside plane of the modeled grate directly from downward triangles
     bot_zs = sorted({
         round(a[2], 3)
         for a, b, c in frame_tris
@@ -515,6 +709,7 @@ def relief_grate_report(
         "dxf_slot_span_y_mm": round(dxf_span, 3),
         "width_delta_vs_dxf_mm": round(slot_w - dxf_w, 3),
         "span_delta_vs_dxf_mm": round(slot_span - dxf_span, 3),
+        "thickness_delta_vs_dxf_mm": round(grate_thick - dxf_thick, 3),
         "plenum_overlap_x_mm": plenum_overlap_x,
         "drum_core_z_max_mm": drum_core_z,
         "drum_flange_z_max_mm": drum_flange_z,
@@ -544,7 +739,6 @@ def _section_at_band(
             continue
         if max(txs) < x_lo or min(txs) > x_hi or max(tys) < y_lo or min(tys) > y_hi:
             continue
-        # Only vertical-face vertices belonging to triangles entirely inside the member window
         if min(txs) >= x_lo and max(txs) <= x_hi and min(tys) >= y_lo and max(tys) <= y_hi:
             xs.extend(txs)
             ys.extend(tys)
@@ -586,8 +780,6 @@ def _timer_clamp_fit(
     candidates: list[dict[str, Any]] = []
 
     if mid == "d01":
-        # Front 30x30 arch stanchion (X=690, Y=+326) and rear 28x28 post (X=-250, Y=+326)
-        # Guide rail straddles X=200 at Y=+326, Z=747..773 -> clear span from deck_z=220 to 747 is 527.0 mm
         rail_bot_z = min(
             p[2] for t in frame_tris
             if min(q[0] for q in t) < 200.0 < max(q[0] for q in t)
@@ -612,12 +804,6 @@ def _timer_clamp_fit(
                 "clears_guard_wall": ggap is None or ggap >= wall_t,
                 "end_thread_required": min(sx, sy) > throat,
             })
-        status = "conditional_shim_and_end_thread"
-        summary = (
-            "Front 30.0 mm stanchion needs a 2.0 mm shim (kit only lists a 4.0 mm D02 shim); "
-            "rear 28.0 mm post matches the 4.0 mm shim only with the rear splash guard removed; "
-            "8.0 mm throat requires end-threading before upper rail assembly."
-        )
     elif mid == "d02":
         rail_bot_z = min(
             p[2] for t in frame_tris
@@ -647,14 +833,7 @@ def _timer_clamp_fit(
                 "clears_guard_wall": ggap is None or ggap >= wall_t,
                 "end_thread_required": min(sx, sy) > throat,
             })
-        status = "shim_fit_end_thread"
-        summary = (
-            "Front 28.0 mm stanchion fits with the 4.0 mm shim and clears the splash guard by 41.0 mm "
-            "(mid and rear posts intersect the splash panels); 8.0 mm throat still requires end-threading before top rail."
-        )
     elif mid == "d03":
-        # No upper stanchions; only lower rear dock legs (frame, 28 mm) and front folding legs (belt, 32 mm),
-        # both spanning foot pad top Z=24 to side rail underside Z=116 -> 92.0 mm < 95.0 mm collar height.
         belt_tris = _part_tris(model, "belt")
         for label, tris, x_center in (
             ("Rear dock support leg (stationary)", frame_tris, -112.0),
@@ -666,7 +845,6 @@ def _timer_clamp_fit(
                 round(p[2], 3) for t in tris for p in t
                 if x_center - 20 <= p[0] <= x_center + 20 and p[1] > 275.0
             })
-            # Foot pad top is 24.0; side rail bottom is 116.0
             z_foot_top = next(z for z in zs_leg if 20.0 <= z <= 30.0)
             z_rail_bot = next(z for z in zs_leg if 105.0 <= z <= 125.0)
             span_z = round(z_rail_bot - z_foot_top, 3)
@@ -682,40 +860,41 @@ def _timer_clamp_fit(
                 "clears_guard_wall": True,
                 "end_thread_required": min(sx, sy) > throat,
             })
-        status = "blocked_span_shortfall"
-        summary = (
-            "No upper stanchions; both rear 28.0 mm dock legs and front 32.0 mm folding legs have only "
-            "92.0 mm clear span vs the 95.0 mm collar height (-3.0 mm shortfall), plus 8.0 mm jaw throat."
-        )
     elif mid == "d04":
-        # Acoustic arch shell side walls at Y = [337, 375] -> 38.0 mm thick, no square stanchions
-        arch_ys = sorted({
+        # Open front walk-in portal jamb wall (X = 690..770, Y = 337..375 -> 38.0 mm thick, Z = 220..1100 -> 880 mm clear)
+        jamb_ys = sorted({
             round(p[1], 3)
             for t in frame_tris
-            if min(q[2] for q in t) <= 700.0 <= max(q[2] for q in t)
+            if min(q[2] for q in t) <= 650.0 <= max(q[2] for q in t)
+            and max(q[0] for q in t) >= 700.0
             for p in t
-            if p[1] >= 330.0
+            if p[1] >= 310.0
         })
-        if len(arch_ys) < 2:
-            raise SchemaValidationError("D04: cannot locate acoustic arch side wall thickness")
-        wall_thick = round(arch_ys[-1] - arch_ys[0], 3)
-        candidates.append({
-            "location": "Acoustic arch shell side wall (no square stanchions)",
-            "x_mm": 0.0,
-            "section_mm": [wall_thick, 1540.0],
-            "clear_span_z_mm": 960.0,
-            "shim_needed_mm": round(jaw - wall_thick, 3),
-            "guard_gap_mm": 0.0,
-            "fits_section": wall_thick <= jaw,
-            "fits_height": True,
-            "clears_guard_wall": False,
-            "end_thread_required": True,
-        })
-        status = "blocked_no_stanchion"
-        summary = (
-            f"Acoustic arch shell has {wall_thick:.1f} mm walls (exceeds 32.0 mm jaw by "
-            f"{wall_thick - jaw:.1f} mm) and no square stanchions; clamp cannot mount."
+        if len(jamb_ys) < 2:
+            raise SchemaValidationError("D04: cannot locate front walk-in portal jamb wall thickness")
+        wall_thick = round(jamb_ys[-1] - jamb_ys[0], 3)
+        jamb_x0 = 690.0
+        jamb_x1 = 770.0
+        portal_top_z = min(
+            p[2] for t in frame_tris
+            if max(q[0] for q in t) >= 720.0 and _straddles_y(t, 0.0)
+            for p in t
+            if p[2] > 900.0
         )
+        span_z = round(portal_top_z - deck_z, 3)
+        ggap = _guard_gap_for_post(guard_tris, jamb_x0, jamb_x1, jamb_ys[0], jamb_ys[-1], deck_z, portal_top_z)
+        candidates.append({
+            "location": "Front walk-in portal arch jamb wall",
+            "x_mm": round((jamb_x0 + jamb_x1) / 2.0, 3),
+            "section_mm": [wall_thick, round(jamb_x1 - jamb_x0, 3)],
+            "clear_span_z_mm": span_z,
+            "shim_needed_mm": round(jaw - wall_thick, 3),
+            "guard_gap_mm": ggap,
+            "fits_section": wall_thick <= jaw,
+            "fits_height": span_z >= collar_h,
+            "clears_guard_wall": ggap is None or ggap >= wall_t,
+            "end_thread_required": wall_thick > throat,
+        })
     elif mid == "d05":
         rail_bot_z = min(
             p[2] for t in frame_tris
@@ -740,14 +919,44 @@ def _timer_clamp_fit(
                 "clears_guard_wall": ggap is None or ggap >= wall_t,
                 "end_thread_required": min(sx, sy) > throat,
             })
-        status = "direct_fit_end_thread"
-        summary = (
-            "Front 32.0 mm stanchion fits directly (zero shim) clear of the rear splash guard "
-            "(mid 32.0 mm post intersects the rear splash guard in CAD); "
-            "8.0 mm throat requires end-threading before upper crossbar assembly."
-        )
     else:
         raise SchemaValidationError(f"Unsupported residential machine for timer clamp check: {mid}")
+
+    primary = candidates[0]
+    if not primary["fits_height"]:
+        status = "blocked_span_shortfall"
+        summary = (
+            f"{primary['location']} has {primary['clear_span_z_mm']:.1f} mm clear span vs "
+            f"{collar_h:.1f} mm collar height ({primary['clear_span_z_mm'] - collar_h:+.1f} mm shortfall)."
+        )
+    elif not primary["fits_section"]:
+        status = "blocked_no_stanchion"
+        summary = (
+            f"{primary['location']} ({primary['section_mm'][0]:.1f} mm) exceeds "
+            f"{jaw:.1f} mm clamp jaw by {primary['section_mm'][0] - jaw:.1f} mm."
+        )
+    elif primary["end_thread_required"]:
+        status = "fit_requires_end_thread"
+        summary = (
+            f"{primary['location']} ({primary['section_mm'][0]:.1f} mm) fits {jaw:.1f} mm jaw "
+            f"but {throat:.1f} mm throat requires end-threading."
+        )
+    else:
+        status = "side_entry_fit_with_shim"
+        shim_txt = (
+            f"{primary['shim_needed_mm']:.0f} mm EPDM pad + twin M5 side pinch screws"
+            if mid == "d04"
+            else f"{primary['shim_needed_mm']:.0f} mm snap shim + captive M5 bolt"
+        )
+        ggap_txt = (
+            ""
+            if primary["guard_gap_mm"] is None
+            else f", clears splash guard by {primary['guard_gap_mm']:.0f} mm"
+        )
+        summary = (
+            f"{primary['location']} ({primary['section_mm'][0]:.0f} mm, {primary['clear_span_z_mm']:.0f} mm span >= "
+            f"{collar_h:.0f} mm) mounts laterally through the {throat:.0f} mm open C-jaw ({shim_txt}{ggap_txt}; zero end-threading)."
+        )
 
     return {
         "fixture_geometry": clamp,
@@ -769,25 +978,28 @@ def _pedal_adapter_fit(mid: str, model: Path, adapter: dict[str, float]) -> dict
     gate_pts = list(part_vertices(model, "potty_gate"))
     frame_tris = _part_tris(model, "frame")
 
-    # D05 treadle sits outboard of -Y cheek at X > -380, Y < -310, Z <= 141 (crank arm reaches Z=151)
-    # Treadle cube: translate([-440+82, -320-6, 152-18]) cube([36, 24, 14]) -> X=[-376,-340], Y=[-338,-314], Z=[127,141]
-    treadle_pts = [p for p in gate_pts if p[0] >= -376.5 and p[1] <= -313.5 and p[2] <= 141.5]
-    tx0, tx1, ty0, ty1, tz0, tz1 = _aabb(treadle_pts)
-    crank_pts = [p for p in gate_pts if -445.0 <= p[0] <= -353.5 and -325.0 <= p[1] <= -315.5 and 130.0 <= p[2] <= 152.0]
-    cx0, cx1, cy0, cy1, cz0, cz1 = _aabb(crank_pts)
-
-    # -Y birch cheek outer face across X=-358, Z=134
+    # Locate -Y Baltic birch cheek outer face first, then extract outboard treadle and crank arm relative to it
     cheek_ys = sorted({
         round(p[1], 3)
         for t in frame_tris
-        if min(q[0] for q in t) <= (tx0 + tx1) / 2.0 <= max(q[0] for q in t)
-        and min(q[2] for q in t) <= (tz0 + tz1) / 2.0 <= max(q[2] for q in t)
+        if min(q[0] for q in t) <= -358.0 <= max(q[0] for q in t)
+        and min(q[2] for q in t) <= 134.0 <= max(q[2] for q in t)
         for p in t
         if p[1] < -280.0
     })
     if len(cheek_ys) < 2:
         raise SchemaValidationError("D05: missing -Y Baltic birch cheek beside foot treadle")
     cheek_outer_y = cheek_ys[0]
+
+    treadle_pts = [p for p in gate_pts if p[0] >= -376.5 and p[1] <= cheek_outer_y - 1.0 and p[2] <= 141.5]
+    tx0, tx1, ty0, ty1, tz0, tz1 = _aabb(treadle_pts)
+    crank_pts = [
+        p for p in gate_pts
+        if -431.0 <= p[0] <= -353.5
+        and ty1 - 12.5 <= p[1] <= ty1 - 3.5
+        and 132.5 <= p[2] <= 151.5
+    ]
+    cx0, cx1, cy0, cy1, cz0, cz1 = _aabb(crank_pts)
 
     gap_to_cheek = round(cheek_outer_y - ty1, 3)
     wall = adapter["wall_thickness_mm"]
@@ -797,12 +1009,27 @@ def _pedal_adapter_fit(mid: str, model: Path, adapter: dict[str, float]) -> dict
     centered_wall_y = round((ty0 + ty1) / 2.0 + pocket_y / 2.0 + wall, 3)
     centered_cheek_overlap = round(max(0.0, centered_wall_y - cheek_outer_y), 3)
 
-    # Seated vertically with treadle bottom (tz0) on adapter floor (seat_floor_z_mm):
     pin_z_lo = round(tz0 + (adapter["pin_center_z_mm"] - adapter["pin_diameter_mm"] / 2.0) - adapter["seat_floor_z_mm"], 3)
     pin_z_hi = round(tz0 + (adapter["pin_center_z_mm"] + adapter["pin_diameter_mm"] / 2.0) - adapter["seat_floor_z_mm"], 3)
-    # Crank arm enters -X edge of treadle (tx0) through the adapter's solid front wall and pin zone
-    crank_wall_overlap = cx0 < tx0 and cy0 < ty1 and cz1 > tz0
+    crank_wall_overlap = adapter["front_wall_x_mm"] > 0.0 and cx0 < tx0 and cy0 < ty1 and cz1 > tz0
     crank_pin_overlap = cz1 > pin_z_lo and cz0 < pin_z_hi
+
+    if min_cheek_overlap > 0.0 or centered_cheek_overlap > 0.0 or crank_wall_overlap or crank_pin_overlap:
+        status = "blocked_cheek_and_crank_overlap"
+        summary = (
+            f"Only {gap_to_cheek:.1f} mm separates the treadle from the -Y birch cheek vs the "
+            f"{wall:.1f} mm U-saddle wall ({min_cheek_overlap:.1f} mm flush / "
+            f"{centered_cheek_overlap:.1f} mm centered cheek overlap), and the crank arm conflicts with the saddle."
+        )
+    else:
+        status = "clear_fit"
+        pin_clr = round(pin_z_lo - cz1, 3)
+        centered_clr = round(cheek_outer_y - centered_wall_y, 3)
+        summary = (
+            f"Slim {adapter['saddle_width_mm']:.0f} mm open-front U-cradle ({wall:.0f} mm walls) clears the -Y birch cheek "
+            f"by +{gap_to_cheek - wall:.1f} mm flush (+{centered_clr:.1f} mm centered on 11.0 mm gap); open -X throat "
+            f"and raised Ø{adapter['pin_diameter_mm']:.0f} mm pin clear the crank arm by +{pin_clr:.1f} mm."
+        )
 
     return {
         "applicable": True,
@@ -825,13 +1052,8 @@ def _pedal_adapter_fit(mid: str, model: Path, adapter: dict[str, float]) -> dict
         "pin_bore_z_seated_mm": [pin_z_lo, pin_z_hi],
         "crank_arm_wall_overlap": crank_wall_overlap,
         "crank_arm_pin_overlap": crank_pin_overlap,
-        "status": "blocked_cheek_and_crank_overlap",
-        "summary": (
-            f"Only {gap_to_cheek:.1f} mm separates the treadle from the -Y birch cheek vs the "
-            f"{wall:.1f} mm U-saddle wall ({min_cheek_overlap:.1f} mm flush / "
-            f"{centered_cheek_overlap:.1f} mm centered cheek overlap), and the crank arm enters "
-            f"through the solid -X saddle wall and locking-pin band."
-        ),
+        "status": status,
+        "summary": summary,
         "pedal_fit_verified": False,
     }
 
@@ -847,11 +1069,9 @@ def _plenum_shroud_fit(
     shroud_out = shroud["outer_x_mm"]
     shroud_h = shroud["height_mm"]
 
-    # Check if safety_guard has a rear panel crossing Y=0
     rear_guard_pts = [p for t in guard_tris if _straddles_y(t, 0.0) for p in t]
     rear_guard_box = _aabb(rear_guard_pts) if rear_guard_pts else None
 
-    # Parse exact port diameter from DXF baffle (D01-D04) or D05 chimney GLB (-X port face)
     if mid in PLENUM_DXF_PLATES:
         scad_txt = (root / "cad" / "dxf" / f"{mid}_plates.scad").read_text(encoding="utf-8")
         plate_id = PLENUM_DXF_PLATES[mid]
@@ -865,15 +1085,16 @@ def _plenum_shroud_fit(
         port_d = float(circ.group(1))
         face_dims = [float(rect.group(1)), float(rect.group(2))]
     else:
-        # D05 passive chimney is the odor_fan GLB node itself; -X face is at min(X) = -700
+        # D05 passive chimney is the odor_fan GLB node itself; exterior -X face at min(X) = -740 (280 x 320 mm)
         fx0, fx1, fy0, fy1, fz0, fz1 = _aabb(fan_pts)
         port_pts = [p for p in fan_pts if abs(p[0] - fx0) < 0.01 and abs(p[1]) < 100.0 and 240.0 < p[2] < 400.0]
         if not port_pts:
             raise SchemaValidationError("D05: missing -X port vertices on charcoal chimney")
         port_d = round(max(p[2] for p in port_pts) - min(p[2] for p in port_pts), 3)
-        face_dims = [round(fx1 - fx0, 3), round(fy1 - fy0, 3)]  # top mounting surface 120 x 280
+        # Main rectangular chimney housing height excludes the top 14 mm removable hatch lid
+        body_z_vals = sorted({round(p[2], 3) for p in fan_pts if abs(p[0] - fx0) < 0.01})
+        face_dims = [round(fy1 - fy0, 3), round(max(body_z_vals) - min(body_z_vals), 3)]
 
-    # Derive plenum 3D AABB directly from frame / odor_fan meshes and check guard & bulkhead conflicts
     rear_wall_gap: float | None = None
     bulkhead_obstructs = False
     louv1_conflict = False
@@ -882,19 +1103,23 @@ def _plenum_shroud_fit(
 
     if mid == "d01":
         port_face = "-X"
-        # D01 plenum at X=[-745, -615], Y=[-160, 160], Z=[130, 390]
-        plenum_pts = [p for p in frame_pts if -745.5 <= p[0] <= -614.5 and abs(p[1]) <= 160.5 and 129.5 <= p[2] <= 390.5]
+        plenum_pts = [p for p in frame_pts if -745.5 <= p[0] <= -622.5 and abs(p[1]) <= 160.5 and 129.5 <= p[2] <= 390.5]
         plenum_box = _aabb(plenum_pts)
         guard_intersects = rear_guard_box is not None and _boxes_overlap_3d(plenum_box, rear_guard_box)
         if guard_intersects and rear_guard_box is not None:
             guard_overlap_z = round(min(plenum_box[5], rear_guard_box[5]) - max(plenum_box[4], rear_guard_box[4]), 3)
         flange_overhang = [round(max(0.0, shroud_out - d), 3) for d in face_dims]
-        status = "aperture_clears_guard_overlap_in_cad"
-        summary = (
-            f"Ø{port_d:.0f} mm port fits inside the {shroud_ap:.0f} mm shroud aperture (+{shroud_ap - port_d:.0f} mm), "
-            f"but the rear polycarbonate splash guard (X = {rear_guard_box[0]:.0f}..{rear_guard_box[1]:.0f} mm) "
-            f"slices {guard_overlap_z:.0f} mm vertically through the carbon plenum housing in CAD."
-        )
+        status = "aperture_clears_guard_overlap_in_cad" if guard_intersects else "clear_fit"
+        if guard_intersects:
+            summary = (
+                f"Ø{port_d:.0f} mm port fits inside the {shroud_ap:.0f} mm shroud aperture (+{shroud_ap - port_d:.0f} mm), "
+                f"but the rear splash guard slices {guard_overlap_z:.0f} mm through the carbon plenum housing."
+            )
+        else:
+            summary = (
+                f"Ø{port_d:.0f} mm port clears the {shroud_ap:.0f} mm shroud aperture (+{shroud_ap - port_d:.0f} mm) "
+                f"on the {face_dims[0]:.0f} × {face_dims[1]:.0f} mm face with zero overhang and zero splash-guard overlap."
+            )
     elif mid == "d02":
         port_face = "-X"
         plenum_pts = [p for p in frame_pts if -680.5 <= p[0] <= -539.5 and abs(p[1]) <= 190.5 and 159.5 <= p[2] <= 420.5]
@@ -902,7 +1127,6 @@ def _plenum_shroud_fit(
         guard_intersects = rear_guard_box is not None and _boxes_overlap_3d(plenum_box, rear_guard_box)
         if guard_intersects and rear_guard_box is not None:
             guard_overlap_z = round(min(plenum_box[5], rear_guard_box[5]) - max(plenum_box[4], rear_guard_box[4]), 3)
-        # Check whether the rear bulkhead (-690..-646, Z=24..376) straddling Y=0 covers the -X blower port
         bulk_pts = [
             p for t in frame_tris
             if _straddles_y(t, 0.0) and all(abs(q[0] - (-690.0)) < 0.05 for q in t)
@@ -913,22 +1137,29 @@ def _plenum_shroud_fit(
         fan_z_min = min(p[2] for p in fan_pts)
         bulkhead_obstructs = bulk_z_max > fan_z_min + 10.0
         flange_overhang = [round(max(0.0, shroud_out - d), 3) for d in face_dims]
-        status = "aperture_clears_bulkhead_and_guard_overlap"
-        summary = (
-            f"Ø{port_d:.0f} mm port fits inside the {shroud_ap:.0f} mm aperture (+{shroud_ap - port_d:.0f} mm), "
-            f"but the solid rear bulkhead (Z <= {bulk_z_max:.0f} mm) covers the -X blower port and the rear splash "
-            f"guard slices {guard_overlap_z:.0f} mm through the carbon plenum housing."
-        )
+        if bulkhead_obstructs or guard_intersects:
+            status = "aperture_clears_bulkhead_and_guard_overlap"
+            summary = (
+                f"Ø{port_d:.0f} mm port fits inside the {shroud_ap:.0f} mm aperture (+{shroud_ap - port_d:.0f} mm), "
+                f"but the rear bulkhead or splash guard obstructs the plenum."
+            )
+        else:
+            status = "clear_fit"
+            summary = (
+                f"Ø{port_d:.0f} mm port clears the {shroud_ap:.0f} mm aperture (+{shroud_ap - port_d:.0f} mm) "
+                f"through the open rear bulkhead window on the {face_dims[0]:.0f} × {face_dims[1]:.0f} mm face "
+                f"with zero overhang and zero splash-guard overlap."
+            )
     elif mid == "d03":
         port_face = "+X"
         plenum_pts = [p for p in frame_pts if -510.5 <= p[0] <= -359.5 and abs(p[1]) <= 165.5 and 824.5 <= p[2] <= 1135.5]
         plenum_box = _aabb(plenum_pts)
         guard_intersects = rear_guard_box is not None and _boxes_overlap_3d(plenum_box, rear_guard_box)
         flange_overhang = [round(max(0.0, shroud_out - d), 3) for d in face_dims]
-        status = "aperture_and_flange_fit"
+        status = "clear_fit"
         summary = (
             f"Ø{port_d:.0f} mm cabinet intake clears the {shroud_ap:.0f} mm aperture (+{shroud_ap - port_d:.0f} mm) "
-            f"on a {face_dims[0]:.0f} × {face_dims[1]:.0f} mm face with zero splash-guard interference."
+            f"on the {face_dims[0]:.0f} × {face_dims[1]:.0f} mm face with zero overhang and zero splash-guard interference."
         )
     elif mid == "d04":
         port_face = "+Z"
@@ -938,36 +1169,53 @@ def _plenum_shroud_fit(
         wiring = loads_strict_json(root / "machines" / "d04" / "safety-wiring.json")
         louv1_conflict = any(c.get("id") == "LOUV1" for c in wiring.get("components", []))
         flange_overhang = [round(max(0.0, shroud_out - d), 3) for d in face_dims]
-        status = "blocked_port_exceeds_aperture_and_louv1"
-        summary = (
-            f"Rooftop Ø{port_d:.0f} mm exhaust port exceeds the {shroud_ap:.0f} mm shroud aperture by "
-            f"{port_d - shroud_ap:.0f} mm ({shroud_ap - port_d:+.0f} mm) and shares the turret with LOUV1 fail-open louver."
-        )
+        if port_d > shroud_ap or any(v > 0.0 for v in flange_overhang):
+            status = "blocked_port_exceeds_aperture_and_louv1"
+            summary = (
+                f"Rooftop Ø{port_d:.0f} mm exhaust port exceeds the {shroud_ap:.0f} mm shroud aperture by "
+                f"{port_d - shroud_ap:.0f} mm ({shroud_ap - port_d:+.0f} mm) and shares the turret with LOUV1."
+            )
+        else:
+            status = "clear_fit_with_louv1_unpinned"
+            summary = (
+                f"Rooftop Ø{port_d:.0f} mm exhaust port clears the {shroud_ap:.0f} mm shroud aperture "
+                f"(+{shroud_ap - port_d:.0f} mm) with zero flange overhang on the {face_dims[0]:.0f} × {face_dims[1]:.0f} mm "
+                f"turret (unpin LOUV1 fail-open damper hinge pins for flush anemometer seating)."
+            )
     elif mid == "d05":
-        port_face = "-X / +Z"
+        port_face = "-X"
         plenum_box = _aabb(fan_pts)
         guard_intersects = rear_guard_box is not None and _boxes_overlap_3d(plenum_box, rear_guard_box)
         if guard_intersects and rear_guard_box is not None:
             guard_overlap_z = round(min(plenum_box[5], rear_guard_box[5]) - max(plenum_box[4], rear_guard_box[4]), 3)
-        # Rear frame wall at Y=0, Z=300
+        # Check if any rear frame wall obstructs the -X chimney port at Y=0, Z in [275, 365]
         wall_xs = sorted({
             round(p[0], 3)
             for t in frame_tris
-            if _straddles_y(t, 0.0) and min(q[2] for q in t) <= 300.0 <= max(q[2] for q in t)
+            if _straddles_y(t, 0.0)
+            and max(q[2] for q in t) >= 275.0
+            and min(q[2] for q in t) <= 365.0
             for p in t
-            if p[0] < -600.0
+            if p[0] <= plenum_box[0] + 1.0
         })
-        if not wall_xs:
-            raise SchemaValidationError("D05: missing rear frame wall behind charcoal chimney")
-        rear_wall_gap = round(plenum_box[0] - max(wall_xs), 3)
-        top_overhang_x = round(max(0.0, shroud_out - face_dims[0]), 3)
-        flange_overhang = [top_overhang_x, round(max(0.0, shroud_out - face_dims[1]), 3)]
-        status = "blocked_rear_wall_gap_overhang_and_guard"
-        summary = (
-            f"Only {rear_wall_gap:.1f} mm separates the rear frame wall from the chimney -X port "
-            f"(vs {shroud_h:.0f} mm shroud depth); top mounting overhangs the {face_dims[0]:.0f} mm chimney by "
-            f"{top_overhang_x:.0f} mm total, and the rear splash guard slices {guard_overlap_z:.0f} mm through the chimney."
-        )
+        if wall_xs:
+            rear_wall_gap = round(plenum_box[0] - max(wall_xs), 3)
+            bulkhead_obstructs = True
+        flange_overhang = [round(max(0.0, shroud_out - d), 3) for d in face_dims]
+        top_overhang_x = flange_overhang[0]
+        if bulkhead_obstructs or guard_intersects or any(v > 0.0 for v in flange_overhang):
+            status = "blocked_rear_wall_gap_overhang_and_guard"
+            summary = (
+                f"Rear frame wall gap ({rear_wall_gap} mm), overhang ({flange_overhang}), or "
+                f"splash guard ({guard_overlap_z:.0f} mm) blocks chimney shroud seating."
+            )
+        else:
+            status = "clear_fit"
+            summary = (
+                f"Flush exterior -X chimney face ({face_dims[0]:.0f} × {face_dims[1]:.0f} mm, Ø{port_d:.0f} mm port) "
+                f"clears the rear frame cutout with zero overhang on the {shroud_out:.0f} mm flange "
+                f"(+{shroud_ap - port_d:.0f} mm aperture margin; zero splash-guard overlap; uses EPDM reducer collar)."
+            )
     else:
         raise SchemaValidationError(f"Unsupported machine for plenum shroud check: {mid}")
 

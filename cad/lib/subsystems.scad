@@ -66,16 +66,27 @@ module perforated_drain_belt(len_x, wid_y, z_top, slat_pitch = 38) {
 }
 
 // Stationary stainless slotted potty relief grate (mounted in frame so it NEVER rotates)
-module potty_relief_grate(len_x, wid_y, z_center) {
-    bar_count = 7;
-    bar_step = (len_x - 24) / max(1, bar_count - 1);
+// Optional slot_w / slot_span / slot_pitch / thick align 3D geometry 1:1 with 2D DXF plates.
+module potty_relief_grate(
+    len_x,
+    wid_y,
+    z_center,
+    slot_count = 6,
+    slot_w = -1,
+    slot_span = -1,
+    slot_pitch = -1,
+    thick = 12
+) {
+    pitch = (slot_pitch > 0) ? slot_pitch : (len_x - 24) / max(1, slot_count);
+    sw = (slot_w > 0) ? slot_w : pitch * 0.56;
+    sy = (slot_span > 0) ? slot_span : wid_y - 36;
+    x0 = -(slot_count - 1) * pitch / 2;
     translate([0, 0, z_center]) {
         difference() {
-            cube([len_x, wid_y, 12], center = true);
-            for (i = [0 : bar_count - 2]) {
-                gx = -(len_x - 24) / 2 + (i + 0.5) * bar_step;
-                translate([gx, 0, 0])
-                    cube([bar_step * 0.56, wid_y - 36, 16], center = true);
+            cube([len_x, wid_y, thick], center = true);
+            for (i = [0 : slot_count - 1]) {
+                translate([x0 + i * pitch, 0, 0])
+                    cube([sw, sy, thick + 4], center = true);
             }
         }
     }

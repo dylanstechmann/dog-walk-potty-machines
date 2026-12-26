@@ -48,8 +48,12 @@ module d03_frame() {
     }
 
     // Stationary rear slotted relief grate clearly forward of cabinet face (X = -340..-140)
+    // Wave 19: 1:1 with d03_relief_grate_compact.dxf (6x 16x412x3 mm slots on 26 mm pitch)
     translate([-240, 0, 0])
-        potty_relief_grate(len_x = 200, wid_y = INNER_W - 16, z_center = DECK_Z - 6);
+        potty_relief_grate(
+            len_x = 200, wid_y = INNER_W - 16, z_center = DECK_Z - 1.5,
+            slot_count = 6, slot_w = 16, slot_span = 412, slot_pitch = 26, thick = 3
+        );
 }
 
 module d03_belt() {
@@ -71,9 +75,25 @@ module d03_belt() {
     translate([-58, 0, DECK_Z - 38])
         rotate([90, 0, 0])
             cylinder(h = W - 12, r = 6, center = true);
-    // Front deck crossbar bumper
+    // Front deck crossbar bumper (X = 604..640, +4.0 mm ahead of front roller X = 532..600)
     translate([622, 0, DECK_Z - 38])
         cube([36, W - 16, 72], center = true);
+    // Wave 19: Fold-safe rear & front anti-pinch roller apron hoods riding with d03_belt
+    // (8.0 mm top gap blocks Ø12 mm probe; rear top Z = 189.5 < DECK_Z and sloped front hood keep belt_preview clean;
+    // rear skirt X = -86..-83 clears rear roller X = -80 by +3.0 mm and clears wash_bar by >= 14 mm across 0..88 deg sweep)
+    translate([-84.5, 0, 153.5])
+        cube([3, 560, 67], center = true);
+    translate([-63.125, 0, 187.5])
+        cube([45.75, INNER_W - 8, 4.0], center = true);
+    // Sloped front roller apron hood (zero flat horizontal top face >= DECK_Z so belt_preview isolates walking slats cleanly)
+    rotate([90, 0, 0])
+        linear_extrude(height = INNER_W - 8, center = true)
+            polygon(points = [
+                [560.25, 195.5],
+                [560.25, 199.5],
+                [640.0, 188.0],
+                [640.0, 184.0]
+            ]);
     // Compact dog-paced slat-mill deck (X = -80..+600)
     translate([260, 0, 0])
         slat_mill_deck(len_x = 680, wid_y = INNER_W, z_top = DECK_Z, curve_rise = 16);

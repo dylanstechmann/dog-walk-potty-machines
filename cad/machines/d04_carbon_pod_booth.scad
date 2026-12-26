@@ -43,8 +43,10 @@ module d04_frame() {
         translate([35, 0, 683])
             cube([L - 105, W - 76, 954], center = true);
         // Wide open front walk-in portal (+X): Z = 206..1100 (880 mm clear >= 840 mm large dog)
+        // Wave 19: Full interior width (W - 76 = 674 mm) leaves clean 38.0 mm vertical front portal jamb walls
+        // open on +X for the 40.0 mm open-throat sto_drop_timer_mount C-clamp (245 mm clear of viewing pane)
         translate([L / 2 - 20, 0, 653])
-            cube([140, W - 110, 894], center = true);
+            cube([140, W - 76, 894], center = true);
         // Large panoramic side viewing cutouts on both ±Y sides
         translate([120, 0, 720])
             cube([820, W + 40, 580], center = true);
@@ -53,12 +55,28 @@ module d04_frame() {
             cylinder(h = 60, r = 110, center = true);
     }
 
-    // Stationary rear slotted relief grate & stationary roof carbon filter turret housing
+    // Stationary rear slotted relief grate (Wave 19: 1:1 with d04_booth_relief_grate.dxf: 6x 24x502x3 mm, 42 mm pitch)
+    // and stationary roof carbon filter turret housing
     translate([-430, 0, 0])
-        potty_relief_grate(len_x = 320, wid_y = INNER_W - 14, z_center = DECK_Z - 6);
+        potty_relief_grate(
+            len_x = 320, wid_y = INNER_W - 14, z_center = DECK_Z - 1.5,
+            slot_count = 6, slot_w = 24, slot_span = 502, slot_pitch = 42, thick = 3
+        );
     translate([-410, 0, 1220])
         rotate([0, 90, 0])
             carbon_plenum_housing(box_x = 100, box_y = 400, box_z = 340, port_r = 112);
+    // Wave 19: Covered rear & front anti-pinch roller apron hoods (8.0 mm slat gap blocks Ø12 mm probe;
+    // >= +2.5 mm vertical & >= +3.0 mm horizontal roller clearance, zero belt shroud or wash_bar overlap)
+    // Rear roller apron hood (rear roller X = -220..-152, Z = 145..213; wash_bar X_max = -227; rear slat X = -166.25)
+    translate([-224.5, 0, 185])
+        cube([3, 624, 70], center = true);
+    translate([-200.125, 0, 217.75])
+        cube([51.75, INNER_W - 8, 4.5], center = true);
+    // Front roller apron hood (front roller X = 572..640, Z = 145..213; curved front slat X = 586.25, Z_top = 231.85)
+    translate([652, 0, 185])
+        cube([16, 624, 70], center = true);
+    translate([627.125, 0, 224])
+        cube([65.75, INNER_W - 8, 16.0], center = true);
 
     // Rev C: twin curved under-slat POM-C glide rails (Y = +/-96.65 mm, 193.3 mm clear span)
     // supported by two transverse 6061-T6 tie-bars (|Y| <= 290 mm, clearing d04_belt shrouds at |Y|=293..307

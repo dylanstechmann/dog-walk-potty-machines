@@ -1122,8 +1122,9 @@
       "verified_components": [
         "LOUV1"
       ],
-      "rig_fixtures": [],
-      "fixture_blocker": "CTP-06 blocked with this kit. The 72.0 kg target exceeds the 67.5 kg cradle limit by 4.5 kg.",
+      "rig_fixtures": [
+        "occupancy_dummy_ballast_cradle"
+      ],
       "calibrated_instruments": "Calibrated 72.0 kg deadweights (1.5x 48 kg cap), digital inclinometer (+/- 0.1 deg), caster-lock check, straightedge",
       "metrics": [
         {

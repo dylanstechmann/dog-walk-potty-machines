@@ -7,20 +7,20 @@
 ## 1. Kit CAD Summary
 
 - **OpenSCAD Source:** [`cad/test_rig/ctp_test_rig.scad`](../cad/test_rig/ctp_test_rig.scad)
-- **Multi-Node 3D Bundle:** [`godot/assets/models/ctp_test_rig.glb`](../godot/assets/models/ctp_test_rig.glb) (`6` single-body fixtures, `3394` triangles)
-- **Portable Unloaded Kit Mass:** **`6.31 kg`** (modeled cradle limit of `67.5 kg` `CTP-06` static deadweight; splash funnel inner cone **`535.2 mL`**; shroud aperture **`220 × 220 mm`**)
-- **Layout Audit:** Kit envelope `720.0 × 886.0 × 220.0 mm`, **`0`** floor clips (`|min_z| <= 1.0 mm`), **`0`** inter-fixture AABB overlaps, `1` connected solid per fixture
+- **Multi-Node 3D Bundle:** [`godot/assets/models/ctp_test_rig.glb`](../godot/assets/models/ctp_test_rig.glb) (`6` single-body fixtures, `3588` triangles)
+- **Portable Unloaded Kit Mass:** **`6.96 kg`** (modeled cradle limit of `75.0 kg` `CTP-06` static deadweight; splash funnel inner cone **`535.2 mL`**; shroud aperture **`236 × 236 mm`**)
+- **Layout Audit:** Kit envelope `720.0 × 890.0 × 250.0 mm`, **`0`** floor clips (`|min_z| <= 1.0 mm`), **`0`** inter-fixture AABB overlaps, `1` connected solid per fixture
 
 ## 2. Six Modular Qualification Fixtures
 
 | Part Name | Protocols | Process / Material | Size (`X × Y × Z` mm) | Est. Mass | Purpose |
 |---|---|---|---|---:|---|
-| `occupancy_dummy_ballast_cradle` | CTP-01, CTP-06 | CNC/bolted frame + rubber foot pads (`aluminum_6061_and_hdpe`) | `420 × 360 × 220` | 4.20 kg | Models the CTP-01 occupancy load and CTP-06 proof ballast up to 67.5 kg. Pad contact and capacity are unverified. |
+| `occupancy_dummy_ballast_cradle` | CTP-01, CTP-06 | CNC/bolted cruciform-rib frame + rubber foot pads (`aluminum_6061_and_hdpe`) | `420 × 360 × 250` | 4.80 kg | Models the CTP-01 occupancy load and CTP-06 proof ballast up to 75.0 kg across D01-D05 (including D04's 72.0 kg target with +3.0 kg margin). Pad contact and capacity are unverified. |
 | `paw_pinch_go_nogo_gauge` | CTP-02 | FDM 3D print (0.2 mm layers, 4 perimeters) (`petg_fdm`) | `210 × 80 × 22` | 0.14 kg | Compares slat openings with three 18 mm wide blade tips. The integral 12 mm rod and blades remain physically unverified. |
-| `sto_drop_timer_mount` | CTP-01, CTP-03 | FDM 3D print + M5 split-ear through-bolt + 4 mm D02 shim (`petg_fdm`) | `146 × 110 × 95` | 0.22 kg | Clamps onto D05 (32 mm) or D02 (28 mm with 4 mm shim) stanchions via twin M5 split ears to time <= 25 ms STO drop and <= 0.5 s drum spring closure. |
-| `pedal_abuse_load_adapter` | CTP-01 | 100%-infill PETG-CF (~0.45 kg) or CNC 6061-T6 (~0.95 kg) (`petg_cf_or_6061`) | `160 × 64 × 76` | 0.45 kg | Slim 64 mm U-saddle engaging D05's 34x34x14 mm foot treadle (with overhead Z=34 mm locking pin) and crane-scale eye for 150 N lockout proof (requires outboard pedal clearance). |
+| `sto_drop_timer_mount` | CTP-01, CTP-03 | FDM 3D print + M5 captive-bolt ears + side pinch screws + snap shim set (`petg_fdm`) | `152 × 114 × 76` | 0.24 kg | Compact 76 mm-tall, 40 mm open-throat side-entry C-clamp fitting D01-D05 stanchions (28-32 mm), D03 92 mm legs, and D04 38 mm front portal walls with zero end-threading. |
+| `pedal_abuse_load_adapter` | CTP-01 | 100%-infill PETG-CF (~0.42 kg) or CNC 6061-T6 (~0.88 kg) (`petg_cf_or_6061`) | `152 × 44 × 76` | 0.42 kg | Slim 44 mm open-front U-cradle (8 mm walls, 28 mm pocket, raised Z=44 mm Ø10 mm locking pin) clearing D05's -Y birch cheek (11.0 mm gap) and crank arm for 150 N lockout proof. |
 | `thermal_and_splash_probe_bracket` | CTP-04, CTP-06 | FDM 3D print + slotted Ø6.5 mm K-type thermocouple clip (`petg_and_silicone`) | `230 × 170 × 178` | 0.52 kg | Holds slotted K-type thermocouple clip and >= 500 mL (535 mL cone) calibrated splash funnel for D02 <= 40 C rinse/PSU splash and D05 <= 45 C eddy-disc tests. |
-| `smoke_tracer_plenum_shroud` | CTP-05 | FDM 3D print + EPDM base seal + D05 reducer gasket collar (`petg_fdm`) | `256 × 256 × 170` | 0.78 kg | 220x220 mm inner opening clears D02's Ø188 mm carbon port & rear relief slots (uses removable EPDM reducer gasket on D05's 120 mm charcoal chimney) with Ø72 mm anemometer collar. |
+| `smoke_tracer_plenum_shroud` | CTP-05 | FDM 3D print + EPDM base seal + D05 reducer gasket collar (`petg_fdm`) | `260 × 260 × 170` | 0.84 kg | 236x236 mm inner opening on a 260x260 mm flange clears D01-D05 ports (including D04 Ø224 mm turret and D05 flush -X chimney face) with zero flange overhang and Ø72 mm anemometer collar. |
 
 ## 3. Residential cradle preview
 
@@ -30,15 +30,15 @@ Press **T** in Godot and choose D01–D05. **Kit** shows the six loose fixtures.
 
 The footprint screen requires at least 200 mm of spare length and 50 mm of spare width across the entire profile envelope. These are total differences. The slat span below is shorter.
 
-CTP-06 compares the [intake target](BENCH_MEASUREMENT_INTAKE.md) with the modeled ballast limit of 67.5 kg. Both numbers describe deadweights. The estimated empty cradle mass is separate and gives no extra capacity. A zero margin means the target exactly equals the limit. No load or pad contact is verified.
+CTP-06 compares the [intake target](BENCH_MEASUREMENT_INTAKE.md) with the modeled ballast limit of 75.0 kg. Both numbers describe deadweights. The estimated empty cradle mass is separate and gives no extra capacity. A zero margin means the target exactly equals the limit. No load or pad contact is verified.
 
 | Machine | Profile L × W (mm) | Spare L × W (mm) | Footprint | Timer clamp | CTP-06 target | Margin |
 |---|---:|---:|---|---|---:|---:|
-| D01 | 1320 × 560 | 900 × 200 | Within limits | 30/28 mm (2/4 mm shim, end-thread) | 67.5 kg | +0.0 kg |
-| D02 | 1190 × 560 | 770 × 200 | Within limits | 28 mm + 4 mm shim (end-thread) | 67.5 kg | +0.0 kg |
-| D03 | 1000 × 480 | 580 × 120 | Within limits | **Blocked (92 < 95 mm span)** | 39.0 kg | +28.5 kg |
-| D04 | 1340 × 580 | 920 × 220 | Within limits | **Blocked (38 mm wall, no post)** | 72.0 kg | **Blocked (-4.5 kg)** |
-| D05 | 1280 × 540 | 860 × 180 | Within limits | 32 mm direct (end-thread) | 67.5 kg | +0.0 kg |
+| D01 | 1320 × 560 | 900 × 200 | Within limits | 30 mm (10 mm shim, side-entry) | 67.5 kg | +7.5 kg |
+| D02 | 1190 × 560 | 770 × 200 | Within limits | 28 mm (12 mm shim, side-entry) | 67.5 kg | +7.5 kg |
+| D03 | 1000 × 480 | 580 × 120 | Within limits | 28 mm (12 mm shim, side-entry) | 39.0 kg | +36.0 kg |
+| D04 | 1340 × 580 | 920 × 220 | Within limits | 38 mm (2 mm shim, side-entry) | 72.0 kg | +3.0 kg |
+| D05 | 1280 × 540 | 860 × 180 | Within limits | 32 mm (8 mm shim, side-entry) | 67.5 kg | +7.5 kg |
 
 ### Level cradle above the slats
 
@@ -66,7 +66,7 @@ The table gives the percentage of the four footprints combined that lies over ma
 | D04 | 28.46% | 35.36% | 2.06% | 0.02–92.09% |
 | D05 | 28.46% | 35.36% | 2.06% | 0.02–92.09% |
 
-On D02 at center, both gaps are zero. The material at the plane covers 53.66% of the footprints and the remaining 46.34% lies over openings. These are geometric projections of the empty kit. They omit tilt, compression, pressure, load sharing, stability and interference with other parts. D04’s proof load remains blocked.
+On D02 at center, both gaps are zero. The material at the plane covers 53.66% of the footprints and the remaining 46.34% lies over openings. These are geometric projections of the empty kit. They omit tilt, compression, pressure, load sharing, stability and interference with other parts. D04’s 72.0 kg proof target clears the upgraded 75.0 kg cradle limit with +3.0 kg margin.
 
 The [rig summary](../machines/ctp-test-rig-summary.json) records the four pad areas at each preset and the combined percentage at every slider position.
 
@@ -162,18 +162,18 @@ Choose **CTP-02** (or **Gap gauge**) and press **Aprons** to inspect the rear an
 
 | Machine | End | Exposed roller | Nearest structure | Slat-to-structure gap | Roller-to-structure | Solid overlap | Ø12 mm probe |
 |---|---|---:|---|---:|---:|---:|---|
-| D01 | Rear | 48.75 mm | Exit paw-rinse grate lip | 77.75 mm | +29.00 mm | 0.0 mm | Admitted (open top) |
-| D01 | Front | 48.75 mm | Front entry ramp | 78.75 mm | +30.00 mm | 0.0 mm | Admitted (open top) |
-| D02 | Rear | 45.50 mm | Carbon plenum housing | 55.50 mm | +10.00 mm | 0.0 mm | Admitted (open top) |
-| D02 | Front | 45.50 mm | Front anti-pinch roller apron | 39.50 mm | -6.00 mm | **6.0 mm** | Admitted (open top) |
-| D03 | Rear | 47.75 mm | Stationary rear relief grate | 107.75 mm | +60.00 mm | 0.0 mm | Admitted (open top) |
-| D03 | Front | 47.75 mm | Front fold-deck crossbar bumper | 51.75 mm | +4.00 mm | 0.0 mm | Admitted (open top) |
-| D04 | Rear | 53.75 mm | Stationary rear relief grate | 103.75 mm | +50.00 mm | 0.0 mm | Admitted (open top) |
-| D04 | Front | 53.75 mm | Front step-in threshold ramp | 121.75 mm | +68.00 mm | 0.0 mm | Admitted (open top) |
-| D05 | Rear | 43.75 mm | Stationary rear relief grate | 123.75 mm | +80.00 mm | 0.0 mm | Admitted (open top) |
-| D05 | Front | 43.75 mm | None (open deck end; no front apron) | Open end | Open end | 0.0 mm | Admitted (open top) |
+| D01 | Rear | 48.75 mm | Rear anti-pinch roller apron hood | 8.00 mm | +2.50 mm | 0.0 mm | Blocked |
+| D01 | Front | 48.75 mm | Front anti-pinch roller apron hood | 8.00 mm | +3.00 mm | 0.0 mm | Blocked |
+| D02 | Rear | 45.50 mm | Rear anti-pinch roller apron hood | 8.00 mm | +2.50 mm | 0.0 mm | Blocked |
+| D02 | Front | 45.50 mm | Front anti-pinch roller apron hood | 8.00 mm | +2.50 mm | 0.0 mm | Blocked |
+| D03 | Rear | 47.75 mm | Rear fold-deck anti-pinch apron hood | 8.00 mm | +2.50 mm | 0.0 mm | Blocked |
+| D03 | Front | 47.75 mm | Front fold-deck bumper & sloped apron hood | 8.00 mm | +4.00 mm | 0.0 mm | Blocked |
+| D04 | Rear | 53.75 mm | Rear anti-pinch roller apron hood | 8.00 mm | +2.50 mm | 0.0 mm | Blocked |
+| D04 | Front | 53.75 mm | Front anti-pinch roller apron hood | 8.00 mm | +3.00 mm | 0.0 mm | Blocked |
+| D05 | Rear | 43.75 mm | Rear anti-pinch roller apron hood | 8.00 mm | +2.50 mm | 0.0 mm | Blocked |
+| D05 | Front | 43.75 mm | Front anti-pinch roller apron hood | 8.00 mm | +3.00 mm | 0.0 mm | Blocked |
 
-**D02 front overlap.** The `d02_frame` front anti-pinch roller apron (X = 654..690 mm) intersects the front Ø72 mm belt roller (X = 588..660 mm) by **6.0 mm** while leaving a 39.5 mm top opening above the exposed roller. On D05, the front deck end has no roller apron at deck height. Physical roller-apron probe rejection remains unmeasured.
+All 10 residential deck ends (D01–D05 rear and front, including D02's remediated front apron and D05's added front apron hood) now report **0.0 mm** solid roller overlap, positive radial/vertical roller clearance (`>= +2.50 mm`), and covered `8.00 mm` top lips blocking the `Ø12.0 mm` probe rod in static CAD. Physical roller-apron probe rejection remains unmeasured.
 
 ### Stationary rear relief grates (D01, D03, D04, D05)
 
@@ -181,24 +181,24 @@ On D01, D03, D04, and D05, press **Grate** inside **CTP-02** to inspect the stat
 
 | Machine | 3D slot (X × Y mm) | DXF nominal (X × Y mm) | Δ width / span | Drum core clearance | Drum flange clearance | Plenum overlap |
 |---|---:|---:|---:|---:|---:|---:|
-| D01 | 6 × 27.627 × 512 | 6 × 24.0 × 484 | +3.627 / +28 mm | 33.316 mm | 20.197 mm | **5.0 mm** |
-| D03 | 6 × 16.427 × 428 | 6 × 16.0 × 412 | +0.427 / +16 mm | 16.152 mm | 4.175 mm | 0.0 mm |
-| D04 | 6 × 27.627 × 530 | 6 × 24.0 × 502 | +3.627 / +28 mm | 33.316 mm | 20.197 mm | 0.0 mm |
-| D05 | 6 × 25.760 × 490 | 6 × 24.0 × 470 | +1.760 / +20 mm | 24.734 mm | 12.186 mm | 0.0 mm |
+| D01 | 6 × 24.000 × 484 | 6 × 24.0 × 484 | +0.000 / +0 mm | 42.316 mm | 29.197 mm | 0.0 mm |
+| D03 | 6 × 16.000 × 412 | 6 × 16.0 × 412 | +0.000 / +0 mm | 25.152 mm | 13.175 mm | 0.0 mm |
+| D04 | 6 × 24.000 × 502 | 6 × 24.0 × 502 | +0.000 / +0 mm | 42.316 mm | 29.197 mm | 0.0 mm |
+| D05 | 6 × 24.000 × 470 | 6 × 24.0 × 470 | +0.000 / +0 mm | 33.734 mm | 21.186 mm | 0.0 mm |
 
-All 24 modeled relief-grate slots across D01, D03, D04, and D05 admit both the 4.0 mm no-go blade and the Ø12.0 mm probe rod by design (waste-drop zone separate from the walking slat deck). Modeled grates are 12.0 mm thick in 3D versus 3.0 mm 304 stainless DXF plates, and D01's `carbon_plenum_housing` intrudes 5.0 mm into the rear edge of the grate at X = −620..−615 mm.
+All 24 modeled relief-grate slots across D01, D03, D04, and D05 admit both the 4.0 mm no-go blade and the Ø12.0 mm probe rod by design (waste-drop zone separate from the walking slat deck). All four 3D relief grates now match their 3.0 mm 304 stainless DXF plates with `0.000 mm` slot width, span, and thickness deltas and `0.0 mm` carbon-plenum overlap.
 
 ### Remaining CTP fixture fits (timer clamp, pedal adapter & plenum shroud)
 
 Select **Timer clamp**, **Pedal adapter**, or **Tracer shroud** (or **CTP-05**) on any residential deck in Godot to view the 2D fixture-fit cross-section derived from `ctp_test_rig.glb` and the host GLB.
 
-| Machine | `sto_drop_timer_mount` (32 mm jaw / 95 mm tall / 8 mm throat) | `pedal_abuse_load_adapter` (64 mm saddle / 12 mm walls) | `smoke_tracer_plenum_shroud` (220 mm aperture / 256 mm flange) |
+| Machine | `sto_drop_timer_mount` (40 mm C-jaw / 76 mm tall / 40 mm open throat) | `pedal_abuse_load_adapter` (44 mm open-front cradle / 8 mm walls) | `smoke_tracer_plenum_shroud` (236 mm aperture / 260 mm flange) |
 |---|---|---|---|
-| D01 | Front 30.0 mm stanchion needs a 2.0 mm shim (kit only lists a 4.0 mm D02 shim); rear 28.0 mm post matches the 4.0 mm shim only with the rear splash guard removed; 8.0 mm throat requires end-threading before upper rail assembly. | Assigned only to D05 (0 W mechanical foot-pedal lockout). | Ø180 mm port fits inside the 220 mm shroud aperture (+40 mm), but the rear polycarbonate splash guard (X = -690..-680 mm) slices 170 mm vertically through the carbon plenum housing in CAD. |
-| D02 | Front 28.0 mm stanchion fits with the 4.0 mm shim and clears the splash guard by 41.0 mm (mid and rear posts intersect the splash panels); 8.0 mm throat still requires end-threading before top rail. | Assigned only to D05 (0 W mechanical foot-pedal lockout). | Ø188 mm port fits inside the 220 mm aperture (+32 mm), but the solid rear bulkhead (Z <= 376 mm) covers the -X blower port and the rear splash guard slices 160 mm through the carbon plenum housing. |
-| D03 | No upper stanchions; both rear 28.0 mm dock legs and front 32.0 mm folding legs have only 92.0 mm clear span vs the 95.0 mm collar height (-3.0 mm shortfall), plus 8.0 mm jaw throat. | Assigned only to D05 (0 W mechanical foot-pedal lockout). | Ø204 mm cabinet intake clears the 220 mm aperture (+16 mm) on a 330 × 310 mm face with zero splash-guard interference. |
-| D04 | Acoustic arch shell has 38.0 mm walls (exceeds 32.0 mm jaw by 6.0 mm) and no square stanchions; clamp cannot mount. | Assigned only to D05 (0 W mechanical foot-pedal lockout). | Rooftop Ø224 mm exhaust port exceeds the 220 mm shroud aperture by 4 mm (-4 mm) and shares the turret with LOUV1 fail-open louver. |
-| D05 | Front 32.0 mm stanchion fits directly (zero shim) clear of the rear splash guard (mid 32.0 mm post intersects the rear splash guard in CAD); 8.0 mm throat requires end-threading before upper crossbar assembly. | Only 3.0 mm separates the treadle from the -Y birch cheek vs the 12.0 mm U-saddle wall (9.0 mm flush / 17.0 mm centered cheek overlap), and the crank arm enters through the solid -X saddle wall and locking-pin band. | Only 8.0 mm separates the rear frame wall from the chimney -X port (vs 170 mm shroud depth); top mounting overhangs the 120 mm chimney by 136 mm total, and the rear splash guard slices 295 mm through the chimney. |
+| D01 | Front arch stanchion (30 mm, 527 mm span >= 76 mm) mounts laterally through the 40 mm open C-jaw (10 mm snap shim + captive M5 bolt, clears splash guard by 835 mm; zero end-threading). | Assigned only to D05 (0 W mechanical foot-pedal lockout). | Ø180 mm port clears the 236 mm shroud aperture (+56 mm) on the 320 × 260 mm face with zero overhang and zero splash-guard overlap. |
+| D02 | Front corner stanchion (28 mm, 632 mm span >= 76 mm) mounts laterally through the 40 mm open C-jaw (12 mm snap shim + captive M5 bolt, clears splash guard by 41 mm; zero end-threading). | Assigned only to D05 (0 W mechanical foot-pedal lockout). | Ø188 mm port clears the 236 mm aperture (+48 mm) through the open rear bulkhead window on the 380 × 260 mm face with zero overhang and zero splash-guard overlap. |
+| D03 | Rear dock support leg (stationary) (28 mm, 92 mm span >= 76 mm) mounts laterally through the 40 mm open C-jaw (12 mm snap shim + captive M5 bolt; zero end-threading). | Assigned only to D05 (0 W mechanical foot-pedal lockout). | Ø204 mm cabinet intake clears the 236 mm aperture (+32 mm) on the 330 × 310 mm face with zero overhang and zero splash-guard interference. |
+| D04 | Front walk-in portal arch jamb wall (38 mm, 880 mm span >= 76 mm) mounts laterally through the 40 mm open C-jaw (2 mm EPDM pad + twin M5 side pinch screws, clears splash guard by 165 mm; zero end-threading). | Assigned only to D05 (0 W mechanical foot-pedal lockout). | Rooftop Ø224 mm exhaust port clears the 236 mm shroud aperture (+12 mm) with zero flange overhang on the 400 × 340 mm turret (unpin LOUV1 fail-open damper hinge pins for flush anemometer seating). |
+| D05 | Front arch stanchion (32 mm, 496 mm span >= 76 mm) mounts laterally through the 40 mm open C-jaw (8 mm snap shim + captive M5 bolt, clears splash guard by 844 mm; zero end-threading). | Slim 44 mm open-front U-cradle (8 mm walls) clears the -Y birch cheek by +3.0 mm flush (+1.0 mm centered on 11.0 mm gap); open -X throat and raised Ø10 mm pin clear the crank arm by +3.0 mm. | Flush exterior -X chimney face (280 × 320 mm, Ø90 mm port) clears the rear frame cutout with zero overhang on the 260 mm flange (+146 mm aperture margin; zero splash-guard overlap; uses EPDM reducer collar). |
 
 These checks evaluate static CAD solids only; fixture tolerance stacks, hand access, and physical bench readings remain unmeasured (`hardware_status: "unmeasured"`, `bench_measurements: []`).
 
@@ -248,7 +248,7 @@ Select a protocol in Godot to inspect its targets and assigned fixtures. All har
 | CTP-03 | STO Voltage-Divider & Optical Drop-Timer Clamp | Zero unintended coast/crush on AC plug pull; passive brake/seal holds |
 | CTP-04 | Thermal Probe & 500 mL Splash Funnel Stand | Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay |
 | CTP-05 | Anemometer & Smoke-Tracer Plenum Capture Shroud | Inward smoke-tracer draw into carbon plenum at rated 80 CFM target |
-| CTP-06 | **CTP-06 blocked with this kit. The 72.0 kg target exceeds the 67.5 kg cradle limit by 4.5 kg.** | Static 1.5x max dog load (72.0 kg) with < 3 deg tilt (heavy_gravity_base_with_lockable_transport_casters) |
+| CTP-06 | 4-Paw Occupancy & Proof-Load Ballast Cradle | Static 1.5x max dog load (72.0 kg) with < 3 deg tilt (heavy_gravity_base_with_lockable_transport_casters) |
 
 ### [D05 checklist](D05_SHOP_CHECKLIST.md)
 

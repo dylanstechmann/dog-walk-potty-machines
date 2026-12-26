@@ -185,7 +185,7 @@ func set_layout_mode(mode: String) -> void:
 		var label: Label3D = _labels[part]
 		label.text = "/".join(ids) if not ids.is_empty() else "Spare"
 		if part == FIXTURE_ORDER[0]:
-			label.position.y = 0.255 if mid == "d05" else 0.305
+			label.position.y = 0.285 if mid == "d05" else 0.335
 	set_selected_fixture("")
 	if layout_mode == "standalone":
 		_apply_layout()
@@ -491,21 +491,30 @@ func _place_zone_locator(fit: Dictionary) -> void:
 	_locator.visible = true
 	var mat := _locator.material_override as StandardMaterial3D
 	var warn := Color("ff876d")
+	var ok_col := Color("53e3d3")
 	if zone_mode == "grate":
 		var gr: Dictionary = fit["relief_grate"]
 		var gx: Array = gr["grate_x_mm"]
 		var gy: Array = gr["grate_y_mm"]
 		var gz: Array = gr["grate_z_mm"]
 		var ov := float(gr.get("plenum_overlap_x_mm", 0.0))
-		var col := warn if ov > 0.0 else OpeningMap.GOLD
+		var matched := ov == 0.0 and absf(float(gr.get("width_delta_vs_dxf_mm", 0.0))) < 0.01 and absf(float(gr.get("span_delta_vs_dxf_mm", 0.0))) < 0.01
+		var col := warn if ov > 0.0 else (ok_col if matched else OpeningMap.GOLD)
 		if mat != null:
 			mat.albedo_color = col
 		_locator_label.modulate = col
 		_locator.position = Vector3((float(gx[0]) + float(gx[1])) * 0.5, float(gz[1]) + 2.0, -(float(gy[0]) + float(gy[1])) * 0.5) * 0.001
 		(_locator.mesh as BoxMesh).size = Vector3(float(gx[1]) - float(gx[0]), 6.0, float(gy[1]) - float(gy[0])) * 0.001
-		_locator_label.text = "Rear grate · %.1f mm plenum overlap\n▼" % ov if ov > 0.0 else "Rear grate · %d × %.1f mm\n▼" % [
-			int(gr["slot_count"]), float(gr["slot_width_x_mm"])
-		]
+		if ov > 0.0:
+			_locator_label.text = "Rear grate · %.1f mm plenum overlap\n▼" % ov
+		elif matched:
+			_locator_label.text = "Rear grate · %d × %.1f mm (DXF match)\n▼" % [
+				int(gr["slot_count"]), float(gr["slot_width_x_mm"])
+			]
+		else:
+			_locator_label.text = "Rear grate · %d × %.1f mm\n▼" % [
+				int(gr["slot_count"]), float(gr["slot_width_x_mm"])
+			]
 	else:
 		var end := zone_mode.trim_prefix("apron_")
 		var e: Dictionary = fit["roller_aprons"][end]
@@ -515,7 +524,8 @@ func _place_zone_locator(fit: Dictionary) -> void:
 		var wid := float(fit["usable_deck_width_mm"])
 		var ov := float(e.get("solid_overlap_mm", 0.0))
 		var is_open := e.get("slat_to_obstacle_gap_mm") == null
-		var col := warn if (ov > 0.0 or is_open) else OpeningMap.GOLD
+		var admits := bool(e.get("admits_12mm_probe", true))
+		var col := warn if (ov > 0.0 or is_open) else (ok_col if not admits else OpeningMap.GOLD)
 		if mat != null:
 			mat.albedo_color = col
 		_locator_label.modulate = col
@@ -527,6 +537,8 @@ func _place_zone_locator(fit: Dictionary) -> void:
 			_locator_label.text = "%s apron · %.1f mm OVERLAP\n▼" % [end.capitalize(), ov]
 		elif is_open:
 			_locator_label.text = "%s roller · OPEN END\n▼" % end.capitalize()
+		elif not admits:
+			_locator_label.text = "%s apron · %.1f mm (blocked)\n▼" % [end.capitalize(), float(e["slat_to_obstacle_gap_mm"])]
 		else:
 			_locator_label.text = "%s end · %.1f mm gap\n▼" % [end.capitalize(), float(e["slat_to_obstacle_gap_mm"])]
 

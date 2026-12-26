@@ -557,7 +557,7 @@ func _process(_dt: float) -> bool:
 	_main_node.select_inspected_fixture("occupancy_dummy_ballast_cradle")
 	var rig_txt: String = _main_node._hud._inspector_body.text
 	_assert_true(rig_txt.contains("CTP-01"), "CTP fixture inspector must list CTP-01")
-	_assert_true(rig_txt.contains("67.5"), "CTP fixture inspector must note 67.5 kg ballast capacity")
+	_assert_true(rig_txt.contains("75.0"), "CTP fixture inspector must note upgraded 75.0 kg ballast capacity")
 	_main_node.set_showroom_mode(true, true)
 	_assert_true(
 		_main_node._test_rig.selected_fixture_name == "",
@@ -1004,7 +1004,7 @@ func _verify_pad_sweep(mid: String, preview: Dictionary) -> void:
 		_assert_true(absf(box.get_center().x * 1000 - projection["center_x_mm"]) < 0.01, mid + " sweep X")
 		_assert_true(absf(box.position.y * 1000 - projection["base_z_mm"]) < 0.01, mid + " sweep height")
 		_assert_true(viewer.protocol_index == old_protocol, mid + " travel preserves protocol")
-		_assert_true(hud._rig_blocked == (mid == "d04"), mid + " travel preserves proof warning")
+		_assert_true(not hud._rig_blocked, mid + " travel preserves unblocked proof status")
 	_assert_true(max_error < 0.001, "%s sweep disagrees with Python by %.6f percentage points" % [mid, max_error])
 	print("%s · 101 positions · max overlap difference %.6f percentage points" % [mid.to_upper(), max_error])
 	var key := InputEventKey.new()
@@ -1035,7 +1035,7 @@ func _verify_approach(mid: String, fit: Dictionary) -> void:
 		hud._gauge_buttons[mode].pressed.emit()
 		_assert_true(host.belt_isolated and hud._gauge_box.visible and not hud._opening_detail.visible, mid + " gauge view")
 		_assert_true(host._parts["belt"].visible and not host._parts["frame"].visible and not viewer._locator.visible, "Only the belt and gauge remain")
-		_assert_true(viewer.protocol_index == 1 and hud._rig_blocked == (mid == "d04"), "Approach preserves protocol and warning")
+		_assert_true(viewer.protocol_index == 1 and not hud._rig_blocked, "Approach preserves protocol and unblocked status")
 		for kind in fit["gauge_approach"]:
 			hud._opening_kinds[kind].pressed.emit()
 			var count := int(fit["opening_screen"][kind]["count"])
@@ -1286,7 +1286,7 @@ func _verify_openings(mid: String, fit: Dictionary) -> void:
 			_assert_true(absf(widest - screen["max_gap_width_mm"]) < 0.001, mid + " maximum gap")
 		else:
 			_assert_true(absf(widest - 14.7) < 0.001, "Slot widths independent of gap limit")
-	_assert_true(viewer.protocol_index == 1 and hud._rig_blocked == (mid == "d04"), "Inspection preserves protocol and proof warning")
+	_assert_true(viewer.protocol_index == 1 and not hud._rig_blocked, "Inspection preserves protocol and unblocked status")
 	_verify_approach(mid, fit)
 	_assert_true(hud._depth_button.visible == (mid == "d02"), "Depth only on D02 slots")
 	if mid == "d02":
@@ -1347,17 +1347,17 @@ func _verify_residential_rig() -> void:
 			var assignment: Dictionary = row["by_machine"][mid]
 			_assert_true(hud._inspector_title.text.contains(row["test_id"]), mid + " protocol picker")
 			_assert_true(viewer.protocol_index == i and viewer.selected_fixture_name == "", "Protocol clears fixture")
-			_assert_true(hud._interlock_banner.text.contains("blocked") == (mid == "d04"), mid + " persistent limit warning")
+			_assert_true(not hud._interlock_banner.text.contains("blocked"), mid + " upgraded 75.0 kg cradle clears proof target")
 			for name in viewer._labels:
 				var assigned: bool = name in assignment["rig_fixtures"]
 				var label: Label3D = viewer._labels[name]
 				_assert_true(label.text.contains(row["test_id"]) == assigned, mid + " label " + name)
 				_assert_true((label.modulate.r > 0.9) == assigned, mid + " highlight " + name)
 		if mid == "d04":
-			_assert_true(hud._inspector_body.text.contains("4.5 kg") and not viewer._labels[cradle].text.contains("CTP-06"), "D04 excludes undersized cradle")
+			_assert_true(viewer._labels[cradle].text.contains("CTP-06"), "D04 assigns upgraded 75.0 kg cradle to CTP-06")
 		hud._rig_fixture_buttons[cradle].pressed.emit()
 		_assert_true(viewer.selected_fixture_name == cradle and viewer.protocol_index == -1, "Fixture clears protocol")
-		_assert_true(hud._inspector_body.text.contains("4.5 kg") == (mid == "d04"), mid + " inspector capacity")
+		_assert_true(hud._inspector_body.text.contains("75.0 kg"), mid + " inspector shows 75.0 kg capacity")
 		_verify_fixture_fits(mid, fit)
 	hud._rig_protocol_buttons[1].pressed.emit()
 	hud._rig_layout_buttons["d02_overlay"].pressed.emit()
@@ -1367,7 +1367,7 @@ func _verify_residential_rig() -> void:
 	hud._rig_layout_buttons["d04_overlay"].pressed.emit()
 	_assert_true(not _main_node._rigs["d02"].slot_section_active() and not hud._depth_button.visible, "Deck switch clears cutaway")
 	_assert_true(not viewer.approaching() and not _main_node._rigs["d02"].belt_isolated, "Changing decks clears approach")
-	_assert_true(viewer.opening["kind"] == "gaps" and hud._rig_blocked, "No stale slots on D04")
+	_assert_true(viewer.opening["kind"] == "gaps" and not hud._rig_blocked, "No stale slots and unblocked proof on D04")
 	hud._rig_layout_buttons["standalone"].pressed.emit()
 	hud._rig_fixture_buttons["paw_pinch_go_nogo_gauge"].pressed.emit()
 	_assert_true(viewer.opening.is_empty() and not hud._opening_detail.visible and not viewer._locator.visible, "No map on loose kit")
@@ -1389,17 +1389,14 @@ func _verify_zone_modes(mid: String, fit: Dictionary) -> void:
 	hud._rig_zone_buttons["apron"].pressed.emit()
 	_assert_true(viewer.zone_mode == "apron_front" and hud._zone_diagram.visible and hud._apron_end_row.visible, mid + " Front apron mode active")
 	_assert_true(not hud._opening_detail.visible and viewer._locator.visible, mid + " Apron replaces plan detail and keeps 3D locator")
-	if mid == "d02":
-		_assert_true(hud._inspector_body.text.contains("6.0 mm"), "D02 front apron surfaces 6.0 mm solid roller overlap")
-	elif mid == "d05":
-		_assert_true(hud._inspector_body.text.contains("Open deck end"), "D05 front apron surfaces uncovered front roller")
+	_assert_true(hud._inspector_body.text.contains("Covered apron blocks Ø12 mm probe") and hud._inspector_body.text.contains("0.0 mm solid overlap"), mid + " Front apron blocks probe with 0.0 mm overlap")
 	hud._rig_zone_buttons["rear"].pressed.emit()
 	_assert_true(viewer.zone_mode == "apron_rear" and hud._zone_diagram.mode == "apron_rear", mid + " Rear apron mode active")
+	_assert_true(hud._inspector_body.text.contains("Covered apron blocks Ø12 mm probe") and hud._inspector_body.text.contains("0.0 mm solid overlap"), mid + " Rear apron blocks probe with 0.0 mm overlap")
 	if has_grate:
 		hud._rig_zone_buttons["grate"].pressed.emit()
 		_assert_true(viewer.zone_mode == "grate" and hud._zone_diagram.mode == "grate" and not hud._apron_end_row.visible, mid + " Rear grate mode active")
-		if mid == "d01":
-			_assert_true(hud._inspector_body.text.contains("5.0 mm"), "D01 relief grate surfaces 5.0 mm plenum edge overlap")
+		_assert_true(hud._inspector_body.text.contains("0.0 mm carbon-plenum overlap") and hud._inspector_body.text.contains("3.0 mm thick"), mid + " Relief grate reports 0.0 mm plenum overlap & 3.0 mm DXF parity")
 	hud._gauge_buttons["plan"].pressed.emit()
 	_assert_true(viewer.zone_mode == "" and not hud._zone_diagram.visible and hud._opening_detail.visible, mid + " Plan exits zone mode cleanly")
 
@@ -1408,23 +1405,23 @@ func _verify_fixture_fits(mid: String, fit: Dictionary) -> void:
 	var hud = _main_node._hud
 	hud._rig_fixture_buttons["sto_drop_timer_mount"].pressed.emit()
 	_assert_true(hud._zone_diagram.visible and hud._zone_diagram.mode == "timer_clamp" and not hud._rig_profile.visible, mid + " Timer clamp diagram visible")
-	_assert_true(not hud._inspector_body.text.to_lower().contains("unassessed"), mid + " Timer clamp fit resolved (no unassessed text)")
+	_assert_true(hud._inspector_body.text.contains("zero end-threading") and hud._inspector_body.text.contains("40 mm open C-jaw"), mid + " Timer clamp reports side-entry 40 mm C-jaw fit")
 	if mid == "d03":
-		_assert_true(hud._inspector_body.text.contains("92.0 mm"), "D03 timer clamp flags 92.0 vs 95.0 mm clear span shortfall")
+		_assert_true(hud._inspector_body.text.contains("92 mm span >= 76 mm"), "D03 timer clamp clears 92 mm leg span with 76 mm collar")
 	elif mid == "d04":
-		_assert_true(hud._inspector_body.text.contains("38.0 mm"), "D04 timer clamp flags 38.0 mm arch walls")
+		_assert_true(hud._inspector_body.text.contains("38 mm"), "D04 timer clamp fits 38 mm front portal jamb wall")
 	hud._rig_fixture_buttons["pedal_abuse_load_adapter"].pressed.emit()
 	_assert_true(hud._zone_diagram.visible and hud._zone_diagram.mode == "pedal_adapter", mid + " Pedal adapter diagram visible")
 	if mid == "d05":
-		_assert_true(hud._inspector_body.text.contains("3.0 mm") and hud._inspector_body.text.contains("9.0 mm"), "D05 pedal adapter flags 3.0 mm cheek gap and 9.0 mm wall overlap")
+		_assert_true(hud._inspector_body.text.contains("+3.0 mm flush") and hud._inspector_body.text.contains("+1.0 mm centered"), "D05 pedal adapter clears -Y birch cheek flush and centered")
 	hud._rig_fixture_buttons["smoke_tracer_plenum_shroud"].pressed.emit()
 	_assert_true(hud._zone_diagram.visible and hud._zone_diagram.mode == "plenum_shroud", mid + " Plenum shroud diagram visible")
 	if mid == "d04":
-		_assert_true(hud._inspector_body.text.contains("224") and hud._inspector_body.text.contains("LOUV1"), "D04 shroud flags Ø224 > 220 mm and LOUV1")
+		_assert_true(hud._inspector_body.text.contains("+12 mm") and hud._inspector_body.text.contains("LOUV1"), "D04 shroud clears Ø224 mm port (+12 mm) with LOUV1 hinge-pin note")
 	elif mid == "d05":
-		_assert_true(hud._inspector_body.text.contains("8.0 mm") and hud._inspector_body.text.contains("136 mm"), "D05 shroud flags 8.0 mm wall gap and 136 mm top overhang")
+		_assert_true(hud._inspector_body.text.contains("280 × 320 mm") and hud._inspector_body.text.contains("zero overhang"), "D05 shroud seats on flush -X chimney face with zero overhang")
 	elif mid in ["d01", "d02"]:
-		_assert_true(hud._inspector_body.text.contains("splash guard"), mid + " shroud flags rear splash guard slicing plenum")
+		_assert_true(hud._inspector_body.text.contains("zero splash-guard overlap"), mid + " shroud reports zero splash-guard overlap")
 	hud._rig_fixture_buttons["occupancy_dummy_ballast_cradle"].pressed.emit()
 	_assert_true(hud._rig_profile.visible and not hud._zone_diagram.visible, mid + " Cradle restores profile chart")
 

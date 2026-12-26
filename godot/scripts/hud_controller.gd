@@ -832,8 +832,8 @@ func _show_opening(fit: Dictionary, opening: Dictionary, zone_mode: String = "")
 		_blade_buttons[i].disabled = i == opening["blade_index"] and zone_mode.is_empty()
 	if zone_mode == "grate":
 		var gr: Dictionary = fit["relief_grate"]
-		_rig_note.text = "Rear grate X %.0f..%.0f mm · 12 mm 3D vs %.0f mm DXF\nStationary relief zone · unmeasured" % [
-			float(gr["grate_x_mm"][0]), float(gr["grate_x_mm"][1]), float(gr["dxf_thickness_mm"])
+		_rig_note.text = "Rear grate X %.0f..%.0f mm · %.0f mm 3D vs %.0f mm DXF\nStationary relief zone · unmeasured" % [
+			float(gr["grate_x_mm"][0]), float(gr["grate_x_mm"][1]), float(gr["grate_thickness_mm"]), float(gr["dxf_thickness_mm"])
 		]
 		return
 	if zone_mode.begins_with("apron_"):
@@ -1193,6 +1193,8 @@ func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, p
 			])
 			if float(gr.get("plenum_overlap_x_mm", 0.0)) > 0.0:
 				lines.append("CAD overlap: carbon_plenum_housing intrudes %.1f mm into the rear grate edge." % float(gr["plenum_overlap_x_mm"]))
+			else:
+				lines.append("0.0 mm carbon-plenum overlap · 3D grate (%.1f mm thick) matches DXF plate." % float(gr["grate_thickness_mm"]))
 			lines.append("All slots admit both the 4.0 mm blade and Ø12.0 mm probe rod. Review separately from walking slat gaps.")
 		else:
 			var end := zone_mode.trim_prefix("apron_")
@@ -1200,15 +1202,20 @@ func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, p
 			var obs: Dictionary = e["nearest_obstacle"]
 			_inspector_title.text = "%s   ·   %s roller apron" % [mid.to_upper(), end.capitalize()]
 			if float(e.get("solid_overlap_mm", 0.0)) > 0.0:
-				lines.append("CAD SOLID OVERLAP: %s intersects the front Ø%.0f mm roller by %.1f mm (X = %.0f..%.0f mm)." % [
-					str(obs["label"]), float(e["roller_diameter_mm"]), float(e["solid_overlap_mm"]),
-					float(obs["x_mm"][0]), float(e["roller_x_mm"][1])
+				lines.append("CAD SOLID OVERLAP: %s intersects the Ø%.0f mm roller by %.1f mm." % [
+					str(obs["label"]), float(e["roller_diameter_mm"]), float(e["solid_overlap_mm"])
 				])
-				lines.append("Top gap from last slat to apron is %.1f mm over the exposed roller (admits Ø12 mm probe)." % float(e["slat_to_obstacle_gap_mm"]))
+				lines.append("Top gap from last slat to apron is %.1f mm over the exposed roller." % float(e["slat_to_obstacle_gap_mm"]))
 			elif e.get("slat_to_obstacle_gap_mm") == null:
 				lines.append("Open deck end: no front roller apron at deck height. Roller extends %.2f mm past front slat." % float(e["exposed_roller_x_mm"]))
+			elif not bool(e.get("admits_12mm_probe", true)):
+				lines.append("Covered apron blocks Ø12 mm probe: %s leaves %.2f mm top gap (%+.2f mm roller clearance, 0.0 mm solid overlap)." % [
+					str(obs["label"]), float(e["slat_to_obstacle_gap_mm"]), float(e["roller_to_obstacle_gap_mm"])
+				])
+				if e.get("wash_bar_to_roller_gap_mm") != null:
+					lines.append("Under-deck wash bar clears the rear roller by %.1f mm." % float(e["wash_bar_to_roller_gap_mm"]))
 			else:
-				lines.append("%s leaves %.2f mm from the outermost slat (%.2f mm from roller edge; %.2f mm exposed roller)." % [
+				lines.append("%s leaves %.2f mm from the outermost slat (%+.2f mm from roller edge; %.2f mm exposed roller)." % [
 					str(obs["label"]), float(e["slat_to_obstacle_gap_mm"]), float(e["roller_to_obstacle_gap_mm"]), float(e["exposed_roller_x_mm"])
 				])
 				if e.get("wash_bar_to_roller_gap_mm") != null:
