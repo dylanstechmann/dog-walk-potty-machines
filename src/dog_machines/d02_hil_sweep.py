@@ -4,13 +4,18 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from dataclasses import asdict, dataclass
 from itertools import product
 from typing import Any
 
 from dog_machines.ledger import repo_root_from_module
 from dog_machines.safety_hil import D02PlantSim, _load_hil_thresholds
-from dog_machines.schemas import REQUIRED_STATUS_BOUNDARY
+from dog_machines.schemas import (
+    REQUIRED_STATUS_BOUNDARY,
+    SchemaValidationError,
+    require_finite_num,
+)
 
 
 SCHEMA = "dog-walk-potty-machines/d02-hil-sweep/1"
@@ -19,6 +24,8 @@ OCCUPANCY_END_MS = 60
 DURATION_MS = 90
 PULSE_OFFSETS_MS = (-14, -2, 0, 1, 2, 13, 14)
 CROSS_FAULT_DELAY_MS = 2
+# On AC loss, PSU1 decays linearly from 24 V to 0 V over 6 ms; tick 2 (16 V) is below the 18 V STO threshold.
+PSU_BROWNOUT_MS = 2
 PSU_DECAY_MS = 6
 
 
@@ -53,17 +60,41 @@ CASES = tuple(
 )
 
 
+def _validated_d02_thresholds(thresholds: dict[str, Any]) -> tuple[float, int, float, float]:
+    relay_deadline_ms = require_finite_num(thresholds["d02_sto_drop_limit_ms"], "d02_sto_drop_limit_ms")
+    relay_deadline_ticks = math.floor(relay_deadline_ms)
+    max_window_ms = OCCUPANCY_END_MS - OCCUPANCY_START_MS
+    if not 1 <= relay_deadline_ticks <= max_window_ms:
+        raise SchemaValidationError(
+            f"d02_sto_drop_limit_ms must fall within [1, {max_window_ms}] ms, got {relay_deadline_ms!r}"
+        )
+    residual_limit_v = require_finite_num(
+        thresholds["d02_dom_act_residual_max_v"], "d02_dom_act_residual_max_v"
+    )
+    if residual_limit_v < 0.0:
+        raise SchemaValidationError(
+            f"d02_dom_act_residual_max_v must be >= 0 V, got {residual_limit_v!r}"
+        )
+    thermal_cutoff_c = require_finite_num(thresholds["d02_thermal_cutoff_c"], "d02_thermal_cutoff_c")
+    if thermal_cutoff_c <= 0.0:
+        raise SchemaValidationError(
+            f"d02_thermal_cutoff_c must be > 0 C, got {thermal_cutoff_c!r}"
+        )
+    return relay_deadline_ms, relay_deadline_ticks, residual_limit_v, thermal_cutoff_c
+
+
 def _run_case(case_id: int, thresholds: dict[str, Any], *, replay: bool = False) -> dict[str, Any]:
+    if isinstance(case_id, bool) or not isinstance(case_id, int) or not 1 <= case_id <= len(CASES):
+        raise ValueError(f"case_id must be an integer between 1 and {len(CASES)}, got {case_id!r}")
+    _, relay_deadline_ticks, residual_limit_v, thermal_cutoff_c = _validated_d02_thresholds(thresholds)
     case = CASES[case_id - 1]
     plant = D02PlantSim(
         occ1_ch1_welded_closed=case.occ1_ch1_welded_closed,
         mcu_force_wash_cmd=True,
         mcu_force_belt_cmd=True,
         belt_speed_mps=0.45,
-        tfuse_trip_c=thresholds["d02_thermal_cutoff_c"] - 0.4,
+        tfuse_trip_c=thermal_cutoff_c - 0.4,
     )
-    relay_deadline_ms = thresholds["d02_sto_drop_limit_ms"]
-    residual_limit_v = thresholds["d02_dom_act_residual_max_v"]
     bounce_ms = None if case.bounce_after_ms is None else OCCUPANCY_START_MS + case.bounce_after_ms
     mismatch_ticks = interlock_ticks = mains_loss_ticks = 0
     expect_cross_fault = False
@@ -90,21 +121,27 @@ def _run_case(case_id: int, thresholds: dict[str, Any], *, replay: bool = False)
         interlock_ticks = interlock_ticks + 1 if interlock_open else 0
         mains_loss_ticks = mains_loss_ticks + 1 if mains_lost else 0
         require_isolation = (
-            (interlock_open and relay_was_open)
-            or interlock_ticks >= relay_deadline_ms
+            ((interlock_open or mains_loss_ticks >= PSU_BROWNOUT_MS) and relay_was_open)
+            or interlock_ticks >= relay_deadline_ticks
             or mains_loss_ticks >= PSU_DECAY_MS
         )
         check_isolation = require_isolation or not plant.ksafe1_closed
 
+        belt_not_braking = (
+            not math.isfinite(plant.belt_speed_mps)
+            or plant.belt_speed_mps < 0.0
+            or (plant.belt_speed_mps >= previous_speed if previous_speed > 0.0 else plant.belt_speed_mps != 0.0)
+        )
+
         violation = None
-        if plant.ksafe1_cross_fault_latched != expect_cross_fault:
+        if plant.ksafe1_cross_fault_latched is not expect_cross_fault:
             violation = "cross_fault_latch"
         elif (require_isolation and plant.ksafe1_closed) or (
-            check_isolation and plant.dom_act_voltage_v > residual_limit_v
+            check_isolation and not (0.0 <= plant.dom_act_voltage_v <= residual_limit_v)
         ):
             violation = "actuator_rail_isolation"
         elif check_isolation and (
-            plant.wash_power_w != 0 or plant.scraper_power_w != 0 or plant.belt_speed_mps > previous_speed
+            plant.wash_power_w != 0 or plant.scraper_power_w != 0 or belt_not_braking
         ):
             violation = "actuator_output_while_isolated"
         elif not interlock_open and not mains_lost and not plant.ksafe1_closed:
@@ -122,7 +159,9 @@ def _run_case(case_id: int, thresholds: dict[str, Any], *, replay: bool = False)
                 scraper_w=plant.scraper_power_w,
             )
         if violation and first_violation is None:
-            first_violation = {"check": violation, "sample": sample}
+            first_violation = {"check": violation, "sample": dict(sample)}
+            if not replay:
+                break
         if replay:
             trace.append(sample)
 
@@ -142,6 +181,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(f"--replay case ID must be between 1 and {len(CASES)}")
 
     thresholds = _load_hil_thresholds(repo_root_from_module())
+    relay_deadline_ms, _, residual_limit_v, _ = _validated_d02_thresholds(thresholds)
     report: dict[str, Any] = {
         "schema": SCHEMA,
         "status_boundary": dict(REQUIRED_STATUS_BOUNDARY),
@@ -152,8 +192,8 @@ def main(argv: list[str] | None = None) -> int:
         "duration_ms": DURATION_MS,
         "occupancy_start_ms": OCCUPANCY_START_MS,
         "occupancy_end_ms": OCCUPANCY_END_MS,
-        "sto_drop_limit_ms": thresholds["d02_sto_drop_limit_ms"],
-        "dom_act_residual_limit_v": thresholds["d02_dom_act_residual_max_v"],
+        "sto_drop_limit_ms": relay_deadline_ms,
+        "dom_act_residual_limit_v": residual_limit_v,
     }
     if args.sweep:
         first_failed_case = None

@@ -244,7 +244,7 @@ All Wave 18–19 checks evaluate static CAD solids and deterministic 1 ms plant 
 
 ## D02 compound-fault simulation (Wave 21)
 
-Run the optional D02 [timing sweep](src/dog_machines/d02_hil_sweep.py) to check 2,610 combinations of a welded occupancy contact, a one-tick occupancy bounce, an apron/E-stop pulse, and a brief loss of mains. The model holds wash and belt commands on throughout. Cases exercise whether the actuator rail drops on time, whether wash and scraper power and belt acceleration stay off after isolation, and whether the cross-fault latch holds through power restoration and occupancy release.
+Run the optional D02 [timing sweep](src/dog_machines/d02_hil_sweep.py) to check 2,610 combinations of a welded occupancy contact, a one-tick occupancy bounce, an apron/E-stop pulse, and a brief loss of mains. The model holds wash and belt commands on throughout. Cases exercise whether the actuator rail drops on time, whether wash and scraper power stay off and the belt brakes without restarting after isolation, and whether the cross-fault latch holds through power restoration and occupancy release.
 
 ```bash
 PYTHONPATH=src python3 -m dog_machines.d02_hil_sweep --sweep
