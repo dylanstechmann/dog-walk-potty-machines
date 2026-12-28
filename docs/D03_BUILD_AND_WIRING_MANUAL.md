@@ -5,7 +5,7 @@
 > **Safety Warning:** QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and wall-stud French-cleat anchors carry structural load—both require qualified review before energization or loading. All deck/dock circuits run strictly at <= 24 V DC SELV.
 
 - **Power Architecture:** `120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 8 A (192 W) SELV + Dual-Channel OCC1/STOW1 Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1`
-- **Electrical Wires:** **`22`** · **Mechanical Linkages:** **`4`** · **Assembly Stages:** **`7`**
+- **Electrical Wires:** **`26`** · **Mechanical Linkages:** **`4`** · **Assembly Stages:** **`7`**
 - **Printable Qualification Runbook:** [`D03_SHOP_CHECKLIST.md`](D03_SHOP_CHECKLIST.md)
 
 ![D03 Harness & Linkage Diagram](manuals/d03_harness_diagram.svg)
@@ -15,13 +15,13 @@
 | Block | Domain | Voltage Rating | Color Code | Terminals |
 |---|---|---|---|---|
 | **TB1** | `DOM-SUPPLY` | 120 V AC GFCI-protected upstream only -> F1 5 A DIN fuse holder -> IEC Class II 192 W PSU | Gray / Barriered AC Cover | `TB1:1` (AC-L (via F1 5 A DIN fuse holder)), `TB1:2` (AC-N (return to GFCI cord)) |
-| **TB2** | `DOM-SUPPLY` | 24 V DC SELV (UL 62368-1 ES1, 8 A / 192 W max) + isolated < 100 VA UL Class 2 / LPS 5 V buck | Amber (+24 V) / Blue (0 V Star-Point) / Slate (5 V LPS) | `TB2:1` (+24 V Main Power Bus (via F2 10 A DIN fuse)), `TB2:2` (0 V SELV Star-Point Bus (16 AWG trunk from TB4:0V bar)), `TB2:3` (+24 V KSAFE1 Relay Coil Supply A1 (via F5 1 A DIN fuse)), `TB2:4` (0 V KSAFE1 Relay Coil Return A2), `TB2:5` (+24 V Continuous 40 CFM Carbon Tower Blower (via F3 3 A DIN fuse)), `TB2:6` (0 V Continuous Blower Return), `TB2:7` (+24 V -> 5 V UL Class 2 / LPS Buck Supply In (via F4 0.5 A)), `TB2:8` (0 V Isolated 5 V LPS Buck Return), `TB2:9` (Isolated Optocoupled MCU1 -> GATE_M EN_PWM Signal Pair (non-safety)) |
-| **TB3** | `DOM-STO` | 24 V DC cross-fault monitored dual-channel NC safety loop (strictly isolated from MCU1) | Crimson / Safety Red | `TB3:1` (STO Ch1 Pulse Out (KSAFE1:S11 -> OCC1:CH1_NC_IN)), `TB3:2` (STO Ch1 Mid-Series (OCC1:CH1_NC_OUT -> STOW1:CH1_NC_IN)), `TB3:3` (STO Ch1 Monitor Return (STOW1:CH1_NC_OUT -> KSAFE1:S12)), `TB3:4` (STO Ch2 Pulse Out (KSAFE1:S21 -> OCC1:CH2_NC_IN)), `TB3:5` (STO Ch2 Mid-Series (OCC1:CH2_NC_OUT -> STOW1:CH2_NC_IN)), `TB3:6` (STO Ch2 Monitor Return (STOW1:CH2_NC_OUT -> KSAFE1:S22)) |
+| **TB2** | `DOM-SUPPLY` | 24 V DC SELV (UL 62368-1 ES1, 8 A / 192 W max) + isolated < 100 VA UL Class 2 / LPS 5 V buck | Amber (+24 V) / Blue (0 V Star-Point) / Slate (5 V LPS) | `TB2:1` (+24 V Main Power Bus (via F2 10 A DIN fuse)), `TB2:2` (0 V SELV Star-Point Bus (16 AWG trunk from TB4:0V bar)), `TB2:3` (+24 V KSAFE1 Relay Coil Supply A1 (via F5 1 A DIN fuse)), `TB2:4` (0 V KSAFE1 Relay Coil Return A2), `TB2:5` (+24 V Continuous 40 CFM Carbon Tower Blower (via F3 3 A DIN fuse)), `TB2:6` (0 V Continuous Blower Return), `TB2:7` (+24 V -> 5 V UL Class 2 / LPS Buck Supply In (via F4 0.5 A)), `TB2:8` (0 V Isolated 5 V LPS Buck Return), `TB2:9` (Isolated Optocoupled MCU1 -> GATE_M EN_PWM Signal Pair (non-safety)), `TB2:10` (KCMD1 Coil Supply, On While Any MCU1 Command Is On), `TB2:11` (KCMD1 Coil Return) |
+| **TB3** | `DOM-STO` | 24 V DC cross-fault monitored dual-channel NC safety loop (strictly isolated from MCU1) | Crimson / Safety Red | `TB3:1` (STO Ch1 Pulse Out (KSAFE1:S11 -> OCC1:CH1_NC_IN)), `TB3:2` (STO Ch1 Mid-Series (OCC1:CH1_NC_OUT -> STOW1:CH1_NC_IN)), `TB3:3` (STO Ch1 Monitor Return (STOW1:CH1_NC_OUT -> KSAFE1:S12)), `TB3:4` (STO Ch2 Pulse Out (KSAFE1:S21 -> OCC1:CH2_NC_IN)), `TB3:5` (STO Ch2 Mid-Series (OCC1:CH2_NC_OUT -> STOW1:CH2_NC_IN)), `TB3:6` (STO Ch2 Monitor Return (STOW1:CH2_NC_OUT -> KSAFE1:S22)), `TB3:7` (KSAFE1 Start Loop Out (KSAFE1:Y1 -> KCMD1:11 NC)), `TB3:8` (KSAFE1 Start Loop Return (KCMD1:12 -> KSAFE1:Y2)) |
 | **TB4** | `DOM-ACT` | 24 V DC SELV switched upstream by KSAFE1 NO contacts (0 V when OCC1 or STOW1 opens) | Sky Blue (+24 V Switched) / Crimson (TFUSE1) / Dark Blue (0 V Bridged) | `TB4:1` (Switched Rotary Gate +24 V (via F6 5 A DIN fuse)), `TB4:2` (Rotary Gate 0 V Return (bridged to TB4 0 V comb bar)), `TB4:3` (Switched Mist-Rinse Feed Upstream of TFUSE1 ONLY (via F7 8 A DIN fuse)), `TB4:4` (Thermal-Gated Mist-Rinse Supply Strictly Downstream of TFUSE1:OUT), `TB4:5` (Mist-Rinse Heater/Valve 0 V Return (bridged to TB4 0 V comb bar)) |
 
-## 2. Point-to-Point Wiring Harness Schedule (`W-D03-01`–`W-D03-22`)
+## 2. Point-to-Point Wiring Harness Schedule (`W-D03-01`–`W-D03-26`)
 
-Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity >=` upstream branch fuse**, zero `MCU1` contact with `KSAFE1`/`TB3`, and `MIST_V` strictly downstream of `TFUSE1`.
+Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity >=` upstream branch fuse**, zero `MCU1` contact with a safety relay or `TB3`, and `MIST_V` strictly downstream of `TFUSE1`.
 
 | Wire ID | Net ID | From | Via | To | AWG (Ampacity) | Max I / Fuse | Color & Termination | Routing Note |
 |---|---|---|---|---|---|---:|---|---|
@@ -47,6 +47,10 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 | `W-D03-20` | `NET-D03-CMD` | `PSU1:+24V` | `TB2:7` | `MCU1:5V_BUCK_IN` | `22 AWG` (`5.0 A`) | `0.25 A` / `F4 0.5 A` | Gray (+24V->5V LPS Buck) · Bootlace ferrule | Isolated < 100 VA UL Class 2 / LPS buck feed powering non-safety MCU1 |
 | `W-D03-21` | `NET-D03-CMD` | `MCU1:5V_BUCK_0V` | `TB2:8` | `PSU1:0V` | `22 AWG` (`5.0 A`) | `0.25 A` / `F4 0.5 A` | Gray/Black (0 V LPS Buck) · Bootlace ferrule | Isolated 5 V LPS buck return |
 | `W-D03-22` | `NET-D03-CMD` | `MCU1:OPTO_TX` | `TB2:9` | `GATE_M:EN_PWM` | `22 AWG` (`5.0 A`) | `0.05 A` / `F4 0.5 A` | Violet/White (Opto Non-Safety) · Shielded twisted pair + ferrule | Optocoupled non-safety phase enable to GATE_M; zero KSAFE1/TB3 access |
+| `W-D03-23` | `NET-D03-SENSE` | `MCU1:CMD_ANY` | `TB2:10` | `KCMD1:A1` | `22 AWG` (`5.0 A`) | `0.05 A` / `F4 0.5 A` | Slate/Yellow (Command Sense) · Shielded twisted pair + ferrule | Diode-OR of every MCU1 command output, taken after the drivers |
+| `W-D03-24` | `NET-D03-SENSE` | `KCMD1:A2` | `TB2:11` | `MCU1:CMD_0V` | `22 AWG` (`5.0 A`) | `0.05 A` / `F4 0.5 A` | Slate/Blue (Command Sense 0 V) · Shielded twisted pair + ferrule | The KCMD1 coil stays isolated from its contacts on TB3 |
+| `W-D03-25` | `NET-D03-INH1` | `KSAFE1:Y1` | `TB3:7` | `KCMD1:11` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Pink (KSAFE1 Start Loop) · Bootlace ferrule + IP67 M8 | KCMD1 opens this start loop while any command is on |
+| `W-D03-26` | `NET-D03-INH1` | `KCMD1:12` | `TB3:8` | `KSAFE1:Y2` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Pink/White (KSAFE1 Start Loop Ret) · Bootlace ferrule + IP67 M8 | KSAFE1 can close only while this loop is closed. Opening it later does not trip KSAFE1 |
 
 ## 3. Mechanical Linkage & Preload Schedule
 
@@ -66,6 +70,7 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 | **PPG-D03-03** | Dual-Channel OCC1 + STOW1 Series STO Continuity & Unlatch Break Check | Multimeter continuity across TB3:1-3 (Ch1) and TB3:4-6 (Ch2) | Verify < 1 Ohm closed when unloaded & floor-latched; verify OL (open) on BOTH channels when 5.0 kg ballast sits on deck OR deck lifts 10 mm. | Both Ch1 & Ch2 open independently on OCC1 load and STOW1 lift; zero wire continuity to MCU1. |
 | **PPG-D03-04** | Isolated TB4:3/4 40 C Mechanical TFUSE1 Series Proof | Multimeter continuity across TB4:3 -> TFUSE1 -> TB4:4 -> MIST_V:+24V | Disconnect TFUSE1:OUT spade and verify infinite resistance (OL) between TB4:3 and TB4:4/MIST_V:+24V (zero bypass jumper). | Removing TFUSE1 completely isolates MIST_V heater/valve supply. |
 | **PPG-D03-05** | Fuse Rating & Polarity Pre-Energization Audit | Visual inspection + multimeter ohm check across TB2/TB4 | Verify F1=5A, F2=10A, F3=3A, F4=0.5A, F5=1A, F6=5A, F7=8A seated and > 100 Ohm between +24 V and 0 V rails. | All 7 branch fuses match schedule and zero dead-short on +24 V SELV or DOM-ACT buses. |
+| **PPG-D03-06** | Command-Block Contact (Power OFF) | Multimeter continuity at TB2 and TB3 | Read the KCMD1 contacts at TB3:7-8, then its coil at TB2:10-11 against TB3. | The KCMD1 contacts are closed (< 1.0 Ohm) and isolated from the coil (> 1 MOhm). |
 
 ## 5. Step-by-Step Assembly Sequence (7 Stages)
 
@@ -120,15 +125,15 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 2. Fasten both 6 mm polycarbonate telescoping side splash wings (d03_telescoping_splash_wing.dxf) with EPDM sealing washers using FJ-D03-05 at 2.8 N*m.
 3. Fold deck smoothly to +88 deg stowed position and verify splash wings retract cleanly behind the upright deck (X=-350..-128 mm) without pinching hinge cables or hitting struts.
 
-### Stage 6 (`STG-D03-06`): Upper Cabinet IP54 DIN Rail (TB1-TB4), 192 W SELV PSU & 22-Wire Harness
+### Stage 6 (`STG-D03-06`): Upper Cabinet IP54 DIN Rail (TB1-TB4), 192 W SELV PSU & 26-Wire Harness
 
-1. Mount IP54 electrical sub-bay in upper wall cabinet above the mist-rinse splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), 192 W IEC Class II PSU, and KSAFE1.
-2. Terminate all 22 UL 1015/2464 wires (W-D03-01..W-D03-22) with ferrules and perform 20 N tug tests, keeping TB3 dual-channel OCC1->STOW1 STO isolated from MCU1 (TB2:7..9) and TFUSE1 isolated across TB4:3/4.
+1. Mount IP54 electrical sub-bay in upper wall cabinet above the mist-rinse splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), 192 W IEC Class II PSU, KSAFE1 and KCMD1.
+2. Terminate all 26 UL 1015/2464 wires (W-D03-01..W-D03-26) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7..11) and TFUSE1 isolated across TB4:3/4.
 3. Route hinge STOW1 flex loop (W-D03-10/13) with generous bend radius (> 8x cable OD) clear of the Ø12 mm pivot shaft pinch zone.
 
-### Stage 7 (`STG-D03-07`): Pre-Power Multimeter Gates (PPG-D03-01..05) & Unmanned CTP-01..CTP-06
+### Stage 7 (`STG-D03-07`): Pre-Power Multimeter Gates (PPG-D03-01..06) & Unmanned CTP-01..CTP-06
 
-1. With AC cord unplugged, pass all 5 Pre-Power Safety Gates (PPG-D03-01 through PPG-D03-05) including 16 in wall-stud anchor verification.
+1. With AC cord unplugged, pass all 6 Pre-Power Safety Gates (PPG-D03-01 through PPG-D03-06) including 16 in wall-stud anchor verification.
 2. Energize via GFCI outlet only after qualified owner review; verify 24.0 V on TB2 and 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR deck unlatches.
 3. Execute unmanned CTP-01 through CTP-06 using docs/D03_SHOP_CHECKLIST.md (strictly <= 26 kg small/medium envelope, 39.0 kg proof load, zero live dogs).
 

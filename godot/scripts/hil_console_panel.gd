@@ -1,7 +1,7 @@
 class_name HILConsolePanel
 extends Control
 ## Native vector _draw() multi-channel oscilloscope plotting deterministic 1 ms safety HIL
-## scenarios (HIL-01..HIL-22) from catalog.json with threshold limit lines, fault-onset marker,
+## scenarios (HIL-01..HIL-26) from catalog.json with threshold limit lines, fault-onset marker,
 ## live scrubbed playhead, and interpolated hardware-state readout.
 
 var scenario: Dictionary = {}
@@ -120,7 +120,7 @@ func _draw() -> void:
 		var ox_px: float = pad_l + clampf((onset_x - x_min) / x_span, 0.0, 1.0) * plot_w
 		draw_line(Vector2(ox_px, pad_t), Vector2(ox_px, pad_t + plot_h), Color(0.96, 0.26, 0.28, 0.65), 1.4)
 
-	# Semantic event jump tick marks along the top plot rail (all 22 scenarios)
+	# Semantic event jump tick marks along the top plot rail (all scenarios)
 	var events: Dictionary = scenario.get("events", {})
 	for ev_label in events.keys():
 		var ev_x: float = float(events[ev_label])

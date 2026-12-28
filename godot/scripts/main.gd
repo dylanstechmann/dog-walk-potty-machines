@@ -58,9 +58,7 @@ var _camera_rig: CameraRigScript
 var _hud: HUDControllerScript
 var _stage: Node3D
 var _has_saved_live_cycle: bool = false
-var _saved_auto_cycle: bool = true
-var _saved_phase: String = "WALK"
-var _saved_faults: Dictionary = {}
+var _saved_cycle: Dictionary = {}
 var _saved_hil_machine_id: String = ""
 var _hil_bound_scenario_id: String = ""
 
@@ -132,6 +130,10 @@ func _connect_hud() -> void:
 	)
 	_hud.fault_toggled.connect(func(fkey: String, on: bool):
 		_cycle.set_fault(fkey, on)
+		_sync_hud()
+	)
+	_hud.reset_pressed.connect(func():
+		_cycle.press_reset()
 		_sync_hud()
 	)
 	_hud.showroom_toggled.connect(func(on: bool): set_showroom_mode(on))
@@ -268,12 +270,11 @@ func _is_static_mode() -> bool:
 func _enter_static_cycle_pause() -> void:
 	if not _has_saved_live_cycle:
 		_has_saved_live_cycle = true
-		_saved_auto_cycle = _cycle.auto_cycle
-		_saved_phase = _cycle.phase
-		_saved_faults = _cycle.faults.duplicate()
+		_saved_cycle = _cycle.save_state()
 	_cycle.set_auto_cycle(false)
 	for fkey in _cycle.faults.keys():
 		_cycle.set_fault(fkey, false)
+	_cycle.press_reset()
 	_cycle.request_phase("IDLE")
 	_cycle.dog_present = false
 
@@ -282,13 +283,7 @@ func _restore_live_cycle_if_needed() -> void:
 	if _is_static_mode() or not _has_saved_live_cycle:
 		return
 	_has_saved_live_cycle = false
-	for fkey in _saved_faults.keys():
-		_cycle.set_fault(fkey, bool(_saved_faults[fkey]))
-	var target_phase: String = _saved_phase
-	if target_phase.is_empty() or target_phase == "FAULT_STOP":
-		target_phase = "WALK" if _saved_auto_cycle else "IDLE"
-	_cycle.request_phase(target_phase)
-	_cycle.set_auto_cycle(_saved_auto_cycle)
+	_cycle.restore_state(_saved_cycle)
 
 
 func _clear_all_build_guide_rigs() -> void:
@@ -899,7 +894,8 @@ func _sync_hud() -> void:
 		hil_scenario_index,
 		_hil_scenarios.size(),
 		hil_playing,
-		hil_progress
+		hil_progress,
+		_cycle.has_walk_key
 	)
 	_sync_inspector_hud()
 	_hud.update_state(
@@ -1015,6 +1011,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				set_deck_folded(not deck_folded, false)
 		KEY_R:
 			_reset_camera(false)
+		KEY_S:
+			if not _is_static_mode():
+				_cycle.press_reset()
+				_sync_hud()
 
 
 func _process(dt: float) -> void:
@@ -1028,7 +1028,10 @@ func _process(dt: float) -> void:
 		_sync_hud()
 		return
 	if not static_mode:
+		var was_auto: bool = _cycle.auto_cycle
 		_cycle.step(dt)
+		if _cycle.auto_cycle != was_auto:
+			_sync_hud()
 	if showroom_mode:
 		for rig in _rigs.values():
 			(rig as MachineRigScript).apply_cycle_state(_cycle, dt)

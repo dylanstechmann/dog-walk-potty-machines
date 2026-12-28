@@ -17,9 +17,9 @@
   },
   "hardware_status": "unmeasured",
   "bench_measurements": [],
-  "scenario_count": 22,
-  "passed_count": 22,
-  "overall_simulation_verdict": "ALL_22_SIMULATED_PASS",
+  "scenario_count": 26,
+  "passed_count": 26,
+  "overall_simulation_verdict": "ALL_26_SIMULATED_PASS",
   "scenarios": [
     {
       "scenario_id": "HIL-01",
@@ -257,7 +257,7 @@
       "ctp_ref": "CTP-02 / CTP-03",
       "title": "PAW1 Apron / E-Stop Trip During 0.45 m/s Wash Index",
       "fault_injected": "PAW1 dual-NC apron/E-stop opens at t=20 ms while belt indexes at 0.45 m/s",
-      "expected_safe_behavior": "Both S11-S12 & S21-S22 open (complementing CTP-02 gauge); KSAFE1 drops and 8.0 Nm SPR_BRK halts belt <= 50.0 mm",
+      "expected_safe_behavior": "Both KEST1 channels open (complementing CTP-02 gauge); KEST1 drops and 8.0 Nm SPR_BRK halts belt <= 50.0 mm",
       "measured_sim_metrics": {
         "sto_stopping_distance_mm": 15.94,
         "final_belt_speed_mps": 0.0,
@@ -534,7 +534,7 @@
       "fmea_ref": "FMEA-D02-03",
       "ctp_ref": "CTP-03",
       "title": "Sudden 120 V AC Mains Plug Pull (0.45 m/s Wash Index & 1.8 m/s Mid-Trot)",
-      "fault_injected": "AC mains lost at t=20 ms during both 0.45 m/s wash index (CTP-03) and max 1.80 m/s trot",
+      "fault_injected": "AC mains lost at t=20 ms during both 0.45 m/s wash index (CTP-03) and max 1.80 m/s trot with a dog on the deck and the walk key in",
       "expected_safe_behavior": "PSU1 & DOM-ACT collapse to 0 V, SPR_BRK stops wash index <= 50.0 mm and max trot <= 251.4 mm smoothly",
       "measured_sim_metrics": {
         "wash_index_stopping_distance_mm": 10.54,
@@ -3938,6 +3938,7 @@
         {
           "t_ms": 0,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 24,
           "mac_v": 24,
           "rinse_v": 24,
@@ -3946,6 +3947,7 @@
         {
           "t_ms": 5,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 24,
           "mac_v": 24,
           "rinse_v": 24,
@@ -3954,6 +3956,7 @@
         {
           "t_ms": 10,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 24,
           "mac_v": 24,
           "rinse_v": 24,
@@ -3962,6 +3965,7 @@
         {
           "t_ms": 15,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 24,
           "mac_v": 24,
           "rinse_v": 24,
@@ -3970,6 +3974,7 @@
         {
           "t_ms": 19,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 24,
           "mac_v": 24,
           "rinse_v": 24,
@@ -3978,6 +3983,7 @@
         {
           "t_ms": 20,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 24,
           "mac_v": 24,
           "rinse_v": 24,
@@ -3986,6 +3992,7 @@
         {
           "t_ms": 25,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 24,
           "mac_v": 24,
           "rinse_v": 24,
@@ -3994,6 +4001,7 @@
         {
           "t_ms": 30,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 24,
           "mac_v": 24,
           "rinse_v": 24,
@@ -4002,6 +4010,7 @@
         {
           "t_ms": 33,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 24,
           "mac_v": 24,
           "rinse_v": 24,
@@ -4010,6 +4019,7 @@
         {
           "t_ms": 34,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4018,6 +4028,7 @@
         {
           "t_ms": 35,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4026,6 +4037,7 @@
         {
           "t_ms": 40,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4034,6 +4046,7 @@
         {
           "t_ms": 45,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4042,6 +4055,7 @@
         {
           "t_ms": 50,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4050,6 +4064,7 @@
         {
           "t_ms": 55,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4058,6 +4073,7 @@
         {
           "t_ms": 60,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4066,6 +4082,7 @@
         {
           "t_ms": 65,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4074,6 +4091,7 @@
         {
           "t_ms": 70,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4082,6 +4100,7 @@
         {
           "t_ms": 75,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4090,6 +4109,7 @@
         {
           "t_ms": 80,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4098,6 +4118,7 @@
         {
           "t_ms": 85,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4106,6 +4127,7 @@
         {
           "t_ms": 90,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4114,6 +4136,7 @@
         {
           "t_ms": 95,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4122,6 +4145,7 @@
         {
           "t_ms": 100,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4130,6 +4154,7 @@
         {
           "t_ms": 105,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4138,6 +4163,7 @@
         {
           "t_ms": 110,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4146,6 +4172,7 @@
         {
           "t_ms": 115,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4154,6 +4181,7 @@
         {
           "t_ms": 120,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4162,6 +4190,7 @@
         {
           "t_ms": 125,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4170,6 +4199,7 @@
         {
           "t_ms": 130,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4178,6 +4208,7 @@
         {
           "t_ms": 135,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4186,6 +4217,7 @@
         {
           "t_ms": 140,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4194,6 +4226,7 @@
         {
           "t_ms": 145,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4202,6 +4235,7 @@
         {
           "t_ms": 150,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4210,6 +4244,7 @@
         {
           "t_ms": 155,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4218,6 +4253,7 @@
         {
           "t_ms": 160,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4226,6 +4262,7 @@
         {
           "t_ms": 165,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4234,6 +4271,7 @@
         {
           "t_ms": 170,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4242,6 +4280,7 @@
         {
           "t_ms": 175,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4250,6 +4289,7 @@
         {
           "t_ms": 180,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4258,6 +4298,7 @@
         {
           "t_ms": 185,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4266,6 +4307,7 @@
         {
           "t_ms": 190,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4274,6 +4316,7 @@
         {
           "t_ms": 195,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4282,6 +4325,7 @@
         {
           "t_ms": 200,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "mac_v": 0,
           "rinse_v": 0,
@@ -4297,325 +4341,505 @@
       "fmea_ref": "FMEA-D06-02",
       "ctp_ref": "CTP-02",
       "title": "D06 \u00b7 Conveyor pull cord",
-      "fault_injected": "The exit cord trips PULL1 for 40 ms with the conveyor drive enabled.",
-      "expected_safe_behavior": "KSAFE1 cuts CONV_M and stays open after release. Belt coast is outside this model.",
+      "fault_injected": "The exit cord trips PULL1 for 40 ms while the conveyor walks a dog.",
+      "expected_safe_behavior": "KEST1 cuts CONV_M and stays open after the cord is released. Belt coast is outside this model.",
       "measured_sim_metrics": {
         "sto_drop_time_ms": 14,
-        "post_drop_ksafe_v": 0
+        "post_drop_kwalk_v": 0
       },
       "trace_samples": [
         {
           "t_ms": 0,
+          "occ_trip": 1,
           "pull_trip": 0,
-          "ksafe_v": 24,
+          "walk_key": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
           "conv_v": 48,
           "fan_on": 1
         },
         {
           "t_ms": 5,
+          "occ_trip": 1,
           "pull_trip": 0,
-          "ksafe_v": 24,
+          "walk_key": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
           "conv_v": 48,
           "fan_on": 1
         },
         {
           "t_ms": 10,
+          "occ_trip": 1,
           "pull_trip": 0,
-          "ksafe_v": 24,
+          "walk_key": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
           "conv_v": 48,
           "fan_on": 1
         },
         {
           "t_ms": 15,
+          "occ_trip": 1,
           "pull_trip": 0,
-          "ksafe_v": 24,
+          "walk_key": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
           "conv_v": 48,
           "fan_on": 1
         },
         {
           "t_ms": 19,
+          "occ_trip": 1,
           "pull_trip": 0,
-          "ksafe_v": 24,
+          "walk_key": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
           "conv_v": 48,
           "fan_on": 1
         },
         {
           "t_ms": 20,
+          "occ_trip": 1,
           "pull_trip": 1,
-          "ksafe_v": 24,
+          "walk_key": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
           "conv_v": 48,
           "fan_on": 1
         },
         {
           "t_ms": 25,
+          "occ_trip": 1,
           "pull_trip": 1,
-          "ksafe_v": 24,
+          "walk_key": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
           "conv_v": 48,
           "fan_on": 1
         },
         {
           "t_ms": 30,
+          "occ_trip": 1,
           "pull_trip": 1,
-          "ksafe_v": 24,
+          "walk_key": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
           "conv_v": 48,
           "fan_on": 1
         },
         {
           "t_ms": 33,
+          "occ_trip": 1,
           "pull_trip": 1,
-          "ksafe_v": 24,
+          "walk_key": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
           "conv_v": 48,
           "fan_on": 1
         },
         {
           "t_ms": 34,
+          "occ_trip": 1,
           "pull_trip": 1,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 35,
+          "occ_trip": 1,
           "pull_trip": 1,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 40,
+          "occ_trip": 1,
           "pull_trip": 1,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 45,
+          "occ_trip": 1,
           "pull_trip": 1,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 50,
+          "occ_trip": 1,
           "pull_trip": 1,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 55,
+          "occ_trip": 1,
           "pull_trip": 1,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 59,
+          "occ_trip": 1,
           "pull_trip": 1,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 60,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 65,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 70,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 75,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 80,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 85,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 90,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 95,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 100,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 105,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 110,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 115,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 120,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 125,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 130,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 135,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 140,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 145,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 150,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 155,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 160,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 165,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 170,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 175,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 180,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 185,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 190,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 195,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         },
         {
           "t_ms": 200,
+          "occ_trip": 1,
           "pull_trip": 0,
+          "walk_key": 1,
+          "kest_v": 0,
           "ksafe_v": 0,
+          "kwalk_v": 0,
           "conv_v": 0,
           "fan_on": 1
         }
@@ -4640,6 +4864,7 @@
       "trace_samples": [
         {
           "t_ms": 0,
+          "kest_v": 24,
           "ksafe_v": 24,
           "hood_v": 24,
           "fan_on": 1,
@@ -4647,6 +4872,7 @@
         },
         {
           "t_ms": 5,
+          "kest_v": 24,
           "ksafe_v": 24,
           "hood_v": 24,
           "fan_on": 1,
@@ -4654,6 +4880,7 @@
         },
         {
           "t_ms": 10,
+          "kest_v": 24,
           "ksafe_v": 24,
           "hood_v": 24,
           "fan_on": 1,
@@ -4661,6 +4888,7 @@
         },
         {
           "t_ms": 15,
+          "kest_v": 24,
           "ksafe_v": 24,
           "hood_v": 24,
           "fan_on": 1,
@@ -4668,6 +4896,7 @@
         },
         {
           "t_ms": 19,
+          "kest_v": 24,
           "ksafe_v": 24,
           "hood_v": 24,
           "fan_on": 1,
@@ -4675,6 +4904,7 @@
         },
         {
           "t_ms": 20,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4682,6 +4912,7 @@
         },
         {
           "t_ms": 25,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4689,6 +4920,7 @@
         },
         {
           "t_ms": 30,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4696,6 +4928,7 @@
         },
         {
           "t_ms": 35,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4703,6 +4936,7 @@
         },
         {
           "t_ms": 40,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4710,6 +4944,7 @@
         },
         {
           "t_ms": 45,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4717,6 +4952,7 @@
         },
         {
           "t_ms": 50,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4724,6 +4960,7 @@
         },
         {
           "t_ms": 55,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4731,6 +4968,7 @@
         },
         {
           "t_ms": 60,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4738,6 +4976,7 @@
         },
         {
           "t_ms": 65,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4745,6 +4984,7 @@
         },
         {
           "t_ms": 70,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4752,6 +4992,7 @@
         },
         {
           "t_ms": 75,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4759,6 +5000,7 @@
         },
         {
           "t_ms": 80,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4766,6 +5008,7 @@
         },
         {
           "t_ms": 85,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4773,6 +5016,7 @@
         },
         {
           "t_ms": 90,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4780,6 +5024,7 @@
         },
         {
           "t_ms": 95,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4787,6 +5032,7 @@
         },
         {
           "t_ms": 100,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4794,6 +5040,7 @@
         },
         {
           "t_ms": 105,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4801,6 +5048,7 @@
         },
         {
           "t_ms": 110,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4808,6 +5056,7 @@
         },
         {
           "t_ms": 115,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4815,6 +5064,7 @@
         },
         {
           "t_ms": 120,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4822,6 +5072,7 @@
         },
         {
           "t_ms": 125,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4829,6 +5080,7 @@
         },
         {
           "t_ms": 130,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4836,6 +5088,7 @@
         },
         {
           "t_ms": 135,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4843,6 +5096,7 @@
         },
         {
           "t_ms": 139,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4850,6 +5104,7 @@
         },
         {
           "t_ms": 140,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4857,6 +5112,7 @@
         },
         {
           "t_ms": 145,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4864,6 +5120,7 @@
         },
         {
           "t_ms": 150,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4871,6 +5128,7 @@
         },
         {
           "t_ms": 155,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4878,6 +5136,7 @@
         },
         {
           "t_ms": 160,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4885,6 +5144,7 @@
         },
         {
           "t_ms": 165,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4892,6 +5152,7 @@
         },
         {
           "t_ms": 170,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4899,6 +5160,7 @@
         },
         {
           "t_ms": 175,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4906,6 +5168,7 @@
         },
         {
           "t_ms": 180,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4913,6 +5176,7 @@
         },
         {
           "t_ms": 185,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4920,6 +5184,7 @@
         },
         {
           "t_ms": 190,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4927,6 +5192,7 @@
         },
         {
           "t_ms": 195,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4934,6 +5200,7 @@
         },
         {
           "t_ms": 200,
+          "kest_v": 0,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 0,
@@ -4959,6 +5226,7 @@
       "trace_samples": [
         {
           "t_ms": 0,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -4967,6 +5235,7 @@
         },
         {
           "t_ms": 19,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -4975,6 +5244,7 @@
         },
         {
           "t_ms": 20,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -4983,6 +5253,7 @@
         },
         {
           "t_ms": 40,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -4991,6 +5262,7 @@
         },
         {
           "t_ms": 60,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -4999,6 +5271,7 @@
         },
         {
           "t_ms": 80,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5007,6 +5280,7 @@
         },
         {
           "t_ms": 100,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5015,6 +5289,7 @@
         },
         {
           "t_ms": 120,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5023,6 +5298,7 @@
         },
         {
           "t_ms": 140,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5031,6 +5307,7 @@
         },
         {
           "t_ms": 160,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5039,6 +5316,7 @@
         },
         {
           "t_ms": 180,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5047,6 +5325,7 @@
         },
         {
           "t_ms": 200,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5055,6 +5334,7 @@
         },
         {
           "t_ms": 220,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5063,6 +5343,7 @@
         },
         {
           "t_ms": 240,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5071,6 +5352,7 @@
         },
         {
           "t_ms": 260,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5079,6 +5361,7 @@
         },
         {
           "t_ms": 280,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5087,6 +5370,7 @@
         },
         {
           "t_ms": 300,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5095,6 +5379,7 @@
         },
         {
           "t_ms": 320,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5103,6 +5388,7 @@
         },
         {
           "t_ms": 340,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5111,6 +5397,7 @@
         },
         {
           "t_ms": 360,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5119,6 +5406,7 @@
         },
         {
           "t_ms": 380,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5127,6 +5415,7 @@
         },
         {
           "t_ms": 400,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5135,6 +5424,7 @@
         },
         {
           "t_ms": 420,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5143,6 +5433,7 @@
         },
         {
           "t_ms": 440,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5151,6 +5442,7 @@
         },
         {
           "t_ms": 460,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5159,6 +5451,7 @@
         },
         {
           "t_ms": 480,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5167,6 +5460,7 @@
         },
         {
           "t_ms": 500,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5175,6 +5469,7 @@
         },
         {
           "t_ms": 520,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5183,6 +5478,7 @@
         },
         {
           "t_ms": 540,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5191,6 +5487,7 @@
         },
         {
           "t_ms": 560,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5199,6 +5496,7 @@
         },
         {
           "t_ms": 580,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5207,6 +5505,7 @@
         },
         {
           "t_ms": 600,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5215,6 +5514,7 @@
         },
         {
           "t_ms": 620,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5223,6 +5523,7 @@
         },
         {
           "t_ms": 640,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5231,6 +5532,7 @@
         },
         {
           "t_ms": 660,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5239,6 +5541,7 @@
         },
         {
           "t_ms": 680,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5247,6 +5550,7 @@
         },
         {
           "t_ms": 700,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5255,6 +5559,7 @@
         },
         {
           "t_ms": 720,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5263,6 +5568,7 @@
         },
         {
           "t_ms": 739,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 24,
           "fan_on": 1,
@@ -5271,6 +5577,7 @@
         },
         {
           "t_ms": 740,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 0,
           "fan_on": 1,
@@ -5279,6 +5586,7 @@
         },
         {
           "t_ms": 760,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 0,
           "fan_on": 1,
@@ -5287,6 +5595,7 @@
         },
         {
           "t_ms": 780,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 0,
           "fan_on": 1,
@@ -5295,6 +5604,7 @@
         },
         {
           "t_ms": 800,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 0,
           "fan_on": 1,
@@ -5303,6 +5613,7 @@
         },
         {
           "t_ms": 820,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 0,
           "fan_on": 1,
@@ -5311,6 +5622,7 @@
         },
         {
           "t_ms": 840,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 0,
           "fan_on": 1,
@@ -5319,6 +5631,7 @@
         },
         {
           "t_ms": 860,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 0,
           "fan_on": 1,
@@ -5327,6 +5640,7 @@
         },
         {
           "t_ms": 880,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 0,
           "fan_on": 1,
@@ -5335,6 +5649,7 @@
         },
         {
           "t_ms": 900,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 0,
           "fan_on": 1,
@@ -5343,6 +5658,7 @@
         },
         {
           "t_ms": 920,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 0,
           "fan_on": 1,
@@ -5351,6 +5667,7 @@
         },
         {
           "t_ms": 940,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 0,
           "fan_on": 1,
@@ -5359,6 +5676,7 @@
         },
         {
           "t_ms": 960,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 0,
           "fan_on": 1,
@@ -5367,6 +5685,7 @@
         },
         {
           "t_ms": 980,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 0,
           "fan_on": 1,
@@ -5375,6 +5694,7 @@
         },
         {
           "t_ms": 1000,
+          "kest_v": 24,
           "ksafe_v": 24,
           "rinse_v": 0,
           "fan_on": 1,
@@ -5403,6 +5723,7 @@
         {
           "t_ms": 0,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 24,
           "hood_v": 24,
           "fan_on": 1,
@@ -5411,6 +5732,7 @@
         {
           "t_ms": 5,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 24,
           "hood_v": 24,
           "fan_on": 1,
@@ -5419,6 +5741,7 @@
         {
           "t_ms": 10,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 24,
           "hood_v": 24,
           "fan_on": 1,
@@ -5427,6 +5750,7 @@
         {
           "t_ms": 15,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 24,
           "hood_v": 24,
           "fan_on": 1,
@@ -5435,6 +5759,7 @@
         {
           "t_ms": 19,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 24,
           "hood_v": 24,
           "fan_on": 1,
@@ -5443,6 +5768,7 @@
         {
           "t_ms": 20,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 24,
           "hood_v": 24,
           "fan_on": 1,
@@ -5451,6 +5777,7 @@
         {
           "t_ms": 25,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 24,
           "hood_v": 24,
           "fan_on": 1,
@@ -5459,6 +5786,7 @@
         {
           "t_ms": 30,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 24,
           "hood_v": 24,
           "fan_on": 1,
@@ -5467,6 +5795,7 @@
         {
           "t_ms": 33,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 24,
           "hood_v": 24,
           "fan_on": 1,
@@ -5475,6 +5804,7 @@
         {
           "t_ms": 34,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5483,6 +5813,7 @@
         {
           "t_ms": 35,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5491,6 +5822,7 @@
         {
           "t_ms": 40,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5499,6 +5831,7 @@
         {
           "t_ms": 45,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5507,6 +5840,7 @@
         {
           "t_ms": 50,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5515,6 +5849,7 @@
         {
           "t_ms": 55,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5523,6 +5858,7 @@
         {
           "t_ms": 59,
           "occ_trip": 1,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5531,6 +5867,7 @@
         {
           "t_ms": 60,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5539,6 +5876,7 @@
         {
           "t_ms": 65,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5547,6 +5885,7 @@
         {
           "t_ms": 70,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5555,6 +5894,7 @@
         {
           "t_ms": 75,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5563,6 +5903,7 @@
         {
           "t_ms": 80,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5571,6 +5912,7 @@
         {
           "t_ms": 85,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5579,6 +5921,7 @@
         {
           "t_ms": 90,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5587,6 +5930,7 @@
         {
           "t_ms": 95,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5595,6 +5939,7 @@
         {
           "t_ms": 100,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5603,6 +5948,7 @@
         {
           "t_ms": 105,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5611,6 +5957,7 @@
         {
           "t_ms": 110,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5619,6 +5966,7 @@
         {
           "t_ms": 115,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5627,6 +5975,7 @@
         {
           "t_ms": 120,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5635,6 +5984,7 @@
         {
           "t_ms": 125,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5643,6 +5993,7 @@
         {
           "t_ms": 130,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5651,6 +6002,7 @@
         {
           "t_ms": 135,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5659,6 +6011,7 @@
         {
           "t_ms": 140,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5667,6 +6020,7 @@
         {
           "t_ms": 145,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5675,6 +6029,7 @@
         {
           "t_ms": 150,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5683,6 +6038,7 @@
         {
           "t_ms": 153,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5691,6 +6047,7 @@
         {
           "t_ms": 154,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5699,6 +6056,7 @@
         {
           "t_ms": 155,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5707,6 +6065,7 @@
         {
           "t_ms": 160,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5715,6 +6074,7 @@
         {
           "t_ms": 165,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5723,6 +6083,7 @@
         {
           "t_ms": 170,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5731,6 +6092,7 @@
         {
           "t_ms": 175,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5739,6 +6101,7 @@
         {
           "t_ms": 180,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5747,6 +6110,7 @@
         {
           "t_ms": 185,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5755,6 +6119,7 @@
         {
           "t_ms": 190,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5763,6 +6128,7 @@
         {
           "t_ms": 195,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5771,6 +6137,7 @@
         {
           "t_ms": 200,
           "occ_trip": 0,
+          "kest_v": 24,
           "ksafe_v": 0,
           "hood_v": 0,
           "fan_on": 1,
@@ -5779,6 +6146,2679 @@
       ],
       "passed": true,
       "hardware_status": "unmeasured"
+    },
+    {
+      "scenario_id": "HIL-23",
+      "machine_id": "d06",
+      "fmea_ref": "FMEA-D06-06",
+      "ctp_ref": "CTP-03",
+      "title": "D06 \u00b7 Pull cord reset with the conveyor command stuck on",
+      "fault_injected": "PULL1 trips and is released. RST1 is let go at 160 ms while MCU1 still holds the conveyor command on.",
+      "expected_safe_behavior": "KEST1 closes on the reset but KCMD1 keeps KWALK1 open. The conveyor runs only once the command goes off and comes back.",
+      "measured_sim_metrics": {
+        "sto_drop_time_ms": 14,
+        "stuck_command_max_conv_v": 0,
+        "kwalk1_closed_after_command_off_ms": 1,
+        "new_command_conv_v": 48
+      },
+      "trace_samples": [
+        {
+          "t_ms": 0,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 5,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 10,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 15,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 19,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 20,
+          "occ_trip": 1,
+          "pull_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 25,
+          "occ_trip": 1,
+          "pull_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 30,
+          "occ_trip": 1,
+          "pull_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 33,
+          "occ_trip": 1,
+          "pull_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 34,
+          "occ_trip": 1,
+          "pull_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 35,
+          "occ_trip": 1,
+          "pull_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 40,
+          "occ_trip": 1,
+          "pull_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 45,
+          "occ_trip": 1,
+          "pull_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 50,
+          "occ_trip": 1,
+          "pull_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 55,
+          "occ_trip": 1,
+          "pull_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 59,
+          "occ_trip": 1,
+          "pull_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 60,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 65,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 70,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 75,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 80,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 85,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 90,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 95,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 100,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 105,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 110,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 115,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 119,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 120,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 125,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 130,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 135,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 140,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 145,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 150,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 155,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 159,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 160,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 161,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 165,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 170,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 175,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 180,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 185,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 190,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 195,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 200,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 205,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 210,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 215,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 220,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 225,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 230,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 235,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 240,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 245,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 250,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 255,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 259,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 260,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 261,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 265,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 270,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 275,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 280,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 285,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 290,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 295,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 300,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 305,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 310,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 315,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 319,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 320,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 325,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 330,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 335,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 340,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 345,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 350,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 355,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 360,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 365,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 370,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 375,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 380,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 385,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 390,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 395,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 400,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        }
+      ],
+      "passed": true,
+      "hardware_status": "unmeasured"
+    },
+    {
+      "scenario_id": "HIL-24",
+      "machine_id": "d06",
+      "fmea_ref": "FMEA-D06-07",
+      "ctp_ref": "CTP-03",
+      "title": "D06 \u00b7 Walk key pulled with the conveyor command stuck on",
+      "fault_injected": "The walk key is pulled while the conveyor walks a dog. The dog leaves, RST1 is pressed and the key goes back in with the command still on.",
+      "expected_safe_behavior": "KWALK1 cuts CONV_M. KCMD1 then keeps KSAFE1 and KWALK1 from restarting it.",
+      "measured_sim_metrics": {
+        "sto_drop_time_ms": 14,
+        "stuck_command_max_conv_v": 0,
+        "kwalk1_closed_after_command_off_ms": 1
+      },
+      "trace_samples": [
+        {
+          "t_ms": 0,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 5,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 10,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 15,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 19,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 20,
+          "occ_trip": 1,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 25,
+          "occ_trip": 1,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 30,
+          "occ_trip": 1,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 33,
+          "occ_trip": 1,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 34,
+          "occ_trip": 1,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 35,
+          "occ_trip": 1,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 40,
+          "occ_trip": 1,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 45,
+          "occ_trip": 1,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 50,
+          "occ_trip": 1,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 55,
+          "occ_trip": 1,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 59,
+          "occ_trip": 1,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 60,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 65,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 70,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 75,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 80,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 85,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 90,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 95,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 100,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 105,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 110,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 115,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 119,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 120,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 125,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 130,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 135,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 140,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 145,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 150,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 155,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 159,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 160,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 165,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 170,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 175,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 180,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 185,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 190,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 195,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 200,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 205,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 209,
+          "occ_trip": 0,
+          "walk_key": 0,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 210,
+          "occ_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 215,
+          "occ_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 220,
+          "occ_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 225,
+          "occ_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 230,
+          "occ_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 235,
+          "occ_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 240,
+          "occ_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 245,
+          "occ_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 250,
+          "occ_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 255,
+          "occ_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 259,
+          "occ_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 260,
+          "occ_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 261,
+          "occ_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 265,
+          "occ_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 270,
+          "occ_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 275,
+          "occ_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 280,
+          "occ_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 285,
+          "occ_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 290,
+          "occ_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 295,
+          "occ_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 300,
+          "occ_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        }
+      ],
+      "passed": true,
+      "hardware_status": "unmeasured"
+    },
+    {
+      "scenario_id": "HIL-25",
+      "machine_id": "d02",
+      "fmea_ref": "FMEA-D02-07",
+      "ctp_ref": "CTP-03",
+      "title": "E-Stop Released and Reset With the Wash Command Stuck On",
+      "fault_injected": "PAW1 trips at t=20 ms and is released at 300 ms. RST1 is let go at 1500 ms while MCU1 still holds the wash command on",
+      "expected_safe_behavior": "KEST1 stays open until the reset. KCMD1 then keeps KSAFE1 open until the command goes off, so nothing starts by itself",
+      "measured_sim_metrics": {
+        "sto_drop_time_ms": 14.0,
+        "max_dom_act_v_after_release": 0.0,
+        "max_dom_act_v_after_reset": 0.0,
+        "recovers_when_command_off": true
+      },
+      "passed": true,
+      "hardware_status": "unmeasured",
+      "trace_samples": [
+        {
+          "t_ms": 0.0,
+          "dom_act_v": 24.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 19.0,
+          "dom_act_v": 24.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 20.0,
+          "dom_act_v": 24.0,
+          "estop": 1.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 32.0,
+          "dom_act_v": 24.0,
+          "estop": 1.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 33.0,
+          "dom_act_v": 0.0,
+          "estop": 1.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 100.0,
+          "dom_act_v": 0.0,
+          "estop": 1.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 200.0,
+          "dom_act_v": 0.0,
+          "estop": 1.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 299.0,
+          "dom_act_v": 0.0,
+          "estop": 1.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 300.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 400.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 500.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 600.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 700.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 800.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 900.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1000.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1100.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1200.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1300.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1399.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1400.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 1.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1499.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 1.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1500.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1600.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1700.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1800.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1900.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2000.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2100.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2200.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2300.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2400.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2500.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2600.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2699.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2700.0,
+          "dom_act_v": 24.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 2800.0,
+          "dom_act_v": 24.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 0.0
+        }
+      ]
+    },
+    {
+      "scenario_id": "HIL-26",
+      "machine_id": "d02",
+      "fmea_ref": "FMEA-D02-08",
+      "ctp_ref": "CTP-03",
+      "title": "Walk Key Pulled at 1.8 m/s With the Belt Command Stuck On",
+      "fault_injected": "Walk key pulled at t=20 ms with a dog trotting at 1.8 m/s. The dog leaves at 300 ms and the key goes back in at 1400 ms while MCU1 still holds the belt command on",
+      "expected_safe_behavior": "KWALK1 drops and SPR_BRK stops the belt within 251.4 mm. KCMD1 keeps KSAFE1 and KWALK1 open until the command goes off, so neither can restart the belt",
+      "measured_sim_metrics": {
+        "sto_drop_time_ms": 14.0,
+        "walk_key_stopping_distance_mm": 228.87,
+        "max_belt_v_while_command_stuck": 0.0,
+        "max_belt_speed_after_stop_mps": 0.0,
+        "recovers_when_command_off": true
+      },
+      "passed": true,
+      "hardware_status": "unmeasured",
+      "trace_samples": [
+        {
+          "t_ms": 0.0,
+          "belt_mps": 1.8,
+          "belt_v": 24.0,
+          "walk_key": 1.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 19.0,
+          "belt_mps": 1.8,
+          "belt_v": 24.0,
+          "walk_key": 1.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 20.0,
+          "belt_mps": 1.8,
+          "belt_v": 24.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 32.0,
+          "belt_mps": 1.8,
+          "belt_v": 24.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 33.0,
+          "belt_mps": 1.792,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 50.0,
+          "belt_mps": 1.659,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 100.0,
+          "belt_mps": 1.266,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 150.0,
+          "belt_mps": 0.874,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 200.0,
+          "belt_mps": 0.481,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 250.0,
+          "belt_mps": 0.089,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 261.0,
+          "belt_mps": 0.002,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 262.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 300.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 350.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 400.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 450.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 500.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 550.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 600.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 650.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 700.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 750.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 800.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 850.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 900.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 950.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1000.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1050.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1100.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1150.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1200.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1250.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1300.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1350.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1399.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1400.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 1.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1450.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 1.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1500.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 1.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1550.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 1.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1600.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 1.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1650.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 1.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1699.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 1.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1700.0,
+          "belt_mps": 0.0,
+          "belt_v": 24.0,
+          "walk_key": 1.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 1750.0,
+          "belt_mps": 0.0,
+          "belt_v": 24.0,
+          "walk_key": 1.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 1800.0,
+          "belt_mps": 0.0,
+          "belt_v": 24.0,
+          "walk_key": 1.0,
+          "command": 0.0
+        }
+      ]
     }
   ]
 }

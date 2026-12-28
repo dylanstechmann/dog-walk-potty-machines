@@ -28,9 +28,10 @@ def _make_passing_d01_record() -> dict:
     }
     vals = {
         "CTP-01": {"sto_drop_time_ms": 14.0, "dom_act_residual_v": 0.0, "ballast_mass_kg": 5.0,
-                   "restart_dwell_ms": 1004.0, "rocking_ballast_rail_zero": True},
+                   "restart_dwell_ms": 1004.0, "rocking_ballast_rail_zero": True, "stuck_command_rail_zero": True},
         "CTP-02": {"max_slat_gap_mm": 3.4, "nogo_4mm_probe_blocked": True, "roller_apron_probe_blocked": True},
-        "CTP-03": {"drum_return_time_s": 0.34, "mag_brake_coast_stop_s": 0.28, "unintended_coast_zero": True},
+        "CTP-03": {"drum_return_time_s": 0.34, "mag_brake_coast_stop_s": 0.28, "unintended_coast_zero": True,
+                   "rail_zero_until_reset": True},
         "CTP-04": {"thermal_cutoff_trip_c": 39.6, "splash_test_volume_ml": 520.0, "psu_bay_liquid_ingress_zero": True},
         "CTP-05": {"inward_face_velocity_mps": 0.31, "smoke_backflow_zero": True},
         "CTP-06": {"static_proof_mass_kg": 67.5, "tilt_angle_deg": 0.9, "permanent_deformation_zero": True},
@@ -52,9 +53,10 @@ def _make_passing_d02_record() -> dict:
     }
     vals = {
         "CTP-01": {"sto_drop_time_ms": 18.4, "dom_act_residual_v": 0.0, "ballast_mass_kg": 5.0,
-                   "restart_dwell_ms": 1004.0, "rocking_ballast_rail_zero": True},
+                   "restart_dwell_ms": 1004.0, "rocking_ballast_rail_zero": True, "stuck_command_rail_zero": True},
         "CTP-02": {"max_slat_gap_mm": 2.9, "nogo_4mm_probe_blocked": True, "roller_apron_probe_blocked": True},
-        "CTP-03": {"sto_stopping_distance_mm": 22.0, "unintended_coast_zero": True},
+        "CTP-03": {"sto_stopping_distance_mm": 22.0, "unintended_coast_zero": True, "rail_zero_until_reset": True,
+                   "walk_key_stopping_distance_mm": 212.0, "walk_key_wash_rail_zero": True},
         "CTP-04": {"thermal_cutoff_trip_c": 39.2, "splash_test_volume_ml": 520.0, "psu_bay_liquid_ingress_zero": True},
         "CTP-05": {"inward_face_velocity_mps": 0.44, "smoke_backflow_zero": True},
         "CTP-06": {"static_proof_mass_kg": 67.5, "tilt_angle_deg": 0.8, "permanent_deformation_zero": True},
@@ -76,7 +78,7 @@ def _make_passing_d03_record() -> dict:
     }
     vals = {
         "CTP-01": {"sto_drop_time_ms": 14.0, "dom_act_residual_v": 0.0, "ballast_mass_kg": 5.0,
-                   "restart_dwell_ms": 1004.0, "rocking_ballast_rail_zero": True},
+                   "restart_dwell_ms": 1004.0, "rocking_ballast_rail_zero": True, "stuck_command_rail_zero": True},
         "CTP-02": {"max_slat_gap_mm": 3.4, "nogo_4mm_probe_blocked": True, "roller_apron_probe_blocked": True},
         "CTP-03": {"stow_interlock_drop_ms": 14.0, "damped_fold_rate_deg_s": 28.0, "unintended_drop_zero": True},
         "CTP-04": {"thermal_cutoff_trip_c": 39.6, "splash_test_volume_ml": 510.0, "psu_bay_liquid_ingress_zero": True},
@@ -100,9 +102,10 @@ def _make_passing_d04_record() -> dict:
     }
     vals = {
         "CTP-01": {"sto_drop_time_ms": 14.0, "dom_act_residual_v": 0.0, "ballast_mass_kg": 5.0,
-                   "restart_dwell_ms": 1004.0, "rocking_ballast_rail_zero": True},
+                   "restart_dwell_ms": 1004.0, "rocking_ballast_rail_zero": True, "stuck_command_rail_zero": True},
         "CTP-02": {"max_slat_gap_mm": 3.4, "nogo_4mm_probe_blocked": True, "roller_apron_probe_blocked": True},
-        "CTP-03": {"louver_fail_open_s": 0.34, "drum_return_time_s": 0.35, "unintended_coast_zero": True},
+        "CTP-03": {"louver_fail_open_s": 0.34, "drum_return_time_s": 0.35, "unintended_coast_zero": True,
+                   "rail_zero_until_reset": True},
         "CTP-04": {"thermal_cutoff_trip_c": 39.6, "splash_test_volume_ml": 520.0, "psu_bay_liquid_ingress_zero": True},
         "CTP-05": {"inward_face_velocity_mps": 0.52, "smoke_backflow_zero": True},
         "CTP-06": {"static_proof_mass_kg": 72.0, "tilt_angle_deg": 0.7, "permanent_deformation_zero": True},
@@ -218,27 +221,38 @@ class TestBenchIntake(unittest.TestCase):
         self.assertEqual(rep3["overall_verdict"], "FAIL")
         self.assertEqual(rep3["failed_protocols"], ["CTP-06"])
 
-    def test_early_restart_or_rail_pulse_under_rocking_ballast_grades_fail(self) -> None:
-        for make_record in (
-            _make_passing_d01_record,
-            _make_passing_d02_record,
-            _make_passing_d03_record,
-            _make_passing_d04_record,
+    def test_unwanted_restart_readings_grade_fail(self) -> None:
+        """An early, stuck-command or unreset restart fails its protocol. D03 has no E-stop to reset."""
+        clear_deck = ("CTP-01", (("restart_dwell_ms", 999.0), ("rocking_ballast_rail_zero", False),
+                                 ("stuck_command_rail_zero", False)))
+        after_estop = ("CTP-03", (("rail_zero_until_reset", False),))
+        walk_key = ("CTP-03", (("walk_key_stopping_distance_mm", 251.5), ("walk_key_wash_rail_zero", False)))
+        for make_record, checks in (
+            (_make_passing_d01_record, (clear_deck, after_estop)),
+            (_make_passing_d02_record, (clear_deck, after_estop, walk_key)),
+            (_make_passing_d03_record, (clear_deck,)),
+            (_make_passing_d04_record, (clear_deck, after_estop)),
         ):
             record = make_record()
-            metrics = {m["metric_id"]: m for m in record["protocols"][0]["metrics"]}
-            for metric_id, bad_value in (("restart_dwell_ms", 999.0), ("rocking_ballast_rail_zero", False)):
-                with self.subTest(machine=record["machine_id"], metric=metric_id):
-                    good_value = metrics[metric_id]["measured_value"]
-                    metrics[metric_id]["measured_value"] = bad_value
-                    report = grade_bench_record(record, REPO_ROOT)
-                    self.assertEqual(report["overall_verdict"], "FAIL")
-                    self.assertEqual(report["failed_protocols"], ["CTP-01"])
-                    metrics[metric_id]["measured_value"] = good_value
-
-        # A log without the new readings cannot pass.
-        metrics["restart_dwell_ms"]["measured_value"] = None
-        self.assertEqual(grade_bench_record(record, REPO_ROOT)["overall_verdict"], "INCOMPLETE")
+            template = build_blank_intake_template(record["machine_id"], REPO_ROOT)
+            metrics = {(entry["test_id"], m["metric_id"]): m for entry in record["protocols"] for m in entry["metrics"]}
+            expected = {(test_id, metric_id) for test_id, bad_values in checks for metric_id, _ in bad_values}
+            restart_words = ("restart", "rail_zero", "walk_key")
+            self.assertEqual({key for key in metrics if any(word in key[1] for word in restart_words)}, expected)
+            for test_id, bad_values in checks:
+                for metric_id, bad_value in bad_values:
+                    with self.subTest(machine=record["machine_id"], metric=metric_id):
+                        metric = metrics[test_id, metric_id]
+                        good_value = metric["measured_value"]
+                        metric["measured_value"] = bad_value
+                        report = grade_bench_record(record, REPO_ROOT, canonical=template)
+                        self.assertEqual(report["overall_verdict"], "FAIL")
+                        self.assertEqual(report["failed_protocols"], [test_id])
+                        # A log without this reading cannot pass.
+                        metric["measured_value"] = None
+                        report = grade_bench_record(record, REPO_ROOT, canonical=template)
+                        self.assertEqual(report["overall_verdict"], "INCOMPLETE")
+                        metric["measured_value"] = good_value
 
     def test_tamper_bool_nan_and_live_dog_flag_fail_closed(self) -> None:
         base = _make_passing_d02_record()

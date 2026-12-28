@@ -404,7 +404,7 @@ def _build_d02_pack(
     trot_decel = 7.85
     sto_trot_stop_mm = (trot_v * t_sto_s + (trot_v**2) / (2.0 * trot_decel)) * 1000.0
     steady_walk_w = round((0.08 * static_n + 25.0) * trot_v / 0.78, 1)
-    # Walk & wash phases are mutually exclusive via OCC1/KSAFE1:
+    # Walk & wash phases are mutually exclusive, because the walk key opens KSAFE1:
     # Peak walk mode: belt (139.2 W) + blower (28 W) + logic (6 W) = 173.2 W
     # Peak wash mode: slow belt index (45 W) + blower (28 W) + 40 C rinse heater (140 W) + solenoid (12 W) = 225.0 W
     concurrent_peak_w = 225.0
@@ -414,7 +414,7 @@ def _build_d02_pack(
         "psu_rated_power_w": 288.0,
         "steady_walk_power_w": steady_walk_w,
         "concurrent_peak_power_w": concurrent_peak_w,
-        "power_budget_note": "Walk (173.2 W) and unoccupied wash/rinse (225.0 W: 45 W index + 28 W blower + 140 W rinse heater + 12 W solenoid) are mutually exclusive via OCC1/KSAFE1, keeping peak load <= 288 W (78% of 24 V 12 A IEC Class II SELV PSU).",
+        "power_budget_note": "Walk (173.2 W) and unoccupied wash/rinse (225.0 W: 45 W index + 28 W blower + 140 W rinse heater + 12 W solenoid) are mutually exclusive, because the walk key that enables KWALK1 opens KSAFE1. This keeps peak load <= 288 W (78% of 24 V 12 A IEC Class II SELV PSU).",
         "sto_relay_drop_target_ms": 25.0,
         "sto_stopping_distance_mm": round(sto_wash_stop_mm, 1),
         "sto_stopping_regime": "Unoccupied belt wash-index intrusion at 0.45 m/s (25 ms KSAFE1 drop + 8.0 N·m spring brake)",
@@ -1480,7 +1480,7 @@ def _build_d01_pack(
             {
                 "option_id": "iec_class_ii_24v_10a_selv_plus_spr_brk",
                 "verdict": "RECOMMENDED",
-                "rationale": "24 V 10 A (240 W) IEC Class II SELV PSU with dual-channel OCC1->PAW1->KSAFE1 STO (<= 25 ms), series 40 C mechanical TFUSE1, torsion-spring drum seal (<= 0.50 s), and passive magnetic deck drag.",
+                "rationale": "24 V 10 A (240 W) IEC Class II SELV PSU with dual-channel OCC1->KSAFE1 STO (<= 25 ms), KEST1 E-stop relay with manual reset, series 40 C mechanical TFUSE1, torsion-spring drum seal (<= 0.50 s), and passive magnetic deck drag.",
             },
         ],
         "hardware_status": "unmeasured",
@@ -1888,7 +1888,7 @@ def _build_d04_pack(
             {
                 "option_id": "iec_class_ii_24v_12a_selv_plus_fail_open_louv1",
                 "verdict": "RECOMMENDED",
-                "rationale": "24 V 12 A (288 W) IEC Class II SELV PSU with dual-channel OCC1->PORT1->KSAFE1 STO (<= 25 ms), series 40 C TFUSE1, spring fail-open rooftop LOUV1 (<= 0.40 s), and permanently open walk-in portal.",
+                "rationale": "24 V 12 A (288 W) IEC Class II SELV PSU with dual-channel OCC1->KSAFE1 STO (<= 25 ms), KEST1 E-stop relay with manual reset, series 40 C TFUSE1, spring fail-open rooftop LOUV1 (<= 0.40 s), and permanently open walk-in portal.",
             },
         ],
         "hardware_status": "unmeasured",
@@ -2370,7 +2370,7 @@ def render_bench_pack_markdown(
     if mid == "d01":
         lines.extend(
             [
-                f"- **24 V 10 A SELV Power Budget, Hardware STO & Passive `SPR_BRK`:** {drv['power_budget_note']} Dual-channel `OCC1` + `PAW1` drop `KSAFE1` in `<= {drv['sto_relay_drop_target_ms']:.0f} ms`; series mechanical `TFUSE1` trips at **`{drv['thermal_cutoff_c']:.0f} °C`**; on AC loss, `SPR_BRK` torsion springs seal the rotary odor drum in **`{drv['drum_spring_return_s']:.2f} s`** (`<= 0.50 s`) while passive magnetic drag smoothly stops the dog-paced slat deck (`{drv['mag_brake_coast_stop_s']:.2f} s`).",
+                f"- **24 V 10 A SELV Power Budget, Hardware STO & Passive `SPR_BRK`:** {drv['power_budget_note']} Dual-channel `OCC1` drops `KSAFE1`, and `PAW1` drops `KEST1` ahead of it, each in `<= {drv['sto_relay_drop_target_ms']:.0f} ms`; series mechanical `TFUSE1` trips at **`{drv['thermal_cutoff_c']:.0f} °C`**; on AC loss, `SPR_BRK` torsion springs seal the rotary odor drum in **`{drv['drum_spring_return_s']:.2f} s`** (`<= 0.50 s`) while passive magnetic drag smoothly stops the dog-paced slat deck (`{drv['mag_brake_coast_stop_s']:.2f} s`).",
                 "- **Supply & Fail-Safe Architecture Screening:**",
             ]
         )
@@ -2439,7 +2439,7 @@ def render_bench_pack_markdown(
         sv = drv["passive_stack_ventilation"]
         lines.extend(
             [
-                f"- **24 V 12 A SELV Power Budget, Hardware STO & Fail-Open Rooftop Damper (`LOUV1`):** {drv['power_budget_note']} Dual-channel `OCC1` + `PORT1` drop `KSAFE1` in `<= {drv['sto_relay_drop_target_ms']:.0f} ms`; series `TFUSE1` trips at **`{drv['thermal_cutoff_c']:.0f} °C`**; torsion-spring `LOUV1` opens `10° -> 85°` in **`{drv['louver_fail_open_time_s']:.2f} s`** (`<= 0.40 s`), keeping `D04` honestly **Tier B** (`92.0 kg`, `{drv['overhead_moving_mass_kg']:.2f} kg` overhead moving mass).",
+                f"- **24 V 12 A SELV Power Budget, Hardware STO & Fail-Open Rooftop Damper (`LOUV1`):** {drv['power_budget_note']} Dual-channel `OCC1` drops `KSAFE1`, and `PORT1` drops `KEST1` ahead of it, each in `<= {drv['sto_relay_drop_target_ms']:.0f} ms`; series `TFUSE1` trips at **`{drv['thermal_cutoff_c']:.0f} °C`**; torsion-spring `LOUV1` opens `10° -> 85°` in **`{drv['louver_fail_open_time_s']:.2f} s`** (`<= 0.40 s`), keeping `D04` honestly **Tier B** (`92.0 kg`, `{drv['overhead_moving_mass_kg']:.2f} kg` overhead moving mass).",
                 f"- **Passive Natural-Convection Stack Ventilation on Fan / Mains Loss:** Open front portal (`{sv['portal_open_area_m2']:.3f} m²`) + open rooftop `LOUV1` (`{sv['louver_open_area_m2']:.4f} m²`, `{sv['stack_height_m']:.2f} m` stack) sustain `{sv['passive_airflow_m3s']:.4f} m³/s` buoyancy airflow, holding steady interior CO₂ rise to **`{sv['steady_co2_rise_ppm']:.1f} ppm`** (`< 250 ppm`) and temperature rise to **`{sv['steady_temp_rise_c']:.2f} °C`** (`< 2.5 °C`).",
                 "- **Acoustic Shell Attenuation Screening (`46 dBA` Target):**",
                 "",

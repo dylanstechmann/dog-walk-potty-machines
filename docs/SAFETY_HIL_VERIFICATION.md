@@ -2,7 +2,7 @@
 
 > **Honest Status Boundary:** Personal hobby concept study developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: unmeasured`, `bench_measurements: []`). These results prove deterministic software-simulated interlock behavior only and **never** replace unmanned physical `CTP-01`–`CTP-06` bench qualification.
 
-- **Tick Resolution:** `1 ms` (`1 s` lumped thermal/stack cadence on `HIL-08` `20 min` copper eddy-disc & `HIL-16` `60 s` stack runs) · **Scenarios:** **`22/22`** (`ALL_22_SIMULATED_PASS`)
+- **Tick Resolution:** `1 ms` (`1 s` lumped thermal/stack cadence on `HIL-08` `20 min` copper eddy-disc & `HIL-16` `60 s` stack runs) · **Scenarios:** **`26/26`** (`ALL_26_SIMULATED_PASS`)
 - **Ledger:** [`machines/safety-hil-report.json`](../machines/safety-hil-report.json)
 
 ![D01 Rear Potty-Dock Slat-Mill 1 ms HIL Timing Waveforms](manuals/d01_hil_timing_diagram.svg)
@@ -19,41 +19,49 @@
 
 Each D06 run starts with an energized load. At `20 ms` a single input changes. The [D06 netlist](../machines/d06/safety-wiring.json) supplies the `25 ms` relay target and the `40 °C` thermal limit. The following parameters are simulation assumptions.
 
-- The model uses a `48 V` conveyor drive and a `24 V` control and wash supply. A pad, curtain or pull cord starts a `14 ms` relay delay. The trip latches for the run, even after a `40 ms` pull or curtain pulse ends. Only mains loss cuts the separate fan rail.
+- The model uses a `48 V` conveyor drive and a `24 V` control and wash supply. A pad, curtain or pull cord starts a `14 ms` relay delay. The relay stays open after a `40 ms` pull or curtain pulse ends. Only mains loss cuts the separate fan rail.
+- `HIL-23` and `HIL-24` try to restart the conveyor while its command is stuck on. The first resets a pull cord. The second pulls the walk key, waits for the dog to leave, presses reset and puts the key back.
 - The heater short drives a linear `5 °C/s` rise from `36 °C` to a modeled `39.6 °C` fuse trip. Temperature is held after the trip. The model omits residual heat and water flow.
 - The spring shutter travels linearly for `120 ms` after hood power drops. The closure time includes any relay delay. No shutter deadline is specified in the netlist.
 
 CTP links identify related components. These traces cover electrical isolation and illustrative travel only. They cannot establish UV shielding or exposure, belt stopping distance, pinch clearance, water ingress protection or physical qualification.
 
-## Restart hold on the D01–D04 relay
+## When a relay closes again
 
-D01–D04 share one KSAFE1 model. The first open input commits the relay to drop after `14 ms`, so a contact bounce cannot postpone or cancel it. The relay re-closes once every input has stayed healthy for `1000 ms`. Any open input during that time starts the count again. A welded OCC1 contact latches the relay open until the run ends.
+Every machine uses the same [relay model](../src/dog_machines/safety_relay.py). The first open input commits the relay to drop after `14 ms`, so a contact bounce cannot postpone or cancel it. The wiring document lists [what opens and closes each relay](SAFETY_SCHEMATICS_AND_SUB_BOMS.md#3-what-opens-and-closes-each-relay). A relay that feeds a load stays open while any actuator command is on.
+
+- **KEST1** closes only as RST1 is let go. A button that is held down or shorted resets nothing.
+- **KSAFE1** on D01–D04 closes by itself once every input has stayed healthy for `1000 ms` with the commands off. Any open input starts the count again. A welded OCC1 contact latches it open until the run ends.
+- **KWALK1** closes without a hold when the walk key is in and the commands are off.
 
 The hold is an assumption. A dog that hops `0.30 m` is off the pad for `2 × √(2h / g) = 0.49 s`, and the hold allows twice that. `CTP-01` asks for it to be timed on a bench.
 
-The [timing sweep](../src/dog_machines/hil_sweep.py) runs `2,986` cases on each machine with every actuator command held on. It works out the expected relay state from the scheduled inputs alone.
+The [timing sweep](../src/dog_machines/hil_sweep.py) runs `3,066` cases each on D01, D03 and D04 and `3,122` on D02. It works out the expected state of every relay from the scheduled inputs alone.
 
 | Cases | IDs | Covers |
 |---|---|---|
 | `overlap` | `1`–`2610` | Weld, early bounce, second interlock and mains loss in combination (Wave 21) |
 | `late_bounce` | `2611`–`2830` | One bounce of `1`, `2`, `14` or `25 ms`, starting `3 ms` or more into the visit |
 | `chatter` | `2831`–`2950` | Bounces that repeat until the dog leaves |
-| `recovery` | `2951`–`2986` | The full hold, with a new visit, interlock trip or mains loss during it |
+| `recovery` | `2951`–`2986` | The full hold with every command stuck on, plus a new visit, interlock trip or mains loss during it |
+| `restart` | `2987`–`3031` | The same runs with the commands off, then commands that stop or return as the hold ends |
+| `reset` | `3032`–`3066` | An E-stop release with RST1 let go early, on time, late or never |
+| `walk` | `3067`–`3122` | D02 only. The walk key is pulled, bounces or goes back in around a dog on the belt |
 
 The model leaves these gaps open.
 
-- **E-stop release (D01, D02, D04).** The netlists have no reset input, so releasing the latching E-stop lets KSAFE1 re-close after the hold. [IEC 60204-1 does not allow an emergency-stop reset to start the machine](https://www.idec.com/en-apac/solutions/safety/law/iso-iec/iec60204). A powered build needs a monitored manual reset.
-- **Belt power (D02, D06).** `BELT_M` and `CONV_M` are fed only through KSAFE1, which opens when a dog stands on the deck. As wired, neither belt could walk a dog. `HIL-03`’s trot case and the simulator’s walk phase assume a belt that can run.
-- **D06 trip latch.** The D06 simulation keeps each trip latched until the run ends. Its netlist has no part that does so.
+- **D03 has no E-stop.** It has only the pad and the fold switch.
+- **Command sensing.** KCMD1 is an ordinary relay. If its contact welds shut, a stuck command is no longer blocked, and KSAFE1 can start that load once the hold ends. No scenario covers this.
 - **Relay choice.** A stock safety relay may switch on sooner than the hold allows. The [Pilz PNOZ s4](https://www.pilz.com/download/open/PNOZ_s4_Operat_Man_21396-EN-16.pdf) switches on within `300 ms` in automatic start mode, so it would need an added delay.
+- **Walk key.** Nothing checks that the key is clipped to the dog. A key left in its slot keeps the belt enabled.
 
-## Fault-Injection Matrix (`HIL-01`–`HIL-22`)
+## Fault-Injection Matrix (`HIL-01`–`HIL-26`)
 
 | ID | Machine | FMEA / CTP | Fault Injected | Simulated Metrics (`unmeasured` hardware) | Verdict |
 |---|---|---|---|---|---|
 | **HIL-01** | **D02** | `FMEA-D02-01` / `CTP-01` | MCU1 forces continuous wash/scraper command while 5.0 kg ballast lands at t=20 ms | `sto_drop_time_ms=14.0`, `dom_act_residual_v=0.0`, `post_drop_wash_power_w=0.0`, `post_drop_scraper_power_w=0.0` | **`SIM_PASS`** |
 | **HIL-02** | **D02** | `FMEA-D02-02` / `CTP-02 / CTP-03` | PAW1 dual-NC apron/E-stop opens at t=20 ms while belt indexes at 0.45 m/s | `sto_stopping_distance_mm=15.94`, `final_belt_speed_mps=0.0`, `dom_act_residual_v=0.0` | **`SIM_PASS`** |
-| **HIL-03** | **D02** | `FMEA-D02-03` / `CTP-03` | AC mains lost at t=20 ms during both 0.45 m/s wash index (CTP-03) and max 1.80 m/s trot | `wash_index_stopping_distance_mm=10.54`, `trot_stopping_distance_mm=207.27`, `final_psu_voltage_v=0.0`, `dom_act_residual_v=0.0`, `final_belt_speed_mps=0.0` | **`SIM_PASS`** |
+| **HIL-03** | **D02** | `FMEA-D02-03` / `CTP-03` | AC mains lost at t=20 ms during both 0.45 m/s wash index (CTP-03) and max 1.80 m/s trot with a dog on the deck and the walk key in | `wash_index_stopping_distance_mm=10.54`, `trot_stopping_distance_mm=207.27`, `final_psu_voltage_v=0.0`, `dom_act_residual_v=0.0`, `final_belt_speed_mps=0.0` | **`SIM_PASS`** |
 | **HIL-04** | **D02** | `FMEA-D02-04` / `CTP-04` | 140 W rinse heater shorts ON continuously while MCU1 thermistor freezes at 22 C | `thermal_cutoff_trip_c=39.6`, `trip_elapsed_s=5.809`, `post_trip_wash_power_w=0.0` | **`SIM_PASS`** |
 | **HIL-05** | **D02** | `FMEA-D02-05` / `CTP-05` | FAN1 tachometer drops to 0 RPM for 5.0 s while wash cycle is requested | `wash_queue_blocked=True`, `blocked_wash_power_w=0.0`, `sump_odor_5s_ppm=1.6` | **`SIM_PASS`** |
 | **HIL-06** | **D02** | `FMEA-D02-01` / `CTP-01` | OCC1 Ch1 welded closed while Ch2 opens on 5.0 kg dog at t=20 ms; dog exits at t=60 ms | `cross_fault_latched=True`, `dom_act_residual_v=0.0`, `post_exit_wash_power_w=0.0` | **`SIM_PASS`** |
@@ -69,10 +77,14 @@ The model leaves these gaps open.
 | **HIL-16** | **D04** | `FMEA-D04-05` / `CTP-03` | 120 V AC mains & 80 CFM turret blower lost at t=20 ms with LOUV1 at 10 deg, drum open 90 deg, and 48 kg dog inside booth | `louver_open_time_s=0.201`, `final_louver_deg=85.0`, `drum_return_time_s=0.232`, `mag_brake_coast_stop_s=0.266`, `peak_co2_rise_ppm=156.4`, `peak_temp_rise_c=2.08`, `dom_act_residual_v=0.0` | **`SIM_PASS`** |
 | **HIL-17** | **D04** | `FMEA-D04-04` / `CTP-04` | WASH_V heater MOSFET shorted closed at 155 W while MCU1 thermistor stays frozen at 28 C | `thermal_cutoff_trip_c=39.6`, `trip_elapsed_s=5.195`, `post_trip_wash_power_w=0.0` | **`SIM_PASS`** |
 | **HIL-18** | **D06** | `FMEA-D06-01` / `CTP-01` | A 5 kg ballast trips one pad while MCU1 holds rinse and macerator on. | `sto_drop_time_ms=14`, `post_drop_ksafe_v=0` | **`SIM_PASS`** |
-| **HIL-19** | **D06** | `FMEA-D06-02` / `CTP-02` | The exit cord trips PULL1 for 40 ms with the conveyor drive enabled. | `sto_drop_time_ms=14`, `post_drop_ksafe_v=0` | **`SIM_PASS`** |
+| **HIL-19** | **D06** | `FMEA-D06-02` / `CTP-02` | The exit cord trips PULL1 for 40 ms while the conveyor walks a dog. | `sto_drop_time_ms=14`, `post_drop_kwalk_v=0` | **`SIM_PASS`** |
 | **HIL-20** | **D06** | `FMEA-D06-03` / `CTP-03` | PSU1 loses mains power while the hood supply is on and UV_SH is open. | `sto_drop_time_ms=0`, `post_drop_ksafe_v=0`, `shutter_travel_ms=120`, `fault_to_closed_ms=120` | **`SIM_PASS`** |
 | **HIL-21** | **D06** | `FMEA-D06-04` / `CTP-04` | A short forces heating despite the thermostat's off command at 36 C. | `thermal_cutoff_trip_c=39.6`, `trip_elapsed_ms=720`, `post_trip_rinse_v=0` | **`SIM_PASS`** |
 | **HIL-22** | **D06** | `FMEA-D06-05` / `CTP-01` | A simulated entry blocks the light curtain for 40 ms. Both floor pads stay clear. | `sto_drop_time_ms=14`, `post_drop_ksafe_v=0`, `shutter_travel_ms=120`, `fault_to_closed_ms=134` | **`SIM_PASS`** |
+| **HIL-23** | **D06** | `FMEA-D06-06` / `CTP-03` | PULL1 trips and is released. RST1 is let go at 160 ms while MCU1 still holds the conveyor command on. | `sto_drop_time_ms=14`, `stuck_command_max_conv_v=0`, `kwalk1_closed_after_command_off_ms=1`, `new_command_conv_v=48` | **`SIM_PASS`** |
+| **HIL-24** | **D06** | `FMEA-D06-07` / `CTP-03` | The walk key is pulled while the conveyor walks a dog. The dog leaves, RST1 is pressed and the key goes back in with the command still on. | `sto_drop_time_ms=14`, `stuck_command_max_conv_v=0`, `kwalk1_closed_after_command_off_ms=1` | **`SIM_PASS`** |
+| **HIL-25** | **D02** | `FMEA-D02-07` / `CTP-03` | PAW1 trips at t=20 ms and is released at 300 ms. RST1 is let go at 1500 ms while MCU1 still holds the wash command on | `sto_drop_time_ms=14.0`, `max_dom_act_v_after_release=0.0`, `max_dom_act_v_after_reset=0.0`, `recovers_when_command_off=True` | **`SIM_PASS`** |
+| **HIL-26** | **D02** | `FMEA-D02-08` / `CTP-03` | Walk key pulled at t=20 ms with a dog trotting at 1.8 m/s. The dog leaves at 300 ms and the key goes back in at 1400 ms while MCU1 still holds the belt command on | `sto_drop_time_ms=14.0`, `walk_key_stopping_distance_mm=228.87`, `max_belt_v_while_command_stuck=0.0`, `max_belt_speed_after_stop_mps=0.0`, `recovers_when_command_off=True` | **`SIM_PASS`** |
 
 ## Verification Command
 

@@ -57,11 +57,17 @@ def _metric(
 
 
 def _restart_metrics() -> list[dict[str, Any]]:
-    """Recovery checks for the D01-D04 relay, taken with the MCU wash command still held on."""
+    """Recovery checks for the D01-D04 relay. A command left on blocks the relay, which would hide a missing hold."""
     return [
-        _metric("restart_dwell_ms", "DOM-ACT rail off-time after the ballast lifts clear, MCU wash command held on", "min", "ms", float(RESTART_DWELL_MS)),
-        _metric("rocking_ballast_rail_zero", "DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad", "bool_true", "bool", True),
+        _metric("restart_dwell_ms", "DOM-ACT rail off-time after the ballast lifts clear, every MCU command off", "min", "ms", float(RESTART_DWELL_MS)),
+        _metric("rocking_ballast_rail_zero", "DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad, every MCU command off", "bool_true", "bool", True),
+        _metric("stuck_command_rail_zero", "DOM-ACT rail stays at 0 V for 10 s after the ballast lifts clear, MCU wash command held on", "bool_true", "bool", True),
     ]
+
+
+def _reset_metric() -> dict[str, Any]:
+    """Manual reset check for the machines with an E-stop, D01, D02 and D04."""
+    return _metric("rail_zero_until_reset", "DOM-ACT rail stays at 0 V after the E-stop is released and after mains power returns, until RST1 is pressed and let go", "bool_true", "bool", True)
 
 
 def _protocol_metric_specs(
@@ -92,6 +98,7 @@ def _protocol_metric_specs(
                 _metric("drum_return_time_s", "SPR_BRK torsion-spring rotary drum closure time on AC mains plug pull", "max", "s", 0.5),
                 _metric("mag_brake_coast_stop_s", "Passive magnetic deck brake coast-to-zero time from 1.6 m/s spin", "max", "s", 0.5),
                 _metric("unintended_coast_zero", "Zero unintended drum/gate motion or crush on mains loss", "bool_true", "bool", True),
+                _reset_metric(),
             ],
             "CTP-04": [
                 _metric("thermal_cutoff_trip_c", "Series mechanical bimetallic TFUSE1 cutoff trip temperature", "max", "C", thermal_c),
@@ -126,6 +133,9 @@ def _protocol_metric_specs(
             "CTP-03": [
                 _metric("sto_stopping_distance_mm", "Belt travel after mains AC plug pull from 0.45 m/s wash index", "max", "mm", 50.0),
                 _metric("unintended_coast_zero", "Zero unintended crush/coast motion after power loss", "bool_true", "bool", True),
+                _reset_metric(),
+                _metric("walk_key_stopping_distance_mm", "Belt travel after the walk key is pulled at 1.8 m/s, empty deck", "max", "mm", float(drv["sto_max_trot_stopping_distance_mm"])),
+                _metric("walk_key_wash_rail_zero", "Wash and scraper feeds stay at 0 V while the walk key is in, MCU wash command held on", "bool_true", "bool", True),
             ],
             "CTP-04": [
                 _metric("thermal_cutoff_trip_c", "Series mechanical bimetallic TFUSE1 cutoff trip temperature", "max", "C", thermal_c),
@@ -197,6 +207,7 @@ def _protocol_metric_specs(
                 _metric("louver_fail_open_s", "Rooftop LOUV1 spring damper fail-open time (10->85 deg) on AC mains plug pull", "max", "s", 0.4),
                 _metric("drum_return_time_s", "Torsion-spring rotary odor drum closure time on AC mains plug pull", "max", "s", 0.5),
                 _metric("unintended_coast_zero", "Zero unintended crush/coast motion and open portal clear on power loss", "bool_true", "bool", True),
+                _reset_metric(),
             ],
             "CTP-04": [
                 _metric("thermal_cutoff_trip_c", "Series mechanical bimetallic TFUSE1 cutoff trip temperature", "max", "C", thermal_c),

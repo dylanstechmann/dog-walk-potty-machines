@@ -23,7 +23,7 @@
     {
       "test_id": "CTP-01",
       "title": "Occupancy Interlock Zero-Motion Proof",
-      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until the pad has been clear for >= 1000 ms",
+      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
       "verified_components": [
         "OCC1",
         "KSAFE1"
@@ -58,7 +58,7 @@
         },
         {
           "metric_id": "restart_dwell_ms",
-          "label": "DOM-ACT rail off-time after the ballast lifts clear, MCU wash command held on",
+          "label": "DOM-ACT rail off-time after the ballast lifts clear, every MCU command off",
           "kind": "min",
           "unit": "ms",
           "limit": 1000.0,
@@ -66,7 +66,15 @@
         },
         {
           "metric_id": "rocking_ballast_rail_zero",
-          "label": "DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad",
+          "label": "DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad, every MCU command off",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true,
+          "measured_value": null
+        },
+        {
+          "metric_id": "stuck_command_rail_zero",
+          "label": "DOM-ACT rail stays at 0 V for 10 s after the ballast lifts clear, MCU wash command held on",
           "kind": "bool_true",
           "unit": "bool",
           "limit": true,
@@ -114,10 +122,14 @@
     {
       "test_id": "CTP-03",
       "title": "Mains Power-Loss Safe-Stop Proof",
-      "target_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
+      "target_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns and after the E-stop is released, until RST1 is pressed and let go; pulling the walk key stops the belt",
       "verified_components": [
         "PSU1",
-        "SPR_BRK"
+        "SPR_BRK",
+        "KEST1",
+        "RST1",
+        "WKEY1",
+        "KWALK1"
       ],
       "metrics": [
         {
@@ -131,6 +143,30 @@
         {
           "metric_id": "unintended_coast_zero",
           "label": "Zero unintended crush/coast motion after power loss",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true,
+          "measured_value": null
+        },
+        {
+          "metric_id": "rail_zero_until_reset",
+          "label": "DOM-ACT rail stays at 0 V after the E-stop is released and after mains power returns, until RST1 is pressed and let go",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true,
+          "measured_value": null
+        },
+        {
+          "metric_id": "walk_key_stopping_distance_mm",
+          "label": "Belt travel after the walk key is pulled at 1.8 m/s, empty deck",
+          "kind": "max",
+          "unit": "mm",
+          "limit": 251.4,
+          "measured_value": null
+        },
+        {
+          "metric_id": "walk_key_wash_rail_zero",
+          "label": "Wash and scraper feeds stay at 0 V while the walk key is in, MCU wash command held on",
           "kind": "bool_true",
           "unit": "bool",
           "limit": true,

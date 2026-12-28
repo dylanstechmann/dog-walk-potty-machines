@@ -1,4 +1,4 @@
-"""Tests for the shared KSAFE1 relay model and the D01-D04 timing sweep."""
+"""Tests for the shared relay model and the D01-D04 timing sweep."""
 
 from __future__ import annotations
 
@@ -6,17 +6,20 @@ import io
 import json
 import math
 import unittest
-from contextlib import redirect_stderr, redirect_stdout
+from collections.abc import Iterator
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from typing import Any
 from unittest.mock import patch
 
-from dog_machines import d02_hil_sweep, safety_hil
+from dog_machines import d02_hil_sweep
 from dog_machines.hil_sweep import (
     CASE_GROUPS,
     CASES,
+    FOREVER_MS,
     MACHINES,
     FaultCase,
     Pulse,
+    case_count,
     main,
     run_case,
 )
@@ -25,12 +28,14 @@ from dog_machines.ledger import (
     validate_no_currency,
     validate_no_host_paths,
 )
-from dog_machines.safety_hil import RELAY_DROP_MS, Ksafe1Plant, _load_hil_thresholds
+from dog_machines.safety_hil import RelayPlant, _load_hil_thresholds
+from dog_machines.safety_relay import RELAY_DROP_MS, SafetyRelay
 from dog_machines.safety_wiring import RESTART_DWELL_MS
 from dog_machines.schemas import SchemaValidationError, validate_status_boundary
 
 THRESHOLDS = _load_hil_thresholds(repo_root_from_module())
-RELAY_STEP = Ksafe1Plant._step_ksafe1
+RELAY_STEP = SafetyRelay.step
+OFF_FROM_40_MS = Pulse(40, FOREVER_MS)
 
 
 def case_id(case: FaultCase) -> int:
@@ -44,68 +49,102 @@ def first_violation(machine_id: str, case: FaultCase) -> tuple[str, int] | None:
 
 def relay(step: Any) -> Any:
     """Swap the relay under test on every machine."""
-    return patch.object(Ksafe1Plant, "_step_ksafe1", step)
+    return patch.object(SafetyRelay, "step", step)
+
+
+@contextmanager
+def rewired(machine_id: str, name: str, change: Any) -> Iterator[None]:
+    """Let `change(plant, inputs)` replace some of the inputs that one named relay sees."""
+    plant_type = MACHINES[machine_id].plant
+    step_1ms = plant_type.step_1ms
+    plants: list[Any] = []
+
+    def tracked(plant: Any) -> dict[str, Any]:
+        plants[:] = [plant]
+        return step_1ms(plant)
+
+    def step(this: SafetyRelay, ch1: bool, ch2: bool, **inputs: bool) -> None:
+        inputs = {"ch1": ch1, "ch2": ch2, **inputs}
+        if getattr(plants[0], name) is this:
+            inputs.update(change(plants[0], inputs))
+        RELAY_STEP(this, **inputs)
+
+    with patch.object(plant_type, "step_1ms", tracked), relay(step):
+        yield
 
 
 def wave21_relay(
-    plant: Ksafe1Plant, *, occupied: bool, interlock_open: bool, supply_ok: bool, supply_lost: bool
+    this: SafetyRelay, ch1: bool, ch2: bool, *, start: bool, supply_ok: bool = True, supply_lost: bool = False
 ) -> None:
     """The relay before Wave 22: one healthy tick cancels a drop and re-closes it."""
-    ch1_closed = not interlock_open and (plant.occ1_ch1_welded_closed or not occupied)
-    ch2_closed = not interlock_open and not occupied
-    plant._cross_mismatch_ms = plant._cross_mismatch_ms + 1 if ch1_closed != ch2_closed else 0
-    if plant._cross_mismatch_ms >= 2:
-        plant.ksafe1_cross_fault_latched = True
-    if supply_ok and ch1_closed and ch2_closed and not plant.ksafe1_cross_fault_latched:
-        plant._sto_open_ms = 0
-        plant.ksafe1_closed = True
+    this._mismatch_ms = this._mismatch_ms + 1 if ch1 != ch2 else 0
+    if this._mismatch_ms >= 2:
+        this.cross_fault_latched = True
+    if supply_ok and ch1 and ch2 and not this.cross_fault_latched:
+        this._open_ms = 0
+        this.closed = True
     else:
-        plant._sto_open_ms += 1
-        if plant._sto_open_ms >= 14 or supply_lost:
-            plant.ksafe1_closed = False
+        this._open_ms += 1
+        if this._open_ms >= 14 or supply_lost:
+            this.closed = False
 
 
-class TestKsafe1Relay(unittest.TestCase):
-    def visit(self, machine_id: str, *, ticks: int, occupied: Any, **state: Any) -> tuple[Ksafe1Plant, dict[int, bool]]:
-        """Run one plant with its commands held on. Return it with the relay state at each tick."""
+class TestRelays(unittest.TestCase):
+    def visit(
+        self, machine_id: str, *, ticks: int, occupied: Any, idle_from: int = FOREVER_MS, **state: Any
+    ) -> tuple[RelayPlant, dict[int, bool]]:
+        """Run one plant with its commands on until `idle_from`. Return it with KSAFE1's state at each tick."""
         machine = MACHINES[machine_id]
         plant = machine.plant(**machine.energized, **state)
         closed = {}
         for tick in range(1, ticks + 1):
+            if tick == idle_from:
+                for name in vars(plant):
+                    if name.startswith("mcu_force_"):
+                        setattr(plant, name, False)
             plant.dog_mass_kg = 5.0 if occupied(tick) else 0.0
             plant.step_1ms()
-            closed[tick] = plant.ksafe1_closed
+            closed[tick] = plant.ksafe1.closed
         return plant, closed
 
-    def test_relay_drops_on_time_and_recloses_after_the_dwell(self) -> None:
+    def test_ksafe1_drops_on_time_and_recloses_after_the_dwell(self) -> None:
         for machine_id in MACHINES:
             with self.subTest(machine=machine_id):
-                _, closed = self.visit(machine_id, ticks=1100, occupied=lambda t: 20 <= t < 60)
+                _, closed = self.visit(machine_id, ticks=1100, occupied=lambda t: 20 <= t < 60, idle_from=40)
                 edges = [t for t in range(2, 1101) if closed[t] != closed[t - 1]]
                 self.assertEqual(edges, [19 + RELAY_DROP_MS, 59 + RESTART_DWELL_MS])
                 self.assertEqual(edges, [33, 1059])
+
+    def test_ksafe1_stays_open_while_a_command_is_on(self) -> None:
+        for machine_id in MACHINES:
+            with self.subTest(machine=machine_id):
+                _, closed = self.visit(machine_id, ticks=5000, occupied=lambda t: 20 <= t < 60, idle_from=4000)
+                self.assertFalse(any(closed[t] for t in range(33, 4000)))
+                # The hold is long over by then, so the relay closes as soon as the commands go off.
+                self.assertTrue(closed[4000])
 
     def test_chattering_pad_never_reenergizes_the_rail(self) -> None:
         # One clear tick in every 15 kept the Wave 21 relay closed under the dog.
         def chatter(tick: int) -> bool:
             return tick >= 20 and (tick - 20) % 15 != 1
 
+        # The commands are off, so nothing but the hold keeps the relay open.
         for machine_id in MACHINES:
             with self.subTest(machine=machine_id):
-                _, closed = self.visit(machine_id, ticks=3000, occupied=chatter)
+                _, closed = self.visit(machine_id, ticks=3000, occupied=chatter, idle_from=1)
                 self.assertFalse(any(closed[t] for t in range(33, 3001)))
                 with relay(wave21_relay):
-                    _, closed = self.visit(machine_id, ticks=3000, occupied=chatter)
+                    _, closed = self.visit(machine_id, ticks=3000, occupied=chatter, idle_from=1)
                 self.assertTrue(any(closed[t] for t in range(45, 3001)))
 
     def test_welded_contact_latches_until_power_off_on_every_machine(self) -> None:
         for machine_id in MACHINES:
             with self.subTest(machine=machine_id):
                 plant, closed = self.visit(
-                    machine_id, ticks=60 + 3 * RESTART_DWELL_MS, occupied=lambda t: 20 <= t < 60,
+                    machine_id, ticks=60 + 3 * RESTART_DWELL_MS, occupied=lambda t: 20 <= t < 60, idle_from=40,
                     occ1_ch1_welded_closed=True,
                 )
-                self.assertTrue(plant.ksafe1_cross_fault_latched)
+                self.assertTrue(plant.ksafe1.cross_fault_latched)
                 self.assertFalse(any(closed[t] for t in range(33, len(closed) + 1)))
                 self.assertEqual(plant.dom_act_voltage_v, 0.0)
 
@@ -114,6 +153,12 @@ class TestKsafe1Relay(unittest.TestCase):
         self.assertGreaterEqual(RESTART_DWELL_MS, 2 * airborne_ms)
         for machine_id in MACHINES:
             self.assertEqual(THRESHOLDS[f"{machine_id}_restart_dwell_ms"], RESTART_DWELL_MS)
+
+    def test_only_machines_with_an_estop_have_kest1(self) -> None:
+        self.assertEqual(
+            {machine_id: machine.plant().kest1 is not None for machine_id, machine in MACHINES.items()},
+            {"d01": True, "d02": True, "d03": False, "d04": True},
+        )
 
 
 class TestHilSweep(unittest.TestCase):
@@ -127,13 +172,18 @@ class TestHilSweep(unittest.TestCase):
         status, report = self.run_cli("--sweep")
         self.assertEqual(status, 0)
         self.assertEqual([m["machine_id"] for m in report["machines"]], ["d01", "d02", "d03", "d04"])
-        self.assertEqual((report["cases_tested"], report["cases_failed"]), (4 * 2986, 0))
+        self.assertEqual((report["cases_tested"], report["cases_failed"]), (3 * 3066 + 3122, 0))
         for machine in report["machines"]:
-            self.assertEqual((machine["cases_tested"], machine["cases_failed"]), (2986, 0))
+            groups = {
+                "overlap": (1, 2610), "late_bounce": (2611, 220), "chatter": (2831, 120), "recovery": (2951, 36),
+                "restart": (2987, 45), "reset": (3032, 35),
+            }
+            if machine["machine_id"] == "d02":
+                groups["walk"] = (3067, 56)
+            self.assertEqual((machine["cases_tested"], machine["cases_failed"]), (sum(n for _, n in groups.values()), 0))
             self.assertIsNone(machine["first_failed_case"])
             self.assertEqual(
-                {name: (g["first_case_id"], g["cases_tested"]) for name, g in machine["case_groups"].items()},
-                {"overlap": (1, 2610), "late_bounce": (2611, 220), "chatter": (2831, 120), "recovery": (2951, 36)},
+                {name: (g["first_case_id"], g["cases_tested"]) for name, g in machine["case_groups"].items()}, groups
             )
         self.assertEqual(report["hardware_status"], "unmeasured")
         self.assertEqual(report["bench_measurements"], [])
@@ -150,6 +200,9 @@ class TestHilSweep(unittest.TestCase):
             (2611, FaultCase(False, 3)),
             (2831, FaultCase(False, 1, bounce_every_ms=2)),
             (2951, FaultCase(False, duration_ms=1070)),
+            (2987, FaultCase(False, duration_ms=1070, idle=OFF_FROM_40_MS)),
+            (3032, FaultCase(False, interlock_trip=Pulse(40, 60), duration_ms=1600)),
+            (3067, FaultCase(False, key_in=(Pulse(0, 40),), visit=Pulse(0, 30), duration_ms=1300)),
         ):
             self.assertEqual(CASES[number - 1], expected)
 
@@ -159,7 +212,9 @@ class TestHilSweep(unittest.TestCase):
         for name, group in CASE_GROUPS.items():
             self.assertIn(f"| `{name}` | `{first_id}`–`{first_id + len(group) - 1}` |", guide)
             first_id += len(group)
-        self.assertIn(f"runs `{len(CASES):,}` cases on each machine", guide)
+        self.assertIn(
+            f"runs `{case_count('d01'):,}` cases each on D01, D03 and D04 and `{case_count('d02'):,}` on D02", guide
+        )
 
     def test_wave21_relay_fails_on_every_machine(self) -> None:
         # Bounces inside the drop delay postponed it. Later ones re-energized the rail under the dog.
@@ -170,36 +225,36 @@ class TestHilSweep(unittest.TestCase):
 
     def test_sweep_catches_each_way_to_break_the_relay(self) -> None:
         def with_dwell(dwell_ms: int) -> Any:
-            def step(plant: Ksafe1Plant, **inputs: bool) -> None:
-                plant.restart_dwell_ms = dwell_ms
-                RELAY_STEP(plant, **inputs)
+            def step(this: SafetyRelay, *channels: bool, **inputs: bool) -> None:
+                this.start_delay_ms = dwell_ms if this.start_delay_ms else 0
+                RELAY_STEP(this, *channels, **inputs)
             return step
 
-        def dwell_keeps_counting(plant: Ksafe1Plant, **inputs: bool) -> None:
-            healthy_ms = plant._sto_healthy_ms
-            RELAY_STEP(plant, **inputs)
-            if not plant.ksafe1_closed:
-                plant._sto_healthy_ms = max(plant._sto_healthy_ms, healthy_ms)
+        def dwell_keeps_counting(this: SafetyRelay, *channels: bool, **inputs: bool) -> None:
+            healthy_ms = this._healthy_ms
+            RELAY_STEP(this, *channels, **inputs)
+            if not this.closed:
+                this._healthy_ms = max(this._healthy_ms, healthy_ms)
 
-        def bounce_cancels_drop(plant: Ksafe1Plant, **inputs: bool) -> None:
-            RELAY_STEP(plant, **inputs)
-            if plant.ksafe1_closed and plant._sto_healthy_ms:
-                plant._sto_open_ms = 0
+        def bounce_cancels_drop(this: SafetyRelay, *channels: bool, **inputs: bool) -> None:
+            RELAY_STEP(this, *channels, **inputs)
+            if this.closed and this._healthy_ms:
+                this._open_ms = 0
 
-        def weld_not_latched(plant: Ksafe1Plant, **inputs: bool) -> None:
-            RELAY_STEP(plant, **inputs)
-            plant.ksafe1_cross_fault_latched = False
+        def weld_not_latched(this: SafetyRelay, *channels: bool, **inputs: bool) -> None:
+            RELAY_STEP(this, *channels, **inputs)
+            this.cross_fault_latched = False
 
         def with_drop(drop_ms: int) -> Any:
-            def step(plant: Ksafe1Plant, **inputs: bool) -> None:
-                with patch.object(safety_hil, "RELAY_DROP_MS", drop_ms):
-                    RELAY_STEP(plant, **inputs)
+            def step(this: SafetyRelay, *channels: bool, **inputs: bool) -> None:
+                this.drop_ms = drop_ms
+                RELAY_STEP(this, *channels, **inputs)
             return step
 
         isolation, recovery = "actuator_rail_isolation", "relay_recovery_on_healthy_inputs"
         plain = FaultCase(False)
-        full_recovery = FaultCase(False, duration_ms=1070)
-        reentry = FaultCase(False, reentry=Pulse(560, 25), duration_ms=1595)
+        full_recovery = FaultCase(False, duration_ms=1070, idle=OFF_FROM_40_MS)
+        reentry = FaultCase(False, reentry=Pulse(560, 25), duration_ms=1595, idle=OFF_FROM_40_MS)
         for label, step, case, expected in (
             ("dwell 1 ms short", with_dwell(999), full_recovery, (isolation, 1058)),
             ("dwell 1 ms long", with_dwell(1001), full_recovery, (recovery, 1059)),
@@ -215,6 +270,65 @@ class TestHilSweep(unittest.TestCase):
                     with relay(step):
                         self.assertEqual(first_violation(machine_id, case), expected)
 
+    def test_sweep_catches_each_way_to_miswire_the_start_loops(self) -> None:
+        """The E-stop is open from 40 to 100 ms. The walk key is in from 0 to 40 ms, or goes in at 30 ms."""
+        isolation, recovery = "actuator_rail_isolation", "relay_recovery_on_healthy_inputs"
+        trip = {"interlock_trip": Pulse(40, 60), "duration_ms": 1600}
+        walk = {"visit": Pulse(0, FOREVER_MS), "duration_ms": 400}
+        always: Any = lambda plant, inputs: {"start": True}
+        never: Any = lambda plant, inputs: {"start": False}
+        shorted: Any = lambda plant, inputs: {"ch1": True, "ch2": True}
+        everyone, with_estop, with_key = ("d01", "d02", "d03", "d04"), ("d01", "d02", "d04"), ("d02",)
+        for label, machine_ids, name, change, case, expected in (
+            ("KSAFE1 closes on a live command", everyone, "ksafe1", always, FaultCase(False, duration_ms=1070),
+             (isolation, 1059)),
+            ("KEST1 closes as the E-stop is released", with_estop, "kest1", always, FaultCase(False, **trip),
+             (isolation, 100)),
+            ("KEST1 closes on the press", with_estop, "kest1", lambda plant, inputs: {"start": plant.rst1_pressed},
+             FaultCase(False, reset=Pulse(120, FOREVER_MS), **trip), (isolation, 120)),
+            ("RST1 is not connected", with_estop, "kest1", never, FaultCase(False, reset=Pulse(120, 1), **trip),
+             (recovery, 121)),
+            ("the E-stop is bypassed", with_estop, "kest1", shorted, FaultCase(False, **trip), (isolation, 64)),
+            ("the walk key is bypassed", with_key, "kwalk1", shorted,
+             FaultCase(False, key_in=(Pulse(0, 40), Pulse(140, FOREVER_MS)), **walk), (isolation, 64)),
+            ("KWALK1 closes on a live command", with_key, "kwalk1", always,
+             FaultCase(False, key_in=(Pulse(0, 40), Pulse(140, FOREVER_MS)), **walk), (isolation, 140)),
+            ("KWALK1 takes its supply from PSU1", with_key, "kwalk1",
+             lambda plant, inputs: {"supply_ok": True, "supply_lost": False},
+             FaultCase(False, key_in=(Pulse(0, FOREVER_MS),), interlock_trip=Pulse(40, 60), **walk), (isolation, 77)),
+            ("KSAFE1 ignores the walk key", with_key, "ksafe1",
+             lambda plant, inputs: dict.fromkeys(("ch1", "ch2"), plant.dog_mass_kg < 4.0),
+             FaultCase(False, key_in=(Pulse(30, FOREVER_MS),), visit=Pulse(100, FOREVER_MS), duration_ms=400),
+             (isolation, 54)),
+        ):
+            for machine_id in machine_ids:
+                with self.subTest(label=label, machine=machine_id):
+                    self.assertIsNone(first_violation(machine_id, case))
+                    with rewired(machine_id, name, change):
+                        self.assertEqual(first_violation(machine_id, case), expected)
+
+    def test_sweep_catches_a_miswired_feed(self) -> None:
+        powered_by = RelayPlant._powered_by
+        walking = FaultCase(False, key_in=(Pulse(0, 40),), visit=Pulse(0, 60), duration_ms=1300)
+
+        def without_kest1(plant: RelayPlant, *relays: SafetyRelay) -> bool:
+            return any(this.closed for this in relays)
+
+        def belt_on_ksafe1_only(plant: RelayPlant, *relays: SafetyRelay) -> bool:
+            return powered_by(plant, relays[0])
+
+        # Before Wave 23 the belt had no feed that stays closed under a dog.
+        self.assertIsNone(first_violation("d02", walking))
+        with patch.object(RelayPlant, "_powered_by", belt_on_ksafe1_only):
+            self.assertEqual(first_violation("d02", walking), ("rail_dead_behind_closed_relays", 1))
+        # KEST1 has to cut the loads itself, because KSAFE1 only follows it 14 ms later.
+        tripped = FaultCase(False, None, Pulse(6, 14))
+        for machine_id in ("d01", "d02", "d04"):
+            with self.subTest(machine=machine_id):
+                self.assertIsNone(first_violation(machine_id, tripped))
+                with patch.object(RelayPlant, "_powered_by", without_kest1):
+                    self.assertEqual(first_violation(machine_id, tripped), ("actuator_rail_isolation", 19))
+
     def test_sweep_catches_a_load_or_motion_left_running(self) -> None:
         for machine_id, machine in MACHINES.items():
             step_1ms = machine.plant.step_1ms
@@ -222,7 +336,7 @@ class TestHilSweep(unittest.TestCase):
                 def left_running(plant: Any, attr: str = attr, step_1ms: Any = step_1ms) -> dict[str, Any]:
                     before = getattr(plant, attr)
                     sample = step_1ms(plant)
-                    if not plant.ksafe1_closed:
+                    if not plant.ksafe1.closed:
                         setattr(plant, attr, before or 50.0)
                     return sample
 
@@ -231,13 +345,31 @@ class TestHilSweep(unittest.TestCase):
                         first_violation(machine_id, FaultCase(False)), ("actuator_output_while_isolated", 33)
                     )
 
+    def test_sweep_catches_a_belt_that_runs_on_after_the_walk_key(self) -> None:
+        # The key comes out at 40 ms, so KWALK1 is open from 53 ms and the belt must slow on every tick.
+        plant_type = MACHINES["d02"].plant
+        step_1ms = plant_type.step_1ms
+        case = FaultCase(False, key_in=(Pulse(0, 40),), visit=Pulse(0, 60), duration_ms=1300)
+
+        def unbraked(plant: Any) -> dict[str, Any]:
+            before = plant.belt_speed_mps
+            sample = step_1ms(plant)
+            if not plant.kwalk1.closed:
+                plant.belt_speed_mps = before
+            return sample
+
+        self.assertIsNone(first_violation("d02", case))
+        with patch.object(plant_type, "step_1ms", unbraked):
+            self.assertEqual(first_violation("d02", case), ("actuator_output_while_isolated", 53))
+
     def test_replay_names_each_machines_inputs_and_loads(self) -> None:
         number = str(case_id(FaultCase(False, None, Pulse(34, 25))))
+        reset = {"rst1_pressed", "kest1_closed"}
         for machine_id, columns in {
-            "d01": {"paw1_tripped", "gate_w", "wash_w"},
-            "d02": {"paw1_tripped", "wash_w", "scraper_w"},
+            "d01": {"paw1_tripped", "gate_w", "wash_w"} | reset,
+            "d02": {"paw1_tripped", "wash_w", "scraper_w", "walk_key_in", "kwalk1_closed", "belt_v"} | reset,
             "d03": {"deck_unlatched", "gate_w", "mist_w"},
-            "d04": {"port1_tripped", "gate_w", "wash_w"},
+            "d04": {"port1_tripped", "gate_w", "wash_w"} | reset,
         }.items():
             with self.subTest(machine=machine_id):
                 status, report = self.run_cli("--replay", number, "--machine", machine_id)
@@ -246,6 +378,7 @@ class TestHilSweep(unittest.TestCase):
                 trace = report["case"]["trace_samples"]
                 self.assertEqual([sample["t_ms"] for sample in trace], list(range(1, 91)))
                 self.assertLessEqual(columns, trace[0].keys())
+                self.assertEqual(reset <= trace[0].keys(), machine_id != "d03")
 
         # The Wave 21 command prints the same D02 replay.
         self.assertEqual(
@@ -258,7 +391,9 @@ class TestHilSweep(unittest.TestCase):
             (main, []),
             (main, ["--replay", "1"]),
             (main, ["--replay", "1", "--machine", "all"]),
-            (main, ["--replay", str(len(CASES) + 1), "--machine", "d01"]),
+            # Only D02 has the walk-key cases, which come last.
+            (main, ["--replay", str(case_count("d01") + 1), "--machine", "d01"]),
+            (main, ["--replay", str(len(CASES) + 1), "--machine", "d02"]),
             (main, ["--sweep", "--machine", "d05"]),
             (d02_hil_sweep.main, ["--sweep", "--machine", "d01"]),
         ):
@@ -266,8 +401,9 @@ class TestHilSweep(unittest.TestCase):
                 entry(argv)
             self.assertEqual(exc.exception.code, 2)
 
-        with self.assertRaises(ValueError):
-            run_case("d05", 1, THRESHOLDS)
+        for machine_id, number in (("d05", 1), ("d01", case_count("d01") + 1), ("d02", len(CASES) + 1)):
+            with self.subTest(machine=machine_id), self.assertRaises(ValueError):
+                run_case(machine_id, number, THRESHOLDS)
         # The recovery cases stop 10 ms after the assumed dwell, so a longer limit needs longer cases.
         for bad_dwell in (0.0, 25.0, RESTART_DWELL_MS + 1.0, float("nan"), True):
             for machine_id in MACHINES:

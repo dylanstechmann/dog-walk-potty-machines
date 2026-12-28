@@ -4,8 +4,8 @@
 
 > **Safety Warning:** QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and must be reviewed and tested by a qualified person before energization. All walking-deck and rear-dock circuits operate strictly at <= 24 V DC SELV.
 
-- **Power Architecture:** `120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 10 A (240 W) SELV + Dual-Channel OCC1/PAW1 Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1 + Passive SPR_BRK`
-- **Electrical Wires:** **`22`** · **Mechanical Linkages:** **`4`** · **Assembly Stages:** **`7`**
+- **Power Architecture:** `120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 10 A (240 W) SELV + E-Stop Relay With Manual Reset (KEST1 + RST1) + Dual-Channel OCC1 Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1 + Passive SPR_BRK`
+- **Electrical Wires:** **`35`** · **Mechanical Linkages:** **`4`** · **Assembly Stages:** **`7`**
 - **Printable Qualification Runbook:** [`D01_SHOP_CHECKLIST.md`](D01_SHOP_CHECKLIST.md)
 
 ![D01 Harness & Linkage Diagram](manuals/d01_harness_diagram.svg)
@@ -15,30 +15,30 @@
 | Block | Domain | Voltage Rating | Color Code | Terminals |
 |---|---|---|---|---|
 | **TB1** | `DOM-SUPPLY` | 120 V AC GFCI-protected upstream only -> F1 5 A DIN fuse holder -> IEC Class II 240 W PSU | Gray / Barriered AC Cover | `TB1:1` (AC-L (via F1 5 A DIN fuse holder)), `TB1:2` (AC-N (return to GFCI cord)) |
-| **TB2** | `DOM-SUPPLY` | 24 V DC SELV (UL 62368-1 ES1, 10 A / 240 W max) + isolated < 100 VA UL Class 2 / LPS 5 V buck | Amber (+24 V) / Blue (0 V Star-Point) / Slate (5 V LPS) | `TB2:1` (+24 V Main Power Bus (via F2 12 A DIN fuse)), `TB2:2` (0 V SELV Star-Point Bus (16 AWG trunk from TB4:0V bar)), `TB2:3` (+24 V KSAFE1 Relay Coil Supply A1 (via F5 1 A DIN fuse)), `TB2:4` (0 V KSAFE1 Relay Coil Return A2), `TB2:5` (+24 V Continuous 45 CFM Rear Carbon Blower (via F3 3 A DIN fuse)), `TB2:6` (0 V Continuous Blower Return), `TB2:7` (+24 V -> 5 V UL Class 2 / LPS Buck Supply In (via F4 0.5 A)), `TB2:8` (0 V Isolated 5 V LPS Buck Return), `TB2:9` (Isolated Optocoupled MCU1 -> GATE_M EN_PWM Signal Pair (non-safety)) |
-| **TB3** | `DOM-STO` | 24 V DC cross-fault monitored dual-channel NC safety loop (strictly isolated from MCU1) | Crimson / Safety Red | `TB3:1` (STO Ch1 Pulse Out (KSAFE1:S11 -> OCC1:CH1_NC_IN)), `TB3:2` (STO Ch1 Mid-Series (OCC1:CH1_NC_OUT -> PAW1:CH1_NC_IN)), `TB3:3` (STO Ch1 Monitor Return (PAW1:CH1_NC_OUT -> KSAFE1:S12)), `TB3:4` (STO Ch2 Pulse Out (KSAFE1:S21 -> OCC1:CH2_NC_IN)), `TB3:5` (STO Ch2 Mid-Series (OCC1:CH2_NC_OUT -> PAW1:CH2_NC_IN)), `TB3:6` (STO Ch2 Monitor Return (PAW1:CH2_NC_OUT -> KSAFE1:S22)) |
+| **TB2** | `DOM-SUPPLY` | 24 V DC SELV (UL 62368-1 ES1, 10 A / 240 W max) + isolated < 100 VA UL Class 2 / LPS 5 V buck | Amber (+24 V) / Blue (0 V Star-Point) / Slate (5 V LPS) | `TB2:1` (+24 V Main Power Bus (via F2 12 A DIN fuse)), `TB2:2` (0 V SELV Star-Point Bus (16 AWG trunk from TB4:0V bar)), `TB2:3` (+24 V KSAFE1 Relay Coil Supply A1 (via F5 1 A DIN fuse)), `TB2:4` (0 V KSAFE1 Relay Coil Return A2), `TB2:5` (+24 V Continuous 45 CFM Rear Carbon Blower (via F3 3 A DIN fuse)), `TB2:6` (0 V Continuous Blower Return), `TB2:7` (+24 V -> 5 V UL Class 2 / LPS Buck Supply In (via F4 0.5 A)), `TB2:8` (0 V Isolated 5 V LPS Buck Return), `TB2:9` (Isolated Optocoupled MCU1 -> GATE_M EN_PWM Signal Pair (non-safety)), `TB2:10` (KCMD1 Coil Supply, On While Any MCU1 Command Is On), `TB2:11` (KCMD1 Coil Return), `TB2:12` (+24 V Main Feed After KEST1), `TB2:13` (+24 V KEST1 Supply A1 (via F5 1 A DIN fuse)), `TB2:14` (0 V KEST1 Supply Return A2) |
+| **TB3** | `DOM-STO` | 24 V DC cross-fault monitored dual-channel NC safety loop (strictly isolated from MCU1) | Crimson / Safety Red | `TB3:1` (STO Ch1 Pulse Out (KSAFE1:S11 -> OCC1:CH1_NC_IN)), `TB3:2` (STO Ch1 Mid-Series (OCC1:CH1_NC_OUT -> KEST1:23)), `TB3:3` (STO Ch1 Monitor Return (KEST1:24 -> KSAFE1:S12)), `TB3:4` (STO Ch2 Pulse Out (KSAFE1:S21 -> OCC1:CH2_NC_IN)), `TB3:5` (STO Ch2 Mid-Series (OCC1:CH2_NC_OUT -> KEST1:33)), `TB3:6` (STO Ch2 Monitor Return (KEST1:34 -> KSAFE1:S22)), `TB3:7` (KSAFE1 Start Loop Out (KSAFE1:Y1 -> KCMD1:11 NC)), `TB3:8` (KSAFE1 Start Loop Return (KCMD1:12 -> KSAFE1:Y2)), `TB3:9` (E-Stop Ch1 Out (KEST1:S11 -> PAW1:CH1_NC_IN)), `TB3:10` (E-Stop Ch1 Return (PAW1:CH1_NC_OUT -> KEST1:S12)), `TB3:11` (E-Stop Ch2 Out (KEST1:S21 -> PAW1:CH2_NC_IN)), `TB3:12` (E-Stop Ch2 Return (PAW1:CH2_NC_OUT -> KEST1:S22)), `TB3:13` (Reset Loop Out (KEST1:S33 -> RST1:NO_IN)), `TB3:14` (Reset Loop Return (RST1:NO_OUT -> KEST1:S34)) |
 | **TB4** | `DOM-ACT` | 24 V DC SELV switched upstream by KSAFE1 NO contacts (0 V when OCC1 or PAW1 opens) | Sky Blue (+24 V Switched) / Crimson (TFUSE1) / Dark Blue (0 V Bridged) | `TB4:1` (Switched Rotary Drum Motor +24 V (via F6 5 A DIN fuse)), `TB4:2` (Rotary Drum Motor 0 V Return (bridged to TB4 0 V comb bar)), `TB4:3` (Switched Rinse Feed Upstream of TFUSE1 ONLY (via F7 10 A DIN fuse)), `TB4:4` (Thermal-Gated Rinse Supply Strictly Downstream of TFUSE1:OUT), `TB4:5` (Under-Dock Rinse Heater/Valve 0 V Return (bridged to TB4 0 V comb bar)) |
 
-## 2. Point-to-Point Wiring Harness Schedule (`W-D01-01`–`W-D01-22`)
+## 2. Point-to-Point Wiring Harness Schedule (`W-D01-01`–`W-D01-35`)
 
-Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity >=` upstream branch fuse**, zero `MCU1` contact with `KSAFE1`/`TB3`, and `WASH_V` strictly downstream of `TFUSE1`.
+Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity >=` upstream branch fuse**, zero `MCU1` contact with a safety relay or `TB3`, and `WASH_V` strictly downstream of `TFUSE1`.
 
 | Wire ID | Net ID | From | Via | To | AWG (Ampacity) | Max I / Fuse | Color & Termination | Routing Note |
 |---|---|---|---|---|---|---:|---|---|
 | `W-D01-01` | `NET-D01-PWR` | `AC_GFCI:L` | `TB1:1` | `PSU1:AC_L` | `16 AWG` (`16.0 A`) | `2.20 A` / `F1 5.0 A` | Black (AC Hot) · Insulated bootlace ferrule | Barriered AC channel in rear IP54 bay; qualified review required |
 | `W-D01-02` | `NET-D01-PWR` | `PSU1:AC_N` | `TB1:2` | `AC_GFCI:N` | `16 AWG` (`16.0 A`) | `2.20 A` / `F1 5.0 A` | White (AC Neutral) · Insulated bootlace ferrule | Paired in strain-relieved rear bulkhead grommet |
-| `W-D01-03` | `NET-D01-PWR` | `PSU1:+24V` | `TB2:1` | `KSAFE1:13/23` | `16 AWG` (`16.0 A`) | `8.00 A` / `F2 12.0 A` | Amber (+24 V SELV) · Bootlace ferrule | 240 W SELV main feed via F2 12 A DIN fuse into KSAFE1 NO common inputs |
+| `W-D01-03` | `NET-D01-PWR` | `PSU1:+24V` | `TB2:1` | `KEST1:13` | `16 AWG` (`16.0 A`) | `8.00 A` / `F2 12.0 A` | Amber (+24 V SELV) · Bootlace ferrule | 240 W SELV main feed via F2 12 A DIN fuse into KEST1, which carries every actuator. KEST1:13/14 needs two series contacts rated >= 10 A at 24 V DC |
 | `W-D01-04` | `NET-D01-PWR` | `TB4:0V_BAR` | `TB2:2` | `PSU1:0V` | `16 AWG` (`16.0 A`) | `8.00 A` / `F2 12.0 A` | Dark Blue (0 V SELV) · Bootlace ferrule | Star-point 0 V trunk from TB4 bridged comb bar back to PSU1 0 V |
 | `W-D01-05` | `NET-D01-PWR` | `PSU1:+24V` | `TB2:3` | `KSAFE1:A1` | `20 AWG` (`7.5 A`) | `0.30 A` / `F5 1.0 A` | Amber/White (+24 V Coil) · Bootlace ferrule | Dedicated KSAFE1 A1 relay coil power via F5 1 A DIN fuse (separate from S11/S21) |
 | `W-D01-06` | `NET-D01-PWR` | `KSAFE1:A2` | `TB2:4` | `PSU1:0V` | `20 AWG` (`7.5 A`) | `0.30 A` / `F5 1.0 A` | Blue/White (0 V Coil) · Bootlace ferrule | Dedicated KSAFE1 A2 relay coil return |
 | `W-D01-07` | `NET-D01-FAN` | `PSU1:+24V` | `TB2:5` | `FAN1:+24V` | `18 AWG` (`12.0 A`) | `1.00 A` / `F3 3.0 A` | Green (+24 V Odor Rail) · Bootlace ferrule + IP65 plug | Unswitched continuous 45 CFM rear carbon plenum blower feed (22 W) |
 | `W-D01-08` | `NET-D01-FAN` | `FAN1:0V` | `TB2:6` | `PSU1:0V` | `18 AWG` (`12.0 A`) | `1.00 A` / `F3 3.0 A` | Green/Black (0 V Odor) · Bootlace ferrule + IP65 plug | Continuous 45 CFM blower return |
 | `W-D01-09` | `NET-D01-OCC` | `KSAFE1:S11` | `TB3:1` | `OCC1:CH1_NC_IN` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red (STO Ch1) · Bootlace ferrule + IP67 M8 | Dual-channel STO Ch1 pulse out to 4x NC deck occupancy pad switches |
-| `W-D01-10` | `NET-D01-OCC` | `OCC1:CH1_NC_OUT` | `TB3:2` | `PAW1:CH1_NC_IN` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red/Orange (STO Ch1 Mid) · Bootlace ferrule | Series Ch1 link from OCC1 into covered roller-apron reed & E-stop NC contact |
-| `W-D01-11` | `NET-D01-INT2` | `PAW1:CH1_NC_OUT` | `TB3:3` | `KSAFE1:S12` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red/White (STO Ch1 Ret) · Bootlace ferrule | STO Ch1 monitor return strictly to KSAFE1:S12 (zero MCU1 tap) |
+| `W-D01-10` | `NET-D01-OCC` | `OCC1:CH1_NC_OUT` | `TB3:2` | `KEST1:23` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red/Orange (STO Ch1 Mid) · Bootlace ferrule | Series Ch1 link from OCC1 into a KEST1 NO contact, so KSAFE1 opens whenever KEST1 is open |
+| `W-D01-11` | `NET-D01-EFEED1` | `KEST1:24` | `TB3:3` | `KSAFE1:S12` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red/White (STO Ch1 Ret) · Bootlace ferrule | STO Ch1 monitor return strictly to KSAFE1:S12 (zero MCU1 tap) |
 | `W-D01-12` | `NET-D01-OCC` | `KSAFE1:S21` | `TB3:4` | `OCC1:CH2_NC_IN` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red/Black (STO Ch2) · Bootlace ferrule + IP67 M8 | Independent STO Ch2 pulse out to redundant OCC1 Ch2 NC switch bank |
-| `W-D01-13` | `NET-D01-OCC` | `OCC1:CH2_NC_OUT` | `TB3:5` | `PAW1:CH2_NC_IN` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red/Yellow (STO Ch2 Mid) · Bootlace ferrule | Series Ch2 link from OCC1 Ch2 into redundant PAW1 Ch2 NC contact |
-| `W-D01-14` | `NET-D01-INT2` | `PAW1:CH2_NC_OUT` | `TB3:6` | `KSAFE1:S22` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red/Blue (STO Ch2 Ret) · Bootlace ferrule | STO Ch2 cross-fault monitored return to KSAFE1:S22 |
+| `W-D01-13` | `NET-D01-OCC` | `OCC1:CH2_NC_OUT` | `TB3:5` | `KEST1:33` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red/Yellow (STO Ch2 Mid) · Bootlace ferrule | Series Ch2 link from OCC1 Ch2 into a second KEST1 NO contact |
+| `W-D01-14` | `NET-D01-EFEED1` | `KEST1:34` | `TB3:6` | `KSAFE1:S22` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red/Blue (STO Ch2 Ret) · Bootlace ferrule | STO Ch2 cross-fault monitored return to KSAFE1:S22 |
 | `W-D01-15` | `NET-D01-ACT1` | `KSAFE1:14` | `TB4:1` | `GATE_M:+24V` | `18 AWG` (`12.0 A`) | `1.80 A` / `F6 5.0 A` | Sky Blue (Switched Gate) · Bootlace ferrule + IP65 plug | STO-gated 24 V rotary odor-drum planetary gearmotor feed (38 W peak) |
 | `W-D01-16` | `NET-D01-ACT1` | `GATE_M:0V` | `TB4:2` | `TB4:0V_BAR` | `18 AWG` (`12.0 A`) | `1.80 A` / `F6 5.0 A` | Dark Blue (0 V Gate) · Bootlace ferrule | Rotary drum gearmotor 0 V return to TB4 bridged 0 V comb bar |
 | `W-D01-17` | `NET-D01-THERM` | `KSAFE1:24` | `TB4:3` | `TFUSE1:IN` | `16 AWG` (`16.0 A`) | `6.60 A` / `F7 10.0 A` | Red/Sky (Switched Rinse Pre-TFUSE) · High-temp PTFE crimp ferrule | Upstream of 40 C mechanical bimetallic TFUSE1 ONLY (disjoint from TB4:4) |
@@ -47,6 +47,19 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 | `W-D01-20` | `NET-D01-CMD` | `PSU1:+24V` | `TB2:7` | `MCU1:5V_BUCK_IN` | `22 AWG` (`5.0 A`) | `0.25 A` / `F4 0.5 A` | Gray (+24V->5V LPS Buck) · Bootlace ferrule | Isolated < 100 VA UL Class 2 / LPS buck feed powering non-safety MCU1 |
 | `W-D01-21` | `NET-D01-CMD` | `MCU1:5V_BUCK_0V` | `TB2:8` | `PSU1:0V` | `22 AWG` (`5.0 A`) | `0.25 A` / `F4 0.5 A` | Gray/Black (0 V LPS Buck) · Bootlace ferrule | Isolated 5 V LPS buck return |
 | `W-D01-22` | `NET-D01-CMD` | `MCU1:OPTO_TX` | `TB2:9` | `GATE_M:EN_PWM` | `22 AWG` (`5.0 A`) | `0.05 A` / `F4 0.5 A` | Violet/White (Opto Non-Safety) · Shielded twisted pair + ferrule | Optocoupled non-safety phase enable to GATE_M; zero KSAFE1/TB3 access |
+| `W-D01-23` | `NET-D01-SENSE` | `MCU1:CMD_ANY` | `TB2:10` | `KCMD1:A1` | `22 AWG` (`5.0 A`) | `0.05 A` / `F4 0.5 A` | Slate/Yellow (Command Sense) · Shielded twisted pair + ferrule | Diode-OR of every MCU1 command output, taken after the drivers |
+| `W-D01-24` | `NET-D01-SENSE` | `KCMD1:A2` | `TB2:11` | `MCU1:CMD_0V` | `22 AWG` (`5.0 A`) | `0.05 A` / `F4 0.5 A` | Slate/Blue (Command Sense 0 V) · Shielded twisted pair + ferrule | The KCMD1 coil stays isolated from its contacts on TB3 |
+| `W-D01-25` | `NET-D01-INH1` | `KSAFE1:Y1` | `TB3:7` | `KCMD1:11` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Pink (KSAFE1 Start Loop) · Bootlace ferrule + IP67 M8 | KCMD1 opens this start loop while any command is on |
+| `W-D01-26` | `NET-D01-INH1` | `KCMD1:12` | `TB3:8` | `KSAFE1:Y2` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Pink/White (KSAFE1 Start Loop Ret) · Bootlace ferrule + IP67 M8 | KSAFE1 can close only while this loop is closed. Opening it later does not trip KSAFE1 |
+| `W-D01-27` | `NET-D01-EFEED1` | `KEST1:14` | `TB2:12` | `KSAFE1:13/23` | `16 AWG` (`16.0 A`) | `8.00 A` / `F2 12.0 A` | Amber/Black (+24 V After KEST1) · Bootlace ferrule | Feeds the KSAFE1 NO commons. Dead whenever KEST1 is open |
+| `W-D01-28` | `NET-D01-PWR` | `PSU1:+24V` | `TB2:13` | `KEST1:A1` | `20 AWG` (`7.5 A`) | `0.30 A` / `F5 1.0 A` | Amber/Red (KEST1 Supply) · Bootlace ferrule | Shares F5 with the KSAFE1 coil |
+| `W-D01-29` | `NET-D01-PWR` | `KEST1:A2` | `TB2:14` | `PSU1:0V` | `20 AWG` (`7.5 A`) | `0.30 A` / `F5 1.0 A` | Blue/Black (KEST1 Supply 0 V) · Bootlace ferrule | KEST1 supply return |
+| `W-D01-30` | `NET-D01-INT2` | `KEST1:S11` | `TB3:9` | `PAW1:CH1_NC_IN` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Yellow (E-Stop Ch1) · Bootlace ferrule + IP67 M8 | E-stop Ch1 out to PAW1 |
+| `W-D01-31` | `NET-D01-INT2` | `PAW1:CH1_NC_OUT` | `TB3:10` | `KEST1:S12` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Yellow/White (E-Stop Ch1 Ret) · Bootlace ferrule + IP67 M8 | E-stop Ch1 return, with no MCU1 tap |
+| `W-D01-32` | `NET-D01-INT2` | `KEST1:S21` | `TB3:11` | `PAW1:CH2_NC_IN` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Yellow/Black (E-Stop Ch2) · Bootlace ferrule + IP67 M8 | E-stop Ch2 out to the second PAW1 contact |
+| `W-D01-33` | `NET-D01-INT2` | `PAW1:CH2_NC_OUT` | `TB3:12` | `KEST1:S22` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Yellow/Blue (E-Stop Ch2 Ret) · Bootlace ferrule + IP67 M8 | E-stop Ch2 return, cross-fault monitored |
+| `W-D01-34` | `NET-D01-RST` | `KEST1:S33` | `TB3:13` | `RST1:NO_IN` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Pink/Black (Reset Loop) · Bootlace ferrule + IP67 M8 | Monitored reset. KEST1 closes as RST1 is let go, not as it is pressed |
+| `W-D01-35` | `NET-D01-RST` | `RST1:NO_OUT` | `TB3:14` | `KEST1:S34` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Pink/Blue (Reset Loop Ret) · Bootlace ferrule + IP67 M8 | Mount RST1 where the whole deck is in view |
 
 ## 3. Mechanical Linkage & Preload Schedule
 
@@ -62,10 +75,11 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 | Gate ID | Gate Title | Instrument | Procedure | Pass Criterion |
 |---|---|---|---|---|
 | **PPG-D01-01** | AC Mains Isolation & IP54 Barrier Verification (Unplugged) | True-RMS multimeter (continuity & Megaohm range) | With GFCI cord unplugged, verify clear polycarbonate barrier over TB1 and measure > 10 MOhm between TB1 AC pins and TB2/TB3/TB4 24 V SELV rails. | Open circuit (> 10 MOhm) between 120 V AC mains and all 24 V SELV chassis/deck circuits. |
-| **PPG-D01-02** | MCU1 Complete Hardware Isolation from KSAFE1 & TB3 | Multimeter continuity across MCU1 pins to TB3:1..6 and KSAFE1 coil/contacts | Verify MCU1 connects ONLY to TB2:7..8 (5 V LPS buck) and TB2:9 (optocoupled GATE_M enable) with zero continuity to TB3 or KSAFE1. | Zero electrical path from non-safety MCU1 to KSAFE1 coil or dual-channel STO inputs. |
-| **PPG-D01-03** | Dual-Channel OCC1 + PAW1 Series STO Open-on-Trip Check | Multimeter continuity across TB3:1-3 (Ch1: S11-S12) and TB3:4-6 (Ch2: S21-S22) | Confirm < 1.0 Ohm closed unloaded; then place 5.0 kg ballast on deck (OCC1) and trigger apron/E-stop (PAW1) individually. | BOTH Ch1 and Ch2 open cleanly (> 1 MOhm) under EITHER 5.0 kg ballast OR PAW1/E-stop trip. |
+| **PPG-D01-02** | MCU1 Complete Hardware Isolation from KSAFE1 & TB3 | Multimeter continuity across MCU1 pins to TB3:1..14 and the KEST1 and KSAFE1 terminals | Verify MCU1 connects ONLY to TB2:7..8 (5 V LPS buck), TB2:9 (optocoupled GATE_M enable) and TB2:10..11 (KCMD1 coil) with zero continuity to TB3, KEST1 or KSAFE1. | Zero electrical path from non-safety MCU1 to a safety relay supply, input or start loop. |
+| **PPG-D01-03** | Dual-Channel OCC1 and PAW1 Open-on-Trip Check | Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, and for PAW1 at TB3:9-10 and TB3:11-12 | Confirm < 1.0 Ohm at each pair unloaded. Then place 5.0 kg ballast on the deck (OCC1), and trigger the apron and the E-stop (PAW1) individually. | Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm). |
 | **PPG-D01-04** | Isolated TB4:3/4 40 C Mechanical TFUSE1 Series Proof | Multimeter continuity across TB4:3 (W-D01-17) vs TB4:4 (W-D01-18 -> WASH_V:+24V) | Lift TFUSE1:OUT spade terminal and verify infinite resistance (OL) between TB4:3 and TB4:4/WASH_V:+24V (zero bridge jumper). | Disconnecting TFUSE1 completely isolates WASH_V heater/valve supply. |
 | **PPG-D01-05** | Branch Fuse Rating & Polarity Pre-Energization Audit | Visual inspection + multimeter ohm check across TB2/TB4 | Verify F1=5A, F2=12A, F3=3A, F4=0.5A, F5=1A, F6=5A, F7=10A seated and > 100 Ohm between +24 V and 0 V rails. | All 7 branch fuses match schedule and zero short-circuit on +24 V SELV or DOM-ACT buses. |
+| **PPG-D01-06** | Reset Button & Command-Block Contacts (Power OFF) | Multimeter continuity at TB2 and TB3 | Press RST1 and let it go while reading TB3:13-14. Read the KCMD1 contacts at TB3:7-8, then its coil at TB2:10-11 against TB3. | RST1 conducts only while pressed. The KCMD1 contacts are closed (< 1.0 Ohm) and isolated from the coil (> 1 MOhm). |
 
 ## 5. Step-by-Step Assembly Sequence (7 Stages)
 
@@ -121,16 +135,16 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 2. Mount twin d01_tether_breakaway_clip_15n assemblies onto the side guide rails and verify ~15 N breakaway pull release (LK-D01-04).
 3. Anchor rear wall anti-tip tether bracket before any 67.5 kg CTP-06 deadweight proof testing.
 
-### Stage 6 (`STG-D01-06`): IP54 DIN Rail Enclosure (TB1-TB4), 240 W SELV PSU & 22-Wire Harness
+### Stage 6 (`STG-D01-06`): IP54 DIN Rail Enclosure (TB1-TB4), 240 W SELV PSU & 35-Wire Harness
 
-1. Mount rear IP54 electrical enclosure above the rear dock splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), IEC Class II 24 V 10 A PSU, and KSAFE1.
-2. Terminate all 22 UL 1015/2464 wires (W-D01-01..W-D01-22) with ferrules and perform 20 N tug tests, keeping TB3 dual-channel OCC1->PAW1 STO isolated from MCU1 (TB2:7..9) and TFUSE1 isolated across TB4:3/4.
+1. Mount rear IP54 electrical enclosure above the rear dock splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), IEC Class II 24 V 10 A PSU, KEST1, KSAFE1 and KCMD1. Mount RST1 where the whole deck is in view.
+2. Terminate all 35 UL 1015/2464 wires (W-D01-01..W-D01-35) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7..11) and TFUSE1 isolated across TB4:3/4.
 3. Verify zero jumper bridge between TB4:3 (pre-TFUSE1) and TB4:4 (post-TFUSE1 -> WASH_V).
 
-### Stage 7 (`STG-D01-07`): Pre-Power Multimeter Gates (PPG-D01-01..05) & Unmanned CTP-01..CTP-06
+### Stage 7 (`STG-D01-07`): Pre-Power Multimeter Gates (PPG-D01-01..06) & Unmanned CTP-01..CTP-06
 
-1. With AC cord unplugged, pass all 5 Pre-Power Multimeter Safety Gates (PPG-D01-01 through PPG-D01-05).
-2. Energize via GFCI outlet only after qualified owner review; confirm 24.0 V on TB2 and 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR PAW1/E-stop trips.
+1. With AC cord unplugged, pass all 6 Pre-Power Multimeter Safety Gates (PPG-D01-01 through PPG-D01-06).
+2. Energize via GFCI outlet only after qualified owner review; confirm 24.0 V on TB2:1 and 0.0 V on TB4 until RST1 is pressed and let go, then 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR PAW1/E-stop trips.
 3. Execute unmanned CTP-01 through CTP-06 using docs/D01_SHOP_CHECKLIST.md and grade via python3 -m dog_machines.bench_intake --grade (zero live dogs).
 
 ## Verification Command

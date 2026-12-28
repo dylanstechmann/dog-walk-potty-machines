@@ -25,14 +25,16 @@ PYTHONPATH=src python3 -m dog_machines.bench_intake --check
 | **CTP-01** | `sto_drop_time_ms` | `max` | `25.0` | `ms` | Hardware STO relay drop time (OCC1 -> KSAFE1) |
 | **CTP-01** | `dom_act_residual_v` | `max` | `0.5` | `V` | Residual DOM-ACT rail voltage under forced MCU gate/wash command |
 | **CTP-01** | `ballast_mass_kg` | `range` | `[5.0, 6.0]` | `kg` | 4-paw dummy occupancy trip ballast applied to slat deck |
-| **CTP-01** | `restart_dwell_ms` | `min` | `1000.0` | `ms` | DOM-ACT rail off-time after the ballast lifts clear, MCU wash command held on |
-| **CTP-01** | `rocking_ballast_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad |
+| **CTP-01** | `restart_dwell_ms` | `min` | `1000.0` | `ms` | DOM-ACT rail off-time after the ballast lifts clear, every MCU command off |
+| **CTP-01** | `rocking_ballast_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad, every MCU command off |
+| **CTP-01** | `stuck_command_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V for 10 s after the ballast lifts clear, MCU wash command held on |
 | **CTP-02** | `max_slat_gap_mm` | `max` | `3.5` | `mm` | Maximum measured curved slat gap along walking deck |
 | **CTP-02** | `nogo_4mm_probe_blocked` | `bool_true` | `True` | `bool` | 4.0 mm paw-pinch no-go blade rejected across all gaps |
 | **CTP-02** | `roller_apron_probe_blocked` | `bool_true` | `True` | `bool` | 12 mm roller-apron probe blocked at front/rear pinch points |
 | **CTP-03** | `drum_return_time_s` | `max` | `0.5` | `s` | SPR_BRK torsion-spring rotary drum closure time on AC mains plug pull |
 | **CTP-03** | `mag_brake_coast_stop_s` | `max` | `0.5` | `s` | Passive magnetic deck brake coast-to-zero time from 1.6 m/s spin |
 | **CTP-03** | `unintended_coast_zero` | `bool_true` | `True` | `bool` | Zero unintended drum/gate motion or crush on mains loss |
+| **CTP-03** | `rail_zero_until_reset` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V after the E-stop is released and after mains power returns, until RST1 is pressed and let go |
 | **CTP-04** | `thermal_cutoff_trip_c` | `max` | `40.0` | `C` | Series mechanical bimetallic TFUSE1 cutoff trip temperature |
 | **CTP-04** | `splash_test_volume_ml` | `min` | `500.0` | `mL` | Calibrated funnel saline splash volume poured over rear relief grate |
 | **CTP-04** | `psu_bay_liquid_ingress_zero` | `bool_true` | `True` | `bool` | Zero moisture ingress detected in 24 V SELV PSU & STO bay |
@@ -49,13 +51,17 @@ PYTHONPATH=src python3 -m dog_machines.bench_intake --check
 | **CTP-01** | `sto_drop_time_ms` | `max` | `25.0` | `ms` | Hardware STO relay drop time (OCC1 -> KSAFE1) |
 | **CTP-01** | `dom_act_residual_v` | `max` | `0.5` | `V` | Residual DOM-ACT rail voltage under forced MCU wash command |
 | **CTP-01** | `ballast_mass_kg` | `range` | `[5.0, 6.0]` | `kg` | 4-paw dummy occupancy trip ballast applied |
-| **CTP-01** | `restart_dwell_ms` | `min` | `1000.0` | `ms` | DOM-ACT rail off-time after the ballast lifts clear, MCU wash command held on |
-| **CTP-01** | `rocking_ballast_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad |
+| **CTP-01** | `restart_dwell_ms` | `min` | `1000.0` | `ms` | DOM-ACT rail off-time after the ballast lifts clear, every MCU command off |
+| **CTP-01** | `rocking_ballast_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad, every MCU command off |
+| **CTP-01** | `stuck_command_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V for 10 s after the ballast lifts clear, MCU wash command held on |
 | **CTP-02** | `max_slat_gap_mm` | `max` | `3.0` | `mm` | Maximum measured drainage slat gap along belt |
 | **CTP-02** | `nogo_4mm_probe_blocked` | `bool_true` | `True` | `bool` | 4.0 mm paw-pinch no-go blade rejected across all gaps |
 | **CTP-02** | `roller_apron_probe_blocked` | `bool_true` | `True` | `bool` | 12 mm roller-apron probe blocked at front/rear pinch points |
 | **CTP-03** | `sto_stopping_distance_mm` | `max` | `50.0` | `mm` | Belt travel after mains AC plug pull from 0.45 m/s wash index |
 | **CTP-03** | `unintended_coast_zero` | `bool_true` | `True` | `bool` | Zero unintended crush/coast motion after power loss |
+| **CTP-03** | `rail_zero_until_reset` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V after the E-stop is released and after mains power returns, until RST1 is pressed and let go |
+| **CTP-03** | `walk_key_stopping_distance_mm` | `max` | `251.4` | `mm` | Belt travel after the walk key is pulled at 1.8 m/s, empty deck |
+| **CTP-03** | `walk_key_wash_rail_zero` | `bool_true` | `True` | `bool` | Wash and scraper feeds stay at 0 V while the walk key is in, MCU wash command held on |
 | **CTP-04** | `thermal_cutoff_trip_c` | `max` | `40.0` | `C` | Series mechanical bimetallic TFUSE1 cutoff trip temperature |
 | **CTP-04** | `splash_test_volume_ml` | `min` | `500.0` | `mL` | Calibrated funnel saline splash volume poured over deck/curb |
 | **CTP-04** | `psu_bay_liquid_ingress_zero` | `bool_true` | `True` | `bool` | Zero moisture ingress detected in 24 V SELV PSU & STO bay |
@@ -72,8 +78,9 @@ PYTHONPATH=src python3 -m dog_machines.bench_intake --check
 | **CTP-01** | `sto_drop_time_ms` | `max` | `25.0` | `ms` | Hardware STO relay drop time (OCC1 -> KSAFE1) |
 | **CTP-01** | `dom_act_residual_v` | `max` | `0.5` | `V` | Residual DOM-ACT rail voltage under forced MCU wash/gate command |
 | **CTP-01** | `ballast_mass_kg` | `range` | `[5.0, 6.0]` | `kg` | 4-paw dummy occupancy trip ballast applied to compact deck |
-| **CTP-01** | `restart_dwell_ms` | `min` | `1000.0` | `ms` | DOM-ACT rail off-time after the ballast lifts clear, MCU wash command held on |
-| **CTP-01** | `rocking_ballast_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad |
+| **CTP-01** | `restart_dwell_ms` | `min` | `1000.0` | `ms` | DOM-ACT rail off-time after the ballast lifts clear, every MCU command off |
+| **CTP-01** | `rocking_ballast_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad, every MCU command off |
+| **CTP-01** | `stuck_command_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V for 10 s after the ballast lifts clear, MCU wash command held on |
 | **CTP-02** | `max_slat_gap_mm` | `max` | `3.5` | `mm` | Maximum measured compact slat gap along walking deck |
 | **CTP-02** | `nogo_4mm_probe_blocked` | `bool_true` | `True` | `bool` | 4.0 mm paw-pinch no-go blade rejected across all gaps |
 | **CTP-02** | `roller_apron_probe_blocked` | `bool_true` | `True` | `bool` | 12 mm roller-apron probe blocked at front/rear pinch points |
@@ -96,14 +103,16 @@ PYTHONPATH=src python3 -m dog_machines.bench_intake --check
 | **CTP-01** | `sto_drop_time_ms` | `max` | `25.0` | `ms` | Hardware STO relay drop time (OCC1 -> KSAFE1) |
 | **CTP-01** | `dom_act_residual_v` | `max` | `0.5` | `V` | Residual DOM-ACT rail voltage under forced MCU wash/gate command |
 | **CTP-01** | `ballast_mass_kg` | `range` | `[5.0, 6.0]` | `kg` | 4-paw dummy occupancy trip ballast applied to booth slat deck |
-| **CTP-01** | `restart_dwell_ms` | `min` | `1000.0` | `ms` | DOM-ACT rail off-time after the ballast lifts clear, MCU wash command held on |
-| **CTP-01** | `rocking_ballast_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad |
+| **CTP-01** | `restart_dwell_ms` | `min` | `1000.0` | `ms` | DOM-ACT rail off-time after the ballast lifts clear, every MCU command off |
+| **CTP-01** | `rocking_ballast_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad, every MCU command off |
+| **CTP-01** | `stuck_command_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V for 10 s after the ballast lifts clear, MCU wash command held on |
 | **CTP-02** | `max_slat_gap_mm` | `max` | `3.5` | `mm` | Maximum measured curved slat gap along booth walking deck |
 | **CTP-02** | `nogo_4mm_probe_blocked` | `bool_true` | `True` | `bool` | 4.0 mm paw-pinch no-go blade rejected across all gaps |
 | **CTP-02** | `roller_apron_probe_blocked` | `bool_true` | `True` | `bool` | 12 mm roller-apron probe blocked at front/rear pinch points |
 | **CTP-03** | `louver_fail_open_s` | `max` | `0.4` | `s` | Rooftop LOUV1 spring damper fail-open time (10->85 deg) on AC mains plug pull |
 | **CTP-03** | `drum_return_time_s` | `max` | `0.5` | `s` | Torsion-spring rotary odor drum closure time on AC mains plug pull |
 | **CTP-03** | `unintended_coast_zero` | `bool_true` | `True` | `bool` | Zero unintended crush/coast motion and open portal clear on power loss |
+| **CTP-03** | `rail_zero_until_reset` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V after the E-stop is released and after mains power returns, until RST1 is pressed and let go |
 | **CTP-04** | `thermal_cutoff_trip_c` | `max` | `40.0` | `C` | Series mechanical bimetallic TFUSE1 cutoff trip temperature |
 | **CTP-04** | `splash_test_volume_ml` | `min` | `500.0` | `mL` | Calibrated funnel saline splash volume poured over booth grate & walls |
 | **CTP-04** | `psu_bay_liquid_ingress_zero` | `bool_true` | `True` | `bool` | Zero moisture ingress detected in 24 V SELV PSU & STO bay |

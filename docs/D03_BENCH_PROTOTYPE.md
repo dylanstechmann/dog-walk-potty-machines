@@ -89,6 +89,7 @@ flowchart LR
     FAN1["FAN1: Carbon Plenum Blower"]
     STRUT1["STRUT1: Gas Struts + Floor Latch"]
     MCU1["MCU1: Non-Safety Cycle MCU"]
+    KCMD1["KCMD1: Command-Off Interface Relay"]
     PSU1 -->|"Isolated DC Bus"| KSAFE1
     OCC1 -->|"Dual-NC Occupied Cut"| KSAFE1
     STOW1 -->|"Series Hardware Trip"| KSAFE1
@@ -96,6 +97,8 @@ flowchart LR
     PSU1 -->|"Dedicated Odor Rail"| FAN1
     STOW1 -->|"Damped Fold & Latch"| STRUT1
     MCU1 -->|"Non-Safety Enable"| GATE_M
+    MCU1 -->|"Command Sense"| KCMD1
+    KCMD1 -->|"Blocks Start While On"| KSAFE1
     KSAFE1 -->|"STO-Gated Power"| GATE_M
     TFUSE1 -->|"STO-Gated Power"| MIST_V
 ```

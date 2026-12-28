@@ -440,20 +440,20 @@ def _part_safety_metadata(
             belt_note = "Dog-paced non-motorized slat deck (<= 3.5 mm gap); zero drive motor, stops immediately when dog stops (unmeasured)"
     elif "BELT_M" in comp_ids:
         belt_domain = "DOM-ACT (STO-GATED)"
-        belt_note = "BELT_M soft-start belt drive gated upstream by dual-channel force-guided KSAFE1 + zero-power spring brake SPR_BRK (unmeasured)"
+        belt_note = "BELT_M soft-start belt drive fed by KWALK1 while the walk key is in, or by KSAFE1 for the wash index on a clear deck; SPR_BRK spring brake holds without power (unmeasured)"
     else:
         belt_domain = "DOM-ACT (STO-GATED)"
-        belt_note = "CONV_M commercial slat conveyor gated upstream by dual-channel force-guided KSAFE1 & PULL1 E-stop cords (unmeasured)"
+        belt_note = "CONV_M commercial slat conveyor fed by KWALK1 while the walk key is in, or by KSAFE1 in a clear tunnel; PULL1 E-stop cords open KEST1 ahead of both (unmeasured)"
 
     # Safety guard / physical trip sensor derived from safety-wiring components
     if "STOW1" in comp_ids:
         guard_note = "Splash guard + fold-away frame paired with STOW1 deck fold-stow NC hardware interlock switch (unmeasured)"
     elif "PORT1" in comp_ids:
-        guard_note = "Booth enclosure splash shield paired with PORT1 open-portal guard & E-stop hardware trip switch (unmeasured)"
+        guard_note = "Booth enclosure splash shield paired with PORT1 open-portal guard & E-stop, which opens KEST1 until RST1 is pressed and let go (unmeasured)"
     elif "PULL1" in comp_ids:
-        guard_note = "Commercial tunnel splash side walls paired with PULL1 dual-end E-stop pull cords (unmeasured)"
+        guard_note = "Commercial tunnel splash side walls paired with PULL1 dual-end E-stop pull cords, which open KEST1 until RST1 is pressed and let go (unmeasured)"
     else:
-        guard_note = "Physical splash & anti-pinch barrier paired with PAW1 roller-apron NC hardware trip switch & E-stop (unmeasured)"
+        guard_note = "Physical splash & anti-pinch barrier paired with PAW1 roller-apron NC trip switch & E-stop, which opens KEST1 until RST1 is pressed and let go (unmeasured)"
 
     # Wash / rinse bar derived from actual valve / UV-C shutter components
     if "UV_SH" in comp_ids:
@@ -594,7 +594,7 @@ def _build_safety_hil_catalog(root: Path) -> dict[str, Any]:
         samples = list(sc.get("trace_samples", []))
         if sc["machine_id"] == "d06":
             step_keys = [k for k in samples[0] if k not in CONTINUOUS_KEYS]
-            events = playback_markers(sc["measured_sim_metrics"])
+            events = playback_markers(sid, sc["measured_sim_metrics"])
             channels = [dict(ch) for ch in meta["trace_channels"]]
         else:
             step_keys = residential_step_keys(samples)
@@ -689,6 +689,7 @@ def build_godot_catalog(
         safety = loads_strict_json(root / "machines" / mid / "safety-wiring.json")
         dxf_path = root / "machines" / mid / "dxf-pack.json"
         dxf_pack = loads_strict_json(dxf_path) if dxf_path.exists() else None
+        reset_relays = {n["to_id"] for n in safety["nets"] if n["signal_type"] == "manual_reset"}
 
         machines_out.append(
             {
@@ -724,6 +725,10 @@ def build_godot_catalog(
                 "sim_tuning": p["sim_tuning"],
                 "power_profile_w": dict(MACHINE_POWER_PROFILES_W[mid]),
                 "restart_dwell_s": hil_limits.get(f"{mid}_restart_dwell_ms", 0.0) / 1000.0,
+                # What a person must do before power comes back, read from the wiring.
+                "manual_reset": "KEST1" in reset_relays,
+                "clear_deck_reset": "KSAFE1" in reset_relays,
+                "walk_key": any(c["id"] == "WKEY1" for c in safety["components"]),
                 "part_inspector": _build_part_inspector(mid, p, sub_bom, safety, dxf_pack),
                 "build_guide": _build_machine_build_guide(mid, root),
             }

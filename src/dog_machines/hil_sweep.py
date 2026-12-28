@@ -1,7 +1,7 @@
-"""Explore timing overlaps in the D01-D04 KSAFE1 relay models and replay individual cases.
+"""Explore timing overlaps in the D01-D04 relay models and replay individual cases.
 
-A dog loads the pad from 20 to 60 ms while every actuator command stays on. Expected behavior
-is worked out from the scheduled inputs alone, so a relay fault cannot hide itself.
+A dog loads the pad from 20 to 60 ms while every actuator command stays on, unless the case says
+otherwise. Expected behavior is worked out from the scheduled inputs, so a relay fault cannot hide itself.
 """
 
 from __future__ import annotations
@@ -9,7 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from itertools import product
 from typing import Any
 
@@ -19,7 +19,7 @@ from dog_machines.safety_hil import (
     D02PlantSim,
     D03PlantSim,
     D04PlantSim,
-    Ksafe1Plant,
+    RelayPlant,
     _load_hil_thresholds,
 )
 from dog_machines.safety_wiring import RESTART_DWELL_MS
@@ -35,6 +35,7 @@ OCCUPANCY_START_MS = 20
 OCCUPANCY_END_MS = 60
 DURATION_MS = 90
 PULSE_OFFSETS_MS = (-14, -2, 0, 1, 2, 13, 14)
+FOREVER_MS = 1_000_000
 CROSS_FAULT_DELAY_MS = 2
 # Every modeled PSU is flat 6 ms after mains loss.
 PSU_DECAY_MS = 6
@@ -42,8 +43,8 @@ PSU_DECAY_MS = 6
 
 @dataclass(frozen=True)
 class Machine:
-    plant: type[Ksafe1Plant]
-    interlock: str  # Second series input after OCC1.
+    plant: type[RelayPlant]
+    interlock: str  # The E-stop input of KEST1, or D03's fold switch in the KSAFE1 chain.
     energized: dict[str, Any]  # Commands held on, plus any motion under way.
     loads: dict[str, str]  # Replay column -> plant attribute that must read 0 W when isolated.
     motion: str | None  # Must run down to zero while isolated.
@@ -89,6 +90,9 @@ class Pulse:
         return self.start_ms <= tick_ms < self.end_ms
 
 
+VISIT = Pulse(OCCUPANCY_START_MS, OCCUPANCY_END_MS - OCCUPANCY_START_MS)
+
+
 @dataclass(frozen=True)
 class FaultCase:
     occ1_ch1_welded_closed: bool
@@ -99,15 +103,26 @@ class FaultCase:
     bounce_every_ms: int | None = None  # Repeat the bounce until the dog leaves.
     reentry: Pulse | None = None  # The dog steps back on.
     duration_ms: int = DURATION_MS
+    idle: Pulse | None = None  # Every actuator command is off.
+    reset: Pulse | None = None  # RST1 is held down. Letting it go is what counts.
+    key_in: tuple[Pulse, ...] = ()  # The walk key is in. A pulse from 0 ms starts the run mid-walk.
+    visit: Pulse = VISIT
+
+    @property
+    def walking(self) -> bool:
+        return self.key_in_at(0)
+
+    def key_in_at(self, tick_ms: int) -> bool:
+        return any(pulse.active_at(tick_ms) for pulse in self.key_in)
 
     def occupied_at(self, tick_ms: int) -> bool:
         if self.reentry is not None and self.reentry.active_at(tick_ms):
             return True
-        if not OCCUPANCY_START_MS <= tick_ms < OCCUPANCY_END_MS:
+        if not self.visit.active_at(tick_ms):
             return False
         if self.bounce_after_ms is None:
             return True
-        since_bounce = tick_ms - OCCUPANCY_START_MS - self.bounce_after_ms
+        since_bounce = tick_ms - self.visit.start_ms - self.bounce_after_ms
         if self.bounce_every_ms is not None and since_bounce >= 0:
             since_bounce %= self.bounce_every_ms
         return not 0 <= since_bounce < self.bounce_ms
@@ -148,8 +163,88 @@ def _recovery_cases() -> tuple[FaultCase, ...]:
     return tuple(map(full_run, cases))
 
 
-# Case IDs are one-based positions in this order. IDs 1-2610 are the D02 cases published in Wave 21.
-# Append new groups. Never reorder or remove existing ones.
+def _restart_cases() -> tuple[FaultCase, ...]:
+    """Commands go off, so KSAFE1 may close again. The recovery cases repeat with commands off from 40 ms."""
+    reclose_ms = OCCUPANCY_END_MS + RESTART_DWELL_MS - 1
+    until_end = tuple(
+        FaultCase(False, idle=Pulse(start, FOREVER_MS), duration_ms=start + RESTART_DWELL_MS + 10)
+        for start in (OCCUPANCY_END_MS, reclose_ms - 1, reclose_ms, reclose_ms + 1, reclose_ms + 200)
+    )
+    # Commands come back just before the hold ends, or just after.
+    windows = tuple(
+        FaultCase(False, idle=Pulse(500, end - 500), duration_ms=reclose_ms + 50)
+        for end in (reclose_ms - 1, reclose_ms, reclose_ms + 1, reclose_ms + 2)
+    )
+    return tuple(replace(case, idle=Pulse(40, FOREVER_MS)) for case in _recovery_cases()) + until_end + windows
+
+
+def _reset_cases() -> tuple[FaultCase, ...]:
+    """The E-stop is open from 40 to 100 ms. D03 has no RST1, so there the pulse is its fold switch."""
+    trip = Pulse(40, 60)
+    presses = (
+        None,
+        Pulse(40, 10),  # Let go while KEST1 is still dropping.
+        Pulse(79, 20),  # Let go on the last tick with the E-stop open.
+        Pulse(80, 20),  # Let go on the first tick with it closed.
+        Pulse(120, 1),
+        Pulse(120, 400),
+        Pulse(120, FOREVER_MS),  # Shorted or held down.
+    )
+    cases = [
+        FaultCase(welded, interlock_trip=trip, reset=press, idle=idle, duration_ms=1600)
+        for welded, press, idle in product((False, True), presses, (None, Pulse(40, FOREVER_MS)))
+    ]
+    pressed, idle = Pulse(120, 40), Pulse(40, FOREVER_MS)
+    cases += [
+        # Commands stay on past the reset and the full hold, then go off.
+        FaultCase(False, interlock_trip=trip, reset=pressed, idle=Pulse(1400, FOREVER_MS), duration_ms=1500),
+        # The dog is on the deck when RST1 is let go, or steps on during the hold.
+        FaultCase(False, interlock_trip=trip, reset=pressed, idle=idle, reentry=Pulse(100, 200), duration_ms=1400),
+        FaultCase(False, interlock_trip=trip, reset=pressed, idle=idle, reentry=Pulse(600, 25), duration_ms=1700),
+        # Power fails after the reset, so another press is needed.
+        FaultCase(False, interlock_trip=trip, reset=pressed, idle=idle, mains_loss=Pulse(600, 6), duration_ms=1700),
+        # Power fails without an E-stop.
+        FaultCase(False, reset=pressed, idle=idle, mains_loss=Pulse(40, 6), duration_ms=1300),
+        FaultCase(False, reset=pressed, mains_loss=Pulse(40, 6), duration_ms=1300),
+        # RST1 does nothing while KEST1 is closed.
+        FaultCase(False, reset=pressed, idle=idle, duration_ms=1300),
+    ]
+    return tuple(cases)
+
+
+def _walk_cases() -> tuple[FaultCase, ...]:
+    """D02 only. Each run starts with a dog trotting and the key in, and the wash command is on as well."""
+    always, off = Pulse(0, FOREVER_MS), Pulse(100, FOREVER_MS)
+    dog_stays = {"visit": always, "duration_ms": 400}
+    cases = [
+        # The key is pulled at 40 ms, before, as or after the dog leaves.
+        FaultCase(welded, key_in=(Pulse(0, 40),), visit=Pulse(0, leaves), idle=idle, duration_ms=1300)
+        for welded, leaves, idle in product((False, True), (30, 40, 60), (None, off))
+    ]
+    cases += [
+        # The key contact bounces or the key goes back in.
+        FaultCase(False, key_in=(Pulse(0, 40), Pulse(40 + gap, FOREVER_MS)), idle=idle, **dog_stays)
+        for gap, idle in product((1, 2, 13, 14, 15, 25, 100), (None, off, Pulse(30, FOREVER_MS)))
+    ]
+    for trip in ({"interlock_trip": Pulse(40, 60)}, {"mains_loss": Pulse(40, 1)}, {"mains_loss": Pulse(40, 6)}):
+        cases += [
+            FaultCase(False, key_in=(always,), reset=reset, idle=idle, **trip, **dog_stays)
+            for reset, idle in product((None, Pulse(120, 40)), (None, off, Pulse(200, 60)))
+        ]
+    cases += [
+        # The dog is off the pad for longer than the hold while the key is still in.
+        FaultCase(False, key_in=(always,), visit=Pulse(0, 40), idle=idle, duration_ms=1300) for idle in (None, off)
+    ]
+    cases += [
+        # The key goes in on a clear deck that is ready to wash.
+        FaultCase(False, key_in=(Pulse(30, FOREVER_MS),), visit=Pulse(100, FOREVER_MS), idle=idle, duration_ms=400)
+        for idle in (None, Pulse(0, FOREVER_MS), Pulse(0, 200))
+    ]
+    return tuple(cases)
+
+
+# Case IDs are one-based positions in this order. IDs 1-2610 are the D02 cases published in Wave 21,
+# and Wave 22 added 2611-2986. Append new groups. Never reorder or remove existing ones.
 CASE_GROUPS = {
     "overlap": tuple(
         FaultCase(*inputs)
@@ -168,8 +263,20 @@ CASE_GROUPS = {
         if width < every
     ),
     "recovery": _recovery_cases(),
+    "restart": _restart_cases(),
+    "reset": _reset_cases(),
+    "walk": _walk_cases(),
 }
 CASES = tuple(case for group in CASE_GROUPS.values() for case in group)
+
+
+def groups_for(machine_id: str) -> dict[str, tuple[FaultCase, ...]]:
+    """Only D02 has a walk key. The other machines stop before the last group."""
+    return {name: group for name, group in CASE_GROUPS.items() if name != "walk" or machine_id == "d02"}
+
+
+def case_count(machine_id: str) -> int:
+    return sum(map(len, groups_for(machine_id).values()))
 
 
 @dataclass(frozen=True)
@@ -208,22 +315,58 @@ def _validated_limits(machine_id: str, thresholds: dict[str, Any]) -> Limits:
     return limits
 
 
+@dataclass
+class ExpectedRelay:
+    """When one relay must be open or closed, given when its inputs are scheduled to open."""
+
+    dwell_ticks: int = 1
+    tripped: bool = False  # An input opened. The relay must be open by the deadline and then stay open.
+    opened: bool = False
+    deadline_ms: int = 0
+    healthy_ms: int = 0
+
+    def advance(self, tick_ms: int, drop_ticks: int, *, input_open: bool, may_start: bool) -> None:
+        self.healthy_ms = 0 if input_open else self.healthy_ms + 1
+        # The first open input starts the drop clock. Later bounces neither stop nor restart it.
+        if self.opened and may_start and self.healthy_ms >= self.dwell_ticks:
+            self.tripped = self.opened = False
+        elif input_open and not self.tripped:
+            self.tripped, self.deadline_ms = True, tick_ms + drop_ticks - 1
+
+    def check(self, tick_ms: int, closed: bool, *, supply_gone: bool) -> str | None:
+        """Name the problem with the relay's state on this tick, if there is one."""
+        must_be_open = self.tripped and (self.opened or tick_ms >= self.deadline_ms or supply_gone)
+        self.opened = self.opened or (self.tripped and not closed)
+        if must_be_open and closed:
+            return "isolation"
+        return "recovery" if not self.tripped and not closed else None
+
+
 def run_case(
     machine_id: str, case_id: int, thresholds: dict[str, Any], *, replay: bool = False
 ) -> dict[str, Any]:
-    if isinstance(case_id, bool) or not isinstance(case_id, int) or not 1 <= case_id <= len(CASES):
-        raise ValueError(f"case_id must be an integer between 1 and {len(CASES)}, got {case_id!r}")
     limits = _validated_limits(machine_id, thresholds)
+    last_id = case_count(machine_id)
+    if isinstance(case_id, bool) or not isinstance(case_id, int) or not 1 <= case_id <= last_id:
+        raise ValueError(f"case_id must be an integer between 1 and {last_id} on {machine_id}, got {case_id!r}")
     drop_ticks, dwell_ticks = math.floor(limits.drop_ms), math.ceil(limits.restart_dwell_ms)
     machine = MACHINES[machine_id]
     case = CASES[case_id - 1]
-    plant = machine.plant(
-        occ1_ch1_welded_closed=case.occ1_ch1_welded_closed,
-        tfuse_trip_c=limits.thermal_cutoff_c - 0.4,
-        **machine.energized,
-    )
-    mismatch_ms = mains_loss_ms = healthy_ms = deadline_ms = 0
-    expect_cross_fault = tripped = opened = False
+    new_plant = machine.plant.walking if case.walking else machine.plant
+    plant = new_plant(**{
+        **({"mcu_force_wash_cmd": True} if case.walking else machine.energized),
+        "occ1_ch1_welded_closed": case.occ1_ch1_welded_closed,
+        "tfuse_trip_c": limits.thermal_cutoff_c - 0.4,
+    })
+    commands = [name for name in vars(plant) if name.startswith("mcu_force_")]
+    held_on = {name: getattr(plant, name) for name in commands}
+    has_estop, has_walk_key = plant.kest1 is not None, hasattr(plant, "kwalk1")
+
+    kest1 = ExpectedRelay()
+    ksafe1 = ExpectedRelay(dwell_ticks, tripped=case.walking, opened=case.walking)
+    kwalk1 = ExpectedRelay(tripped=not case.walking, opened=not case.walking)
+    mismatch_ms = mains_loss_ms = 0
+    expect_cross_fault = False
     first_violation = None
     trace = []
 
@@ -231,34 +374,49 @@ def run_case(
         occupied = case.occupied_at(tick_ms)
         interlock_open = case.interlock_trip is not None and case.interlock_trip.active_at(tick_ms)
         mains_lost = case.mains_loss is not None and case.mains_loss.active_at(tick_ms)
+        idle = case.idle is not None and case.idle.active_at(tick_ms)
+        key_in = case.key_in_at(tick_ms)
         plant.dog_mass_kg = 5.0 if occupied else 0.0
         setattr(plant, machine.interlock, interlock_open)
         plant.ac_mains_ok = not mains_lost
+        plant.rst1_pressed = case.reset is not None and case.reset.active_at(tick_ms)
+        for name, on in held_on.items():
+            setattr(plant, name, on and not idle)
+        if has_walk_key:
+            plant.walk_key_in = key_in
         previous_motion = getattr(plant, machine.motion) if machine.motion else 0.0
         sample = plant.step_1ms()
 
-        # Derive expectations from the scheduled inputs.
-        # The second interlock opens both channels and masks the single welded OCC1 contact.
-        mismatch = case.occ1_ch1_welded_closed and occupied and not interlock_open
-        mismatch_ms = mismatch_ms + 1 if mismatch else 0
-        expect_cross_fault = expect_cross_fault or mismatch_ms >= CROSS_FAULT_DELAY_MS
+        # Derive expectations from the scheduled inputs. KEST1 is checked against them on every tick,
+        # so the relays it feeds may rely on its state.
+        kest1_closed = plant.kest1.closed if has_estop else True
+        kwalk1_closed = plant.kwalk1.closed if has_walk_key else False
         mains_loss_ms = mains_loss_ms + 1 if mains_lost else 0
-        input_open = (
-            occupied or interlock_open or expect_cross_fault or mains_loss_ms >= machine.brownout_ms
-        )
-        healthy_ms = 0 if input_open else healthy_ms + 1
-        if tripped and healthy_ms >= dwell_ticks:
-            tripped = opened = False
-        elif input_open and not tripped:
-            tripped, deadline_ms = True, tick_ms + drop_ticks - 1
-        # The first open input starts the drop clock. Later bounces neither stop nor restart it.
-        require_isolation = tripped and (
-            opened or tick_ms >= deadline_ms or mains_loss_ms >= PSU_DECAY_MS
-        )
-        relay_open = not plant.ksafe1_closed
-        opened = opened or (tripped and relay_open)
-        check_isolation = require_isolation or relay_open
+        brownout = mains_loss_ms >= machine.brownout_ms
+        problems = {}
 
+        def expect(relay: ExpectedRelay, name: str, closed: bool, *, input_open: bool, may_start: bool) -> None:
+            relay.advance(tick_ms, drop_ticks, input_open=brownout or input_open, may_start=may_start)
+            problems[name] = relay.check(tick_ms, closed, supply_gone=mains_loss_ms >= PSU_DECAY_MS)
+
+        if has_estop:
+            let_go = case.reset is not None and tick_ms == case.reset.end_ms
+            expect(kest1, "kest1", kest1_closed, input_open=interlock_open, may_start=let_go)
+        # These open both KSAFE1 channels, which masks a single welded OCC1 contact.
+        guard_open = not kest1_closed or key_in or (interlock_open and not has_estop)
+        mismatch_ms = mismatch_ms + 1 if case.occ1_ch1_welded_closed and occupied and not guard_open else 0
+        expect_cross_fault = expect_cross_fault or mismatch_ms >= CROSS_FAULT_DELAY_MS
+        expect(ksafe1, "ksafe1", plant.ksafe1.closed, may_start=idle,
+               input_open=occupied or guard_open or expect_cross_fault)
+        if has_walk_key:
+            expect(kwalk1, "kwalk1", kwalk1_closed, input_open=not key_in or not kest1_closed, may_start=idle)
+
+        # KSAFE1 feeds every load. KWALK1 feeds only the belt.
+        act_on = kest1_closed and plant.ksafe1.closed
+        motion_on = act_on or (kest1_closed and kwalk1_closed)
+        rails = [(plant.dom_act_voltage_v, act_on)]
+        if has_walk_key:
+            rails.append((plant.belt_voltage_v, motion_on))
         motion = getattr(plant, machine.motion) if machine.motion else 0.0
         still_driven = (
             not math.isfinite(motion)
@@ -267,33 +425,41 @@ def run_case(
         )
 
         violation = None
-        if plant.ksafe1_cross_fault_latched is not expect_cross_fault:
+        if plant.ksafe1.cross_fault_latched is not expect_cross_fault:
             violation = "cross_fault_latch"
-        elif (require_isolation and not relay_open) or (
-            check_isolation and not (0.0 <= plant.dom_act_voltage_v <= limits.residual_v)
+        elif "isolation" in problems.values() or any(
+            not on and not 0.0 <= volts <= limits.residual_v for volts, on in rails
         ):
             violation = "actuator_rail_isolation"
-        elif check_isolation and (
-            still_driven or any(getattr(plant, attr) != 0 for attr in machine.loads.values())
+        elif (not motion_on and still_driven) or (
+            not act_on and any(getattr(plant, attr) != 0 for attr in machine.loads.values())
         ):
             violation = "actuator_output_while_isolated"
-        elif relay_open and not tripped:
+        elif "recovery" in problems.values():
             violation = "relay_recovery_on_healthy_inputs"
+        elif not mains_lost and any(on and not volts > limits.residual_v for volts, on in rails):
+            violation = "rail_dead_behind_closed_relays"
 
         if replay or (violation and first_violation is None):
             sample.update(
                 {machine.interlock: interlock_open},
                 occupied=occupied,
                 mains_lost=mains_lost,
-                cross_fault=plant.ksafe1_cross_fault_latched,
+                commands_on=not idle,
+                cross_fault=plant.ksafe1.cross_fault_latched,
                 expected_cross_fault=expect_cross_fault,
-                healthy_ms=healthy_ms,
-                isolation_required=require_isolation,
+                healthy_ms=ksafe1.healthy_ms,
+                isolation_required=not act_on or "isolation" in problems.values(),
                 psu_v=round(plant.psu_voltage_v, 2),
                 **{column: getattr(plant, attr) for column, attr in machine.loads.items()},
             )
+            if has_estop:
+                sample.update(rst1_pressed=plant.rst1_pressed, kest1_closed=kest1_closed)
+            if has_walk_key:
+                sample.update(walk_key_in=key_in, belt_v=round(plant.belt_voltage_v, 2))
         if violation and first_violation is None:
-            first_violation = {"check": violation, "sample": dict(sample)}
+            relays = [name for name, problem in problems.items() if problem]
+            first_violation = {"check": violation, "relays": relays, "sample": dict(sample)}
             if not replay:
                 break
         if replay:
@@ -320,7 +486,7 @@ def sweep_machine(machine_id: str, thresholds: dict[str, Any]) -> dict[str, Any]
     groups: dict[str, dict[str, int]] = {}
     first_failed_case = None
     case_id = 0
-    for name, group in CASE_GROUPS.items():
+    for name, group in groups_for(machine_id).items():
         groups[name] = {"first_case_id": case_id + 1, "cases_tested": len(group), "cases_failed": 0}
         for _ in group:
             case_id += 1
@@ -351,8 +517,8 @@ def main(argv: list[str] | None = None, *, machine_id: str | None = None) -> int
     if args.replay is not None:
         if selected == "all":
             parser.error("--replay needs --machine d01, d02, d03 or d04")
-        if not 1 <= args.replay <= len(CASES):
-            parser.error(f"--replay case ID must be between 1 and {len(CASES)}")
+        if not 1 <= args.replay <= case_count(selected):
+            parser.error(f"--replay case ID must be between 1 and {case_count(selected)} on {selected}")
 
     thresholds = _load_hil_thresholds(repo_root_from_module())
     report: dict[str, Any] = {

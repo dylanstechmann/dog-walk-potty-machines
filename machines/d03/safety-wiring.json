@@ -77,7 +77,7 @@
       "label": "Force-Guided STO Relay",
       "domain": "DOM-STO",
       "safety_role": "hardware_cutoff",
-      "spec": "Dual-channel redundant NO contactors cutting actuator bus independently of MCU; start delay holds it open until every input has stayed healthy for 1000 ms",
+      "spec": "Dual-channel redundant NO contactors cutting actuator bus independently of MCU; start delay holds it open until every input has stayed healthy for 1000 ms and every command is off",
       "hardware_status": "unmeasured"
     },
     {
@@ -126,6 +126,14 @@
       "domain": "DOM-LOGIC",
       "safety_role": "logic_non_safety",
       "spec": "Phase sequencing & telemetry only; zero override authority over KSAFE1",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "KCMD1",
+      "label": "Command-Off Interface Relay",
+      "domain": "DOM-LOGIC",
+      "safety_role": "logic_non_safety",
+      "spec": "Isolated coil on every MCU1 command output, with an NC contact in each start loop. While a command is on, KSAFE1 cannot close. It cannot close a relay or hold one closed",
       "hardware_status": "unmeasured"
     }
   ],
@@ -178,6 +186,20 @@
       "to_id": "GATE_M",
       "signal_type": "non_safety_cmd",
       "label": "Non-Safety Enable"
+    },
+    {
+      "net_id": "NET-D03-SENSE",
+      "from_id": "MCU1",
+      "to_id": "KCMD1",
+      "signal_type": "non_safety_cmd",
+      "label": "Command Sense"
+    },
+    {
+      "net_id": "NET-D03-INH1",
+      "from_id": "KCMD1",
+      "to_id": "KSAFE1",
+      "signal_type": "start_inhibit",
+      "label": "Blocks Start While On"
     },
     {
       "net_id": "NET-D03-ACT1",
@@ -259,9 +281,10 @@
       "scenario": "Pad contact bounces or the dog hops while an actuator command is stuck on",
       "affected_components": [
         "OCC1",
+        "KCMD1",
         "KSAFE1"
       ],
-      "hardware_mitigation": "The first open contact commits the KSAFE1 drop. KSAFE1 re-closes only after 1000 ms with every input healthy, twice the airborne time of an assumed 0.30 m hop.",
+      "hardware_mitigation": "The first open contact commits the KSAFE1 drop, and KCMD1 keeps KSAFE1 open while the command stays on. With every command off, KSAFE1 re-closes after 1000 ms with every input healthy, twice the airborne time of an assumed 0.30 m hop.",
       "residual_risk": "low_pending_bench_proof",
       "hardware_status": "unmeasured"
     }
@@ -270,7 +293,7 @@
     {
       "test_id": "CTP-01",
       "title": "Occupancy Interlock Zero-Motion Proof",
-      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until the pad has been clear for >= 1000 ms",
+      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
       "verified_components": [
         "OCC1",
         "KSAFE1"

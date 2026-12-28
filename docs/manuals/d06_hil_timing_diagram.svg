@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="810" viewBox="0 0 1200 810" font-family="system-ui,sans-serif">
-<title>D06 commercial tunnel · Five simulated interlock events</title>
-<rect width="1200" height="810" fill="#0b111b"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1074" viewBox="0 0 1200 1074" font-family="system-ui,sans-serif">
+<title>D06 commercial tunnel · 7 simulated interlock events</title>
+<rect width="1200" height="1074" fill="#0b111b"/>
 <text x="36" y="40" font-size="24" fill="#e2e8f0">D06   /   Commercial tunnel interlocks</text>
 <text x="36" y="68" font-size="15" fill="#aabdd4">Each trace starts under load. The red marker shows the fault at 20 ms.</text>
 <text x="917" y="40" font-size="15" fill="#fbbf24">SIMULATION ONLY   ·   1 ms ticks</text>
@@ -115,5 +115,61 @@
 <text x="944" y="651" font-size="13" fill="#aabdd4">FMEA-D06-05</text>
 <text x="944" y="680" font-size="16" fill="#e2e8f0">Power off in 14 ms</text>
 <text x="944" y="705" font-size="14" fill="#34d399">Closed in 134 ms</text>
-<text x="36" y="782" font-size="14" fill="#aabdd4">The 25 ms target applies to the relay. Shutter travel is an illustrative 120 ms. No UV exposure or belt coast is modeled.</text>
+<rect data-role="hil-panel" data-id="HIL-23" x="20" y="750" width="1160" height="120" rx="8" fill="#131d2d" stroke="#28374b"/>
+<text x="38" y="779" font-size="16" fill="#e2e8f0">HIL-23   /   Reset, command stuck</text>
+<rect x="296" y="762" width="592" height="80" fill="#090f1a"/>
+<path d="M296 762 v80" stroke="#26364c"/>
+<text x="292" y="859" font-size="11" fill="#aabdd4">0</text>
+<path d="M444 762 v80" stroke="#26364c"/>
+<text x="440" y="859" font-size="11" fill="#aabdd4">100</text>
+<path d="M592 762 v80" stroke="#26364c"/>
+<text x="588" y="859" font-size="11" fill="#aabdd4">200</text>
+<path d="M740 762 v80" stroke="#26364c"/>
+<text x="736" y="859" font-size="11" fill="#aabdd4">300</text>
+<path d="M888 762 v80" stroke="#26364c"/>
+<text x="884" y="859" font-size="11" fill="#aabdd4">400 ms</text>
+<path d="M325.6 762 v80" stroke="#f87171" stroke-width="2"/>
+<path d="M320.6 755 h10 l-5 8 Z" fill="#f87171"/>
+<text x="38" y="810" font-size="14" fill="#38bdf8">CONV_M   48 → 48 V</text>
+<polyline data-channel="conv_v" points="296.0,778.0 303.4,778.0 310.8,778.0 318.2,778.0 324.1,778.0 325.6,778.0 333.0,778.0 340.4,778.0 344.8,778.0 346.3,778.0 346.3,842.0 347.8,842.0 355.2,842.0 362.6,842.0 370.0,842.0 377.4,842.0 383.3,842.0 384.8,842.0 392.2,842.0 399.6,842.0 407.0,842.0 414.4,842.0 421.8,842.0 429.2,842.0 436.6,842.0 444.0,842.0 451.4,842.0 458.8,842.0 466.2,842.0 472.1,842.0 473.6,842.0 481.0,842.0 488.4,842.0 495.8,842.0 503.2,842.0 510.6,842.0 518.0,842.0 525.4,842.0 531.3,842.0 532.8,842.0 534.3,842.0 540.2,842.0 547.6,842.0 555.0,842.0 562.4,842.0 569.8,842.0 577.2,842.0 584.6,842.0 592.0,842.0 599.4,842.0 606.8,842.0 614.2,842.0 621.6,842.0 629.0,842.0 636.4,842.0 643.8,842.0 651.2,842.0 658.6,842.0 666.0,842.0 673.4,842.0 679.3,842.0 680.8,842.0 682.3,842.0 688.2,842.0 695.6,842.0 703.0,842.0 710.4,842.0 717.8,842.0 725.2,842.0 732.6,842.0 740.0,842.0 747.4,842.0 754.8,842.0 762.2,842.0 768.1,842.0 769.6,842.0 769.6,778.0 777.0,778.0 784.4,778.0 791.8,778.0 799.2,778.0 806.6,778.0 814.0,778.0 821.4,778.0 828.8,778.0 836.2,778.0 843.6,778.0 851.0,778.0 858.4,778.0 865.8,778.0 873.2,778.0 880.6,778.0 888.0,778.0" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+<text x="38" y="836" font-size="14" fill="#fbbf24">Command   0 / 1</text>
+<polyline data-channel="command" points="296.0,769.3 303.4,769.3 310.8,769.3 318.2,769.3 324.1,769.3 325.6,769.3 333.0,769.3 340.4,769.3 344.8,769.3 346.3,769.3 347.8,769.3 355.2,769.3 362.6,769.3 370.0,769.3 377.4,769.3 383.3,769.3 384.8,769.3 392.2,769.3 399.6,769.3 407.0,769.3 414.4,769.3 421.8,769.3 429.2,769.3 436.6,769.3 444.0,769.3 451.4,769.3 458.8,769.3 466.2,769.3 472.1,769.3 473.6,769.3 481.0,769.3 488.4,769.3 495.8,769.3 503.2,769.3 510.6,769.3 518.0,769.3 525.4,769.3 531.3,769.3 532.8,769.3 534.3,769.3 540.2,769.3 547.6,769.3 555.0,769.3 562.4,769.3 569.8,769.3 577.2,769.3 584.6,769.3 592.0,769.3 599.4,769.3 606.8,769.3 614.2,769.3 621.6,769.3 629.0,769.3 636.4,769.3 643.8,769.3 651.2,769.3 658.6,769.3 666.0,769.3 673.4,769.3 679.3,769.3 680.8,769.3 680.8,842.0 682.3,842.0 688.2,842.0 695.6,842.0 703.0,842.0 710.4,842.0 717.8,842.0 725.2,842.0 732.6,842.0 740.0,842.0 747.4,842.0 754.8,842.0 762.2,842.0 768.1,842.0 769.6,842.0 769.6,769.3 777.0,769.3 784.4,769.3 791.8,769.3 799.2,769.3 806.6,769.3 814.0,769.3 821.4,769.3 828.8,769.3 836.2,769.3 843.6,769.3 851.0,769.3 858.4,769.3 865.8,769.3 873.2,769.3 880.6,769.3 888.0,769.3" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+<path d="M532.8 762 v80" stroke="#aabdd4" stroke-dasharray="3 4"/>
+<text x="538" y="792" font-size="12" fill="#aabdd4">Reset let go</text>
+<path d="M680.8 762 v80" stroke="#aabdd4" stroke-dasharray="3 4"/>
+<text x="686" y="809" font-size="12" fill="#aabdd4">Command off</text>
+<path d="M769.6 762 v80" stroke="#aabdd4" stroke-dasharray="3 4"/>
+<text x="775" y="826" font-size="12" fill="#aabdd4">New command</text>
+<text x="944" y="783" font-size="13" fill="#aabdd4">FMEA-D06-06</text>
+<text x="944" y="812" font-size="16" fill="#e2e8f0">Power off in 14 ms</text>
+<text x="944" y="837" font-size="14" fill="#34d399">Stuck command cannot restart it</text>
+<rect data-role="hil-panel" data-id="HIL-24" x="20" y="882" width="1160" height="120" rx="8" fill="#131d2d" stroke="#28374b"/>
+<text x="38" y="911" font-size="16" fill="#e2e8f0">HIL-24   /   Walk key pulled</text>
+<rect x="296" y="894" width="592" height="80" fill="#090f1a"/>
+<path d="M296 894 v80" stroke="#26364c"/>
+<text x="292" y="991" font-size="11" fill="#aabdd4">0</text>
+<path d="M444 894 v80" stroke="#26364c"/>
+<text x="440" y="991" font-size="11" fill="#aabdd4">75</text>
+<path d="M592 894 v80" stroke="#26364c"/>
+<text x="588" y="991" font-size="11" fill="#aabdd4">150</text>
+<path d="M740 894 v80" stroke="#26364c"/>
+<text x="736" y="991" font-size="11" fill="#aabdd4">225</text>
+<path d="M888 894 v80" stroke="#26364c"/>
+<text x="884" y="991" font-size="11" fill="#aabdd4">300 ms</text>
+<path d="M335.5 894 v80" stroke="#f87171" stroke-width="2"/>
+<path d="M330.5 887 h10 l-5 8 Z" fill="#f87171"/>
+<text x="38" y="942" font-size="14" fill="#38bdf8">CONV_M   48 → 0 V</text>
+<polyline data-channel="conv_v" points="296.0,910.0 305.9,910.0 315.7,910.0 325.6,910.0 333.5,910.0 335.5,910.0 345.3,910.0 355.2,910.0 361.1,910.0 363.1,910.0 363.1,974.0 365.1,974.0 374.9,974.0 384.8,974.0 394.7,974.0 404.5,974.0 412.4,974.0 414.4,974.0 424.3,974.0 434.1,974.0 444.0,974.0 453.9,974.0 463.7,974.0 473.6,974.0 483.5,974.0 493.3,974.0 503.2,974.0 513.1,974.0 522.9,974.0 530.8,974.0 532.8,974.0 542.7,974.0 552.5,974.0 562.4,974.0 572.3,974.0 582.1,974.0 592.0,974.0 601.9,974.0 609.8,974.0 611.7,974.0 621.6,974.0 631.5,974.0 641.3,974.0 651.2,974.0 661.1,974.0 670.9,974.0 680.8,974.0 690.7,974.0 700.5,974.0 708.4,974.0 710.4,974.0 720.3,974.0 730.1,974.0 740.0,974.0 749.9,974.0 759.7,974.0 769.6,974.0 779.5,974.0 789.3,974.0 799.2,974.0 807.1,974.0 809.1,974.0 811.0,974.0 818.9,974.0 828.8,974.0 838.7,974.0 848.5,974.0 858.4,974.0 868.3,974.0 878.1,974.0 888.0,974.0" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+<text x="38" y="968" font-size="14" fill="#fbbf24">Walk key   0 / 1</text>
+<polyline data-channel="walk_key" points="296.0,901.3 305.9,901.3 315.7,901.3 325.6,901.3 333.5,901.3 335.5,901.3 335.5,974.0 345.3,974.0 355.2,974.0 361.1,974.0 363.1,974.0 365.1,974.0 374.9,974.0 384.8,974.0 394.7,974.0 404.5,974.0 412.4,974.0 414.4,974.0 424.3,974.0 434.1,974.0 444.0,974.0 453.9,974.0 463.7,974.0 473.6,974.0 483.5,974.0 493.3,974.0 503.2,974.0 513.1,974.0 522.9,974.0 530.8,974.0 532.8,974.0 542.7,974.0 552.5,974.0 562.4,974.0 572.3,974.0 582.1,974.0 592.0,974.0 601.9,974.0 609.8,974.0 611.7,974.0 621.6,974.0 631.5,974.0 641.3,974.0 651.2,974.0 661.1,974.0 670.9,974.0 680.8,974.0 690.7,974.0 700.5,974.0 708.4,974.0 710.4,974.0 710.4,901.3 720.3,901.3 730.1,901.3 740.0,901.3 749.9,901.3 759.7,901.3 769.6,901.3 779.5,901.3 789.3,901.3 799.2,901.3 807.1,901.3 809.1,901.3 811.0,901.3 818.9,901.3 828.8,901.3 838.7,901.3 848.5,901.3 858.4,901.3 868.3,901.3 878.1,901.3 888.0,901.3" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+<path d="M611.7 894 v80" stroke="#aabdd4" stroke-dasharray="3 4"/>
+<text x="617" y="924" font-size="12" fill="#aabdd4">Reset let go</text>
+<path d="M710.4 894 v80" stroke="#aabdd4" stroke-dasharray="3 4"/>
+<text x="715" y="941" font-size="12" fill="#aabdd4">Key back in</text>
+<path d="M809.1 894 v80" stroke="#aabdd4" stroke-dasharray="3 4"/>
+<text x="804" y="958" font-size="12" fill="#aabdd4" text-anchor="end">Command off</text>
+<text x="944" y="915" font-size="13" fill="#aabdd4">FMEA-D06-07</text>
+<text x="944" y="944" font-size="16" fill="#e2e8f0">Power off in 14 ms</text>
+<text x="944" y="969" font-size="14" fill="#34d399">Stuck command cannot restart it</text>
+<text x="36" y="1046" font-size="14" fill="#aabdd4">The 25 ms target applies to the relay. Shutter travel is an illustrative 120 ms. No UV exposure or belt coast is modeled.</text>
 </svg>

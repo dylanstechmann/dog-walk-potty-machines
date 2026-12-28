@@ -10,6 +10,8 @@ D01,cots_fastener,COTS-D01-02,6202-2RS sealed deep-groove ball bearings (slat ro
 D01,cots_fastener,COTS-D01-03,"EPDM closed-cell silicone gasket cord (6 mm, rotary gate & drawer rim)",cots_unmodeled,,2,false,sub-bom.json,unmeasured
 D01,cots_fastener,COTS-D01-04,Dual-NC floor load-cell / reed occupancy interlock switches (hardwired STO),cots_unmodeled,,4,false,sub-bom.json,unmeasured
 D01,cots_fastener,COTS-D01-05,15 N calibrated magnetic breakaway clips (side guide tether rails),cots_unmodeled,,2,false,sub-bom.json,unmeasured
+D01,cots_fastener,COTS-D01-06,KEST1 dual-channel force-guided E-stop relay with a monitored manual start + RST1 press-and-release reset button,cots_unmodeled,,1,false,sub-bom.json,unmeasured
+D01,cots_fastener,COTS-D01-07,"KCMD1 command-off interface relay (blocks a relay start while a command is on, not safety-rated)",cots_unmodeled,,1,false,sub-bom.json,unmeasured
 D01,joint_torque_spec,FJ-D01-01,6 mm 6061-T6 side chassis rail plates to 3030 aluminum base frame & stanchions,M6x16 A4-70 stainless SHCS + 3030 T-nuts + serrated washers,,16,false,8.0,unmeasured
 D01,joint_torque_spec,FJ-D01-02,Rev C under-slat POM-C glide-rail transverse tie-bars & riser pedestals,M6x20 A4-70 stainless SHCS + threadlocker,,8,false,8.0,unmeasured
 D01,joint_torque_spec,FJ-D01-03,6202-2RS slat-mill drum & rotary-gate bearing retainers on side chassis plates,M6x25 A4-70 stainless SHCS + nyloc nuts,,8,false,9.0,unmeasured

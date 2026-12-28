@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 740" width="1320" height="740">
-<rect width="1320" height="740" fill="#0b111b"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 1032" width="1320" height="1032">
+<rect width="1320" height="1032" fill="#0b111b"/>
 <rect x="16" y="14" width="1288" height="60" rx="10" fill="#131c2c" stroke="#334155" stroke-width="1.4"/>
-<text x="32" y="39" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="17" font-weight="700">D02 Deterministic 1 ms Safety-Interlock &amp; Fault-Injection Waveforms (HIL-01, HIL-02, HIL-04, HIL-06)</text>
-<text x="32" y="60" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">All 22/22 HIL scenarios SIMULATED PASS | Simulation model only (hardware_status=unmeasured, physical_operation_authorized=false)</text>
+<text x="32" y="39" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="17" font-weight="700">D02 Deterministic 1 ms Safety-Interlock &amp; Fault-Injection Waveforms (HIL-01, 02, 04, 06, 25, 26)</text>
+<text x="32" y="60" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">All 26/26 HIL scenarios SIMULATED PASS | Simulation model only (hardware_status=unmeasured, physical_operation_authorized=false)</text>
 <rect data-role="hil-panel" data-id="HIL-01" x="24" y="92" width="626" height="272" rx="8" fill="#111927" stroke="#334155" stroke-width="1.3"/>
 <text x="38" y="116" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="700">HIL-01: Frozen MCU Wash + 5 kg Dog Entry (t=20 ms)</text>
 <text x="38" y="134" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="10">OCC1 trip -&gt; 14 ms KSAFE1 drop (&lt;= 25 ms spec)</text>
@@ -49,7 +49,45 @@
 <text x="726.0" y="632.0" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">0</text>
 <text x="1274.0" y="632.0" text-anchor="end" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">100 ms</text>
 <text x="1000.0" y="632.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">DOM-ACT Voltage (0-24 V)</text>
-<rect x="16" y="672" width="1288" height="52" rx="8" fill="#131c2c" stroke="#334155" stroke-width="1.2"/>
-<text x="32" y="694" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10.5">Deterministic 1 ms discrete-time Python stdlib model (src/dog_machines/safety_hil.py) | Verifies D02, D03 &amp; D05 0 W safety invariants.</text>
-<text x="32" y="714" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">STATUS BOUNDARY: simulation_only=true | physical_operation_authorized=false | manufacturing_release=false | veterinary_or_animal_tested=false | hardware_status=unmeasured</text>
+<rect data-role="hil-panel" data-id="HIL-25" x="24" y="676" width="626" height="272" rx="8" fill="#111927" stroke="#334155" stroke-width="1.3"/>
+<text x="38" y="700" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="700">HIL-25: E-Stop Released and Reset, Wash Command Stuck On</text>
+<text x="38" y="718" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="10">Stays at 0 V through release and reset; recovers once the command goes off</text>
+<rect x="80.0" y="734.0" width="548.0" height="174.0" fill="#0a0f18" stroke="#243044" stroke-width="1"/>
+<line x1="80.0" y1="777.5" x2="628.0" y2="777.5" stroke="#1e293b" stroke-dasharray="3 3" stroke-width="0.8"/>
+<line x1="80.0" y1="821.0" x2="628.0" y2="821.0" stroke="#1e293b" stroke-dasharray="3 3" stroke-width="0.8"/>
+<line x1="80.0" y1="864.5" x2="628.0" y2="864.5" stroke="#1e293b" stroke-dasharray="3 3" stroke-width="0.8"/>
+<polyline points="80.0,747.4 83.7,747.4 83.9,747.4 86.3,747.4 86.5,747.4 86.5,908.0 99.6,908.0 119.1,908.0 138.5,908.0 138.7,908.0 158.3,908.0 177.9,908.0 197.4,908.0 217.0,908.0 236.6,908.0 256.1,908.0 275.7,908.0 295.3,908.0 314.9,908.0 334.4,908.0 353.8,908.0 354.0,908.0 373.4,908.0 373.6,908.0 393.1,908.0 412.7,908.0 432.3,908.0 451.9,908.0 471.4,908.0 491.0,908.0 510.6,908.0 530.1,908.0 549.7,908.0 569.3,908.0 588.9,908.0 608.2,908.0 608.4,908.0 608.4,747.4 628.0,747.4" fill="none" stroke="#38bdf8" stroke-width="2.4"/>
+<path d="M 86.5 734.0 V 908.0" stroke="#fbbf24" stroke-dasharray="3 4" stroke-width="1"/>
+<text x="91.5" y="746.0" text-anchor="start" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">STO drop</text>
+<path d="M 138.7 752.0 V 908.0" stroke="#fbbf24" stroke-dasharray="3 4" stroke-width="1"/>
+<text x="143.7" y="764.0" text-anchor="start" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">E-stop released</text>
+<path d="M 373.6 770.0 V 908.0" stroke="#fbbf24" stroke-dasharray="3 4" stroke-width="1"/>
+<text x="378.6" y="782.0" text-anchor="start" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">Reset let go</text>
+<path d="M 608.4 788.0 V 908.0" stroke="#fbbf24" stroke-dasharray="3 4" stroke-width="1"/>
+<text x="603.4" y="800.0" text-anchor="end" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">Command off</text>
+<text x="80.0" y="924.0" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">0</text>
+<text x="628.0" y="924.0" text-anchor="end" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">2800 ms</text>
+<text x="354.0" y="924.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">DOM-ACT Voltage (0-24 V)</text>
+<rect data-role="hil-panel" data-id="HIL-26" x="670" y="676" width="626" height="272" rx="8" fill="#111927" stroke="#334155" stroke-width="1.3"/>
+<text x="684" y="700" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="700">HIL-26: Walk Key Pulled at 1.8 m/s, Belt Command Stuck On</text>
+<text x="684" y="718" fill="#22c55e" font-family="ui-monospace,monospace" font-size="10">Stops in 228.87 mm (&lt;= 251.4 mm cap) and does not restart</text>
+<rect x="726.0" y="734.0" width="548.0" height="174.0" fill="#0a0f18" stroke="#243044" stroke-width="1"/>
+<line x1="726.0" y1="777.5" x2="1274.0" y2="777.5" stroke="#1e293b" stroke-dasharray="3 3" stroke-width="0.8"/>
+<line x1="726.0" y1="821.0" x2="1274.0" y2="821.0" stroke="#1e293b" stroke-dasharray="3 3" stroke-width="0.8"/>
+<line x1="726.0" y1="864.5" x2="1274.0" y2="864.5" stroke="#1e293b" stroke-dasharray="3 3" stroke-width="0.8"/>
+<polyline points="726.0,751.4 731.8,751.4 732.1,751.4 735.7,751.4 736.0,752.1 741.2,763.7 756.4,797.9 771.7,832.0 786.9,866.2 802.1,900.3 805.5,907.8 805.8,908.0 817.3,908.0 832.6,908.0 847.8,908.0 863.0,908.0 878.2,908.0 893.4,908.0 908.7,908.0 923.9,908.0 939.1,908.0 954.3,908.0 969.6,908.0 984.8,908.0 1000.0,908.0 1015.2,908.0 1030.4,908.0 1045.7,908.0 1060.9,908.0 1076.1,908.0 1091.3,908.0 1106.6,908.0 1121.8,908.0 1137.0,908.0 1151.9,908.0 1152.2,908.0 1167.4,908.0 1182.7,908.0 1197.9,908.0 1213.1,908.0 1228.3,908.0 1243.3,908.0 1243.6,908.0 1258.8,908.0 1274.0,908.0" fill="none" stroke="#22c55e" stroke-width="2.4"/>
+<path d="M 736.0 734.0 V 908.0" stroke="#fbbf24" stroke-dasharray="3 4" stroke-width="1"/>
+<text x="741.0" y="746.0" text-anchor="start" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">Feed cut</text>
+<path d="M 805.8 752.0 V 908.0" stroke="#fbbf24" stroke-dasharray="3 4" stroke-width="1"/>
+<text x="810.8" y="764.0" text-anchor="start" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">Belt stopped</text>
+<path d="M 1152.2 770.0 V 908.0" stroke="#fbbf24" stroke-dasharray="3 4" stroke-width="1"/>
+<text x="1157.2" y="782.0" text-anchor="start" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">Key back in</text>
+<path d="M 1243.6 788.0 V 908.0" stroke="#fbbf24" stroke-dasharray="3 4" stroke-width="1"/>
+<text x="1238.6" y="800.0" text-anchor="end" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">Command off</text>
+<text x="726.0" y="924.0" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">0</text>
+<text x="1274.0" y="924.0" text-anchor="end" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">1800 ms</text>
+<text x="1000.0" y="924.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">Belt Speed (0-2.0 m/s)</text>
+<rect x="16" y="964" width="1288" height="52" rx="8" fill="#131c2c" stroke="#334155" stroke-width="1.2"/>
+<text x="32" y="986" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10.5">Deterministic 1 ms discrete-time Python stdlib model (src/dog_machines/safety_hil.py) | Verifies D02, D03 &amp; D05 0 W safety invariants.</text>
+<text x="32" y="1006" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">STATUS BOUNDARY: simulation_only=true | physical_operation_authorized=false | manufacturing_release=false | veterinary_or_animal_tested=false | hardware_status=unmeasured</text>
 </svg>

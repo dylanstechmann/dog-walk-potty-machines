@@ -24,6 +24,7 @@ from dog_machines.safety_hil import (
     validate_hil_report,
     validate_tracked_hil_report,
 )
+from dog_machines.safety_wiring import RESTART_DWELL_MS
 from dog_machines.schemas import SAFETY_HIL_SCHEMA, SchemaValidationError
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -79,9 +80,9 @@ class TestSafetyHil(unittest.TestCase):
         self.assertEqual(report["schema"], SAFETY_HIL_SCHEMA)
         self.assertEqual(report["hardware_status"], "unmeasured")
         self.assertEqual(report["bench_measurements"], [])
-        self.assertEqual(report["scenario_count"], 22)
-        self.assertEqual(report["passed_count"], 22)
-        self.assertEqual(report["overall_simulation_verdict"], "ALL_22_SIMULATED_PASS")
+        self.assertEqual(report["scenario_count"], 26)
+        self.assertEqual(report["passed_count"], 26)
+        self.assertEqual(report["overall_simulation_verdict"], "ALL_26_SIMULATED_PASS")
         self.assertEqual(tuple(s["scenario_id"] for s in report["scenarios"]), EXPECTED_HIL_SCENARIO_IDS)
 
         # Every HIL scenario must provide >= 8 waveform trace_samples for Godot HIL Console
@@ -102,7 +103,9 @@ class TestSafetyHil(unittest.TestCase):
         self.assertTrue(svg_path.exists())
         svg_txt = svg_path.read_text(encoding="utf-8")
         panel_cnt = _check_svg_no_overlap(svg_txt)
-        self.assertEqual(panel_cnt, 4)
+        self.assertEqual(panel_cnt, 6)
+        self.assertIn("HIL-25: E-Stop Released and Reset", svg_txt)
+        self.assertIn("HIL-26: Walk Key Pulled", svg_txt)
         self.assertEqual(svg_txt, render_hil_timing_svg(report))
 
         d03_svg_path = REPO_ROOT / report["d03_timing_svg_path"]
@@ -124,7 +127,7 @@ class TestSafetyHil(unittest.TestCase):
         self.assertGreaterEqual(d04_svg_txt.count("<polyline"), 4)
 
         d06_svg = (REPO_ROOT / report["d06_timing_svg_path"]).read_text(encoding="utf-8")
-        self.assertEqual(_check_svg_no_overlap(d06_svg), 5)
+        self.assertEqual(_check_svg_no_overlap(d06_svg), 7)
         self.assertEqual(d06_svg, render_d06_hil_timing_svg(report))
         self.assertEqual(d06_svg.count('data-channel="shutter_pct"'), 2)
         self.assertIn("Closed in 134 ms", d06_svg)
@@ -210,6 +213,98 @@ class TestSafetyHil(unittest.TestCase):
         self.assertLessEqual(m17["thermal_cutoff_trip_c"], 40.0)
         self.assertEqual(m17["post_trip_wash_power_w"], 0.0)
 
+        # E-stop and walk key runs with a command stuck on. Both recover once it goes off.
+        m25 = by_id["HIL-25"]["measured_sim_metrics"]
+        self.assertEqual(m25, {"sto_drop_time_ms": 14.0, "max_dom_act_v_after_release": 0.0,
+                               "max_dom_act_v_after_reset": 0.0, "recovers_when_command_off": True})
+        m26 = by_id["HIL-26"]["measured_sim_metrics"]
+        self.assertEqual(m26["sto_drop_time_ms"], 14.0)
+        self.assertLessEqual(m26["walk_key_stopping_distance_mm"], 251.4)
+        self.assertEqual((m26["max_belt_v_while_command_stuck"], m26["max_belt_speed_after_stop_mps"]), (0.0, 0.0))
+        self.assertTrue(m26["recovers_when_command_off"])
+
+    def run_plant(self, plant, ms, **inputs):
+        """Hold these inputs for `ms` ticks and return the highest actuator rail voltage seen."""
+        for name, value in inputs.items():
+            self.assertTrue(hasattr(plant, name), name)
+            setattr(plant, name, value)
+        peak_v = 0.0
+        for _ in range(ms):
+            plant.step_1ms()
+            peak_v = max(peak_v, plant.dom_act_voltage_v, getattr(plant, "belt_voltage_v", 0.0))
+        return peak_v
+
+    def test_no_plant_restarts_on_a_live_command_or_an_unreset_estop(self) -> None:
+        for plant_type, estop, command in (
+            (D01PlantSim, "paw1_tripped", "mcu_force_gate_cmd"),
+            (D02PlantSim, "paw1_tripped", "mcu_force_belt_cmd"),
+            (D03PlantSim, None, "mcu_force_gate_cmd"),
+            (D04PlantSim, "port1_tripped", "mcu_force_gate_cmd"),
+        ):
+            with self.subTest(plant=plant_type.__name__):
+                plant = plant_type(**{command: True})
+                self.assertEqual(self.run_plant(plant, 5), 24.0)
+                self.run_plant(plant, 20, dog_mass_kg=5.0)
+                # The dog leaves with the command stuck on. Time alone must not restart it.
+                self.assertEqual(self.run_plant(plant, 5000, dog_mass_kg=0.0), 0.0)
+                self.assertEqual(self.run_plant(plant, 1, **{command: False}), 24.0)
+                if estop is None:
+                    self.assertIsNone(plant.kest1)
+                    continue
+
+                self.run_plant(plant, 20, **{estop: True})
+                # Released with the command off, for five times the hold, and then with RST1 held down.
+                self.assertEqual(self.run_plant(plant, 5000, **{estop: False}), 0.0)
+                self.assertEqual(self.run_plant(plant, 5000, rst1_pressed=True), 0.0)
+                self.assertFalse(plant.kest1.closed)
+                # Letting RST1 go starts the KSAFE1 hold, not a load.
+                self.assertEqual(self.run_plant(plant, RESTART_DWELL_MS - 1, rst1_pressed=False), 0.0)
+                self.assertTrue(plant.kest1.closed)
+                self.assertEqual(self.run_plant(plant, 1), 24.0)
+
+                # A press while the E-stop is still open does not count once it is released.
+                self.run_plant(plant, 20, **{estop: True})
+                self.run_plant(plant, 20, rst1_pressed=True)
+                self.run_plant(plant, 20, rst1_pressed=False)
+                self.assertEqual(self.run_plant(plant, 5000, **{estop: False}), 0.0)
+
+                # The same after a power cut, which nobody reset either.
+                plant = plant_type()
+                self.run_plant(plant, 10, ac_mains_ok=False)
+                self.assertEqual(self.run_plant(plant, 5000, ac_mains_ok=True), 0.0)
+
+    def test_d02_walk_key_picks_the_belt_or_the_wash(self) -> None:
+        plant = D02PlantSim.walking(mcu_force_wash_cmd=True)
+        self.run_plant(plant, 100)
+        # A trotting dog: the belt has power, while a stuck wash command reaches nothing.
+        self.assertEqual((plant.belt_voltage_v, plant.dom_act_voltage_v), (24.0, 0.0))
+        self.assertEqual((plant.wash_power_w, plant.scraper_power_w), (0.0, 0.0))
+        self.assertEqual(plant.belt_speed_mps, 1.8)
+
+        # The dog stepping off does not stop the belt. Pulling the key does.
+        self.run_plant(plant, 100, dog_mass_kg=0.0)
+        self.assertEqual(plant.belt_speed_mps, 1.8)
+        self.run_plant(plant, 14, walk_key_in=False)
+        self.assertEqual(plant.belt_voltage_v, 0.0)
+        self.run_plant(plant, 400)
+        self.assertEqual(plant.belt_speed_mps, 0.0)
+        # The deck is clear, so KSAFE1 could feed the belt next. The live commands hold it open.
+        self.assertEqual(self.run_plant(plant, 5000), 0.0)
+        self.assertEqual(self.run_plant(plant, 5000, walk_key_in=True), 0.0)
+        self.assertEqual(plant.belt_speed_mps, 0.0)
+
+        # With the commands off, the relay that matches the key closes and the other stays open.
+        self.run_plant(plant, 1, mcu_force_belt_cmd=False, mcu_force_wash_cmd=False)
+        self.assertEqual((plant.kwalk1.closed, plant.ksafe1.closed), (True, False))
+        self.run_plant(plant, 14 + RESTART_DWELL_MS, walk_key_in=False)
+        self.assertEqual((plant.kwalk1.closed, plant.ksafe1.closed), (False, True))
+
+        # The E-stop cuts the belt in walk mode too, and it needs RST1 like any other load.
+        plant = D02PlantSim.walking()
+        self.run_plant(plant, 14, paw1_tripped=True)
+        self.assertEqual(plant.belt_voltage_v, 0.0)
+        self.assertEqual(self.run_plant(plant, 5000, paw1_tripped=False, mcu_force_belt_cmd=False), 0.0)
+
     def test_d04_plant_enforces_occ1_louver_stack_vent_and_tfuse1_control(self) -> None:
         nom = D04PlantSim(mcu_force_wash_cmd=True, heater_mosfet_shorted=False, mcu_thermistor_frozen=False)
         for _ in range(8000):
@@ -225,7 +320,7 @@ class TestSafetyHil(unittest.TestCase):
         ac_loss.deck_driven = False
         for _ in range(500):
             ac_loss.step_1ms()
-        self.assertFalse(ac_loss.ksafe1_closed)
+        self.assertFalse(ac_loss.ksafe1.closed)
         self.assertEqual(ac_loss.dom_act_voltage_v, 0.0)
         self.assertGreaterEqual(ac_loss.louver_angle_deg, 84.5)
         self.assertEqual(ac_loss.drum_angle_deg, 0.0)
@@ -242,7 +337,7 @@ class TestSafetyHil(unittest.TestCase):
         ac_loss.ac_mains_ok = False
         for _ in range(500):
             ac_loss.step_1ms()
-        self.assertFalse(ac_loss.ksafe1_closed)
+        self.assertFalse(ac_loss.ksafe1.closed)
         self.assertEqual(ac_loss.dom_act_voltage_v, 0.0)
         self.assertEqual(ac_loss.drum_angle_deg, 0.0)
         self.assertEqual(ac_loss.deck_speed_mps, 0.0)
@@ -262,7 +357,7 @@ class TestSafetyHil(unittest.TestCase):
         for _ in range(1500):
             st = fold.step_1ms()
             peak_rate = max(peak_rate, float(st["fold_rate_deg_s"]))
-        self.assertFalse(fold.ksafe1_closed)
+        self.assertFalse(fold.ksafe1.closed)
         self.assertEqual(fold.dom_act_voltage_v, 0.0)
         self.assertEqual(fold.mist_power_w, 0.0)
         self.assertEqual(fold.gate_power_w, 0.0)
@@ -291,7 +386,7 @@ class TestSafetyHil(unittest.TestCase):
         plant.mcu_force_belt_cmd = True
         for _ in range(40):
             plant.step_1ms()
-        self.assertFalse(plant.ksafe1_closed)
+        self.assertFalse(plant.ksafe1.closed)
         self.assertEqual(plant.dom_act_voltage_v, 0.0)
         self.assertEqual(plant.wash_power_w, 0.0)
         self.assertEqual(plant.scraper_power_w, 0.0)
@@ -302,14 +397,14 @@ class TestSafetyHil(unittest.TestCase):
         plant2.dog_mass_kg = 5.0
         for _ in range(30):
             plant2.step_1ms()
-        self.assertTrue(plant2.ksafe1_cross_fault_latched)
+        self.assertTrue(plant2.ksafe1.cross_fault_latched)
         self.assertEqual(plant2.dom_act_voltage_v, 0.0)
         # Even after dog leaves and MCU demands start, restart remains locked out
         plant2.dog_mass_kg = 0.0
         plant2.mcu_force_wash_cmd = True
         for _ in range(30):
             plant2.step_1ms()
-        self.assertFalse(plant2.ksafe1_closed)
+        self.assertFalse(plant2.ksafe1.closed)
         self.assertEqual(plant2.dom_act_voltage_v, 0.0)
 
     def test_hil_validator_fails_closed_on_tamper(self) -> None:
@@ -346,6 +441,19 @@ class TestSafetyHil(unittest.TestCase):
             lambda d: d["scenarios"][20]["measured_sim_metrics"].__setitem__("thermal_cutoff_trip_c", 42.0),
             lambda d: d["scenarios"][21]["trace_samples"].pop(1),
             lambda d: d["scenarios"][21].__setitem__("fmea_ref", "FMEA-D06-01"),
+            lambda d: d["scenarios"][22]["measured_sim_metrics"].__setitem__("stuck_command_max_conv_v", 48),
+            lambda d: d["scenarios"][22]["measured_sim_metrics"].__setitem__("new_command_conv_v", 0),
+            lambda d: d["scenarios"][23]["trace_samples"][-1].__setitem__("conv_v", 48),
+            # D02 E-stop and walk key runs:
+            lambda d: d["scenarios"][24]["measured_sim_metrics"].__setitem__("sto_drop_time_ms", 26.0),
+            lambda d: d["scenarios"][24]["measured_sim_metrics"].__setitem__("max_dom_act_v_after_release", 24.0),
+            lambda d: d["scenarios"][24]["measured_sim_metrics"].__setitem__("max_dom_act_v_after_reset", 24.0),
+            lambda d: d["scenarios"][24]["measured_sim_metrics"].__setitem__("recovers_when_command_off", False),
+            lambda d: d["scenarios"][25]["measured_sim_metrics"].__setitem__("sto_drop_time_ms", 26.0),
+            lambda d: d["scenarios"][25]["measured_sim_metrics"].__setitem__("walk_key_stopping_distance_mm", 251.5),
+            lambda d: d["scenarios"][25]["measured_sim_metrics"].__setitem__("max_belt_v_while_command_stuck", 24.0),
+            lambda d: d["scenarios"][25]["measured_sim_metrics"].__setitem__("max_belt_speed_after_stop_mps", 0.45),
+            lambda d: d["scenarios"][25]["measured_sim_metrics"].__setitem__("recovers_when_command_off", False),
             # D03 HIL-09..11 tamper checks:
             lambda d: d["scenarios"][8]["measured_sim_metrics"].__setitem__("sto_drop_time_ms", 42.0),
             lambda d: d["scenarios"][9]["measured_sim_metrics"].__setitem__("peak_fold_rate_deg_s", 75.0),
@@ -377,7 +485,7 @@ class TestSafetyHil(unittest.TestCase):
         self.assertEqual(pts_step, ["0.0,0.0", "100.0,0.0", "100.0,100.0"])
         self.assertEqual(pts_lin, ["0.0,0.0", "100.0,100.0"])
 
-        # 2. All 22 scenarios have strictly increasing timestamps (zero duplicate t_ms / t_s samples)
+        # 2. All 26 scenarios have strictly increasing timestamps (zero duplicate t_ms / t_s samples)
         report = run_all_hil_scenarios(REPO_ROOT)
         by_id = {s["scenario_id"]: s for s in report["scenarios"]}
         for sid, sc in by_id.items():
@@ -402,6 +510,12 @@ class TestSafetyHil(unittest.TestCase):
             ("HIL-13", "t_ms", "dom_act_v", 22.0, 12.0, 23.0, 0.0),
             ("HIL-14", "t_s", "wash_w", 5.404, 155.0, 5.405, 0.0),
             ("HIL-17", "t_s", "wash_w", 5.194, 171.0, 5.195, 0.0),
+            ("HIL-25", "t_ms", "dom_act_v", 32.0, 24.0, 33.0, 0.0),
+            ("HIL-25", "t_ms", "rst1", 1499.0, 1.0, 1500.0, 0.0),
+            ("HIL-25", "t_ms", "dom_act_v", 2699.0, 0.0, 2700.0, 24.0),
+            ("HIL-26", "t_ms", "belt_v", 32.0, 24.0, 33.0, 0.0),
+            ("HIL-26", "t_ms", "walk_key", 1399.0, 0.0, 1400.0, 1.0),
+            ("HIL-26", "t_ms", "belt_v", 1699.0, 0.0, 1700.0, 24.0),
         ]
         for sid, xk, yk, t_pre, v_pre, t_post, v_post in expected_edges:
             with self.subTest(edge=f"{sid}:{yk}"):

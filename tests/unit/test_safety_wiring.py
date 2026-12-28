@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import re
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -80,28 +81,105 @@ class TestSafetyWiring(unittest.TestCase):
         parsed = ET.fromstring(svg_xml)
         self.assertTrue(parsed.tag.endswith("svg"))
 
-    def test_restart_dwell_and_estop_release_gap_are_declared(self) -> None:
+    def test_restart_hold_reset_and_walk_key_are_declared(self) -> None:
         netlists = validate_all_safety_wiring(REPO_ROOT)
-        for mid in ("d01", "d02", "d03", "d04"):
+        for mid in ("d01", "d02", "d03", "d04", "d06"):
             with self.subTest(machine=mid):
                 nl = netlists[mid]
                 components = {c["id"]: c for c in nl["components"]}
-                fmea = {row["fault_id"]: row for row in nl["single_fault_fmea"]}
-                self.assertIn(f"healthy for {RESTART_DWELL_MS} ms", components["KSAFE1"]["spec"])
-                self.assertIn(f">= {RESTART_DWELL_MS} ms", nl["ctp_traceability"][0]["target_criteria"])
-                self.assertEqual(fmea[f"FMEA-{mid.upper()}-06"]["affected_components"], ["OCC1", "KSAFE1"])
+                rows = {tuple(row["affected_components"]): row for row in nl["single_fault_fmea"]}
+                ctp = {row["test_id"]: row for row in nl["ctp_traceability"]}
+                ctp01, ctp03 = ctp["CTP-01"]["target_criteria"], ctp["CTP-03"]["target_criteria"]
+                for text in (components["KSAFE1"]["spec"], ctp01):
+                    self.assertRegex(text, "every command( is)? off")
 
-                # Releasing a latching E-stop restarts the machine. D03 has no E-stop to release.
-                estops = [c["id"] for c in components.values() if "latching e-stop" in c["spec"].lower()]
-                gap = fmea.get(f"FMEA-{mid.upper()}-07")
-                if mid == "d03":
-                    self.assertEqual((estops, gap), ([], None))
+                # D01-D04 restart after a hold. D06 waits for RST1 instead, so it claims no hold time.
+                if mid == "d06":
+                    self.assertNotIn("1000 ms", str(nl))
+                    self.assertIn("until RST1 is pressed and let go with the tunnel clear", ctp01)
                 else:
-                    self.assertEqual(gap["affected_components"], [*estops, "KSAFE1"])
-                    self.assertEqual(gap["residual_risk"], "open_design_gap")
+                    self.assertIn(f"healthy for {RESTART_DWELL_MS} ms", components["KSAFE1"]["spec"])
+                    self.assertIn(f">= {RESTART_DWELL_MS} ms", ctp01)
+                    self.assertIn(("OCC1", "KCMD1", "KSAFE1"), rows)
 
-        # The D06 simulation latches every trip, so its netlist makes no dwell claim.
-        self.assertNotIn("1000 ms", str(netlists["d06"]))
+                # Releasing an E-stop restarts nothing. D03 has no E-stop to release.
+                estops = [cid for cid, c in components.items() if c["label"].endswith(("E-Stop", "Pull Cords"))]
+                self.assertEqual(len(estops), int(mid != "d03"))
+                for estop in estops:
+                    self.assertIn("RST1 is pressed and let go", components["KEST1"]["spec"])
+                    self.assertIn("a held or shorted button cannot reset it", components["RST1"]["spec"])
+                    self.assertIn("until RST1 is pressed and let go", ctp03)
+                    self.assertIn("KEST1 stays open until RST1", rows[estop, "RST1", "KEST1", "KCMD1"]["hardware_mitigation"])
+                self.assertEqual({"KEST1", "RST1"} <= components.keys(), bool(estops))
+
+                # Only the two walking belts have a walk key and a relay of their own.
+                belt = {"d02": "BELT_M", "d06": "CONV_M"}.get(mid)
+                self.assertEqual({"WKEY1", "KWALK1"} & components.keys(), {"WKEY1", "KWALK1"} if belt else set())
+                if belt:
+                    self.assertIn(("WKEY1", "KWALK1", "KCMD1", belt), rows)
+                    self.assertIn("pulling the walk key stops the belt", ctp03)
+
+                self.assertNotIn("open_design_gap", {row["residual_risk"] for row in nl["single_fault_fmea"]})
+                self.assertEqual(components["KCMD1"]["safety_role"], "logic_non_safety")
+
+    def test_each_relay_rule_rejects_the_wiring_it_forbids(self) -> None:
+        profiles = validate_all_profiles(REPO_ROOT)
+
+        def assert_rejected(mid: str, message: str, *, drop: tuple = (), add: tuple = (), parts: tuple = ()) -> None:
+            """Remove or add nets, written as (from, to, signal), then expect that message."""
+            nl = build_safety_wiring(mid, profiles[mid])
+            nets = [n for n in nl["nets"] if (n["from_id"], n["to_id"], n["signal_type"]) not in drop]
+            self.assertEqual(len(nl["nets"]) - len(nets), len(drop))
+            nl["nets"] = nets + [
+                {"net_id": f"NET-BAD-{i}", "from_id": a, "to_id": b, "signal_type": signal, "label": "Bad"}
+                for i, (a, b, signal) in enumerate(add)
+            ]
+            nl["components"] = [c for c in nl["components"] if c["id"] not in parts]
+            with self.subTest(machine=mid, message=message, drop=drop, add=add):
+                with self.assertRaisesRegex(SchemaValidationError, re.escape(message)):
+                    validate_safety_wiring(nl, mid, profiles[mid])
+
+        sto, power, inhibit, reset = "safety_sto", "power_supply", "start_inhibit", "manual_reset"
+        command, switched = "non_safety_cmd", "switched_actuator"
+
+        # The Wave 22 circuit: PAW1 in the KSAFE1 loop, so releasing the E-stop could restart a load.
+        assert_rejected(
+            "d01", "an E-stop needs KEST1", parts=("KEST1", "RST1"),
+            drop=(("PSU1", "KEST1", power), ("PAW1", "KEST1", sto), ("RST1", "KEST1", reset), ("KEST1", "KSAFE1", sto)),
+            add=(("PSU1", "KSAFE1", power), ("PAW1", "KSAFE1", sto)),
+        )
+        d02_rules = (
+            ("PSU1 may feed only KEST1 and FAN1", (), (("PSU1", "KSAFE1", power),)),
+            ("PSU1 may feed only KEST1 and FAN1", (), (("PSU1", "KWALK1", power),)),
+            ("OCC1 must open KSAFE1", (("OCC1", "KSAFE1", sto),), ()),
+            ("KEST1 must be opened by ['PAW1'] alone", (("PAW1", "KEST1", sto),), ()),
+            ("KEST1 must be opened by ['PAW1'] alone", (), (("OCC1", "KEST1", sto),)),
+            ("KEST1 must be reset by RST1 alone", (("RST1", "KEST1", reset),), ()),
+            ("KEST1 must be reset by RST1 alone", (), (("WKEY1", "KEST1", reset),)),
+            ("KEST1 must feed ['KSAFE1', 'KWALK1']", (("KEST1", "KSAFE1", sto),), ()),
+            ("KEST1 must feed ['KSAFE1', 'KWALK1']", (("KEST1", "KWALK1", sto),), ()),
+            ("KCMD1 must block the start of ['KSAFE1', 'KWALK1'] alone", (("KCMD1", "KSAFE1", inhibit),), ()),
+            ("KCMD1 must block the start of ['KSAFE1', 'KWALK1'] alone", (("KCMD1", "KWALK1", inhibit),), ()),
+            ("KCMD1 must block the start of ['KSAFE1', 'KWALK1'] alone", (), (("KCMD1", "KEST1", inhibit),)),
+            ("KCMD1 must sense the MCU1 commands", (("MCU1", "KCMD1", command),), ()),
+            ("BELT_M needs a KWALK1 feed", (("KWALK1", "BELT_M", switched),), ()),
+            ("KWALK1 may feed only the belt", (), (("KWALK1", "SCRP_M", switched),)),
+            ("KWALK1 must depend on KEST1 and WKEY1 alone", (("WKEY1", "KWALK1", sto),), ()),
+            ("KWALK1 must depend on KEST1 and WKEY1 alone", (), (("OCC1", "KWALK1", sto),)),
+            ("an inserted walk key must open KSAFE1", (("WKEY1", "KSAFE1", sto),), ()),
+            # Logic may keep a relay from closing. It may do nothing else to one.
+            ("illegally links non-safety logic to hardware_cutoff", (), (("KCMD1", "KSAFE1", sto),)),
+            ("illegally links non-safety logic to hardware_cutoff", (), (("KCMD1", "KEST1", reset),)),
+            ("illegally links non-safety logic to hardware_cutoff", (), (("MCU1", "KWALK1", inhibit),)),
+        )
+        for message, drop, add in d02_rules:
+            assert_rejected("d02", message, drop=drop, add=add)
+        # D06 shares the rules but calls its belt CONV_M and its E-stop PULL1.
+        assert_rejected("d06", "KEST1 must be opened by ['PULL1'] alone", drop=(("PULL1", "KEST1", sto),))
+        assert_rejected("d06", "CONV_M needs a KWALK1 feed", drop=(("KWALK1", "CONV_M", switched),))
+        # D03 has neither, so its fold switch and pad open KSAFE1 and PSU1 feeds it directly.
+        assert_rejected("d03", "OCC1 must open KSAFE1", drop=(("OCC1", "KSAFE1", sto),))
+        assert_rejected("d03", "KCMD1 must block the start of ['KSAFE1'] alone", drop=(("KCMD1", "KSAFE1", inhibit),))
 
     def test_enforces_mcu_isolation_ungated_actuator_and_passive_links(self) -> None:
         profiles = validate_all_profiles(REPO_ROOT)

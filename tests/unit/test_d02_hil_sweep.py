@@ -9,6 +9,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from unittest.mock import patch
 
 from dog_machines.d02_hil_sweep import CASES, FaultCase, Pulse, _run_case, main
+from dog_machines.hil_sweep import FOREVER_MS
 from dog_machines.ledger import (
     repo_root_from_module,
     validate_no_currency,
@@ -28,8 +29,8 @@ class TestD02HilSweep(unittest.TestCase):
     def test_sweep_passes_all_distinct_cases(self) -> None:
         status, report = self.run_cli("--sweep")
         self.assertEqual(status, 0)
-        self.assertEqual(len(set(CASES)), 2986)
-        self.assertEqual(report["cases_tested"], 2986)
+        self.assertEqual(len(set(CASES)), 3122)
+        self.assertEqual(report["cases_tested"], 3122)
         self.assertEqual(report["cases_failed"], 0)
         # Wave 21 published IDs 1-2610, so they must keep their numbers.
         self.assertEqual(
@@ -76,8 +77,8 @@ class TestD02HilSweep(unittest.TestCase):
 
         def stuck_relay(plant: D02PlantSim) -> dict[str, float | bool | int]:
             sample = original_step(plant)
-            plant.ksafe1_closed = True
-            plant.dom_act_voltage_v = 24.0
+            plant.ksafe1.closed = True
+            plant.dom_act_voltage_v = plant.belt_voltage_v = 24.0
             sample.update(ksafe1_closed=True, dom_act_v=24.0)
             return sample
 
@@ -104,9 +105,9 @@ class TestD02HilSweep(unittest.TestCase):
                     plant: D02PlantSim,
                     bad_v: float = bad_voltage,
                 ) -> dict[str, float | bool | int]:
-                    was_closed = plant.ksafe1_closed
+                    was_closed = plant.ksafe1.closed
                     sample = original_step(plant)
-                    if was_closed and not plant.ksafe1_closed:
+                    if was_closed and not plant.ksafe1.closed:
                         plant.dom_act_voltage_v = bad_v
                         sample["dom_act_v"] = bad_v
                     return sample
@@ -124,7 +125,7 @@ class TestD02HilSweep(unittest.TestCase):
 
         def unbraked_belt(plant: D02PlantSim) -> dict[str, float | bool | int]:
             sample = original_step(plant)
-            if not plant.ksafe1_closed:
+            if not plant.ksafe1.closed:
                 plant.belt_speed_mps = 0.45
                 sample["belt_mps"] = 0.45
             return sample
@@ -138,13 +139,13 @@ class TestD02HilSweep(unittest.TestCase):
 
         def leaking_wash(plant: D02PlantSim) -> dict[str, float | bool | int]:
             sample = original_step(plant)
-            if not plant.ksafe1_closed:
+            if not plant.ksafe1.closed:
                 plant.wash_power_w = 152.0
             return sample
 
         def leaking_scraper(plant: D02PlantSim) -> dict[str, float | bool | int]:
             sample = original_step(plant)
-            if not plant.ksafe1_closed:
+            if not plant.ksafe1.closed:
                 plant.scraper_power_w = 52.0
             return sample
 
@@ -168,14 +169,14 @@ class TestD02HilSweep(unittest.TestCase):
         def cleared_latch(plant: D02PlantSim) -> dict[str, float | bool | int]:
             sample = original_step(plant)
             if plant.t_ms == 60:
-                plant.ksafe1_cross_fault_latched = False
+                plant.ksafe1.cross_fault_latched = False
                 sample["cross_fault"] = False
             return sample
 
         def premature_latch(plant: D02PlantSim) -> dict[str, float | bool | int]:
             sample = original_step(plant)
             if plant.t_ms == 20:
-                plant.ksafe1_cross_fault_latched = True
+                plant.ksafe1.cross_fault_latched = True
                 sample["cross_fault"] = True
             return sample
 
@@ -197,8 +198,8 @@ class TestD02HilSweep(unittest.TestCase):
             prev_speed = plant.belt_speed_mps
             sample = original_step(plant)
             if plant.t_ms >= 60:
-                plant.ksafe1_closed = False
-                plant.dom_act_voltage_v = 0.0
+                plant.ksafe1.closed = False
+                plant.dom_act_voltage_v = plant.belt_voltage_v = 0.0
                 plant.wash_power_w = 0.0
                 plant.scraper_power_w = 0.0
                 plant.belt_speed_mps = max(0.0, prev_speed - plant._brake_decel_mps2 * 0.001)
@@ -210,8 +211,9 @@ class TestD02HilSweep(unittest.TestCase):
             return sample
 
         # The dog leaves at 60 ms and KSAFE1 must re-close after 1000 clear ticks, at 1059 ms.
-        recovery_case_id = CASES.index(FaultCase(False, duration_ms=1070)) + 1
-        self.assertEqual(recovery_case_id, 2951)
+        # The commands go off at 40 ms, because a live command keeps it open.
+        recovery_case_id = CASES.index(FaultCase(False, duration_ms=1070, idle=Pulse(40, FOREVER_MS))) + 1
+        self.assertEqual(recovery_case_id, 2987)
         with patch.object(D02PlantSim, "step_1ms", stuck_open_on_recovery):
             status, report = self.run_cli("--replay", str(recovery_case_id))
         self.assertEqual(status, 2)
@@ -223,8 +225,8 @@ class TestD02HilSweep(unittest.TestCase):
         def ignored_mains_loss(plant: D02PlantSim) -> dict[str, float | bool | int]:
             sample = original_step(plant)
             if plant.t_ms <= 11:
-                plant.ksafe1_closed = True
-                plant.dom_act_voltage_v = 24.0
+                plant.kest1.closed = plant.ksafe1.closed = True
+                plant.dom_act_voltage_v = plant.belt_voltage_v = 24.0
                 sample.update(ksafe1_closed=True, dom_act_v=24.0)
             return sample
 
@@ -237,8 +239,8 @@ class TestD02HilSweep(unittest.TestCase):
         def brownout_reclose(plant: D02PlantSim) -> dict[str, float | bool | int]:
             sample = original_step(plant)
             if plant.t_ms == 10:
-                plant.ksafe1_closed = True
-                plant.dom_act_voltage_v = plant.psu_voltage_v
+                plant.kest1.closed = plant.ksafe1.closed = True
+                plant.dom_act_voltage_v = plant.belt_voltage_v = plant.psu_voltage_v
                 sample.update(ksafe1_closed=True, dom_act_v=round(plant.psu_voltage_v, 2))
             return sample
 
@@ -253,8 +255,8 @@ class TestD02HilSweep(unittest.TestCase):
         def handoff_reclose(plant: D02PlantSim) -> dict[str, float | bool | int]:
             sample = original_step(plant)
             if plant.t_ms == 20:
-                plant.ksafe1_closed = True
-                plant.dom_act_voltage_v = 24.0
+                plant.ksafe1.closed = True
+                plant.dom_act_voltage_v = plant.belt_voltage_v = 24.0
                 sample.update(ksafe1_closed=True, dom_act_v=24.0)
             return sample
 
@@ -299,7 +301,7 @@ class TestD02HilSweep(unittest.TestCase):
 
         def nan_voltage(plant: D02PlantSim) -> dict[str, float | bool | int]:
             sample = original_step(plant)
-            if not plant.ksafe1_closed:
+            if not plant.ksafe1.closed:
                 plant.dom_act_voltage_v = float("nan")
             return sample
 
@@ -309,7 +311,7 @@ class TestD02HilSweep(unittest.TestCase):
 
         def nan_belt(plant: D02PlantSim) -> dict[str, float | bool | int]:
             sample = original_step(plant)
-            if not plant.ksafe1_closed:
+            if not plant.ksafe1.closed:
                 plant.belt_speed_mps = float("nan")
             return sample
 

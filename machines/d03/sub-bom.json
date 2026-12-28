@@ -245,6 +245,11 @@
       "item": "Positive mechanical floor-latch detent + stow-interlock NC limit switch",
       "qty_est": 2,
       "cad_modeled": false
+    },
+    {
+      "item": "KCMD1 command-off interface relay (blocks a relay start while a command is on, not safety-rated)",
+      "qty_est": 1,
+      "cad_modeled": false
     }
   ],
   "assembly_sequence": [

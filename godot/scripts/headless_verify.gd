@@ -101,6 +101,8 @@ func _init() -> void:
 	_assert_true(ctrl.belt_speed_mps == 0.0, "paw guard trip must zero belt speed")
 	_assert_true(ctrl.phase == "FAULT_STOP", "paw guard trip enters FAULT_STOP")
 	ctrl.set_fault("paw_guard_tripped", false)
+	_assert_true(ctrl.phase == "FAULT_STOP" and ctrl.reset_needed, "releasing the guard must leave D02 stopped until RST1")
+	ctrl.press_reset()
 
 	# Power loss immediately stops belt and must NOT flip dog_present when unoccupied
 	ctrl.request_phase("WASH_AND_DRY")
@@ -114,6 +116,8 @@ func _init() -> void:
 		"unoccupied power_loss must NOT flip dog_present to true"
 	)
 	ctrl.set_fault("power_loss", false)
+	_assert_true(ctrl.phase == "FAULT_STOP" and ctrl.reset_needed, "returning mains must leave D02 stopped until RST1")
+	ctrl.press_reset()
 
 	# Review Focus #2: Occupancy interlock MUST block BOTH WASTE_CAPTURE and WASH_AND_DRY
 	ctrl.set_fault("occupancy_override", true)
@@ -168,6 +172,9 @@ func _init() -> void:
 	_assert_true(not ctrl.scraper_active, "mid-wash occupancy immediately stops scraper")
 	ctrl.set_fault("occupancy_override", false)
 	_verify_restart_hold(ctrl, by_id)
+	_verify_walk_key(ctrl, by_id)
+	_verify_tunnel_reset(ctrl, by_id)
+	_verify_relay_sequences(ctrl, by_id)
 
 	# Odor fan fault causes odor ppm to rise during POTTY_PAUSE and fan purge reduces it
 	ctrl.request_phase("POTTY_PAUSE")
@@ -479,7 +486,7 @@ func _init() -> void:
 		root.add_child(hp)
 		var shil: Dictionary = catalog.get("safety_hil", {})
 		var scs: Array = shil.get("scenarios", [])
-		_assert_true(scs.size() == 22, "catalog safety_hil must provide 22 scenarios, got %d" % scs.size())
+		_assert_true(scs.size() == 26, "catalog safety_hil must provide 26 scenarios, got %d" % scs.size())
 		for sc in scs:
 			hp.set_scenario(sc, 0.5)
 			_assert_true(hp.progress >= 0.0 and hp.progress <= 1.0, "HILConsolePanel progress in [0,1]")
@@ -897,7 +904,7 @@ func _process(_dt: float) -> bool:
 			_assert_true(tunnel._d06_shutter.visible and not tunnel._d06_supply_indicator.emission_enabled, "HIL-20 mains loss")
 			_assert_true(is_equal_approx(tunnel._d06_leaves[1].position.x, 0.048), "HIL-20 halfway closed at 80 ms")
 
-			# Wave 18 Half 2: Verify ALL 22 HIL scenarios (HIL-01..HIL-22) have valid step_keys,
+			# Wave 18 Half 2: Verify ALL 26 HIL scenarios (HIL-01..HIL-26) have valid step_keys,
 			# monotonic in-bounds semantic events, event jump buttons, and discrete edge holding.
 			for sc_i in range(_main_node._hil_scenarios.size()):
 				var sc_d: Dictionary = _main_node._hil_scenarios[sc_i]
@@ -1003,7 +1010,7 @@ func _process(_dt: float) -> bool:
 			_main_node.select_hil_scenario(6, true) # HIL-07 D05 pedal lockout
 			hud._hil_events[6].get_node("150 N full load").pressed.emit()
 			_assert_true(is_equal_approx(float(hud._hil_panel.get_interpolated_sample()["pedal_n"]), 150.0), "HIL-07 jumps to 150 N full load")
-			print("HIL-01..HIL-22 · all 22 scenarios verified with step_keys & semantic event jumps")
+			print("HIL-01..HIL-26 · all 26 scenarios verified with step_keys & semantic event jumps")
 
 			# Exit HIL Console -> resets D03 fold to 0 deg, resets D04 LOUV1 to 10 deg, restores pre-HIL machine_id ("d02"), and restores saved live cycle
 			_main_node.set_hil_console_mode(false, 0, true)
@@ -1041,17 +1048,49 @@ func _process(_dt: float) -> bool:
 				)
 				_main_node._cycle.set_fault("power_loss", false)
 
+	_verify_reset_controls()
 	_verify_residential_rig()
 	_main_node.queue_free()
 	_finish()
 	return false
 
 
+const TRIPS := ["paw_guard_tripped", "power_loss"]
+
+
+func _runs(ctrl) -> bool:
+	return ctrl.gate_open or ctrl.scraper_active or ctrl.wash_active or ctrl.belt_speed_mps > 0.0
+
+
+## The motors and valves. The dog moves the walking deck itself on every machine without a walk key.
+func _powered(ctrl) -> bool:
+	return ctrl.gate_open or ctrl.scraper_active or ctrl.wash_active or (ctrl.has_walk_key and ctrl.belt_speed_mps > 0.0)
+
+
+## Clears a fault. After a trip, KEST1 must keep the machine stopped until RST1, and RST1 must start nothing.
+func _clear_fault(ctrl, fault: String, phase: String, label: String) -> void:
+	if not (ctrl.manual_reset and fault in TRIPS):
+		ctrl.set_fault(fault, false)
+		return
+	ctrl.press_reset()
+	_assert_true(ctrl.estop_open and not ctrl.reset_needed, label + ": a reset during the fault does nothing")
+	ctrl.set_fault(fault, false)
+	ctrl.request_phase(phase)
+	ctrl.set_auto_cycle(true)
+	ctrl.step(5.0)
+	_assert_true(ctrl.phase == "FAULT_STOP" and ctrl.reset_needed and not (_runs(ctrl) or ctrl.auto_cycle), label + ": stays stopped until the reset")
+	ctrl.press_reset()
+	ctrl.step(5.0)
+	_assert_true(ctrl.phase == "IDLE" and not (_runs(ctrl) or ctrl.reset_needed), label + ": the reset starts nothing")
+
+
 ## Every KSAFE1 input that opens on D01-D04 must keep capture and wash off for a full second.
+## A trip opens KEST1 too, which waits for RST1 before that second starts. D03 has no E-stop.
 func _verify_restart_hold(ctrl, by_id: Dictionary) -> void:
 	for mid in ["d01", "d02", "d03", "d04"]:
 		ctrl.configure_machine(by_id[mid])
 		_assert_true(is_equal_approx(ctrl.restart_dwell_s, 1.0), "%s restart_dwell_s must be 1 s" % mid)
+		_assert_true(ctrl.manual_reset == (mid != "d03"), "%s must need a reset only if it has an E-stop" % mid)
 		var inputs: Array = ["occupancy_override", "paw_guard_tripped", "power_loss"]
 		if mid == "d03":
 			inputs.append("deck_stowed")
@@ -1064,13 +1103,13 @@ func _verify_restart_hold(ctrl, by_id: Dictionary) -> void:
 				ctrl.set_fault(fault, true)
 				ctrl.step(0.1)
 				_assert_true(ctrl.interlock_blocked and not ctrl.scraper_active, label + ": stops at once")
-				ctrl.set_fault(fault, false)
+				_clear_fault(ctrl, fault, phase, label)
 				ctrl.request_phase(phase)
 				ctrl.step(0.75)
 				_assert_true(ctrl.restart_held and not (ctrl.scraper_active or ctrl.gate_open or ctrl.wash_active), label + ": still held at 0.75 s")
 				# A second trip during the hold starts the second again.
 				ctrl.set_fault(fault, true)
-				ctrl.set_fault(fault, false)
+				_clear_fault(ctrl, fault, phase, label + " again")
 				ctrl.request_phase(phase)
 				ctrl.step(0.75)
 				_assert_true(ctrl.restart_held and not ctrl.scraper_active, label + ": a second trip restarts the hold")
@@ -1089,13 +1128,263 @@ func _verify_restart_hold(ctrl, by_id: Dictionary) -> void:
 	_assert_true(ctrl.gate_open, "auto cycle captures after 1 s clear")
 	ctrl.set_auto_cycle(false)
 
-	# D05 has no relay and the D06 netlist makes no dwell claim.
-	for mid in ["d05", "d06"]:
-		ctrl.configure_machine(by_id[mid])
-		ctrl.request_phase("WASTE_CAPTURE")
-		ctrl.step(0.1)
-		_assert_true(ctrl.gate_open and not ctrl.restart_held, "%s has no restart hold" % mid)
+	# D03 has no KEST1, so clearing a trip lets it run again. It must still wait to be asked.
+	ctrl.configure_machine(by_id["d03"])
+	for fault in TRIPS:
+		ctrl.request_phase("IDLE")
+		ctrl.set_auto_cycle(true)
+		ctrl.set_fault(fault, true)
+		ctrl.set_fault(fault, false)
+		ctrl.step(30.0)
+		_assert_true(ctrl.phase == "IDLE" and not (_runs(ctrl) or ctrl.auto_cycle), "d03 must not start by itself after %s" % fault)
+		ctrl.set_fault(fault, true)
+		ctrl.set_auto_cycle(true)
+		_assert_true(not ctrl.auto_cycle, "d03 must refuse Auto Cycle during %s" % fault)
+		ctrl.set_fault(fault, false)
+
+	# D05 has no relay, so nothing holds it.
+	ctrl.configure_machine(by_id["d05"])
+	ctrl.request_phase("WASTE_CAPTURE")
+	ctrl.step(0.1)
+	_assert_true(ctrl.gate_open and not ctrl.restart_held, "d05 has no restart hold")
+	_assert_true(ctrl.relay_summary().is_empty(), "d05 lists no relays")
 	ctrl.configure_machine(by_id["d02"])
+
+
+## Pulling the walk key stops the motor belt. Putting it back must not start the belt again.
+func _verify_walk_key(ctrl, by_id: Dictionary) -> void:
+	for mid in ["d01", "d02", "d03", "d04", "d05", "d06"]:
+		ctrl.configure_machine(by_id[mid])
+		_assert_true(ctrl.has_walk_key == (mid in ["d02", "d06"]), "%s needs a walk key only if a motor drives its belt" % mid)
+		ctrl.request_phase("IDLE")
+		var idle_w: float = ctrl.power_draw_w
+		ctrl.request_phase("WALK")
+		ctrl.step(0.5)
+		_assert_true(ctrl.belt_speed_mps > 0.0, mid + " walks before the key is pulled")
+		ctrl.set_fault("walk_key_out", true)
+		if not ctrl.has_walk_key:
+			_assert_true(ctrl.belt_speed_mps > 0.0, mid + " deck is moved by the dog, not by a key")
+			ctrl.set_fault("walk_key_out", false)
+			continue
+		_assert_true(ctrl.belt_speed_mps == 0.0 and not ctrl.kwalk1_closed, mid + " belt stops at once with the key out")
+		_assert_true(is_equal_approx(ctrl.power_draw_w, idle_w), "%s belt motor must draw nothing with the key out, got %.1f W" % [mid, ctrl.power_draw_w - idle_w])
+		ctrl.request_phase("WALK")
+		ctrl.step(5.0)
+		_assert_true(ctrl.belt_speed_mps == 0.0, mid + " cannot walk with the key out")
+		ctrl.set_fault("walk_key_out", false)
+		ctrl.step(5.0)
+		_assert_true(ctrl.kwalk1_closed and ctrl.start_needed and ctrl.belt_speed_mps == 0.0, mid + " belt must not restart when the key goes back in")
+		ctrl.request_phase("WALK")
+		_assert_true(ctrl.belt_speed_mps > 0.0, mid + " walks again on a new request")
+
+		# The same in an auto cycle, which must stop instead of walking again by itself.
+		ctrl.request_phase("IDLE")
+		ctrl.set_auto_cycle(true)
+		_assert_true(ctrl.belt_speed_mps > 0.0, mid + " auto cycle walks")
+		ctrl.set_fault("walk_key_out", true)
+		ctrl.set_fault("walk_key_out", false)
+		ctrl.step(10.0)
+		_assert_true(not ctrl.auto_cycle and ctrl.belt_speed_mps == 0.0, mid + " auto cycle must end when the key is pulled")
+		ctrl.set_auto_cycle(true)
+		_assert_true(ctrl.auto_cycle and ctrl.belt_speed_mps > 0.0, mid + " auto cycle starts again on request")
+		ctrl.set_auto_cycle(false)
+	ctrl.configure_machine(by_id["d02"])
+
+
+## D06 has no timed hold. RST1 must be pressed with the tunnel clear, and the press must start nothing.
+func _verify_tunnel_reset(ctrl, by_id: Dictionary) -> void:
+	ctrl.configure_machine(by_id["d06"])
+	ctrl.request_phase("POTTY_PAUSE")
+	ctrl.press_reset()
+	ctrl.set_auto_cycle(true)
+	ctrl.step(3.5)
+	_assert_true(ctrl.phase == "WASTE_CAPTURE" and ctrl.reset_needed and not ctrl.auto_cycle, "d06 must wait for RST1 as the dog leaves, and an early press must not count")
+	ctrl.set_auto_cycle(true)
+	_assert_true(not ctrl.auto_cycle, "d06 must refuse Auto Cycle before RST1")
+	ctrl.step(30.0)
+	_assert_true(not (_runs(ctrl) or ctrl.auto_cycle), "d06 must not run before RST1")
+	ctrl.press_reset()
+	ctrl.step(30.0)
+	_assert_true(ctrl.ksafe1_closed and ctrl.start_needed and not _runs(ctrl), "d06 reset must start nothing")
+	ctrl.set_auto_cycle(true)
+	_assert_true(ctrl.gate_open and ctrl.phase == "WASTE_CAPTURE", "d06 auto cycle continues where it stopped")
+	ctrl.step(3.0)
+	_assert_true(ctrl.wash_active and ctrl.phase == "WASH_AND_DRY", "d06 needs one reset while the tunnel stays clear")
+	ctrl.set_fault("occupancy_override", true)
+	_assert_true(not _runs(ctrl) and not ctrl.reset_needed, "d06 stops when a dog walks back in")
+	ctrl.set_fault("occupancy_override", false)
+	ctrl.step(30.0)
+	_assert_true(ctrl.reset_needed and not (_runs(ctrl) or ctrl.auto_cycle), "d06 needs RST1 again after that dog leaves")
+
+	# After a trip the first press closes KEST1 and the second closes KSAFE1.
+	ctrl.set_fault("power_loss", true)
+	ctrl.set_fault("power_loss", false)
+	ctrl.press_reset()
+	_assert_true(not ctrl.estop_open and not ctrl.ksafe1_closed, "d06 first press closes KEST1 only")
+	ctrl.request_phase("WASH_AND_DRY")
+	ctrl.step(5.0)
+	_assert_true(ctrl.reset_needed and not _runs(ctrl), "d06 needs a second press after a trip")
+	ctrl.press_reset()
+	ctrl.request_phase("WASH_AND_DRY")
+	_assert_true(ctrl.wash_active, "d06 washes after the second press and a new request")
+	ctrl.configure_machine(by_id["d02"])
+
+
+## Random button presses against rules written down separately from the controller:
+## power needs a closed relay, and a stop that waits for a person needs the reset and then a new start.
+func _verify_relay_sequences(ctrl, by_id: Dictionary) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 23
+	var total := 0
+	var broken: Dictionary = {}
+	var cleaned: Dictionary = {}
+	var walked: Dictionary = {}
+	for mid in ["d01", "d02", "d03", "d04", "d05", "d06"]:
+		for fault in ctrl.faults:
+			ctrl.faults[fault] = false
+		ctrl.auto_cycle = false
+		ctrl.phase = "IDLE"
+		ctrl.configure_machine(by_id[mid])
+		var has_estop: bool = mid in ["d01", "d02", "d04", "d06"]
+		var has_key: bool = mid in ["d02", "d06"]
+		var tripped := false  # KEST1 is open
+		var tunnel_reset := false  # D06 only
+		var may_run := false  # someone has asked for a phase since the last stop that needs a person
+		# D06 cleans only after a reset and then a new request, so it needs a longer run to get there often.
+		var actions: int = 16000 if mid == "d06" else 4000
+		total += actions
+		for i in range(actions):
+			var powered_before: bool = _powered(ctrl)
+			var action: int = rng.randi_range(0, 9)
+			var passive_action := false
+			if action <= 2:
+				var fault: String = ctrl.faults.keys()[rng.randi_range(0, ctrl.faults.size() - 1)]
+				ctrl.set_fault(fault, rng.randf() < 0.25)
+				passive_action = true
+			elif action <= 4:
+				ctrl.request_phase(["IDLE", "WALK", "POTTY_PAUSE", "WASTE_CAPTURE", "WASH_AND_DRY", "ODOR_PURGE"][rng.randi_range(0, 5)])
+				may_run = true
+			elif action == 5:
+				var trip_on: bool = ctrl.faults["paw_guard_tripped"] or ctrl.faults["power_loss"]
+				var deck_clear: bool = ctrl.phase in ["WASTE_CAPTURE", "WASH_AND_DRY"] and not ctrl.faults["occupancy_override"]
+				ctrl.press_reset()
+				if tripped and not trip_on:
+					tripped = false
+				elif mid == "d06" and not tripped and deck_clear and not tunnel_reset:
+					tunnel_reset = true
+				passive_action = true
+			elif action == 6:
+				var on: bool = rng.randf() < 0.7
+				ctrl.set_auto_cycle(on)
+				may_run = may_run or on
+			else:
+				ctrl.step([0.05, 0.4, 1.0, 5.0][rng.randi_range(0, 3)])
+
+			var clear: bool = ctrl.phase in ["WASTE_CAPTURE", "WASH_AND_DRY", "ODOR_PURGE"] and not ctrl.faults["occupancy_override"]
+			var stopped: bool = ctrl.faults["paw_guard_tripped"] or (ctrl.faults["power_loss"] and mid != "d05")
+			if has_estop and stopped:
+				tripped = true
+			if tripped or not clear:
+				tunnel_reset = false
+			var key_out: bool = has_key and ctrl.phase == "WALK" and ctrl.faults["walk_key_out"]
+			if stopped or tripped or key_out or (mid == "d06" and ctrl.phase in ["WASTE_CAPTURE", "WASH_AND_DRY"] and not tunnel_reset):
+				may_run = false
+
+			var actuators: bool = ctrl.gate_open or ctrl.scraper_active or ctrl.wash_active
+			var rules := {
+				"an actuator ran without KSAFE1": actuators and not ctrl.ksafe1_closed,
+				"an actuator ran with a dog on the deck": actuators and not clear,
+				"the walking belt ran without KWALK1": has_key and ctrl.phase == "WALK" and ctrl.belt_speed_mps > 0.0 and not ctrl.kwalk1_closed,
+				"KSAFE1 and KWALK1 closed together": ctrl.ksafe1_closed and ctrl.kwalk1_closed,
+				"it ran with KEST1 open": tripped and _runs(ctrl),
+				"a load relay stayed closed after a trip": (stopped or tripped) and (ctrl.ksafe1_closed or ctrl.kwalk1_closed),
+				"it started without a new request": _runs(ctrl) and not may_run,
+				"D06 ran before RST1 with the tunnel clear": mid == "d06" and actuators and not tunnel_reset,
+				"a reset or a fault switch started it": passive_action and _powered(ctrl) and not powered_before and mid != "d05",
+				"KEST1 disagrees with the trip record": has_estop and ctrl.estop_open != tripped,
+			}
+			for rule in rules:
+				if rules[rule]:
+					broken["%s: %s" % [mid, rule]] = i
+			if actuators:
+				cleaned[mid] = int(cleaned.get(mid, 0)) + 1
+			elif ctrl.belt_speed_mps > 0.0:
+				walked[mid] = int(walked.get(mid, 0)) + 1
+	_assert_true(broken.is_empty(), "random button presses broke relay rules: %s" % [broken])
+	for mid in ["d01", "d02", "d03", "d04", "d05", "d06"]:
+		_assert_true(int(cleaned.get(mid, 0)) > 50 and int(walked.get(mid, 0)) > 50, "%s must also run in the random sequences, cleaned %s and walked %s" % [mid, cleaned.get(mid, 0), walked.get(mid, 0)])
+	for fault in ctrl.faults:
+		ctrl.faults[fault] = false
+	ctrl.auto_cycle = false
+	ctrl.phase = "IDLE"
+	ctrl.configure_machine(by_id["d02"])
+	print("Relay rules · %d random actions checked on 6 machines" % total)
+
+
+## The same stop, reset and start through the panel and the S key, and across a static view.
+func _verify_reset_controls() -> void:
+	var hud = _main_node._hud
+	var cycle = _main_node._cycle
+	var press_s := InputEventKey.new()
+	press_s.keycode = KEY_S
+	press_s.pressed = true
+	for mid in ["d01", "d02", "d03", "d04", "d05", "d06"]:
+		_main_node._switch_to_single_machine(mid, true)
+		_main_node._sync_hud()
+		_assert_true(hud._fault_checks["walk_key_out"].disabled == (mid not in ["d02", "d06"]), mid + " walk key box is live only with a walk key")
+		_assert_true(not hud._reset_btn.visible, mid + " shows no reset button until it is needed")
+	_main_node._switch_to_single_machine("d02", true)
+	hud._phase_buttons["IDLE"].pressed.emit()
+	hud._auto_btn.toggled.emit(true)
+	_assert_true(hud._auto_btn.button_pressed and cycle.belt_speed_mps > 0.0, "panel starts the auto cycle")
+	_assert_true(hud._telemetry_label.text.contains("KEST1 closed | KSAFE1 open | KWALK1 closed"), "panel lists the relays while walking, got '%s'" % hud._telemetry_label.text)
+
+	hud._fault_checks["paw_guard_tripped"].toggled.emit(true)
+	_assert_true(hud._interlock_banner.text.begins_with("SAFETY HALT") and not hud._reset_btn.visible, "a trip halts and offers no reset yet")
+	_assert_true(not hud._auto_btn.button_pressed, "a trip switches Auto Cycle off on the panel")
+	_assert_true(hud._telemetry_label.text.contains("KEST1 open | KSAFE1 open | KWALK1 open"), "panel lists every relay as open after a trip, got '%s'" % hud._telemetry_label.text)
+	hud._fault_checks["paw_guard_tripped"].toggled.emit(false)
+	_assert_true(hud._interlock_banner.text.begins_with("RESET NEEDED") and hud._reset_btn.visible, "the panel asks for the reset")
+	hud._auto_btn.toggled.emit(true)
+	_assert_true(not hud._auto_btn.button_pressed and cycle.phase == "FAULT_STOP", "Auto Cycle is refused before the reset")
+
+	# Opening and closing a static view must not count as a reset.
+	_main_node.set_hil_console_mode(true, 0, true)
+	_assert_true(not hud._reset_btn.visible, "no reset inside the console")
+	_main_node._unhandled_key_input(press_s)
+	_main_node.set_hil_console_mode(false, -1, true)
+	_main_node._process(0.1)
+	_assert_true(cycle.estop_open and hud._reset_btn.visible, "the reset is still needed after the console closes")
+
+	hud._reset_btn.pressed.emit()
+	_main_node._process(5.0)
+	_assert_true(cycle.phase == "IDLE" and not hud._reset_btn.visible and not _runs(cycle), "the button resets and starts nothing")
+	hud._phase_buttons["WALK"].pressed.emit()
+	hud._fault_checks["walk_key_out"].toggled.emit(true)
+	_assert_true(hud._interlock_banner.text.begins_with("SAFETY HALT: WALK KEY OUT"), "panel names the pulled key, got '%s'" % hud._interlock_banner.text)
+	hud._fault_checks["walk_key_out"].toggled.emit(false)
+	_assert_true(hud._interlock_banner.text.begins_with("READY") and not _runs(cycle), "panel waits for a new start, got '%s'" % hud._interlock_banner.text)
+	hud._phase_buttons["WALK"].pressed.emit()
+	_assert_true(cycle.belt_speed_mps > 0.0, "a new request walks again")
+
+	# D06 stops its auto cycle as the dog leaves. The S key resets it, and Auto Cycle carries on from there.
+	_main_node._switch_to_single_machine("d06", true)
+	hud._phase_buttons["POTTY_PAUSE"].pressed.emit()
+	hud._auto_btn.toggled.emit(true)
+	_main_node._process(3.5)
+	_main_node._process(0.1)
+	_assert_true(not hud._auto_btn.button_pressed and hud._reset_btn.visible, "the panel shows that the D06 auto cycle stopped for a reset")
+	_main_node._unhandled_key_input(press_s)
+	_assert_true(hud._interlock_banner.text.begins_with("READY") and not hud._reset_btn.visible, "S resets D06 and starts nothing")
+	_main_node.set_print_kit_mode(true, true)
+	_main_node.set_print_kit_mode(false, true)
+	_main_node._process(0.1)
+	_assert_true(cycle.start_needed and not _runs(cycle), "D06 still waits for a start after a static view")
+	hud._auto_btn.toggled.emit(true)
+	_main_node._process(0.1)
+	_assert_true(cycle.gate_open and cycle.phase == "WASTE_CAPTURE", "D06 carries on from the same phase, got %s (%s)" % [cycle.phase, cycle.interlock_reason])
+	cycle.set_auto_cycle(false)
+	_main_node._switch_to_single_machine("d02", true)
 
 
 func _verify_pad_sweep(mid: String, preview: Dictionary) -> void:
@@ -1569,7 +1858,7 @@ func _verify_fixture_fits(mid: String, fit: Dictionary) -> void:
 
 func _finish() -> void:
 	if _failures.is_empty():
-		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures, 505 cradle positions, 537 opening and blade pairs, 1074 gauge approaches, 522 slot depth sweeps, 1044 rod placements, 10 deck-end roller aprons, 4 rear relief grates, 15 fixture-fit checks, 30 protocol assignments + 20 FDM printables bound, all 22 HIL scenarios with step_keys & event jumps, D06 shutter, 5/5 Residential Build Guides, D04 LOUV1, D03 fold/STOW1, Print Kit & ray-pick assertions passed.")
+		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures, 505 cradle positions, 537 opening and blade pairs, 1074 gauge approaches, 522 slot depth sweeps, 1044 rod placements, 10 deck-end roller aprons, 4 rear relief grates, 15 fixture-fit checks, 30 protocol assignments + 20 FDM printables bound, all 26 HIL scenarios with step_keys & event jumps, D06 shutter, 5/5 Residential Build Guides, D04 LOUV1, D03 fold/STOW1, Print Kit & ray-pick assertions passed.")
 		quit(0)
 	else:
 		printerr("GODOT HEADLESS VERIFY FAILED (%d failures)" % _failures.size())

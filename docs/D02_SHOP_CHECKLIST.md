@@ -5,7 +5,7 @@
 ## Pre-Run Sign-Off Header
 
 - [ ] **Zero live dogs present** in test area (`zero_live_dogs_confirmed: true`)
-- [ ] All Pre-Power Multimeter Safety Gates passed (`PPG-D02-01`..`PPG-D02-05`)
+- [ ] All Pre-Power Multimeter Safety Gates passed (`PPG-D02-01`..`PPG-D02-06`)
 - **Operator ID:** `____________________` · **Date (UTC):** `____-__-__` · **Build Serial:** `____________`
 - **Calibrated Instruments Used:** `____________________________________________________________`
 
@@ -13,7 +13,7 @@
 
 ### [ ] CTP-01: Occupancy Interlock Zero-Motion Proof
 
-- **Target Criteria:** Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until the pad has been clear for >= 1000 ms
+- **Target Criteria:** Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms
 - **Verified Components:** `OCC1`, `KSAFE1`
 - **OpenSCAD Bench Rig Fixtures:** `occupancy_dummy_ballast_cradle`, `sto_drop_timer_mount`
 - **Calibrated Instruments:** 2-channel digital storage oscilloscope or optical drop timer (<= 1 ms res), True-RMS multimeter, calibrated 5.0 kg deadweight
@@ -23,8 +23,9 @@
 | `[ ]` | `sto_drop_time_ms` (Hardware STO relay drop time (OCC1 -> KSAFE1)) | `max` `25.0` | `ms` | `________` | `[ ] P / [ ] F` |
 | `[ ]` | `dom_act_residual_v` (Residual DOM-ACT rail voltage under forced MCU wash command) | `max` `0.5` | `V` | `________` | `[ ] P / [ ] F` |
 | `[ ]` | `ballast_mass_kg` (4-paw dummy occupancy trip ballast applied) | `range` `[5.0, 6.0]` | `kg` | `________` | `[ ] P / [ ] F` |
-| `[ ]` | `restart_dwell_ms` (DOM-ACT rail off-time after the ballast lifts clear, MCU wash command held on) | `min` `1000.0` | `ms` | `________` | `[ ] P / [ ] F` |
-| `[ ]` | `rocking_ballast_rail_zero` (DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `restart_dwell_ms` (DOM-ACT rail off-time after the ballast lifts clear, every MCU command off) | `min` `1000.0` | `ms` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `rocking_ballast_rail_zero` (DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad, every MCU command off) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `stuck_command_rail_zero` (DOM-ACT rail stays at 0 V for 10 s after the ballast lifts clear, MCU wash command held on) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
 
 ### [ ] CTP-02: Paw/Tail Pinch & Slat-Gap Gauge Proof
 
@@ -41,8 +42,8 @@
 
 ### [ ] CTP-03: Mains Power-Loss Safe-Stop Proof
 
-- **Target Criteria:** Zero unintended coast/crush on AC plug pull; passive brake/seal holds
-- **Verified Components:** `PSU1`, `SPR_BRK`
+- **Target Criteria:** Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns and after the E-stop is released, until RST1 is pressed and let go; pulling the walk key stops the belt
+- **Verified Components:** `PSU1`, `SPR_BRK`, `KEST1`, `RST1`, `WKEY1`, `KWALK1`
 - **OpenSCAD Bench Rig Fixtures:** `sto_drop_timer_mount`
 - **Calibrated Instruments:** Chalk/tape belt-travel index scale (1 mm res), high-speed phone/optical timer, GFCI switched outlet
 
@@ -50,6 +51,9 @@
 |---|---|---|---|---|---|
 | `[ ]` | `sto_stopping_distance_mm` (Belt travel after mains AC plug pull from 0.45 m/s wash index) | `max` `50.0` | `mm` | `________` | `[ ] P / [ ] F` |
 | `[ ]` | `unintended_coast_zero` (Zero unintended crush/coast motion after power loss) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `rail_zero_until_reset` (DOM-ACT rail stays at 0 V after the E-stop is released and after mains power returns, until RST1 is pressed and let go) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `walk_key_stopping_distance_mm` (Belt travel after the walk key is pulled at 1.8 m/s, empty deck) | `max` `251.4` | `mm` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `walk_key_wash_rail_zero` (Wash and scraper feeds stay at 0 V while the walk key is in, MCU wash command held on) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
 
 ### [ ] CTP-04: 40 C Thermal Cutoff & Splash Barrier Proof
 

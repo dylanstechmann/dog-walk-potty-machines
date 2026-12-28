@@ -201,6 +201,21 @@
       "item": "Emergency pull-cord safety switches (entry and exit ends of tunnel)",
       "qty_est": 2,
       "cad_modeled": false
+    },
+    {
+      "item": "KEST1 dual-channel force-guided E-stop relay with a monitored manual start + RST1 press-and-release reset button",
+      "qty_est": 1,
+      "cad_modeled": false
+    },
+    {
+      "item": "KWALK1 dual-channel force-guided belt relay + WKEY1 tethered walk key and socket (2 NO + 2 NC contacts)",
+      "qty_est": 1,
+      "cad_modeled": false
+    },
+    {
+      "item": "KCMD1 command-off interface relay (blocks a relay start while a command is on, not safety-rated)",
+      "qty_est": 1,
+      "cad_modeled": false
     }
   ],
   "assembly_sequence": [

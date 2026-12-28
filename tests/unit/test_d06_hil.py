@@ -18,7 +18,7 @@ class TestCommercialTunnel(unittest.TestCase):
         self.assertEqual([s["fmea_ref"] for s in scenarios],
                          [row["fault_id"] for row in wiring["single_fault_fmea"]])
         self.assertEqual([s["ctp_ref"] for s in scenarios],
-                         ["CTP-01", "CTP-02", "CTP-03", "CTP-04", "CTP-01"])
+                         ["CTP-01", "CTP-02", "CTP-03", "CTP-04", "CTP-01", "CTP-03", "CTP-03"])
         traces = {}
         for sc in scenarios:
             samples = sc["trace_samples"]
@@ -52,6 +52,76 @@ class TestCommercialTunnel(unittest.TestCase):
         self.assertEqual(hot[740]["temp_c"], 39.6)
         self.assertEqual(hot[740]["rinse_v"], 0)
         self.assertEqual(hot[1000]["ksafe_v"], 24)
+
+        # The command is stuck on through the reset. Only the new command at 320 ms runs the conveyor.
+        reset = traces["HIL-23"]
+        self.assertEqual((reset[33]["conv_v"], reset[34]["conv_v"]), (48, 0))
+        self.assertEqual((reset[160]["kest_v"], reset[161]["kest_v"]), (0, 24))
+        self.assertEqual((reset[260]["kwalk_v"], reset[261]["kwalk_v"]), (0, 24))
+        self.assertEqual((reset[319]["conv_v"], reset[320]["conv_v"]), (0, 48))
+        # The key returns at 210 ms with the command still on. No new command follows.
+        key = traces["HIL-24"]
+        self.assertEqual((key[33]["conv_v"], key[34]["conv_v"]), (48, 0))
+        self.assertEqual((key[209]["walk_key"], key[210]["walk_key"]), (0, 1))
+        self.assertEqual((key[260]["kwalk_v"], key[261]["kwalk_v"]), (0, 24))
+        self.assertEqual({s["conv_v"] for t, s in key.items() if t >= 34}, {0})
+        self.assertEqual({s["ksafe_v"] for s in key.values()}, {0})
+
+    def run_for(self, plant, ms, **inputs):
+        """Hold these inputs for `ms` ticks and return the last sample."""
+        for name, value in inputs.items():
+            setattr(plant, name, value)
+        for _ in range(ms):
+            tick = plant.step_1ms()
+        return tick
+
+    def press_reset(self, plant):
+        """Hold RST1 for 50 ms, check that nothing closes while it is down, then let it go."""
+        before = self.run_for(plant, 1)
+        held = self.run_for(plant, 50, rst1_pressed=True)
+        self.assertEqual([held[k] for k in ("kest_v", "ksafe_v")], [before[k] for k in ("kest_v", "ksafe_v")])
+        return self.run_for(plant, 2, rst1_pressed=False)
+
+    def test_tunnel_stays_off_until_a_reset_with_the_command_off(self):
+        plant = D06PlantSim("wash_flush")
+        self.assertEqual(self.run_for(plant, 40, pads=(True, False))["mac_v"], 0)
+        # The dog has left, but neither time nor a held button restarts the wash.
+        self.assertEqual(self.run_for(plant, 2000, pads=(False, False))["ksafe_v"], 0)
+        self.assertEqual(self.run_for(plant, 2000, rst1_pressed=True, command_on=False)["ksafe_v"], 0)
+        self.assertEqual(self.run_for(plant, 1, rst1_pressed=False, command_on=True)["ksafe_v"], 0)
+        # Letting go while the command is on does nothing, and does not count later.
+        self.assertEqual(self.press_reset(plant)["ksafe_v"], 0)
+        self.assertEqual(self.run_for(plant, 100, command_on=False)["ksafe_v"], 0)
+        # A reset with a dog in the tunnel does not count either.
+        self.run_for(plant, 1, pads=(False, True))
+        self.assertEqual(self.press_reset(plant)["ksafe_v"], 0)
+        self.assertEqual(self.run_for(plant, 100, pads=(False, False))["ksafe_v"], 0)
+        reset = self.press_reset(plant)
+        self.assertEqual((reset["ksafe_v"], reset["mac_v"], reset["rinse_v"]), (24, 0, 0))
+        self.assertEqual(self.run_for(plant, 1, command_on=True)["mac_v"], 24)
+
+    def test_pull_cord_needs_one_reset_for_the_supply_and_another_for_the_wash(self):
+        plant = D06PlantSim("wash_flush")
+        tripped = self.run_for(plant, 40, pull_cords=(True, False))
+        self.assertEqual((tripped["kest_v"], tripped["ksafe_v"], tripped["mac_v"]), (0, 0, 0))
+        self.assertEqual(self.press_reset(plant)["kest_v"], 0)
+        self.run_for(plant, 1, pull_cords=(False, False), command_on=False)
+        first = self.press_reset(plant)
+        self.assertEqual((first["kest_v"], first["ksafe_v"]), (24, 0))
+        self.assertEqual(self.press_reset(plant)["ksafe_v"], 24)
+
+    def test_walk_key_picks_the_belt_or_the_wash_and_never_starts_one(self):
+        plant = D06PlantSim("conveyor", pads=(True, False), walk_key_in=True)
+        self.assertEqual(plant.step_1ms()["conv_v"], 48)
+        self.assertEqual(self.run_for(plant, 40, walk_key_in=False)["conv_v"], 0)
+        # The key goes back in with the command stuck on.
+        self.assertEqual(self.run_for(plant, 500, walk_key_in=True)["kwalk_v"], 0)
+        ready = self.run_for(plant, 2, command_on=False)
+        self.assertEqual((ready["kwalk_v"], ready["conv_v"]), (24, 0))
+        self.assertEqual(self.run_for(plant, 1, command_on=True)["conv_v"], 48)
+        # On an empty deck the key keeps KSAFE1 open, even after a reset.
+        self.run_for(plant, 1, pads=(False, False), command_on=False)
+        self.assertEqual(self.press_reset(plant)["ksafe_v"], 0)
 
     def test_either_end_trips_independently_and_a_short_pulse_latches(self):
         for interlock in ("pads", "curtains", "pull_cords"):
@@ -111,6 +181,15 @@ class TestCommercialTunnel(unittest.TestCase):
             ("HIL-21", 740, "temp_c", 40.1),
             ("HIL-21", 901, "heater_on", 1),
             ("HIL-22", 73, "shutter_pct", 99),
+            ("HIL-23", 100, "kest_v", 24),    # KEST1 back without a reset.
+            ("HIL-23", 161, "kest_v", 0),     # Reset ignored.
+            ("HIL-23", 200, "kwalk_v", 24),   # Relay closed on a live command.
+            ("HIL-23", 200, "conv_v", 48),
+            ("HIL-23", 400, "conv_v", 0),     # New command ignored.
+            ("HIL-24", 211, "conv_v", 48),    # Restart as the key goes back in.
+            ("HIL-24", 211, "kwalk_v", 24),
+            ("HIL-24", 90, "ksafe_v", 24),    # The wash relay takes the belt over.
+            ("HIL-24", 211, "walk_key", 0),
         ):
             with self.subTest(sid=sid, at=at, key=key):
                 case = CASES[sid]

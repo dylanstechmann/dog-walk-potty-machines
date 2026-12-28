@@ -399,7 +399,7 @@
       {
         "option_id": "iec_class_ii_24v_12a_selv_plus_fail_open_louv1",
         "verdict": "RECOMMENDED",
-        "rationale": "24 V 12 A (288 W) IEC Class II SELV PSU with dual-channel OCC1->PORT1->KSAFE1 STO (<= 25 ms), series 40 C TFUSE1, spring fail-open rooftop LOUV1 (<= 0.40 s), and permanently open walk-in portal."
+        "rationale": "24 V 12 A (288 W) IEC Class II SELV PSU with dual-channel OCC1->KSAFE1 STO (<= 25 ms), KEST1 E-stop relay with manual reset, series 40 C TFUSE1, spring fail-open rooftop LOUV1 (<= 0.40 s), and permanently open walk-in portal."
       }
     ],
     "hardware_status": "unmeasured"

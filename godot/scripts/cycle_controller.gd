@@ -19,8 +19,13 @@ const PHASE_DURATIONS := {
 	"ODOR_PURGE": 3.0,
 }
 
+## The dog is on the deck in every other phase, and its walk key is in the socket.
+const CLEAR_DECK_PHASES := ["WASTE_CAPTURE", "WASH_AND_DRY", "ODOR_PURGE"]
+
 const HISTORY_MAX := 120
 const HISTORY_SAMPLE_PERIOD := 0.25
+
+const START_REASON := "READY: Power is back. Press a phase or Auto Cycle to start"
 
 var machine_data: Dictionary = {}
 var sim_tuning: Dictionary = {}
@@ -42,10 +47,24 @@ var fan_cfm_active: float = 45.0
 var interlock_blocked: bool = false
 var interlock_reason: String = ""
 var passive_notice: String = ""
-## KSAFE1 re-closes after its inputs have been clear this long (0 = no modeled hold).
-var restart_dwell_s: float = 0.0
+
+## What the wiring needs before power comes back, read from the catalog.
+var manual_reset: bool = false  # KEST1 stays open after a trip until RST1 is pressed and let go
+var clear_deck_reset: bool = false  # D06: KSAFE1 needs RST1 as well, once the tunnel is clear
+var has_walk_key: bool = false  # KWALK1 feeds the belt motor while a dog is on it
+var restart_dwell_s: float = 0.0  # KSAFE1 re-closes by itself after this long (0 = no modeled hold)
+
+## Relay states. KEST1 feeds the other two, so they open with it.
+var estop_open: bool = false
+var ksafe1_closed: bool = false
+var kwalk1_closed: bool = false
+## Why a healthy machine is waiting: for time, for RST1, or for someone to start it again.
 var restart_held: bool = false
+var reset_needed: bool = false
+var start_needed: bool = false
 var _relay_clear_s: float = 0.0
+var _deck_reset_done: bool = false
+
 var odor_index_ppm: float = 1.2
 var power_draw_w: float = 0.0
 var psu_rated_w: float = 288.0
@@ -61,6 +80,7 @@ var faults := {
 	"power_loss": false,
 	"odor_fan_off": false,
 	"deck_stowed": false,
+	"walk_key_out": false,
 }
 
 
@@ -76,6 +96,13 @@ func configure_machine(data: Dictionary) -> void:
 	var pwr: Dictionary = data.get("power_profile_w", {})
 	psu_rated_w = float(pwr.get("psu_rated_w", 0.0 if not bool(data.get("electronics_required", true)) else 288.0))
 	restart_dwell_s = float(data.get("restart_dwell_s", 0.0))
+	manual_reset = bool(data.get("manual_reset", false))
+	clear_deck_reset = bool(data.get("clear_deck_reset", false))
+	has_walk_key = bool(data.get("walk_key", false))
+	# A machine loads with its relays reset. A fault that is still on opens them again below.
+	estop_open = false
+	start_needed = false
+	_deck_reset_done = false
 	_relay_clear_s = 0.0
 	odor_history.clear()
 	power_history.clear()
@@ -88,10 +115,13 @@ func configure_machine(data: Dictionary) -> void:
 
 
 func set_auto_cycle(enabled: bool) -> void:
-	auto_cycle = enabled
-	if auto_cycle and (phase == "IDLE" or phase == "FAULT_STOP"):
-		if not _has_hard_stop_fault():
-			request_phase("WALK")
+	auto_cycle = enabled and phase != "FAULT_STOP" and not reset_needed
+	if not auto_cycle:
+		return
+	if phase == "IDLE":
+		request_phase("WALK")
+	elif start_needed:
+		request_phase(phase)
 
 
 func set_target_walk_speed(speed_mps: float) -> void:
@@ -106,20 +136,59 @@ func set_fault(fault_name: String, enabled: bool) -> void:
 	if _has_hard_stop_fault():
 		phase = "FAULT_STOP"
 		phase_timer = 0.0
-	elif phase == "FAULT_STOP":
+	elif phase == "FAULT_STOP" and not estop_open:
 		phase = "IDLE"
 		phase_timer = 0.0
 	_recompute_outputs(0.0)
 
 
 func request_phase(target_phase: String) -> void:
-	if _has_hard_stop_fault():
+	start_needed = false
+	if estop_open or _has_hard_stop_fault():
 		phase = "FAULT_STOP"
 		_recompute_outputs(0.0)
 		return
 	phase = target_phase
 	phase_timer = 0.0
 	_recompute_outputs(0.0)
+
+
+## One press and release of RST1. It closes one relay, and it never starts a phase.
+func press_reset() -> void:
+	if not reset_needed:
+		return
+	if estop_open:
+		estop_open = false
+		phase = "IDLE"
+		phase_timer = 0.0
+	else:
+		_deck_reset_done = true
+		start_needed = true
+	_recompute_outputs(0.0)
+
+
+## A static view pauses the live cycle, then puts it back as it was.
+func save_state() -> Dictionary:
+	return {
+		"phase": phase,
+		"auto_cycle": auto_cycle,
+		"faults": faults.duplicate(),
+		"estop_open": estop_open,
+		"start_needed": start_needed,
+		"deck_reset_done": _deck_reset_done,
+	}
+
+
+func restore_state(state: Dictionary) -> void:
+	faults.merge(state["faults"], true)
+	estop_open = bool(state["estop_open"]) and manual_reset
+	# An open KEST1 or a fault that is still on brings FAULT_STOP back.
+	request_phase("IDLE" if state["phase"] == "FAULT_STOP" else state["phase"])
+	if not estop_open:
+		_deck_reset_done = bool(state["deck_reset_done"]) and clear_deck_reset and phase in CLEAR_DECK_PHASES
+		start_needed = bool(state["start_needed"]) and phase == state["phase"]
+		_recompute_outputs(0.0)
+	set_auto_cycle(state["auto_cycle"])
 
 
 func _has_hard_stop_fault() -> bool:
@@ -157,6 +226,7 @@ func _recompute_outputs(dt: float) -> void:
 	interlock_blocked = false
 	interlock_reason = ""
 	restart_held = false
+	reset_needed = false
 	passive_notice = ""
 	wash_active = false
 	scraper_active = false
@@ -173,25 +243,35 @@ func _recompute_outputs(dt: float) -> void:
 	if power_lost and not needs_power:
 		passive_notice = "0 W PASSIVE UNIT: Unaffected by mains power loss"
 
-	# Any open input restarts the hold. The dog only leaves the pad after POTTY_PAUSE.
-	var pad_loaded: bool = occupied_override or phase not in ["WASTE_CAPTURE", "WASH_AND_DRY", "ODOR_PURGE"]
-	if pad_loaded or paw_tripped or power_lost or deck_stowed:
+	var tripped: bool = _has_hard_stop_fault()
+	estop_open = manual_reset and (estop_open or tripped)
+	var key_in: bool = has_walk_key and phase not in CLEAR_DECK_PHASES and not bool(faults["walk_key_out"])
+	kwalk1_closed = key_in and not (tripped or estop_open)
+	# Any open input opens KSAFE1 and starts its recovery again.
+	if occupied_override or phase not in CLEAR_DECK_PHASES or tripped or estop_open or deck_stowed:
 		_relay_clear_s = 0.0
+		_deck_reset_done = false
+		ksafe1_closed = false
 	else:
 		_relay_clear_s += dt
-	var relay_open: bool = _relay_clear_s < restart_dwell_s
+		ksafe1_closed = _deck_reset_done if clear_deck_reset else _relay_clear_s >= restart_dwell_s
 
 	fan_running = has_fan and (not power_lost) and (not fan_fault)
 	fan_cfm_active = rated_cfm if fan_running else 0.0
 
-	if paw_tripped or (power_lost and needs_power):
+	if tripped or estop_open:
 		phase = "FAULT_STOP"
 		dog_present = true if occupied_override else dog_present
 		interlock_blocked = true
+		start_needed = false
+		auto_cycle = false
 		if power_lost and needs_power:
 			interlock_reason = "POWER LOSS: Belt brake engaged, wash valves closed, damper safe-state"
-		else:
+		elif paw_tripped:
 			interlock_reason = "PAW / TAIL GUARD TRIP: Immediate zero-speed belt halt"
+		else:
+			reset_needed = true
+			interlock_reason = "RESET NEEDED: KEST1 is open. Check the deck, then press Reset"
 		_update_odor(dt, seal_leak, unsealed_leak, purge_rate, false)
 		_update_power()
 		return
@@ -215,7 +295,13 @@ func _recompute_outputs(dt: float) -> void:
 			_update_odor(dt, seal_leak * 0.2, 0.0, purge_rate, false)
 		"WALK":
 			dog_present = true
-			belt_speed_mps = target_walk_speed_mps
+			if has_walk_key and not kwalk1_closed:
+				start_needed = true
+				_block("WALK KEY OUT: KWALK1 is open and the belt has stopped")
+			elif start_needed:
+				_block(START_REASON)
+			else:
+				belt_speed_mps = target_walk_speed_mps
 			_update_odor(dt, seal_leak * 0.15, 0.0, purge_rate, false)
 		"POTTY_PAUSE":
 			# Belt strictly locked at 0 m/s during canine urination/defecation
@@ -224,8 +310,7 @@ func _recompute_outputs(dt: float) -> void:
 			_update_odor(dt, seal_leak, unsealed_leak, purge_rate * 0.55, true)
 		"WASTE_CAPTURE":
 			dog_present = occupied_override
-			if dog_present or relay_open:
-				_block_actuators("OCCUPANCY INTERLOCK: Dog on deck — rotary gate & scraper locked")
+			if _load_blocked("OCCUPANCY INTERLOCK: Dog on deck — rotary gate & scraper locked"):
 				_update_odor(dt, seal_leak, unsealed_leak * 0.7, purge_rate * 0.5, true)
 			else:
 				gate_open = true
@@ -234,8 +319,7 @@ func _recompute_outputs(dt: float) -> void:
 				_update_odor(dt, seal_leak, unsealed_leak * 0.45, purge_rate * 0.9, true)
 		"WASH_AND_DRY":
 			dog_present = occupied_override
-			if dog_present or relay_open:
-				_block_actuators("OCCUPANCY INTERLOCK: Dog on deck — rinse manifold & belt wash blocked")
+			if _load_blocked("OCCUPANCY INTERLOCK: Dog on deck — rinse manifold & belt wash blocked"):
 				_update_odor(dt, seal_leak, unsealed_leak * 0.3, purge_rate * 0.6, false)
 			else:
 				wash_active = true
@@ -250,15 +334,48 @@ func _recompute_outputs(dt: float) -> void:
 			dog_present = true
 			belt_speed_mps = 0.0
 
+	# Only a person can start the machine again after it has waited for one.
+	if reset_needed or start_needed:
+		auto_cycle = false
 	_update_power()
 
 
-func _block_actuators(occupied_reason: String) -> void:
+## True while KSAFE1 keeps power off the gate, scraper and wash, or while they wait for a new start.
+func _load_blocked(occupied_reason: String) -> bool:
+	if dog_present:
+		_block(occupied_reason)
+	elif not ksafe1_closed and clear_deck_reset:
+		reset_needed = true
+		_block("RESET NEEDED: KSAFE1 is open. Check the tunnel is clear, then press Reset")
+	elif not ksafe1_closed:
+		restart_held = true
+		_block("RESTART HOLD: KSAFE1 re-closes after %.0f s with the deck clear" % restart_dwell_s)
+	elif start_needed:
+		_block(START_REASON)
+	return interlock_blocked
+
+
+func _block(reason: String) -> void:
 	interlock_blocked = true
-	restart_held = not dog_present
-	interlock_reason = occupied_reason
-	if restart_held:
-		interlock_reason = "RESTART HOLD: KSAFE1 re-closes after %.0f s with the deck clear" % restart_dwell_s
+	interlock_reason = reason
+
+
+## True when nothing is wrong and the machine waits for time or for a person.
+func is_waiting() -> bool:
+	return restart_held or reset_needed or (start_needed and (ksafe1_closed or kwalk1_closed))
+
+
+## Relay contacts for the telemetry panel. D05 has no relays.
+func relay_summary() -> String:
+	if not bool(machine_data.get("electronics_required", true)):
+		return ""
+	var states: Array[String] = []
+	if manual_reset:
+		states.append("KEST1 " + ("open" if estop_open else "closed"))
+	states.append("KSAFE1 " + ("closed" if ksafe1_closed else "open"))
+	if has_walk_key:
+		states.append("KWALK1 " + ("closed" if kwalk1_closed else "open"))
+	return " | ".join(states)
 
 
 func _update_power() -> void:

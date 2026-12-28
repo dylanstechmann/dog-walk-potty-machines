@@ -42,10 +42,10 @@ Governing canine envelope: **`45.0 kg`** max dog (`441.3 N` static, **`882.6 N`*
 
 ## 4. Drive, Safety Cutoff / Thermal & Odor Containment Screening
 
-- **24 V 10 A SELV Power Budget, Hardware STO & Passive `SPR_BRK`:** 6 W standby + 22 W 45 CFM blower + 155 W WASH_V (143 W rinse heater + 12 W NC solenoid) = 183.0 W peak (76.3% of 24 V 10 A IEC Class II SELV PSU); 38 W GATE_M runs sequentially. Dual-channel `OCC1` + `PAW1` drop `KSAFE1` in `<= 25 ms`; series mechanical `TFUSE1` trips at **`40 °C`**; on AC loss, `SPR_BRK` torsion springs seal the rotary odor drum in **`0.35 s`** (`<= 0.50 s`) while passive magnetic drag smoothly stops the dog-paced slat deck (`0.28 s`).
+- **24 V 10 A SELV Power Budget, Hardware STO & Passive `SPR_BRK`:** 6 W standby + 22 W 45 CFM blower + 155 W WASH_V (143 W rinse heater + 12 W NC solenoid) = 183.0 W peak (76.3% of 24 V 10 A IEC Class II SELV PSU); 38 W GATE_M runs sequentially. Dual-channel `OCC1` drops `KSAFE1`, and `PAW1` drops `KEST1` ahead of it, each in `<= 25 ms`; series mechanical `TFUSE1` trips at **`40 °C`**; on AC loss, `SPR_BRK` torsion springs seal the rotary odor drum in **`0.35 s`** (`<= 0.50 s`) while passive magnetic drag smoothly stops the dog-paced slat deck (`0.28 s`).
 - **Supply & Fail-Safe Architecture Screening:**
   - **`non_isolated_open_frame_psu_no_spring_gate` (`REJECTED`):** Lacks IEC Class II double insulation for wet rear potty-dock proximity and leaves rotary drum open on AC power loss.
-  - **`iec_class_ii_24v_10a_selv_plus_spr_brk` (`RECOMMENDED`):** 24 V 10 A (240 W) IEC Class II SELV PSU with dual-channel OCC1->PAW1->KSAFE1 STO (<= 25 ms), series 40 C mechanical TFUSE1, torsion-spring drum seal (<= 0.50 s), and passive magnetic deck drag.
+  - **`iec_class_ii_24v_10a_selv_plus_spr_brk` (`RECOMMENDED`):** 24 V 10 A (240 W) IEC Class II SELV PSU with dual-channel OCC1->KSAFE1 STO (<= 25 ms), KEST1 E-stop relay with manual reset, series 40 C mechanical TFUSE1, torsion-spring drum seal (<= 0.50 s), and passive magnetic deck drag.
 - **Rear Negative-Pressure Carbon Plenum (`45 CFM`, `1.2 kg` bed):**
   - `6` stainless DXF relief slots (`0.0695 m²`) achieve **`0.306 m/s`** inward capture draw (`>= 0.25 m/s` target) and **`0.142 s` EBCT** (`>= 0.10 s` target; swap window `30-45 days (analytical VOC capacity estimate, unmeasured)`).
 
@@ -82,19 +82,26 @@ flowchart LR
     OCC1["OCC1: Dual-NC Occupancy Pad"]
     PAW1["PAW1: Roller Apron & E-Stop"]
     KSAFE1["KSAFE1: Force-Guided STO Relay"]
+    KEST1["KEST1: E-Stop Relay, Manual Start"]
+    RST1["RST1: Press-and-Release Reset"]
     TFUSE1["TFUSE1: 40 C Thermal Cutoff"]
     GATE_M["GATE_M: Rotary Drum Gearmotor"]
     WASH_V["WASH_V: Under-Dock Rinse Valve"]
     FAN1["FAN1: Carbon Plenum Blower"]
     SPR_BRK["SPR_BRK: Spring Gate + Mag Brake"]
     MCU1["MCU1: Non-Safety Cycle MCU"]
-    PSU1 -->|"Isolated DC Bus"| KSAFE1
+    KCMD1["KCMD1: Command-Off Interface Relay"]
+    PSU1 -->|"Isolated DC Bus"| KEST1
     OCC1 -->|"Dual-NC Occupied Cut"| KSAFE1
-    PAW1 -->|"Series Hardware Trip"| KSAFE1
+    PAW1 -->|"Series Hardware Trip"| KEST1
     KSAFE1 -->|"Switched Wash Rail"| TFUSE1
     PSU1 -->|"Dedicated Odor Rail"| FAN1
     GATE_M -->|"Fail-Safe Gate Hold"| SPR_BRK
     MCU1 -->|"Non-Safety Enable"| GATE_M
+    MCU1 -->|"Command Sense"| KCMD1
+    KCMD1 -->|"Blocks Start While On"| KSAFE1
+    RST1 -->|"Manual Reset"| KEST1
+    KEST1 -->|"Feed After E-Stop"| KSAFE1
     KSAFE1 -->|"STO-Gated Power"| GATE_M
     TFUSE1 -->|"STO-Gated Power"| WASH_V
 ```

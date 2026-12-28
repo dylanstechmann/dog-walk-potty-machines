@@ -37,6 +37,7 @@ signal fold_deck_toggled(enabled: bool)
 signal envelope_toggled(enabled: bool)
 signal airflow_toggled(enabled: bool)
 signal fault_toggled(fault_name: String, enabled: bool)
+signal reset_pressed
 signal showroom_toggled(enabled: bool)
 signal gauge_mode_selected(mode: String)
 signal gauge_progress_changed(progress: int)
@@ -142,6 +143,7 @@ var _fold_deck_btn: CheckButton
 var _envelope_btn: CheckButton
 var _airflow_btn: CheckButton
 var _fault_checks: Dictionary = {}
+var _reset_btn: Button
 
 var _fit_banner: Label
 var _interlock_banner: Label
@@ -480,6 +482,7 @@ func build_ui(machines: Array, hil_scenarios: Array, rig_data: Dictionary) -> vo
 	for f_item in [
 		["occupancy_override", "Occupancy Override (Block Wash)"],
 		["paw_guard_tripped", "Paw / Tail Guard Trip"],
+		["walk_key_out", "Walk Key Pulled (D02 & D06)"],
 		["power_loss", "Power Loss (Safe Brake)"],
 		["odor_fan_off", "Odor Fan Off (Leak Test)"],
 	]:
@@ -522,6 +525,13 @@ func build_ui(machines: Array, hil_scenarios: Array, rig_data: Dictionary) -> vo
 	_interlock_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_interlock_banner.add_theme_font_size_override("font_size", 12)
 	right_v.add_child(_interlock_banner)
+	# Shown only while a relay waits for RST1, next to the banner that asks for it.
+	_reset_btn = Button.new()
+	_reset_btn.text = "Reset (S)"
+	_reset_btn.visible = false
+	_reset_btn.add_theme_font_size_override("font_size", 12)
+	_reset_btn.pressed.connect(func(): reset_pressed.emit())
+	right_v.add_child(_reset_btn)
 
 	_rig_profile = CradleProfileScript.new()
 	_rig_profile.visible = false
@@ -1012,6 +1022,7 @@ func sync_controls(
 	hil_total: int = 0,
 	hil_playing: bool = false,
 	hil_progress: float = 0.65,
+	has_walk_key: bool = false,
 ) -> void:
 	var static_mode: bool = test_rig_on or build_guide_on or print_kit_on or hil_console_on
 	_showroom_btn.set_pressed_no_signal(showroom)
@@ -1094,7 +1105,7 @@ func sync_controls(
 		var fcb: CheckBox = _fault_checks[fkey]
 		if faults.has(fkey):
 			fcb.set_pressed_no_signal(bool(faults[fkey]))
-		fcb.disabled = static_mode
+		fcb.disabled = static_mode or (fkey == "walk_key_out" and not has_walk_key)
 	for mid in _machine_buttons.keys():
 		(_machine_buttons[mid] as Button).disabled = (mid == machine_id and not showroom and not static_mode)
 	for sid in _dog_buttons.keys():
@@ -1638,7 +1649,7 @@ func update_state(
 	elif test_rig_on:
 		_interlock_banner.text = "CTP-06 blocked   ·   Above cradle limit" if _rig_blocked else "Bench preview   ·   Hardware unmeasured"
 		_interlock_banner.add_theme_color_override("font_color", Color(1.0, 0.48, 0.38) if _rig_blocked else Color(0.45, 0.88, 0.98))
-	elif ctrl.restart_held:
+	elif ctrl.is_waiting():
 		_interlock_banner.text = ctrl.interlock_reason
 		_interlock_banner.add_theme_color_override("font_color", Color(0.98, 0.72, 0.24))
 	elif ctrl.interlock_blocked:
@@ -1650,6 +1661,9 @@ func update_state(
 	else:
 		_interlock_banner.text = "Interlocks: NOMINAL (hardware ratings unmeasured)"
 		_interlock_banner.add_theme_color_override("font_color", Color(0.38, 0.90, 0.58))
+
+	_reset_btn.visible = ctrl.reset_needed
+	var relays: String = ctrl.relay_summary()
 
 	var is_passive: bool = not bool(machine_data.get("electronics_required", true))
 	var pwr_str: String = "0 W (PASSIVE)" if is_passive else "%.0f / %.0f W" % [ctrl.power_draw_w, ctrl.psu_rated_w]
@@ -1673,7 +1687,7 @@ func update_state(
 			"Phase: %s%s | Power: %s\n"
 			+ "Dog Sensor: %s | Belt: %.2f m/s\n"
 			+ "Waste Gate: %s | Wash/Dry: %s\n"
-			+ "Carbon Fan: %.0f CFM | Odor: %.1f ppm%s"
+			+ "Carbon Fan: %.0f CFM | Odor: %.1f ppm%s%s"
 		) % [
 			ctrl.phase,
 			" (AUTO)" if ctrl.auto_cycle else "",
@@ -1685,6 +1699,7 @@ func update_state(
 			ctrl.fan_cfm_active,
 			ctrl.odor_index_ppm,
 			louv_line,
+			"" if relays.is_empty() else "\n" + relays,
 		]
 	_odor_bar.value = ctrl.odor_index_ppm
 	if _telemetry_graph != null:

@@ -210,6 +210,9 @@
         "hardware_status": "unmeasured"
       },
       "restart_dwell_s": 1.0,
+      "manual_reset": true,
+      "clear_deck_reset": false,
+      "walk_key": false,
       "part_inspector": {
         "frame": {
           "part_name": "frame",
@@ -430,7 +433,7 @@
             "d01_rear_splash_guard_panel.dxf (polycarbonate_6mm, 6 mm)"
           ],
           "safety_domain": "DOM-STO",
-          "sto_chain_note": "Physical splash & anti-pinch barrier paired with PAW1 roller-apron NC hardware trip switch & E-stop (unmeasured)",
+          "sto_chain_note": "Physical splash & anti-pinch barrier paired with PAW1 roller-apron NC trip switch & E-stop, which opens KEST1 until RST1 is pressed and let go (unmeasured)",
           "ctp_protocols": [
             "CTP-02",
             "CTP-04"
@@ -454,9 +457,9 @@
       },
       "build_guide": {
         "cad_revision": "rev_c",
-        "power_architecture": "120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 10 A (240 W) SELV + Dual-Channel OCC1/PAW1 Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1 + Passive SPR_BRK",
+        "power_architecture": "120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 10 A (240 W) SELV + E-Stop Relay With Manual Reset (KEST1 + RST1) + Dual-Channel OCC1 Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1 + Passive SPR_BRK",
         "mains_safety_warning": "QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and must be reviewed and tested by a qualified person before energization. All walking-deck and rear-dock circuits operate strictly at <= 24 V DC SELV.",
-        "electrical_wire_count": 22,
+        "electrical_wire_count": 35,
         "mechanical_linkage_count": 4,
         "stage_count": 7,
         "pre_power_safety_gates": [
@@ -470,16 +473,16 @@
           {
             "gate_id": "PPG-D01-02",
             "title": "MCU1 Complete Hardware Isolation from KSAFE1 & TB3",
-            "instrument": "Multimeter continuity across MCU1 pins to TB3:1..6 and KSAFE1 coil/contacts",
-            "check_procedure": "Verify MCU1 connects ONLY to TB2:7..8 (5 V LPS buck) and TB2:9 (optocoupled GATE_M enable) with zero continuity to TB3 or KSAFE1.",
-            "pass_criterion": "Zero electrical path from non-safety MCU1 to KSAFE1 coil or dual-channel STO inputs."
+            "instrument": "Multimeter continuity across MCU1 pins to TB3:1..14 and the KEST1 and KSAFE1 terminals",
+            "check_procedure": "Verify MCU1 connects ONLY to TB2:7..8 (5 V LPS buck), TB2:9 (optocoupled GATE_M enable) and TB2:10..11 (KCMD1 coil) with zero continuity to TB3, KEST1 or KSAFE1.",
+            "pass_criterion": "Zero electrical path from non-safety MCU1 to a safety relay supply, input or start loop."
           },
           {
             "gate_id": "PPG-D01-03",
-            "title": "Dual-Channel OCC1 + PAW1 Series STO Open-on-Trip Check",
-            "instrument": "Multimeter continuity across TB3:1-3 (Ch1: S11-S12) and TB3:4-6 (Ch2: S21-S22)",
-            "check_procedure": "Confirm < 1.0 Ohm closed unloaded; then place 5.0 kg ballast on deck (OCC1) and trigger apron/E-stop (PAW1) individually.",
-            "pass_criterion": "BOTH Ch1 and Ch2 open cleanly (> 1 MOhm) under EITHER 5.0 kg ballast OR PAW1/E-stop trip."
+            "title": "Dual-Channel OCC1 and PAW1 Open-on-Trip Check",
+            "instrument": "Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, and for PAW1 at TB3:9-10 and TB3:11-12",
+            "check_procedure": "Confirm < 1.0 Ohm at each pair unloaded. Then place 5.0 kg ballast on the deck (OCC1), and trigger the apron and the E-stop (PAW1) individually.",
+            "pass_criterion": "Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm)."
           },
           {
             "gate_id": "PPG-D01-04",
@@ -494,6 +497,13 @@
             "instrument": "Visual inspection + multimeter ohm check across TB2/TB4",
             "check_procedure": "Verify F1=5A, F2=12A, F3=3A, F4=0.5A, F5=1A, F6=5A, F7=10A seated and > 100 Ohm between +24 V and 0 V rails.",
             "pass_criterion": "All 7 branch fuses match schedule and zero short-circuit on +24 V SELV or DOM-ACT buses."
+          },
+          {
+            "gate_id": "PPG-D01-06",
+            "title": "Reset Button & Command-Block Contacts (Power OFF)",
+            "instrument": "Multimeter continuity at TB2 and TB3",
+            "check_procedure": "Press RST1 and let it go while reading TB3:13-14. Read the KCMD1 contacts at TB3:7-8, then its coil at TB2:10-11 against TB3.",
+            "pass_criterion": "RST1 conducts only while pressed. The KCMD1 contacts are closed (< 1.0 Ohm) and isolated from the coil (> 1 MOhm)."
           }
         ],
         "stages": [
@@ -750,7 +760,7 @@
           {
             "stage_num": 6,
             "stage_id": "STG-D01-06",
-            "title": "IP54 DIN Rail Enclosure (TB1-TB4), 240 W SELV PSU & 22-Wire Harness",
+            "title": "IP54 DIN Rail Enclosure (TB1-TB4), 240 W SELV PSU & 35-Wire Harness",
             "active_parts": [
               "frame",
               "potty_gate",
@@ -771,15 +781,15 @@
             "fastener_joints": [],
             "tolerance_checks": [],
             "instructions": [
-              "Mount rear IP54 electrical enclosure above the rear dock splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), IEC Class II 24 V 10 A PSU, and KSAFE1.",
-              "Terminate all 22 UL 1015/2464 wires (W-D01-01..W-D01-22) with ferrules and perform 20 N tug tests, keeping TB3 dual-channel OCC1->PAW1 STO isolated from MCU1 (TB2:7..9) and TFUSE1 isolated across TB4:3/4.",
+              "Mount rear IP54 electrical enclosure above the rear dock splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), IEC Class II 24 V 10 A PSU, KEST1, KSAFE1 and KCMD1. Mount RST1 where the whole deck is in view.",
+              "Terminate all 35 UL 1015/2464 wires (W-D01-01..W-D01-35) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7..11) and TFUSE1 isolated across TB4:3/4.",
               "Verify zero jumper bridge between TB4:3 (pre-TFUSE1) and TB4:4 (post-TFUSE1 -> WASH_V)."
             ]
           },
           {
             "stage_num": 7,
             "stage_id": "STG-D01-07",
-            "title": "Pre-Power Multimeter Gates (PPG-D01-01..05) & Unmanned CTP-01..CTP-06",
+            "title": "Pre-Power Multimeter Gates (PPG-D01-01..06) & Unmanned CTP-01..CTP-06",
             "active_parts": [
               "frame",
               "belt",
@@ -803,8 +813,8 @@
             "fastener_joints": [],
             "tolerance_checks": [],
             "instructions": [
-              "With AC cord unplugged, pass all 5 Pre-Power Multimeter Safety Gates (PPG-D01-01 through PPG-D01-05).",
-              "Energize via GFCI outlet only after qualified owner review; confirm 24.0 V on TB2 and 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR PAW1/E-stop trips.",
+              "With AC cord unplugged, pass all 6 Pre-Power Multimeter Safety Gates (PPG-D01-01 through PPG-D01-06).",
+              "Energize via GFCI outlet only after qualified owner review; confirm 24.0 V on TB2:1 and 0.0 V on TB4 until RST1 is pressed and let go, then 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR PAW1/E-stop trips.",
               "Execute unmanned CTP-01 through CTP-06 using docs/D01_SHOP_CHECKLIST.md and grade via python3 -m dog_machines.bench_intake --grade (zero live dogs)."
             ]
           }
@@ -960,6 +970,9 @@
         "hardware_status": "unmeasured"
       },
       "restart_dwell_s": 1.0,
+      "manual_reset": true,
+      "clear_deck_reset": false,
+      "walk_key": true,
       "part_inspector": {
         "frame": {
           "part_name": "frame",
@@ -1032,7 +1045,7 @@
             "d02_perforated_slat_profile.dxf (pom_c_acetal, 14 mm)"
           ],
           "safety_domain": "DOM-ACT (STO-GATED)",
-          "sto_chain_note": "BELT_M soft-start belt drive gated upstream by dual-channel force-guided KSAFE1 + zero-power spring brake SPR_BRK (unmeasured)",
+          "sto_chain_note": "BELT_M soft-start belt drive fed by KWALK1 while the walk key is in, or by KSAFE1 for the wash index on a clear deck; SPR_BRK spring brake holds without power (unmeasured)",
           "ctp_protocols": [
             "CTP-01",
             "CTP-02",
@@ -1167,7 +1180,7 @@
             "d02_splash_guard_panel.dxf (polycarbonate_6mm, 6 mm)"
           ],
           "safety_domain": "DOM-STO",
-          "sto_chain_note": "Physical splash & anti-pinch barrier paired with PAW1 roller-apron NC hardware trip switch & E-stop (unmeasured)",
+          "sto_chain_note": "Physical splash & anti-pinch barrier paired with PAW1 roller-apron NC trip switch & E-stop, which opens KEST1 until RST1 is pressed and let go (unmeasured)",
           "ctp_protocols": [
             "CTP-02",
             "CTP-04"
@@ -1191,9 +1204,9 @@
       },
       "build_guide": {
         "cad_revision": "rev_c",
-        "power_architecture": "120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 12 A (288 W) SELV + Dual-Channel Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1",
+        "power_architecture": "120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 12 A (288 W) SELV + E-Stop Relay With Manual Reset (KEST1 + RST1) + Dual-Channel Hardware STO (KSAFE1) + Walk-Mode Belt Relay (KWALK1 + WKEY1) + 40 C Mechanical TFUSE1",
         "mains_safety_warning": "QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and must be reviewed and tested by a qualified person before energization. All deck/sump circuits operate strictly at <= 24 V DC SELV.",
-        "electrical_wire_count": 24,
+        "electrical_wire_count": 49,
         "mechanical_linkage_count": 1,
         "stage_count": 8,
         "pre_power_safety_gates": [
@@ -1206,17 +1219,17 @@
           },
           {
             "gate_id": "PPG-D02-02",
-            "title": "Zero MCU1-to-KSAFE1 Wiring Isolation Proof",
+            "title": "MCU1 Isolation From Every Safety Relay",
             "instrument": "Multimeter continuity + visual wire-tag trace",
-            "check_procedure": "Verify zero continuity between MCU1 signal/supply terminals (TB2:7/TB2:9, W-D02-22..24) and KSAFE1 terminals A1, A2, S11, S12, S21, S22.",
-            "pass_criterion": "Open circuit (> 1 MOhm); MCU1 has zero electrical path to energize or bypass KSAFE1."
+            "check_procedure": "Verify zero continuity between the MCU1 terminals (TB2:7..11, W-D02-22..26) and every KEST1, KSAFE1 and KWALK1 terminal, including Y1 and Y2.",
+            "pass_criterion": "Open circuit (> 1 MOhm); MCU1 has zero electrical path to energize or bypass a safety relay."
           },
           {
             "gate_id": "PPG-D02-03",
-            "title": "Dual-Channel Series OCC1 + PAW1 NC Interlock Open-on-Trip Check",
-            "instrument": "Multimeter continuity across TB3:1-TB3:3 (Ch1: S11-S12) and TB3:4-TB3:6 (Ch2: S21-S22)",
-            "check_procedure": "Confirm < 1.0 Ohm closed across BOTH Ch1 and Ch2 when unloaded; then place 5.0 kg ballast on deck (OCC1) and press E-stop/apron (PAW1) individually.",
-            "pass_criterion": "BOTH Ch1 (TB3:1-TB3:3) and Ch2 (TB3:4-TB3:6) open cleanly (> 1 MOhm) under EITHER 5.0 kg ballast OR PAW1/E-stop trip."
+            "title": "Dual-Channel OCC1 and PAW1 Open-on-Trip Check",
+            "instrument": "Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, and for PAW1 at TB3:9-10 and TB3:11-12",
+            "check_procedure": "Confirm < 1.0 Ohm at each pair unloaded. Then place 5.0 kg ballast on the deck (OCC1), and trigger the apron and the E-stop (PAW1) individually.",
+            "pass_criterion": "Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm)."
           },
           {
             "gate_id": "PPG-D02-04",
@@ -1229,8 +1242,15 @@
             "gate_id": "PPG-D02-05",
             "title": "Fuse Rating & Polarity Pre-Energization Audit",
             "instrument": "Visual inspection + multimeter diode/ohm check across TB2/TB4",
-            "check_procedure": "Verify F1=5A, F2=15A, F3=3A, F4=0.5A, F5=1A, F6=10A, F7=5A, F8=10A seated and > 100 Ohm between +24V and 0V rails.",
-            "pass_criterion": "All 8 branch fuses match schedule and zero dead-short on +24 V SELV or switched actuator buses."
+            "check_procedure": "Verify F1=5A, F2=15A, F3=3A, F4=0.5A, F5=1A, F6=10A, F7=5A, F8=10A, F9=1A seated and > 100 Ohm between +24V and 0V rails.",
+            "pass_criterion": "All 9 branch fuses match schedule and zero dead-short on +24 V SELV or switched actuator buses."
+          },
+          {
+            "gate_id": "PPG-D02-06",
+            "title": "Reset Button, Walk Key & Command-Block Contacts (Power OFF)",
+            "instrument": "Multimeter continuity at TB2 and TB3",
+            "check_procedure": "Press RST1 and let it go while reading TB3:13-14. Insert and pull WKEY1 while reading its NC pairs (TB3:15 to 3, TB3:16 to 6) and its NO pairs (TB3:17-18, TB3:19-20). Read the KCMD1 contacts at TB3:7-8 and TB3:21-22, then its coil at TB2:10-11 against TB3.",
+            "pass_criterion": "RST1 conducts only while pressed. Both NC pairs open and both NO pairs close with the key in, and the reverse with it out. The KCMD1 contacts are closed (< 1.0 Ohm) and isolated from the coil (> 1 MOhm)."
           }
         ],
         "stages": [
@@ -1487,7 +1507,7 @@
           {
             "stage_num": 6,
             "stage_id": "STG-D02-06",
-            "title": "DIN Rail Enclosure, TB1-TB4 Terminal Strips, IEC Class II PSU & KSAFE1",
+            "title": "DIN Rail Enclosure, TB1-TB4 Terminal Strips, IEC Class II PSU & Relays",
             "active_parts": [
               "frame"
             ],
@@ -1506,14 +1526,15 @@
             "tolerance_checks": [],
             "instructions": [
               "Mount IP54 rear electrical enclosure completely outside and above the washdown splash plane with downward cable-gland drip loops.",
-              "Snap TB1 (barriered AC mains), TB2 (24 V SELV main), TB3 (red STO safety), TB4 (sky-blue switched actuators), IEC Class II 24 V 12 A SELV PSU, and force-guided KSAFE1 relay onto 35 mm DIN rail.",
-              "Install clear polycarbonate touch-safe barrier over TB1 mains terminals and affix qualified-review AC shock warning label."
+              "Snap TB1 (barriered AC mains), TB2 (24 V SELV main), TB3 (red STO safety), TB4 (sky-blue switched actuators), IEC Class II 24 V 12 A SELV PSU, the force-guided KEST1, KSAFE1 and KWALK1 relays, and KCMD1 onto 35 mm DIN rail.",
+              "Install clear polycarbonate touch-safe barrier over TB1 mains terminals and affix qualified-review AC shock warning label.",
+              "Mount RST1 where the whole deck is in view and WKEY1 on the front rail. Tie the walk key to a cord that clips to the dog's harness."
             ]
           },
           {
             "stage_num": 7,
             "stage_id": "STG-D02-07",
-            "title": "Point-to-Point Harness Termination (W-D02-01..W-D02-24) & Ferrule Tug Test",
+            "title": "Point-to-Point Harness Termination (W-D02-01..W-D02-49) & Ferrule Tug Test",
             "active_parts": [
               "belt",
               "potty_gate",
@@ -1534,15 +1555,15 @@
             "fastener_joints": [],
             "tolerance_checks": [],
             "instructions": [
-              "Crimp color-coded UL 1015/2464 wires W-D02-01 through W-D02-24 with properly sized bootlace ferrules (high-temp PTFE ferrules on W-D02-19..21) and perform a firm 20 N tug check on every terminal.",
-              "Wire red dual-channel series STO loops cleanly through TB3:1..6 (S11->OCC1:CH1->PAW1:CH1->S12 and S21->OCC1:CH2->PAW1:CH2->S22) separated from 120 V AC mains (TB1) and 5 V LPS logic (TB2:7..9).",
-              "Verify TB4:5 (W-D02-19 -> TFUSE1:IN) and TB4:6 (TFUSE1:OUT -> W-D02-20 -> WASH_V) have ZERO bridge jumper, and confirm MCU1 connects exclusively via TB2:7..9 (zero KSAFE1/TB3 access)."
+              "Crimp color-coded UL 1015/2464 wires W-D02-01 through W-D02-49 with properly sized bootlace ferrules (high-temp PTFE ferrules on W-D02-19..21) and perform a firm 20 N tug check on every terminal.",
+              "Wire the dual-channel loops of KSAFE1 (OCC1->KEST1->WKEY1 NC), KEST1 (PAW1) and KWALK1 (WKEY1 NO) through TB3:1..22, separated from 120 V AC mains (TB1) and 5 V LPS logic (TB2:7..11).",
+              "Verify TB4:5 (W-D02-19 -> TFUSE1:IN) and TB4:6 (TFUSE1:OUT -> W-D02-20 -> WASH_V) have ZERO bridge jumper, and confirm MCU1 connects exclusively via TB2:7..11 (zero access to TB3 or a safety relay)."
             ]
           },
           {
             "stage_num": 8,
             "stage_id": "STG-D02-08",
-            "title": "Pre-Power Multimeter Gates (PPG-D02-01..05) & Unmanned CTP-01..CTP-06 Qualification",
+            "title": "Pre-Power Multimeter Gates (PPG-D02-01..06) & Unmanned CTP-01..CTP-06 Qualification",
             "active_parts": [
               "frame",
               "belt",
@@ -1566,8 +1587,8 @@
             "fastener_joints": [],
             "tolerance_checks": [],
             "instructions": [
-              "With AC cord unplugged, pass all 5 Pre-Power Multimeter Safety Gates (PPG-D02-01 through PPG-D02-05) and record readings.",
-              "Energize via residential GFCI outlet only after qualified owner inspection; verify 24.0 V DC on TB2 and 0.0 V on TB4 while 5.0 kg dummy ballast rests on deck.",
+              "With AC cord unplugged, pass all 6 Pre-Power Multimeter Safety Gates (PPG-D02-01 through PPG-D02-06) and record readings.",
+              "Energize via residential GFCI outlet only after qualified owner inspection; verify 24.0 V DC on TB2:1 and 0.0 V on TB4 until RST1 is pressed and let go, then 0.0 V on TB4 while 5.0 kg dummy ballast rests on deck with the walk key out.",
               "Execute unmanned CTP-01 through CTP-06 using docs/D02_SHOP_CHECKLIST.md and grade via python3 -m dog_machines.bench_intake --grade (zero live dogs)."
             ]
           }
@@ -1726,6 +1747,9 @@
         "hardware_status": "unmeasured"
       },
       "restart_dwell_s": 1.0,
+      "manual_reset": false,
+      "clear_deck_reset": false,
+      "walk_key": false,
       "part_inspector": {
         "frame": {
           "part_name": "frame",
@@ -1973,7 +1997,7 @@
         "cad_revision": "rev_c",
         "power_architecture": "120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 8 A (192 W) SELV + Dual-Channel OCC1/STOW1 Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1",
         "mains_safety_warning": "QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and wall-stud French-cleat anchors carry structural load\u2014both require qualified review before energization or loading. All deck/dock circuits run strictly at <= 24 V DC SELV.",
-        "electrical_wire_count": 22,
+        "electrical_wire_count": 26,
         "mechanical_linkage_count": 4,
         "stage_count": 7,
         "pre_power_safety_gates": [
@@ -2011,6 +2035,13 @@
             "instrument": "Visual inspection + multimeter ohm check across TB2/TB4",
             "check_procedure": "Verify F1=5A, F2=10A, F3=3A, F4=0.5A, F5=1A, F6=5A, F7=8A seated and > 100 Ohm between +24 V and 0 V rails.",
             "pass_criterion": "All 7 branch fuses match schedule and zero dead-short on +24 V SELV or DOM-ACT buses."
+          },
+          {
+            "gate_id": "PPG-D03-06",
+            "title": "Command-Block Contact (Power OFF)",
+            "instrument": "Multimeter continuity at TB2 and TB3",
+            "check_procedure": "Read the KCMD1 contacts at TB3:7-8, then its coil at TB2:10-11 against TB3.",
+            "pass_criterion": "The KCMD1 contacts are closed (< 1.0 Ohm) and isolated from the coil (> 1 MOhm)."
           }
         ],
         "stages": [
@@ -2266,7 +2297,7 @@
           {
             "stage_num": 6,
             "stage_id": "STG-D03-06",
-            "title": "Upper Cabinet IP54 DIN Rail (TB1-TB4), 192 W SELV PSU & 22-Wire Harness",
+            "title": "Upper Cabinet IP54 DIN Rail (TB1-TB4), 192 W SELV PSU & 26-Wire Harness",
             "active_parts": [
               "frame",
               "potty_gate",
@@ -2287,15 +2318,15 @@
             "fastener_joints": [],
             "tolerance_checks": [],
             "instructions": [
-              "Mount IP54 electrical sub-bay in upper wall cabinet above the mist-rinse splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), 192 W IEC Class II PSU, and KSAFE1.",
-              "Terminate all 22 UL 1015/2464 wires (W-D03-01..W-D03-22) with ferrules and perform 20 N tug tests, keeping TB3 dual-channel OCC1->STOW1 STO isolated from MCU1 (TB2:7..9) and TFUSE1 isolated across TB4:3/4.",
+              "Mount IP54 electrical sub-bay in upper wall cabinet above the mist-rinse splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), 192 W IEC Class II PSU, KSAFE1 and KCMD1.",
+              "Terminate all 26 UL 1015/2464 wires (W-D03-01..W-D03-26) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7..11) and TFUSE1 isolated across TB4:3/4.",
               "Route hinge STOW1 flex loop (W-D03-10/13) with generous bend radius (> 8x cable OD) clear of the \u00d812 mm pivot shaft pinch zone."
             ]
           },
           {
             "stage_num": 7,
             "stage_id": "STG-D03-07",
-            "title": "Pre-Power Multimeter Gates (PPG-D03-01..05) & Unmanned CTP-01..CTP-06",
+            "title": "Pre-Power Multimeter Gates (PPG-D03-01..06) & Unmanned CTP-01..CTP-06",
             "active_parts": [
               "frame",
               "belt",
@@ -2319,7 +2350,7 @@
             "fastener_joints": [],
             "tolerance_checks": [],
             "instructions": [
-              "With AC cord unplugged, pass all 5 Pre-Power Safety Gates (PPG-D03-01 through PPG-D03-05) including 16 in wall-stud anchor verification.",
+              "With AC cord unplugged, pass all 6 Pre-Power Safety Gates (PPG-D03-01 through PPG-D03-06) including 16 in wall-stud anchor verification.",
               "Energize via GFCI outlet only after qualified owner review; verify 24.0 V on TB2 and 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR deck unlatches.",
               "Execute unmanned CTP-01 through CTP-06 using docs/D03_SHOP_CHECKLIST.md (strictly <= 26 kg small/medium envelope, 39.0 kg proof load, zero live dogs)."
             ]
@@ -2478,6 +2509,9 @@
         "hardware_status": "unmeasured"
       },
       "restart_dwell_s": 1.0,
+      "manual_reset": true,
+      "clear_deck_reset": false,
+      "walk_key": false,
       "part_inspector": {
         "frame": {
           "part_name": "frame",
@@ -2691,7 +2725,7 @@
             "d04_interior_splash_liner.dxf (polycarbonate_6mm, 6 mm)"
           ],
           "safety_domain": "DOM-STO",
-          "sto_chain_note": "Booth enclosure splash shield paired with PORT1 open-portal guard & E-stop hardware trip switch (unmeasured)",
+          "sto_chain_note": "Booth enclosure splash shield paired with PORT1 open-portal guard & E-stop, which opens KEST1 until RST1 is pressed and let go (unmeasured)",
           "ctp_protocols": [
             "CTP-02",
             "CTP-04"
@@ -2715,9 +2749,9 @@
       },
       "build_guide": {
         "cad_revision": "rev_c",
-        "power_architecture": "120 V AC GFCI -> 6 A fuse -> IEC Class II 24 V DC 12 A (288 W) SELV + Dual-Channel OCC1/PORT1 Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1 + Fail-Open Rooftop LOUV1 (Tier B)",
+        "power_architecture": "120 V AC GFCI -> 6 A fuse -> IEC Class II 24 V DC 12 A (288 W) SELV + E-Stop Relay With Manual Reset (KEST1 + RST1) + Dual-Channel OCC1 Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1 + Fail-Open Rooftop LOUV1 (Tier B)",
         "mains_safety_warning": "QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and must be reviewed and tested by a qualified person before energization. All booth deck and wash circuits operate strictly at <= 24 V DC SELV.",
-        "electrical_wire_count": 22,
+        "electrical_wire_count": 35,
         "mechanical_linkage_count": 4,
         "stage_count": 7,
         "pre_power_safety_gates": [
@@ -2731,16 +2765,16 @@
           {
             "gate_id": "PPG-D04-02",
             "title": "MCU1 Complete Hardware Isolation from KSAFE1 & TB3",
-            "instrument": "Multimeter continuity across MCU1 pins to TB3:1..6 and KSAFE1 coil/contacts",
-            "check_procedure": "Verify MCU1 connects ONLY to TB2:7..8 (5 V LPS buck) and TB2:9 (optocoupled GATE_M enable) with zero continuity to TB3 or KSAFE1.",
-            "pass_criterion": "Zero electrical path from non-safety MCU1 to KSAFE1 coil or dual-channel STO inputs."
+            "instrument": "Multimeter continuity across MCU1 pins to TB3:1..14 and the KEST1 and KSAFE1 terminals",
+            "check_procedure": "Verify MCU1 connects ONLY to TB2:7..8 (5 V LPS buck), TB2:9 (optocoupled GATE_M enable) and TB2:10..11 (KCMD1 coil) with zero continuity to TB3, KEST1 or KSAFE1.",
+            "pass_criterion": "Zero electrical path from non-safety MCU1 to a safety relay supply, input or start loop."
           },
           {
             "gate_id": "PPG-D04-03",
-            "title": "Dual-Channel OCC1 + PORT1 Series STO Open-on-Trip Check",
-            "instrument": "Multimeter continuity across TB3:1-3 (Ch1: S11-S12) and TB3:4-6 (Ch2: S21-S22)",
-            "check_procedure": "Confirm < 1.0 Ohm closed unloaded; then place 5.0 kg ballast on deck (OCC1), obstruct portal breakbeam, and trigger PORT1 E-stop individually.",
-            "pass_criterion": "BOTH Ch1 and Ch2 open cleanly (> 1 MOhm) under EITHER 5.0 kg ballast, breakbeam, OR PORT1 E-stop trip."
+            "title": "Dual-Channel OCC1 and PORT1 Open-on-Trip Check",
+            "instrument": "Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, and for PORT1 at TB3:9-10 and TB3:11-12",
+            "check_procedure": "Confirm < 1.0 Ohm at each pair unloaded. Then place 5.0 kg ballast on the deck and obstruct the portal breakbeam (OCC1), and trigger the PORT1 E-stop, one at a time.",
+            "pass_criterion": "Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm)."
           },
           {
             "gate_id": "PPG-D04-04",
@@ -2755,6 +2789,13 @@
             "instrument": "Visual inspection + multimeter ohm check across TB2/TB4 + manual LOUV1 swing test",
             "check_procedure": "Verify F1=6A, F2=15A, F3=4A, F4=0.5A, F5=1A, F6=5A, F7=10A seated, > 100 Ohm across +24 V/0 V, and rooftop LOUV1 damper springs smoothly to 85 deg open unpowered.",
             "pass_criterion": "All 7 branch fuses match schedule, zero short-circuit, and LOUV1 opens freely without binding."
+          },
+          {
+            "gate_id": "PPG-D04-06",
+            "title": "Reset Button & Command-Block Contacts (Power OFF)",
+            "instrument": "Multimeter continuity at TB2 and TB3",
+            "check_procedure": "Press RST1 and let it go while reading TB3:13-14. Read the KCMD1 contacts at TB3:7-8, then its coil at TB2:10-11 against TB3.",
+            "pass_criterion": "RST1 conducts only while pressed. The KCMD1 contacts are closed (< 1.0 Ohm) and isolated from the coil (> 1 MOhm)."
           }
         ],
         "stages": [
@@ -3009,7 +3050,7 @@
           {
             "stage_num": 6,
             "stage_id": "STG-D04-06",
-            "title": "IP54 Plinth DIN Rail Enclosure (TB1-TB4), 288 W SELV PSU & 22-Wire Harness",
+            "title": "IP54 Plinth DIN Rail Enclosure (TB1-TB4), 288 W SELV PSU & 35-Wire Harness",
             "active_parts": [
               "frame",
               "potty_gate",
@@ -3030,15 +3071,15 @@
             "fastener_joints": [],
             "tolerance_checks": [],
             "instructions": [
-              "Mount rear IP54 plinth enclosure above the splash drain line with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), IEC Class II 24 V 12 A (288 W) PSU, and KSAFE1.",
-              "Terminate all 22 UL 1015/2464 wires (W-D04-01..W-D04-22) with ferrules and perform 20 N tug tests, keeping TB3 dual-channel OCC1->PORT1 STO isolated from MCU1 (TB2:7..9) and TFUSE1 isolated across TB4:3/4.",
+              "Mount rear IP54 plinth enclosure above the splash drain line with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), IEC Class II 24 V 12 A (288 W) PSU, KEST1, KSAFE1 and KCMD1. Mount RST1 where the whole deck is in view.",
+              "Terminate all 35 UL 1015/2464 wires (W-D04-01..W-D04-35) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7..11) and TFUSE1 isolated across TB4:3/4.",
               "Verify zero jumper bridge between TB4:3 (pre-TFUSE1) and TB4:4 (post-TFUSE1 -> WASH_V)."
             ]
           },
           {
             "stage_num": 7,
             "stage_id": "STG-D04-07",
-            "title": "Pre-Power Multimeter Gates (PPG-D04-01..05) & Unmanned CTP-01..CTP-06",
+            "title": "Pre-Power Multimeter Gates (PPG-D04-01..06) & Unmanned CTP-01..CTP-06",
             "active_parts": [
               "frame",
               "belt",
@@ -3062,8 +3103,8 @@
             "fastener_joints": [],
             "tolerance_checks": [],
             "instructions": [
-              "With AC cord unplugged, pass all 5 Pre-Power Safety Gates (PPG-D04-01 through PPG-D04-05) including manual LOUV1 spring fail-open release check.",
-              "Energize via GFCI outlet only after qualified owner review; confirm 24.0 V on TB2, 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR portal breakbeam/PORT1 E-stop trips, and LOUV1 snaps to 85 deg open on AC plug pull.",
+              "With AC cord unplugged, pass all 6 Pre-Power Safety Gates (PPG-D04-01 through PPG-D04-06) including manual LOUV1 spring fail-open release check.",
+              "Energize via GFCI outlet only after qualified owner review; confirm 24.0 V on TB2:1, 0.0 V on TB4 until RST1 is pressed and let go, 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR portal breakbeam/PORT1 E-stop trips, and LOUV1 snaps to 85 deg open on AC plug pull.",
               "Review docs/D04_SHOP_CHECKLIST.md and record unmanned CTP-01..CTP-06 measurements using the upgraded 75.0 kg kit ballast cradle (+3.0 kg margin on the 72.0 kg D04 target; hardware_status=unmeasured)."
             ]
           }
@@ -3218,6 +3259,9 @@
         "hardware_status": "unmeasured"
       },
       "restart_dwell_s": 0.0,
+      "manual_reset": false,
+      "clear_deck_reset": false,
+      "walk_key": false,
       "part_inspector": {
         "frame": {
           "part_name": "frame",
@@ -3937,6 +3981,9 @@
         "hardware_status": "unmeasured"
       },
       "restart_dwell_s": 0.0,
+      "manual_reset": true,
+      "clear_deck_reset": true,
+      "walk_key": true,
       "part_inspector": {
         "frame": {
           "part_name": "frame",
@@ -4003,7 +4050,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-ACT (STO-GATED)",
-          "sto_chain_note": "CONV_M commercial slat conveyor gated upstream by dual-channel force-guided KSAFE1 & PULL1 E-stop cords (unmeasured)",
+          "sto_chain_note": "CONV_M commercial slat conveyor fed by KWALK1 while the walk key is in, or by KSAFE1 in a clear tunnel; PULL1 E-stop cords open KEST1 ahead of both (unmeasured)",
           "ctp_protocols": [
             "CTP-01",
             "CTP-02",
@@ -4120,7 +4167,7 @@
           ],
           "dxf_plates": [],
           "safety_domain": "DOM-STO",
-          "sto_chain_note": "Commercial tunnel splash side walls paired with PULL1 dual-end E-stop pull cords (unmeasured)",
+          "sto_chain_note": "Commercial tunnel splash side walls paired with PULL1 dual-end E-stop pull cords, which open KEST1 until RST1 is pressed and let go (unmeasured)",
           "ctp_protocols": [
             "CTP-02",
             "CTP-04"
@@ -8897,6 +8944,12 @@
                 "kind": "bool_true",
                 "limit": true,
                 "unit": "bool"
+              },
+              {
+                "metric_id": "stuck_command_rail_zero",
+                "kind": "bool_true",
+                "limit": true,
+                "unit": "bool"
               }
             ]
           },
@@ -8935,6 +8988,12 @@
               },
               {
                 "metric_id": "rocking_ballast_rail_zero",
+                "kind": "bool_true",
+                "limit": true,
+                "unit": "bool"
+              },
+              {
+                "metric_id": "stuck_command_rail_zero",
                 "kind": "bool_true",
                 "limit": true,
                 "unit": "bool"
@@ -8979,6 +9038,12 @@
                 "kind": "bool_true",
                 "limit": true,
                 "unit": "bool"
+              },
+              {
+                "metric_id": "stuck_command_rail_zero",
+                "kind": "bool_true",
+                "limit": true,
+                "unit": "bool"
               }
             ]
           },
@@ -9020,6 +9085,12 @@
                 "kind": "bool_true",
                 "limit": true,
                 "unit": "bool"
+              },
+              {
+                "metric_id": "stuck_command_rail_zero",
+                "kind": "bool_true",
+                "limit": true,
+                "unit": "bool"
               }
             ]
           },
@@ -9053,10 +9124,10 @@
             ]
           }
         },
-        "d01_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until the pad has been clear for >= 1000 ms",
-        "d02_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until the pad has been clear for >= 1000 ms",
-        "d03_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until the pad has been clear for >= 1000 ms",
-        "d04_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until the pad has been clear for >= 1000 ms",
+        "d01_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
+        "d02_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
+        "d03_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
+        "d04_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
         "d05_criteria": "Pedal resists 150 N foot force without rotating drum under 5 kg dummy deck load"
       },
       {
@@ -9229,6 +9300,12 @@
                 "kind": "bool_true",
                 "limit": true,
                 "unit": "bool"
+              },
+              {
+                "metric_id": "rail_zero_until_reset",
+                "kind": "bool_true",
+                "limit": true,
+                "unit": "bool"
               }
             ]
           },
@@ -9245,6 +9322,24 @@
               },
               {
                 "metric_id": "unintended_coast_zero",
+                "kind": "bool_true",
+                "limit": true,
+                "unit": "bool"
+              },
+              {
+                "metric_id": "rail_zero_until_reset",
+                "kind": "bool_true",
+                "limit": true,
+                "unit": "bool"
+              },
+              {
+                "metric_id": "walk_key_stopping_distance_mm",
+                "kind": "max",
+                "limit": 251.4,
+                "unit": "mm"
+              },
+              {
+                "metric_id": "walk_key_wash_rail_zero",
                 "kind": "bool_true",
                 "limit": true,
                 "unit": "bool"
@@ -9298,6 +9393,12 @@
                 "kind": "bool_true",
                 "limit": true,
                 "unit": "bool"
+              },
+              {
+                "metric_id": "rail_zero_until_reset",
+                "kind": "bool_true",
+                "limit": true,
+                "unit": "bool"
               }
             ]
           },
@@ -9321,10 +9422,10 @@
             ]
           }
         },
-        "d01_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
-        "d02_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
+        "d01_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns and after the E-stop is released, until RST1 is pressed and let go",
+        "d02_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns and after the E-stop is released, until RST1 is pressed and let go; pulling the walk key stops the belt",
         "d03_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
-        "d04_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
+        "d04_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns and after the E-stop is released, until RST1 is pressed and let go",
         "d05_criteria": "Rotary drum returns flush against EPDM gasket in <= 0.5 s on pedal release"
       },
       {
@@ -10378,9 +10479,9 @@
   },
   "safety_hil": {
     "tick_resolution_ms": 1,
-    "scenario_count": 22,
-    "passed_count": 22,
-    "overall_simulation_verdict": "ALL_22_SIMULATED_PASS",
+    "scenario_count": 26,
+    "passed_count": 26,
+    "overall_simulation_verdict": "ALL_26_SIMULATED_PASS",
     "hardware_status": "unmeasured",
     "scenarios": [
       {
@@ -10649,7 +10750,7 @@
         "title": "PAW1 Apron / E-Stop Trip During 0.45 m/s Wash Index",
         "short_title": "Apron trip",
         "fault_injected": "PAW1 dual-NC apron/E-stop opens at t=20 ms while belt indexes at 0.45 m/s",
-        "expected_safe_behavior": "Both S11-S12 & S21-S22 open (complementing CTP-02 gauge); KSAFE1 drops and 8.0 Nm SPR_BRK halts belt <= 50.0 mm",
+        "expected_safe_behavior": "Both KEST1 channels open (complementing CTP-02 gauge); KEST1 drops and 8.0 Nm SPR_BRK halts belt <= 50.0 mm",
         "measured_sim_metrics": {
           "sto_stopping_distance_mm": 15.94,
           "final_belt_speed_mps": 0.0,
@@ -10965,7 +11066,7 @@
         "ctp_ref": "CTP-03",
         "title": "Sudden 120 V AC Mains Plug Pull (0.45 m/s Wash Index & 1.8 m/s Mid-Trot)",
         "short_title": "Mains loss in motion",
-        "fault_injected": "AC mains lost at t=20 ms during both 0.45 m/s wash index (CTP-03) and max 1.80 m/s trot",
+        "fault_injected": "AC mains lost at t=20 ms during both 0.45 m/s wash index (CTP-03) and max 1.80 m/s trot with a dog on the deck and the walk key in",
         "expected_safe_behavior": "PSU1 & DOM-ACT collapse to 0 V, SPR_BRK stops wash index <= 50.0 mm and max trot <= 251.4 mm smoothly",
         "measured_sim_metrics": {
           "wash_index_stopping_distance_mm": 10.54,
@@ -14942,6 +15043,7 @@
           {
             "t_ms": 0,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 24,
             "mac_v": 24,
             "rinse_v": 24,
@@ -14950,6 +15052,7 @@
           {
             "t_ms": 5,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 24,
             "mac_v": 24,
             "rinse_v": 24,
@@ -14958,6 +15061,7 @@
           {
             "t_ms": 10,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 24,
             "mac_v": 24,
             "rinse_v": 24,
@@ -14966,6 +15070,7 @@
           {
             "t_ms": 15,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 24,
             "mac_v": 24,
             "rinse_v": 24,
@@ -14974,6 +15079,7 @@
           {
             "t_ms": 19,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 24,
             "mac_v": 24,
             "rinse_v": 24,
@@ -14982,6 +15088,7 @@
           {
             "t_ms": 20,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 24,
             "mac_v": 24,
             "rinse_v": 24,
@@ -14990,6 +15097,7 @@
           {
             "t_ms": 25,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 24,
             "mac_v": 24,
             "rinse_v": 24,
@@ -14998,6 +15106,7 @@
           {
             "t_ms": 30,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 24,
             "mac_v": 24,
             "rinse_v": 24,
@@ -15006,6 +15115,7 @@
           {
             "t_ms": 33,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 24,
             "mac_v": 24,
             "rinse_v": 24,
@@ -15014,6 +15124,7 @@
           {
             "t_ms": 34,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15022,6 +15133,7 @@
           {
             "t_ms": 35,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15030,6 +15142,7 @@
           {
             "t_ms": 40,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15038,6 +15151,7 @@
           {
             "t_ms": 45,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15046,6 +15160,7 @@
           {
             "t_ms": 50,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15054,6 +15169,7 @@
           {
             "t_ms": 55,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15062,6 +15178,7 @@
           {
             "t_ms": 60,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15070,6 +15187,7 @@
           {
             "t_ms": 65,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15078,6 +15196,7 @@
           {
             "t_ms": 70,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15086,6 +15205,7 @@
           {
             "t_ms": 75,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15094,6 +15214,7 @@
           {
             "t_ms": 80,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15102,6 +15223,7 @@
           {
             "t_ms": 85,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15110,6 +15232,7 @@
           {
             "t_ms": 90,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15118,6 +15241,7 @@
           {
             "t_ms": 95,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15126,6 +15250,7 @@
           {
             "t_ms": 100,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15134,6 +15259,7 @@
           {
             "t_ms": 105,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15142,6 +15268,7 @@
           {
             "t_ms": 110,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15150,6 +15277,7 @@
           {
             "t_ms": 115,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15158,6 +15286,7 @@
           {
             "t_ms": 120,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15166,6 +15295,7 @@
           {
             "t_ms": 125,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15174,6 +15304,7 @@
           {
             "t_ms": 130,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15182,6 +15313,7 @@
           {
             "t_ms": 135,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15190,6 +15322,7 @@
           {
             "t_ms": 140,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15198,6 +15331,7 @@
           {
             "t_ms": 145,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15206,6 +15340,7 @@
           {
             "t_ms": 150,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15214,6 +15349,7 @@
           {
             "t_ms": 155,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15222,6 +15358,7 @@
           {
             "t_ms": 160,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15230,6 +15367,7 @@
           {
             "t_ms": 165,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15238,6 +15376,7 @@
           {
             "t_ms": 170,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15246,6 +15385,7 @@
           {
             "t_ms": 175,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15254,6 +15394,7 @@
           {
             "t_ms": 180,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15262,6 +15403,7 @@
           {
             "t_ms": 185,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15270,6 +15412,7 @@
           {
             "t_ms": 190,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15278,6 +15421,7 @@
           {
             "t_ms": 195,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15286,6 +15430,7 @@
           {
             "t_ms": 200,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "mac_v": 0,
             "rinse_v": 0,
@@ -15294,6 +15439,7 @@
         ],
         "step_keys": [
           "occ_trip",
+          "kest_v",
           "ksafe_v",
           "mac_v",
           "rinse_v",
@@ -15310,11 +15456,11 @@
         "ctp_ref": "CTP-02",
         "title": "D06 \u00b7 Conveyor pull cord",
         "short_title": "Conveyor pull cord",
-        "fault_injected": "The exit cord trips PULL1 for 40 ms with the conveyor drive enabled.",
-        "expected_safe_behavior": "KSAFE1 cuts CONV_M and stays open after release. Belt coast is outside this model.",
+        "fault_injected": "The exit cord trips PULL1 for 40 ms while the conveyor walks a dog.",
+        "expected_safe_behavior": "KEST1 cuts CONV_M and stays open after the cord is released. Belt coast is outside this model.",
         "measured_sim_metrics": {
           "sto_drop_time_ms": 14,
-          "post_drop_ksafe_v": 0
+          "post_drop_kwalk_v": 0
         },
         "passed": true,
         "hardware_status": "unmeasured",
@@ -15352,323 +15498,507 @@
         "trace_samples": [
           {
             "t_ms": 0,
+            "occ_trip": 1,
             "pull_trip": 0,
-            "ksafe_v": 24,
+            "walk_key": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
             "conv_v": 48,
             "fan_on": 1
           },
           {
             "t_ms": 5,
+            "occ_trip": 1,
             "pull_trip": 0,
-            "ksafe_v": 24,
+            "walk_key": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
             "conv_v": 48,
             "fan_on": 1
           },
           {
             "t_ms": 10,
+            "occ_trip": 1,
             "pull_trip": 0,
-            "ksafe_v": 24,
+            "walk_key": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
             "conv_v": 48,
             "fan_on": 1
           },
           {
             "t_ms": 15,
+            "occ_trip": 1,
             "pull_trip": 0,
-            "ksafe_v": 24,
+            "walk_key": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
             "conv_v": 48,
             "fan_on": 1
           },
           {
             "t_ms": 19,
+            "occ_trip": 1,
             "pull_trip": 0,
-            "ksafe_v": 24,
+            "walk_key": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
             "conv_v": 48,
             "fan_on": 1
           },
           {
             "t_ms": 20,
+            "occ_trip": 1,
             "pull_trip": 1,
-            "ksafe_v": 24,
+            "walk_key": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
             "conv_v": 48,
             "fan_on": 1
           },
           {
             "t_ms": 25,
+            "occ_trip": 1,
             "pull_trip": 1,
-            "ksafe_v": 24,
+            "walk_key": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
             "conv_v": 48,
             "fan_on": 1
           },
           {
             "t_ms": 30,
+            "occ_trip": 1,
             "pull_trip": 1,
-            "ksafe_v": 24,
+            "walk_key": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
             "conv_v": 48,
             "fan_on": 1
           },
           {
             "t_ms": 33,
+            "occ_trip": 1,
             "pull_trip": 1,
-            "ksafe_v": 24,
+            "walk_key": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
             "conv_v": 48,
             "fan_on": 1
           },
           {
             "t_ms": 34,
+            "occ_trip": 1,
             "pull_trip": 1,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 35,
+            "occ_trip": 1,
             "pull_trip": 1,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 40,
+            "occ_trip": 1,
             "pull_trip": 1,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 45,
+            "occ_trip": 1,
             "pull_trip": 1,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 50,
+            "occ_trip": 1,
             "pull_trip": 1,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 55,
+            "occ_trip": 1,
             "pull_trip": 1,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 59,
+            "occ_trip": 1,
             "pull_trip": 1,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 60,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 65,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 70,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 75,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 80,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 85,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 90,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 95,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 100,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 105,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 110,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 115,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 120,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 125,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 130,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 135,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 140,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 145,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 150,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 155,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 160,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 165,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 170,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 175,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 180,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 185,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 190,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 195,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           },
           {
             "t_ms": 200,
+            "occ_trip": 1,
             "pull_trip": 0,
+            "walk_key": 1,
+            "kest_v": 0,
             "ksafe_v": 0,
+            "kwalk_v": 0,
             "conv_v": 0,
             "fan_on": 1
           }
         ],
         "step_keys": [
+          "occ_trip",
           "pull_trip",
+          "walk_key",
+          "kest_v",
           "ksafe_v",
+          "kwalk_v",
           "conv_v",
           "fan_on"
         ],
@@ -15727,6 +16057,7 @@
         "trace_samples": [
           {
             "t_ms": 0,
+            "kest_v": 24,
             "ksafe_v": 24,
             "hood_v": 24,
             "fan_on": 1,
@@ -15734,6 +16065,7 @@
           },
           {
             "t_ms": 5,
+            "kest_v": 24,
             "ksafe_v": 24,
             "hood_v": 24,
             "fan_on": 1,
@@ -15741,6 +16073,7 @@
           },
           {
             "t_ms": 10,
+            "kest_v": 24,
             "ksafe_v": 24,
             "hood_v": 24,
             "fan_on": 1,
@@ -15748,6 +16081,7 @@
           },
           {
             "t_ms": 15,
+            "kest_v": 24,
             "ksafe_v": 24,
             "hood_v": 24,
             "fan_on": 1,
@@ -15755,6 +16089,7 @@
           },
           {
             "t_ms": 19,
+            "kest_v": 24,
             "ksafe_v": 24,
             "hood_v": 24,
             "fan_on": 1,
@@ -15762,6 +16097,7 @@
           },
           {
             "t_ms": 20,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15769,6 +16105,7 @@
           },
           {
             "t_ms": 25,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15776,6 +16113,7 @@
           },
           {
             "t_ms": 30,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15783,6 +16121,7 @@
           },
           {
             "t_ms": 35,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15790,6 +16129,7 @@
           },
           {
             "t_ms": 40,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15797,6 +16137,7 @@
           },
           {
             "t_ms": 45,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15804,6 +16145,7 @@
           },
           {
             "t_ms": 50,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15811,6 +16153,7 @@
           },
           {
             "t_ms": 55,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15818,6 +16161,7 @@
           },
           {
             "t_ms": 60,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15825,6 +16169,7 @@
           },
           {
             "t_ms": 65,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15832,6 +16177,7 @@
           },
           {
             "t_ms": 70,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15839,6 +16185,7 @@
           },
           {
             "t_ms": 75,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15846,6 +16193,7 @@
           },
           {
             "t_ms": 80,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15853,6 +16201,7 @@
           },
           {
             "t_ms": 85,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15860,6 +16209,7 @@
           },
           {
             "t_ms": 90,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15867,6 +16217,7 @@
           },
           {
             "t_ms": 95,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15874,6 +16225,7 @@
           },
           {
             "t_ms": 100,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15881,6 +16233,7 @@
           },
           {
             "t_ms": 105,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15888,6 +16241,7 @@
           },
           {
             "t_ms": 110,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15895,6 +16249,7 @@
           },
           {
             "t_ms": 115,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15902,6 +16257,7 @@
           },
           {
             "t_ms": 120,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15909,6 +16265,7 @@
           },
           {
             "t_ms": 125,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15916,6 +16273,7 @@
           },
           {
             "t_ms": 130,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15923,6 +16281,7 @@
           },
           {
             "t_ms": 135,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15930,6 +16289,7 @@
           },
           {
             "t_ms": 139,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15937,6 +16297,7 @@
           },
           {
             "t_ms": 140,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15944,6 +16305,7 @@
           },
           {
             "t_ms": 145,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15951,6 +16313,7 @@
           },
           {
             "t_ms": 150,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15958,6 +16321,7 @@
           },
           {
             "t_ms": 155,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15965,6 +16329,7 @@
           },
           {
             "t_ms": 160,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15972,6 +16337,7 @@
           },
           {
             "t_ms": 165,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15979,6 +16345,7 @@
           },
           {
             "t_ms": 170,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15986,6 +16353,7 @@
           },
           {
             "t_ms": 175,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -15993,6 +16361,7 @@
           },
           {
             "t_ms": 180,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -16000,6 +16369,7 @@
           },
           {
             "t_ms": 185,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -16007,6 +16377,7 @@
           },
           {
             "t_ms": 190,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -16014,6 +16385,7 @@
           },
           {
             "t_ms": 195,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -16021,6 +16393,7 @@
           },
           {
             "t_ms": 200,
+            "kest_v": 0,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 0,
@@ -16028,6 +16401,7 @@
           }
         ],
         "step_keys": [
+          "kest_v",
           "ksafe_v",
           "hood_v",
           "fan_on"
@@ -16086,6 +16460,7 @@
         "trace_samples": [
           {
             "t_ms": 0,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16094,6 +16469,7 @@
           },
           {
             "t_ms": 19,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16102,6 +16478,7 @@
           },
           {
             "t_ms": 20,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16110,6 +16487,7 @@
           },
           {
             "t_ms": 40,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16118,6 +16496,7 @@
           },
           {
             "t_ms": 60,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16126,6 +16505,7 @@
           },
           {
             "t_ms": 80,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16134,6 +16514,7 @@
           },
           {
             "t_ms": 100,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16142,6 +16523,7 @@
           },
           {
             "t_ms": 120,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16150,6 +16532,7 @@
           },
           {
             "t_ms": 140,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16158,6 +16541,7 @@
           },
           {
             "t_ms": 160,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16166,6 +16550,7 @@
           },
           {
             "t_ms": 180,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16174,6 +16559,7 @@
           },
           {
             "t_ms": 200,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16182,6 +16568,7 @@
           },
           {
             "t_ms": 220,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16190,6 +16577,7 @@
           },
           {
             "t_ms": 240,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16198,6 +16586,7 @@
           },
           {
             "t_ms": 260,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16206,6 +16595,7 @@
           },
           {
             "t_ms": 280,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16214,6 +16604,7 @@
           },
           {
             "t_ms": 300,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16222,6 +16613,7 @@
           },
           {
             "t_ms": 320,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16230,6 +16622,7 @@
           },
           {
             "t_ms": 340,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16238,6 +16631,7 @@
           },
           {
             "t_ms": 360,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16246,6 +16640,7 @@
           },
           {
             "t_ms": 380,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16254,6 +16649,7 @@
           },
           {
             "t_ms": 400,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16262,6 +16658,7 @@
           },
           {
             "t_ms": 420,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16270,6 +16667,7 @@
           },
           {
             "t_ms": 440,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16278,6 +16676,7 @@
           },
           {
             "t_ms": 460,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16286,6 +16685,7 @@
           },
           {
             "t_ms": 480,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16294,6 +16694,7 @@
           },
           {
             "t_ms": 500,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16302,6 +16703,7 @@
           },
           {
             "t_ms": 520,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16310,6 +16712,7 @@
           },
           {
             "t_ms": 540,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16318,6 +16721,7 @@
           },
           {
             "t_ms": 560,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16326,6 +16730,7 @@
           },
           {
             "t_ms": 580,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16334,6 +16739,7 @@
           },
           {
             "t_ms": 600,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16342,6 +16748,7 @@
           },
           {
             "t_ms": 620,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16350,6 +16757,7 @@
           },
           {
             "t_ms": 640,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16358,6 +16766,7 @@
           },
           {
             "t_ms": 660,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16366,6 +16775,7 @@
           },
           {
             "t_ms": 680,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16374,6 +16784,7 @@
           },
           {
             "t_ms": 700,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16382,6 +16793,7 @@
           },
           {
             "t_ms": 720,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16390,6 +16802,7 @@
           },
           {
             "t_ms": 739,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 24,
             "fan_on": 1,
@@ -16398,6 +16811,7 @@
           },
           {
             "t_ms": 740,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 0,
             "fan_on": 1,
@@ -16406,6 +16820,7 @@
           },
           {
             "t_ms": 760,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 0,
             "fan_on": 1,
@@ -16414,6 +16829,7 @@
           },
           {
             "t_ms": 780,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 0,
             "fan_on": 1,
@@ -16422,6 +16838,7 @@
           },
           {
             "t_ms": 800,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 0,
             "fan_on": 1,
@@ -16430,6 +16847,7 @@
           },
           {
             "t_ms": 820,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 0,
             "fan_on": 1,
@@ -16438,6 +16856,7 @@
           },
           {
             "t_ms": 840,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 0,
             "fan_on": 1,
@@ -16446,6 +16865,7 @@
           },
           {
             "t_ms": 860,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 0,
             "fan_on": 1,
@@ -16454,6 +16874,7 @@
           },
           {
             "t_ms": 880,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 0,
             "fan_on": 1,
@@ -16462,6 +16883,7 @@
           },
           {
             "t_ms": 900,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 0,
             "fan_on": 1,
@@ -16470,6 +16892,7 @@
           },
           {
             "t_ms": 920,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 0,
             "fan_on": 1,
@@ -16478,6 +16901,7 @@
           },
           {
             "t_ms": 940,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 0,
             "fan_on": 1,
@@ -16486,6 +16910,7 @@
           },
           {
             "t_ms": 960,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 0,
             "fan_on": 1,
@@ -16494,6 +16919,7 @@
           },
           {
             "t_ms": 980,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 0,
             "fan_on": 1,
@@ -16502,6 +16928,7 @@
           },
           {
             "t_ms": 1000,
+            "kest_v": 24,
             "ksafe_v": 24,
             "rinse_v": 0,
             "fan_on": 1,
@@ -16510,6 +16937,7 @@
           }
         ],
         "step_keys": [
+          "kest_v",
           "ksafe_v",
           "rinse_v",
           "fan_on",
@@ -16571,6 +16999,7 @@
           {
             "t_ms": 0,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 24,
             "hood_v": 24,
             "fan_on": 1,
@@ -16579,6 +17008,7 @@
           {
             "t_ms": 5,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 24,
             "hood_v": 24,
             "fan_on": 1,
@@ -16587,6 +17017,7 @@
           {
             "t_ms": 10,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 24,
             "hood_v": 24,
             "fan_on": 1,
@@ -16595,6 +17026,7 @@
           {
             "t_ms": 15,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 24,
             "hood_v": 24,
             "fan_on": 1,
@@ -16603,6 +17035,7 @@
           {
             "t_ms": 19,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 24,
             "hood_v": 24,
             "fan_on": 1,
@@ -16611,6 +17044,7 @@
           {
             "t_ms": 20,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 24,
             "hood_v": 24,
             "fan_on": 1,
@@ -16619,6 +17053,7 @@
           {
             "t_ms": 25,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 24,
             "hood_v": 24,
             "fan_on": 1,
@@ -16627,6 +17062,7 @@
           {
             "t_ms": 30,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 24,
             "hood_v": 24,
             "fan_on": 1,
@@ -16635,6 +17071,7 @@
           {
             "t_ms": 33,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 24,
             "hood_v": 24,
             "fan_on": 1,
@@ -16643,6 +17080,7 @@
           {
             "t_ms": 34,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16651,6 +17089,7 @@
           {
             "t_ms": 35,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16659,6 +17098,7 @@
           {
             "t_ms": 40,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16667,6 +17107,7 @@
           {
             "t_ms": 45,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16675,6 +17116,7 @@
           {
             "t_ms": 50,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16683,6 +17125,7 @@
           {
             "t_ms": 55,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16691,6 +17134,7 @@
           {
             "t_ms": 59,
             "occ_trip": 1,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16699,6 +17143,7 @@
           {
             "t_ms": 60,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16707,6 +17152,7 @@
           {
             "t_ms": 65,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16715,6 +17161,7 @@
           {
             "t_ms": 70,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16723,6 +17170,7 @@
           {
             "t_ms": 75,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16731,6 +17179,7 @@
           {
             "t_ms": 80,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16739,6 +17188,7 @@
           {
             "t_ms": 85,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16747,6 +17197,7 @@
           {
             "t_ms": 90,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16755,6 +17206,7 @@
           {
             "t_ms": 95,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16763,6 +17215,7 @@
           {
             "t_ms": 100,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16771,6 +17224,7 @@
           {
             "t_ms": 105,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16779,6 +17233,7 @@
           {
             "t_ms": 110,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16787,6 +17242,7 @@
           {
             "t_ms": 115,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16795,6 +17251,7 @@
           {
             "t_ms": 120,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16803,6 +17260,7 @@
           {
             "t_ms": 125,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16811,6 +17269,7 @@
           {
             "t_ms": 130,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16819,6 +17278,7 @@
           {
             "t_ms": 135,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16827,6 +17287,7 @@
           {
             "t_ms": 140,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16835,6 +17296,7 @@
           {
             "t_ms": 145,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16843,6 +17305,7 @@
           {
             "t_ms": 150,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16851,6 +17314,7 @@
           {
             "t_ms": 153,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16859,6 +17323,7 @@
           {
             "t_ms": 154,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16867,6 +17332,7 @@
           {
             "t_ms": 155,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16875,6 +17341,7 @@
           {
             "t_ms": 160,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16883,6 +17350,7 @@
           {
             "t_ms": 165,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16891,6 +17359,7 @@
           {
             "t_ms": 170,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16899,6 +17368,7 @@
           {
             "t_ms": 175,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16907,6 +17377,7 @@
           {
             "t_ms": 180,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16915,6 +17386,7 @@
           {
             "t_ms": 185,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16923,6 +17395,7 @@
           {
             "t_ms": 190,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16931,6 +17404,7 @@
           {
             "t_ms": 195,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16939,6 +17413,7 @@
           {
             "t_ms": 200,
             "occ_trip": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
             "hood_v": 0,
             "fan_on": 1,
@@ -16947,6 +17422,7 @@
         ],
         "step_keys": [
           "occ_trip",
+          "kest_v",
           "ksafe_v",
           "hood_v",
           "fan_on"
@@ -16955,6 +17431,2864 @@
           "Relay open": 34,
           "Shutter halfway": 94.0,
           "Shutter closed": 154
+        }
+      },
+      {
+        "scenario_id": "HIL-23",
+        "machine_id": "d06",
+        "fmea_ref": "FMEA-D06-06",
+        "ctp_ref": "CTP-03",
+        "title": "D06 \u00b7 Pull cord reset with the conveyor command stuck on",
+        "short_title": "Reset, command stuck",
+        "fault_injected": "PULL1 trips and is released. RST1 is let go at 160 ms while MCU1 still holds the conveyor command on.",
+        "expected_safe_behavior": "KEST1 closes on the reset but KCMD1 keeps KWALK1 open. The conveyor runs only once the command goes off and comes back.",
+        "measured_sim_metrics": {
+          "sto_drop_time_ms": 14,
+          "stuck_command_max_conv_v": 0,
+          "kwalk1_closed_after_command_off_ms": 1,
+          "new_command_conv_v": 48
+        },
+        "passed": true,
+        "hardware_status": "unmeasured",
+        "highlight_parts": [
+          "belt",
+          "safety_guard"
+        ],
+        "fault_onset_x": 20.0,
+        "trace_x_key": "t_ms",
+        "trace_x_unit": "ms",
+        "trace_channels": [
+          {
+            "key": "conv_v",
+            "label": "CONV_M",
+            "unit": "V",
+            "min_val": 0.0,
+            "max_val": 60,
+            "limit_val": 0.0,
+            "limit_label": "",
+            "color_hex": "#38bdf8",
+            "step": true
+          },
+          {
+            "key": "command",
+            "label": "Command",
+            "unit": "",
+            "min_val": 0.0,
+            "max_val": 1.1,
+            "limit_val": 0.0,
+            "limit_label": "",
+            "color_hex": "#fbbf24",
+            "step": true
+          }
+        ],
+        "trace_samples": [
+          {
+            "t_ms": 0,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 5,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 10,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 15,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 19,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 20,
+            "occ_trip": 1,
+            "pull_trip": 1,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 25,
+            "occ_trip": 1,
+            "pull_trip": 1,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 30,
+            "occ_trip": 1,
+            "pull_trip": 1,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 33,
+            "occ_trip": 1,
+            "pull_trip": 1,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 34,
+            "occ_trip": 1,
+            "pull_trip": 1,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 35,
+            "occ_trip": 1,
+            "pull_trip": 1,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 40,
+            "occ_trip": 1,
+            "pull_trip": 1,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 45,
+            "occ_trip": 1,
+            "pull_trip": 1,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 50,
+            "occ_trip": 1,
+            "pull_trip": 1,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 55,
+            "occ_trip": 1,
+            "pull_trip": 1,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 59,
+            "occ_trip": 1,
+            "pull_trip": 1,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 60,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 65,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 70,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 75,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 80,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 85,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 90,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 95,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 100,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 105,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 110,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 115,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 119,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 120,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 1,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 125,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 1,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 130,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 1,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 135,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 1,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 140,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 1,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 145,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 1,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 150,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 1,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 155,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 1,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 159,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 1,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 160,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 161,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 165,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 170,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 175,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 180,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 185,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 190,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 195,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 200,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 205,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 210,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 215,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 220,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 225,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 230,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 235,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 240,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 245,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 250,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 255,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 259,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 260,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 261,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 265,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 270,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 275,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 280,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 285,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 290,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 295,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 300,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 305,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 310,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 315,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 319,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 320,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 325,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 330,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 335,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 340,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 345,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 350,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 355,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 360,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 365,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 370,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 375,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 380,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 385,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 390,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 395,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 400,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          }
+        ],
+        "step_keys": [
+          "occ_trip",
+          "pull_trip",
+          "walk_key",
+          "reset",
+          "command",
+          "kest_v",
+          "ksafe_v",
+          "kwalk_v",
+          "conv_v",
+          "fan_on"
+        ],
+        "events": {
+          "Relay open": 34,
+          "Reset let go": 160,
+          "Command off": 260,
+          "New command": 320
+        }
+      },
+      {
+        "scenario_id": "HIL-24",
+        "machine_id": "d06",
+        "fmea_ref": "FMEA-D06-07",
+        "ctp_ref": "CTP-03",
+        "title": "D06 \u00b7 Walk key pulled with the conveyor command stuck on",
+        "short_title": "Walk key pulled",
+        "fault_injected": "The walk key is pulled while the conveyor walks a dog. The dog leaves, RST1 is pressed and the key goes back in with the command still on.",
+        "expected_safe_behavior": "KWALK1 cuts CONV_M. KCMD1 then keeps KSAFE1 and KWALK1 from restarting it.",
+        "measured_sim_metrics": {
+          "sto_drop_time_ms": 14,
+          "stuck_command_max_conv_v": 0,
+          "kwalk1_closed_after_command_off_ms": 1
+        },
+        "passed": true,
+        "hardware_status": "unmeasured",
+        "highlight_parts": [
+          "belt"
+        ],
+        "fault_onset_x": 20.0,
+        "trace_x_key": "t_ms",
+        "trace_x_unit": "ms",
+        "trace_channels": [
+          {
+            "key": "conv_v",
+            "label": "CONV_M",
+            "unit": "V",
+            "min_val": 0.0,
+            "max_val": 60,
+            "limit_val": 0.0,
+            "limit_label": "",
+            "color_hex": "#38bdf8",
+            "step": true
+          },
+          {
+            "key": "walk_key",
+            "label": "Walk key",
+            "unit": "",
+            "min_val": 0.0,
+            "max_val": 1.1,
+            "limit_val": 0.0,
+            "limit_label": "",
+            "color_hex": "#fbbf24",
+            "step": true
+          }
+        ],
+        "trace_samples": [
+          {
+            "t_ms": 0,
+            "occ_trip": 1,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 5,
+            "occ_trip": 1,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 10,
+            "occ_trip": 1,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 15,
+            "occ_trip": 1,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 19,
+            "occ_trip": 1,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 20,
+            "occ_trip": 1,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 25,
+            "occ_trip": 1,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 30,
+            "occ_trip": 1,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 33,
+            "occ_trip": 1,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 48,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 34,
+            "occ_trip": 1,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 35,
+            "occ_trip": 1,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 40,
+            "occ_trip": 1,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 45,
+            "occ_trip": 1,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 50,
+            "occ_trip": 1,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 55,
+            "occ_trip": 1,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 59,
+            "occ_trip": 1,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 60,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 65,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 70,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 75,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 80,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 85,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 90,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 95,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 100,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 105,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 110,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 115,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 119,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 120,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 1,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 125,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 1,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 130,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 1,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 135,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 1,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 140,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 1,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 145,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 1,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 150,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 1,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 155,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 1,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 159,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 1,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 160,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 165,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 170,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 175,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 180,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 185,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 190,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 195,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 200,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 205,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 209,
+            "occ_trip": 0,
+            "walk_key": 0,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 210,
+            "occ_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 215,
+            "occ_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 220,
+            "occ_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 225,
+            "occ_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 230,
+            "occ_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 235,
+            "occ_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 240,
+            "occ_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 245,
+            "occ_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 250,
+            "occ_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 255,
+            "occ_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 259,
+            "occ_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 1,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 260,
+            "occ_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 261,
+            "occ_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 265,
+            "occ_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 270,
+            "occ_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 275,
+            "occ_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 280,
+            "occ_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 285,
+            "occ_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 290,
+            "occ_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 295,
+            "occ_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "fan_on": 1
+          },
+          {
+            "t_ms": 300,
+            "occ_trip": 0,
+            "walk_key": 1,
+            "reset": 0,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "fan_on": 1
+          }
+        ],
+        "step_keys": [
+          "occ_trip",
+          "walk_key",
+          "reset",
+          "command",
+          "kest_v",
+          "ksafe_v",
+          "kwalk_v",
+          "conv_v",
+          "fan_on"
+        ],
+        "events": {
+          "Relay open": 34,
+          "Reset let go": 160,
+          "Key back in": 210,
+          "Command off": 260
+        }
+      },
+      {
+        "scenario_id": "HIL-25",
+        "machine_id": "d02",
+        "fmea_ref": "FMEA-D02-07",
+        "ctp_ref": "CTP-03",
+        "title": "E-Stop Released and Reset With the Wash Command Stuck On",
+        "short_title": "E-stop release and reset",
+        "fault_injected": "PAW1 trips at t=20 ms and is released at 300 ms. RST1 is let go at 1500 ms while MCU1 still holds the wash command on",
+        "expected_safe_behavior": "KEST1 stays open until the reset. KCMD1 then keeps KSAFE1 open until the command goes off, so nothing starts by itself",
+        "measured_sim_metrics": {
+          "sto_drop_time_ms": 14.0,
+          "max_dom_act_v_after_release": 0.0,
+          "max_dom_act_v_after_reset": 0.0,
+          "recovers_when_command_off": true
+        },
+        "passed": true,
+        "hardware_status": "unmeasured",
+        "highlight_parts": [
+          "safety_guard",
+          "wash_bar",
+          "potty_gate"
+        ],
+        "fault_onset_x": 20.0,
+        "trace_x_key": "t_ms",
+        "trace_x_unit": "ms",
+        "trace_channels": [
+          {
+            "key": "dom_act_v",
+            "label": "DOM-ACT Bus",
+            "unit": "V",
+            "min_val": 0.0,
+            "max_val": 26.0,
+            "limit_val": 0.5,
+            "limit_label": "0.5 V Safe Cut",
+            "color_hex": "#38bdf8",
+            "step": true
+          },
+          {
+            "key": "command",
+            "label": "Wash Command",
+            "unit": "",
+            "min_val": 0.0,
+            "max_val": 1.1,
+            "limit_val": 0.0,
+            "limit_label": "",
+            "color_hex": "#f59e0b",
+            "step": true
+          }
+        ],
+        "trace_samples": [
+          {
+            "t_ms": 0.0,
+            "dom_act_v": 24.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 19.0,
+            "dom_act_v": 24.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 20.0,
+            "dom_act_v": 24.0,
+            "estop": 1.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 32.0,
+            "dom_act_v": 24.0,
+            "estop": 1.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 33.0,
+            "dom_act_v": 0.0,
+            "estop": 1.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 100.0,
+            "dom_act_v": 0.0,
+            "estop": 1.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 200.0,
+            "dom_act_v": 0.0,
+            "estop": 1.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 299.0,
+            "dom_act_v": 0.0,
+            "estop": 1.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 300.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 400.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 500.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 600.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 700.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 800.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 900.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1000.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1100.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1200.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1300.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1399.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1400.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 1.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1499.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 1.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1500.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1600.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1700.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1800.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1900.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 2000.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 2100.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 2200.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 2300.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 2400.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 2500.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 2600.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 2699.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 2700.0,
+            "dom_act_v": 24.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 2800.0,
+            "dom_act_v": 24.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 0.0
+          }
+        ],
+        "step_keys": [
+          "dom_act_v",
+          "estop",
+          "rst1",
+          "command"
+        ],
+        "events": {
+          "STO drop": 33.0,
+          "E-stop released": 300.0,
+          "Reset let go": 1500.0,
+          "Command off": 2700.0
+        }
+      },
+      {
+        "scenario_id": "HIL-26",
+        "machine_id": "d02",
+        "fmea_ref": "FMEA-D02-08",
+        "ctp_ref": "CTP-03",
+        "title": "Walk Key Pulled at 1.8 m/s With the Belt Command Stuck On",
+        "short_title": "Walk key pulled",
+        "fault_injected": "Walk key pulled at t=20 ms with a dog trotting at 1.8 m/s. The dog leaves at 300 ms and the key goes back in at 1400 ms while MCU1 still holds the belt command on",
+        "expected_safe_behavior": "KWALK1 drops and SPR_BRK stops the belt within 251.4 mm. KCMD1 keeps KSAFE1 and KWALK1 open until the command goes off, so neither can restart the belt",
+        "measured_sim_metrics": {
+          "sto_drop_time_ms": 14.0,
+          "walk_key_stopping_distance_mm": 228.87,
+          "max_belt_v_while_command_stuck": 0.0,
+          "max_belt_speed_after_stop_mps": 0.0,
+          "recovers_when_command_off": true
+        },
+        "passed": true,
+        "hardware_status": "unmeasured",
+        "highlight_parts": [
+          "belt"
+        ],
+        "fault_onset_x": 20.0,
+        "trace_x_key": "t_ms",
+        "trace_x_unit": "ms",
+        "trace_channels": [
+          {
+            "key": "belt_mps",
+            "label": "Belt Speed",
+            "unit": "m/s",
+            "min_val": 0.0,
+            "max_val": 2.0,
+            "limit_val": 0.0,
+            "limit_label": "",
+            "color_hex": "#22c55e",
+            "step": false
+          },
+          {
+            "key": "belt_v",
+            "label": "Belt Feed",
+            "unit": "V",
+            "min_val": 0.0,
+            "max_val": 26.0,
+            "limit_val": 0.5,
+            "limit_label": "0.5 V Safe Cut",
+            "color_hex": "#38bdf8",
+            "step": true
+          }
+        ],
+        "trace_samples": [
+          {
+            "t_ms": 0.0,
+            "belt_mps": 1.8,
+            "belt_v": 24.0,
+            "walk_key": 1.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 19.0,
+            "belt_mps": 1.8,
+            "belt_v": 24.0,
+            "walk_key": 1.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 20.0,
+            "belt_mps": 1.8,
+            "belt_v": 24.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 32.0,
+            "belt_mps": 1.8,
+            "belt_v": 24.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 33.0,
+            "belt_mps": 1.792,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 50.0,
+            "belt_mps": 1.659,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 100.0,
+            "belt_mps": 1.266,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 150.0,
+            "belt_mps": 0.874,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 200.0,
+            "belt_mps": 0.481,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 250.0,
+            "belt_mps": 0.089,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 261.0,
+            "belt_mps": 0.002,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 262.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 300.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 350.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 400.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 450.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 500.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 550.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 600.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 650.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 700.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 750.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 800.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 850.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 900.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 950.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1000.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1050.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1100.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1150.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1200.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1250.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1300.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1350.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1399.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1400.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 1.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1450.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 1.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1500.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 1.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1550.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 1.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1600.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 1.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1650.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 1.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1699.0,
+            "belt_mps": 0.0,
+            "belt_v": 0.0,
+            "walk_key": 1.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1700.0,
+            "belt_mps": 0.0,
+            "belt_v": 24.0,
+            "walk_key": 1.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 1750.0,
+            "belt_mps": 0.0,
+            "belt_v": 24.0,
+            "walk_key": 1.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 1800.0,
+            "belt_mps": 0.0,
+            "belt_v": 24.0,
+            "walk_key": 1.0,
+            "command": 0.0
+          }
+        ],
+        "step_keys": [
+          "belt_v",
+          "walk_key",
+          "command"
+        ],
+        "events": {
+          "Feed cut": 33.0,
+          "Belt stopped": 262.0,
+          "Key back in": 1400.0,
+          "Command off": 1700.0
         }
       }
     ]

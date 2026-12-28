@@ -11,4 +11,4 @@
 
 ## Inspect the simulated interlocks
 
-Press **6** then **H** in Godot to open the [five D06 fault cases](../../docs/SAFETY_HIL_VERIFICATION.md#reading-the-commercial-tunnel-traces). Compare the [timing diagram](../../docs/manuals/d06_hil_timing_diagram.svg) with the [safety netlist](safety-wiring.json). In HIL-20 and HIL-22 the shutter view separates hood power from blade position. The modeled travel time is an assumption. Hardware remains unmeasured and the simulation does not evaluate UV shielding or exposure.
+Press **6** then **H** in Godot to open the [seven D06 fault cases](../../docs/SAFETY_HIL_VERIFICATION.md#reading-the-commercial-tunnel-traces). Compare the [timing diagram](../../docs/manuals/d06_hil_timing_diagram.svg) with the [safety netlist](safety-wiring.json). HIL-23 and HIL-24 try to restart the conveyor with its command stuck on, first after a pull cord and then after a pulled walk key. In HIL-20 and HIL-22 the shutter view separates hood power from blade position. The modeled travel time is an assumption. Hardware remains unmeasured and the simulation does not evaluate UV shielding or exposure.

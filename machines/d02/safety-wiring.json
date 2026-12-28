@@ -23,6 +23,12 @@
       "safety_isolated": true
     },
     {
+      "domain_id": "DOM-ESTOP",
+      "name": "E-Stop Relay With Manual Reset",
+      "nominal_rating": "Dual-channel NC E-stop -> KEST1 (<= 25 ms drop target, unmeasured); re-closes only when RST1 is pressed and let go",
+      "safety_isolated": true
+    },
+    {
       "domain_id": "DOM-STO",
       "name": "Zero-Software Hardware STO Safety Chain",
       "nominal_rating": "Dual-channel NC interlocks -> force-guided safety relay (<= 25 ms drop and >= 1000 ms restart dwell targets, unmeasured)",
@@ -67,7 +73,7 @@
     {
       "id": "PAW1",
       "label": "Paw/Tail Apron & E-Stop",
-      "domain": "DOM-STO",
+      "domain": "DOM-ESTOP",
       "safety_role": "hardware_cutoff",
       "spec": "Front/rear roller apron NC switches + latching E-stop mushroom",
       "hardware_status": "unmeasured"
@@ -77,7 +83,39 @@
       "label": "Force-Guided STO Relay",
       "domain": "DOM-STO",
       "safety_role": "hardware_cutoff",
-      "spec": "Dual-channel redundant NO contactors cutting actuator bus independently of MCU; start delay holds it open until every input has stayed healthy for 1000 ms",
+      "spec": "Dual-channel redundant NO contactors cutting actuator bus independently of MCU; start delay holds it open until every input has stayed healthy for 1000 ms and every command is off",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "KEST1",
+      "label": "E-Stop Relay, Manual Start",
+      "domain": "DOM-ESTOP",
+      "safety_role": "hardware_cutoff",
+      "spec": "Dual-channel force-guided relay. Its contacts carry the feed to KSAFE1 and KWALK1, so the E-stop cuts every actuator. It re-closes only when RST1 is pressed and let go with both channels healthy",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "RST1",
+      "label": "Press-and-Release Reset",
+      "domain": "DOM-ESTOP",
+      "safety_role": "manual_reset",
+      "spec": "NO button in the KEST1 start loop, mounted where the whole deck is in view. KEST1 acts as the button is let go, so a held or shorted button cannot reset it.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "WKEY1",
+      "label": "Tethered Walk Key",
+      "domain": "DOM-STO",
+      "safety_role": "hardware_cutoff",
+      "spec": "Key on a cord clipped to the dog's harness. With it in, two NO contacts enable KWALK1 and two NC contacts hold KSAFE1 open, so only the belt can run",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "KWALK1",
+      "label": "Walk-Mode Belt Relay",
+      "domain": "DOM-STO",
+      "safety_role": "hardware_cutoff",
+      "spec": "Dual-channel force-guided relay supplied by KEST1 and feeding only BELT_M. It closes when the walk key is in and every command is off, and opens when the key is pulled",
       "hardware_status": "unmeasured"
     },
     {
@@ -135,13 +173,21 @@
       "safety_role": "logic_non_safety",
       "spec": "Phase sequencing & telemetry only; zero override authority over KSAFE1",
       "hardware_status": "unmeasured"
+    },
+    {
+      "id": "KCMD1",
+      "label": "Command-Off Interface Relay",
+      "domain": "DOM-LOGIC",
+      "safety_role": "logic_non_safety",
+      "spec": "Isolated coil on every MCU1 command output, with an NC contact in each start loop. While a command is on, KSAFE1 and KWALK1 cannot close. It cannot close a relay or hold one closed",
+      "hardware_status": "unmeasured"
     }
   ],
   "nets": [
     {
       "net_id": "NET-D02-PWR",
       "from_id": "PSU1",
-      "to_id": "KSAFE1",
+      "to_id": "KEST1",
       "signal_type": "power_supply",
       "label": "Isolated DC Bus"
     },
@@ -155,7 +201,7 @@
     {
       "net_id": "NET-D02-INT2",
       "from_id": "PAW1",
-      "to_id": "KSAFE1",
+      "to_id": "KEST1",
       "signal_type": "safety_sto",
       "label": "Series Hardware Trip"
     },
@@ -188,6 +234,69 @@
       "label": "Non-Safety Enable"
     },
     {
+      "net_id": "NET-D02-SENSE",
+      "from_id": "MCU1",
+      "to_id": "KCMD1",
+      "signal_type": "non_safety_cmd",
+      "label": "Command Sense"
+    },
+    {
+      "net_id": "NET-D02-INH1",
+      "from_id": "KCMD1",
+      "to_id": "KSAFE1",
+      "signal_type": "start_inhibit",
+      "label": "Blocks Start While On"
+    },
+    {
+      "net_id": "NET-D02-RST",
+      "from_id": "RST1",
+      "to_id": "KEST1",
+      "signal_type": "manual_reset",
+      "label": "Manual Reset"
+    },
+    {
+      "net_id": "NET-D02-EFEED1",
+      "from_id": "KEST1",
+      "to_id": "KSAFE1",
+      "signal_type": "safety_sto",
+      "label": "Feed After E-Stop"
+    },
+    {
+      "net_id": "NET-D02-WKEY1",
+      "from_id": "WKEY1",
+      "to_id": "KSAFE1",
+      "signal_type": "safety_sto",
+      "label": "Key In: Wash Cut"
+    },
+    {
+      "net_id": "NET-D02-WKEY2",
+      "from_id": "WKEY1",
+      "to_id": "KWALK1",
+      "signal_type": "safety_sto",
+      "label": "Key Out: Belt Cut"
+    },
+    {
+      "net_id": "NET-D02-EFEED2",
+      "from_id": "KEST1",
+      "to_id": "KWALK1",
+      "signal_type": "safety_sto",
+      "label": "Feed After E-Stop"
+    },
+    {
+      "net_id": "NET-D02-INH2",
+      "from_id": "KCMD1",
+      "to_id": "KWALK1",
+      "signal_type": "start_inhibit",
+      "label": "Blocks Start While On"
+    },
+    {
+      "net_id": "NET-D02-WALK",
+      "from_id": "KWALK1",
+      "to_id": "BELT_M",
+      "signal_type": "switched_actuator",
+      "label": "Walk-Mode Power"
+    },
+    {
       "net_id": "NET-D02-ACT1",
       "from_id": "KSAFE1",
       "to_id": "BELT_M",
@@ -218,7 +327,7 @@
         "OCC1",
         "KSAFE1"
       ],
-      "hardware_mitigation": "Dual-NC occupancy switches open KSAFE1 coil upstream of actuators; zero software path can energize scraper, gate, or wash manifold.",
+      "hardware_mitigation": "Dual-NC occupancy switches open KSAFE1 coil upstream of actuators; zero software path can energize scraper, gate, or wash manifold. KWALK1 can feed only the belt, and only with the walk key in.",
       "residual_risk": "low_pending_bench_proof",
       "hardware_status": "unmeasured"
     },
@@ -227,10 +336,10 @@
       "scenario": "Paw or tail approaches belt/roller pinch boundary",
       "affected_components": [
         "PAW1",
-        "KSAFE1",
+        "KEST1",
         "BELT_M"
       ],
-      "hardware_mitigation": "Covered roller aprons + <= 3.0 mm slat gap + hardware trip (Paw/Tail Apron & E-Stop) opens KSAFE1 immediately.",
+      "hardware_mitigation": "Covered roller aprons + <= 3.0 mm slat gap + hardware trip (Paw/Tail Apron & E-Stop) opens KEST1 immediately.",
       "residual_risk": "low_pending_bench_proof",
       "hardware_status": "unmeasured"
     },
@@ -239,10 +348,10 @@
       "scenario": "Sudden household mains power loss mid-cycle",
       "affected_components": [
         "PSU1",
-        "KSAFE1",
+        "KEST1",
         "SPR_BRK"
       ],
-      "hardware_mitigation": "KSAFE1 drops open passively; Zero-Power Spring Brake engages mechanical safe state with zero stored downward crush hazard.",
+      "hardware_mitigation": "KEST1 drops open passively; Zero-Power Spring Brake engages mechanical safe state with zero stored downward crush hazard. When power returns, KEST1 stays open until RST1 is pressed and let go.",
       "residual_risk": "low_pending_bench_proof",
       "hardware_status": "unmeasured"
     },
@@ -273,9 +382,10 @@
       "scenario": "Pad contact bounces or the dog hops while an actuator command is stuck on",
       "affected_components": [
         "OCC1",
+        "KCMD1",
         "KSAFE1"
       ],
-      "hardware_mitigation": "The first open contact commits the KSAFE1 drop. KSAFE1 re-closes only after 1000 ms with every input healthy, twice the airborne time of an assumed 0.30 m hop.",
+      "hardware_mitigation": "The first open contact commits the KSAFE1 drop, and KCMD1 keeps KSAFE1 open while the command stays on. With every command off, KSAFE1 re-closes after 1000 ms with every input healthy, twice the airborne time of an assumed 0.30 m hop.",
       "residual_risk": "low_pending_bench_proof",
       "hardware_status": "unmeasured"
     },
@@ -284,10 +394,25 @@
       "scenario": "Latching E-stop is released while an actuator command is stuck on",
       "affected_components": [
         "PAW1",
-        "KSAFE1"
+        "RST1",
+        "KEST1",
+        "KCMD1"
       ],
-      "hardware_mitigation": "Open gap. The netlist has no reset input, so KSAFE1 re-closes 1000 ms after release. A powered build needs a monitored manual reset.",
-      "residual_risk": "open_design_gap",
+      "hardware_mitigation": "KEST1 stays open until RST1 is pressed and let go. KCMD1 then keeps KSAFE1 and KWALK1 open until every command is off.",
+      "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D02-08",
+      "scenario": "Dog leaves the moving belt, or the walk key is pulled, while the belt command is stuck on",
+      "affected_components": [
+        "WKEY1",
+        "KWALK1",
+        "KCMD1",
+        "BELT_M"
+      ],
+      "hardware_mitigation": "Pulling the walk key opens KWALK1 and cuts BELT_M. KCMD1 keeps KSAFE1 and KWALK1 open until the command is off, so neither relay can restart the belt.",
+      "residual_risk": "low_pending_bench_proof",
       "hardware_status": "unmeasured"
     }
   ],
@@ -295,7 +420,7 @@
     {
       "test_id": "CTP-01",
       "title": "Occupancy Interlock Zero-Motion Proof",
-      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until the pad has been clear for >= 1000 ms",
+      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
       "verified_components": [
         "OCC1",
         "KSAFE1"
@@ -317,10 +442,14 @@
     {
       "test_id": "CTP-03",
       "title": "Mains Power-Loss Safe-Stop Proof",
-      "target_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
+      "target_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns and after the E-stop is released, until RST1 is pressed and let go; pulling the walk key stops the belt",
       "verified_components": [
         "PSU1",
-        "SPR_BRK"
+        "SPR_BRK",
+        "KEST1",
+        "RST1",
+        "WKEY1",
+        "KWALK1"
       ],
       "hardware_status": "unmeasured",
       "bench_measurements": []

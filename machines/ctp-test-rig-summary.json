@@ -4787,6 +4787,12 @@
               "kind": "bool_true",
               "limit": true,
               "unit": "bool"
+            },
+            {
+              "metric_id": "stuck_command_rail_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
             }
           ]
         },
@@ -4825,6 +4831,12 @@
             },
             {
               "metric_id": "rocking_ballast_rail_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            },
+            {
+              "metric_id": "stuck_command_rail_zero",
               "kind": "bool_true",
               "limit": true,
               "unit": "bool"
@@ -4869,6 +4881,12 @@
               "kind": "bool_true",
               "limit": true,
               "unit": "bool"
+            },
+            {
+              "metric_id": "stuck_command_rail_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
             }
           ]
         },
@@ -4910,6 +4928,12 @@
               "kind": "bool_true",
               "limit": true,
               "unit": "bool"
+            },
+            {
+              "metric_id": "stuck_command_rail_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
             }
           ]
         },
@@ -4943,10 +4967,10 @@
           ]
         }
       },
-      "d01_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until the pad has been clear for >= 1000 ms",
-      "d02_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until the pad has been clear for >= 1000 ms",
-      "d03_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until the pad has been clear for >= 1000 ms",
-      "d04_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until the pad has been clear for >= 1000 ms",
+      "d01_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
+      "d02_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
+      "d03_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
+      "d04_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
       "d05_criteria": "Pedal resists 150 N foot force without rotating drum under 5 kg dummy deck load"
     },
     {
@@ -5119,6 +5143,12 @@
               "kind": "bool_true",
               "limit": true,
               "unit": "bool"
+            },
+            {
+              "metric_id": "rail_zero_until_reset",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
             }
           ]
         },
@@ -5135,6 +5165,24 @@
             },
             {
               "metric_id": "unintended_coast_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            },
+            {
+              "metric_id": "rail_zero_until_reset",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            },
+            {
+              "metric_id": "walk_key_stopping_distance_mm",
+              "kind": "max",
+              "limit": 251.4,
+              "unit": "mm"
+            },
+            {
+              "metric_id": "walk_key_wash_rail_zero",
               "kind": "bool_true",
               "limit": true,
               "unit": "bool"
@@ -5188,6 +5236,12 @@
               "kind": "bool_true",
               "limit": true,
               "unit": "bool"
+            },
+            {
+              "metric_id": "rail_zero_until_reset",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
             }
           ]
         },
@@ -5211,10 +5265,10 @@
           ]
         }
       },
-      "d01_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
-      "d02_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
+      "d01_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns and after the E-stop is released, until RST1 is pressed and let go",
+      "d02_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns and after the E-stop is released, until RST1 is pressed and let go; pulling the walk key stops the belt",
       "d03_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
-      "d04_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
+      "d04_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns and after the E-stop is released, until RST1 is pressed and let go",
       "d05_criteria": "Rotary drum returns flush against EPDM gasket in <= 0.5 s on pedal release"
     },
     {

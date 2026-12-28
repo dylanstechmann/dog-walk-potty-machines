@@ -76,6 +76,8 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             {"item": "EPDM closed-cell silicone gasket cord (6 mm, rotary gate & drawer rim)", "qty_est": 2, "cad_modeled": False},
             {"item": "Dual-NC floor load-cell / reed occupancy interlock switches (hardwired STO)", "qty_est": 4, "cad_modeled": False},
             {"item": "15 N calibrated magnetic breakaway clips (side guide tether rails)", "qty_est": 2, "cad_modeled": False},
+            {"item": "KEST1 dual-channel force-guided E-stop relay with a monitored manual start + RST1 press-and-release reset button", "qty_est": 1, "cad_modeled": False},
+            {"item": "KCMD1 command-off interface relay (blocks a relay start while a command is on, not safety-rated)", "qty_est": 1, "cad_modeled": False},
         ],
         "assembly_sequence": [
             "1. Level the 3030 aluminum base rails on 4 rubber leveling pads and bolt crossbars, front entry ramp, and stationary front harness arch.",
@@ -117,6 +119,9 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             {"item": "40 C series mechanical bimetallic snap-action thermal cutoff fuse (warm rinse heater)", "qty_est": 1, "cad_modeled": False},
             {"item": "ASTM-F2057 rear wall anti-tip stainless brackets + M8 masonry/stud lag anchors", "qty_est": 2, "cad_modeled": False},
             {"item": "Silicone O-ring & lip seals (wash manifold quick-disconnects & sump drawer perimeter)", "qty_est": 6, "cad_modeled": False},
+            {"item": "KEST1 dual-channel force-guided E-stop relay with a monitored manual start + RST1 press-and-release reset button", "qty_est": 1, "cad_modeled": False},
+            {"item": "KWALK1 dual-channel force-guided belt relay + WKEY1 tethered walk key and socket (2 NO + 2 NC contacts)", "qty_est": 1, "cad_modeled": False},
+            {"item": "KCMD1 command-off interface relay (blocks a relay start while a command is on, not safety-rated)", "qty_est": 1, "cad_modeled": False},
         ],
         "assembly_sequence": [
             "1. Bolt the CNC 6061-T6 lower side chassis plates onto the sloped 304 stainless sump pan, leveling feet, front anti-pinch roller apron, and rear ASTM anti-tip brackets.",
@@ -158,6 +163,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             {"item": "10 mm gas-strut ball-stud pins + retaining clips", "qty_est": 4, "cad_modeled": False},
             {"item": "12 mm hardened deck pivot shaft + flanged bronze sleeve bushings", "qty_est": 2, "cad_modeled": False},
             {"item": "Positive mechanical floor-latch detent + stow-interlock NC limit switch", "qty_est": 2, "cad_modeled": False},
+            {"item": "KCMD1 command-off interface relay (blocks a relay start while a command is on, not safety-rated)", "qty_est": 1, "cad_modeled": False},
         ],
         "assembly_sequence": [
             "1. Anchor top and bottom French-cleat rails into verified wall studs and hang the 280 mm wall cabinet.",
@@ -198,6 +204,8 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             {"item": "Lockable polyurethane swivel transport casters (100 kg rating each)", "qty_est": 4, "cad_modeled": False},
             {"item": "Closed-cell acoustic foam lining tiles (washable sealed skin)", "qty_est": 8, "cad_modeled": False},
             {"item": "Fail-open spring return louver damper + dual-NC occupancy STO relay with >= 1000 ms start delay", "qty_est": 1, "cad_modeled": False},
+            {"item": "KEST1 dual-channel force-guided E-stop relay with a monitored manual start + RST1 press-and-release reset button", "qty_est": 1, "cad_modeled": False},
+            {"item": "KCMD1 command-off interface relay (blocks a relay start while a command is on, not safety-rated)", "qty_est": 1, "cad_modeled": False},
         ],
         "assembly_sequence": [
             "1. Level weighted base plinth on 4 lockable casters and mount the sloped washdown basin, rotary trapdoor, waste drawer, and wash bar.",
@@ -276,6 +284,9 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             {"item": "2-inch sanitary P-trap flange & backflow preventer (facility sewer connection)", "qty_est": 1, "cad_modeled": False},
             {"item": "IP67 industrial light curtains + dual floor weight pads (hardwired UV-C & conveyor STO)", "qty_est": 2, "cad_modeled": False},
             {"item": "Emergency pull-cord safety switches (entry and exit ends of tunnel)", "qty_est": 2, "cad_modeled": False},
+            {"item": "KEST1 dual-channel force-guided E-stop relay with a monitored manual start + RST1 press-and-release reset button", "qty_est": 1, "cad_modeled": False},
+            {"item": "KWALK1 dual-channel force-guided belt relay + WKEY1 tethered walk key and socket (2 NO + 2 NC contacts)", "qty_est": 1, "cad_modeled": False},
+            {"item": "KCMD1 command-off interface relay (blocks a relay start while a command is on, not safety-rated)", "qty_est": 1, "cad_modeled": False},
         ],
         "assembly_sequence": [
             "1. Anchor the 2100 x 940 mm welded stainless trough to commercial floor concrete and couple the sanitary P-trap drain and macerator sump.",

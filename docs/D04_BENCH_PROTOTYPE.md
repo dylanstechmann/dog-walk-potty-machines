@@ -42,7 +42,7 @@ Governing canine envelope: **`48.0 kg`** max dog (`470.7 N` static, **`941.4 N`*
 
 ## 4. Drive, Safety Cutoff / Thermal & Odor Containment Screening
 
-- **24 V 12 A SELV Power Budget, Hardware STO & Fail-Open Rooftop Damper (`LOUV1`):** 6 W standby + 42 W 80 CFM high-static HEPA/carbon blower + 171 W WASH_V (155 W rinse/breeze heater + 16 W NC solenoids) = 219.0 W peak (76.0% of 24 V 12 A IEC Class II SELV PSU); 38 W GATE_M runs sequentially. Dual-channel `OCC1` + `PORT1` drop `KSAFE1` in `<= 25 ms`; series `TFUSE1` trips at **`40 °C`**; torsion-spring `LOUV1` opens `10° -> 85°` in **`0.32 s`** (`<= 0.40 s`), keeping `D04` honestly **Tier B** (`92.0 kg`, `1.15 kg` overhead moving mass).
+- **24 V 12 A SELV Power Budget, Hardware STO & Fail-Open Rooftop Damper (`LOUV1`):** 6 W standby + 42 W 80 CFM high-static HEPA/carbon blower + 171 W WASH_V (155 W rinse/breeze heater + 16 W NC solenoids) = 219.0 W peak (76.0% of 24 V 12 A IEC Class II SELV PSU); 38 W GATE_M runs sequentially. Dual-channel `OCC1` drops `KSAFE1`, and `PORT1` drops `KEST1` ahead of it, each in `<= 25 ms`; series `TFUSE1` trips at **`40 °C`**; torsion-spring `LOUV1` opens `10° -> 85°` in **`0.32 s`** (`<= 0.40 s`), keeping `D04` honestly **Tier B** (`92.0 kg`, `1.15 kg` overhead moving mass).
 - **Passive Natural-Convection Stack Ventilation on Fan / Mains Loss:** Open front portal (`0.593 m²`) + open rooftop `LOUV1` (`0.0394 m²`, `0.94 m` stack) sustain `0.0393 m³/s` buoyancy airflow, holding steady interior CO₂ rise to **`164.5 ppm`** (`< 250 ppm`) and temperature rise to **`2.11 °C`** (`< 2.5 °C`).
 - **Acoustic Shell Attenuation Screening (`46 dBA` Target):**
 
@@ -53,7 +53,7 @@ Governing canine envelope: **`48.0 kg`** max dog (`470.7 N` static, **`941.4 N`*
 
 - **Power Supply & Fail-Open Damper Screening:**
   - **`powered_close_motorized_damper_without_spring_open` (`REJECTED`):** Motorized damper without mechanical spring return could trap stale air inside semi-enclosed booth on AC power failure.
-  - **`iec_class_ii_24v_12a_selv_plus_fail_open_louv1` (`RECOMMENDED`):** 24 V 12 A (288 W) IEC Class II SELV PSU with dual-channel OCC1->PORT1->KSAFE1 STO (<= 25 ms), series 40 C TFUSE1, spring fail-open rooftop LOUV1 (<= 0.40 s), and permanently open walk-in portal.
+  - **`iec_class_ii_24v_12a_selv_plus_fail_open_louv1` (`RECOMMENDED`):** 24 V 12 A (288 W) IEC Class II SELV PSU with dual-channel OCC1->KSAFE1 STO (<= 25 ms), KEST1 E-stop relay with manual reset, series 40 C TFUSE1, spring fail-open rooftop LOUV1 (<= 0.40 s), and permanently open walk-in portal.
 - **Rooftop Dual-Stage HEPA H13 + `2.5 kg` Carbon Turret (`80 CFM`, `185 Pa` drop):**
   - `6` DXF relief slots (`0.0721 m²`) achieve **`0.524 m/s`** inward draw (`>= 0.25 m/s` target) and **`0.213 s` EBCT** (`>= 0.15 s` target; swap window `45-60 days (analytical VOC + dander capacity estimate, unmeasured)`).
 
@@ -90,19 +90,26 @@ flowchart LR
     OCC1["OCC1: Dual-NC Occupancy Pad"]
     PORT1["PORT1: Open-Portal Guard & E-Stop"]
     KSAFE1["KSAFE1: Force-Guided STO Relay"]
+    KEST1["KEST1: E-Stop Relay, Manual Start"]
+    RST1["RST1: Press-and-Release Reset"]
     TFUSE1["TFUSE1: 40 C Thermal Cutoff"]
     GATE_M["GATE_M: Booth Rotary Seal Drive"]
     WASH_V["WASH_V: Wall & Grate Wash Manifold"]
     FAN1["FAN1: Carbon Plenum Blower"]
     LOUV1["LOUV1: Fail-Open Exhaust Louver"]
     MCU1["MCU1: Non-Safety Cycle MCU"]
-    PSU1 -->|"Isolated DC Bus"| KSAFE1
+    KCMD1["KCMD1: Command-Off Interface Relay"]
+    PSU1 -->|"Isolated DC Bus"| KEST1
     OCC1 -->|"Dual-NC Occupied Cut"| KSAFE1
-    PORT1 -->|"Series Hardware Trip"| KSAFE1
+    PORT1 -->|"Series Hardware Trip"| KEST1
     KSAFE1 -->|"Switched Wash Rail"| TFUSE1
     PSU1 -->|"Dedicated Odor Rail"| FAN1
     FAN1 -->|"Fail-Open Vent Link"| LOUV1
     MCU1 -->|"Non-Safety Enable"| GATE_M
+    MCU1 -->|"Command Sense"| KCMD1
+    KCMD1 -->|"Blocks Start While On"| KSAFE1
+    RST1 -->|"Manual Reset"| KEST1
+    KEST1 -->|"Feed After E-Stop"| KSAFE1
     KSAFE1 -->|"STO-Gated Power"| GATE_M
     TFUSE1 -->|"STO-Gated Power"| WASH_V
 ```

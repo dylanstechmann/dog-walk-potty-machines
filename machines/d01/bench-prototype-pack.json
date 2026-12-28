@@ -367,7 +367,7 @@
       {
         "option_id": "iec_class_ii_24v_10a_selv_plus_spr_brk",
         "verdict": "RECOMMENDED",
-        "rationale": "24 V 10 A (240 W) IEC Class II SELV PSU with dual-channel OCC1->PAW1->KSAFE1 STO (<= 25 ms), series 40 C mechanical TFUSE1, torsion-spring drum seal (<= 0.50 s), and passive magnetic deck drag."
+        "rationale": "24 V 10 A (240 W) IEC Class II SELV PSU with dual-channel OCC1->KSAFE1 STO (<= 25 ms), KEST1 E-stop relay with manual reset, series 40 C mechanical TFUSE1, torsion-spring drum seal (<= 0.50 s), and passive magnetic deck drag."
       }
     ],
     "hardware_status": "unmeasured"
