@@ -23,6 +23,12 @@
       "safety_isolated": true
     },
     {
+      "domain_id": "DOM-ESTOP",
+      "name": "E-Stop Relay With Manual Reset",
+      "nominal_rating": "Dual-channel NC E-stop -> KEST1 (<= 25 ms drop target, unmeasured); re-closes only when RST1 is pressed and let go",
+      "safety_isolated": true
+    },
+    {
       "domain_id": "DOM-STO",
       "name": "Zero-Software Hardware STO Safety Chain",
       "nominal_rating": "Dual-channel NC interlocks -> force-guided safety relay (<= 25 ms drop and >= 1000 ms restart dwell targets, unmeasured)",
@@ -65,11 +71,11 @@
       "hardware_status": "unmeasured"
     },
     {
-      "id": "STOW1",
-      "label": "Deck Fold-Stow NC Switch",
-      "domain": "DOM-STO",
+      "id": "PAW1",
+      "label": "Roller Apron & E-Stop",
+      "domain": "DOM-ESTOP",
       "safety_role": "hardware_cutoff",
-      "spec": "Positive-opening NC switch cuts rotary gate & rinse whenever deck lifts from floor latch",
+      "spec": "Dual-NC covered apron reed + latching E-stop button on the cabinet side, in reach with the deck up or down",
       "hardware_status": "unmeasured"
     },
     {
@@ -78,6 +84,30 @@
       "domain": "DOM-STO",
       "safety_role": "hardware_cutoff",
       "spec": "Dual-channel redundant NO contactors cutting actuator bus independently of MCU; start delay holds it open until every input has stayed healthy for 1000 ms and every command is off",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "KEST1",
+      "label": "E-Stop Relay, Manual Start",
+      "domain": "DOM-ESTOP",
+      "safety_role": "hardware_cutoff",
+      "spec": "Dual-channel force-guided relay. Its contacts carry the feed to KSAFE1, so the E-stop cuts every actuator. It re-closes only when RST1 is pressed and let go with both channels healthy",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "RST1",
+      "label": "Press-and-Release Reset",
+      "domain": "DOM-ESTOP",
+      "safety_role": "manual_reset",
+      "spec": "NO button in the KEST1 start loop, mounted where the whole deck is in view. KEST1 acts as the button is let go, so a held or shorted button cannot reset it.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "STOW1",
+      "label": "Deck Fold-Stow NC Switch",
+      "domain": "DOM-STO",
+      "safety_role": "hardware_cutoff",
+      "spec": "Positive-opening NC switch cuts rotary gate & rinse whenever deck lifts from floor latch",
       "hardware_status": "unmeasured"
     },
     {
@@ -141,7 +171,7 @@
     {
       "net_id": "NET-D03-PWR",
       "from_id": "PSU1",
-      "to_id": "KSAFE1",
+      "to_id": "KEST1",
       "signal_type": "power_supply",
       "label": "Isolated DC Bus"
     },
@@ -154,8 +184,8 @@
     },
     {
       "net_id": "NET-D03-INT2",
-      "from_id": "STOW1",
-      "to_id": "KSAFE1",
+      "from_id": "PAW1",
+      "to_id": "KEST1",
       "signal_type": "safety_sto",
       "label": "Series Hardware Trip"
     },
@@ -188,6 +218,13 @@
       "label": "Non-Safety Enable"
     },
     {
+      "net_id": "NET-D03-CMD2",
+      "from_id": "MCU1",
+      "to_id": "MIST_V",
+      "signal_type": "non_safety_cmd",
+      "label": "Non-Safety Enable"
+    },
+    {
       "net_id": "NET-D03-SENSE",
       "from_id": "MCU1",
       "to_id": "KCMD1",
@@ -200,6 +237,27 @@
       "to_id": "KSAFE1",
       "signal_type": "start_inhibit",
       "label": "Blocks Start While On"
+    },
+    {
+      "net_id": "NET-D03-RST",
+      "from_id": "RST1",
+      "to_id": "KEST1",
+      "signal_type": "manual_reset",
+      "label": "Manual Reset"
+    },
+    {
+      "net_id": "NET-D03-EFEED1",
+      "from_id": "KEST1",
+      "to_id": "KSAFE1",
+      "signal_type": "safety_sto",
+      "label": "Feed After E-Stop"
+    },
+    {
+      "net_id": "NET-D03-FOLD",
+      "from_id": "STOW1",
+      "to_id": "KSAFE1",
+      "signal_type": "safety_sto",
+      "label": "Deck Folded Cut"
     },
     {
       "net_id": "NET-D03-ACT1",
@@ -233,11 +291,11 @@
       "fault_id": "FMEA-D03-02",
       "scenario": "Paw or tail approaches belt/roller pinch boundary",
       "affected_components": [
-        "STOW1",
-        "KSAFE1",
+        "PAW1",
+        "KEST1",
         "GATE_M"
       ],
-      "hardware_mitigation": "Covered roller aprons + <= 3.5 mm slat gap + hardware trip (Deck Fold-Stow NC Switch) opens KSAFE1 immediately.",
+      "hardware_mitigation": "Covered roller aprons + <= 3.5 mm slat gap + hardware trip (Roller Apron & E-Stop) opens KEST1 immediately.",
       "residual_risk": "low_pending_bench_proof",
       "hardware_status": "unmeasured"
     },
@@ -246,10 +304,10 @@
       "scenario": "Sudden household mains power loss mid-cycle",
       "affected_components": [
         "PSU1",
-        "KSAFE1",
+        "KEST1",
         "STRUT1"
       ],
-      "hardware_mitigation": "KSAFE1 drops open passively; Gas Struts + Floor Latch engages mechanical safe state with zero stored downward crush hazard.",
+      "hardware_mitigation": "KEST1 drops open passively; Gas Struts + Floor Latch engages mechanical safe state with zero stored downward crush hazard. When power returns, KEST1 stays open until RST1 is pressed and let go.",
       "residual_risk": "low_pending_bench_proof",
       "hardware_status": "unmeasured"
     },
@@ -287,6 +345,19 @@
       "hardware_mitigation": "The first open contact commits the KSAFE1 drop, and KCMD1 keeps KSAFE1 open while the command stays on. With every command off, KSAFE1 re-closes after 1000 ms with every input healthy, twice the airborne time of an assumed 0.30 m hop.",
       "residual_risk": "low_pending_bench_proof",
       "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D03-07",
+      "scenario": "Latching E-stop is released while an actuator command is stuck on",
+      "affected_components": [
+        "PAW1",
+        "RST1",
+        "KEST1",
+        "KCMD1"
+      ],
+      "hardware_mitigation": "KEST1 stays open until RST1 is pressed and let go. KCMD1 then keeps KSAFE1 open until every command is off.",
+      "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
     }
   ],
   "ctp_traceability": [
@@ -306,7 +377,7 @@
       "title": "Paw/Tail Pinch & Slat-Gap Gauge Proof",
       "target_criteria": "<= 3.5 mm slat gap gauge pass + covered roller apron probe clearance",
       "verified_components": [
-        "STOW1",
+        "PAW1",
         "GATE_M"
       ],
       "hardware_status": "unmeasured",
@@ -315,10 +386,12 @@
     {
       "test_id": "CTP-03",
       "title": "Mains Power-Loss Safe-Stop Proof",
-      "target_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
+      "target_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns and after the E-stop is released, until RST1 is pressed and let go",
       "verified_components": [
         "PSU1",
-        "STRUT1"
+        "STRUT1",
+        "KEST1",
+        "RST1"
       ],
       "hardware_status": "unmeasured",
       "bench_measurements": []

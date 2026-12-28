@@ -98,6 +98,7 @@ flowchart LR
     PSU1 -->|"Dedicated Odor Rail"| FAN1
     GATE_M -->|"Fail-Safe Gate Hold"| SPR_BRK
     MCU1 -->|"Non-Safety Enable"| GATE_M
+    MCU1 -->|"Non-Safety Enable"| WASH_V
     MCU1 -->|"Command Sense"| KCMD1
     KCMD1 -->|"Blocks Start While On"| KSAFE1
     RST1 -->|"Manual Reset"| KEST1

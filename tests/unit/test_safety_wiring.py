@@ -102,15 +102,25 @@ class TestSafetyWiring(unittest.TestCase):
                     self.assertIn(f">= {RESTART_DWELL_MS} ms", ctp01)
                     self.assertIn(("OCC1", "KCMD1", "KSAFE1"), rows)
 
-                # Releasing an E-stop restarts nothing. D03 has no E-stop to release.
+                # Releasing an E-stop restarts nothing.
                 estops = [cid for cid, c in components.items() if c["label"].endswith(("E-Stop", "Pull Cords"))]
-                self.assertEqual(len(estops), int(mid != "d03"))
+                self.assertEqual(len(estops), 1)
                 for estop in estops:
                     self.assertIn("RST1 is pressed and let go", components["KEST1"]["spec"])
                     self.assertIn("a held or shorted button cannot reset it", components["RST1"]["spec"])
                     self.assertIn("until RST1 is pressed and let go", ctp03)
                     self.assertIn("KEST1 stays open until RST1", rows[estop, "RST1", "KEST1", "KCMD1"]["hardware_mitigation"])
-                self.assertEqual({"KEST1", "RST1"} <= components.keys(), bool(estops))
+                self.assertLessEqual({"KEST1", "RST1"}, components.keys())
+
+                # D03's fold switch is a second interlock, so it needs no reset of its own.
+                feeds = {(n["from_id"], n["to_id"]) for n in nl["nets"]}
+                self.assertEqual({edge for edge in feeds if "STOW1" in edge},
+                                 {("STOW1", "KSAFE1"), ("STOW1", "STRUT1")} if mid == "d03" else set())
+
+                # Each actuator has its own command, so KCMD1 can sense all of them.
+                actuators = {cid for cid, c in components.items() if c["domain"] == "DOM-ACT" and c["safety_role"] == "actuator"}
+                self.assertEqual({b for a, b in feeds if a == "MCU1"}, actuators | {"KCMD1"})
+                self.assertEqual(len(actuators), 3 if mid in ("d02", "d06") else 2)
 
                 # Only the two walking belts have a walk key and a relay of their own.
                 belt = {"d02": "BELT_M", "d06": "CONV_M"}.get(mid)
@@ -162,6 +172,9 @@ class TestSafetyWiring(unittest.TestCase):
             ("KCMD1 must block the start of ['KSAFE1', 'KWALK1'] alone", (("KCMD1", "KWALK1", inhibit),), ()),
             ("KCMD1 must block the start of ['KSAFE1', 'KWALK1'] alone", (), (("KCMD1", "KEST1", inhibit),)),
             ("KCMD1 must sense the MCU1 commands", (("MCU1", "KCMD1", command),), ()),
+            ("MCU1 must drive every actuator and KCMD1, and nothing else", (("MCU1", "SCRP_M", command),), ()),
+            ("MCU1 must drive every actuator and KCMD1, and nothing else", (("MCU1", "WASH_V", command),), ()),
+            ("MCU1 must drive every actuator and KCMD1, and nothing else", (), (("MCU1", "FAN1", command),)),
             ("BELT_M needs a KWALK1 feed", (("KWALK1", "BELT_M", switched),), ()),
             ("KWALK1 may feed only the belt", (), (("KWALK1", "SCRP_M", switched),)),
             ("KWALK1 must depend on KEST1 and WKEY1 alone", (("WKEY1", "KWALK1", sto),), ()),
@@ -177,9 +190,23 @@ class TestSafetyWiring(unittest.TestCase):
         # D06 shares the rules but calls its belt CONV_M and its E-stop PULL1.
         assert_rejected("d06", "KEST1 must be opened by ['PULL1'] alone", drop=(("PULL1", "KEST1", sto),))
         assert_rejected("d06", "CONV_M needs a KWALK1 feed", drop=(("KWALK1", "CONV_M", switched),))
-        # D03 has neither, so its fold switch and pad open KSAFE1 and PSU1 feeds it directly.
+        assert_rejected("d06", "MCU1 must drive every actuator and KCMD1", drop=(("MCU1", "MAC_P", command),))
+
+        # D03 as it was before Wave 24, with a fold switch and no E-stop.
+        assert_rejected(
+            "d03", "a powered machine needs both", parts=("PAW1", "KEST1", "RST1"),
+            drop=(("PSU1", "KEST1", power), ("PAW1", "KEST1", sto), ("RST1", "KEST1", reset), ("KEST1", "KSAFE1", sto)),
+            add=(("PSU1", "KSAFE1", power),),
+        )
+        # Its fold switch must open KSAFE1. In the KEST1 loop it would ask for a reset after every fold.
+        assert_rejected("d03", "STOW1 must open KSAFE1", drop=(("STOW1", "KSAFE1", sto),))
+        assert_rejected("d03", "KEST1 must be opened by ['PAW1'] alone", add=(("STOW1", "KEST1", sto),))
+        assert_rejected("d03", "KEST1 must be opened by ['PAW1'] alone", drop=(("PAW1", "KEST1", sto),))
+        assert_rejected("d03", "KEST1 must be reset by RST1 alone", drop=(("RST1", "KEST1", reset),))
+        assert_rejected("d03", "PSU1 may feed only KEST1 and FAN1", add=(("PSU1", "KSAFE1", power),))
         assert_rejected("d03", "OCC1 must open KSAFE1", drop=(("OCC1", "KSAFE1", sto),))
         assert_rejected("d03", "KCMD1 must block the start of ['KSAFE1'] alone", drop=(("KCMD1", "KSAFE1", inhibit),))
+        assert_rejected("d03", "MCU1 must drive every actuator and KCMD1", drop=(("MCU1", "MIST_V", command),))
 
     def test_enforces_mcu_isolation_ungated_actuator_and_passive_links(self) -> None:
         profiles = validate_all_profiles(REPO_ROOT)
@@ -245,8 +272,8 @@ class TestSafetyWiring(unittest.TestCase):
             self.assertEqual(len(comp_texts), len(nl["components"]))
             for txt in comp_texts:
                 self.assertLessEqual(len(txt), 36, f"{mid}: component label too wide: {txt!r}")
-            pills = [
-                (
+            by_net = {
+                el.attrib["data-net"]: (
                     float(el.attrib["x"]),
                     float(el.attrib["y"]),
                     float(el.attrib["x"]) + float(el.attrib["width"]),
@@ -254,8 +281,21 @@ class TestSafetyWiring(unittest.TestCase):
                 )
                 for el in root.iter()
                 if el.tag.endswith("rect") and el.attrib.get("data-role") == "net-pill"
-            ]
+            }
+            pills = list(by_net.values())
             self.assertEqual(len(pills), len(nl["nets"]))
+            # Each label is centered on its own line, or just above it between two boxes.
+            for el in root.iter():
+                if el.tag.endswith("path") and "data-net" in el.attrib:
+                    numbers = [float(n) for n in re.findall(r"[\d.]+", el.attrib["d"])]
+                    points = list(zip(numbers[::2], numbers[1::2]))
+                    x0, y0, x1, y1 = by_net[el.attrib["data-net"]]
+                    x, y = (x0 + x1) / 2, (y0 + y1) / 2
+                    on_line = any(
+                        ay == by and min(ax, bx) - 0.1 <= x <= max(ax, bx) + 0.1 and -0.1 <= ay - y <= 15
+                        for (ax, ay), (bx, by) in zip(points, points[1:])
+                    )
+                    self.assertTrue(on_line, f"{mid}: the {el.attrib['data-net']} label is off its line")
             for i in range(len(pills)):
                 for j in range(i + 1, len(pills)):
                     a, b = pills[i], pills[j]

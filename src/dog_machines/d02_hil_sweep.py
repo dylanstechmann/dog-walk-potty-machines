@@ -5,9 +5,11 @@ from __future__ import annotations
 from typing import Any
 
 from dog_machines import hil_sweep
-from dog_machines.hil_sweep import CASES, FaultCase, Pulse
+from dog_machines.hil_sweep import FaultCase, Pulse, cases_for
 
 __all__ = ["CASES", "FaultCase", "Pulse", "main"]
+
+CASES = cases_for("d02")
 
 
 def _run_case(case_id: int, thresholds: dict[str, Any], *, replay: bool = False) -> dict[str, Any]:

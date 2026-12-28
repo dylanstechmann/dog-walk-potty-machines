@@ -80,7 +80,8 @@ def _make_passing_d03_record() -> dict:
         "CTP-01": {"sto_drop_time_ms": 14.0, "dom_act_residual_v": 0.0, "ballast_mass_kg": 5.0,
                    "restart_dwell_ms": 1004.0, "rocking_ballast_rail_zero": True, "stuck_command_rail_zero": True},
         "CTP-02": {"max_slat_gap_mm": 3.4, "nogo_4mm_probe_blocked": True, "roller_apron_probe_blocked": True},
-        "CTP-03": {"stow_interlock_drop_ms": 14.0, "damped_fold_rate_deg_s": 28.0, "unintended_drop_zero": True},
+        "CTP-03": {"stow_interlock_drop_ms": 14.0, "damped_fold_rate_deg_s": 28.0, "unintended_drop_zero": True,
+                   "rail_zero_until_reset": True},
         "CTP-04": {"thermal_cutoff_trip_c": 39.6, "splash_test_volume_ml": 510.0, "psu_bay_liquid_ingress_zero": True},
         "CTP-05": {"inward_face_velocity_mps": 0.36, "smoke_backflow_zero": True},
         "CTP-06": {"static_proof_mass_kg": 39.0, "tilt_angle_deg": 0.9, "wall_cleat_slip_zero": True},
@@ -222,7 +223,7 @@ class TestBenchIntake(unittest.TestCase):
         self.assertEqual(rep3["failed_protocols"], ["CTP-06"])
 
     def test_unwanted_restart_readings_grade_fail(self) -> None:
-        """An early, stuck-command or unreset restart fails its protocol. D03 has no E-stop to reset."""
+        """An early, stuck-command or unreset restart fails its protocol."""
         clear_deck = ("CTP-01", (("restart_dwell_ms", 999.0), ("rocking_ballast_rail_zero", False),
                                  ("stuck_command_rail_zero", False)))
         after_estop = ("CTP-03", (("rail_zero_until_reset", False),))
@@ -230,7 +231,7 @@ class TestBenchIntake(unittest.TestCase):
         for make_record, checks in (
             (_make_passing_d01_record, (clear_deck, after_estop)),
             (_make_passing_d02_record, (clear_deck, after_estop, walk_key)),
-            (_make_passing_d03_record, (clear_deck,)),
+            (_make_passing_d03_record, (clear_deck, after_estop)),
             (_make_passing_d04_record, (clear_deck, after_estop)),
         ):
             record = make_record()

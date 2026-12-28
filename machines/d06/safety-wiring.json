@@ -234,6 +234,20 @@
       "label": "Non-Safety Enable"
     },
     {
+      "net_id": "NET-D06-CMD2",
+      "from_id": "MCU1",
+      "to_id": "MAC_P",
+      "signal_type": "non_safety_cmd",
+      "label": "Non-Safety Enable"
+    },
+    {
+      "net_id": "NET-D06-CMD3",
+      "from_id": "MCU1",
+      "to_id": "UVC_H",
+      "signal_type": "non_safety_cmd",
+      "label": "Non-Safety Enable"
+    },
+    {
       "net_id": "NET-D06-SENSE",
       "from_id": "MCU1",
       "to_id": "KCMD1",

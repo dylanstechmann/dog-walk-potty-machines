@@ -30,7 +30,7 @@
 ### [ ] CTP-02: Paw/Tail Pinch & Slat-Gap Gauge Proof
 
 - **Target Criteria:** <= 3.5 mm slat gap gauge pass + covered roller apron probe clearance
-- **Verified Components:** `STOW1`, `GATE_M`
+- **Verified Components:** `PAW1`, `GATE_M`
 - **OpenSCAD Bench Rig Fixtures:** `paw_pinch_go_nogo_gauge`
 - **Calibrated Instruments:** Stepped 3.0/3.5/4.0 mm paw-pinch gauge + 12 mm probe spine (paw_pinch_go_nogo_gauge), feeler gauge set
 
@@ -42,8 +42,8 @@
 
 ### [ ] CTP-03: Mains Power-Loss Safe-Stop Proof
 
-- **Target Criteria:** Zero unintended coast/crush on AC plug pull; passive brake/seal holds
-- **Verified Components:** `PSU1`, `STRUT1`
+- **Target Criteria:** Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns and after the E-stop is released, until RST1 is pressed and let go
+- **Verified Components:** `PSU1`, `STRUT1`, `KEST1`, `RST1`
 - **OpenSCAD Bench Rig Fixtures:** `sto_drop_timer_mount`
 - **Calibrated Instruments:** Digital angle-rate gauge / smartphone IMU gyro (deg/s), GFCI switched outlet, multimeter on TB4 DOM-ACT bus
 
@@ -52,6 +52,7 @@
 | `[ ]` | `stow_interlock_drop_ms` (STOW1 positive-opening NC switch drop time on deck unlatch/lift) | `max` `25.0` | `ms` | `________` | `[ ] P / [ ] F` |
 | `[ ]` | `damped_fold_rate_deg_s` (Peak hydraulic-damped gas-strut fold-lift / lowering angular velocity) | `max` `45.0` | `deg/s` | `________` | `[ ] P / [ ] F` |
 | `[ ]` | `unintended_drop_zero` (Zero uncontrolled deck drop or crush on unlatch / mains loss) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `rail_zero_until_reset` (DOM-ACT rail stays at 0 V after the E-stop is released and after mains power returns, until RST1 is pressed and let go) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
 
 ### [ ] CTP-04: 40 C Thermal Cutoff & Splash Barrier Proof
 

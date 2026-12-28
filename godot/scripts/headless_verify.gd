@@ -486,7 +486,7 @@ func _init() -> void:
 		root.add_child(hp)
 		var shil: Dictionary = catalog.get("safety_hil", {})
 		var scs: Array = shil.get("scenarios", [])
-		_assert_true(scs.size() == 26, "catalog safety_hil must provide 26 scenarios, got %d" % scs.size())
+		_assert_true(scs.size() == 27, "catalog safety_hil must provide 27 scenarios, got %d" % scs.size())
 		for sc in scs:
 			hp.set_scenario(sc, 0.5)
 			_assert_true(hp.progress >= 0.0 and hp.progress <= 1.0, "HILConsolePanel progress in [0,1]")
@@ -904,7 +904,7 @@ func _process(_dt: float) -> bool:
 			_assert_true(tunnel._d06_shutter.visible and not tunnel._d06_supply_indicator.emission_enabled, "HIL-20 mains loss")
 			_assert_true(is_equal_approx(tunnel._d06_leaves[1].position.x, 0.048), "HIL-20 halfway closed at 80 ms")
 
-			# Wave 18 Half 2: Verify ALL 26 HIL scenarios (HIL-01..HIL-26) have valid step_keys,
+			# Wave 18 Half 2: Verify ALL 27 HIL scenarios (HIL-01..HIL-27) have valid step_keys,
 			# monotonic in-bounds semantic events, event jump buttons, and discrete edge holding.
 			for sc_i in range(_main_node._hil_scenarios.size()):
 				var sc_d: Dictionary = _main_node._hil_scenarios[sc_i]
@@ -1010,7 +1010,7 @@ func _process(_dt: float) -> bool:
 			_main_node.select_hil_scenario(6, true) # HIL-07 D05 pedal lockout
 			hud._hil_events[6].get_node("150 N full load").pressed.emit()
 			_assert_true(is_equal_approx(float(hud._hil_panel.get_interpolated_sample()["pedal_n"]), 150.0), "HIL-07 jumps to 150 N full load")
-			print("HIL-01..HIL-26 · all 26 scenarios verified with step_keys & semantic event jumps")
+			print("HIL-01..HIL-27 · all 27 scenarios verified with step_keys & semantic event jumps")
 
 			# Exit HIL Console -> resets D03 fold to 0 deg, resets D04 LOUV1 to 10 deg, restores pre-HIL machine_id ("d02"), and restores saved live cycle
 			_main_node.set_hil_console_mode(false, 0, true)
@@ -1085,12 +1085,12 @@ func _clear_fault(ctrl, fault: String, phase: String, label: String) -> void:
 
 
 ## Every KSAFE1 input that opens on D01-D04 must keep capture and wash off for a full second.
-## A trip opens KEST1 too, which waits for RST1 before that second starts. D03 has no E-stop.
+## A trip opens KEST1 too, which waits for RST1 before that second starts.
 func _verify_restart_hold(ctrl, by_id: Dictionary) -> void:
 	for mid in ["d01", "d02", "d03", "d04"]:
 		ctrl.configure_machine(by_id[mid])
 		_assert_true(is_equal_approx(ctrl.restart_dwell_s, 1.0), "%s restart_dwell_s must be 1 s" % mid)
-		_assert_true(ctrl.manual_reset == (mid != "d03"), "%s must need a reset only if it has an E-stop" % mid)
+		_assert_true(ctrl.manual_reset, "%s must need a reset after an E-stop" % mid)
 		var inputs: Array = ["occupancy_override", "paw_guard_tripped", "power_loss"]
 		if mid == "d03":
 			inputs.append("deck_stowed")
@@ -1128,19 +1128,32 @@ func _verify_restart_hold(ctrl, by_id: Dictionary) -> void:
 	_assert_true(ctrl.gate_open, "auto cycle captures after 1 s clear")
 	ctrl.set_auto_cycle(false)
 
-	# D03 has no KEST1, so clearing a trip lets it run again. It must still wait to be asked.
+	# Folding the D03 deck opens KSAFE1 alone, so it needs no reset. It ends the cycle, so lowering the deck starts nothing.
 	ctrl.configure_machine(by_id["d03"])
-	for fault in TRIPS:
-		ctrl.request_phase("IDLE")
+	for phase in ["WALK", "WASTE_CAPTURE", "WASH_AND_DRY"]:
 		ctrl.set_auto_cycle(true)
-		ctrl.set_fault(fault, true)
-		ctrl.set_fault(fault, false)
+		ctrl.request_phase(phase)
+		ctrl.step(1.0)
+		_assert_true(ctrl.auto_cycle and _runs(ctrl), "d03 %s runs before the fold" % phase)
+		ctrl.set_fault("deck_stowed", true)
+		_assert_true(ctrl.relay_summary() == "KEST1 closed | KSAFE1 open" and not (_runs(ctrl) or ctrl.reset_needed), "d03 folding in %s opens KSAFE1 alone" % phase)
+		ctrl.set_auto_cycle(true)
+		ctrl.request_phase(phase)
+		_assert_true(not (_runs(ctrl) or ctrl.auto_cycle), "d03 must refuse %s while folded" % phase)
+		ctrl.set_fault("deck_stowed", false)
 		ctrl.step(30.0)
-		_assert_true(ctrl.phase == "IDLE" and not (_runs(ctrl) or ctrl.auto_cycle), "d03 must not start by itself after %s" % fault)
+		_assert_true(ctrl.phase == "IDLE" and not (_runs(ctrl) or ctrl.auto_cycle), "d03 must not start by itself after a fold in %s" % phase)
+
+	# A trip while it is folded still needs the reset, and lowering the deck afterward starts nothing.
+	for fault in TRIPS:
+		ctrl.set_fault("deck_stowed", true)
 		ctrl.set_fault(fault, true)
 		ctrl.set_auto_cycle(true)
 		_assert_true(not ctrl.auto_cycle, "d03 must refuse Auto Cycle during %s" % fault)
-		ctrl.set_fault(fault, false)
+		_clear_fault(ctrl, fault, "WASH_AND_DRY", "d03 folded, after %s" % fault)
+		ctrl.set_fault("deck_stowed", false)
+		ctrl.step(30.0)
+		_assert_true(ctrl.phase == "IDLE" and not (_runs(ctrl) or ctrl.auto_cycle), "d03 must not start by itself after %s" % fault)
 
 	# D05 has no relay, so nothing holds it.
 	ctrl.configure_machine(by_id["d05"])
@@ -1245,7 +1258,7 @@ func _verify_relay_sequences(ctrl, by_id: Dictionary) -> void:
 		ctrl.auto_cycle = false
 		ctrl.phase = "IDLE"
 		ctrl.configure_machine(by_id[mid])
-		var has_estop: bool = mid in ["d01", "d02", "d04", "d06"]
+		var has_estop: bool = mid != "d05"
 		var has_key: bool = mid in ["d02", "d06"]
 		var tripped := false  # KEST1 is open
 		var tunnel_reset := false  # D06 only
@@ -1287,7 +1300,8 @@ func _verify_relay_sequences(ctrl, by_id: Dictionary) -> void:
 			if tripped or not clear:
 				tunnel_reset = false
 			var key_out: bool = has_key and ctrl.phase == "WALK" and ctrl.faults["walk_key_out"]
-			if stopped or tripped or key_out or (mid == "d06" and ctrl.phase in ["WASTE_CAPTURE", "WASH_AND_DRY"] and not tunnel_reset):
+			var folded: bool = mid == "d03" and ctrl.faults["deck_stowed"]
+			if stopped or tripped or key_out or folded or (mid == "d06" and ctrl.phase in ["WASTE_CAPTURE", "WASH_AND_DRY"] and not tunnel_reset):
 				may_run = false
 
 			var actuators: bool = ctrl.gate_open or ctrl.scraper_active or ctrl.wash_active
@@ -1297,6 +1311,7 @@ func _verify_relay_sequences(ctrl, by_id: Dictionary) -> void:
 				"the walking belt ran without KWALK1": has_key and ctrl.phase == "WALK" and ctrl.belt_speed_mps > 0.0 and not ctrl.kwalk1_closed,
 				"KSAFE1 and KWALK1 closed together": ctrl.ksafe1_closed and ctrl.kwalk1_closed,
 				"it ran with KEST1 open": tripped and _runs(ctrl),
+				"it ran with the deck folded": folded and (_runs(ctrl) or ctrl.ksafe1_closed),
 				"a load relay stayed closed after a trip": (stopped or tripped) and (ctrl.ksafe1_closed or ctrl.kwalk1_closed),
 				"it started without a new request": _runs(ctrl) and not may_run,
 				"D06 ran before RST1 with the tunnel clear": mid == "d06" and actuators and not tunnel_reset,
@@ -1366,6 +1381,22 @@ func _verify_reset_controls() -> void:
 	_assert_true(hud._interlock_banner.text.begins_with("READY") and not _runs(cycle), "panel waits for a new start, got '%s'" % hud._interlock_banner.text)
 	hud._phase_buttons["WALK"].pressed.emit()
 	_assert_true(cycle.belt_speed_mps > 0.0, "a new request walks again")
+
+	# D03 asks for the reset too. Folding its deck switches Auto Cycle off, and lowering it leaves the panel idle.
+	_main_node._switch_to_single_machine("d03", true)
+	hud._phase_buttons["IDLE"].pressed.emit()
+	hud._fault_checks["paw_guard_tripped"].toggled.emit(true)
+	hud._fault_checks["paw_guard_tripped"].toggled.emit(false)
+	_assert_true(hud._interlock_banner.text.begins_with("RESET NEEDED") and hud._reset_btn.visible, "the D03 panel asks for the reset")
+	_assert_true(hud._telemetry_label.text.contains("KEST1 open | KSAFE1 open"), "panel lists both D03 relays as open, got '%s'" % hud._telemetry_label.text)
+	hud._reset_btn.pressed.emit()
+	hud._auto_btn.toggled.emit(true)
+	_assert_true(hud._auto_btn.button_pressed and not hud._reset_btn.visible, "D03 starts again after the reset")
+	hud._fold_deck_btn.toggled.emit(true)
+	_assert_true(hud._interlock_banner.text.contains("STOW1") and not (hud._auto_btn.button_pressed or hud._reset_btn.visible), "folding ends Auto Cycle and asks for no reset")
+	hud._fold_deck_btn.toggled.emit(false)
+	_main_node._process(5.0)
+	_assert_true(cycle.phase == "IDLE" and not _runs(cycle) and hud._interlock_banner.text.begins_with("Interlocks: NOMINAL"), "lowering the D03 deck starts nothing, got '%s'" % hud._interlock_banner.text)
 
 	# D06 stops its auto cycle as the dog leaves. The S key resets it, and Auto Cycle carries on from there.
 	_main_node._switch_to_single_machine("d06", true)

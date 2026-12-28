@@ -6,6 +6,7 @@ import copy
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from unittest.mock import patch
 
 from dog_machines.safety_hil import (
     EXPECTED_HIL_SCENARIO_IDS,
@@ -13,6 +14,9 @@ from dog_machines.safety_hil import (
     D02PlantSim,
     D03PlantSim,
     D04PlantSim,
+    _load_hil_thresholds,
+    _run_hil_25_estop_release,
+    _run_hil_27_d03_estop_release,
     _svg_polyline_points,
     render_d01_hil_timing_svg,
     render_d03_hil_timing_svg,
@@ -24,6 +28,7 @@ from dog_machines.safety_hil import (
     validate_hil_report,
     validate_tracked_hil_report,
 )
+from dog_machines.safety_relay import SafetyRelay
 from dog_machines.safety_wiring import RESTART_DWELL_MS
 from dog_machines.schemas import SAFETY_HIL_SCHEMA, SchemaValidationError
 
@@ -80,9 +85,9 @@ class TestSafetyHil(unittest.TestCase):
         self.assertEqual(report["schema"], SAFETY_HIL_SCHEMA)
         self.assertEqual(report["hardware_status"], "unmeasured")
         self.assertEqual(report["bench_measurements"], [])
-        self.assertEqual(report["scenario_count"], 26)
-        self.assertEqual(report["passed_count"], 26)
-        self.assertEqual(report["overall_simulation_verdict"], "ALL_26_SIMULATED_PASS")
+        self.assertEqual(report["scenario_count"], 27)
+        self.assertEqual(report["passed_count"], 27)
+        self.assertEqual(report["overall_simulation_verdict"], "ALL_27_SIMULATED_PASS")
         self.assertEqual(tuple(s["scenario_id"] for s in report["scenarios"]), EXPECTED_HIL_SCENARIO_IDS)
 
         # Every HIL scenario must provide >= 8 waveform trace_samples for Godot HIL Console
@@ -112,7 +117,9 @@ class TestSafetyHil(unittest.TestCase):
         self.assertTrue(d03_svg_path.exists())
         d03_svg_txt = d03_svg_path.read_text(encoding="utf-8")
         d03_panel_cnt = _check_svg_no_overlap(d03_svg_txt)
-        self.assertEqual(d03_panel_cnt, 3)
+        self.assertEqual(d03_panel_cnt, 4)
+        self.assertIn("HIL-27: E-Stop Released, Then Reset", d03_svg_txt)
+        self.assertIn(">Command sticks on</text>", d03_svg_txt)
         self.assertEqual(d03_svg_txt, render_d03_hil_timing_svg(report))
 
         d04_svg_path = REPO_ROOT / report["d04_timing_svg_path"]
@@ -213,10 +220,11 @@ class TestSafetyHil(unittest.TestCase):
         self.assertLessEqual(m17["thermal_cutoff_trip_c"], 40.0)
         self.assertEqual(m17["post_trip_wash_power_w"], 0.0)
 
-        # E-stop and walk key runs with a command stuck on. Both recover once it goes off.
-        m25 = by_id["HIL-25"]["measured_sim_metrics"]
-        self.assertEqual(m25, {"sto_drop_time_ms": 14.0, "max_dom_act_v_after_release": 0.0,
-                               "max_dom_act_v_after_reset": 0.0, "recovers_when_command_off": True})
+        # E-stop and walk key runs with a command stuck on. All recover once it goes off.
+        for sid in ("HIL-25", "HIL-27"):
+            self.assertEqual(by_id[sid]["measured_sim_metrics"],
+                             {"sto_drop_time_ms": 14.0, "max_dom_act_v_after_release": 0.0,
+                              "max_dom_act_v_after_reset": 0.0, "recovers_when_command_off": True})
         m26 = by_id["HIL-26"]["measured_sim_metrics"]
         self.assertEqual(m26["sto_drop_time_ms"], 14.0)
         self.assertLessEqual(m26["walk_key_stopping_distance_mm"], 251.4)
@@ -238,7 +246,7 @@ class TestSafetyHil(unittest.TestCase):
         for plant_type, estop, command in (
             (D01PlantSim, "paw1_tripped", "mcu_force_gate_cmd"),
             (D02PlantSim, "paw1_tripped", "mcu_force_belt_cmd"),
-            (D03PlantSim, None, "mcu_force_gate_cmd"),
+            (D03PlantSim, "paw1_tripped", "mcu_force_gate_cmd"),
             (D04PlantSim, "port1_tripped", "mcu_force_gate_cmd"),
         ):
             with self.subTest(plant=plant_type.__name__):
@@ -248,9 +256,6 @@ class TestSafetyHil(unittest.TestCase):
                 # The dog leaves with the command stuck on. Time alone must not restart it.
                 self.assertEqual(self.run_plant(plant, 5000, dog_mass_kg=0.0), 0.0)
                 self.assertEqual(self.run_plant(plant, 1, **{command: False}), 24.0)
-                if estop is None:
-                    self.assertIsNone(plant.kest1)
-                    continue
 
                 self.run_plant(plant, 20, **{estop: True})
                 # Released with the command off, for five times the hold, and then with RST1 held down.
@@ -272,6 +277,27 @@ class TestSafetyHil(unittest.TestCase):
                 plant = plant_type()
                 self.run_plant(plant, 10, ac_mains_ok=False)
                 self.assertEqual(self.run_plant(plant, 5000, ac_mains_ok=True), 0.0)
+
+    def test_hil_27_shows_a_relay_that_closes_without_its_reset(self) -> None:
+        """HIL-25 keeps its command on, so KCMD1 hides a KEST1 that closes as the E-stop is released."""
+        thresholds = _load_hil_thresholds(REPO_ROOT)
+        relay_step = SafetyRelay.step
+
+        def restarts_by_itself(this: SafetyRelay, *channels: bool, **inputs: bool) -> None:
+            relay_step(this, *channels, **{**inputs, "start": True} if this.start_delay_ms == 0 else inputs)
+
+        def ignores_commands(this: SafetyRelay, *channels: bool, **inputs: bool) -> None:
+            relay_step(this, *channels, **{**inputs, "start": True} if this.start_delay_ms else inputs)
+
+        for step, hil_25_v, hil_27_v in (
+            (relay_step, (0.0, 0.0), (0.0, 0.0)), (restarts_by_itself, (0.0, 0.0), (24.0, 24.0)), (ignores_commands, (0.0, 24.0), (0.0, 24.0)),
+        ):
+            for run, volts in ((_run_hil_25_estop_release, hil_25_v), (_run_hil_27_d03_estop_release, hil_27_v)):
+                with self.subTest(run=run.__name__, step=step.__name__), patch.object(SafetyRelay, "step", step):
+                    result = run(thresholds)
+                    metrics = result["measured_sim_metrics"]
+                    self.assertEqual((metrics["max_dom_act_v_after_release"], metrics["max_dom_act_v_after_reset"]), volts)
+                    self.assertEqual(result["passed"], volts == (0.0, 0.0))
 
     def test_d02_walk_key_picks_the_belt_or_the_wash(self) -> None:
         plant = D02PlantSim.walking(mcu_force_wash_cmd=True)
@@ -364,6 +390,15 @@ class TestSafetyHil(unittest.TestCase):
         self.assertGreater(peak_rate, 5.0)
         self.assertLessEqual(peak_rate, 45.0)
 
+        # A reset with the deck up closes KEST1 and nothing else. The rail returns a full hold after the deck locks down.
+        plant = D03PlantSim()
+        self.run_plant(plant, 20, paw1_tripped=True, deck_unlatched=True)
+        self.run_plant(plant, 20, paw1_tripped=False, rst1_pressed=True)
+        self.assertEqual(self.run_plant(plant, 5000, rst1_pressed=False), 0.0)
+        self.assertEqual((plant.kest1.closed, plant.ksafe1.closed), (True, False))
+        self.assertEqual(self.run_plant(plant, RESTART_DWELL_MS - 1, deck_unlatched=False), 0.0)
+        self.assertEqual(self.run_plant(plant, 1), 24.0)
+
     def test_d02_plant_enforces_mcu_isolation_cross_fault_and_thermistor_control(self) -> None:
         # Review Important #3: active MCU thermistor regulates rinse heater <= 36.5 C without tripping TFUSE1;
         # freezing MCU thermistor causes runaway that mechanical TFUSE1 snaps open <= 40.0 C
@@ -444,11 +479,16 @@ class TestSafetyHil(unittest.TestCase):
             lambda d: d["scenarios"][22]["measured_sim_metrics"].__setitem__("stuck_command_max_conv_v", 48),
             lambda d: d["scenarios"][22]["measured_sim_metrics"].__setitem__("new_command_conv_v", 0),
             lambda d: d["scenarios"][23]["trace_samples"][-1].__setitem__("conv_v", 48),
-            # D02 E-stop and walk key runs:
-            lambda d: d["scenarios"][24]["measured_sim_metrics"].__setitem__("sto_drop_time_ms", 26.0),
-            lambda d: d["scenarios"][24]["measured_sim_metrics"].__setitem__("max_dom_act_v_after_release", 24.0),
-            lambda d: d["scenarios"][24]["measured_sim_metrics"].__setitem__("max_dom_act_v_after_reset", 24.0),
-            lambda d: d["scenarios"][24]["measured_sim_metrics"].__setitem__("recovers_when_command_off", False),
+            # D02 and D03 E-stop runs, then the walk key run:
+            *(
+                lambda d, run=run, key=key, value=value: d["scenarios"][run]["measured_sim_metrics"].__setitem__(key, value)
+                for run in (24, 26)
+                for key, value in (
+                    ("sto_drop_time_ms", 26.0), ("max_dom_act_v_after_release", 24.0),
+                    ("max_dom_act_v_after_reset", 24.0), ("recovers_when_command_off", False),
+                )
+            ),
+            lambda d: d["scenarios"][26].__setitem__("machine_id", "d02"),
             lambda d: d["scenarios"][25]["measured_sim_metrics"].__setitem__("sto_drop_time_ms", 26.0),
             lambda d: d["scenarios"][25]["measured_sim_metrics"].__setitem__("walk_key_stopping_distance_mm", 251.5),
             lambda d: d["scenarios"][25]["measured_sim_metrics"].__setitem__("max_belt_v_while_command_stuck", 24.0),
@@ -485,7 +525,7 @@ class TestSafetyHil(unittest.TestCase):
         self.assertEqual(pts_step, ["0.0,0.0", "100.0,0.0", "100.0,100.0"])
         self.assertEqual(pts_lin, ["0.0,0.0", "100.0,100.0"])
 
-        # 2. All 26 scenarios have strictly increasing timestamps (zero duplicate t_ms / t_s samples)
+        # 2. All 27 scenarios have strictly increasing timestamps (zero duplicate t_ms / t_s samples)
         report = run_all_hil_scenarios(REPO_ROOT)
         by_id = {s["scenario_id"]: s for s in report["scenarios"]}
         for sid, sc in by_id.items():
@@ -516,6 +556,10 @@ class TestSafetyHil(unittest.TestCase):
             ("HIL-26", "t_ms", "belt_v", 32.0, 24.0, 33.0, 0.0),
             ("HIL-26", "t_ms", "walk_key", 1399.0, 0.0, 1400.0, 1.0),
             ("HIL-26", "t_ms", "belt_v", 1699.0, 0.0, 1700.0, 24.0),
+            ("HIL-27", "t_ms", "dom_act_v", 32.0, 24.0, 33.0, 0.0),
+            ("HIL-27", "t_ms", "command", 1449.0, 0.0, 1450.0, 1.0),
+            ("HIL-27", "t_ms", "rst1", 1499.0, 1.0, 1500.0, 0.0),
+            ("HIL-27", "t_ms", "dom_act_v", 2699.0, 0.0, 2700.0, 24.0),
         ]
         for sid, xk, yk, t_pre, v_pre, t_post, v_post in expected_edges:
             with self.subTest(edge=f"{sid}:{yk}"):

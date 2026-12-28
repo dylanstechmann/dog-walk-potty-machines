@@ -459,7 +459,7 @@
         "cad_revision": "rev_c",
         "power_architecture": "120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 10 A (240 W) SELV + E-Stop Relay With Manual Reset (KEST1 + RST1) + Dual-Channel OCC1 Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1 + Passive SPR_BRK",
         "mains_safety_warning": "QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and must be reviewed and tested by a qualified person before energization. All walking-deck and rear-dock circuits operate strictly at <= 24 V DC SELV.",
-        "electrical_wire_count": 35,
+        "electrical_wire_count": 36,
         "mechanical_linkage_count": 4,
         "stage_count": 7,
         "pre_power_safety_gates": [
@@ -474,7 +474,7 @@
             "gate_id": "PPG-D01-02",
             "title": "MCU1 Complete Hardware Isolation from KSAFE1 & TB3",
             "instrument": "Multimeter continuity across MCU1 pins to TB3:1..14 and the KEST1 and KSAFE1 terminals",
-            "check_procedure": "Verify MCU1 connects ONLY to TB2:7..8 (5 V LPS buck), TB2:9 (optocoupled GATE_M enable) and TB2:10..11 (KCMD1 coil) with zero continuity to TB3, KEST1 or KSAFE1.",
+            "check_procedure": "Verify MCU1 connects ONLY to TB2:7..8 (5 V LPS buck), TB2:9 and 15 (optocoupled GATE_M and WASH_V enables) and TB2:10..11 (KCMD1 coil) with zero continuity to TB3, KEST1 or KSAFE1.",
             "pass_criterion": "Zero electrical path from non-safety MCU1 to a safety relay supply, input or start loop."
           },
           {
@@ -760,7 +760,7 @@
           {
             "stage_num": 6,
             "stage_id": "STG-D01-06",
-            "title": "IP54 DIN Rail Enclosure (TB1-TB4), 240 W SELV PSU & 35-Wire Harness",
+            "title": "IP54 DIN Rail Enclosure (TB1-TB4), 240 W SELV PSU & 36-Wire Harness",
             "active_parts": [
               "frame",
               "potty_gate",
@@ -782,7 +782,7 @@
             "tolerance_checks": [],
             "instructions": [
               "Mount rear IP54 electrical enclosure above the rear dock splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), IEC Class II 24 V 10 A PSU, KEST1, KSAFE1 and KCMD1. Mount RST1 where the whole deck is in view.",
-              "Terminate all 35 UL 1015/2464 wires (W-D01-01..W-D01-35) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7..11) and TFUSE1 isolated across TB4:3/4.",
+              "Terminate all 36 UL 1015/2464 wires (W-D01-01..W-D01-36) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7..11 and 15) and TFUSE1 isolated across TB4:3/4.",
               "Verify zero jumper bridge between TB4:3 (pre-TFUSE1) and TB4:4 (post-TFUSE1 -> WASH_V)."
             ]
           },
@@ -1206,7 +1206,7 @@
         "cad_revision": "rev_c",
         "power_architecture": "120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 12 A (288 W) SELV + E-Stop Relay With Manual Reset (KEST1 + RST1) + Dual-Channel Hardware STO (KSAFE1) + Walk-Mode Belt Relay (KWALK1 + WKEY1) + 40 C Mechanical TFUSE1",
         "mains_safety_warning": "QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and must be reviewed and tested by a qualified person before energization. All deck/sump circuits operate strictly at <= 24 V DC SELV.",
-        "electrical_wire_count": 49,
+        "electrical_wire_count": 51,
         "mechanical_linkage_count": 1,
         "stage_count": 8,
         "pre_power_safety_gates": [
@@ -1221,7 +1221,7 @@
             "gate_id": "PPG-D02-02",
             "title": "MCU1 Isolation From Every Safety Relay",
             "instrument": "Multimeter continuity + visual wire-tag trace",
-            "check_procedure": "Verify zero continuity between the MCU1 terminals (TB2:7..11, W-D02-22..26) and every KEST1, KSAFE1 and KWALK1 terminal, including Y1 and Y2.",
+            "check_procedure": "Verify zero continuity between the MCU1 terminals (TB2:7..11, 18 and 19) and every KEST1, KSAFE1 and KWALK1 terminal, including Y1 and Y2.",
             "pass_criterion": "Open circuit (> 1 MOhm); MCU1 has zero electrical path to energize or bypass a safety relay."
           },
           {
@@ -1534,7 +1534,7 @@
           {
             "stage_num": 7,
             "stage_id": "STG-D02-07",
-            "title": "Point-to-Point Harness Termination (W-D02-01..W-D02-49) & Ferrule Tug Test",
+            "title": "Point-to-Point Harness Termination (W-D02-01..W-D02-51) & Ferrule Tug Test",
             "active_parts": [
               "belt",
               "potty_gate",
@@ -1555,9 +1555,9 @@
             "fastener_joints": [],
             "tolerance_checks": [],
             "instructions": [
-              "Crimp color-coded UL 1015/2464 wires W-D02-01 through W-D02-49 with properly sized bootlace ferrules (high-temp PTFE ferrules on W-D02-19..21) and perform a firm 20 N tug check on every terminal.",
-              "Wire the dual-channel loops of KSAFE1 (OCC1->KEST1->WKEY1 NC), KEST1 (PAW1) and KWALK1 (WKEY1 NO) through TB3:1..22, separated from 120 V AC mains (TB1) and 5 V LPS logic (TB2:7..11).",
-              "Verify TB4:5 (W-D02-19 -> TFUSE1:IN) and TB4:6 (TFUSE1:OUT -> W-D02-20 -> WASH_V) have ZERO bridge jumper, and confirm MCU1 connects exclusively via TB2:7..11 (zero access to TB3 or a safety relay)."
+              "Crimp color-coded UL 1015/2464 wires W-D02-01 through W-D02-51 with properly sized bootlace ferrules (high-temp PTFE ferrules on W-D02-19..21) and perform a firm 20 N tug check on every terminal.",
+              "Wire the dual-channel loops of KSAFE1 (OCC1->KEST1->WKEY1 NC), KEST1 (PAW1) and KWALK1 (WKEY1 NO) through TB3:1..22, separated from 120 V AC mains (TB1) and 5 V LPS logic (TB2:7..11, 18 and 19).",
+              "Verify TB4:5 (W-D02-19 -> TFUSE1:IN) and TB4:6 (TFUSE1:OUT -> W-D02-20 -> WASH_V) have ZERO bridge jumper, and confirm MCU1 connects exclusively via TB2:7..11, 18 and 19 (zero access to TB3 or a safety relay)."
             ]
           },
           {
@@ -1747,7 +1747,7 @@
         "hardware_status": "unmeasured"
       },
       "restart_dwell_s": 1.0,
-      "manual_reset": false,
+      "manual_reset": true,
       "clear_deck_reset": false,
       "walk_key": false,
       "part_inspector": {
@@ -1971,7 +1971,7 @@
             "d03_telescoping_splash_wing.dxf (polycarbonate_6mm, 6 mm)"
           ],
           "safety_domain": "DOM-STO",
-          "sto_chain_note": "Splash guard + fold-away frame paired with STOW1 deck fold-stow NC hardware interlock switch (unmeasured)",
+          "sto_chain_note": "Splash guard + fold-away frame paired with STOW1 deck fold switch, which opens KSAFE1, and PAW1 roller-apron switch & E-stop, which opens KEST1 until RST1 is pressed and let go (unmeasured)",
           "ctp_protocols": [
             "CTP-02",
             "CTP-04"
@@ -1995,9 +1995,9 @@
       },
       "build_guide": {
         "cad_revision": "rev_c",
-        "power_architecture": "120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 8 A (192 W) SELV + Dual-Channel OCC1/STOW1 Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1",
+        "power_architecture": "120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 8 A (192 W) SELV + E-Stop Relay With Manual Reset (KEST1 + RST1) + Dual-Channel OCC1/STOW1 Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1",
         "mains_safety_warning": "QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and wall-stud French-cleat anchors carry structural load\u2014both require qualified review before energization or loading. All deck/dock circuits run strictly at <= 24 V DC SELV.",
-        "electrical_wire_count": 26,
+        "electrical_wire_count": 38,
         "mechanical_linkage_count": 4,
         "stage_count": 7,
         "pre_power_safety_gates": [
@@ -2017,10 +2017,10 @@
           },
           {
             "gate_id": "PPG-D03-03",
-            "title": "Dual-Channel OCC1 + STOW1 Series STO Continuity & Unlatch Break Check",
-            "instrument": "Multimeter continuity across TB3:1-3 (Ch1) and TB3:4-6 (Ch2)",
-            "check_procedure": "Verify < 1 Ohm closed when unloaded & floor-latched; verify OL (open) on BOTH channels when 5.0 kg ballast sits on deck OR deck lifts 10 mm.",
-            "pass_criterion": "Both Ch1 & Ch2 open independently on OCC1 load and STOW1 lift; zero wire continuity to MCU1."
+            "title": "Dual-Channel OCC1, PAW1 and STOW1 Open-on-Trip Check",
+            "instrument": "Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, for PAW1 at TB3:9-10 and TB3:11-12, and for STOW1 at TB3:15 to 3 and TB3:16 to 6",
+            "check_procedure": "Confirm < 1.0 Ohm at each pair with the deck unloaded and floor-latched. Then place 5.0 kg ballast on the deck (OCC1), trigger the apron and the E-stop (PAW1), and lift the deck 10 mm (STOW1), one at a time.",
+            "pass_criterion": "Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm); zero wire continuity to MCU1."
           },
           {
             "gate_id": "PPG-D03-04",
@@ -2038,10 +2038,10 @@
           },
           {
             "gate_id": "PPG-D03-06",
-            "title": "Command-Block Contact (Power OFF)",
+            "title": "Reset Button & Command-Block Contacts (Power OFF)",
             "instrument": "Multimeter continuity at TB2 and TB3",
-            "check_procedure": "Read the KCMD1 contacts at TB3:7-8, then its coil at TB2:10-11 against TB3.",
-            "pass_criterion": "The KCMD1 contacts are closed (< 1.0 Ohm) and isolated from the coil (> 1 MOhm)."
+            "check_procedure": "Press RST1 and let it go while reading TB3:13-14. Read the KCMD1 contacts at TB3:7-8, then its coil at TB2:10-11 against TB3.",
+            "pass_criterion": "RST1 conducts only while pressed. The KCMD1 contacts are closed (< 1.0 Ohm) and isolated from the coil (> 1 MOhm)."
           }
         ],
         "stages": [
@@ -2297,7 +2297,7 @@
           {
             "stage_num": 6,
             "stage_id": "STG-D03-06",
-            "title": "Upper Cabinet IP54 DIN Rail (TB1-TB4), 192 W SELV PSU & 26-Wire Harness",
+            "title": "Upper Cabinet IP54 DIN Rail (TB1-TB4), 192 W SELV PSU & 38-Wire Harness",
             "active_parts": [
               "frame",
               "potty_gate",
@@ -2318,9 +2318,10 @@
             "fastener_joints": [],
             "tolerance_checks": [],
             "instructions": [
-              "Mount IP54 electrical sub-bay in upper wall cabinet above the mist-rinse splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), 192 W IEC Class II PSU, KSAFE1 and KCMD1.",
-              "Terminate all 26 UL 1015/2464 wires (W-D03-01..W-D03-26) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7..11) and TFUSE1 isolated across TB4:3/4.",
-              "Route hinge STOW1 flex loop (W-D03-10/13) with generous bend radius (> 8x cable OD) clear of the \u00d812 mm pivot shaft pinch zone."
+              "Mount IP54 electrical sub-bay in upper wall cabinet above the mist-rinse splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), 192 W IEC Class II PSU, KEST1, KSAFE1 and KCMD1.",
+              "Mount the PAW1 E-stop button on the outside of a cabinet side panel, clear of the folded deck, and RST1 where the whole deck is in view.",
+              "Terminate all 38 UL 1015/2464 wires (W-D03-01..W-D03-38) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7..11 and 15) and TFUSE1 isolated across TB4:3/4.",
+              "Route the four STOW1 hinge wires (W-D03-11, 14, 36 and 37) with generous bend radius (> 8x cable OD) clear of the \u00d812 mm pivot shaft pinch zone."
             ]
           },
           {
@@ -2351,7 +2352,7 @@
             "tolerance_checks": [],
             "instructions": [
               "With AC cord unplugged, pass all 6 Pre-Power Safety Gates (PPG-D03-01 through PPG-D03-06) including 16 in wall-stud anchor verification.",
-              "Energize via GFCI outlet only after qualified owner review; verify 24.0 V on TB2 and 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR deck unlatches.",
+              "Energize via GFCI outlet only after qualified owner review; verify 24.0 V on TB2:1 and 0.0 V on TB4 until RST1 is pressed and let go, then 0.0 V on TB4 whenever 5.0 kg ballast sits on deck, PAW1/E-stop trips OR the deck unlatches.",
               "Execute unmanned CTP-01 through CTP-06 using docs/D03_SHOP_CHECKLIST.md (strictly <= 26 kg small/medium envelope, 39.0 kg proof load, zero live dogs)."
             ]
           }
@@ -2751,7 +2752,7 @@
         "cad_revision": "rev_c",
         "power_architecture": "120 V AC GFCI -> 6 A fuse -> IEC Class II 24 V DC 12 A (288 W) SELV + E-Stop Relay With Manual Reset (KEST1 + RST1) + Dual-Channel OCC1 Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1 + Fail-Open Rooftop LOUV1 (Tier B)",
         "mains_safety_warning": "QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and must be reviewed and tested by a qualified person before energization. All booth deck and wash circuits operate strictly at <= 24 V DC SELV.",
-        "electrical_wire_count": 35,
+        "electrical_wire_count": 36,
         "mechanical_linkage_count": 4,
         "stage_count": 7,
         "pre_power_safety_gates": [
@@ -2766,7 +2767,7 @@
             "gate_id": "PPG-D04-02",
             "title": "MCU1 Complete Hardware Isolation from KSAFE1 & TB3",
             "instrument": "Multimeter continuity across MCU1 pins to TB3:1..14 and the KEST1 and KSAFE1 terminals",
-            "check_procedure": "Verify MCU1 connects ONLY to TB2:7..8 (5 V LPS buck), TB2:9 (optocoupled GATE_M enable) and TB2:10..11 (KCMD1 coil) with zero continuity to TB3, KEST1 or KSAFE1.",
+            "check_procedure": "Verify MCU1 connects ONLY to TB2:7..8 (5 V LPS buck), TB2:9 and 15 (optocoupled GATE_M and WASH_V enables) and TB2:10..11 (KCMD1 coil) with zero continuity to TB3, KEST1 or KSAFE1.",
             "pass_criterion": "Zero electrical path from non-safety MCU1 to a safety relay supply, input or start loop."
           },
           {
@@ -3050,7 +3051,7 @@
           {
             "stage_num": 6,
             "stage_id": "STG-D04-06",
-            "title": "IP54 Plinth DIN Rail Enclosure (TB1-TB4), 288 W SELV PSU & 35-Wire Harness",
+            "title": "IP54 Plinth DIN Rail Enclosure (TB1-TB4), 288 W SELV PSU & 36-Wire Harness",
             "active_parts": [
               "frame",
               "potty_gate",
@@ -3072,7 +3073,7 @@
             "tolerance_checks": [],
             "instructions": [
               "Mount rear IP54 plinth enclosure above the splash drain line with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), IEC Class II 24 V 12 A (288 W) PSU, KEST1, KSAFE1 and KCMD1. Mount RST1 where the whole deck is in view.",
-              "Terminate all 35 UL 1015/2464 wires (W-D04-01..W-D04-35) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7..11) and TFUSE1 isolated across TB4:3/4.",
+              "Terminate all 36 UL 1015/2464 wires (W-D04-01..W-D04-36) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7..11 and 15) and TFUSE1 isolated across TB4:3/4.",
               "Verify zero jumper bridge between TB4:3 (pre-TFUSE1) and TB4:4 (post-TFUSE1 -> WASH_V)."
             ]
           },
@@ -9368,6 +9369,12 @@
                 "kind": "bool_true",
                 "limit": true,
                 "unit": "bool"
+              },
+              {
+                "metric_id": "rail_zero_until_reset",
+                "kind": "bool_true",
+                "limit": true,
+                "unit": "bool"
               }
             ]
           },
@@ -9424,7 +9431,7 @@
         },
         "d01_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns and after the E-stop is released, until RST1 is pressed and let go",
         "d02_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns and after the E-stop is released, until RST1 is pressed and let go; pulling the walk key stops the belt",
-        "d03_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
+        "d03_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns and after the E-stop is released, until RST1 is pressed and let go",
         "d04_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns and after the E-stop is released, until RST1 is pressed and let go",
         "d05_criteria": "Rotary drum returns flush against EPDM gasket in <= 0.5 s on pedal release"
       },
@@ -10479,9 +10486,9 @@
   },
   "safety_hil": {
     "tick_resolution_ms": 1,
-    "scenario_count": 26,
-    "passed_count": 26,
-    "overall_simulation_verdict": "ALL_26_SIMULATED_PASS",
+    "scenario_count": 27,
+    "passed_count": 27,
+    "overall_simulation_verdict": "ALL_27_SIMULATED_PASS",
     "hardware_status": "unmeasured",
     "scenarios": [
       {
@@ -20289,6 +20296,344 @@
           "Belt stopped": 262.0,
           "Key back in": 1400.0,
           "Command off": 1700.0
+        }
+      },
+      {
+        "scenario_id": "HIL-27",
+        "machine_id": "d03",
+        "fmea_ref": "FMEA-D03-07",
+        "ctp_ref": "CTP-03",
+        "title": "E-Stop Released With Every Command Off, Then Reset With One Stuck On",
+        "short_title": "E-stop release and reset",
+        "fault_injected": "PAW1 trips at t=20 ms and is released at 300 ms with every command off. The mist command sticks on at 1450 ms, just before RST1 is let go at 1500 ms",
+        "expected_safe_behavior": "KEST1 alone holds the rail at 0 V until the reset. KCMD1 then keeps KSAFE1 open until the command goes off",
+        "measured_sim_metrics": {
+          "sto_drop_time_ms": 14.0,
+          "max_dom_act_v_after_release": 0.0,
+          "max_dom_act_v_after_reset": 0.0,
+          "recovers_when_command_off": true
+        },
+        "passed": true,
+        "hardware_status": "unmeasured",
+        "highlight_parts": [
+          "safety_guard",
+          "wash_bar",
+          "potty_gate"
+        ],
+        "fault_onset_x": 20.0,
+        "trace_x_key": "t_ms",
+        "trace_x_unit": "ms",
+        "trace_channels": [
+          {
+            "key": "dom_act_v",
+            "label": "DOM-ACT Bus",
+            "unit": "V",
+            "min_val": 0.0,
+            "max_val": 26.0,
+            "limit_val": 0.5,
+            "limit_label": "0.5 V Safe Cut",
+            "color_hex": "#38bdf8",
+            "step": true
+          },
+          {
+            "key": "command",
+            "label": "Mist Command",
+            "unit": "",
+            "min_val": 0.0,
+            "max_val": 1.1,
+            "limit_val": 0.0,
+            "limit_label": "",
+            "color_hex": "#f59e0b",
+            "step": true
+          }
+        ],
+        "trace_samples": [
+          {
+            "t_ms": 0.0,
+            "dom_act_v": 24.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 19.0,
+            "dom_act_v": 24.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 20.0,
+            "dom_act_v": 24.0,
+            "estop": 1.0,
+            "rst1": 0.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 32.0,
+            "dom_act_v": 24.0,
+            "estop": 1.0,
+            "rst1": 0.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 33.0,
+            "dom_act_v": 0.0,
+            "estop": 1.0,
+            "rst1": 0.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 100.0,
+            "dom_act_v": 0.0,
+            "estop": 1.0,
+            "rst1": 0.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 200.0,
+            "dom_act_v": 0.0,
+            "estop": 1.0,
+            "rst1": 0.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 299.0,
+            "dom_act_v": 0.0,
+            "estop": 1.0,
+            "rst1": 0.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 300.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 400.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 500.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 600.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 700.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 800.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 900.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 1000.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 1100.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 1200.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 1300.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 1399.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 1400.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 1.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 1449.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 1.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 1450.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 1.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1499.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 1.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1500.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1600.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1700.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1800.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 1900.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 2000.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 2100.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 2200.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 2300.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 2400.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 2500.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 2600.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 2699.0,
+            "dom_act_v": 0.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 1.0
+          },
+          {
+            "t_ms": 2700.0,
+            "dom_act_v": 24.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 0.0
+          },
+          {
+            "t_ms": 2800.0,
+            "dom_act_v": 24.0,
+            "estop": 0.0,
+            "rst1": 0.0,
+            "command": 0.0
+          }
+        ],
+        "step_keys": [
+          "dom_act_v",
+          "estop",
+          "rst1",
+          "command"
+        ],
+        "events": {
+          "STO drop": 33.0,
+          "E-stop released": 300.0,
+          "Command sticks on": 1450.0,
+          "Reset let go": 1500.0,
+          "Command off": 2700.0
         }
       }
     ]

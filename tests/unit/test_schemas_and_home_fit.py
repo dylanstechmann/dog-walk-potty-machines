@@ -177,9 +177,9 @@ class TestSchemasAndHomeFit(unittest.TestCase):
             flag: [m["machine_id"] for m in cat["machines"] if m[flag] is True]
             for flag in ("manual_reset", "clear_deck_reset", "walk_key")
         }
-        # D03 has no E-stop and D05 has no electronics. Only D02 and D06 drive a belt with a dog on it.
+        # D05 has no electronics. Only D02 and D06 drive a belt with a dog on it.
         self.assertEqual(with_flag, {
-            "manual_reset": ["d01", "d02", "d04", "d06"], "clear_deck_reset": ["d06"], "walk_key": ["d02", "d06"],
+            "manual_reset": ["d01", "d02", "d03", "d04", "d06"], "clear_deck_reset": ["d06"], "walk_key": ["d02", "d06"],
         })
         for machine in cat["machines"]:
             mid = machine["machine_id"]
@@ -205,10 +205,10 @@ class TestSchemasAndHomeFit(unittest.TestCase):
         valid_rig_parts = set(REQUIRED_PART_NAMES) - {"dog_proxy"}
         by_id = {m["machine_id"]: m for m in cat["machines"]}
         for mid, expected_stages, expected_wires in (
-            ("d01", 7, 35),
-            ("d02", 8, 49),
-            ("d03", 7, 26),
-            ("d04", 7, 35),
+            ("d01", 7, 36),
+            ("d02", 8, 51),
+            ("d03", 7, 38),
+            ("d04", 7, 36),
             ("d05", 7, 0),
         ):
             bg = by_id[mid].get("build_guide", {})
@@ -229,15 +229,15 @@ class TestSchemasAndHomeFit(unittest.TestCase):
                 )
         self.assertEqual(by_id["d06"].get("build_guide", {}), {})
 
-        # catalog.json embeds full 26-scenario safety_hil payload with trace_channels & trace_samples
+        # catalog.json embeds full 27-scenario safety_hil payload with trace_channels & trace_samples
         self.assertIn("safety_hil", cat)
         shil = cat["safety_hil"]
-        self.assertEqual(shil.get("scenario_count"), 26)
-        self.assertEqual(shil.get("passed_count"), 26)
-        self.assertEqual(shil.get("overall_simulation_verdict"), "ALL_26_SIMULATED_PASS")
+        self.assertEqual(shil.get("scenario_count"), 27)
+        self.assertEqual(shil.get("passed_count"), 27)
+        self.assertEqual(shil.get("overall_simulation_verdict"), "ALL_27_SIMULATED_PASS")
         self.assertEqual(shil.get("hardware_status"), "unmeasured")
         scenarios = shil.get("scenarios", [])
-        self.assertEqual(len(scenarios), 26)
+        self.assertEqual(len(scenarios), 27)
         by_sid = {sc["scenario_id"]: sc for sc in scenarios}
         for sc in scenarios:
             self.assertTrue(sc.get("trace_channels"), f"{sc['scenario_id']} missing trace_channels")
@@ -271,7 +271,7 @@ class TestSchemasAndHomeFit(unittest.TestCase):
 
         cat = loads_strict_json(REPO_ROOT / "godot" / "data" / "catalog.json")
         scenarios = cat["safety_hil"]["scenarios"]
-        self.assertEqual(len(scenarios), 26)
+        self.assertEqual(len(scenarios), 27)
         by_sid = {sc["scenario_id"]: sc for sc in scenarios}
         for sc in scenarios:
             sid = sc["scenario_id"]
@@ -320,6 +320,9 @@ class TestSchemasAndHomeFit(unittest.TestCase):
                          {"STO drop": 33.0, "E-stop released": 300.0, "Reset let go": 1500.0, "Command off": 2700.0})
         self.assertEqual(by_sid["HIL-26"]["events"],
                          {"Feed cut": 33.0, "Belt stopped": 262.0, "Key back in": 1400.0, "Command off": 1700.0})
+        self.assertEqual(by_sid["HIL-27"]["events"],
+                         {"STO drop": 33.0, "E-stop released": 300.0, "Command sticks on": 1450.0,
+                          "Reset let go": 1500.0, "Command off": 2700.0})
 
     def test_residential_hil_helper_edge_cases(self) -> None:
         from dog_machines.home_fit import (
@@ -373,7 +376,9 @@ class TestSchemasAndHomeFit(unittest.TestCase):
         self.assertIn("SPR_BRK", d02_belt)
 
         # Machine-specific STO guard switches must match safety-wiring.json (not generic copy)
-        self.assertIn("STOW1", by_id["d03"]["part_inspector"]["safety_guard"]["sto_chain_note"])
+        d03_guard_note = by_id["d03"]["part_inspector"]["safety_guard"]["sto_chain_note"]
+        self.assertIn("STOW1 deck fold switch, which opens KSAFE1", d03_guard_note)
+        self.assertIn("E-stop, which opens KEST1 until RST1 is pressed and let go", d03_guard_note)
         self.assertIn("PORT1", by_id["d04"]["part_inspector"]["safety_guard"]["sto_chain_note"])
         self.assertIn("PULL1", by_id["d06"]["part_inspector"]["safety_guard"]["sto_chain_note"])
         self.assertIn("UV_SH", by_id["d06"]["part_inspector"]["wash_bar"]["sto_chain_note"])

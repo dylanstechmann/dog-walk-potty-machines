@@ -87,6 +87,7 @@ PYTHONPATH=src python3 -m dog_machines.bench_intake --check
 | **CTP-03** | `stow_interlock_drop_ms` | `max` | `25.0` | `ms` | STOW1 positive-opening NC switch drop time on deck unlatch/lift |
 | **CTP-03** | `damped_fold_rate_deg_s` | `max` | `45.0` | `deg/s` | Peak hydraulic-damped gas-strut fold-lift / lowering angular velocity |
 | **CTP-03** | `unintended_drop_zero` | `bool_true` | `True` | `bool` | Zero uncontrolled deck drop or crush on unlatch / mains loss |
+| **CTP-03** | `rail_zero_until_reset` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V after the E-stop is released and after mains power returns, until RST1 is pressed and let go |
 | **CTP-04** | `thermal_cutoff_trip_c` | `max` | `40.0` | `C` | Series mechanical bimetallic TFUSE1 cutoff trip temperature |
 | **CTP-04** | `splash_test_volume_ml` | `min` | `500.0` | `mL` | Calibrated funnel saline splash volume poured over relief grate |
 | **CTP-04** | `psu_bay_liquid_ingress_zero` | `bool_true` | `True` | `bool` | Zero moisture ingress detected in upper wall-cabinet 24 V PSU bay |

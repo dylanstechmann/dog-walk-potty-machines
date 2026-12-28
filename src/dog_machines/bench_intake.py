@@ -66,7 +66,7 @@ def _restart_metrics() -> list[dict[str, Any]]:
 
 
 def _reset_metric() -> dict[str, Any]:
-    """Manual reset check for the machines with an E-stop, D01, D02 and D04."""
+    """Manual reset check for D01-D04, which all have an E-stop."""
     return _metric("rail_zero_until_reset", "DOM-ACT rail stays at 0 V after the E-stop is released and after mains power returns, until RST1 is pressed and let go", "bool_true", "bool", True)
 
 
@@ -172,6 +172,7 @@ def _protocol_metric_specs(
                 _metric("stow_interlock_drop_ms", "STOW1 positive-opening NC switch drop time on deck unlatch/lift", "max", "ms", 25.0),
                 _metric("damped_fold_rate_deg_s", "Peak hydraulic-damped gas-strut fold-lift / lowering angular velocity", "max", "deg/s", max_fold_rate),
                 _metric("unintended_drop_zero", "Zero uncontrolled deck drop or crush on unlatch / mains loss", "bool_true", "bool", True),
+                _reset_metric(),
             ],
             "CTP-04": [
                 _metric("thermal_cutoff_trip_c", "Series mechanical bimetallic TFUSE1 cutoff trip temperature", "max", "C", thermal_c),

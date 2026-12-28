@@ -88,7 +88,7 @@
       "title": "Paw/Tail Pinch & Slat-Gap Gauge Proof",
       "target_criteria": "<= 3.5 mm slat gap gauge pass + covered roller apron probe clearance",
       "verified_components": [
-        "STOW1",
+        "PAW1",
         "GATE_M"
       ],
       "metrics": [
@@ -122,10 +122,12 @@
     {
       "test_id": "CTP-03",
       "title": "Mains Power-Loss Safe-Stop Proof",
-      "target_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
+      "target_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns and after the E-stop is released, until RST1 is pressed and let go",
       "verified_components": [
         "PSU1",
-        "STRUT1"
+        "STRUT1",
+        "KEST1",
+        "RST1"
       ],
       "metrics": [
         {
@@ -147,6 +149,14 @@
         {
           "metric_id": "unintended_drop_zero",
           "label": "Zero uncontrolled deck drop or crush on unlatch / mains loss",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true,
+          "measured_value": null
+        },
+        {
+          "metric_id": "rail_zero_until_reset",
+          "label": "DOM-ACT rail stays at 0 V after the E-stop is released and after mains power returns, until RST1 is pressed and let go",
           "kind": "bool_true",
           "unit": "bool",
           "limit": true,

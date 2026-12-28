@@ -247,6 +247,16 @@
       "cad_modeled": false
     },
     {
+      "item": "PAW1 latching E-stop button + covered apron reed switch (2 NC contacts each)",
+      "qty_est": 1,
+      "cad_modeled": false
+    },
+    {
+      "item": "KEST1 dual-channel force-guided E-stop relay with a monitored manual start + RST1 press-and-release reset button",
+      "qty_est": 1,
+      "cad_modeled": false
+    },
+    {
       "item": "KCMD1 command-off interface relay (blocks a relay start while a command is on, not safety-rated)",
       "qty_est": 1,
       "cad_modeled": false

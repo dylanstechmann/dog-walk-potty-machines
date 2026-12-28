@@ -1161,7 +1161,7 @@ def _build_d03_pack(
             {
                 "option_id": "dual_16in_stud_french_cleats_plus_192w_selv",
                 "verdict": "RECOMMENDED",
-                "rationale": "8x M8x75 lag bolts across two 406.4 mm (16 in) wood studs (critical 4 upper bolts: 11.6x pullout SF, 9.7x combined SF under zero-floor-leg cantilever check) + twin 220 N hydraulic-damped struts (39.5 deg/s full-stroke peak <= 45 deg/s) + 24 V 8 A IEC Class II SELV PSU with OCC1/STOW1 Hardware-STO.",
+                "rationale": "8x M8x75 lag bolts across two 406.4 mm (16 in) wood studs (critical 4 upper bolts: 11.6x pullout SF, 9.7x combined SF under zero-floor-leg cantilever check) + twin 220 N hydraulic-damped struts (39.5 deg/s full-stroke peak <= 45 deg/s) + 24 V 8 A IEC Class II SELV PSU with OCC1/STOW1 Hardware-STO and a KEST1 E-stop relay with manual reset.",
             },
         ],
         "hardware_status": "unmeasured",
@@ -2416,7 +2416,7 @@ def render_bench_pack_markdown(
         lines.extend(
             [
                 f"- **Wall-Stud French-Cleat Anchoring (`{drv['wall_stud_spacing_mm']:.1f} mm` / `16 in` OC) & Damped Fold Kinematics (`STRUT1`):** `8× M8×75` structural lag bolts across two `16 in` wood studs carry `{drv['wall_total_proof_shear_n']:.1f} N` vertical proof shear and `{drv['upper_cleat_pullout_load_n']:.1f} N` upper-cleat overturning tension (**`{drv['wall_stud_pullout_sf']:.1f}x`** analytical pullout SF). Twin `220 N` hydraulic-damped gas struts (`{drv['twin_gas_strut_assist_torque_nm']:.1f} N·m` assist vs `{drv['hinged_deck_gravity_torque_nm']:.1f} N·m` deck torque) hold unassisted fold velocity at **`{drv['damped_fold_angular_rate_deg_s']:.1f} deg/s`** (`<= {drv['max_allowed_fold_rate_deg_s']:.0f} deg/s`).",
-                f"- **24 V 8 A SELV Power Budget & Hardware STO:** {drv['power_budget_note']} Dual-channel `OCC1` + `STOW1` drop `KSAFE1` in `<= {drv['sto_relay_drop_target_ms']:.0f} ms`; series mechanical `TFUSE1` trips at **`{drv['thermal_cutoff_c']:.0f} °C`**.",
+                f"- **24 V 8 A SELV Power Budget & Hardware STO:** {drv['power_budget_note']} Dual-channel `OCC1` + `STOW1` drop `KSAFE1`, and `PAW1` drops `KEST1` ahead of it, each in `<= {drv['sto_relay_drop_target_ms']:.0f} ms`; series mechanical `TFUSE1` trips at **`{drv['thermal_cutoff_c']:.0f} °C`**.",
                 "- **Anchoring & Supply Architecture Screening:**",
             ]
         )

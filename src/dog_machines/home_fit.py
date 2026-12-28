@@ -447,7 +447,7 @@ def _part_safety_metadata(
 
     # Safety guard / physical trip sensor derived from safety-wiring components
     if "STOW1" in comp_ids:
-        guard_note = "Splash guard + fold-away frame paired with STOW1 deck fold-stow NC hardware interlock switch (unmeasured)"
+        guard_note = "Splash guard + fold-away frame paired with STOW1 deck fold switch, which opens KSAFE1, and PAW1 roller-apron switch & E-stop, which opens KEST1 until RST1 is pressed and let go (unmeasured)"
     elif "PORT1" in comp_ids:
         guard_note = "Booth enclosure splash shield paired with PORT1 open-portal guard & E-stop, which opens KEST1 until RST1 is pressed and let go (unmeasured)"
     elif "PULL1" in comp_ids:

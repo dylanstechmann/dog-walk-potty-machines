@@ -235,6 +235,11 @@
       "cad_modeled": false
     },
     {
+      "item": "PAW1 latching E-stop button + front and rear apron switches (2 NC contacts each)",
+      "qty_est": 1,
+      "cad_modeled": false
+    },
+    {
       "item": "KEST1 dual-channel force-guided E-stop relay with a monitored manual start + RST1 press-and-release reset button",
       "qty_est": 1,
       "cad_modeled": false

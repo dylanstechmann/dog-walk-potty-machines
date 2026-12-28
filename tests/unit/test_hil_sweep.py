@@ -8,18 +8,18 @@ import math
 import unittest
 from collections.abc import Iterator
 from contextlib import contextmanager, redirect_stderr, redirect_stdout
+from dataclasses import replace
 from typing import Any
 from unittest.mock import patch
 
 from dog_machines import d02_hil_sweep
 from dog_machines.hil_sweep import (
-    CASE_GROUPS,
-    CASES,
     FOREVER_MS,
     MACHINES,
     FaultCase,
     Pulse,
-    case_count,
+    cases_for,
+    groups_for,
     main,
     run_case,
 )
@@ -38,12 +38,17 @@ RELAY_STEP = SafetyRelay.step
 OFF_FROM_40_MS = Pulse(40, FOREVER_MS)
 
 
-def case_id(case: FaultCase) -> int:
-    return CASES.index(case) + 1
+def case_id(machine_id: str, case: FaultCase) -> int:
+    return cases_for(machine_id).index(case) + 1
+
+
+def on_estop(machine_id: str, case: FaultCase) -> FaultCase:
+    """The same run with its trip on the E-stop, which D03 keeps apart from its fold switch."""
+    return replace(case, estop_trip=case.interlock_trip, interlock_trip=None) if machine_id == "d03" else case
 
 
 def first_violation(machine_id: str, case: FaultCase) -> tuple[str, int] | None:
-    violation = run_case(machine_id, case_id(case), THRESHOLDS)["first_violation"]
+    violation = run_case(machine_id, case_id(machine_id, case), THRESHOLDS)["first_violation"]
     return violation and (violation["check"], violation["sample"]["t_ms"])
 
 
@@ -154,11 +159,25 @@ class TestRelays(unittest.TestCase):
         for machine_id in MACHINES:
             self.assertEqual(THRESHOLDS[f"{machine_id}_restart_dwell_ms"], RESTART_DWELL_MS)
 
-    def test_only_machines_with_an_estop_have_kest1(self) -> None:
-        self.assertEqual(
-            {machine_id: machine.plant().kest1 is not None for machine_id, machine in MACHINES.items()},
-            {"d01": True, "d02": True, "d03": False, "d04": True},
-        )
+    def test_every_estop_needs_a_reset_and_the_d03_fold_switch_does_not(self) -> None:
+        switches = [(machine_id, machine.estop, True) for machine_id, machine in MACHINES.items()]
+        for machine_id, switch, needs_reset in (*switches, ("d03", MACHINES["d03"].fold, False)):
+            with self.subTest(machine=machine_id, switch=switch):
+                plant: Any = MACHINES[machine_id].plant()
+
+                def run(ticks: int) -> tuple[bool, bool]:
+                    for _ in range(ticks):
+                        plant.step_1ms()
+                    return plant.kest1.closed, plant.ksafe1.closed
+
+                setattr(plant, switch, True)
+                self.assertEqual(run(40), (not needs_reset, False))
+                setattr(plant, switch, False)
+                self.assertEqual(run(2 * RESTART_DWELL_MS), (not needs_reset, not needs_reset))
+                plant.rst1_pressed = True
+                self.assertEqual(run(40), (not needs_reset, not needs_reset))
+                plant.rst1_pressed = False
+                self.assertEqual(run(RESTART_DWELL_MS), (True, True))
 
 
 class TestHilSweep(unittest.TestCase):
@@ -172,14 +191,13 @@ class TestHilSweep(unittest.TestCase):
         status, report = self.run_cli("--sweep")
         self.assertEqual(status, 0)
         self.assertEqual([m["machine_id"] for m in report["machines"]], ["d01", "d02", "d03", "d04"])
-        self.assertEqual((report["cases_tested"], report["cases_failed"]), (3 * 3066 + 3122, 0))
+        self.assertEqual((report["cases_tested"], report["cases_failed"]), (2 * 3066 + 3122 + 5664, 0))
         for machine in report["machines"]:
             groups = {
                 "overlap": (1, 2610), "late_bounce": (2611, 220), "chatter": (2831, 120), "recovery": (2951, 36),
                 "restart": (2987, 45), "reset": (3032, 35),
             }
-            if machine["machine_id"] == "d02":
-                groups["walk"] = (3067, 56)
+            groups.update({"d02": {"walk": (3067, 56)}, "d03": {"estop": (3067, 2598)}}.get(machine["machine_id"], {}))
             self.assertEqual((machine["cases_tested"], machine["cases_failed"]), (sum(n for _, n in groups.values()), 0))
             self.assertIsNone(machine["first_failed_case"])
             self.assertEqual(
@@ -192,7 +210,9 @@ class TestHilSweep(unittest.TestCase):
         validate_no_host_paths(report, "hil_sweep.--sweep")
 
     def test_case_ids_are_distinct_and_stable(self) -> None:
-        self.assertEqual(len(set(CASES)), len(CASES))
+        for machine_id in MACHINES:
+            self.assertEqual(len(set(cases_for(machine_id))), len(cases_for(machine_id)))
+            self.assertEqual(cases_for(machine_id)[:3066], cases_for("d01"))
         for number, expected in (
             (1, FaultCase(False)),
             (1899, FaultCase(True, 1, Pulse(20, 2), Pulse(21, 6))),
@@ -202,19 +222,32 @@ class TestHilSweep(unittest.TestCase):
             (2951, FaultCase(False, duration_ms=1070)),
             (2987, FaultCase(False, duration_ms=1070, idle=OFF_FROM_40_MS)),
             (3032, FaultCase(False, interlock_trip=Pulse(40, 60), duration_ms=1600)),
-            (3067, FaultCase(False, key_in=(Pulse(0, 40),), visit=Pulse(0, 30), duration_ms=1300)),
         ):
-            self.assertEqual(CASES[number - 1], expected)
+            self.assertEqual(cases_for("d01")[number - 1], expected)
+        for machine_id, number, expected in (
+            ("d02", 3067, FaultCase(False, key_in=(Pulse(0, 40),), visit=Pulse(0, 30), duration_ms=1300)),
+            ("d03", 3067, FaultCase(False, estop_trip=Pulse(6, 1))),
+            ("d03", 5641, FaultCase(False, interlock_trip=Pulse(20, 40), estop_trip=Pulse(40, 60), reset=Pulse(120, 40), duration_ms=1700)),
+        ):
+            self.assertEqual(cases_for(machine_id)[number - 1], expected)
+
+    def test_d03_repeats_every_estop_case_the_other_machines_get(self) -> None:
+        trips = [case for case in cases_for("d01") if case.interlock_trip]
+        self.assertEqual(len(trips), 2574)
+        repeats, together = groups_for("d03")["estop"][:2574], groups_for("d03")["estop"][2574:]
+        self.assertEqual(list(repeats), [on_estop("d03", case) for case in trips])
+        self.assertTrue(all(case.interlock_trip and case.estop_trip for case in together))
 
     def test_verification_guide_lists_the_current_case_ids(self) -> None:
         guide = (repo_root_from_module() / "docs" / "SAFETY_HIL_VERIFICATION.md").read_text(encoding="utf-8")
-        first_id = 1
-        for name, group in CASE_GROUPS.items():
-            self.assertIn(f"| `{name}` | `{first_id}`–`{first_id + len(group) - 1}` |", guide)
-            first_id += len(group)
-        self.assertIn(
-            f"runs `{case_count('d01'):,}` cases each on D01, D03 and D04 and `{case_count('d02'):,}` on D02", guide
-        )
+        for machine_id in MACHINES:
+            first_id = 1
+            for name, group in groups_for(machine_id).items():
+                self.assertIn(f"| `{name}` | `{first_id}`–`{first_id + len(group) - 1}` |", guide)
+                first_id += len(group)
+        d01, d02, d03, d04 = (len(cases_for(machine_id)) for machine_id in MACHINES)
+        self.assertEqual(d01, d04)
+        self.assertIn(f"runs `{d01:,}` cases each on D01 and D04, `{d02:,}` on D02 and `{d03:,}` on D03", guide)
 
     def test_wave21_relay_fails_on_every_machine(self) -> None:
         # Bounces inside the drop delay postponed it. Later ones re-energized the rail under the dog.
@@ -278,17 +311,22 @@ class TestHilSweep(unittest.TestCase):
         always: Any = lambda plant, inputs: {"start": True}
         never: Any = lambda plant, inputs: {"start": False}
         shorted: Any = lambda plant, inputs: {"ch1": True, "ch2": True}
-        everyone, with_estop, with_key = ("d01", "d02", "d03", "d04"), ("d01", "d02", "d04"), ("d02",)
+        everyone, with_key, with_fold = ("d01", "d02", "d03", "d04"), ("d02",), ("d03",)
+        fold_open = FaultCase(False, interlock_trip=Pulse(40, 60), duration_ms=1110, idle=OFF_FROM_40_MS)
+        deck_up_at_reset = FaultCase(
+            False, interlock_trip=Pulse(30, 170), estop_trip=Pulse(40, 60), reset=Pulse(120, 40), duration_ms=1700,
+            idle=OFF_FROM_40_MS,
+        )
         for label, machine_ids, name, change, case, expected in (
             ("KSAFE1 closes on a live command", everyone, "ksafe1", always, FaultCase(False, duration_ms=1070),
              (isolation, 1059)),
-            ("KEST1 closes as the E-stop is released", with_estop, "kest1", always, FaultCase(False, **trip),
+            ("KEST1 closes as the E-stop is released", everyone, "kest1", always, FaultCase(False, **trip),
              (isolation, 100)),
-            ("KEST1 closes on the press", with_estop, "kest1", lambda plant, inputs: {"start": plant.rst1_pressed},
+            ("KEST1 closes on the press", everyone, "kest1", lambda plant, inputs: {"start": plant.rst1_pressed},
              FaultCase(False, reset=Pulse(120, FOREVER_MS), **trip), (isolation, 120)),
-            ("RST1 is not connected", with_estop, "kest1", never, FaultCase(False, reset=Pulse(120, 1), **trip),
+            ("RST1 is not connected", everyone, "kest1", never, FaultCase(False, reset=Pulse(120, 1), **trip),
              (recovery, 121)),
-            ("the E-stop is bypassed", with_estop, "kest1", shorted, FaultCase(False, **trip), (isolation, 64)),
+            ("the E-stop is bypassed", everyone, "kest1", shorted, FaultCase(False, **trip), (isolation, 64)),
             ("the walk key is bypassed", with_key, "kwalk1", shorted,
              FaultCase(False, key_in=(Pulse(0, 40), Pulse(140, FOREVER_MS)), **walk), (isolation, 64)),
             ("KWALK1 closes on a live command", with_key, "kwalk1", always,
@@ -300,12 +338,21 @@ class TestHilSweep(unittest.TestCase):
              lambda plant, inputs: dict.fromkeys(("ch1", "ch2"), plant.dog_mass_kg < 4.0),
              FaultCase(False, key_in=(Pulse(30, FOREVER_MS),), visit=Pulse(100, FOREVER_MS), duration_ms=400),
              (isolation, 54)),
+            ("KSAFE1 ignores the fold switch", with_fold, "ksafe1",
+             lambda plant, inputs: dict.fromkeys(("ch1", "ch2"), plant.kest1.closed and plant.dog_mass_kg < 4.0),
+             fold_open, (isolation, 1059)),
+            ("KSAFE1 ignores the fold switch at the reset", with_fold, "ksafe1",
+             lambda plant, inputs: dict.fromkeys(("ch1", "ch2"), plant.kest1.closed and plant.dog_mass_kg < 4.0),
+             deck_up_at_reset, (isolation, 1159)),
+            ("the fold switch is wired to KEST1", with_fold, "kest1",
+             lambda plant, inputs: dict.fromkeys(("ch1", "ch2"), not plant.deck_unlatched), fold_open, (recovery, 53)),
         ):
             for machine_id in machine_ids:
+                run = case if machine_ids is with_fold else on_estop(machine_id, case)
                 with self.subTest(label=label, machine=machine_id):
-                    self.assertIsNone(first_violation(machine_id, case))
+                    self.assertIsNone(first_violation(machine_id, run))
                     with rewired(machine_id, name, change):
-                        self.assertEqual(first_violation(machine_id, case), expected)
+                        self.assertEqual(first_violation(machine_id, run), expected)
 
     def test_sweep_catches_a_miswired_feed(self) -> None:
         powered_by = RelayPlant._powered_by
@@ -322,8 +369,8 @@ class TestHilSweep(unittest.TestCase):
         with patch.object(RelayPlant, "_powered_by", belt_on_ksafe1_only):
             self.assertEqual(first_violation("d02", walking), ("rail_dead_behind_closed_relays", 1))
         # KEST1 has to cut the loads itself, because KSAFE1 only follows it 14 ms later.
-        tripped = FaultCase(False, None, Pulse(6, 14))
-        for machine_id in ("d01", "d02", "d04"):
+        for machine_id in MACHINES:
+            tripped = on_estop(machine_id, FaultCase(False, None, Pulse(6, 14)))
             with self.subTest(machine=machine_id):
                 self.assertIsNone(first_violation(machine_id, tripped))
                 with patch.object(RelayPlant, "_powered_by", without_kest1):
@@ -363,13 +410,13 @@ class TestHilSweep(unittest.TestCase):
             self.assertEqual(first_violation("d02", case), ("actuator_output_while_isolated", 53))
 
     def test_replay_names_each_machines_inputs_and_loads(self) -> None:
-        number = str(case_id(FaultCase(False, None, Pulse(34, 25))))
+        number = str(case_id("d01", FaultCase(False, None, Pulse(34, 25))))
         reset = {"rst1_pressed", "kest1_closed"}
         for machine_id, columns in {
-            "d01": {"paw1_tripped", "gate_w", "wash_w"} | reset,
-            "d02": {"paw1_tripped", "wash_w", "scraper_w", "walk_key_in", "kwalk1_closed", "belt_v"} | reset,
-            "d03": {"deck_unlatched", "gate_w", "mist_w"},
-            "d04": {"port1_tripped", "gate_w", "wash_w"} | reset,
+            "d01": {"paw1_tripped", "gate_w", "wash_w"},
+            "d02": {"paw1_tripped", "wash_w", "scraper_w", "walk_key_in", "kwalk1_closed", "belt_v"},
+            "d03": {"paw1_tripped", "deck_unlatched", "gate_w", "mist_w"},
+            "d04": {"port1_tripped", "gate_w", "wash_w"},
         }.items():
             with self.subTest(machine=machine_id):
                 status, report = self.run_cli("--replay", number, "--machine", machine_id)
@@ -377,8 +424,10 @@ class TestHilSweep(unittest.TestCase):
                 self.assertIsNone(report["case"]["first_violation"])
                 trace = report["case"]["trace_samples"]
                 self.assertEqual([sample["t_ms"] for sample in trace], list(range(1, 91)))
-                self.assertLessEqual(columns, trace[0].keys())
-                self.assertEqual(reset <= trace[0].keys(), machine_id != "d03")
+                self.assertLessEqual(columns | reset, trace[0].keys())
+                # The trip lands on the E-stop, or on the fold switch where there is one.
+                tripped = MACHINES[machine_id].fold or MACHINES[machine_id].estop
+                self.assertEqual({k for k in trace[39] if trace[39][k] is True and k.endswith(("tripped", "unlatched"))}, {tripped})
 
         # The Wave 21 command prints the same D02 replay.
         self.assertEqual(
@@ -391,9 +440,8 @@ class TestHilSweep(unittest.TestCase):
             (main, []),
             (main, ["--replay", "1"]),
             (main, ["--replay", "1", "--machine", "all"]),
-            # Only D02 has the walk-key cases, which come last.
-            (main, ["--replay", str(case_count("d01") + 1), "--machine", "d01"]),
-            (main, ["--replay", str(len(CASES) + 1), "--machine", "d02"]),
+            # D02 and D03 have groups of their own, which come last.
+            *((main, ["--replay", str(len(cases_for(mid)) + 1), "--machine", mid]) for mid in MACHINES),
             (main, ["--sweep", "--machine", "d05"]),
             (d02_hil_sweep.main, ["--sweep", "--machine", "d01"]),
         ):
@@ -401,7 +449,7 @@ class TestHilSweep(unittest.TestCase):
                 entry(argv)
             self.assertEqual(exc.exception.code, 2)
 
-        for machine_id, number in (("d05", 1), ("d01", case_count("d01") + 1), ("d02", len(CASES) + 1)):
+        for machine_id, number in (("d05", 1), *((mid, len(cases_for(mid)) + 1) for mid in MACHINES)):
             with self.subTest(machine=machine_id), self.assertRaises(ValueError):
                 run_case(machine_id, number, THRESHOLDS)
         # The recovery cases stop 10 ms after the assumed dwell, so a longer limit needs longer cases.

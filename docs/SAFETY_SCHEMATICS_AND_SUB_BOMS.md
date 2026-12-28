@@ -6,10 +6,10 @@
 
 | ID | Safety Architecture | Reconciled Mass | CAD Parts | Unmodeled Fasteners (`cad_modeled: false`) | FMEA Cases | Hardware Schematic |
 |---|---|---:|---:|---:|---:|---|
-| **D01** | `dual_channel_24v_sto_rear_dock` | `68.5 kg` (Δ `+0.00`) | `39` | `7` schedules | `7` | [SVG](schematics/d01_safety_schematic.svg) / [`safety-wiring.json`](../machines/d01/safety-wiring.json) |
-| **D02** | `dual_channel_24v_sto_underdeck_washdown` | `72.0 kg` (Δ `+0.00`) | `48` | `9` schedules | `8` | [SVG](schematics/d02_safety_schematic.svg) / [`safety-wiring.json`](../machines/d02/safety-wiring.json) |
-| **D03** | `dual_channel_24v_sto_wall_foldaway` | `48.0 kg` (Δ `+0.00`) | `34` | `5` schedules | `6` | [SVG](schematics/d03_safety_schematic.svg) / [`safety-wiring.json`](../machines/d03/safety-wiring.json) |
-| **D04** | `dual_channel_24v_sto_enclosed_pod` | `92.0 kg` (Δ `+0.00`) | `63` | `6` schedules | `7` | [SVG](schematics/d04_safety_schematic.svg) / [`safety-wiring.json`](../machines/d04/safety-wiring.json) |
+| **D01** | `dual_channel_24v_sto_rear_dock` | `68.5 kg` (Δ `+0.00`) | `39` | `8` schedules | `7` | [SVG](schematics/d01_safety_schematic.svg) / [`safety-wiring.json`](../machines/d01/safety-wiring.json) |
+| **D02** | `dual_channel_24v_sto_underdeck_washdown` | `72.0 kg` (Δ `+0.00`) | `48` | `10` schedules | `8` | [SVG](schematics/d02_safety_schematic.svg) / [`safety-wiring.json`](../machines/d02/safety-wiring.json) |
+| **D03** | `dual_channel_24v_sto_wall_foldaway` | `48.0 kg` (Δ `+0.00`) | `34` | `7` schedules | `7` | [SVG](schematics/d03_safety_schematic.svg) / [`safety-wiring.json`](../machines/d03/safety-wiring.json) |
+| **D04** | `dual_channel_24v_sto_enclosed_pod` | `92.0 kg` (Δ `+0.00`) | `63` | `7` schedules | `7` | [SVG](schematics/d04_safety_schematic.svg) / [`safety-wiring.json`](../machines/d04/safety-wiring.json) |
 | **D05** | `zero_electronics_pure_mechanical_interlock` | `52.0 kg` (Δ `+0.00`) | `38` | `5` schedules | `5` | [SVG](schematics/d05_safety_schematic.svg) / [`safety-wiring.json`](../machines/d05/safety-wiring.json) |
 | **D06** | `industrial_240v_sto_commercial_tunnel` | `165.0 kg` (Δ `+0.00`) | `44` | `7` schedules | `7` | [SVG](schematics/d06_safety_schematic.svg) / [`safety-wiring.json`](../machines/d06/safety-wiring.json) |
 
@@ -27,11 +27,11 @@ A relay that feeds a load never closes while an actuator command is on, so every
 
 | Relay | Machines | Feeds | Opens when | Closes when |
 |---|---|---|---|---|
-| `KEST1` | D01, D02, D04, D06 | `KSAFE1` and `KWALK1` | The E-stop, apron, portal bar or pull cord trips, or mains power fails | `RST1` is pressed and let go |
+| `KEST1` | D01–D04, D06 | `KSAFE1` and `KWALK1` | The E-stop, apron, portal bar or pull cord trips, or mains power fails | `RST1` is pressed and let go |
 | `KSAFE1` | D01–D04, D06 | Every actuator | A dog is detected, `KEST1` opens, the walk key goes in, or the D03 deck unlatches | Every command is off and every input is healthy. D01–D04 also wait until the inputs have stayed healthy for `1000 ms`. D06 waits for a second press of `RST1` |
 | `KWALK1` | D02, D06 | Only the walking belt | The walk key is pulled, or `KEST1` opens | The walk key is in and every command is off |
 
-`KCMD1` senses the `MCU1` commands and blocks `KSAFE1` and `KWALK1` from closing while one is on. It cannot close either relay or hold one closed, and it is not safety-rated. D03 has no E-stop.
+`MCU1` has a separate command for every actuator. `KCMD1` senses them all and blocks `KSAFE1` and `KWALK1` from closing while one is on. It cannot close either relay or hold one closed, and it is not safety-rated.
 
 ## 4. Canine Test Protocol Traceability (`CTP-01`–`CTP-06` — All `unmeasured`)
 

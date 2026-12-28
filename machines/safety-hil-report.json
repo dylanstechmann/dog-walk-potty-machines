@@ -17,9 +17,9 @@
   },
   "hardware_status": "unmeasured",
   "bench_measurements": [],
-  "scenario_count": 26,
-  "passed_count": 26,
-  "overall_simulation_verdict": "ALL_26_SIMULATED_PASS",
+  "scenario_count": 27,
+  "passed_count": 27,
+  "overall_simulation_verdict": "ALL_27_SIMULATED_PASS",
   "scenarios": [
     {
       "scenario_id": "HIL-01",
@@ -8816,6 +8816,298 @@
           "belt_mps": 0.0,
           "belt_v": 24.0,
           "walk_key": 1.0,
+          "command": 0.0
+        }
+      ]
+    },
+    {
+      "scenario_id": "HIL-27",
+      "machine_id": "d03",
+      "fmea_ref": "FMEA-D03-07",
+      "ctp_ref": "CTP-03",
+      "title": "E-Stop Released With Every Command Off, Then Reset With One Stuck On",
+      "fault_injected": "PAW1 trips at t=20 ms and is released at 300 ms with every command off. The mist command sticks on at 1450 ms, just before RST1 is let go at 1500 ms",
+      "expected_safe_behavior": "KEST1 alone holds the rail at 0 V until the reset. KCMD1 then keeps KSAFE1 open until the command goes off",
+      "measured_sim_metrics": {
+        "sto_drop_time_ms": 14.0,
+        "max_dom_act_v_after_release": 0.0,
+        "max_dom_act_v_after_reset": 0.0,
+        "recovers_when_command_off": true
+      },
+      "passed": true,
+      "hardware_status": "unmeasured",
+      "trace_samples": [
+        {
+          "t_ms": 0.0,
+          "dom_act_v": 24.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 19.0,
+          "dom_act_v": 24.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 20.0,
+          "dom_act_v": 24.0,
+          "estop": 1.0,
+          "rst1": 0.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 32.0,
+          "dom_act_v": 24.0,
+          "estop": 1.0,
+          "rst1": 0.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 33.0,
+          "dom_act_v": 0.0,
+          "estop": 1.0,
+          "rst1": 0.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 100.0,
+          "dom_act_v": 0.0,
+          "estop": 1.0,
+          "rst1": 0.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 200.0,
+          "dom_act_v": 0.0,
+          "estop": 1.0,
+          "rst1": 0.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 299.0,
+          "dom_act_v": 0.0,
+          "estop": 1.0,
+          "rst1": 0.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 300.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 400.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 500.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 600.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 700.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 800.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 900.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 1000.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 1100.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 1200.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 1300.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 1399.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 1400.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 1.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 1449.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 1.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 1450.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 1.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1499.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 1.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1500.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1600.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1700.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1800.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1900.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2000.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2100.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2200.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2300.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2400.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2500.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2600.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2699.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2700.0,
+          "dom_act_v": 24.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 2800.0,
+          "dom_act_v": 24.0,
+          "estop": 0.0,
+          "rst1": 0.0,
           "command": 0.0
         }
       ]

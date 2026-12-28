@@ -16,12 +16,12 @@
 <rect x="16" y="87.0" width="1188" height="178.7" rx="8" fill="#101826" stroke="#1e3a5f" stroke-width="1.2"/>
 <rect x="16" y="273.7" width="1188" height="178.7" rx="8" fill="#101826" stroke="#1e3a5f" stroke-width="1.2"/>
 <rect x="16" y="460.3" width="1188" height="178.7" rx="8" fill="#101826" stroke="#1e3a5f" stroke-width="1.2"/>
-<path d="M 453.0 177.3 L 767.0 177.3" fill="none" stroke="#22c55e" stroke-width="2.0" marker-end="url(#arrow-mech)"/>
-<path d="M 329.0 205.3 L 329.0 264.7 L 329.0 264.7 L 329.0 336.0" fill="none" stroke="#22c55e" stroke-width="2.0" marker-end="url(#arrow-mech)"/>
-<path d="M 453.0 364.0 L 767.0 364.0" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arrow-sto)"/>
-<path d="M 891.0 392.0 L 891.0 451.3 L 235.3 451.3 L 235.3 522.7" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arrow-sto)"/>
-<path d="M 359.3 550.7 L 486.0 550.7" fill="none" stroke="#22c55e" stroke-width="2.0" marker-end="url(#arrow-mech)"/>
-<path d="M 734.0 550.7 L 860.7 550.7" fill="none" stroke="#22c55e" stroke-width="2.0" marker-end="url(#arrow-mech)"/>
+<path data-net="NET-D05-K1" d="M 453.0 177.3 L 767.0 177.3" fill="none" stroke="#22c55e" stroke-width="2.0" marker-end="url(#arrow-mech)"/>
+<path data-net="NET-D05-M1" d="M 329.0 205.3 L 329.0 261.7 L 329.0 261.7 L 329.0 336.0" fill="none" stroke="#22c55e" stroke-width="2.0" marker-end="url(#arrow-mech)"/>
+<path data-net="NET-D05-M2" d="M 453.0 364.0 L 767.0 364.0" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arrow-sto)"/>
+<path data-net="NET-D05-M3" d="M 891.0 392.0 L 891.0 448.3 L 235.3 448.3 L 235.3 522.7" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arrow-sto)"/>
+<path data-net="NET-D05-W1" d="M 359.3 550.7 L 486.0 550.7" fill="none" stroke="#22c55e" stroke-width="2.0" marker-end="url(#arrow-mech)"/>
+<path data-net="NET-D05-W2" d="M 734.0 550.7 L 860.7 550.7" fill="none" stroke="#22c55e" stroke-width="2.0" marker-end="url(#arrow-mech)"/>
 <text x="28" y="103.0" fill="#38bdf8" stroke="#101826" stroke-width="5" paint-order="stroke" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">DOM-KINETIC: Dog-Powered Kinetic Drive Domain (0 W)</text>
 <text x="28" y="289.7" fill="#38bdf8" stroke="#101826" stroke-width="5" paint-order="stroke" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">DOM-MECH-INT: Deck-Weight Mechanical Occupancy Interlock</text>
 <text x="28" y="476.3" fill="#38bdf8" stroke="#101826" stroke-width="5" paint-order="stroke" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">DOM-WASTE-SEAL: Spring-Closed Airtight Waste Trapdoor &amp; Passive Charcoal</text>
@@ -53,18 +53,18 @@
 <text x="984.7" y="537.7" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">CHAR1</text>
 <text x="984.7" y="553.7" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">0.9 kg Charcoal Chimney</text>
 <text x="984.7" y="569.7" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="9">PASSIVE_MECHANICAL</text>
-<rect data-role="net-pill" x="553.0" y="155.3" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#22c55e" stroke-width="0.8"/>
+<rect data-role="net-pill" data-net="NET-D05-K1" x="553.0" y="155.3" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#22c55e" stroke-width="0.8"/>
 <text x="610.0" y="166.3" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="9.5">Passive Eddy Drag</text>
-<rect data-role="net-pill" x="266.0" y="257.2" width="126.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#22c55e" stroke-width="0.8"/>
-<text x="329.0" y="268.2" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="9.5">Dog Load Deflection</text>
-<rect data-role="net-pill" x="541.0" y="342.0" width="138.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#ef4444" stroke-width="0.8"/>
+<rect data-role="net-pill" data-net="NET-D05-M1" x="266.0" y="254.2" width="126.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#22c55e" stroke-width="0.8"/>
+<text x="329.0" y="265.2" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="9.5">Dog Load Deflection</text>
+<rect data-role="net-pill" data-net="NET-D05-M2" x="541.0" y="342.0" width="138.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#ef4444" stroke-width="0.8"/>
 <text x="610.0" y="353.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5">Physical Latch Engage</text>
-<rect data-role="net-pill" x="503.2" y="443.8" width="120.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#ef4444" stroke-width="0.8"/>
-<text x="563.2" y="454.8" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5">Blocks Pedal Shaft</text>
-<rect data-role="net-pill" x="362.7" y="528.7" width="120.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#22c55e" stroke-width="0.8"/>
+<rect data-role="net-pill" data-net="NET-D05-W1" x="362.7" y="528.7" width="120.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#22c55e" stroke-width="0.8"/>
 <text x="422.7" y="539.7" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="9.5">Manual Dump Stroke</text>
-<rect data-role="net-pill" x="737.3" y="528.7" width="120.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#22c55e" stroke-width="0.8"/>
+<rect data-role="net-pill" data-net="NET-D05-W2" x="737.3" y="528.7" width="120.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#22c55e" stroke-width="0.8"/>
 <text x="797.3" y="539.7" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="9.5">Sealed Drop &amp; Vent</text>
+<rect data-role="net-pill" data-net="NET-D05-M3" x="503.3" y="440.8" width="120.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#ef4444" stroke-width="0.8"/>
+<text x="563.3" y="451.8" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5">Blocks Pedal Shaft</text>
 <rect x="16" y="658.0" width="1188" height="106" rx="8" fill="#131c2a" stroke="#334155" stroke-width="1.2"/>
 <text x="30" y="680.0" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">Single-Fault FMEA Coverage (5 Scenarios) &amp; Legend</text>
 <rect x="30" y="692.0" width="12" height="12" rx="2" fill="#f59e0b"/>

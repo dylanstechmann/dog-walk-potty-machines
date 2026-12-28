@@ -277,6 +277,9 @@ func _recompute_outputs(dt: float) -> void:
 		return
 
 	if deck_stowed:
+		# Folding ends the cycle, so lowering the deck starts nothing.
+		phase = "IDLE"
+		auto_cycle = false
 		dog_present = false
 		belt_speed_mps = 0.0
 		wash_active = false

@@ -11,9 +11,10 @@ D02,cots_fastener,COTS-D02-03,Dual-channel PNOZ-class force-guided safety relay 
 D02,cots_fastener,COTS-D02-04,40 C series mechanical bimetallic snap-action thermal cutoff fuse (warm rinse heater),cots_unmodeled,,1,false,sub-bom.json,unmeasured
 D02,cots_fastener,COTS-D02-05,ASTM-F2057 rear wall anti-tip stainless brackets + M8 masonry/stud lag anchors,cots_unmodeled,,2,false,sub-bom.json,unmeasured
 D02,cots_fastener,COTS-D02-06,Silicone O-ring & lip seals (wash manifold quick-disconnects & sump drawer perimeter),cots_unmodeled,,6,false,sub-bom.json,unmeasured
-D02,cots_fastener,COTS-D02-07,KEST1 dual-channel force-guided E-stop relay with a monitored manual start + RST1 press-and-release reset button,cots_unmodeled,,1,false,sub-bom.json,unmeasured
-D02,cots_fastener,COTS-D02-08,KWALK1 dual-channel force-guided belt relay + WKEY1 tethered walk key and socket (2 NO + 2 NC contacts),cots_unmodeled,,1,false,sub-bom.json,unmeasured
-D02,cots_fastener,COTS-D02-09,"KCMD1 command-off interface relay (blocks a relay start while a command is on, not safety-rated)",cots_unmodeled,,1,false,sub-bom.json,unmeasured
+D02,cots_fastener,COTS-D02-07,PAW1 latching E-stop button + front and rear apron switches (2 NC contacts each),cots_unmodeled,,1,false,sub-bom.json,unmeasured
+D02,cots_fastener,COTS-D02-08,KEST1 dual-channel force-guided E-stop relay with a monitored manual start + RST1 press-and-release reset button,cots_unmodeled,,1,false,sub-bom.json,unmeasured
+D02,cots_fastener,COTS-D02-09,KWALK1 dual-channel force-guided belt relay + WKEY1 tethered walk key and socket (2 NO + 2 NC contacts),cots_unmodeled,,1,false,sub-bom.json,unmeasured
+D02,cots_fastener,COTS-D02-10,"KCMD1 command-off interface relay (blocks a relay start while a command is on, not safety-rated)",cots_unmodeled,,1,false,sub-bom.json,unmeasured
 D02,joint_torque_spec,FJ-D02-01,6 mm 6061-T6 side chassis skirts to sloped 304 SS sump pan & cross-ties,M6x20 ISO 7380 A4-70 stainless + serrated flanged locknuts,,20,false,6.5,unmeasured
 D02,joint_torque_spec,FJ-D02-02,Perimeter 28 mm vertical stanchions & upper guard rails to side chassis,M6x20 ISO 7380 A4-70 stainless + A4 fender washers,,16,false,6.0,unmeasured
 D02,joint_torque_spec,FJ-D02-03,Stepped 6 mm polycarbonate splash guards to stanchions & drip curb,M6x20 ISO 7380 A4-70 + EPDM bonded sealing washers,,16,false,2.8,unmeasured

@@ -5211,6 +5211,12 @@
               "kind": "bool_true",
               "limit": true,
               "unit": "bool"
+            },
+            {
+              "metric_id": "rail_zero_until_reset",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
             }
           ]
         },
@@ -5267,7 +5273,7 @@
       },
       "d01_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns and after the E-stop is released, until RST1 is pressed and let go",
       "d02_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns and after the E-stop is released, until RST1 is pressed and let go; pulling the walk key stops the belt",
-      "d03_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds",
+      "d03_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns and after the E-stop is released, until RST1 is pressed and let go",
       "d04_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns and after the E-stop is released, until RST1 is pressed and let go",
       "d05_criteria": "Rotary drum returns flush against EPDM gasket in <= 0.5 s on pedal release"
     },

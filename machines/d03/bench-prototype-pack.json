@@ -27,7 +27,7 @@
     ],
     "cad_part_count": 34,
     "dxf_plate_count": 6,
-    "fmea_scenario_count": 6,
+    "fmea_scenario_count": 7,
     "ctp_protocol_count": 6
   },
   "tolerance_stackups": [
@@ -385,7 +385,7 @@
       {
         "option_id": "dual_16in_stud_french_cleats_plus_192w_selv",
         "verdict": "RECOMMENDED",
-        "rationale": "8x M8x75 lag bolts across two 406.4 mm (16 in) wood studs (critical 4 upper bolts: 11.6x pullout SF, 9.7x combined SF under zero-floor-leg cantilever check) + twin 220 N hydraulic-damped struts (39.5 deg/s full-stroke peak <= 45 deg/s) + 24 V 8 A IEC Class II SELV PSU with OCC1/STOW1 Hardware-STO."
+        "rationale": "8x M8x75 lag bolts across two 406.4 mm (16 in) wood studs (critical 4 upper bolts: 11.6x pullout SF, 9.7x combined SF under zero-floor-leg cantilever check) + twin 220 N hydraulic-damped struts (39.5 deg/s full-stroke peak <= 45 deg/s) + 24 V 8 A IEC Class II SELV PSU with OCC1/STOW1 Hardware-STO and a KEST1 E-stop relay with manual reset."
       }
     ],
     "hardware_status": "unmeasured"

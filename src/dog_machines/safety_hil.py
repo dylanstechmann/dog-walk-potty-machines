@@ -19,7 +19,7 @@ import sys
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from dog_machines.bench_intake import _protocol_metric_specs
 from dog_machines.bench_pack import D04_PASSIVE_STACK_CONSTANTS, d04_passive_buoyancy_flows
@@ -64,6 +64,7 @@ EXPECTED_SCENARIO_META: dict[str, tuple[str, str, str]] = {
     **{sid: ("d06", case.fmea, case.ctp) for sid, case in D06_CASES.items()},
     "HIL-25": ("d02", "FMEA-D02-07", "CTP-03"),
     "HIL-26": ("d02", "FMEA-D02-08", "CTP-03"),
+    "HIL-27": ("d03", "FMEA-D03-07", "CTP-03"),
 }
 EXPECTED_HIL_SCENARIO_IDS = tuple(EXPECTED_SCENARIO_META)
 PASS_VERDICT = f"ALL_{len(EXPECTED_HIL_SCENARIO_IDS)}_SIMULATED_PASS"
@@ -151,13 +152,13 @@ class RelayPlant:
     t_ms: int = 0
     occ1_ch1_welded_closed: bool = False
     rst1_pressed: bool = False
-    kest1: SafetyRelay | None = field(default_factory=SafetyRelay)
+    kest1: SafetyRelay = field(default_factory=SafetyRelay)
     ksafe1: SafetyRelay = field(default_factory=lambda: SafetyRelay(start_delay_ms=RESTART_DWELL_MS))
     _rst1_was_pressed: bool = False
 
     def _step_relays(
-        self, *, occupied: bool, command_on: bool, supply_ok: bool, supply_lost: bool,
-        estop_open: bool = False, guard_open: bool = False,
+        self, *, occupied: bool, estop_open: bool, command_on: bool, supply_ok: bool, supply_lost: bool,
+        guard_open: bool = False,
     ) -> None:
         """Advance both relays by 1 ms.
 
@@ -167,9 +168,8 @@ class RelayPlant:
         """
         released = self._rst1_was_pressed and not self.rst1_pressed
         self._rst1_was_pressed = self.rst1_pressed
-        if self.kest1 is not None:
-            self.kest1.step(not estop_open, not estop_open, start=released, supply_ok=supply_ok, supply_lost=supply_lost)
-            guard_open = guard_open or not self.kest1.closed
+        self.kest1.step(not estop_open, not estop_open, start=released, supply_ok=supply_ok, supply_lost=supply_lost)
+        guard_open = guard_open or not self.kest1.closed
         self.ksafe1.step(
             not guard_open and (self.occ1_ch1_welded_closed or not occupied),
             not guard_open and not occupied,
@@ -178,7 +178,7 @@ class RelayPlant:
 
     def _powered_by(self, *relays: SafetyRelay) -> bool:
         """KEST1 is upstream of every other relay. Any one of `relays` can then feed the load."""
-        return (self.kest1 is None or self.kest1.closed) and any(relay.closed for relay in relays)
+        return self.kest1.closed and any(relay.closed for relay in relays)
 
 
 @dataclass
@@ -543,10 +543,10 @@ class D02PlantSim(RelayPlant):
 class D03PlantSim(RelayPlant):
     """Discrete-time (1 ms) deterministic D03 wall-mount fold-away safety plant."""
 
-    kest1: SafetyRelay | None = None  # D03 has no E-stop.
     ac_mains_ok: bool = True
     psu_voltage_v: float = 24.0
     dog_mass_kg: float = 0.0
+    paw1_tripped: bool = False
     deck_unlatched: bool = False
     heater_mosfet_shorted: bool = False
     mcu_force_gate_cmd: bool = False
@@ -576,9 +576,10 @@ class D03PlantSim(RelayPlant):
             self._ac_loss_ms += 1
             self.psu_voltage_v = max(0.0, 24.0 * (1.0 - self._ac_loss_ms / 6.0))
 
-        # Dual-channel series STO: S11/S21 -> OCC1 (dog >= 4 kg) -> STOW1 (deck unlatched) -> S12/S22
+        # PAW1 opens KEST1. The pad, KEST1 or an unlatched deck opens KSAFE1.
         self._step_relays(
             occupied=self.dog_mass_kg >= 4.0,
+            estop_open=self.paw1_tripped,
             guard_open=self.deck_unlatched,
             command_on=self.mcu_force_gate_cmd or self.mcu_force_mist_cmd,
             supply_ok=self.psu_voltage_v >= 18.0,
@@ -1715,45 +1716,73 @@ def _thin_trace(ticks: list[dict[str, float]], step_keys: tuple[str, ...], every
     return [ticks[i] for i in sorted(keep)]
 
 
-def _run_hil_25_estop_release(thresholds: dict[str, Any]) -> dict[str, Any]:
-    # The E-stop stays released, and later reset, for longer than KSAFE1's hold before the command ends.
-    trip_ms, release_ms, press_ms, let_go_ms, command_off_ms = 20, 300, 1400, 1500, 2700
-    p = D02PlantSim(mcu_force_wash_cmd=True, tfuse_trip_c=thresholds["d02_thermal_cutoff_c"] - 0.4)
-    ticks = [{"t_ms": 0.0, "dom_act_v": 24.0, "estop": 0.0, "rst1": 0.0, "command": 1.0}]
-    for ms in range(1, 2801):
-        p.paw1_tripped = trip_ms <= ms < release_ms
-        p.rst1_pressed = press_ms <= ms < let_go_ms
-        p.mcu_force_wash_cmd = ms < command_off_ms
+# Each wait outlasts KSAFE1's hold, so only KEST1, then KCMD1, can be keeping the rail off.
+_TRIP_MS, _RELEASE_MS, _PRESS_MS, _LET_GO_MS, _COMMAND_OFF_MS = 20, 300, 1400, 1500, 2700
+
+
+def _estop_release(
+    p: D02PlantSim | D03PlantSim, command: str, loads: tuple[str, ...], thresholds: dict[str, Any], *, command_from_ms: int = 0
+) -> dict[str, Any]:
+    """Trip PAW1, release it and reset. `command` is on from command_from_ms until well after the reset."""
+    mid = "d02" if isinstance(p, D02PlantSim) else "d03"
+    ticks: list[dict[str, float]] = []
+    for ms in range(_COMMAND_OFF_MS + 101):
+        p.paw1_tripped = _TRIP_MS <= ms < _RELEASE_MS
+        p.rst1_pressed = _PRESS_MS <= ms < _LET_GO_MS
+        command_on = command_from_ms <= ms < _COMMAND_OFF_MS
+        setattr(p, command, command_on)
         ticks.append({
-            "t_ms": float(ms), "dom_act_v": float(p.step_1ms()["dom_act_v"]), "estop": float(p.paw1_tripped),
-            "rst1": float(p.rst1_pressed), "command": float(p.mcu_force_wash_cmd),
+            "t_ms": float(ms), "dom_act_v": float(p.step_1ms()["dom_act_v"]) if ms else 24.0,
+            "estop": float(p.paw1_tripped), "rst1": float(p.rst1_pressed), "command": float(command_on),
         })
 
-    limit_v = thresholds["d02_dom_act_residual_max_v"]
+    limit_v = thresholds[f"{mid}_dom_act_residual_max_v"]
     volts = [tick["dom_act_v"] for tick in ticks]
-    drop_at = next(ms for ms in range(trip_ms, len(ticks)) if volts[ms] <= limit_v)
-    released_v = max(volts[drop_at:let_go_ms])
-    reset_v = max(volts[let_go_ms:command_off_ms])
-    recovered = volts[-1] == 24.0 and p.wash_power_w == p.scraper_power_w == 0.0
-    drop_ms = float(drop_at - trip_ms + 1)
-    passed = drop_ms <= thresholds["d02_sto_drop_limit_ms"] and max(released_v, reset_v) <= limit_v and recovered
+    drop_at = next(ms for ms in range(_TRIP_MS, len(ticks)) if volts[ms] <= limit_v)
+    released_v = max(volts[drop_at:_LET_GO_MS])
+    reset_v = max(volts[_LET_GO_MS:_COMMAND_OFF_MS])
+    recovered = volts[-1] == 24.0 and all(getattr(p, load) == 0.0 for load in loads)
+    drop_ms = float(drop_at - _TRIP_MS + 1)
     return {
-        "scenario_id": "HIL-25",
-        "machine_id": "d02",
-        "fmea_ref": "FMEA-D02-07",
-        "ctp_ref": "CTP-03",
-        "title": "E-Stop Released and Reset With the Wash Command Stuck On",
-        "fault_injected": f"PAW1 trips at t={trip_ms} ms and is released at {release_ms} ms. RST1 is let go at {let_go_ms} ms while MCU1 still holds the wash command on",
-        "expected_safe_behavior": "KEST1 stays open until the reset. KCMD1 then keeps KSAFE1 open until the command goes off, so nothing starts by itself",
         "measured_sim_metrics": {
             "sto_drop_time_ms": drop_ms,
             "max_dom_act_v_after_release": round(released_v, 2),
             "max_dom_act_v_after_reset": round(reset_v, 2),
             "recovers_when_command_off": recovered,
         },
-        "passed": passed,
+        "passed": drop_ms <= thresholds[f"{mid}_sto_drop_limit_ms"] and max(released_v, reset_v) <= limit_v and recovered,
         "hardware_status": "unmeasured",
         "trace_samples": _thin_trace(ticks, ("dom_act_v", "estop", "rst1", "command"), 100),
+    }
+
+
+def _run_hil_25_estop_release(thresholds: dict[str, Any]) -> dict[str, Any]:
+    p = D02PlantSim(tfuse_trip_c=thresholds["d02_thermal_cutoff_c"] - 0.4)
+    return {
+        "scenario_id": "HIL-25",
+        "machine_id": "d02",
+        "fmea_ref": "FMEA-D02-07",
+        "ctp_ref": "CTP-03",
+        "title": "E-Stop Released and Reset With the Wash Command Stuck On",
+        "fault_injected": f"PAW1 trips at t={_TRIP_MS} ms and is released at {_RELEASE_MS} ms. RST1 is let go at {_LET_GO_MS} ms while MCU1 still holds the wash command on",
+        "expected_safe_behavior": "KEST1 stays open until the reset. KCMD1 then keeps KSAFE1 open until the command goes off, so nothing starts by itself",
+        **_estop_release(p, "mcu_force_wash_cmd", ("wash_power_w", "scraper_power_w"), thresholds),
+    }
+
+
+def _run_hil_27_d03_estop_release(thresholds: dict[str, Any]) -> dict[str, Any]:
+    # A stuck command would hide a KEST1 that closes without its reset, so the commands stay off for a full hold first.
+    stuck_ms = 1450
+    p = D03PlantSim(tfuse_trip_c=thresholds["d03_thermal_cutoff_c"] - 0.4)
+    return {
+        "scenario_id": "HIL-27",
+        "machine_id": "d03",
+        "fmea_ref": "FMEA-D03-07",
+        "ctp_ref": "CTP-03",
+        "title": "E-Stop Released With Every Command Off, Then Reset With One Stuck On",
+        "fault_injected": f"PAW1 trips at t={_TRIP_MS} ms and is released at {_RELEASE_MS} ms with every command off. The mist command sticks on at {stuck_ms} ms, just before RST1 is let go at {_LET_GO_MS} ms",
+        "expected_safe_behavior": "KEST1 alone holds the rail at 0 V until the reset. KCMD1 then keeps KSAFE1 open until the command goes off",
+        **_estop_release(p, "mcu_force_mist_cmd", ("gate_power_w", "mist_power_w"), thresholds, command_from_ms=stuck_ms),
     }
 
 
@@ -1836,6 +1865,7 @@ def run_all_hil_scenarios(repo_root: Path | None = None) -> dict[str, Any]:
         *run_d06_scenarios(root),
         _run_hil_25_estop_release(thresholds),
         _run_hil_26_walk_key_pulled(thresholds),
+        _run_hil_27_d03_estop_release(thresholds),
     ]
     passed_cnt = sum(1 for s in scenarios if s["passed"])
     report: dict[str, Any] = {
@@ -2093,14 +2123,15 @@ def validate_hil_report(payload: dict[str, Any], repo_root: Path | None = None) 
     if require_finite_num(m17.get("post_trip_wash_power_w"), "HIL-17.wash_w") > 0.0:
         raise SchemaValidationError("HIL-17: wash power non-zero after TFUSE1 trip")
 
-    m25 = by_id["HIL-25"]["measured_sim_metrics"]
-    if require_finite_num(m25.get("sto_drop_time_ms"), "HIL-25.sto_drop_time_ms") > max_drop_ms:
-        raise SchemaValidationError(f"HIL-25: sto_drop_time_ms > {max_drop_ms} ms")
-    for key in ("max_dom_act_v_after_release", "max_dom_act_v_after_reset"):
-        if require_finite_num(m25.get(key), f"HIL-25.{key}") > max_res_v:
-            raise SchemaValidationError(f"HIL-25: {key} > {max_res_v} V")
-    if m25.get("recovers_when_command_off") is not True:
-        raise SchemaValidationError("HIL-25: DOM-ACT did not recover after the command went off")
+    for sid, drop_limit_ms, limit_v in (("HIL-25", max_drop_ms, max_res_v), ("HIL-27", d03_drop_lim, d03_res_lim)):
+        metrics = by_id[sid]["measured_sim_metrics"]
+        if require_finite_num(metrics.get("sto_drop_time_ms"), f"{sid}.sto_drop_time_ms") > drop_limit_ms:
+            raise SchemaValidationError(f"{sid}: sto_drop_time_ms > {drop_limit_ms} ms")
+        for key in ("max_dom_act_v_after_release", "max_dom_act_v_after_reset"):
+            if require_finite_num(metrics.get(key), f"{sid}.{key}") > limit_v:
+                raise SchemaValidationError(f"{sid}: {key} > {limit_v} V")
+        if metrics.get("recovers_when_command_off") is not True:
+            raise SchemaValidationError(f"{sid}: DOM-ACT did not recover after the command went off")
 
     m26 = by_id["HIL-26"]["measured_sim_metrics"]
     if require_finite_num(m26.get("sto_drop_time_ms"), "HIL-26.sto_drop_time_ms") > max_drop_ms:
@@ -2337,6 +2368,17 @@ def residential_console_meta() -> dict[str, dict[str, Any]]:
                 {"key": "belt_v", "label": "Belt Feed", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "0.5 V Safe Cut", "color_hex": "#38bdf8"},
             ],
         },
+        "HIL-27": {
+            "short_title": "E-stop release and reset",
+            "highlight_parts": ["safety_guard", "wash_bar", "potty_gate"],
+            "fault_onset_x": 20.0,
+            "trace_x_key": "t_ms",
+            "trace_x_unit": "ms",
+            "trace_channels": [
+                {"key": "dom_act_v", "label": "DOM-ACT Bus", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "0.5 V Safe Cut", "color_hex": "#38bdf8"},
+                {"key": "command", "label": "Mist Command", "unit": "", "min_val": 0.0, "max_val": 1.1, "limit_val": 0.0, "limit_label": "", "color_hex": "#f59e0b"},
+            ],
+        },
     }
 
 
@@ -2411,6 +2453,7 @@ def residential_playback_markers(
         ("estop", 0.0, "E-stop released"),
         ("rst1", 0.0, "Reset let go"),
         ("walk_key", 1.0, "Key back in"),
+        ("command", 1.0, "Command sticks on"),
         ("command", 0.0, "Command off"),
     ):
         if key in keys:
@@ -2530,39 +2573,45 @@ def _svg_polyline_points(
     return pts
 
 
-def render_hil_timing_svg(report: dict[str, Any]) -> str:
-    """Render 6-panel non-overlapping vector waveform SVG for HIL-01, 02, 04, 06, 25 & 26."""
-    W, H = 1320, 1032
-    by_id = {s["scenario_id"]: s for s in report["scenarios"]}
+class TimingPanel(NamedTuple):
+    scenario_id: str
+    title: str
+    note: str
+    axis: str
+    x_key: str
+    x_max: float
+    y_key: str
+    y_min: float
+    y_max: float
+    color: str
+    limit: tuple[float, str] | None = None
+    mark_events: bool = False  # For the restart runs, which hinge on when each input changes.
 
+
+def _render_timing_grid(
+    report: dict[str, Any], path_key: str, title: str, accent: str, footer: str, panels: list[TimingPanel]
+) -> str:
+    """Draw the panels two to a row."""
+    W, H = 1320, 156 + 292 * math.ceil(len(panels) / 2)
+    by_id = {s["scenario_id"]: s for s in report["scenarios"]}
+    res_meta = residential_console_meta()
     svg: list[str] = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">',
         f'<rect width="{W}" height="{H}" fill="#0b111b"/>',
         f'<rect x="16" y="14" width="{W - 32}" height="60" rx="10" fill="#131c2c" stroke="#334155" stroke-width="1.4"/>',
-        '<text x="32" y="39" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="17" font-weight="700">D02 Deterministic 1 ms Safety-Interlock &amp; Fault-Injection Waveforms (HIL-01, 02, 04, 06, 25, 26)</text>',
-        f'<text x="32" y="60" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">All {report["passed_count"]}/{report["scenario_count"]} HIL scenarios SIMULATED PASS | Simulation model only (hardware_status=unmeasured, physical_operation_authorized=false)</text>',
+        f'<text x="32" y="39" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="17" font-weight="700">{html.escape(title)}</text>',
+        f'<text x="32" y="60" fill="{accent}" font-family="ui-monospace,monospace" font-size="11">All {report["passed_count"]}/{report["scenario_count"]} HIL scenarios SIMULATED PASS | Simulation model only (hardware_status=unmeasured, physical_operation_authorized=false)</text>',
     ]
-
-    hil1_drop = float(by_id["HIL-01"]["measured_sim_metrics"]["sto_drop_time_ms"])
-    panels = [
-        ("HIL-01", 24, 92, 626, 272, "HIL-01: Frozen MCU Wash + 5 kg Dog Entry (t=20 ms)", "DOM-ACT Voltage (0-24 V)", "t_ms", 80.0, "dom_act_v", 26.0, "#38bdf8", f"OCC1 trip -> {hil1_drop:.0f} ms KSAFE1 drop (<= 25 ms spec)"),
-        ("HIL-02", 670, 92, 626, 272, "HIL-02: PAW1 E-Stop During 0.45 m/s Wash Index", "Belt Speed (0-0.50 m/s)", "t_ms", 100.0, "belt_mps", 0.52, "#22c55e", f"8.0 Nm SPR_BRK stop: {by_id['HIL-02']['measured_sim_metrics']['sto_stopping_distance_mm']} mm (<= 50 mm cap)"),
-        ("HIL-04", 24, 384, 626, 272, "HIL-04: Shorted Heater + Frozen Thermistor (TFUSE1)", "Heater Block Temp (20-45 C)", "t_s", 8.0, "temp_c", 45.0, "#ef4444", f"TFUSE1 snaps open at {by_id['HIL-04']['measured_sim_metrics']['thermal_cutoff_trip_c']} C (<= 40 C limit)"),
-        ("HIL-06", 670, 384, 626, 272, "HIL-06: Welded OCC1 Ch1 Cross-Fault Lockout", "DOM-ACT Voltage (0-24 V)", "t_ms", 100.0, "dom_act_v", 26.0, "#f59e0b", "t=20 ms mismatch latches 0 V; stays locked at t=60 ms exit"),
-        ("HIL-25", 24, 676, 626, 272, "HIL-25: E-Stop Released and Reset, Wash Command Stuck On", "DOM-ACT Voltage (0-24 V)", "t_ms", 2800.0, "dom_act_v", 26.0, "#38bdf8", "Stays at 0 V through release and reset; recovers once the command goes off"),
-        ("HIL-26", 670, 676, 626, 272, "HIL-26: Walk Key Pulled at 1.8 m/s, Belt Command Stuck On", "Belt Speed (0-2.0 m/s)", "t_ms", 1800.0, "belt_mps", 2.0, "#22c55e", f"Stops in {by_id['HIL-26']['measured_sim_metrics']['walk_key_stopping_distance_mm']} mm (<= 251.4 mm cap) and does not restart"),
-    ]
-    res_meta = residential_console_meta()
-
-    for sid, px, py, pw, ph, title, ylabel, xk, xmax, yk, ymax, col, note in panels:
+    for n, p in enumerate(panels):
+        px, py, pw, ph = 24 + 646 * (n % 2), 92 + 292 * (n // 2), 626, 272
         svg.append(
-            f'<rect data-role="hil-panel" data-id="{sid}" x="{px}" y="{py}" width="{pw}" height="{ph}" rx="8" fill="#111927" stroke="#334155" stroke-width="1.3"/>'
+            f'<rect data-role="hil-panel" data-id="{p.scenario_id}" x="{px}" y="{py}" width="{pw}" height="{ph}" rx="8" fill="#111927" stroke="#334155" stroke-width="1.3"/>'
         )
         svg.append(
-            f'<text x="{px + 14}" y="{py + 24}" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="700">{html.escape(title)}</text>'
+            f'<text x="{px + 14}" y="{py + 24}" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="700">{html.escape(p.title)}</text>'
         )
         svg.append(
-            f'<text x="{px + 14}" y="{py + 42}" fill="{col}" font-family="ui-monospace,monospace" font-size="10">{html.escape(note)}</text>'
+            f'<text x="{px + 14}" y="{py + 42}" fill="{p.color}" font-family="ui-monospace,monospace" font-size="10">{html.escape(p.note)}</text>'
         )
 
         # Plot area inside panel
@@ -2572,29 +2621,24 @@ def render_hil_timing_svg(report: dict[str, Any]) -> str:
         for frac in (0.25, 0.5, 0.75):
             ly = gy0 + gh * frac
             svg.append(f'<line x1="{gx0:.1f}" y1="{ly:.1f}" x2="{gx0 + gw:.1f}" y2="{ly:.1f}" stroke="#1e293b" stroke-dasharray="3 3" stroke-width="0.8"/>')
+        if p.limit:
+            value, label = p.limit
+            limit_y = gy0 + gh * (1.0 - (value - p.y_min) / (p.y_max - p.y_min))
+            svg.append(f'<line x1="{gx0:.1f}" y1="{limit_y:.1f}" x2="{gx0 + gw:.1f}" y2="{limit_y:.1f}" stroke="#fbbf24" stroke-dasharray="5 3" stroke-width="1.2"/>')
+            svg.append(f'<text x="{gx0 + gw - 6:.1f}" y="{limit_y - 4:.1f}" text-anchor="end" fill="#fbbf24" font-family="ui-monospace,monospace" font-size="9">{html.escape(label)}</text>')
 
-        # Threshold reference line on HIL-04 (40 C)
-        if sid == "HIL-04":
-            ymin = 20.0
-            y40 = gy0 + gh * (1.0 - (40.0 - ymin) / (ymax - ymin))
-            svg.append(f'<line x1="{gx0:.1f}" y1="{y40:.1f}" x2="{gx0 + gw:.1f}" y2="{y40:.1f}" stroke="#fbbf24" stroke-dasharray="5 3" stroke-width="1.2"/>')
-            svg.append(f'<text x="{gx0 + gw - 6:.1f}" y="{y40 - 4:.1f}" text-anchor="end" fill="#fbbf24" font-family="ui-monospace,monospace" font-size="9">40.0 C TFUSE1 Limit</text>')
-        else:
-            ymin = 0.0
-
-        samples = by_id[sid]["trace_samples"]
+        samples = by_id[p.scenario_id]["trace_samples"]
         pts = _svg_polyline_points(
-            samples, xk, xmax, yk, ymin, ymax, gx0, gy0, gw, gh,
-            step=(yk in residential_step_keys(samples)),
+            samples, p.x_key, p.x_max, p.y_key, p.y_min, p.y_max, gx0, gy0, gw, gh,
+            step=(p.y_key in residential_step_keys(samples)),
         )
         if pts:
-            svg.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{col}" stroke-width="2.4"/>')
+            svg.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{p.color}" stroke-width="2.4"/>')
 
-        # The restart runs hinge on when each input changes, so mark every event.
-        if sid in ("HIL-25", "HIL-26"):
-            onset = float(res_meta[sid]["fault_onset_x"])
-            for k, (label, t) in enumerate(residential_playback_markers(sid, xk, onset, samples).items()):
-                ex = gx0 + gw * t / xmax
+        if p.mark_events:
+            onset = float(res_meta[p.scenario_id]["fault_onset_x"])
+            for k, (label, t) in enumerate(residential_playback_markers(p.scenario_id, p.x_key, onset, samples).items()):
+                ex = gx0 + gw * t / p.x_max
                 left = ex > gx0 + gw * 0.85
                 # Each line starts at its own label, so it cannot cross an earlier one.
                 svg.append(f'<path d="M {ex:.1f} {gy0 + 18 * k:.1f} V {gy0 + gh:.1f}" stroke="#fbbf24" stroke-dasharray="3 4" stroke-width="1"/>')
@@ -2604,92 +2648,54 @@ def render_hil_timing_svg(report: dict[str, Any]) -> str:
                 )
 
         svg.append(f'<text x="{gx0:.1f}" y="{gy0 + gh + 16:.1f}" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">0</text>')
-        unit_x = "s" if xk == "t_s" else "ms"
-        svg.append(f'<text x="{gx0 + gw:.1f}" y="{gy0 + gh + 16:.1f}" text-anchor="end" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">{xmax:.0f} {unit_x}</text>')
-        svg.append(f'<text x="{gx0 + gw / 2:.1f}" y="{gy0 + gh + 16:.1f}" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">{html.escape(ylabel)}</text>')
+        svg.append(f'<text x="{gx0 + gw:.1f}" y="{gy0 + gh + 16:.1f}" text-anchor="end" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">{p.x_max:g} {p.x_key.removeprefix("t_")}</text>')
+        svg.append(f'<text x="{gx0 + gw / 2:.1f}" y="{gy0 + gh + 16:.1f}" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">{html.escape(p.axis)}</text>')
 
     svg.append(f'<rect x="16" y="{H - 68}" width="{W - 32}" height="52" rx="8" fill="#131c2c" stroke="#334155" stroke-width="1.2"/>')
-    svg.append(f'<text x="32" y="{H - 46}" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10.5">Deterministic 1 ms discrete-time Python stdlib model (src/dog_machines/safety_hil.py) | Verifies D02, D03 &amp; D05 0 W safety invariants.</text>')
+    svg.append(f'<text x="32" y="{H - 46}" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10.5">{html.escape(footer)}</text>')
     svg.append(f'<text x="32" y="{H - 26}" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">STATUS BOUNDARY: simulation_only=true | physical_operation_authorized=false | manufacturing_release=false | veterinary_or_animal_tested=false | hardware_status=unmeasured</text>')
     svg.append("</svg>\n")
     xml_text = "\n".join(svg)
     ET.fromstring(xml_text)
-    validate_no_host_paths(xml_text, report["timing_svg_path"])
-    validate_no_currency(xml_text, report["timing_svg_path"])
+    validate_no_host_paths(xml_text, report[path_key])
+    validate_no_currency(xml_text, report[path_key])
     return xml_text
+
+
+def render_hil_timing_svg(report: dict[str, Any]) -> str:
+    """Render the six D02 waveforms, HIL-01, 02, 04, 06, 25 and 26."""
+    m = {s["scenario_id"]: s["measured_sim_metrics"] for s in report["scenarios"]}
+    volts = "DOM-ACT Voltage (0-24 V)"
+    return _render_timing_grid(
+        report, "timing_svg_path",
+        "D02 Deterministic 1 ms Safety-Interlock & Fault-Injection Waveforms (HIL-01, 02, 04, 06, 25, 26)", "#94a3b8",
+        "Deterministic 1 ms discrete-time Python stdlib model (src/dog_machines/safety_hil.py) | Verifies D02, D03 & D05 0 W safety invariants.",
+        [
+            TimingPanel("HIL-01", "HIL-01: Frozen MCU Wash + 5 kg Dog Entry (t=20 ms)", f"OCC1 trip -> {float(m['HIL-01']['sto_drop_time_ms']):.0f} ms KSAFE1 drop (<= 25 ms spec)", volts, "t_ms", 80.0, "dom_act_v", 0.0, 26.0, "#38bdf8"),
+            TimingPanel("HIL-02", "HIL-02: PAW1 E-Stop During 0.45 m/s Wash Index", f"8.0 Nm SPR_BRK stop: {m['HIL-02']['sto_stopping_distance_mm']} mm (<= 50 mm cap)", "Belt Speed (0-0.50 m/s)", "t_ms", 100.0, "belt_mps", 0.0, 0.52, "#22c55e"),
+            TimingPanel("HIL-04", "HIL-04: Shorted Heater + Frozen Thermistor (TFUSE1)", f"TFUSE1 snaps open at {m['HIL-04']['thermal_cutoff_trip_c']} C (<= 40 C limit)", "Heater Block Temp (20-45 C)", "t_s", 8.0, "temp_c", 20.0, 45.0, "#ef4444", limit=(40.0, "40.0 C TFUSE1 Limit")),
+            TimingPanel("HIL-06", "HIL-06: Welded OCC1 Ch1 Cross-Fault Lockout", "t=20 ms mismatch latches 0 V; stays locked at t=60 ms exit", volts, "t_ms", 100.0, "dom_act_v", 0.0, 26.0, "#f59e0b"),
+            TimingPanel("HIL-25", "HIL-25: E-Stop Released and Reset, Wash Command Stuck On", "Stays at 0 V through release and reset; recovers once the command goes off", volts, "t_ms", 2800.0, "dom_act_v", 0.0, 26.0, "#38bdf8", mark_events=True),
+            TimingPanel("HIL-26", "HIL-26: Walk Key Pulled at 1.8 m/s, Belt Command Stuck On", f"Stops in {m['HIL-26']['walk_key_stopping_distance_mm']} mm (<= 251.4 mm cap) and does not restart", "Belt Speed (0-2.0 m/s)", "t_ms", 1800.0, "belt_mps", 0.0, 2.0, "#22c55e", mark_events=True),
+        ],
+    )
 
 
 def render_d03_hil_timing_svg(report: dict[str, Any]) -> str:
-    """Render 3-panel non-overlapping vector waveform SVG for D03 (HIL-09, HIL-10, HIL-11)."""
-    W, H = 1320, 460
-    by_id = {s["scenario_id"]: s for s in report["scenarios"]}
-    m9 = by_id["HIL-09"]["measured_sim_metrics"]
-    m10 = by_id["HIL-10"]["measured_sim_metrics"]
-    m11 = by_id["HIL-11"]["measured_sim_metrics"]
-
-    svg: list[str] = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">',
-        f'<rect width="{W}" height="{H}" fill="#0b111b"/>',
-        f'<rect x="16" y="14" width="{W - 32}" height="60" rx="10" fill="#131c2c" stroke="#334155" stroke-width="1.4"/>',
-        '<text x="32" y="39" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="17" font-weight="700">D03 Wall-Mount Fold-Away 1 ms Safety HIL Waveforms (HIL-09 OCC1, HIL-10 STOW1/Struts, HIL-11 TFUSE1)</text>',
-        f'<text x="32" y="60" fill="#6ee7b7" font-family="ui-monospace,monospace" font-size="11">All {report["passed_count"]}/{report["scenario_count"]} HIL scenarios SIMULATED PASS | Simulation model only (hardware_status=unmeasured, physical_operation_authorized=false)</text>',
-    ]
-
-    panels = [
-        ("HIL-09", 24, 92, 408, 286, "HIL-09: OCC1 5 kg Entry (t=20 ms)", "DOM-ACT (0-24 V)", "t_ms", 80.0, "dom_act_v", 0.0, 26.0, "#38bdf8", f"OCC1 -> {float(m9['sto_drop_time_ms']):.0f} ms drop (<= 25 ms)"),
-        ("HIL-10", 456, 92, 408, 286, "HIL-10: STOW1 + STRUT1 Full 88 deg Lift", "Fold Rate (deg/s)", "t_s", 6.5, "fold_rate_deg_s", 0.0, 50.0, "#22c55e", f"STOW1 {float(m10['sto_drop_time_ms']):.0f} ms | Peak {float(m10['peak_fold_rate_deg_s']):.1f} deg/s"),
-        ("HIL-11", 888, 92, 408, 286, "HIL-11: Mist Heater TFUSE1 Cutoff", "Heater Temp (20-45 C)", "t_s", 8.0, "temp_c", 20.0, 45.0, "#ef4444", f"TFUSE1 trips @ {float(m11['thermal_cutoff_trip_c']):.2f} C (<= 40 C)"),
-    ]
-
-    for sid, px, py, pw, ph, title, ylabel, xk, xmax, yk, ymin, ymax, col, note in panels:
-        svg.append(
-            f'<rect data-role="hil-panel" data-id="{sid}" x="{px}" y="{py}" width="{pw}" height="{ph}" rx="8" fill="#111927" stroke="#334155" stroke-width="1.3"/>'
-        )
-        svg.append(
-            f'<text x="{px + 12}" y="{py + 24}" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">{html.escape(title)}</text>'
-        )
-        svg.append(
-            f'<text x="{px + 12}" y="{py + 42}" fill="{col}" font-family="ui-monospace,monospace" font-size="9.5">{html.escape(note)}</text>'
-        )
-
-        gx0, gy0 = px + 44.0, py + 58.0
-        gw, gh = pw - 62.0, ph - 98.0
-        svg.append(f'<rect x="{gx0:.1f}" y="{gy0:.1f}" width="{gw:.1f}" height="{gh:.1f}" fill="#0a0f18" stroke="#243044" stroke-width="1"/>')
-        for frac in (0.25, 0.5, 0.75):
-            ly = gy0 + gh * frac
-            svg.append(f'<line x1="{gx0:.1f}" y1="{ly:.1f}" x2="{gx0 + gw:.1f}" y2="{ly:.1f}" stroke="#1e293b" stroke-dasharray="3 3" stroke-width="0.8"/>')
-
-        if sid == "HIL-10":
-            y45 = gy0 + gh * (1.0 - (45.0 - ymin) / (ymax - ymin))
-            svg.append(f'<line x1="{gx0:.1f}" y1="{y45:.1f}" x2="{gx0 + gw:.1f}" y2="{y45:.1f}" stroke="#fbbf24" stroke-dasharray="5 3" stroke-width="1.2"/>')
-            svg.append(f'<text x="{gx0 + gw - 4:.1f}" y="{y45 - 4:.1f}" text-anchor="end" fill="#fbbf24" font-family="ui-monospace,monospace" font-size="8.5">45 deg/s Limit</text>')
-        elif sid == "HIL-11":
-            y40 = gy0 + gh * (1.0 - (40.0 - ymin) / (ymax - ymin))
-            svg.append(f'<line x1="{gx0:.1f}" y1="{y40:.1f}" x2="{gx0 + gw:.1f}" y2="{y40:.1f}" stroke="#fbbf24" stroke-dasharray="5 3" stroke-width="1.2"/>')
-            svg.append(f'<text x="{gx0 + gw - 4:.1f}" y="{y40 - 4:.1f}" text-anchor="end" fill="#fbbf24" font-family="ui-monospace,monospace" font-size="8.5">40.0 C TFUSE1</text>')
-
-        samples = by_id[sid]["trace_samples"]
-        pts = _svg_polyline_points(
-            samples, xk, xmax, yk, ymin, ymax, gx0, gy0, gw, gh,
-            step=(yk in residential_step_keys(samples)),
-        )
-        if pts:
-            svg.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{col}" stroke-width="2.4"/>')
-
-        svg.append(f'<text x="{gx0:.1f}" y="{gy0 + gh + 16:.1f}" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">0</text>')
-        unit_x = "s" if xk == "t_s" else "ms"
-        svg.append(f'<text x="{gx0 + gw:.1f}" y="{gy0 + gh + 16:.1f}" text-anchor="end" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">{xmax:g} {unit_x}</text>')
-        svg.append(f'<text x="{gx0 + gw / 2:.1f}" y="{gy0 + gh + 16:.1f}" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9">{html.escape(ylabel)}</text>')
-
-    svg.append(f'<rect x="16" y="392" width="{W - 32}" height="52" rx="8" fill="#131c2c" stroke="#334155" stroke-width="1.2"/>')
-    svg.append('<text x="32" y="414" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10.5">D03 Wall-Mount Fold-Away 1 ms discrete-time Python stdlib model (src/dog_machines/safety_hil.py) | FMEA-D03-01, FMEA-D03-04 &amp; FMEA-D03-05.</text>')
-    svg.append('<text x="32" y="434" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">STATUS BOUNDARY: simulation_only=true | physical_operation_authorized=false | manufacturing_release=false | veterinary_or_animal_tested=false | hardware_status=unmeasured</text>')
-    svg.append("</svg>\n")
-    xml_text = "\n".join(svg)
-    ET.fromstring(xml_text)
-    validate_no_host_paths(xml_text, report["d03_timing_svg_path"])
-    validate_no_currency(xml_text, report["d03_timing_svg_path"])
-    return xml_text
+    """Render the four D03 waveforms, HIL-09, 10, 11 and 27."""
+    m = {s["scenario_id"]: s["measured_sim_metrics"] for s in report["scenarios"]}
+    volts = "DOM-ACT Voltage (0-24 V)"
+    return _render_timing_grid(
+        report, "d03_timing_svg_path",
+        "D03 Wall-Mount Fold-Away 1 ms Safety HIL Waveforms (HIL-09, 10, 11, 27)", "#6ee7b7",
+        "D03 Wall-Mount Fold-Away 1 ms discrete-time Python stdlib model (src/dog_machines/safety_hil.py) | FMEA-D03-01, 04, 05 & 07.",
+        [
+            TimingPanel("HIL-09", "HIL-09: OCC1 5 kg Entry (t=20 ms)", f"OCC1 -> {float(m['HIL-09']['sto_drop_time_ms']):.0f} ms KSAFE1 drop (<= 25 ms)", volts, "t_ms", 80.0, "dom_act_v", 0.0, 26.0, "#38bdf8"),
+            TimingPanel("HIL-10", "HIL-10: STOW1 + STRUT1 Full 88 deg Lift", f"STOW1 {float(m['HIL-10']['sto_drop_time_ms']):.0f} ms | Peak {float(m['HIL-10']['peak_fold_rate_deg_s']):.1f} deg/s", "Fold Rate (deg/s)", "t_s", 6.5, "fold_rate_deg_s", 0.0, 50.0, "#22c55e", limit=(45.0, "45 deg/s Limit")),
+            TimingPanel("HIL-11", "HIL-11: Mist Heater TFUSE1 Cutoff", f"TFUSE1 trips @ {float(m['HIL-11']['thermal_cutoff_trip_c']):.2f} C (<= 40 C)", "Heater Temp (20-45 C)", "t_s", 8.0, "temp_c", 20.0, 45.0, "#ef4444", limit=(40.0, "40.0 C TFUSE1 Limit")),
+            TimingPanel("HIL-27", "HIL-27: E-Stop Released, Then Reset With the Mist Command Stuck On", "KEST1 holds 0 V until the reset; KCMD1 holds it until the command goes off", volts, "t_ms", 2800.0, "dom_act_v", 0.0, 26.0, "#38bdf8", mark_events=True),
+        ],
+    )
 
 
 def render_d01_hil_timing_svg(report: dict[str, Any]) -> str:
@@ -2987,7 +2993,7 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
         "The hold is an assumption. A dog that hops `0.30 m` is off the pad for `2 × √(2h / g) = 0.49 s`, "
         "and the hold allows twice that. `CTP-01` asks for it to be timed on a bench.",
         "",
-        "The [timing sweep](../src/dog_machines/hil_sweep.py) runs `3,066` cases each on D01, D03 and D04 and `3,122` on D02. "
+        "The [timing sweep](../src/dog_machines/hil_sweep.py) runs `3,066` cases each on D01 and D04, `3,122` on D02 and `5,664` on D03. "
         "It works out the expected state of every relay from the scheduled inputs alone.",
         "",
         "| Cases | IDs | Covers |",
@@ -2999,10 +3005,15 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
         "| `restart` | `2987`–`3031` | The same runs with the commands off, then commands that stop or return as the hold ends |",
         "| `reset` | `3032`–`3066` | An E-stop release with RST1 let go early, on time, late or never |",
         "| `walk` | `3067`–`3122` | D02 only. The walk key is pulled, bounces or goes back in around a dog on the belt |",
+        "| `estop` | `3067`–`5664` | D03 only. Every earlier interlock trip on the E-stop, then the E-stop and the fold switch together |",
+        "",
+        "In the first six groups the interlock on D03 is its fold switch, as it was before the E-stop was added.",
         "",
         "The model leaves these gaps open.",
         "",
-        "- **D03 has no E-stop.** It has only the pad and the fold switch.",
+        "- **Control software.** A relay can refuse a command that is already on. It cannot tell whether a new one came from a person. "
+        "After a reset, a lowered deck or a returned walk key, the `MCU1` software has to wait for someone to ask. "
+        "That software has not been written. The simulator's [cycle controller](../godot/scripts/cycle_controller.gd) shows the intended behavior.",
         "- **Command sensing.** KCMD1 is an ordinary relay. If its contact welds shut, a stuck command is no longer "
         "blocked, and KSAFE1 can start that load once the hold ends. No scenario covers this.",
         "- **Relay choice.** A stock safety relay may switch on sooner than the hold allows. The [Pilz PNOZ s4](https://www.pilz.com/download/open/PNOZ_s4_Operat_Man_21396-EN-16.pdf) "

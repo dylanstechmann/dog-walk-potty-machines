@@ -2,7 +2,7 @@
 
 > **Honest Status Boundary:** Personal hobby concept study developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: unmeasured`, `bench_measurements: []`). These results prove deterministic software-simulated interlock behavior only and **never** replace unmanned physical `CTP-01`–`CTP-06` bench qualification.
 
-- **Tick Resolution:** `1 ms` (`1 s` lumped thermal/stack cadence on `HIL-08` `20 min` copper eddy-disc & `HIL-16` `60 s` stack runs) · **Scenarios:** **`26/26`** (`ALL_26_SIMULATED_PASS`)
+- **Tick Resolution:** `1 ms` (`1 s` lumped thermal/stack cadence on `HIL-08` `20 min` copper eddy-disc & `HIL-16` `60 s` stack runs) · **Scenarios:** **`27/27`** (`ALL_27_SIMULATED_PASS`)
 - **Ledger:** [`machines/safety-hil-report.json`](../machines/safety-hil-report.json)
 
 ![D01 Rear Potty-Dock Slat-Mill 1 ms HIL Timing Waveforms](manuals/d01_hil_timing_diagram.svg)
@@ -36,7 +36,7 @@ Every machine uses the same [relay model](../src/dog_machines/safety_relay.py). 
 
 The hold is an assumption. A dog that hops `0.30 m` is off the pad for `2 × √(2h / g) = 0.49 s`, and the hold allows twice that. `CTP-01` asks for it to be timed on a bench.
 
-The [timing sweep](../src/dog_machines/hil_sweep.py) runs `3,066` cases each on D01, D03 and D04 and `3,122` on D02. It works out the expected state of every relay from the scheduled inputs alone.
+The [timing sweep](../src/dog_machines/hil_sweep.py) runs `3,066` cases each on D01 and D04, `3,122` on D02 and `5,664` on D03. It works out the expected state of every relay from the scheduled inputs alone.
 
 | Cases | IDs | Covers |
 |---|---|---|
@@ -47,15 +47,18 @@ The [timing sweep](../src/dog_machines/hil_sweep.py) runs `3,066` cases each on 
 | `restart` | `2987`–`3031` | The same runs with the commands off, then commands that stop or return as the hold ends |
 | `reset` | `3032`–`3066` | An E-stop release with RST1 let go early, on time, late or never |
 | `walk` | `3067`–`3122` | D02 only. The walk key is pulled, bounces or goes back in around a dog on the belt |
+| `estop` | `3067`–`5664` | D03 only. Every earlier interlock trip on the E-stop, then the E-stop and the fold switch together |
+
+In the first six groups the interlock on D03 is its fold switch, as it was before the E-stop was added.
 
 The model leaves these gaps open.
 
-- **D03 has no E-stop.** It has only the pad and the fold switch.
+- **Control software.** A relay can refuse a command that is already on. It cannot tell whether a new one came from a person. After a reset, a lowered deck or a returned walk key, the `MCU1` software has to wait for someone to ask. That software has not been written. The simulator's [cycle controller](../godot/scripts/cycle_controller.gd) shows the intended behavior.
 - **Command sensing.** KCMD1 is an ordinary relay. If its contact welds shut, a stuck command is no longer blocked, and KSAFE1 can start that load once the hold ends. No scenario covers this.
 - **Relay choice.** A stock safety relay may switch on sooner than the hold allows. The [Pilz PNOZ s4](https://www.pilz.com/download/open/PNOZ_s4_Operat_Man_21396-EN-16.pdf) switches on within `300 ms` in automatic start mode, so it would need an added delay.
 - **Walk key.** Nothing checks that the key is clipped to the dog. A key left in its slot keeps the belt enabled.
 
-## Fault-Injection Matrix (`HIL-01`–`HIL-26`)
+## Fault-Injection Matrix (`HIL-01`–`HIL-27`)
 
 | ID | Machine | FMEA / CTP | Fault Injected | Simulated Metrics (`unmeasured` hardware) | Verdict |
 |---|---|---|---|---|---|
@@ -85,6 +88,7 @@ The model leaves these gaps open.
 | **HIL-24** | **D06** | `FMEA-D06-07` / `CTP-03` | The walk key is pulled while the conveyor walks a dog. The dog leaves, RST1 is pressed and the key goes back in with the command still on. | `sto_drop_time_ms=14`, `stuck_command_max_conv_v=0`, `kwalk1_closed_after_command_off_ms=1` | **`SIM_PASS`** |
 | **HIL-25** | **D02** | `FMEA-D02-07` / `CTP-03` | PAW1 trips at t=20 ms and is released at 300 ms. RST1 is let go at 1500 ms while MCU1 still holds the wash command on | `sto_drop_time_ms=14.0`, `max_dom_act_v_after_release=0.0`, `max_dom_act_v_after_reset=0.0`, `recovers_when_command_off=True` | **`SIM_PASS`** |
 | **HIL-26** | **D02** | `FMEA-D02-08` / `CTP-03` | Walk key pulled at t=20 ms with a dog trotting at 1.8 m/s. The dog leaves at 300 ms and the key goes back in at 1400 ms while MCU1 still holds the belt command on | `sto_drop_time_ms=14.0`, `walk_key_stopping_distance_mm=228.87`, `max_belt_v_while_command_stuck=0.0`, `max_belt_speed_after_stop_mps=0.0`, `recovers_when_command_off=True` | **`SIM_PASS`** |
+| **HIL-27** | **D03** | `FMEA-D03-07` / `CTP-03` | PAW1 trips at t=20 ms and is released at 300 ms with every command off. The mist command sticks on at 1450 ms, just before RST1 is let go at 1500 ms | `sto_drop_time_ms=14.0`, `max_dom_act_v_after_release=0.0`, `max_dom_act_v_after_reset=0.0`, `recovers_when_command_off=True` | **`SIM_PASS`** |
 
 ## Verification Command
 

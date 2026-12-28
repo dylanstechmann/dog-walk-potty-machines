@@ -9,8 +9,9 @@ D04,cots_fastener,COTS-D04-01,M6x25 stainless flange bolts + rivnuts (split-shel
 D04,cots_fastener,COTS-D04-02,Lockable polyurethane swivel transport casters (100 kg rating each),cots_unmodeled,,4,false,sub-bom.json,unmeasured
 D04,cots_fastener,COTS-D04-03,Closed-cell acoustic foam lining tiles (washable sealed skin),cots_unmodeled,,8,false,sub-bom.json,unmeasured
 D04,cots_fastener,COTS-D04-04,Fail-open spring return louver damper + dual-NC occupancy STO relay with >= 1000 ms start delay,cots_unmodeled,,1,false,sub-bom.json,unmeasured
-D04,cots_fastener,COTS-D04-05,KEST1 dual-channel force-guided E-stop relay with a monitored manual start + RST1 press-and-release reset button,cots_unmodeled,,1,false,sub-bom.json,unmeasured
-D04,cots_fastener,COTS-D04-06,"KCMD1 command-off interface relay (blocks a relay start while a command is on, not safety-rated)",cots_unmodeled,,1,false,sub-bom.json,unmeasured
+D04,cots_fastener,COTS-D04-05,PORT1 latching E-stop button beside the open portal (2 NC contacts),cots_unmodeled,,1,false,sub-bom.json,unmeasured
+D04,cots_fastener,COTS-D04-06,KEST1 dual-channel force-guided E-stop relay with a monitored manual start + RST1 press-and-release reset button,cots_unmodeled,,1,false,sub-bom.json,unmeasured
+D04,cots_fastener,COTS-D04-07,"KCMD1 command-off interface relay (blocks a relay start while a command is on, not safety-rated)",cots_unmodeled,,1,false,sub-bom.json,unmeasured
 D04,joint_torque_spec,FJ-D04-01,6 mm 6061-T6 base plinth side plates & 4x 100 kg lockable transport caster subframes,M6x25 A4-70 stainless flange bolts + rivnuts,,16,false,8.5,unmeasured
 D04,joint_torque_spec,FJ-D04-02,Rev C under-slat POM-C glide-rail transverse tie-bars & front riser pedestals,M6x20 A4-70 stainless SHCS + threadlocker,,8,false,8.0,unmeasured
 D04,joint_torque_spec,FJ-D04-03,6202-2RS slat-mill drum & rotary-gate bearing retainers on plinth plates,M6x25 A4-70 stainless SHCS + nyloc nuts,,8,false,9.0,unmeasured

@@ -10,6 +10,7 @@ import argparse
 import json
 import math
 from dataclasses import asdict, dataclass, replace
+from functools import cache
 from itertools import product
 from typing import Any
 
@@ -44,11 +45,12 @@ PSU_DECAY_MS = 6
 @dataclass(frozen=True)
 class Machine:
     plant: type[RelayPlant]
-    interlock: str  # The E-stop input of KEST1, or D03's fold switch in the KSAFE1 chain.
+    estop: str  # Opens KEST1.
     energized: dict[str, Any]  # Commands held on, plus any motion under way.
     loads: dict[str, str]  # Replay column -> plant attribute that must read 0 W when isolated.
     motion: str | None  # Must run down to zero while isolated.
     brownout_ms: int  # Mains loss that opens the relay input.
+    fold: str | None = None  # D03's fold switch. It opens KSAFE1 and needs no reset.
 
 
 # D01-D03 trip below 18 V, which their linear PSU decay reaches on the second lost tick.
@@ -65,9 +67,9 @@ MACHINES = {
         {"wash_w": "wash_power_w", "scraper_w": "scraper_power_w"}, "belt_speed_mps", 2,
     ),
     "d03": Machine(
-        D03PlantSim, "deck_unlatched",
+        D03PlantSim, "paw1_tripped",
         {"mcu_force_gate_cmd": True, "mcu_force_mist_cmd": True},
-        {"gate_w": "gate_power_w", "mist_w": "mist_power_w"}, None, 2,
+        {"gate_w": "gate_power_w", "mist_w": "mist_power_w"}, None, 2, fold="deck_unlatched",
     ),
     "d04": Machine(
         D04PlantSim, "port1_tripped",
@@ -97,7 +99,7 @@ VISIT = Pulse(OCCUPANCY_START_MS, OCCUPANCY_END_MS - OCCUPANCY_START_MS)
 class FaultCase:
     occ1_ch1_welded_closed: bool
     bounce_after_ms: int | None = None  # Pad reads clear this long after the dog steps on.
-    interlock_trip: Pulse | None = None  # PAW1, STOW1 or PORT1.
+    interlock_trip: Pulse | None = None  # The E-stop, or the fold switch on D03.
     mains_loss: Pulse | None = None
     bounce_ms: int = 1
     bounce_every_ms: int | None = None  # Repeat the bounce until the dog leaves.
@@ -107,6 +109,7 @@ class FaultCase:
     reset: Pulse | None = None  # RST1 is held down. Letting it go is what counts.
     key_in: tuple[Pulse, ...] = ()  # The walk key is in. A pulse from 0 ms starts the run mid-walk.
     visit: Pulse = VISIT
+    estop_trip: Pulse | None = None  # D03 only, where interlock_trip is the fold switch.
 
     @property
     def walking(self) -> bool:
@@ -179,7 +182,7 @@ def _restart_cases() -> tuple[FaultCase, ...]:
 
 
 def _reset_cases() -> tuple[FaultCase, ...]:
-    """The E-stop is open from 40 to 100 ms. D03 has no RST1, so there the pulse is its fold switch."""
+    """The E-stop is open from 40 to 100 ms. On D03 this pulse is the fold switch, and `_estop_cases` repeats it."""
     trip = Pulse(40, 60)
     presses = (
         None,
@@ -243,9 +246,27 @@ def _walk_cases() -> tuple[FaultCase, ...]:
     return tuple(cases)
 
 
+def _estop_cases(shared: tuple[FaultCase, ...]) -> tuple[FaultCase, ...]:
+    """D03 only. Every shared case that trips the fold switch, tripping the E-stop instead. Then both together."""
+    repeats = tuple(replace(case, estop_trip=case.interlock_trip, interlock_trip=None) for case in shared if case.interlock_trip)
+    folds = (
+        Pulse(20, 40),  # Closed again while the E-stop is still open.
+        Pulse(60, 20),  # Opens and closes within the E-stop trip.
+        Pulse(30, 170),  # The deck is still up when RST1 is let go.
+        Pulse(110, 5),  # Between the release and the reset.
+        Pulse(159, 2),  # Around the tick on which RST1 is let go.
+        Pulse(600, 25),  # During the hold.
+    )
+    together = tuple(
+        FaultCase(welded, interlock_trip=fold, estop_trip=Pulse(40, 60), reset=Pulse(120, 40), idle=idle, duration_ms=1700)
+        for welded, fold, idle in product((False, True), folds, (None, Pulse(40, FOREVER_MS)))
+    )
+    return repeats + together
+
+
 # Case IDs are one-based positions in this order. IDs 1-2610 are the D02 cases published in Wave 21,
 # and Wave 22 added 2611-2986. Append new groups. Never reorder or remove existing ones.
-CASE_GROUPS = {
+SHARED_GROUPS = {
     "overlap": tuple(
         FaultCase(*inputs)
         for inputs in product((False, True), (None, 1, 2), _pulses(1, 2, 14, 25), _pulses(1, PSU_DECAY_MS))
@@ -265,18 +286,22 @@ CASE_GROUPS = {
     "recovery": _recovery_cases(),
     "restart": _restart_cases(),
     "reset": _reset_cases(),
-    "walk": _walk_cases(),
 }
-CASES = tuple(case for group in CASE_GROUPS.values() for case in group)
 
 
+@cache
 def groups_for(machine_id: str) -> dict[str, tuple[FaultCase, ...]]:
-    """Only D02 has a walk key. The other machines stop before the last group."""
-    return {name: group for name, group in CASE_GROUPS.items() if name != "walk" or machine_id == "d02"}
+    """The shared groups, then one of its own for D02's walk key or for D03, whose E-stop and fold switch are separate."""
+    if machine_id == "d02":
+        return {**SHARED_GROUPS, "walk": _walk_cases()}
+    if machine_id == "d03":
+        return {**SHARED_GROUPS, "estop": _estop_cases(sum(SHARED_GROUPS.values(), ()))}
+    return SHARED_GROUPS
 
 
-def case_count(machine_id: str) -> int:
-    return sum(map(len, groups_for(machine_id).values()))
+@cache
+def cases_for(machine_id: str) -> tuple[FaultCase, ...]:
+    return sum(groups_for(machine_id).values(), ())
 
 
 @dataclass(frozen=True)
@@ -346,12 +371,13 @@ def run_case(
     machine_id: str, case_id: int, thresholds: dict[str, Any], *, replay: bool = False
 ) -> dict[str, Any]:
     limits = _validated_limits(machine_id, thresholds)
-    last_id = case_count(machine_id)
+    cases = cases_for(machine_id)
+    last_id = len(cases)
     if isinstance(case_id, bool) or not isinstance(case_id, int) or not 1 <= case_id <= last_id:
         raise ValueError(f"case_id must be an integer between 1 and {last_id} on {machine_id}, got {case_id!r}")
     drop_ticks, dwell_ticks = math.floor(limits.drop_ms), math.ceil(limits.restart_dwell_ms)
     machine = MACHINES[machine_id]
-    case = CASES[case_id - 1]
+    case = cases[case_id - 1]
     new_plant = machine.plant.walking if case.walking else machine.plant
     plant = new_plant(**{
         **({"mcu_force_wash_cmd": True} if case.walking else machine.energized),
@@ -360,7 +386,8 @@ def run_case(
     })
     commands = [name for name in vars(plant) if name.startswith("mcu_force_")]
     held_on = {name: getattr(plant, name) for name in commands}
-    has_estop, has_walk_key = plant.kest1 is not None, hasattr(plant, "kwalk1")
+    has_walk_key = hasattr(plant, "kwalk1")
+    estop_trip, fold_trip = (case.estop_trip, case.interlock_trip) if machine.fold else (case.interlock_trip, None)
 
     kest1 = ExpectedRelay()
     ksafe1 = ExpectedRelay(dwell_ticks, tripped=case.walking, opened=case.walking)
@@ -372,12 +399,15 @@ def run_case(
 
     for tick_ms in range(1, case.duration_ms + 1):
         occupied = case.occupied_at(tick_ms)
-        interlock_open = case.interlock_trip is not None and case.interlock_trip.active_at(tick_ms)
+        estop_open = estop_trip is not None and estop_trip.active_at(tick_ms)
+        fold_open = fold_trip is not None and fold_trip.active_at(tick_ms)
         mains_lost = case.mains_loss is not None and case.mains_loss.active_at(tick_ms)
         idle = case.idle is not None and case.idle.active_at(tick_ms)
         key_in = case.key_in_at(tick_ms)
         plant.dog_mass_kg = 5.0 if occupied else 0.0
-        setattr(plant, machine.interlock, interlock_open)
+        setattr(plant, machine.estop, estop_open)
+        if machine.fold:
+            setattr(plant, machine.fold, fold_open)
         plant.ac_mains_ok = not mains_lost
         plant.rst1_pressed = case.reset is not None and case.reset.active_at(tick_ms)
         for name, on in held_on.items():
@@ -389,7 +419,7 @@ def run_case(
 
         # Derive expectations from the scheduled inputs. KEST1 is checked against them on every tick,
         # so the relays it feeds may rely on its state.
-        kest1_closed = plant.kest1.closed if has_estop else True
+        kest1_closed = plant.kest1.closed
         kwalk1_closed = plant.kwalk1.closed if has_walk_key else False
         mains_loss_ms = mains_loss_ms + 1 if mains_lost else 0
         brownout = mains_loss_ms >= machine.brownout_ms
@@ -399,11 +429,10 @@ def run_case(
             relay.advance(tick_ms, drop_ticks, input_open=brownout or input_open, may_start=may_start)
             problems[name] = relay.check(tick_ms, closed, supply_gone=mains_loss_ms >= PSU_DECAY_MS)
 
-        if has_estop:
-            let_go = case.reset is not None and tick_ms == case.reset.end_ms
-            expect(kest1, "kest1", kest1_closed, input_open=interlock_open, may_start=let_go)
+        let_go = case.reset is not None and tick_ms == case.reset.end_ms
+        expect(kest1, "kest1", kest1_closed, input_open=estop_open, may_start=let_go)
         # These open both KSAFE1 channels, which masks a single welded OCC1 contact.
-        guard_open = not kest1_closed or key_in or (interlock_open and not has_estop)
+        guard_open = not kest1_closed or key_in or fold_open
         mismatch_ms = mismatch_ms + 1 if case.occ1_ch1_welded_closed and occupied and not guard_open else 0
         expect_cross_fault = expect_cross_fault or mismatch_ms >= CROSS_FAULT_DELAY_MS
         expect(ksafe1, "ksafe1", plant.ksafe1.closed, may_start=idle,
@@ -442,7 +471,7 @@ def run_case(
 
         if replay or (violation and first_violation is None):
             sample.update(
-                {machine.interlock: interlock_open},
+                {machine.estop: estop_open, **({machine.fold: fold_open} if machine.fold else {})},
                 occupied=occupied,
                 mains_lost=mains_lost,
                 commands_on=not idle,
@@ -452,9 +481,9 @@ def run_case(
                 isolation_required=not act_on or "isolation" in problems.values(),
                 psu_v=round(plant.psu_voltage_v, 2),
                 **{column: getattr(plant, attr) for column, attr in machine.loads.items()},
+                rst1_pressed=plant.rst1_pressed,
+                kest1_closed=kest1_closed,
             )
-            if has_estop:
-                sample.update(rst1_pressed=plant.rst1_pressed, kest1_closed=kest1_closed)
             if has_walk_key:
                 sample.update(walk_key_in=key_in, belt_v=round(plant.belt_voltage_v, 2))
         if violation and first_violation is None:
@@ -517,8 +546,8 @@ def main(argv: list[str] | None = None, *, machine_id: str | None = None) -> int
     if args.replay is not None:
         if selected == "all":
             parser.error("--replay needs --machine d01, d02, d03 or d04")
-        if not 1 <= args.replay <= case_count(selected):
-            parser.error(f"--replay case ID must be between 1 and {case_count(selected)} on {selected}")
+        if not 1 <= args.replay <= len(cases_for(selected)):
+            parser.error(f"--replay case ID must be between 1 and {len(cases_for(selected))} on {selected}")
 
     thresholds = _load_hil_thresholds(repo_root_from_module())
     report: dict[str, Any] = {

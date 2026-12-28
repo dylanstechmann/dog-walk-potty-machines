@@ -10,7 +10,7 @@ Generated from [`machines/d03/bench-prototype-pack.json`](../machines/d03/bench-
 
 - **Track Role:** Track 1 Compact Apartment Wall-Mount Champion (Tier A, <= 26 kg)
 - **Reconciled Mass & Envelope:** **`48.0 kg`** (`0.00 kg` overhead moving mass), deployed footprint `1280 × 660 × 1280 mm`
-- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d03/sub-bom.json) (`34` CAD parts), [`dxf-pack.json`](../machines/d03/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d03/safety-wiring.json) (`6` FMEAs, `6` CTPs), [`d03_cut_and_fastener_schedule.csv`](../fabrication/d03/d03_cut_and_fastener_schedule.csv)
+- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d03/sub-bom.json) (`34` CAD parts), [`dxf-pack.json`](../machines/d03/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d03/safety-wiring.json) (`7` FMEAs, `6` CTPs), [`d03_cut_and_fastener_schedule.csv`](../fabrication/d03/d03_cut_and_fastener_schedule.csv)
 
 ## 2. Critical 1D Tolerance Stack-Up Analysis (Worst-Case & 3-Sigma RSS)
 
@@ -43,10 +43,10 @@ Governing canine envelope: **`26.0 kg`** max dog (`255.0 N` static, **`509.9 N`*
 ## 4. Drive, Safety Cutoff / Thermal & Odor Containment Screening
 
 - **Wall-Stud French-Cleat Anchoring (`406.4 mm` / `16 in` OC) & Damped Fold Kinematics (`STRUT1`):** `8× M8×75` structural lag bolts across two `16 in` wood studs carry `853.2 N` vertical proof shear and `636.2 N` upper-cleat overturning tension (**`11.6x`** analytical pullout SF). Twin `220 N` hydraulic-damped gas struts (`79.2 N·m` assist vs `63.5 N·m` deck torque) hold unassisted fold velocity at **`39.5 deg/s`** (`<= 45 deg/s`).
-- **24 V 8 A SELV Power Budget & Hardware STO:** 5 W standby + 19 W 40 CFM blower + 115 W compact mist-rinse/heater peak = 139.0 W (72.4% of 24 V 8 A IEC Class II SELV PSU). Dual-channel `OCC1` + `STOW1` drop `KSAFE1` in `<= 25 ms`; series mechanical `TFUSE1` trips at **`40 °C`**.
+- **24 V 8 A SELV Power Budget & Hardware STO:** 5 W standby + 19 W 40 CFM blower + 115 W compact mist-rinse/heater peak = 139.0 W (72.4% of 24 V 8 A IEC Class II SELV PSU). Dual-channel `OCC1` + `STOW1` drop `KSAFE1`, and `PAW1` drops `KEST1` ahead of it, each in `<= 25 ms`; series mechanical `TFUSE1` trips at **`40 °C`**.
 - **Anchoring & Supply Architecture Screening:**
   - **`drywall_toggle_anchors_only` (`REJECTED`):** Hollow-wall drywall anchors cannot safely carry 636 N upper-cleat overturning tension during 39 kg proof loading; wood-stud French-cleat lag mounting is mandatory.
-  - **`dual_16in_stud_french_cleats_plus_192w_selv` (`RECOMMENDED`):** 8x M8x75 lag bolts across two 406.4 mm (16 in) wood studs (critical 4 upper bolts: 11.6x pullout SF, 9.7x combined SF under zero-floor-leg cantilever check) + twin 220 N hydraulic-damped struts (39.5 deg/s full-stroke peak <= 45 deg/s) + 24 V 8 A IEC Class II SELV PSU with OCC1/STOW1 Hardware-STO.
+  - **`dual_16in_stud_french_cleats_plus_192w_selv` (`RECOMMENDED`):** 8x M8x75 lag bolts across two 406.4 mm (16 in) wood studs (critical 4 upper bolts: 11.6x pullout SF, 9.7x combined SF under zero-floor-leg cantilever check) + twin 220 N hydraulic-damped struts (39.5 deg/s full-stroke peak <= 45 deg/s) + 24 V 8 A IEC Class II SELV PSU with OCC1/STOW1 Hardware-STO and a KEST1 E-stop relay with manual reset.
 - **Upper-Cabinet Vertical Carbon Tower (`40 CFM`, `1.4 kg` bed):**
   - `6` compact DXF relief slots (`0.0396 m²`) achieve **`0.477 m/s`** inward draw (`>= 0.25 m/s` target) and **`0.154 s` EBCT** (`>= 0.10 s` target; swap window `30-45 days (analytical VOC capacity estimate, unmeasured)`).
 
@@ -81,8 +81,11 @@ Vector schematic: [`docs/schematics/d03_safety_schematic.svg`](schematics/d03_sa
 flowchart LR
     PSU1["PSU1: GFCI + IEC Class II PSU"]
     OCC1["OCC1: Dual-NC Occupancy Pad"]
-    STOW1["STOW1: Deck Fold-Stow NC Switch"]
+    PAW1["PAW1: Roller Apron & E-Stop"]
     KSAFE1["KSAFE1: Force-Guided STO Relay"]
+    KEST1["KEST1: E-Stop Relay, Manual Start"]
+    RST1["RST1: Press-and-Release Reset"]
+    STOW1["STOW1: Deck Fold-Stow NC Switch"]
     TFUSE1["TFUSE1: 40 C Thermal Cutoff"]
     GATE_M["GATE_M: Compact Drum Gearmotor"]
     MIST_V["MIST_V: Compact Mist-Rinse Valve"]
@@ -90,15 +93,19 @@ flowchart LR
     STRUT1["STRUT1: Gas Struts + Floor Latch"]
     MCU1["MCU1: Non-Safety Cycle MCU"]
     KCMD1["KCMD1: Command-Off Interface Relay"]
-    PSU1 -->|"Isolated DC Bus"| KSAFE1
+    PSU1 -->|"Isolated DC Bus"| KEST1
     OCC1 -->|"Dual-NC Occupied Cut"| KSAFE1
-    STOW1 -->|"Series Hardware Trip"| KSAFE1
+    PAW1 -->|"Series Hardware Trip"| KEST1
     KSAFE1 -->|"Switched Wash Rail"| TFUSE1
     PSU1 -->|"Dedicated Odor Rail"| FAN1
     STOW1 -->|"Damped Fold & Latch"| STRUT1
     MCU1 -->|"Non-Safety Enable"| GATE_M
+    MCU1 -->|"Non-Safety Enable"| MIST_V
     MCU1 -->|"Command Sense"| KCMD1
     KCMD1 -->|"Blocks Start While On"| KSAFE1
+    RST1 -->|"Manual Reset"| KEST1
+    KEST1 -->|"Feed After E-Stop"| KSAFE1
+    STOW1 -->|"Deck Folded Cut"| KSAFE1
     KSAFE1 -->|"STO-Gated Power"| GATE_M
     TFUSE1 -->|"STO-Gated Power"| MIST_V
 ```

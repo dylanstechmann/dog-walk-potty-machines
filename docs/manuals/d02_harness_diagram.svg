@@ -8,7 +8,7 @@
 </defs>
 <rect width="1532" height="888" fill="#0b111b"/>
 <rect x="16" y="14" width="1500" height="64" rx="10" fill="#131c2c" stroke="#334155" stroke-width="1.4"/>
-<text x="32.0" y="40.0" text-anchor="start" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="18" font-weight="700">D02 Point-to-Point Wiring Harness &amp; DIN Terminal Strip Map (W-D02-01..49 | TB1-TB4)</text>
+<text x="32.0" y="40.0" text-anchor="start" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="18" font-weight="700">D02 Point-to-Point Wiring Harness &amp; DIN Terminal Strip Map (W-D02-01..51 | TB1-TB4)</text>
 <text x="32.0" y="62.0" text-anchor="start" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">120V GFCI -&gt; IEC Class II 24V 12A SELV PSU | KEST1 E-Stop Relay, Reset by RST1 | Dual-Ch OCC1 STO | KWALK1 Belt Relay, Enabled by WKEY1 | Separate TB4:5/6 TFUSE1 | Rev C</text>
 <rect x="16" y="92" width="256" height="648" rx="10" fill="#172033" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1.4"/>
 <text x="28.0" y="114.0" text-anchor="start" fill="#f59e0b" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700">ZONE 1: MAINS (TB1) &amp; 24V SELV (TB2)</text>
@@ -35,6 +35,8 @@
 <path data-role="wire-route" data-from="BELT_M" data-to="SPR_BRK" d="M 1380 214 L 1380 250" fill="none" stroke="#22c55e" stroke-width="2.2" marker-end="url(#arr-green)"/>
 <path data-role="wire-route" data-from="MCU1" data-to="KCMD1" d="M 544 688 L 696 688" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr-slate)"/>
 <path data-role="wire-route" data-from="MCU1" data-to="BELT_M" d="M 428 710 L 428 726 L 1518 726 L 1518 170 L 1496 170" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr-slate)"/>
+<path data-role="wire-route" data-from="MCU1" data-to="SCRP_M" d="M 428 710 L 428 726 L 1518 726 L 1518 542 L 1496 542" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr-slate)"/>
+<path data-role="wire-route" data-from="MCU1" data-to="WASH_V" d="M 428 710 L 428 726 L 1518 726 L 1518 666 L 1496 666" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr-slate)"/>
 <path data-role="wire-route" data-from="PAW1" data-to="TB3" d="M 544 156 L 568 156" fill="none" stroke="#ef4444" stroke-width="2.0"/>
 <path data-role="wire-route" data-from="RST1" data-to="TB3" d="M 544 280 L 568 280" fill="none" stroke="#c084fc" stroke-width="2.0"/>
 <path data-role="wire-route" data-from="WKEY1" data-to="TB3" d="M 544 404 L 568 404" fill="none" stroke="#ef4444" stroke-width="2.0"/>
@@ -57,7 +59,7 @@
 <rect data-role="node-box" data-id="TB2" x="28.0" y="374.0" width="232.0" height="88.0" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2.0"/>
 <text x="144.0" y="396.0" text-anchor="middle" fill="#f59e0b" font-family="ui-monospace,monospace" font-size="11" font-weight="700">TB2</text>
 <text x="144.0" y="416.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">DIN Strip TB2 (24 V Supply)</text>
-<text x="144.0" y="434.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">1-6, 12-17 Supply | 7-11 Logic</text>
+<text x="144.0" y="434.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">1-6, 12-17 Supply | 7-11, 18-19 Logic</text>
 <text x="144.0" y="450.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">W-D02-03/04 (14 AWG 20A)</text>
 <rect data-role="node-box" data-id="FAN1" x="28.0" y="498.0" width="232.0" height="88.0" rx="8" fill="#132920" stroke="#22c55e" stroke-width="2.0"/>
 <text x="144.0" y="520.0" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="11" font-weight="700">FAN1</text>
@@ -87,7 +89,7 @@
 <rect data-role="node-box" data-id="MCU1" x="312.0" y="622.0" width="232.0" height="88.0" rx="8" fill="#1e2430" stroke="#94a3b8" stroke-width="2.0" stroke-dasharray="6 4"/>
 <text x="428.0" y="644.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11" font-weight="700">MCU1</text>
 <text x="428.0" y="664.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">Non-Safety 5 V LPS Cycle MCU</text>
-<text x="428.0" y="682.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">W-D02-22/23 Buck | W-D02-24 Opto</text>
+<text x="428.0" y="682.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">W-D02-22/23 Buck | W-D02-24/50/51 Opto</text>
 <text x="428.0" y="698.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">ISOLATED: NO SAFETY RELAY ACCESS</text>
 <rect data-role="node-box" data-id="KEST1" x="696.0" y="126.0" width="232.0" height="88.0" rx="8" fill="#2c161b" stroke="#ef4444" stroke-width="2.0"/>
 <text x="812.0" y="148.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="11" font-weight="700">KEST1</text>
@@ -123,7 +125,7 @@
 <text x="1380.0" y="148.0" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="11" font-weight="700">BELT_M</text>
 <text x="1380.0" y="168.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">24 V Soft-Start Belt Motor</text>
 <text x="1380.0" y="186.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">W-D02-15/16/47 | 16 AWG (16A)</text>
-<text x="1380.0" y="202.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">Max 6.0 A Walk / 2.0 A Wash</text>
+<text x="1380.0" y="202.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">EN W-D02-24 | 6.0 A Walk / 2.0 A Wash</text>
 <rect data-role="node-box" data-id="SPR_BRK" x="1264.0" y="250.0" width="232.0" height="88.0" rx="8" fill="#132920" stroke="#22c55e" stroke-width="2.0"/>
 <text x="1380.0" y="272.0" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="11" font-weight="700">SPR_BRK</text>
 <text x="1380.0" y="292.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">8.0 N*m Spring-Applied Brake</text>
@@ -133,12 +135,12 @@
 <text x="1380.0" y="520.0" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="11" font-weight="700">SCRP_M</text>
 <text x="1380.0" y="540.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">Under-Deck Scraper Actuator</text>
 <text x="1380.0" y="558.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">W-D02-17/18 | 18 AWG (12A)</text>
-<text x="1380.0" y="574.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">Max 2.5 A | 0 kg Overhead</text>
+<text x="1380.0" y="574.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">EN W-D02-50 | 2.5 A, 0 kg Overhead</text>
 <rect data-role="node-box" data-id="WASH_V" x="1264.0" y="622.0" width="232.0" height="88.0" rx="8" fill="#132638" stroke="#38bdf8" stroke-width="2.0"/>
 <text x="1380.0" y="644.0" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="11" font-weight="700">WASH_V</text>
 <text x="1380.0" y="664.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">Warm Rinse Heater + Solenoid</text>
 <text x="1380.0" y="682.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">W-D02-20/21 | 16 AWG PTFE</text>
-<text x="1380.0" y="698.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">Strictly Downstream TB4:6</text>
+<text x="1380.0" y="698.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">EN W-D02-51 | Downstream TB4:6</text>
 <rect data-role="node-box" data-id="TB3" x="568" y="126" width="92" height="534" rx="6" fill="#2c161b" stroke="#ef4444" stroke-width="2.0"/>
 <text x="614.0" y="142.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="11" font-weight="700">TB3</text>
 <text x="574.0" y="159.0" text-anchor="start" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">9-12</text>
@@ -159,8 +161,8 @@
 <text x="768.0" y="607.5" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">W-D02-09/12 KSAFE1-&gt;TB3</text>
 <rect data-role="wire-tag" data-id="TAG-THERM" x="1025.2" y="595.0" width="141.6" height="18.0" rx="4" fill="#0b111b" fill-opacity="0.96" stroke="#ef4444" stroke-width="1.1"/>
 <text x="1096.0" y="607.5" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">TB4:5 W-D02-19 (16AWG)</text>
-<rect data-role="wire-tag" data-id="TAG-OPTO" x="712.2" y="717.0" width="199.6" height="18.0" rx="4" fill="#0b111b" fill-opacity="0.96" stroke="#94a3b8" stroke-width="1.1"/>
-<text x="812.0" y="729.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">W-D02-24 (22AWG Opto Non-Safety)</text>
+<rect data-role="wire-tag" data-id="TAG-OPTO" x="694.8" y="717.0" width="234.4" height="18.0" rx="4" fill="#0b111b" fill-opacity="0.96" stroke="#94a3b8" stroke-width="1.1"/>
+<text x="812.0" y="729.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">W-D02-24/50/51 (22AWG Opto Non-Safety)</text>
 <rect data-role="wire-tag" data-id="TAG-FEED" x="732.5" y="429.0" width="159.0" height="18.0" rx="4" fill="#0b111b" fill-opacity="0.96" stroke="#f59e0b" stroke-width="1.1"/>
 <text x="812.0" y="441.5" text-anchor="middle" fill="#f59e0b" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">W-D02-29 Feed After KEST1</text>
 <rect data-role="wire-tag" data-id="TAG-WALK" x="1013.6" y="409.0" width="164.8" height="18.0" rx="4" fill="#0b111b" fill-opacity="0.96" stroke="#38bdf8" stroke-width="1.1"/>

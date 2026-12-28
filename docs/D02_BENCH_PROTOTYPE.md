@@ -104,6 +104,8 @@ flowchart LR
     PSU1 -->|"Dedicated Odor Rail"| FAN1
     BELT_M -->|"Zero-Power Brake"| SPR_BRK
     MCU1 -->|"Non-Safety Enable"| BELT_M
+    MCU1 -->|"Non-Safety Enable"| SCRP_M
+    MCU1 -->|"Non-Safety Enable"| WASH_V
     MCU1 -->|"Command Sense"| KCMD1
     KCMD1 -->|"Blocks Start While On"| KSAFE1
     RST1 -->|"Manual Reset"| KEST1

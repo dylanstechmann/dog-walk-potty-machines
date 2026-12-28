@@ -41,9 +41,9 @@
       "d02_load_cell_isolation_mount"
     ],
     "cad_part_count": 48,
-    "safety_net_count": 19
+    "safety_net_count": 21
   },
-  "electrical_wire_count": 49,
+  "electrical_wire_count": 51,
   "terminal_blocks": [
     {
       "block_id": "TB1",
@@ -192,6 +192,20 @@
           "signal": "0 V KWALK1 Supply Return A2",
           "connected_wires": [
             "W-D02-42"
+          ]
+        },
+        {
+          "terminal": "TB2:18",
+          "signal": "Isolated Optocoupled MCU1 -> SCRP_M EN Signal Pair (non-safety)",
+          "connected_wires": [
+            "W-D02-50"
+          ]
+        },
+        {
+          "terminal": "TB2:19",
+          "signal": "Isolated Optocoupled MCU1 -> WASH_V EN Signal Pair (non-safety)",
+          "connected_wires": [
+            "W-D02-51"
           ]
         }
       ]
@@ -1252,6 +1266,40 @@
       "insulation_color": "Pink/Yellow (KWALK1 Start Loop Ret)",
       "termination": "0.5 mm^2 insulated ferrule + splash-sealed 4-pin M12",
       "routing_note": "KWALK1 can close only while this loop is closed"
+    },
+    {
+      "wire_id": "W-D02-50",
+      "net_id": "NET-D02-CMD2",
+      "from_component": "MCU1",
+      "from_terminal": "OPTO_TX2",
+      "via_terminal_block": "TB2:18",
+      "to_component": "SCRP_M",
+      "to_terminal": "EN",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.05,
+      "fuse_id": "F4",
+      "fuse_rating_a": 0.5,
+      "insulation_color": "Violet/Yellow (Opto Non-Safety 2)",
+      "termination": "0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref)",
+      "routing_note": "Optocoupled non-safety enable to SCRP_M. KCMD1 senses this command too"
+    },
+    {
+      "wire_id": "W-D02-51",
+      "net_id": "NET-D02-CMD3",
+      "from_component": "MCU1",
+      "from_terminal": "OPTO_TX3",
+      "via_terminal_block": "TB2:19",
+      "to_component": "WASH_V",
+      "to_terminal": "EN",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.05,
+      "fuse_id": "F4",
+      "fuse_rating_a": 0.5,
+      "insulation_color": "Violet/Blue (Opto Non-Safety 3)",
+      "termination": "0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref)",
+      "routing_note": "Optocoupled non-safety enable to WASH_V. KCMD1 senses this command too"
     }
   ],
   "mechanical_linkages": [
@@ -1279,7 +1327,7 @@
       "gate_id": "PPG-D02-02",
       "title": "MCU1 Isolation From Every Safety Relay",
       "instrument": "Multimeter continuity + visual wire-tag trace",
-      "check_procedure": "Verify zero continuity between the MCU1 terminals (TB2:7..11, W-D02-22..26) and every KEST1, KSAFE1 and KWALK1 terminal, including Y1 and Y2.",
+      "check_procedure": "Verify zero continuity between the MCU1 terminals (TB2:7..11, 18 and 19) and every KEST1, KSAFE1 and KWALK1 terminal, including Y1 and Y2.",
       "pass_criterion": "Open circuit (> 1 MOhm); MCU1 has zero electrical path to energize or bypass a safety relay."
     },
     {
@@ -1540,15 +1588,15 @@
     {
       "stage_num": 7,
       "stage_id": "STG-D02-07",
-      "title": "Point-to-Point Harness Termination (W-D02-01..W-D02-49) & Ferrule Tug Test",
+      "title": "Point-to-Point Harness Termination (W-D02-01..W-D02-51) & Ferrule Tug Test",
       "dxf_plates": [],
       "printable_parts": [],
       "fastener_joints": [],
       "tolerance_checks": [],
       "instructions": [
-        "Crimp color-coded UL 1015/2464 wires W-D02-01 through W-D02-49 with properly sized bootlace ferrules (high-temp PTFE ferrules on W-D02-19..21) and perform a firm 20 N tug check on every terminal.",
-        "Wire the dual-channel loops of KSAFE1 (OCC1->KEST1->WKEY1 NC), KEST1 (PAW1) and KWALK1 (WKEY1 NO) through TB3:1..22, separated from 120 V AC mains (TB1) and 5 V LPS logic (TB2:7..11).",
-        "Verify TB4:5 (W-D02-19 -> TFUSE1:IN) and TB4:6 (TFUSE1:OUT -> W-D02-20 -> WASH_V) have ZERO bridge jumper, and confirm MCU1 connects exclusively via TB2:7..11 (zero access to TB3 or a safety relay)."
+        "Crimp color-coded UL 1015/2464 wires W-D02-01 through W-D02-51 with properly sized bootlace ferrules (high-temp PTFE ferrules on W-D02-19..21) and perform a firm 20 N tug check on every terminal.",
+        "Wire the dual-channel loops of KSAFE1 (OCC1->KEST1->WKEY1 NC), KEST1 (PAW1) and KWALK1 (WKEY1 NO) through TB3:1..22, separated from 120 V AC mains (TB1) and 5 V LPS logic (TB2:7..11, 18 and 19).",
+        "Verify TB4:5 (W-D02-19 -> TFUSE1:IN) and TB4:6 (TFUSE1:OUT -> W-D02-20 -> WASH_V) have ZERO bridge jumper, and confirm MCU1 connects exclusively via TB2:7..11, 18 and 19 (zero access to TB3 or a safety relay)."
       ]
     },
     {

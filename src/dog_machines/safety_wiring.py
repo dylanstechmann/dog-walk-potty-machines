@@ -81,15 +81,12 @@ def _powered_blueprint(
     passive_link_from: str,
     passive_link_label: str,
     fmea_extra: dict[str, str],
-    has_estop: bool = True,
+    fold_switch: tuple[str, str, str] | None = None,
 ) -> dict[str, Any]:
     code = profile["code"]
     is_commercial = "commercial" in str(profile["mechanics"]["power_class"]).lower()
     guard_id, guard_label, guard_spec = extra_interlock
     belt_id = actuators[0][0] if actuators[0][0] in WALK_BELTS else None
-    # KEST1 feeds every other relay. D03 has no E-stop, so its fold switch opens KSAFE1 directly.
-    main_relay = "KEST1" if has_estop else "KSAFE1"
-    guard_domain = "DOM-ESTOP" if has_estop else "DOM-STO"
     load_relays = "KSAFE1 and KWALK1" if belt_id else "KSAFE1"
     # D01-D04 restart by themselves after a hold. D06 needs a second press of RST1.
     if is_commercial:
@@ -119,6 +116,12 @@ def _powered_blueprint(
             "safety_isolated": True,
         },
         {
+            "domain_id": "DOM-ESTOP",
+            "name": "E-Stop Relay With Manual Reset",
+            "nominal_rating": f"Dual-channel NC E-stop -> KEST1 (<= {STO_DROP_LIMIT_MS} ms drop target, unmeasured); re-closes only when RST1 is pressed and let go",
+            "safety_isolated": True,
+        },
+        {
             "domain_id": "DOM-STO",
             "name": "Zero-Software Hardware STO Safety Chain",
             "nominal_rating": f"Dual-channel NC interlocks -> force-guided safety relay ({sto_targets})",
@@ -144,30 +147,20 @@ def _powered_blueprint(
         },
     ]
 
-    if has_estop:
-        domains.insert(
-            1,
-            {
-                "domain_id": "DOM-ESTOP",
-                "name": "E-Stop Relay With Manual Reset",
-                "nominal_rating": f"Dual-channel NC E-stop -> KEST1 (<= {STO_DROP_LIMIT_MS} ms drop target, unmeasured); re-closes only when RST1 is pressed and let go",
-                "safety_isolated": True,
-            },
-        )
-
+    second_press = " A second press with the tunnel clear closes KSAFE1." if is_commercial else ""
     components: list[dict[str, Any]] = [
         {"id": "PSU1", "label": psu_label, "domain": "DOM-SUPPLY", "safety_role": "power_source", "spec": supply_spec, "hardware_status": "unmeasured"},
         {"id": "OCC1", "label": "Dual-NC Occupancy Pad", "domain": "DOM-STO", "safety_role": "hardware_cutoff", "spec": occupancy_spec, "hardware_status": "unmeasured"},
-        {"id": guard_id, "label": guard_label, "domain": guard_domain, "safety_role": "hardware_cutoff", "spec": guard_spec, "hardware_status": "unmeasured"},
+        {"id": guard_id, "label": guard_label, "domain": "DOM-ESTOP", "safety_role": "hardware_cutoff", "spec": guard_spec, "hardware_status": "unmeasured"},
         {"id": "KSAFE1", "label": "Force-Guided STO Relay", "domain": "DOM-STO", "safety_role": "hardware_cutoff", "spec": f"Dual-channel redundant NO contactors cutting actuator bus independently of MCU{relay_restart}", "hardware_status": "unmeasured"},
+        {"id": "KEST1", "label": "E-Stop Relay, Manual Start", "domain": "DOM-ESTOP", "safety_role": "hardware_cutoff", "spec": f"Dual-channel force-guided relay. Its contacts carry the feed to {load_relays}, so the E-stop cuts every actuator. It re-closes only when RST1 is pressed and let go with both channels healthy", "hardware_status": "unmeasured"},
+        {"id": "RST1", "label": "Press-and-Release Reset", "domain": "DOM-ESTOP", "safety_role": "manual_reset", "spec": f"NO button in the KEST1 start loop, mounted where the whole deck is in view. KEST1 acts as the button is let go, so a held or shorted button cannot reset it.{second_press}", "hardware_status": "unmeasured"},
     ]
-    if has_estop:
-        second_press = " A second press with the tunnel clear closes KSAFE1." if is_commercial else ""
-        components.extend(
-            [
-                {"id": "KEST1", "label": "E-Stop Relay, Manual Start", "domain": "DOM-ESTOP", "safety_role": "hardware_cutoff", "spec": f"Dual-channel force-guided relay. Its contacts carry the feed to {load_relays}, so the E-stop cuts every actuator. It re-closes only when RST1 is pressed and let go with both channels healthy", "hardware_status": "unmeasured"},
-                {"id": "RST1", "label": "Press-and-Release Reset", "domain": "DOM-ESTOP", "safety_role": "manual_reset", "spec": f"NO button in the KEST1 start loop, mounted where the whole deck is in view. KEST1 acts as the button is let go, so a held or shorted button cannot reset it.{second_press}", "hardware_status": "unmeasured"},
-            ]
+    if fold_switch:
+        # It opens KSAFE1 directly. Only the E-stop needs the reset.
+        fold_id, fold_label, fold_spec = fold_switch
+        components.append(
+            {"id": fold_id, "label": fold_label, "domain": "DOM-STO", "safety_role": "hardware_cutoff", "spec": fold_spec, "hardware_status": "unmeasured"},
         )
     if belt_id:
         components.extend(
@@ -193,23 +186,25 @@ def _powered_blueprint(
     )
 
     links = [
-        ("PWR", "PSU1", main_relay, "power_supply", "Isolated DC Bus"),
+        ("PWR", "PSU1", "KEST1", "power_supply", "Isolated DC Bus"),
         ("OCC", "OCC1", "KSAFE1", "safety_sto", "Dual-NC Occupied Cut"),
-        ("INT2", guard_id, main_relay, "safety_sto", "Series Hardware Trip"),
+        ("INT2", guard_id, "KEST1", "safety_sto", "Series Hardware Trip"),
         ("THERM", "KSAFE1", "TFUSE1", "safety_sto", "Switched Wash Rail"),
         ("FAN", "PSU1", "FAN1", "power_supply", "Dedicated Odor Rail"),
         ("PASS", passive_link_from, passive_element[0], "mechanical_link", passive_link_label),
-        ("CMD", "MCU1", actuators[0][0], "non_safety_cmd", "Non-Safety Enable"),
+        *(
+            (f"CMD{idx if idx > 1 else ''}", "MCU1", aid, "non_safety_cmd", "Non-Safety Enable")
+            for idx, (aid, _lbl, _sp) in enumerate(actuators, start=1)
+        ),
         ("SENSE", "MCU1", "KCMD1", "non_safety_cmd", "Command Sense"),
         ("INH1", "KCMD1", "KSAFE1", "start_inhibit", "Blocks Start While On"),
+        ("RST", "RST1", "KEST1", "manual_reset", "Manual Reset"),
+        ("EFEED1", "KEST1", "KSAFE1", "safety_sto", "Feed After E-Stop"),
     ]
-    if has_estop:
-        links += [
-            ("RST", "RST1", "KEST1", "manual_reset", "Manual Reset"),
-            ("EFEED1", "KEST1", "KSAFE1", "safety_sto", "Feed After E-Stop"),
-        ]
-        if is_commercial:
-            links.append(("RST2", "RST1", "KSAFE1", "manual_reset", "Tunnel-Clear Reset"))
+    if fold_switch:
+        links.append(("FOLD", fold_switch[0], "KSAFE1", "safety_sto", "Deck Folded Cut"))
+    if is_commercial:
+        links.append(("RST2", "RST1", "KSAFE1", "manual_reset", "Tunnel-Clear Reset"))
     if belt_id:
         links += [
             ("WKEY1", "WKEY1", "KSAFE1", "safety_sto", "Key In: Wash Cut"),
@@ -241,17 +236,16 @@ def _powered_blueprint(
         {
             "fault_id": f"FMEA-{code}-02",
             "scenario": "Paw or tail approaches belt/roller pinch boundary",
-            "affected_components": [guard_id, main_relay, actuators[0][0]],
-            "hardware_mitigation": f"Covered roller aprons + <= {profile['mechanics']['slat_gap_mm']} mm slat gap + hardware trip ({guard_label}) opens {main_relay} immediately.",
+            "affected_components": [guard_id, "KEST1", actuators[0][0]],
+            "hardware_mitigation": f"Covered roller aprons + <= {profile['mechanics']['slat_gap_mm']} mm slat gap + hardware trip ({guard_label}) opens KEST1 immediately.",
             "residual_risk": "low_pending_bench_proof",
             "hardware_status": "unmeasured",
         },
         {
             "fault_id": f"FMEA-{code}-03",
             "scenario": mains_loss_scenario,
-            "affected_components": ["PSU1", main_relay, passive_element[0]],
-            "hardware_mitigation": f"{main_relay} drops open passively; {passive_element[1]} engages mechanical safe state with zero stored downward crush hazard."
-            + (" When power returns, KEST1 stays open until RST1 is pressed and let go." if has_estop else ""),
+            "affected_components": ["PSU1", "KEST1", passive_element[0]],
+            "hardware_mitigation": f"KEST1 drops open passively; {passive_element[1]} engages mechanical safe state with zero stored downward crush hazard. When power returns, KEST1 stays open until RST1 is pressed and let go.",
             "residual_risk": "low_pending_bench_proof",
             "hardware_status": "unmeasured",
         },
@@ -281,14 +275,13 @@ def _powered_blueprint(
                 f"The first open contact commits the KSAFE1 drop, and KCMD1 keeps KSAFE1 open while the command stays on. With every command off, KSAFE1 re-closes after {RESTART_DWELL_MS} ms with every input healthy, twice the airborne time of an assumed 0.30 m hop.",
             )
         )
-    if has_estop:
-        more_faults.append(
-            (
-                f"{'Pull cord' if is_commercial else 'Latching E-stop'} is released while an actuator command is stuck on",
-                [guard_id, "RST1", "KEST1", "KCMD1"],
-                f"KEST1 stays open until RST1 is pressed and let go. KCMD1 then keeps {load_relays} open until every command is off.",
-            )
+    more_faults.append(
+        (
+            f"{'Pull cord' if is_commercial else 'Latching E-stop'} is released while an actuator command is stuck on",
+            [guard_id, "RST1", "KEST1", "KCMD1"],
+            f"KEST1 stays open until RST1 is pressed and let go. KCMD1 then keeps {load_relays} open until every command is off.",
         )
+    )
     if belt_id:
         more_faults.append(
             (
@@ -309,11 +302,11 @@ def _powered_blueprint(
             }
         )
 
-    ctp03_criteria = "Zero unintended coast/crush on AC plug pull; passive brake/seal holds"
-    ctp03_parts = ["PSU1", passive_element[0]]
-    if has_estop:
-        ctp03_criteria += "; rail stays at 0 V after power returns and after the E-stop is released, until RST1 is pressed and let go"
-        ctp03_parts += ["KEST1", "RST1"]
+    ctp03_criteria = (
+        "Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns "
+        "and after the E-stop is released, until RST1 is pressed and let go"
+    )
+    ctp03_parts = ["PSU1", passive_element[0], "KEST1", "RST1"]
     if belt_id:
         ctp03_criteria += "; pulling the walk key stops the belt"
         ctp03_parts += ["WKEY1", "KWALK1"]
@@ -471,7 +464,8 @@ def build_safety_wiring(machine_id: str, profile: dict[str, Any]) -> dict[str, A
             arch_class="dual_channel_24v_sto_wall_foldaway",
             supply_spec="120 V AC GFCI outlet -> 5 A fuse -> IEC Class II 24 V DC 8 A SELV wall-cabinet PSU (UL 62368-1 ES1)",
             occupancy_spec="Dual-NC deck occupancy switches (< 26 kg cap) wired upstream of STO relay",
-            extra_interlock=("STOW1", "Deck Fold-Stow NC Switch", "Positive-opening NC switch cuts rotary gate & rinse whenever deck lifts from floor latch"),
+            extra_interlock=("PAW1", "Roller Apron & E-Stop", "Dual-NC covered apron reed + latching E-stop button on the cabinet side, in reach with the deck up or down"),
+            fold_switch=("STOW1", "Deck Fold-Stow NC Switch", "Positive-opening NC switch cuts rotary gate & rinse whenever deck lifts from floor latch"),
             actuators=[
                 ("GATE_M", "Compact Drum Gearmotor", "24 V DC rotary trapdoor drive ahead of wall cabinet"),
                 ("MIST_V", "Compact Mist-Rinse Valve", "24 V NC mist valve downstream of 40 C mechanical thermal cutoff"),
@@ -485,7 +479,6 @@ def build_safety_wiring(machine_id: str, profile: dict[str, Any]) -> dict[str, A
                 "affected_components": ["STOW1", "KSAFE1", "STRUT1"],
                 "hardware_mitigation": "STOW1 positive-opening NC switch drops KSAFE1 immediately; twin damped struts control fold velocity.",
             },
-            has_estop=False,
         )
     elif machine_id == "d04":
         nl = _powered_blueprint(
@@ -549,28 +542,29 @@ def _validate_relays(src: str, comp_by_id: dict[str, dict[str, Any]], nets: list
         if not ok:
             raise SchemaValidationError(f"{src}: {detail}")
 
-    has_estop = "KEST1" in comp_by_id
-    main_relay = "KEST1" if has_estop else "KSAFE1"
     estops = {cid for cid, c in comp_by_id.items() if "e-stop" in c["label"].lower()} - {"KEST1"}
     belts = WALK_BELTS & comp_by_id.keys()
     load_relays = {"KSAFE1", "KWALK1"} if belts else {"KSAFE1"}
     require(load_relays <= comp_by_id.keys(), f"needs {sorted(load_relays)}")
-    require({n["to_id"] for n in nets if n["from_id"] == "PSU1"} == {main_relay, "FAN1"},
-            f"PSU1 may feed only {main_relay} and FAN1")
-    require("OCC1" in sources("KSAFE1", "safety_sto"), "OCC1 must open KSAFE1")
+    require(bool(estops) and "KEST1" in comp_by_id, "an E-stop needs KEST1, and a powered machine needs both")
+    require({n["to_id"] for n in nets if n["from_id"] == "PSU1"} == {"KEST1", "FAN1"},
+            "PSU1 may feed only KEST1 and FAN1")
+    for switch in ["OCC1", *({"STOW1"} & comp_by_id.keys())]:
+        require(switch in sources("KSAFE1", "safety_sto"), f"{switch} must open KSAFE1")
 
     # Releasing an E-stop must not restart anything, so each one needs a relay with a manual reset.
-    require(has_estop == bool(estops), "an E-stop needs KEST1, and KEST1 needs an E-stop")
-    if has_estop:
-        require(sources("KEST1", "safety_sto") == estops, f"KEST1 must be opened by {sorted(estops)} alone")
-        require(sources("KEST1", "manual_reset") == {"RST1"}, "KEST1 must be reset by RST1 alone")
-        require(all("KEST1" in sources(relay, "safety_sto") for relay in load_relays),
-                f"KEST1 must feed {sorted(load_relays)}")
+    require(sources("KEST1", "safety_sto") == estops, f"KEST1 must be opened by {sorted(estops)} alone")
+    require(sources("KEST1", "manual_reset") == {"RST1"}, "KEST1 must be reset by RST1 alone")
+    require(all("KEST1" in sources(relay, "safety_sto") for relay in load_relays),
+            f"KEST1 must feed {sorted(load_relays)}")
 
     # A command that is already on must never start a load when a relay closes.
     require({n["to_id"] for n in nets if n["signal_type"] == "start_inhibit"} == load_relays,
             f"KCMD1 must block the start of {sorted(load_relays)} alone")
     require(sources("KCMD1", "non_safety_cmd") == {"MCU1"}, "KCMD1 must sense the MCU1 commands")
+    actuators = {cid for cid, c in comp_by_id.items() if c["domain"] == "DOM-ACT" and c["safety_role"] == "actuator"}
+    require({n["to_id"] for n in nets if n["from_id"] == "MCU1"} == actuators | {"KCMD1"},
+            "MCU1 must drive every actuator and KCMD1, and nothing else")
 
     # A dog stands on a walking belt, so OCC1 cannot be in the circuit that lets it run.
     for belt in belts:
@@ -811,9 +805,15 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
     for gap, runs in lanes.items():
         pitch = min(8.0, 30.0 / max(1, len(runs) - 1))
         for k, run in enumerate(runs):
-            lane_ys[run] = top_margin + (gap + 1) * row_h - 6.0 + (k - (len(runs) - 1) / 2) * pitch
+            lane_ys[run] = top_margin + (gap + 1) * row_h - 9.0 + (k - (len(runs) - 1) / 2) * pitch
 
-    label_pills: list[tuple[float, float, str, str]] = []
+    # Lines that leave one box run side by side, so their labels aim for different parts of the run.
+    leaving: dict[str, list[float]] = {}
+    for n_idx, end in lane_ys:
+        if end == "out":
+            leaving.setdefault(nets[n_idx]["from_id"], []).append(port_xy[nets[n_idx]["from_id"], n_idx][0])
+    # Both ends of the straight run each label sits on, the spot it aims for, then its height, text, color and net.
+    net_labels: list[tuple[float, float, float, float, str, str, str]] = []
     for n_idx, n in enumerate(nets):
         fid, tid = n["from_id"], n["to_id"]
         col, sw, dash, marker = net_styles.get(n["signal_type"], ("#94a3b8", "1.8", "", "url(#arrow-cmd)"))
@@ -822,7 +822,8 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
             side = 1 if x2 > x1 else -1
             sx, ex = x1 + side * box_w / 2, x2 - side * box_w / 2
             points = [(sx, y1), (ex, y1)]
-            label_pills.append(((sx + ex) / 2.0, y1 - 12.0, n["label"], col))
+            middle = (sx + ex) / 2
+            net_labels.append((middle, middle, middle, y1 - 12.0, n["label"], col, n["net_id"]))
         else:
             (sx, sy), (ex, ey) = port_xy[fid, n_idx], port_xy[tid, n_idx]
             lane_y = lane_ys[n_idx, "out"]
@@ -831,9 +832,11 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
             if n_idx in gutters:
                 points += [(turn_x, lane_ys[n_idx, "in"]), (ex, lane_ys[n_idx, "in"])]
             points.append((ex, ey))
-            label_pills.append(((sx + turn_x) / 2.0, lane_y + 2.5, n["label"], col))
+            share = (sorted(leaving[fid]).index(sx) + 0.5) / len(leaving[fid])
+            lo, hi = sorted((sx, turn_x))
+            net_labels.append((lo, hi, lo + share * (hi - lo), lane_y + 2.5, n["label"], col, n["net_id"]))
         path = " L ".join(f"{x:.1f} {y:.1f}" for x, y in points)
-        svg.append(f'<path d="M {path}" fill="none" stroke="{col}" stroke-width="{sw}"{dash} marker-end="{marker}"/>')
+        svg.append(f'<path data-net="{n["net_id"]}" d="M {path}" fill="none" stroke="{col}" stroke-width="{sw}"{dash} marker-end="{marker}"/>')
     svg.extend(titles)
 
     # Component blocks (drawn above wire channels, 3 crisp non-overflowing lines)
@@ -855,43 +858,26 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
             f'<text x="{cx:.1f}" y="{cy + 19:.1f}" text-anchor="middle" fill="{stroke}" font-family="ui-monospace,monospace" font-size="9">{html.escape(c["safety_role"].upper())}</text>'
         )
 
-    # Top layer: net label pills drawn AFTER component boxes with collision avoidance
-    placed_pills: list[tuple[float, float, float, float]] = []
-
-    def _overlaps_any(rx0: float, ry0: float, rx1: float, ry1: float) -> bool:
-        for px0, py0, px1, py1 in placed_pills:
-            if rx0 < px1 and rx1 > px0 and ry0 < py1 and ry1 > py0:
-                return True
-        return False
-
-    for lx, ly, ltxt, lcol in label_pills:
-        pw = max(68.0, len(ltxt) * 6.0 + 12.0)
-        ph = 15.0
-        base_x = max(24.0 + pw / 2.0, min(width - 24.0 - pw / 2.0, lx))
-        chosen_x, chosen_y = base_x, ly
-        found = False
-        for dy in (0.0, -18.0, 18.0, -36.0, 36.0):
-            for dx in (0.0, -85.0, 85.0, -170.0, 170.0, -255.0, 255.0, -340.0, 340.0):
-                cx = max(24.0 + pw / 2.0, min(width - 24.0 - pw / 2.0, base_x + dx))
-                cy = max(top_margin + 12.0, min(top_margin + usable_h - 6.0, ly + dy))
-                rx0, ry0 = cx - pw / 2.0 - 3.0, cy - 10.0 - 2.0
-                rx1, ry1 = cx + pw / 2.0 + 3.0, cy - 10.0 + ph + 2.0
-                if not _overlaps_any(rx0, ry0, rx1, ry1):
-                    chosen_x, chosen_y = cx, cy
-                    placed_pills.append((rx0, ry0, rx1, ry1))
-                    found = True
-                    break
-            if found:
-                break
-        if not found:
-            placed_pills.append(
-                (chosen_x - pw / 2.0, chosen_y - 10.0, chosen_x + pw / 2.0, chosen_y - 10.0 + ph)
-            )
+    # Top layer: one label per net, on its own line. The shortest lines have the least room, so they go first.
+    placed: list[tuple[float, float, float, float]] = []
+    for lo, hi, target, y, label, col, net_id in sorted(net_labels, key=lambda item: item[1] - item[0]):
+        pw = max(68.0, len(label) * 6.0 + 12.0)
+        lo, hi = lo + pw / 2, hi - pw / 2
+        if lo > hi:  # The line is shorter than its label.
+            lo = hi = (lo + hi) / 2
+        target = min(max(target, lo), hi)
+        spots = sorted((lo + 4.0 * k for k in range(int((hi - lo) / 4.0) + 1)), key=lambda x: abs(x - target))
+        clear = [
+            x for x in spots
+            if not any(x - pw / 2 < x1 + 3 and x + pw / 2 > x0 - 3 and y - 10 < y1 + 1 and y + 5 > y0 - 1 for x0, y0, x1, y1 in placed)
+        ]
+        x = clear[0] if clear else target
+        placed.append((x - pw / 2, y - 10, x + pw / 2, y + 5))
         svg.append(
-            f'<rect data-role="net-pill" x="{chosen_x - pw/2:.1f}" y="{chosen_y - 10.0:.1f}" width="{pw:.1f}" height="{ph:.0f}" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="{lcol}" stroke-width="0.8"/>'
+            f'<rect data-role="net-pill" data-net="{net_id}" x="{x - pw / 2:.1f}" y="{y - 10:.1f}" width="{pw:.1f}" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="{col}" stroke-width="0.8"/>'
         )
         svg.append(
-            f'<text x="{chosen_x:.1f}" y="{chosen_y + 1.0:.1f}" text-anchor="middle" fill="{lcol}" font-family="ui-monospace,monospace" font-size="9.5">{html.escape(ltxt)}</text>'
+            f'<text x="{x:.1f}" y="{y + 1:.1f}" text-anchor="middle" fill="{col}" font-family="ui-monospace,monospace" font-size="9.5">{html.escape(label)}</text>'
         )
 
     # Legend & FMEA summary footer
@@ -973,14 +959,14 @@ def render_safety_and_sub_bom_markdown(
             "",
             "| Relay | Machines | Feeds | Opens when | Closes when |",
             "|---|---|---|---|---|",
-            "| `KEST1` | D01, D02, D04, D06 | `KSAFE1` and `KWALK1` | The E-stop, apron, portal bar or pull cord trips, or mains power fails | `RST1` is pressed and let go |",
+            "| `KEST1` | D01–D04, D06 | `KSAFE1` and `KWALK1` | The E-stop, apron, portal bar or pull cord trips, or mains power fails | `RST1` is pressed and let go |",
             "| `KSAFE1` | D01–D04, D06 | Every actuator | A dog is detected, `KEST1` opens, the walk key goes in, or the D03 deck unlatches | "
             "Every command is off and every input is healthy. D01–D04 also wait until the inputs have stayed healthy for "
             f"`{RESTART_DWELL_MS} ms`. D06 waits for a second press of `RST1` |",
             "| `KWALK1` | D02, D06 | Only the walking belt | The walk key is pulled, or `KEST1` opens | The walk key is in and every command is off |",
             "",
-            "`KCMD1` senses the `MCU1` commands and blocks `KSAFE1` and `KWALK1` from closing while one is on. It cannot close "
-            "either relay or hold one closed, and it is not safety-rated. D03 has no E-stop.",
+            "`MCU1` has a separate command for every actuator. `KCMD1` senses them all and blocks `KSAFE1` and `KWALK1` from "
+            "closing while one is on. It cannot close either relay or hold one closed, and it is not safety-rated.",
             "",
             "## 4. Canine Test Protocol Traceability (`CTP-01`–`CTP-06` — All `unmeasured`)",
             "",
