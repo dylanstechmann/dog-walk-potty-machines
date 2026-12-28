@@ -3,18 +3,36 @@
 from __future__ import annotations
 
 import copy
+import math
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from dog_machines.home_fit import residential_playback_markers, residential_step_keys
-from dog_machines.ledger import loads_strict_json
-from dog_machines.schemas import SchemaValidationError
+from dog_machines import test_rig, zone_fit
+from dog_machines.bench_intake import validate_tracked_intake_templates
+from dog_machines.bench_pack import D04_PASSIVE_STACK_CONSTANTS
+from dog_machines.dxf_packs import extract_closed_loop_boxes, parse_dxf_geometry
+from dog_machines.ledger import (
+    first_json_mismatch,
+    humanize_criteria_text,
+    loads_strict_json,
+    validate_all_profiles,
+)
+from dog_machines.safety_hil import residential_playback_markers
+from dog_machines.schemas import REQUIRED_STATUS_BOUNDARY, SchemaValidationError, validate_status_boundary
 from dog_machines.test_rig import validate_test_rig_summary
 from dog_machines.zone_fit import (
+    _canonical_dxf_path,
+    _extract_roller_bounds,
+    _merge_collinear_segments,
+    _outer_skirt_bounds,
     _part_tris,
     _pedal_adapter_fit,
+    _plenum_shroud_fit,
     _point_in_slice,
     _point_to_seg_dist,
+    _timer_clamp_fit,
     clamp_geometry,
     pedal_adapter_geometry,
     shroud_geometry,
@@ -29,6 +47,8 @@ class TestZoneFitAndHilParity(unittest.TestCase):
         cls.summary = loads_strict_json(ROOT / "machines" / "ctp-test-rig-summary.json")
         cls.fits = cls.summary["deck_fit_verification"]
         cls.rig_glb = ROOT / "godot" / "assets" / "models" / "ctp_test_rig.glb"
+        cls.profiles = validate_all_profiles(ROOT)
+        cls.templates = validate_tracked_intake_templates(ROOT)
 
     def test_rig_fixture_dimensions_extracted_from_glb(self) -> None:
         self.assertEqual(
@@ -137,6 +157,7 @@ class TestZoneFitAndHilParity(unittest.TestCase):
                 self.assertEqual(gr["dxf_slot_span_y_mm"], ds)
                 self.assertEqual(gr["width_delta_vs_dxf_mm"], 0.0)
                 self.assertEqual(gr["span_delta_vs_dxf_mm"], 0.0)
+                self.assertIs(gr["dxf_match"], True)
                 self.assertEqual(gr["plenum_overlap_x_mm"], 0.0)
                 self.assertAlmostEqual(gr["clearance_to_drum_core_mm"], c_core, places=3)
                 self.assertAlmostEqual(gr["clearance_to_drum_flange_mm"], c_flange, places=3)
@@ -267,27 +288,184 @@ class TestZoneFitAndHilParity(unittest.TestCase):
                 bad = copy.deepcopy(self.summary)
                 mutate(bad["deck_fit_verification"][mid])
                 with self.assertRaises(SchemaValidationError):
-                    validate_test_rig_summary(bad, ROOT)
+                    validate_test_rig_summary(bad, ROOT, profiles=self.profiles, templates=self.templates)
 
-    def test_residential_hil_helper_edge_cases(self) -> None:
-        self.assertEqual(residential_step_keys([]), [])
+    def test_synthetic_failure_paths_across_aprons_and_all_fixtures(self) -> None:
+        # 1. _extract_roller_bounds must keep BOTH thick and 3 mm thin intruding belt-mounted hood skirts
+        # at BOTH front and rear ends while recovering exact roller (rx, rz) coordinates.
+        n_sides = 32
+        for end, rcx, slat_x, skirt_x0, skirt_x1 in (
+            ("front", 624.0, 600.0, 620.0, 623.0),
+            ("rear", -624.0, -600.0, -623.0, -620.0),
+        ):
+            rcz, rad = 217.0, 36.0
+            roller_segs = [
+                (
+                    (rcx + rad * math.cos(2 * math.pi * i / n_sides), rcz + rad * math.sin(2 * math.pi * i / n_sides)),
+                    (rcx + rad * math.cos(2 * math.pi * ((i + 1) % n_sides) / n_sides), rcz + rad * math.sin(2 * math.pi * ((i + 1) % n_sides) / n_sides)),
+                )
+                for i in range(n_sides)
+            ]
+            # Realistic 3 mm thin intruding belt-mounted skirt dropping to Z = 160 mm
+            thin_skirt = [
+                ((skirt_x0, 160.0), (skirt_x1, 160.0)),
+                ((skirt_x1, 160.0), (skirt_x1, 265.0)),
+                ((skirt_x1, 265.0), (skirt_x0, 265.0)),
+                ((skirt_x0, 265.0), (skirt_x0, 160.0)),
+            ]
+            rx, rz, guard_segs = _extract_roller_bounds(roller_segs + thin_skirt, slat_x, 260.0, end, 260.0)
+            self.assertEqual(rx, (rcx - rad, rcx + rad), f"{end}: thin skirt corrupted roller X bounds")
+            self.assertEqual(rz, (rcz - rad, rcz + rad), f"{end}: thin skirt corrupted roller Z bounds")
+            self.assertEqual(len(guard_segs), 4, f"{end}: thin intruding skirt segments must remain intact")
+            self.assertTrue(_point_in_slice((skirt_x0 + skirt_x1) * 0.5, rcz, guard_segs))
+
+        # 2. _outer_skirt_bounds detects continuous outer skirt vs gapped/open skirt
+        closed_skirt = [((664.0, 200.0), (664.0, 260.0))]
+        open_skirt = [((664.0, 235.0), (664.0, 260.0))]
+        self.assertEqual(_outer_skirt_bounds(closed_skirt, (588.0, 660.0), (181.0, 253.0), "front"), (True, 664.0))
+        self.assertEqual(_outer_skirt_bounds(open_skirt, (588.0, 660.0), (181.0, 253.0), "front"), (False, None))
+
+        # 3. _merge_collinear_segments collapses triangulation splits cleanly without altering endpoints
+        split_square = [
+            ((0.0, 0.0), (5.0, 0.0)),
+            ((5.0, 0.0), (10.0, 0.0)),
+            ((10.0, 0.0), (10.0, 10.0)),
+            ((10.0, 10.0), (0.0, 10.0)),
+            ((0.0, 10.0), (0.0, 0.0)),
+        ]
+        merged = _merge_collinear_segments(split_square)
+        self.assertEqual(len(merged), 4)
+        self.assertIn(((0.0, 0.0), (10.0, 0.0)), merged)
+
+        # 4. _timer_clamp_fit synthetic failure modes: span shortfall, narrow jaw, wall interference, end-thread
+        d03_glb = ROOT / "godot" / "assets" / "models" / "d03.glb"
+        d02_glb = ROOT / "godot" / "assets" / "models" / "d02.glb"
+        base_clamp = clamp_geometry(self.rig_glb)
+        short_span = _timer_clamp_fit("d03", d03_glb, {**base_clamp, "collar_height_mm": 120.0}, 190.0)
+        self.assertEqual(short_span["status"], "blocked_span_shortfall")
+        narrow_jaw = _timer_clamp_fit("d02", d02_glb, {**base_clamp, "jaw_width_mm": 24.0}, 260.0)
+        self.assertEqual(narrow_jaw["status"], "blocked_no_stanchion")
+        thick_wall = _timer_clamp_fit("d02", d02_glb, {**base_clamp, "wall_thickness_mm": 50.0}, 260.0)
+        self.assertEqual(thick_wall["status"], "blocked_guard_interference")
+        narrow_throat = _timer_clamp_fit("d02", d02_glb, {**base_clamp, "throat_width_mm": 18.0}, 260.0)
+        self.assertEqual(narrow_throat["status"], "fit_requires_end_thread")
+
+        # 5. _pedal_adapter_fit synthetic failure modes: wall cheek overlap, isolated crank-pin overlap (Z=35), pocket shortfall
+        d05_glb = ROOT / "godot" / "assets" / "models" / "d05.glb"
+        base_pa = pedal_adapter_geometry(self.rig_glb)
+        for bad_override in (
+            {"wall_thickness_mm": 14.0},
+            {"pin_center_z_mm": 35.0},
+            {"pocket_x_mm": 20.0},
+            {"pocket_y_mm": 18.0},
+        ):
+            res = _pedal_adapter_fit("d05", d05_glb, {**base_pa, **bad_override})
+            self.assertEqual(res["status"], "blocked_cheek_and_crank_overlap", f"Expected block for {bad_override}")
+            if "pin_center_z_mm" in bad_override:
+                # At pin_center_z_mm=35.0 (pin Z=148..158), treadle top (141) clears while crank top (151) overlaps
+                self.assertIs(res["crank_arm_pin_overlap"], True)
+
+        # 6. _plenum_shroud_fit uniformly flags aperture shortfall (including Y-axis!) and flange overhang on ALL 5 machines
+        base_sh = shroud_geometry(self.rig_glb)
+        for mid in ("d01", "d02", "d03", "d04", "d05"):
+            m_glb = ROOT / "godot" / "assets" / "models" / f"{mid}.glb"
+            small_ap = _plenum_shroud_fit(mid, ROOT, m_glb, {**base_sh, "aperture_x_mm": 80.0, "aperture_y_mm": 80.0})
+            self.assertTrue(small_ap["status"].startswith("blocked"), f"{mid}: port > aperture must block, got {small_ap['status']}")
+            small_y_ap = _plenum_shroud_fit(mid, ROOT, m_glb, {**base_sh, "aperture_y_mm": 80.0})
+            self.assertTrue(small_y_ap["status"].startswith("blocked"), f"{mid}: port > aperture_y must block, got {small_y_ap['status']}")
+            huge_flange = _plenum_shroud_fit(mid, ROOT, m_glb, {**base_sh, "outer_y_mm": 450.0})
+            self.assertTrue(huge_flange["status"].startswith("blocked"), f"{mid}: outer_y overhang must block, got {huge_flange['status']}")
+
+    def test_zone_fit_cli_json_mismatch_dxf_hardening_and_d04_portal_parity(self) -> None:
+        # 1. zone_fit CLI enforces fail-closed parity with or without --check (including negative tamper rejection)
+        self.assertEqual(zone_fit.main(["--check"]), 0)
+        self.assertEqual(zone_fit.main([]), 0)
+
+        for tamper_fn in (
+            lambda d: d["deck_fit_verification"]["d02"]["roller_aprons"]["front"].__setitem__("solid_overlap_mm", 5.0),
+            lambda d: d.__setitem__("hardware_status", "measured"),
+        ):
+            bad_summary = copy.deepcopy(self.summary)
+            tamper_fn(bad_summary)
+            real_loads = test_rig.loads_strict_json
+
+            def _intercept(path: Path, _bad: dict = bad_summary, _real=real_loads):
+                return _bad if path.name == "ctp-test-rig-summary.json" else _real(path)
+
+            with mock.patch.object(test_rig, "loads_strict_json", side_effect=_intercept):
+                with self.assertRaises(SchemaValidationError):
+                    zone_fit.main([])
+
+        # 2. residential_playback_markers fails cleanly with SchemaValidationError on malformed/non-finite samples
+        for bad_samples in (
+            ["not_a_dict", {"t_ms": 10.0, "dom_act_v": 0.0}],
+            [{"t_ms": 0.0, "dom_act_v": 24.0}, {"dom_act_v": 0.0}],
+            [{"t_ms": 0.0, "dom_act_v": 24.0}, {"t_ms": 10.0}],
+            [{"t_ms": 0.0, "dom_act_v": 24.0}, {"t_ms": float("nan"), "dom_act_v": 0.0}],
+        ):
+            with self.assertRaises(SchemaValidationError):
+                residential_playback_markers("HIL-BAD", "t_ms", 0.0, bad_samples)
+
+        # 2. first_json_mismatch locates nested bool/int, int/float, and -0.0/0.0 leaf drifts concisely
+        d_bool = first_json_mismatch({"a": {"flag": 0}}, {"a": {"flag": False}})
+        self.assertIn("$.a.flag", d_bool)
+        self.assertIn("type int", d_bool)
+        d_num = first_json_mismatch({"a": [1]}, {"a": [1.0]})
+        self.assertIn("$.a[0]", d_num)
+        d_zero = first_json_mismatch({"a": {"z": -0.0}}, {"a": {"z": 0.0}})
+        self.assertIn("$.a.z", d_zero)
+
+        # 3. humanize_criteria_text humanizes lowercase snake_case tags without touching uppercase hardware IDs
         self.assertEqual(
-            residential_step_keys([{"t_ms": 0, "dom_act_v": 24.0}, {"t_ms": 33, "dom_act_v": 0.0}]),
-            ["dom_act_v"],
+            humanize_criteria_text("Cut (WASH_V) with (heavy_gravity_base_over_70kg)"),
+            "Cut (WASH_V) with (heavy gravity base over 70kg)",
         )
-        self.assertEqual(
-            residential_step_keys([{"t_ms": 0, "dom_act_v": 24.0}, {"t_ms": 20, "dom_act_v": 12.32}, {"t_ms": 60, "dom_act_v": 0.0}]),
-            [],
-        )
+
+        # 4. validate_status_boundary rejects unexpected extra keys
         with self.assertRaises(SchemaValidationError):
-            residential_playback_markers("HIL-BAD", "t_ms", 20.0, [{"t_ms": 0.0, "dom_act_v": 24.0}])
+            validate_status_boundary({**REQUIRED_STATUS_BOUNDARY, "extra_flag": True}, "test")
+
+        # 5. _canonical_dxf_path rejects traversal / mismatched paths, and DXF parser rejects NaN & open contours
         with self.assertRaises(SchemaValidationError):
-            residential_playback_markers(
-                "HIL-BAD",
-                "t_ms",
-                20.0,
-                [{"t_ms": 0.0, "dom_act_v": 24.0}, {"t_ms": 20.0, "dom_act_v": 0.0}, {"t_ms": 80.0, "dom_act_v": 0.0}],
+            _canonical_dxf_path(ROOT, "d01", "d01_rear_potty_relief_grate", "../machines/d01/profile.json")
+        with tempfile.TemporaryDirectory() as tmp:
+            nan_dxf = Path(tmp) / "nan_poly.dxf"
+            nan_dxf.write_text(
+                "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n70\n1\n10\nNaN\n20\n0.0\n10\n10.0\n20\n0.0\n0\nENDSEC\n0\nEOF\n",
+                encoding="utf-8",
             )
+            with self.assertRaises(ValueError):
+                parse_dxf_geometry(nan_dxf)
+
+            open_dxf = Path(tmp) / "open.dxf"
+            open_dxf.write_text(
+                "0\nSECTION\n2\nENTITIES\n0\nLINE\n10\n0\n20\n0\n11\n10\n21\n0\n0\nLINE\n10\n10\n20\n0\n11\n10\n21\n10\n0\nENDSEC\n0\nEOF\n",
+                encoding="utf-8",
+            )
+            stats = parse_dxf_geometry(open_dxf)
+            with self.assertRaises(ValueError):
+                extract_closed_loop_boxes(stats)
+
+        # 6. D04 open front walk-in portal width in d04.glb matches bench_pack D04_PASSIVE_STACK_CONSTANTS["portal_width_m"]
+        d04_frame_tris = _part_tris(ROOT / "godot" / "assets" / "models" / "d04.glb", "frame")
+        pos_jamb_ys = [
+            p[1]
+            for t in d04_frame_tris
+            if min(q[2] for q in t) <= 650.0 <= max(q[2] for q in t)
+            and min(q[1] for q in t) >= 310.0
+            and min(q[0] for q in t) >= 520.0
+            for p in t
+        ]
+        neg_jamb_ys = [
+            p[1]
+            for t in d04_frame_tris
+            if min(q[2] for q in t) <= 650.0 <= max(q[2] for q in t)
+            and max(q[1] for q in t) <= -310.0
+            and min(q[0] for q in t) >= 520.0
+            for p in t
+        ]
+        clear_portal_w_m = round((min(pos_jamb_ys) - max(neg_jamb_ys)) / 1000.0, 3)
+        self.assertEqual(clear_portal_w_m, D04_PASSIVE_STACK_CONSTANTS["portal_width_m"])
 
 
 if __name__ == "__main__":

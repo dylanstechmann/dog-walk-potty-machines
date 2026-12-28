@@ -54,13 +54,18 @@ module d03_frame() {
             len_x = 200, wid_y = INNER_W - 16, z_center = DECK_Z - 1.5,
             slot_count = 6, slot_w = 16, slot_span = 412, slot_pitch = 26, thick = 3
         );
-    // Wave 19: Stationary rear anti-pinch roller apron cowl clearing d03_wash_bar (X_max = -117) by +1.0 mm
-    // and clearing the entire 0..88 deg hinged d03_belt + folding top hood sweep by >= +1.65 mm
-    // (width 544 mm -> |Y| <= 272 clears rear leg clamp zone |Y| >= 280 and splash wings |Y| >= 292)
+    // Wave 19/20: Stationary rear anti-pinch roller apron cowl clearing d03_wash_bar (X_max = -117) by +1.0 mm
+    // and clearing the entire 0..88 deg hinged d03_belt + folding top hood sweep by >= +1.65 mm.
+    // Upper cowl spans |Y| <= 272 (clearing rear leg clamp zone |Y| >= 280 and splash wings |Y| >= 292),
+    // with lower side mounting tabs (|Y| = 269..285, Z = 116..188) anchored solidly into the stationary rear rails.
     translate([-114.75, 0, 159.75])
         cube([2.5, 544, 87.5], center = true);
     translate([-105.25, 0, 202.0])
         cube([21.5, 544, 3.0], center = true);
+    for (sy = [-1, 1]) {
+        translate([-114.75, sy * 277.0, 152.0])
+            cube([2.5, 16.0, 72.0], center = true);
+    }
 }
 
 module d03_belt() {
@@ -88,7 +93,10 @@ module d03_belt() {
     // Wave 19: Fold-safe above-slat anti-pinch roller apron hoods riding with d03_belt
     // Both hoods use strictly sloped upper/lower faces (zero flat horizontal face >= DECK_Z = 190 so belt_preview
     // isolates walking slats cleanly) and clear the moving rigid-slat corner envelope (R_corner = 45.29 mm) by >= +1.80 mm.
-    // Rear folding top hood (X = -86.0..-32.25, 6.50 mm entry gap above DECK_Z = 190; mates with stationary frame cowl at 2.5 mm seam)
+    // Rear folding top hood (X = -86.0..-32.25, 6.50 mm entry gap above DECK_Z = 190; 8.86 mm 2D seam to stationary cowl < 12 mm probe)
+    // Inboard cheek plates (|Y| = 274..280, strictly inboard of stationary rear rail/leg at |Y| >= 280 and outboard of upper cowl |Y| <= 272)
+    // anchor into both hinged fold-deck side rails via low-radius pivot bosses (X = -66..-42, |Y| = 272.5..288, Z = 144..160;
+    // max pivot radius 17.89 mm -> min_x = -75.89 mm, clearing stationary rail X = -88 by +12.11 mm across 0..88 deg).
     rotate([90, 0, 0])
         linear_extrude(height = 560, center = true)
             polygon(points = [
@@ -97,6 +105,19 @@ module d03_belt() {
                 [-86.0, 198.0],
                 [-86.0, 195.0]
             ]);
+    for (sy = [-1, 1]) {
+        translate([0, sy * 277.0, 0])
+            rotate([90, 0, 0])
+                linear_extrude(height = 6.0, center = true)
+                    polygon(points = [
+                        [-32.25, 144.0],
+                        [-32.25, 199.5],
+                        [-86.0, 198.0],
+                        [-86.0, 144.0]
+                    ]);
+        translate([-54.0, sy * 280.25, 152.0])
+            cube([24.0, 15.5, 16.0], center = true);
+    }
     // Front sloped above-slat roller apron hood (4.74 mm entry gap above front slat Z = 199.76; joins bumper X = 614..640)
     rotate([90, 0, 0])
         linear_extrude(height = 560, center = true)

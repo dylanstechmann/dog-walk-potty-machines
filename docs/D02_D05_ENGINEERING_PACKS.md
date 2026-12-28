@@ -25,7 +25,7 @@
 | [`d01_rear_potty_relief_grate.dxf`](../fabrication/d01/d01_rear_potty_relief_grate.dxf) | `stainless_304` | `3.0 mm` | `1` | `548.0 × 320.0` | `11` | 6-slot 304 stainless stationary rear relief grate (0.0695 m^2 open area for 0.306 m/s inward capture draw at 45 CFM) |
 | [`d01_carbon_plenum_baffle.dxf`](../fabrication/d01/d01_carbon_plenum_baffle.dxf) | `aluminum_5052` | `3.0 mm` | `1` | `320.0 × 260.0` | `10` | Rear carbon filter bulkhead baffle with Ø180 mm 45 CFM radial impeller intake port |
 | [`d01_tpe_birch_slat_core.dxf`](../fabrication/d01/d01_tpe_birch_slat_core.dxf) | `baltic_birch_12mm_sealed` | `12.0 mm` | `42` | `560.0 × 38.5` | `5` | 12 mm sealed Baltic birch walking slat core (full 42-slat continuous track loop; 2 mm vulcanized TPE tread; 3.5 mm nominal gap on 42 mm pitch) |
-| [`d01_rear_splash_guard_panel.dxf`](../fabrication/d01/d01_rear_splash_guard_panel.dxf) | `polycarbonate_6mm` | `6.0 mm` | `2` | `460.0 × 600.0` | `7` | Removable 460 mm-wide x 600 mm-tall polycarbonate side leg-lift splash panel with bottom curb mounting slots |
+| [`d01_rear_splash_guard_panel.dxf`](../fabrication/d01/d01_rear_splash_guard_panel.dxf) | `polycarbonate_6mm` | `6.0 mm` | `2` | `342.0 × 600.0` | `7` | Removable 342 mm-wide x 600 mm-tall polycarbonate side leg-lift splash panel matching 3D d01_safety_guard |
 
 ## D02 Under-Deck Washdown Belt (Home Flagship)
 
@@ -42,7 +42,7 @@
 | [`d02_perforated_slat_profile.dxf`](../fabrication/d02/d02_perforated_slat_profile.dxf) | `pom_c_acetal` | `14.0 mm` | `29` | `560.0 × 35.0` | `6` | Drainage walking slat template with 3 longitudinal urine channels |
 | [`d02_scraper_blade_bar.dxf`](../fabrication/d02/d02_scraper_blade_bar.dxf) | `stainless_304` | `3.0 mm` | `1` | `536.0 × 120.0` | `9` | Solid-waste scraper bar with silicone wiper holes and pivot slots |
 | [`d02_carbon_baffle_plate.dxf`](../fabrication/d02/d02_carbon_baffle_plate.dxf) | `aluminum_5052` | `3.0 mm` | `1` | `380.0 × 260.0` | `10` | Rear carbon filter baffle with Ø188 mm 55 CFM impeller intake port |
-| [`d02_splash_guard_panel.dxf`](../fabrication/d02/d02_splash_guard_panel.dxf) | `polycarbonate_6mm` | `6.0 mm` | `2` | `1230.0 × 600.0` | `9` | Stepped 600 mm rear leg-lift / 260 mm forward pinch guard contour |
+| [`d02_splash_guard_panel.dxf`](../fabrication/d02/d02_splash_guard_panel.dxf) | `polycarbonate_6mm` | `6.0 mm` | `2` | `1136.0 × 600.0` | `9` | Stepped 1136 mm-wide (706 mm rear / 430 mm front) x 600 mm-tall polycarbonate splash guard matching 3D d02_safety_guard |
 
 ## D03 Wall-Mount Fold-Away Apartment Station
 
@@ -93,7 +93,7 @@
 | [`d05_pedal_crank_arm.dxf`](../fabrication/d05/d05_pedal_crank_arm.dxf) | `aluminum_6061_t6` | `8.0 mm` | `1` | `160.0 × 44.0` | `5` | Mechanical crank linkage driving spring-closed rotary odor trapdoor |
 | [`d05_weight_interlock_latch.dxf`](../fabrication/d05/d05_weight_interlock_latch.dxf) | `pom_c_acetal` | `10.0 mm` | `1` | `140.0 × 80.0` | `3` | Rev B 0 W deck-weight latch cam (>= 14 mm reinforced neck engaging keyed Ø90 mm stop collar) |
 | [`d05_grate_support_frame.dxf`](../fabrication/d05/d05_grate_support_frame.dxf) | `stainless_304` | `3.0 mm` | `1` | `526.0 × 300.0` | `11` | 6-slot 304 stainless rear relief grate with corner alignment bores |
-| [`d05_splash_guard_panel.dxf`](../fabrication/d05/d05_splash_guard_panel.dxf) | `polycarbonate_6mm` | `6.0 mm` | `2` | `450.0 × 590.0` | `7` | 590 mm polycarbonate rear leg-lift splash panel with curb slots |
+| [`d05_splash_guard_panel.dxf`](../fabrication/d05/d05_splash_guard_panel.dxf) | `polycarbonate_6mm` | `6.0 mm` | `2` | `348.0 × 590.0` | `7` | 348 mm-wide x 590 mm-tall polycarbonate rear leg-lift splash panel matching 3D d05_safety_guard |
 
 ## Verification Commands
 

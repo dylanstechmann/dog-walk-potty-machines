@@ -849,7 +849,7 @@ func _sync_inspector_hud() -> void:
 	if _hud == null:
 		return
 	if hil_console_mode:
-		_hud.update_inspector_hil(_active_hil_scenario(), hil_progress)
+		_hud.update_inspector_hil(_active_hil_scenario(), hil_progress, hil_scenario_index, _hil_scenarios.size())
 	elif print_kit_mode:
 		var pkit_meta: Dictionary = catalog.get("printable_kit", {})
 		var pinfo: Dictionary = _printable_kit.get_part_info(inspected_printable_name)

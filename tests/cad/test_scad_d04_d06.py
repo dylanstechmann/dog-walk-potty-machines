@@ -13,7 +13,12 @@ from dog_machines.scad_pipeline import (
     REQUIRED_PART_NAMES,
     compile_machine_scad,
 )
-from dog_machines.zone_fit import fixture_fits_report, relief_grate_report, roller_apron_report
+from dog_machines.zone_fit import (
+    _part_tris,
+    fixture_fits_report,
+    relief_grate_report,
+    roller_apron_report,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -53,21 +58,48 @@ class TestOpenScadD04ToD06(unittest.TestCase):
                             receipt.glb_path, deck_z,
                             profile["canine_envelope"]["usable_deck_width_mm"],
                         ), fits[mid]["preview"], f"{mid}: fresh slats disagree with cradle preview")
+                        fresh_aprons = roller_apron_report(mid, receipt.glb_path, rig_glb, fits[mid]["preview"], deck_z)
                         self.assertEqual(
-                            roller_apron_report(mid, receipt.glb_path, rig_glb, fits[mid]["preview"], deck_z),
+                            fresh_aprons,
                             fits[mid]["roller_aprons"],
                             f"{mid}: fresh GLB disagrees with roller-apron report",
                         )
+                        self.assertIs(fresh_aprons["has_solid_overlap"], False)
+                        self.assertIs(fresh_aprons["has_slat_wrap_interference"], False)
+                        for end in ("rear", "front"):
+                            self.assertIs(fresh_aprons[end]["admits_12mm_probe"], False)
+                        if fresh_aprons["rear"]["wash_bar_to_roller_gap_mm"] is not None:
+                            self.assertGreater(fresh_aprons["rear"]["wash_bar_to_roller_gap_mm"], 10.0)
+                        fresh_grate = relief_grate_report(mid, REPO_ROOT, receipt.glb_path, rig_glb, deck_z)
                         self.assertEqual(
-                            relief_grate_report(mid, REPO_ROOT, receipt.glb_path, rig_glb, deck_z),
+                            fresh_grate,
                             fits[mid]["relief_grate"],
                             f"{mid}: fresh GLB disagrees with relief-grate report",
                         )
+                        self.assertIs(fresh_grate["present"], True)
+                        self.assertEqual(fresh_grate["plenum_overlap_x_mm"], 0.0)
+                        self.assertEqual(fresh_grate["width_delta_vs_dxf_mm"], 0.0)
+                        self.assertEqual(fresh_grate["span_delta_vs_dxf_mm"], 0.0)
+                        self.assertEqual(fresh_grate["thickness_delta_vs_dxf_mm"], 0.0)
+                        fresh_fits = fixture_fits_report(mid, REPO_ROOT, receipt.glb_path, rig_glb, deck_z)
                         self.assertEqual(
-                            fixture_fits_report(mid, REPO_ROOT, receipt.glb_path, rig_glb, deck_z),
+                            fresh_fits,
                             fits[mid]["fixture_fits"],
                             f"{mid}: fresh GLB disagrees with fixture-fit report",
                         )
+                        self.assertEqual(fresh_fits["timer_clamp"]["status"], "side_entry_fit_with_shim")
+                        self.assertIs(fresh_fits["plenum_shroud"]["guard_intersects_plenum"], False)
+                        self.assertIs(fresh_fits["plenum_shroud"]["bulkhead_obstructs_port"], False)
+                        if mid == "d04":
+                            self.assertEqual(fresh_fits["plenum_shroud"]["status"], "clear_fit_with_louv1_unpinned")
+                            self.assertEqual(fresh_fits["timer_clamp"]["candidates"][0]["guard_gap_mm"], 181.0)
+                        else:
+                            self.assertEqual(fresh_fits["plenum_shroud"]["status"], "clear_fit")
+                            self.assertEqual(fresh_fits["pedal_adapter"]["status"], "clear_fit")
+                            sg_pts = [p for t in _part_tris(receipt.glb_path, "safety_guard") for p in t]
+                            wb_pts = [p for t in _part_tris(receipt.glb_path, "wash_bar") for p in t]
+                            self.assertGreaterEqual(min(p[2] for p in sg_pts), max(p[2] for p in wb_pts) + 1.5)
+                            self.assertLessEqual(max(abs(p[1]) for p in sg_pts), 312.5)
                     self.assertGreater(receipt.glb_report.file_size_bytes, 1024)
                     self.assertEqual(receipt.glb_report.part_names, REQUIRED_PART_NAMES)
                     self.assertIsNotNone(receipt.png_path)

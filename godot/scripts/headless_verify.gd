@@ -487,6 +487,12 @@ func _init() -> void:
 		var one_sc := {"scenario_id": "ONE", "trace_x_key": "t_s", "trace_x_unit": "s", "trace_channels": [{"key": "v", "label": "V", "unit": "V", "min_val": 0.0, "max_val": 24.0}], "trace_samples": [{"t_s": 0.0, "v": 12.0}]}
 		hp.set_scenario(one_sc, 0.5)
 		_assert_true(hp.redraw_count >= scs.size() + 2, "HILConsolePanel triggered deterministic redraws across all scenarios")
+		# Wave 20: exact float progress comparison must trigger redraw even when 4-decimal rounding collides
+		if scs.size() > 3:
+			hp.set_scenario(scs[3], 0.7192)
+			var rc_before: int = hp.redraw_count
+			hp.set_scenario(scs[3], 0.7192308)
+			_assert_true(hp.redraw_count == rc_before + 1, "HILConsolePanel redraws on sub-1e-4 progress changes (got %d vs %d)" % [hp.redraw_count, rc_before + 1])
 		hp.queue_free()
 
 	ctrl.free()
@@ -903,26 +909,40 @@ func _process(_dt: float) -> bool:
 			_assert_true(_main_node.hil_scenario_index == 0, "D02 picker jumps to HIL-01")
 			_main_node.set_hil_progress(32.5 / 80.0)
 			_assert_true(float(hud._hil_panel.get_interpolated_sample()["dom_act_v"]) == 24.0, "HIL-01 holds 24 V before 33 ms step")
+			_assert_true(hud._hil_scrub_label.text.begins_with("Cursor: "), "HIL scrub label shows timestamp cursor")
+			var rc_before: int = hud._hil_panel.redraw_count
+			hud._hil_panel.set_scenario(hud._hil_panel.scenario, hud._hil_panel.progress)
+			_assert_true(hud._hil_panel.redraw_count == rc_before, "HILConsolePanel deduplicates repeated redraws on unchanged state")
 			_main_node.set_hil_playing(true)
 			hud._hil_events[0].get_node("STO drop").pressed.emit()
 			_assert_true(not _main_node.hil_playing and float(hud._hil_panel.get_interpolated_sample()["dom_act_v"]) == 0.0, "HIL-01 STO drop pauses at 0 V")
 
 			_main_node.select_hil_scenario(3, true) # HIL-04 D02 thermal cutoff
-			_main_node.set_hil_progress((5.805 - 0.2) / (8.0 - 0.2))
-			_assert_true(float(hud._hil_panel.get_interpolated_sample()["wash_w"]) == 152.0, "HIL-04 holds 152 W before 5.81 s step")
+			_main_node.set_hil_progress(5.8085 / 8.0)
+			_assert_true(float(hud._hil_panel.get_interpolated_sample()["wash_w"]) == 152.0, "HIL-04 holds 152 W before 5.809 s step")
 			hud._hil_events[3].get_node("Thermal cutoff").pressed.emit()
 			_assert_true(float(hud._hil_panel.get_interpolated_sample()["wash_w"]) == 0.0, "HIL-04 Thermal cutoff snaps to 0 W")
 
 			_main_node.select_hil_scenario(5, true) # HIL-06 D02 cross-fault latch
 			hud._hil_events[5].get_node("Cross-fault latch").pressed.emit()
 			var h06_cf: Dictionary = hud._hil_panel.get_interpolated_sample()
-			_assert_true(float(h06_cf["cross_fault"]) == 1.0 and float(h06_cf["dom_act_v"]) == 24.0, "HIL-06 Cross-fault latch at 22 ms")
+			_assert_true(float(h06_cf["cross_fault"]) == 1.0 and float(h06_cf["dom_act_v"]) == 24.0, "HIL-06 Cross-fault latch at 21 ms")
 			hud._hil_events[5].get_node("STO drop").pressed.emit()
 			_assert_true(float(hud._hil_panel.get_interpolated_sample()["dom_act_v"]) == 0.0, "HIL-06 STO drop at 33 ms")
 
+			# Verify single-button active highlight (never mutually disabling closely spaced events on HIL-08 / HIL-16)
+			_main_node.select_hil_scenario(7, true) # HIL-08 D05 1200 s trace
+			for ev_lbl in ["Start", "Drum sealed 0°"]:
+				hud._hil_events[7].get_node(ev_lbl).pressed.emit()
+				var disabled_cnt := 0
+				for ev_d in hud._hil_event_buttons[7]:
+					if (ev_d["btn"] as Button).disabled:
+						disabled_cnt += 1
+				_assert_true(disabled_cnt == 1, "HIL-08 %s disables strictly 1 event button (got %d)" % [ev_lbl, disabled_cnt])
+
 			_main_node.select_hil_scenario(9, true) # HIL-10 D03 fold latch
 			hud._hil_events[9].get_node("STOW1 STO drop").pressed.emit()
-			_assert_true(float(hud._hil_panel.get_interpolated_sample()["dom_act_v"]) == 0.0, "HIL-10 STOW1 drops dom_act_v to 0 V at 0.03 s")
+			_assert_true(float(hud._hil_panel.get_interpolated_sample()["dom_act_v"]) == 0.0, "HIL-10 STOW1 drops dom_act_v to 0 V at 0.033 s")
 			hud._hil_events[9].get_node("Fold halfway").pressed.emit()
 			_assert_true(absf(_main_node._rigs["d03"]._parts["belt"].rotation.z) > 0.65 and absf(_main_node._rigs["d03"]._parts["belt"].rotation.z) < 0.90, "HIL-10 Fold halfway tilts D03 deck ~44 deg")
 			hud._hil_events[9].get_node("Fold latch 88°").pressed.emit()
@@ -932,13 +952,41 @@ func _process(_dt: float) -> bool:
 			hud._hil_events[12].get_node("Drum sealed 0°").pressed.emit()
 			_assert_true(absf(_main_node._rigs["d01"]._parts["potty_gate"].rotation.z) < 0.05, "HIL-13 Drum sealed 0° snaps D01 drum closed")
 			hud._hil_events[12].get_node("Deck stopped").pressed.emit()
-			_assert_true(float(hud._hil_panel.get_interpolated_sample()["deck_mps"]) == 0.0, "HIL-13 Deck stopped at 290 ms")
+			_assert_true(float(hud._hil_panel.get_interpolated_sample()["deck_mps"]) == 0.0, "HIL-13 Deck stopped at 286 ms")
 
 			_main_node.select_hil_scenario(15, true) # HIL-16 D04 LOUV1 fail-open
+			for ev_lbl in ["Start", "Fault injected", "Bus 0 V", "LOUV1 open 85°", "Drum sealed 0°"]:
+				hud._hil_events[15].get_node(ev_lbl).pressed.emit()
+				var disabled_cnt := 0
+				for ev_d in hud._hil_event_buttons[15]:
+					if (ev_d["btn"] as Button).disabled:
+						disabled_cnt += 1
+				_assert_true(disabled_cnt == 1, "HIL-16 %s disables strictly 1 event button (got %d)" % [ev_lbl, disabled_cnt])
 			hud._hil_events[15].get_node("LOUV1 halfway").pressed.emit()
 			_assert_true(float(_main_node._rigs["d04"].get_louver_angle_deg()) > 45.0 and float(_main_node._rigs["d04"].get_louver_angle_deg()) < 55.0, "HIL-16 LOUV1 halfway at ~50 deg")
 			hud._hil_events[15].get_node("LOUV1 open 85°").pressed.emit()
 			_assert_true(float(_main_node._rigs["d04"].get_louver_angle_deg()) >= 84.5, "HIL-16 LOUV1 open 85° drives rooftop louver open")
+
+			# Direct checks on ZoneFitDiagram._clip_segment_to_rect & HUDController._humanize_criteria
+			var clip_rect := Rect2(10.0, 20.0, 100.0, 80.0)
+			var zfd_script = preload("res://scripts/zone_fit_diagram.gd")
+			var hud_script = preload("res://scripts/hud_controller.gd")
+			var c_in: PackedVector2Array = zfd_script._clip_segment_to_rect(Vector2(20.0, 30.0), Vector2(80.0, 70.0), clip_rect)
+			_assert_true(c_in.size() == 2 and c_in[0].is_equal_approx(Vector2(20.0, 30.0)) and c_in[1].is_equal_approx(Vector2(80.0, 70.0)), "Clip preserves interior segment")
+			var c_cross: PackedVector2Array = zfd_script._clip_segment_to_rect(Vector2(-10.0, 60.0), Vector2(130.0, 60.0), clip_rect)
+			_assert_true(c_cross.size() == 2 and c_cross[0].is_equal_approx(Vector2(10.0, 60.0)) and c_cross[1].is_equal_approx(Vector2(110.0, 60.0)), "Clip trims horizontal crossing segment")
+			var c_vert: PackedVector2Array = zfd_script._clip_segment_to_rect(Vector2(60.0, 0.0), Vector2(60.0, 120.0), clip_rect)
+			_assert_true(c_vert.size() == 2 and c_vert[0].is_equal_approx(Vector2(60.0, 20.0)) and c_vert[1].is_equal_approx(Vector2(60.0, 100.0)), "Clip trims vertical Y-axis crossing segment")
+			var c_diag: PackedVector2Array = zfd_script._clip_segment_to_rect(Vector2(0.0, 0.0), Vector2(120.0, 120.0), clip_rect)
+			_assert_true(c_diag.size() == 2 and c_diag[0].is_equal_approx(Vector2(20.0, 20.0)) and c_diag[1].is_equal_approx(Vector2(100.0, 100.0)), "Clip trims diagonal crossing segment on both axes")
+			var c_out: PackedVector2Array = zfd_script._clip_segment_to_rect(Vector2(0.0, 0.0), Vector2(5.0, 5.0), clip_rect)
+			_assert_true(c_out.is_empty(), "Clip rejects exterior segment")
+			var c_deg: PackedVector2Array = zfd_script._clip_segment_to_rect(Vector2(50.0, 50.0), Vector2(50.2, 50.2), clip_rect)
+			_assert_true(c_deg.is_empty(), "Clip rejects sub-pixel degenerate segment")
+			_assert_true(
+				hud_script._humanize_criteria("Cut (WASH_V) on (heavy_gravity_base)") == "Cut (WASH_V) on (heavy gravity base)",
+				"HUDController._humanize_criteria preserves uppercase hardware IDs while humanizing snake_case tags"
+			)
 
 			_main_node.select_hil_scenario(6, true) # HIL-07 D05 pedal lockout
 			hud._hil_events[6].get_node("150 N full load").pressed.emit()
@@ -1360,8 +1408,12 @@ func _verify_residential_rig() -> void:
 		_assert_true(hud._inspector_body.text.contains("75.0 kg"), mid + " inspector shows 75.0 kg capacity")
 		_verify_fixture_fits(mid, fit)
 	hud._rig_protocol_buttons[1].pressed.emit()
+	hud._rig_layout_buttons["d01_overlay"].pressed.emit()
+	hud._rig_protocol_buttons[1].pressed.emit()
+	hud._rig_zone_buttons["grate"].pressed.emit()
+	_assert_true(viewer.zone_mode == "grate", "D01 enters grate zone mode before deck switch")
 	hud._rig_layout_buttons["d02_overlay"].pressed.emit()
-	_assert_true(viewer.opening["kind"] == "slots", "New deck refreshes the map")
+	_assert_true(viewer.zone_mode == "" and viewer.opening["kind"] == "slots", "New deck refreshes map and resets grate zone mode")
 	hud._gauge_buttons["row"].pressed.emit()
 	hud._depth_button.pressed.emit()
 	hud._rig_layout_buttons["d04_overlay"].pressed.emit()
@@ -1386,26 +1438,43 @@ func _verify_zone_modes(mid: String, fit: Dictionary) -> void:
 	_assert_true(hud._zone_modes.visible and hud._rig_zone_buttons["apron"].visible, mid + " Aprons button visible in CTP-02")
 	var has_grate := bool(fit["relief_grate"]["present"])
 	_assert_true(hud._rig_zone_buttons["grate"].visible == has_grate, mid + " Grate button matches relief_grate.present")
+	var opening_pos: Vector3 = viewer._locator.position
+	var opening_size: Vector3 = (viewer._locator.mesh as BoxMesh).size
 	hud._rig_zone_buttons["apron"].pressed.emit()
 	_assert_true(viewer.zone_mode == "apron_front" and hud._zone_diagram.visible and hud._apron_end_row.visible, mid + " Front apron mode active")
 	_assert_true(not hud._opening_detail.visible and viewer._locator.visible, mid + " Apron replaces plan detail and keeps 3D locator")
-	_assert_true(hud._inspector_body.text.contains("Covered apron blocks Ø12 mm probe") and hud._inspector_body.text.contains("slat-corner") and hud._inspector_body.text.contains("0.0 mm solid overlap"), mid + " Front apron blocks probe with moving-slat clearance and 0.0 mm overlap")
+	var mat := viewer._locator.material_override as StandardMaterial3D
+	_assert_true(mat != null and mat.albedo_color.a < 0.5, "%s Front apron locator uses translucent alpha (got %.2f)" % [mid, mat.albedo_color.a if mat != null else -1.0])
+	_assert_true(viewer._locator.position.distance_to(opening_pos) > 0.05, "%s Front apron moves 3D locator to deck end" % mid)
+	_assert_true(hud._inspector_body.text.contains("Covered apron blocks Ø12 mm probe") and hud._inspector_body.text.contains("slat-corner") and hud._inspector_body.text.contains("0.0 mm solid overlap"), "%s Front apron text mismatch: %s" % [mid, hud._inspector_body.text])
 	hud._rig_zone_buttons["rear"].pressed.emit()
 	_assert_true(viewer.zone_mode == "apron_rear" and hud._zone_diagram.mode == "apron_rear", mid + " Rear apron mode active")
-	_assert_true(hud._inspector_body.text.contains("Covered apron blocks Ø12 mm probe") and hud._inspector_body.text.contains("slat-corner") and hud._inspector_body.text.contains("0.0 mm solid overlap"), mid + " Rear apron blocks probe with moving-slat clearance and 0.0 mm overlap")
+	_assert_true(hud._inspector_body.text.contains("Covered apron blocks Ø12 mm probe") and hud._inspector_body.text.contains("slat-corner") and hud._inspector_body.text.contains("0.0 mm solid overlap"), "%s Rear apron text mismatch: %s" % [mid, hud._inspector_body.text])
+	# Wave 20: Aprons -> Center tip -> Plan must restore the selected opening locator (not stale apron slab)
+	hud._gauge_buttons["tip"].pressed.emit()
+	_assert_true(viewer.approaching() and viewer.zone_mode == "", mid + " Center tip exits apron zone mode")
+	hud._gauge_buttons["plan"].pressed.emit()
+	_assert_true(viewer.zone_mode == "" and viewer._locator.position.distance_to(opening_pos) < 0.001, "%s Plan restores opening locator position after Apron->Tip->Plan (got %s vs %s)" % [mid, viewer._locator.position, opening_pos])
+	_assert_true(((viewer._locator.mesh as BoxMesh).size - opening_size).length() < 0.001, "%s Plan restores opening locator size" % mid)
+	_assert_true(mat != null and is_equal_approx(mat.albedo_color.a, 1.0), "%s Plan restores opaque gold locator" % mid)
 	if has_grate:
 		hud._rig_zone_buttons["grate"].pressed.emit()
 		_assert_true(viewer.zone_mode == "grate" and hud._zone_diagram.mode == "grate" and not hud._apron_end_row.visible, mid + " Rear grate mode active")
-		_assert_true(hud._inspector_body.text.contains("0.0 mm carbon-plenum overlap") and hud._inspector_body.text.contains("3.0 mm thick"), mid + " Relief grate reports 0.0 mm plenum overlap & 3.0 mm DXF parity")
+		_assert_true(hud._inspector_body.text.contains("0.0 mm carbon-plenum overlap") and hud._inspector_body.text.contains("3.0 mm thick"), "%s Relief grate text mismatch: %s" % [mid, hud._inspector_body.text])
+		# Switching CTP-02 (in Grate zone) -> Gap gauge fixture must clear zone_mode and restore opening locator
+		hud._rig_fixture_buttons["paw_pinch_go_nogo_gauge"].pressed.emit()
+		_assert_true(viewer.zone_mode == "" and not hud._zone_diagram.visible and viewer._locator.position.distance_to(opening_pos) < 0.001, "%s Gap gauge click clears stale grate zone mode" % mid)
+		hud._rig_protocol_buttons[1].pressed.emit()
 	hud._gauge_buttons["plan"].pressed.emit()
 	_assert_true(viewer.zone_mode == "" and not hud._zone_diagram.visible and hud._opening_detail.visible, mid + " Plan exits zone mode cleanly")
 
 
 func _verify_fixture_fits(mid: String, fit: Dictionary) -> void:
 	var hud = _main_node._hud
+	var ff: Dictionary = fit["fixture_fits"]
 	hud._rig_fixture_buttons["sto_drop_timer_mount"].pressed.emit()
 	_assert_true(hud._zone_diagram.visible and hud._zone_diagram.mode == "timer_clamp" and not hud._rig_profile.visible, mid + " Timer clamp diagram visible")
-	_assert_true(hud._inspector_body.text.contains("zero end-threading") and hud._inspector_body.text.contains("40 mm open C-jaw"), mid + " Timer clamp reports side-entry 40 mm C-jaw fit")
+	_assert_true(hud._inspector_body.text.contains("zero end-threading") and hud._inspector_body.text.contains("40 mm open C-jaw"), "%s Timer clamp mismatch: %s" % [mid, hud._inspector_body.text])
 	if mid == "d03":
 		_assert_true(hud._inspector_body.text.contains("92 mm span >= 76 mm"), "D03 timer clamp clears 92 mm leg span with 76 mm collar")
 	elif mid == "d04":
@@ -1416,12 +1485,21 @@ func _verify_fixture_fits(mid: String, fit: Dictionary) -> void:
 		_assert_true(hud._inspector_body.text.contains("+3.0 mm flush") and hud._inspector_body.text.contains("+1.0 mm centered"), "D05 pedal adapter clears -Y birch cheek flush and centered")
 	hud._rig_fixture_buttons["smoke_tracer_plenum_shroud"].pressed.emit()
 	_assert_true(hud._zone_diagram.visible and hud._zone_diagram.mode == "plenum_shroud", mid + " Plenum shroud diagram visible")
+	var margin_str := "+%.0f mm" % float(ff["plenum_shroud"]["aperture_margin_mm"])
+	_assert_true(hud._inspector_body.text.contains(margin_str), "%s Shroud inspector includes %s margin (got: %s)" % [mid, margin_str, hud._inspector_body.text])
 	if mid == "d04":
-		_assert_true(hud._inspector_body.text.contains("+12 mm") and hud._inspector_body.text.contains("LOUV1"), "D04 shroud clears Ø224 mm port (+12 mm) with LOUV1 hinge-pin note")
+		_assert_true(hud._inspector_body.text.contains("LOUV1"), "D04 shroud includes LOUV1 hinge-pin note")
 	elif mid == "d05":
 		_assert_true(hud._inspector_body.text.contains("280 × 320 mm") and hud._inspector_body.text.contains("zero overhang"), "D05 shroud seats on flush -X chimney face with zero overhang")
 	elif mid in ["d01", "d02"]:
 		_assert_true(hud._inspector_body.text.contains("zero splash-guard overlap"), mid + " shroud reports zero splash-guard overlap")
+	# Wave 20: CTP-05 protocol selection activates plenum_shroud diagram by test_id; CTP-06 restores profile & humanizes label
+	hud._rig_protocol_buttons[4].pressed.emit()
+	_assert_true(hud._zone_diagram.visible and hud._zone_diagram.mode == "plenum_shroud", mid + " CTP-05 protocol shows plenum_shroud diagram")
+	hud._rig_protocol_buttons[5].pressed.emit()
+	_assert_true(hud._rig_profile.visible and not hud._zone_diagram.visible, mid + " CTP-06 protocol restores profile chart")
+	if mid == "d04":
+		_assert_true(not hud._inspector_body.text.contains("heavy_gravity_base_with_lockable_transport_casters") and hud._inspector_body.text.contains("heavy gravity base with lockable transport casters"), "D04 CTP-06 humanizes anchoring label")
 	hud._rig_fixture_buttons["occupancy_dummy_ballast_cradle"].pressed.emit()
 	_assert_true(hud._rig_profile.visible and not hud._zone_diagram.visible, mid + " Cradle restores profile chart")
 

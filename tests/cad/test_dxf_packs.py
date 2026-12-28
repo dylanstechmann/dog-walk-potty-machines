@@ -243,11 +243,10 @@ class TestDxfPacks(unittest.TestCase):
         ]
         self.assertEqual(len(d01_180), 1, f"Expected central Ø180 mm intake port on D01 baffle, got {d01_baffle_boxes}")
 
-        # Critical #1 fix: D01 splash guard panel must be 460 mm wide x 600 mm tall (not transposed 600x460),
-        # with bottom drip-curb mounting slots along the 460 mm bottom edge (|X| < 230, Y ~ -276)
+        # Wave 20: D01, D02, and D05 polycarbonate splash-guard DXFs match their remediated 3D safety_guard spans
         d01_splash_boxes = _loop_boxes(REPO_ROOT / "fabrication" / "d01" / "d01_rear_splash_guard_panel.dxf")
         splash_outer = max(d01_splash_boxes, key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
-        self.assertAlmostEqual(splash_outer[2] - splash_outer[0], 460.0, delta=1.0)
+        self.assertAlmostEqual(splash_outer[2] - splash_outer[0], 342.0, delta=1.0)
         self.assertAlmostEqual(splash_outer[3] - splash_outer[1], 600.0, delta=1.0)
         bottom_slots = [
             ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
@@ -256,8 +255,24 @@ class TestDxfPacks(unittest.TestCase):
         ]
         self.assertEqual(len(bottom_slots), 4, f"Expected 4 bottom drip-curb slots on D01 splash panel, got {bottom_slots}")
         for sx, sy in bottom_slots:
-            self.assertLess(abs(sx), 210.0)
+            self.assertLess(abs(sx), 140.0)
             self.assertAlmostEqual(sy, -276.0, delta=2.0)
+
+        from dog_machines.cradle_fit import part_vertices
+        for mid, plate_name, exp_w, exp_h in (
+            ("d01", "d01_rear_splash_guard_panel", 342.0, 600.0),
+            ("d02", "d02_splash_guard_panel", 1136.0, 600.0),
+            ("d05", "d05_splash_guard_panel", 348.0, 590.0),
+        ):
+            sg_pts = list(part_vertices(REPO_ROOT / "godot" / "assets" / "models" / f"{mid}.glb", "safety_guard"))
+            sg_x_span = max(p[0] for p in sg_pts) - min(p[0] for p in sg_pts)
+            sg_z_span = max(p[2] for p in sg_pts) - min(p[2] for p in sg_pts)
+            dxf_boxes = _loop_boxes(REPO_ROOT / "fabrication" / mid / f"{plate_name}.dxf")
+            dxf_outer = max(dxf_boxes, key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
+            self.assertAlmostEqual(dxf_outer[2] - dxf_outer[0], exp_w, delta=1.0)
+            self.assertAlmostEqual(dxf_outer[3] - dxf_outer[1], exp_h, delta=1.0)
+            self.assertAlmostEqual(sg_x_span, dxf_outer[2] - dxf_outer[0], delta=1.5, msg=f"{mid}: 3D vs DXF splash X span mismatch")
+            self.assertAlmostEqual(sg_z_span, dxf_outer[3] - dxf_outer[1], delta=1.5, msg=f"{mid}: 3D vs DXF splash Z span mismatch")
 
         # Important #2 fix: D01 side rail drawer cutout (310x84) centered at Y=-48 -> Z=32..116 matching 3D drawer Z=34..114
         d01_bay = [

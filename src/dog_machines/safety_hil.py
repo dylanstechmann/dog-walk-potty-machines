@@ -25,6 +25,7 @@ from dog_machines.bench_intake import _protocol_metric_specs
 from dog_machines.bench_pack import D04_PASSIVE_STACK_CONSTANTS, d04_passive_buoyancy_flows
 from dog_machines.d06_hil import CASES as D06_CASES, d06_console_meta, run_d06_scenarios
 from dog_machines.ledger import (
+    first_json_mismatch,
     loads_strict_json,
     repo_root_from_module,
     validate_no_currency,
@@ -633,10 +634,12 @@ def _run_hil_01_frozen_mcu_occupancy(thresholds: dict[str, Any]) -> dict[str, An
             max_wash_after_drop = max(max_wash_after_drop, p.wash_power_w)
             max_scraper_after_drop = max(max_scraper_after_drop, p.scraper_power_w)
         if abs(cur_v - prev_v) > 0.1:
-            trace.append({"t_ms": float(ms - 1), "dom_act_v": prev_v, "occupied": 1.0 if p.dog_mass_kg >= 4.0 else 0.0})
+            if trace[-1]["t_ms"] < float(ms - 1):
+                trace.append({"t_ms": float(ms - 1), "dom_act_v": prev_v, "occupied": 1.0 if p.dog_mass_kg >= 4.0 else 0.0})
             trace.append({"t_ms": float(ms), "dom_act_v": cur_v, "occupied": 1.0 if p.dog_mass_kg >= 4.0 else 0.0})
         elif ms % 2 == 0 or ms == trip_start_ms:
-            trace.append({"t_ms": float(ms), "dom_act_v": cur_v, "occupied": 1.0 if p.dog_mass_kg >= 4.0 else 0.0})
+            if trace[-1]["t_ms"] < float(ms):
+                trace.append({"t_ms": float(ms), "dom_act_v": cur_v, "occupied": 1.0 if p.dog_mass_kg >= 4.0 else 0.0})
         prev_v = cur_v
 
     assert drop_ms is not None
@@ -672,21 +675,30 @@ def _run_hil_02_paw1_estop_wash_index(thresholds: dict[str, Any]) -> dict[str, A
     p.belt_speed_mps = 0.45
     trip_ms = 20
     travel_at_trip = 0.0
-    trace: list[dict[str, float]] = []
+    trace: list[dict[str, float]] = [{"t_ms": 0.0, "dom_act_v": 24.0, "belt_mps": 0.45}]
+    prev_v = 24.0
+    prev_spd = 0.45
+    belt_stopped = False
 
     for ms in range(1, 101):
         if ms == trip_ms:
             p.paw1_tripped = True
             travel_at_trip = p.belt_travel_mm
         st = p.step_1ms()
-        if ms % 2 == 0 or ms == trip_ms:
-            trace.append(
-                {
-                    "t_ms": float(ms),
-                    "dom_act_v": float(st["dom_act_v"]),
-                    "belt_mps": float(st["belt_mps"]),
-                }
-            )
+        cur_v = float(st["dom_act_v"])
+        cur_spd = float(st["belt_mps"])
+        just_stopped = (not belt_stopped) and cur_spd <= 0.0
+        if just_stopped:
+            belt_stopped = True
+        if abs(cur_v - prev_v) > 0.1:
+            if trace[-1]["t_ms"] < float(ms - 1):
+                trace.append({"t_ms": float(ms - 1), "dom_act_v": prev_v, "belt_mps": prev_spd})
+            trace.append({"t_ms": float(ms), "dom_act_v": cur_v, "belt_mps": cur_spd})
+        elif ms % 2 == 0 or ms == trip_ms or just_stopped:
+            if trace[-1]["t_ms"] < float(ms):
+                trace.append({"t_ms": float(ms), "dom_act_v": cur_v, "belt_mps": cur_spd})
+        prev_v = cur_v
+        prev_spd = cur_spd
 
     stop_dist_mm = round(p.belt_travel_mm - travel_at_trip, 2)
     passed = (
@@ -721,19 +733,31 @@ def _run_hil_03_mains_loss_mid_trot(thresholds: dict[str, Any]) -> dict[str, Any
     trip_ms = 20
     wash_travel_at_trip = 0.0
     trace: list[dict[str, float]] = [{"t_ms": 0.0, "psu_v": 24.0, "belt_mps": 0.45}]
+    psu_zero_logged = False
+    belt_zero_logged = False
     for ms in range(1, 151):
         if ms == trip_ms:
             pw.ac_mains_ok = False
             wash_travel_at_trip = pw.belt_travel_mm
         st = pw.step_1ms()
-        if ms % 4 == 0 or ms in (trip_ms, trip_ms + 6, 150):
-            trace.append(
-                {
-                    "t_ms": float(ms),
-                    "psu_v": round(pw.psu_voltage_v, 2),
-                    "belt_mps": float(st["belt_mps"]),
-                }
-            )
+        cur_psu = round(pw.psu_voltage_v, 2)
+        cur_spd = float(st["belt_mps"])
+        just_event = False
+        if ms >= trip_ms and not psu_zero_logged and cur_psu <= 0.5:
+            psu_zero_logged = True
+            just_event = True
+        if ms >= trip_ms and not belt_zero_logged and cur_spd <= 0.0:
+            belt_zero_logged = True
+            just_event = True
+        if ms % 4 == 0 or ms in (trip_ms, trip_ms + 6, 150) or just_event:
+            if trace[-1]["t_ms"] < float(ms):
+                trace.append(
+                    {
+                        "t_ms": float(ms),
+                        "psu_v": cur_psu,
+                        "belt_mps": cur_spd,
+                    }
+                )
     wash_stop_mm = round(pw.belt_travel_mm - wash_travel_at_trip, 2)
 
     # 2. Worst-case mid-trot regime: mains plug pull at 1.80 m/s (<= sto_max_trot_stopping_distance_mm)
@@ -784,21 +808,30 @@ def _run_hil_04_heater_short_tfuse1(thresholds: dict[str, Any]) -> dict[str, Any
     p.mcu_thermistor_frozen = True
     trip_temp_c: float | None = None
     trip_ms: int | None = None
-    trace: list[dict[str, float]] = []
+    trace: list[dict[str, float]] = [{"t_s": 0.0, "temp_c": 22.0, "wash_w": 152.0}]
+    prev_temp = 22.0
+    prev_w = 152.0
 
     for ms in range(1, 8001):
         st = p.step_1ms()
+        cur_temp = float(st["temp_c"])
+        cur_w = round(p.wash_power_w, 1)
+        just_tripped = False
         if trip_temp_c is None and not st["tfuse1_closed"]:
-            trip_temp_c = float(st["temp_c"])
+            trip_temp_c = cur_temp
             trip_ms = ms
-        if ms % 200 == 0 or (trip_ms is not None and ms == trip_ms):
-            trace.append(
-                {
-                    "t_s": round(ms / 1000.0, 2),
-                    "temp_c": float(st["temp_c"]),
-                    "wash_w": round(p.wash_power_w, 1),
-                }
-            )
+            just_tripped = True
+        if just_tripped:
+            pre_t = round((ms - 1) / 1000.0, 3)
+            if trace[-1]["t_s"] < pre_t:
+                trace.append({"t_s": pre_t, "temp_c": prev_temp, "wash_w": prev_w})
+            trace.append({"t_s": round(ms / 1000.0, 3), "temp_c": cur_temp, "wash_w": cur_w})
+        elif ms % 200 == 0:
+            t_s = round(ms / 1000.0, 3)
+            if trace[-1]["t_s"] < t_s:
+                trace.append({"t_s": t_s, "temp_c": cur_temp, "wash_w": cur_w})
+        prev_temp = cur_temp
+        prev_w = cur_w
 
     assert trip_temp_c is not None and trip_ms is not None
     passed = trip_temp_c <= thresholds["d02_thermal_cutoff_c"] and (not p.tfuse1_closed) and p.wash_power_w == 0.0
@@ -861,6 +894,7 @@ def _run_hil_06_single_channel_cross_fault() -> dict[str, Any]:
     p.occ1_ch1_welded_closed = True
     trace: list[dict[str, float]] = [{"t_ms": 0.0, "dom_act_v": 24.0, "cross_fault": 0.0}]
     prev_v = 24.0
+    prev_cf = 0.0
     for ms in range(1, 101):
         if ms == 20:
             p.dog_mass_kg = 5.0
@@ -871,12 +905,15 @@ def _run_hil_06_single_channel_cross_fault() -> dict[str, Any]:
         st = p.step_1ms()
         cur_v = float(st["dom_act_v"])
         cf = 1.0 if st["cross_fault"] else 0.0
-        if abs(cur_v - prev_v) > 0.1:
-            trace.append({"t_ms": float(ms - 1), "dom_act_v": prev_v, "cross_fault": cf})
+        if abs(cur_v - prev_v) > 0.1 or cf != prev_cf:
+            if trace[-1]["t_ms"] < float(ms - 1):
+                trace.append({"t_ms": float(ms - 1), "dom_act_v": prev_v, "cross_fault": prev_cf})
             trace.append({"t_ms": float(ms), "dom_act_v": cur_v, "cross_fault": cf})
         elif ms % 2 == 0 or ms in (20, 60):
-            trace.append({"t_ms": float(ms), "dom_act_v": cur_v, "cross_fault": cf})
+            if trace[-1]["t_ms"] < float(ms):
+                trace.append({"t_ms": float(ms), "dom_act_v": cur_v, "cross_fault": cf})
         prev_v = cur_v
+        prev_cf = cf
     passed = p.ksafe1_cross_fault_latched and (not p.ksafe1_closed) and p.dom_act_voltage_v == 0.0 and p.wash_power_w == 0.0
     return {
         "scenario_id": "HIL-06",
@@ -981,10 +1018,12 @@ def _run_hil_08_d05_torsion_return_and_eddy_thermal(d05_pack: dict[str, Any]) ->
     area_m2 = float(drv["eddy_disc_area_m2"])
     h_vented = 38.0
     temp_c = 22.0
-    # Wave 9A Minor #5: include crisp t_s=0.5 s drum_deg=0.0 sample so linear scrubbing reflects <= 0.5 s snapback
+    # Include both exact 1 ms return_s sample and t_s=0.5 s anchor for linear scrub clarity
+    temp_at_return = round(22.0 + (45.0 / (m_cu * cp_cu)) * return_s, 2)
     temp_at_05 = round(22.0 + (45.0 / (m_cu * cp_cu)) * 0.5, 2)
     trace: list[dict[str, float]] = [
         {"t_s": 0.0, "drum_deg": 90.0, "eddy_temp_c": 22.0},
+        {"t_s": return_s, "drum_deg": 0.0, "eddy_temp_c": temp_at_return},
         {"t_s": 0.5, "drum_deg": 0.0, "eddy_temp_c": temp_at_05},
     ]
     for sec in range(1, 1201):
@@ -1042,10 +1081,12 @@ def _run_hil_09_d03_occ1_interlock(thresholds: dict[str, Any]) -> dict[str, Any]
             max_gate_after = max(max_gate_after, p.gate_power_w)
             max_mist_after = max(max_mist_after, p.mist_power_w)
         if abs(cur_v - prev_v) > 0.1:
-            trace.append({"t_ms": float(ms - 1), "dom_act_v": prev_v})
+            if trace[-1]["t_ms"] < float(ms - 1):
+                trace.append({"t_ms": float(ms - 1), "dom_act_v": prev_v})
             trace.append({"t_ms": float(ms), "dom_act_v": cur_v})
         elif ms % 2 == 0 or ms == trip_start_ms:
-            trace.append({"t_ms": float(ms), "dom_act_v": cur_v})
+            if trace[-1]["t_ms"] < float(ms):
+                trace.append({"t_ms": float(ms), "dom_act_v": cur_v})
         prev_v = cur_v
 
     assert drop_ms is not None
@@ -1081,30 +1122,65 @@ def _run_hil_10_d03_stow1_and_damped_fold(thresholds: dict[str, Any]) -> dict[st
     p.mcu_force_mist_cmd = True
     trip_start_ms = 20
     drop_ms: int | None = None
+    full_fold_ms: int | None = None
     peak_rate = 0.0
     max_mist_after = 0.0
     trace: list[dict[str, float]] = [
         {"t_s": 0.0, "fold_angle_deg": 0.0, "fold_rate_deg_s": 0.0, "dom_act_v": 24.0}
     ]
+    prev_v = 24.0
+    prev_ang = 0.0
+    prev_rate = 0.0
 
     for ms in range(1, 6501):
         if ms == trip_start_ms:
             p.deck_unlatched = True
         st = p.step_1ms()
-        if ms >= trip_start_ms and drop_ms is None and float(st["dom_act_v"]) <= thresholds["d03_dom_act_residual_max_v"]:
+        cur_v = float(st["dom_act_v"])
+        cur_ang = float(st["fold_angle_deg"])
+        cur_rate = float(st["fold_rate_deg_s"])
+        if ms >= trip_start_ms and drop_ms is None and cur_v <= thresholds["d03_dom_act_residual_max_v"]:
             drop_ms = (ms - trip_start_ms) + 1
+        just_folded = False
+        if full_fold_ms is None and p.fold_angle_deg >= 88.0 - 1e-6:
+            full_fold_ms = ms
+            just_folded = True
         if drop_ms is not None:
             max_mist_after = max(max_mist_after, p.mist_power_w)
-        peak_rate = max(peak_rate, float(st["fold_rate_deg_s"]))
-        if ms % 100 == 0 or ms in (trip_start_ms, 34):
+        peak_rate = max(peak_rate, cur_rate)
+        if abs(cur_v - prev_v) > 0.1:
+            pre_t = round((ms - 1) / 1000.0, 3)
+            if trace[-1]["t_s"] < pre_t:
+                trace.append(
+                    {
+                        "t_s": pre_t,
+                        "fold_angle_deg": prev_ang,
+                        "fold_rate_deg_s": prev_rate,
+                        "dom_act_v": prev_v,
+                    }
+                )
             trace.append(
                 {
-                    "t_s": round(ms / 1000.0, 2),
-                    "fold_angle_deg": float(st["fold_angle_deg"]),
-                    "fold_rate_deg_s": float(st["fold_rate_deg_s"]),
-                    "dom_act_v": float(st["dom_act_v"]),
+                    "t_s": round(ms / 1000.0, 3),
+                    "fold_angle_deg": cur_ang,
+                    "fold_rate_deg_s": cur_rate,
+                    "dom_act_v": cur_v,
                 }
             )
+        elif ms % 100 == 0 or ms == trip_start_ms or just_folded:
+            t_s = round(ms / 1000.0, 3)
+            if trace[-1]["t_s"] < t_s:
+                trace.append(
+                    {
+                        "t_s": t_s,
+                        "fold_angle_deg": cur_ang,
+                        "fold_rate_deg_s": cur_rate,
+                        "dom_act_v": cur_v,
+                    }
+                )
+        prev_v = cur_v
+        prev_ang = cur_ang
+        prev_rate = cur_rate
 
     assert drop_ms is not None
     passed = (
@@ -1142,20 +1218,29 @@ def _run_hil_11_d03_mist_heater_tfuse1(thresholds: dict[str, Any]) -> dict[str, 
     trip_temp_c: float | None = None
     trip_ms: int | None = None
     trace: list[dict[str, float]] = [{"t_s": 0.0, "temp_c": 22.0, "mist_w": 115.0}]
+    prev_temp = 22.0
+    prev_w = 115.0
 
     for ms in range(1, 8001):
         st = p.step_1ms()
+        cur_temp = float(st["temp_c"])
+        cur_w = round(p.mist_power_w, 1)
+        just_tripped = False
         if trip_temp_c is None and not st["tfuse1_closed"]:
-            trip_temp_c = float(st["temp_c"])
+            trip_temp_c = cur_temp
             trip_ms = ms
-        if ms % 200 == 0 or (trip_ms is not None and ms == trip_ms):
-            trace.append(
-                {
-                    "t_s": round(ms / 1000.0, 2),
-                    "temp_c": float(st["temp_c"]),
-                    "mist_w": round(p.mist_power_w, 1),
-                }
-            )
+            just_tripped = True
+        if just_tripped:
+            pre_t = round((ms - 1) / 1000.0, 3)
+            if trace[-1]["t_s"] < pre_t:
+                trace.append({"t_s": pre_t, "temp_c": prev_temp, "mist_w": prev_w})
+            trace.append({"t_s": round(ms / 1000.0, 3), "temp_c": cur_temp, "mist_w": cur_w})
+        elif ms % 200 == 0:
+            t_s = round(ms / 1000.0, 3)
+            if trace[-1]["t_s"] < t_s:
+                trace.append({"t_s": t_s, "temp_c": cur_temp, "mist_w": cur_w})
+        prev_temp = cur_temp
+        prev_w = cur_w
 
     assert trip_temp_c is not None and trip_ms is not None
     passed = trip_temp_c <= thresholds["d03_thermal_cutoff_c"] and (not p.tfuse1_closed) and p.mist_power_w == 0.0
@@ -1200,10 +1285,12 @@ def _run_hil_12_d01_occ1_interlock(thresholds: dict[str, Any]) -> dict[str, Any]
             max_gate_after = max(max_gate_after, p.gate_power_w)
             max_wash_after = max(max_wash_after, p.wash_power_w)
         if abs(cur_v - prev_v) > 0.1:
-            trace.append({"t_ms": float(ms - 1), "dom_act_v": prev_v})
+            if trace[-1]["t_ms"] < float(ms - 1):
+                trace.append({"t_ms": float(ms - 1), "dom_act_v": prev_v})
             trace.append({"t_ms": float(ms), "dom_act_v": cur_v})
         elif ms % 2 == 0 or ms == trip_start_ms:
-            trace.append({"t_ms": float(ms), "dom_act_v": cur_v})
+            if trace[-1]["t_ms"] < float(ms):
+                trace.append({"t_ms": float(ms), "dom_act_v": cur_v})
         prev_v = cur_v
 
     assert drop_ms is not None
@@ -1242,30 +1329,52 @@ def _run_hil_13_d01_ac_loss_spring_drum(thresholds: dict[str, Any]) -> dict[str,
         tfuse_trip_c=thresholds["d01_thermal_cutoff_c"] - 0.4,
     )
     trip_start_ms = 20
+    bus_drop_ms: int | None = None
     close_ms: int | None = None
     coast_stop_ms: int | None = None
     trace: list[dict[str, float]] = [
         {"t_ms": 0.0, "drum_deg": 90.0, "deck_mps": 1.6, "dom_act_v": 24.0}
     ]
+    prev_v = 24.0
+    prev_drum = 90.0
+    prev_deck = 1.6
 
     for ms in range(1, 501):
         if ms == trip_start_ms:
             p.ac_mains_ok = False
             p.deck_driven = False
         st = p.step_1ms()
+        cur_v = float(st["dom_act_v"])
+        cur_drum = float(st["drum_deg"])
+        cur_deck = float(st["deck_mps"])
+        just_bus_drop = False
+        just_event = False
+        if ms >= trip_start_ms and bus_drop_ms is None and cur_v <= thresholds["d01_dom_act_residual_max_v"]:
+            bus_drop_ms = ms - trip_start_ms
+            just_bus_drop = True
         if ms >= trip_start_ms and close_ms is None and p.drum_angle_deg <= 0.0:
             close_ms = ms - trip_start_ms
+            just_event = True
         if ms >= trip_start_ms and coast_stop_ms is None and p.deck_speed_mps <= 0.0:
             coast_stop_ms = ms - trip_start_ms
-        if ms % 10 == 0 or ms in (trip_start_ms, trip_start_ms + 6):
-            trace.append(
-                {
-                    "t_ms": float(ms),
-                    "drum_deg": float(st["drum_deg"]),
-                    "deck_mps": float(st["deck_mps"]),
-                    "dom_act_v": float(st["dom_act_v"]),
-                }
-            )
+            just_event = True
+        if just_bus_drop:
+            if trace[-1]["t_ms"] < float(ms - 1):
+                trace.append({"t_ms": float(ms - 1), "drum_deg": prev_drum, "deck_mps": prev_deck, "dom_act_v": prev_v})
+            trace.append({"t_ms": float(ms), "drum_deg": cur_drum, "deck_mps": cur_deck, "dom_act_v": cur_v})
+        elif ms % 10 == 0 or ms == trip_start_ms or just_event:
+            if trace[-1]["t_ms"] < float(ms):
+                trace.append(
+                    {
+                        "t_ms": float(ms),
+                        "drum_deg": cur_drum,
+                        "deck_mps": cur_deck,
+                        "dom_act_v": cur_v,
+                    }
+                )
+        prev_v = cur_v
+        prev_drum = cur_drum
+        prev_deck = cur_deck
 
     assert close_ms is not None and coast_stop_ms is not None
     drum_ret_s = round(close_ms / 1000.0, 3)
@@ -1304,20 +1413,29 @@ def _run_hil_14_d01_wash_heater_tfuse1(thresholds: dict[str, Any]) -> dict[str, 
     trip_temp_c: float | None = None
     trip_ms: int | None = None
     trace: list[dict[str, float]] = [{"t_s": 0.0, "temp_c": 22.0, "wash_w": 155.0}]
+    prev_temp = 22.0
+    prev_w = 155.0
 
     for ms in range(1, 8001):
         st = p.step_1ms()
+        cur_temp = float(st["temp_c"])
+        cur_w = round(p.wash_power_w, 1)
+        just_tripped = False
         if trip_temp_c is None and not st["tfuse1_closed"]:
-            trip_temp_c = float(st["temp_c"])
+            trip_temp_c = cur_temp
             trip_ms = ms
-        if ms % 200 == 0 or (trip_ms is not None and ms == trip_ms):
-            trace.append(
-                {
-                    "t_s": round(ms / 1000.0, 2),
-                    "temp_c": float(st["temp_c"]),
-                    "wash_w": round(p.wash_power_w, 1),
-                }
-            )
+            just_tripped = True
+        if just_tripped:
+            pre_t = round((ms - 1) / 1000.0, 3)
+            if trace[-1]["t_s"] < pre_t:
+                trace.append({"t_s": pre_t, "temp_c": prev_temp, "wash_w": prev_w})
+            trace.append({"t_s": round(ms / 1000.0, 3), "temp_c": cur_temp, "wash_w": cur_w})
+        elif ms % 200 == 0:
+            t_s = round(ms / 1000.0, 3)
+            if trace[-1]["t_s"] < t_s:
+                trace.append({"t_s": t_s, "temp_c": cur_temp, "wash_w": cur_w})
+        prev_temp = cur_temp
+        prev_w = cur_w
 
     assert trip_temp_c is not None and trip_ms is not None
     passed = trip_temp_c <= thresholds["d01_thermal_cutoff_c"] and (not p.tfuse1_closed) and p.wash_power_w == 0.0
@@ -1412,29 +1530,43 @@ def _run_hil_16_d04_ac_fan_loss_louver_and_stack(thresholds: dict[str, Any]) -> 
     ]
 
     # Phase 1: 1 ms transient for first 1.0 s (LOUV1 fail-open 10->85 deg, drum seal, magnetic deck coast)
+    bus_drop_ms: int | None = None
+    louver_full_ms: int | None = None
     for ms in range(1, 1001):
         if ms == trip_start_ms:
             p.ac_mains_ok = False
             p.fan_powered = False
             p.deck_driven = False
         st = p.step_1ms()
+        just_event = False
+        if ms >= trip_start_ms and bus_drop_ms is None and float(st["dom_act_v"]) <= thresholds["d04_dom_act_residual_max_v"]:
+            bus_drop_ms = ms - trip_start_ms
+            just_event = True
         if ms >= trip_start_ms and louver_open_ms is None and p.louver_angle_deg >= 84.5:
             louver_open_ms = ms - trip_start_ms
+            just_event = True
+        if ms >= trip_start_ms and louver_full_ms is None and p.louver_angle_deg >= 85.0 - 1e-6:
+            louver_full_ms = ms - trip_start_ms
+            just_event = True
         if ms >= trip_start_ms and drum_close_ms is None and p.drum_angle_deg <= 0.0:
             drum_close_ms = ms - trip_start_ms
+            just_event = True
         if ms >= trip_start_ms and coast_stop_ms is None and p.deck_speed_mps <= 0.0:
             coast_stop_ms = ms - trip_start_ms
-        if ms in (10, 20, 60, 120, 180, 240, 320, 500, 1000):
-            trace.append(
-                {
-                    "t_s": round(ms / 1000.0, 3),
-                    "louver_deg": float(st["louver_deg"]),
-                    "drum_deg": float(st["drum_deg"]),
-                    "deck_mps": float(st["deck_mps"]),
-                    "co2_rise_ppm": float(st["co2_rise_ppm"]),
-                    "dom_act_v": float(st["dom_act_v"]),
-                }
-            )
+            just_event = True
+        if ms in (10, 20, 60, 120, 180, 240, 320, 500, 1000) or just_event:
+            t_s = round(ms / 1000.0, 3)
+            if trace[-1]["t_s"] < t_s:
+                trace.append(
+                    {
+                        "t_s": t_s,
+                        "louver_deg": float(st["louver_deg"]),
+                        "drum_deg": float(st["drum_deg"]),
+                        "deck_mps": float(st["deck_mps"]),
+                        "co2_rise_ppm": float(st["co2_rise_ppm"]),
+                        "dom_act_v": float(st["dom_act_v"]),
+                    }
+                )
 
     # Phase 2: 60 s passive natural-convection stack ventilation plateau (shared coupled portal+LOUV1 buoyancy physics)
     peak_co2 = p.co2_rise_ppm
@@ -1506,20 +1638,29 @@ def _run_hil_17_d04_wash_heater_tfuse1(thresholds: dict[str, Any]) -> dict[str, 
     trip_ms: int | None = None
     trip_temp_c: float | None = None
     trace: list[dict[str, float]] = [{"t_s": 0.0, "temp_c": 22.0, "wash_w": 171.0}]
+    prev_temp = 22.0
+    prev_w = 171.0
 
     for ms in range(1, 8001):
         st = p.step_1ms()
+        cur_temp = float(st["temp_c"])
+        cur_w = round(p.wash_power_w, 1)
+        just_tripped = False
         if trip_ms is None and not p.tfuse1_closed:
             trip_ms = ms
-            trip_temp_c = float(st["temp_c"])
-        if ms % 250 == 0 or ms == trip_ms:
-            trace.append(
-                {
-                    "t_s": round(ms / 1000.0, 3),
-                    "temp_c": float(st["temp_c"]),
-                    "wash_w": round(p.wash_power_w, 1),
-                }
-            )
+            trip_temp_c = cur_temp
+            just_tripped = True
+        if just_tripped:
+            pre_t = round((ms - 1) / 1000.0, 3)
+            if trace[-1]["t_s"] < pre_t:
+                trace.append({"t_s": pre_t, "temp_c": prev_temp, "wash_w": prev_w})
+            trace.append({"t_s": round(ms / 1000.0, 3), "temp_c": cur_temp, "wash_w": cur_w})
+        elif ms % 250 == 0:
+            t_s = round(ms / 1000.0, 3)
+            if trace[-1]["t_s"] < t_s:
+                trace.append({"t_s": t_s, "temp_c": cur_temp, "wash_w": cur_w})
+        prev_temp = cur_temp
+        prev_w = cur_w
 
     assert trip_ms is not None and trip_temp_c is not None
     passed = trip_temp_c <= thresholds["d04_thermal_cutoff_c"] and p.wash_power_w == 0.0
@@ -1822,7 +1963,379 @@ def validate_hil_report(payload: dict[str, Any], repo_root: Path | None = None) 
     if require_finite_num(m17.get("post_trip_wash_power_w"), "HIL-17.wash_w") > 0.0:
         raise SchemaValidationError("HIL-17: wash power non-zero after TFUSE1 trip")
 
+    res_meta = residential_console_meta()
+    for sid, meta in res_meta.items():
+        samples = by_id[sid].get("trace_samples")
+        if not isinstance(samples, list):
+            raise SchemaValidationError(f"{src}.{sid}: trace_samples must be a list")
+        residential_playback_markers(sid, str(meta["trace_x_key"]), float(meta["fault_onset_x"]), samples)
+
     return payload
+
+
+RESIDENTIAL_ALWAYS_STEP_KEYS: frozenset[str] = frozenset({"occupied", "cross_fault", "wash_w", "mist_w"})
+
+
+def residential_console_meta() -> dict[str, dict[str, Any]]:
+    """Channel definitions, fault-onset markers, and 3D highlight targets for D01-D05 HIL scenarios."""
+    return {
+        "HIL-01": {
+            "short_title": "Occupied wash cycle",
+            "highlight_parts": ["belt", "wash_bar", "potty_gate"],
+            "fault_onset_x": 20.0,
+            "trace_x_key": "t_ms",
+            "trace_x_unit": "ms",
+            "trace_channels": [
+                {"key": "dom_act_v", "label": "DOM-ACT Bus", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "0.5 V Safe Cut", "color_hex": "#38bdf8"},
+            ],
+        },
+        "HIL-02": {
+            "short_title": "Apron trip",
+            "highlight_parts": ["belt", "safety_guard"],
+            "fault_onset_x": 20.0,
+            "trace_x_key": "t_ms",
+            "trace_x_unit": "ms",
+            "trace_channels": [
+                {"key": "belt_mps", "label": "Belt Speed", "unit": "m/s", "min_val": 0.0, "max_val": 0.55, "limit_val": 0.0, "limit_label": "", "color_hex": "#22c55e"},
+                {"key": "dom_act_v", "label": "DOM-ACT Bus", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "0.5 V STO", "color_hex": "#38bdf8"},
+            ],
+        },
+        "HIL-03": {
+            "short_title": "Mains loss in motion",
+            "highlight_parts": ["frame", "belt"],
+            "fault_onset_x": 20.0,
+            "trace_x_key": "t_ms",
+            "trace_x_unit": "ms",
+            "trace_channels": [
+                {"key": "belt_mps", "label": "Wash Belt", "unit": "m/s", "min_val": 0.0, "max_val": 0.55, "limit_val": 0.0, "limit_label": "", "color_hex": "#22c55e"},
+                {"key": "psu_v", "label": "24 V PSU", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "AC Loss 0 V", "color_hex": "#f59e0b"},
+            ],
+        },
+        "HIL-04": {
+            "short_title": "Heater short",
+            "highlight_parts": ["wash_bar"],
+            "fault_onset_x": 0.0,
+            "trace_x_key": "t_s",
+            "trace_x_unit": "s",
+            "trace_channels": [
+                {"key": "temp_c", "label": "Heater Temp", "unit": "C", "min_val": 20.0, "max_val": 45.0, "limit_val": 40.0, "limit_label": "40.0 C TFUSE1", "color_hex": "#ef4444"},
+                {"key": "wash_w", "label": "WASH_V Power", "unit": "W", "min_val": 0.0, "max_val": 180.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#38bdf8"},
+            ],
+        },
+        "HIL-05": {
+            "short_title": "Blower stall",
+            "highlight_parts": ["odor_fan", "wash_bar"],
+            "fault_onset_x": 0.0,
+            "trace_x_key": "t_s",
+            "trace_x_unit": "s",
+            "trace_channels": [
+                {"key": "odor_ppm", "label": "Sump Odor", "unit": "ppm", "min_val": 0.0, "max_val": 14.0, "limit_val": 10.0, "limit_label": "10 ppm Comfort", "color_hex": "#f59e0b"},
+                {"key": "wash_w", "label": "Blocked Wash", "unit": "W", "min_val": 0.0, "max_val": 180.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#38bdf8"},
+            ],
+        },
+        "HIL-06": {
+            "short_title": "Welded occupancy contact",
+            "highlight_parts": ["frame", "belt", "wash_bar"],
+            "fault_onset_x": 20.0,
+            "trace_x_key": "t_ms",
+            "trace_x_unit": "ms",
+            "trace_channels": [
+                {"key": "dom_act_v", "label": "DOM-ACT Latch", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "Cross-Fault 0 V", "color_hex": "#f59e0b"},
+                {"key": "cross_fault", "label": "Cross-Fault Latch", "unit": "", "min_val": 0.0, "max_val": 1.1, "limit_val": 0.0, "limit_label": "", "color_hex": "#ef4444"},
+            ],
+        },
+        "HIL-07": {
+            "short_title": "Pedal lockout",
+            "highlight_parts": ["potty_gate", "belt"],
+            "fault_onset_x": 0.0,
+            "trace_x_key": "t_ms",
+            "trace_x_unit": "ms",
+            "trace_channels": [
+                {"key": "drum_rot_deg", "label": "Drum Slip", "unit": "deg", "min_val": 0.0, "max_val": 1.4, "limit_val": 1.0, "limit_label": "1.0 deg Limit", "color_hex": "#22c55e"},
+                {"key": "pedal_n", "label": "Pedal Abuse", "unit": "N", "min_val": 0.0, "max_val": 180.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#f59e0b"},
+            ],
+        },
+        "HIL-08": {
+            "short_title": "Drum return and brake heat",
+            "highlight_parts": ["frame", "potty_gate"],
+            "fault_onset_x": 0.0,
+            "trace_x_key": "t_s",
+            "trace_x_unit": "s",
+            "trace_channels": [
+                {"key": "eddy_temp_c", "label": "Eddy Disc", "unit": "C", "min_val": 20.0, "max_val": 50.0, "limit_val": 45.0, "limit_label": "45.0 C Limit", "color_hex": "#f59e0b"},
+                {"key": "drum_deg", "label": "Drum Angle", "unit": "deg", "min_val": 0.0, "max_val": 95.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#38bdf8"},
+            ],
+        },
+        "HIL-09": {
+            "short_title": "Occupied mist cycle",
+            "highlight_parts": ["belt", "potty_gate", "wash_bar"],
+            "fault_onset_x": 20.0,
+            "trace_x_key": "t_ms",
+            "trace_x_unit": "ms",
+            "trace_channels": [
+                {"key": "dom_act_v", "label": "DOM-ACT Bus", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "0.5 V Safe Cut", "color_hex": "#38bdf8"},
+            ],
+        },
+        "HIL-10": {
+            "short_title": "Deck unlatch",
+            "highlight_parts": ["belt", "safety_guard"],
+            "fault_onset_x": 0.02,
+            "trace_x_key": "t_s",
+            "trace_x_unit": "s",
+            "trace_channels": [
+                {"key": "fold_rate_deg_s", "label": "Fold Rate", "unit": "deg/s", "min_val": 0.0, "max_val": 50.0, "limit_val": 45.0, "limit_label": "45 deg/s Limit", "color_hex": "#22c55e"},
+                {"key": "fold_angle_deg", "label": "Deck Angle", "unit": "deg", "min_val": 0.0, "max_val": 95.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#38bdf8"},
+            ],
+        },
+        "HIL-11": {
+            "short_title": "Mist heater short",
+            "highlight_parts": ["wash_bar"],
+            "fault_onset_x": 0.0,
+            "trace_x_key": "t_s",
+            "trace_x_unit": "s",
+            "trace_channels": [
+                {"key": "temp_c", "label": "Mist Heater", "unit": "C", "min_val": 20.0, "max_val": 45.0, "limit_val": 40.0, "limit_label": "40.0 C TFUSE1", "color_hex": "#ef4444"},
+                {"key": "mist_w", "label": "MIST_V Power", "unit": "W", "min_val": 0.0, "max_val": 140.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#38bdf8"},
+            ],
+        },
+        "HIL-12": {
+            "short_title": "Occupied rinse cycle",
+            "highlight_parts": ["belt", "potty_gate", "wash_bar"],
+            "fault_onset_x": 20.0,
+            "trace_x_key": "t_ms",
+            "trace_x_unit": "ms",
+            "trace_channels": [
+                {"key": "dom_act_v", "label": "DOM-ACT Bus", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "0.5 V Safe Cut", "color_hex": "#38bdf8"},
+            ],
+        },
+        "HIL-13": {
+            "short_title": "Drum return on power loss",
+            "highlight_parts": ["potty_gate", "belt"],
+            "fault_onset_x": 20.0,
+            "trace_x_key": "t_ms",
+            "trace_x_unit": "ms",
+            "trace_channels": [
+                {"key": "drum_deg", "label": "Drum Angle", "unit": "deg", "min_val": 0.0, "max_val": 95.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#a78bfa"},
+                {"key": "deck_mps", "label": "Deck Coast", "unit": "m/s", "min_val": 0.0, "max_val": 1.8, "limit_val": 0.0, "limit_label": "", "color_hex": "#22c55e"},
+            ],
+        },
+        "HIL-14": {
+            "short_title": "Rinse heater short",
+            "highlight_parts": ["wash_bar"],
+            "fault_onset_x": 0.0,
+            "trace_x_key": "t_s",
+            "trace_x_unit": "s",
+            "trace_channels": [
+                {"key": "temp_c", "label": "Rinse Heater", "unit": "C", "min_val": 20.0, "max_val": 45.0, "limit_val": 40.0, "limit_label": "40.0 C TFUSE1", "color_hex": "#ef4444"},
+                {"key": "wash_w", "label": "WASH_V Power", "unit": "W", "min_val": 0.0, "max_val": 180.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#38bdf8"},
+            ],
+        },
+        "HIL-15": {
+            "short_title": "Occupied booth",
+            "highlight_parts": ["belt", "potty_gate", "wash_bar"],
+            "fault_onset_x": 20.0,
+            "trace_x_key": "t_ms",
+            "trace_x_unit": "ms",
+            "trace_channels": [
+                {"key": "dom_act_v", "label": "DOM-ACT Bus", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "0.5 V Safe Cut", "color_hex": "#38bdf8"},
+            ],
+        },
+        "HIL-16": {
+            "short_title": "Fan loss and louver travel",
+            "highlight_parts": ["odor_fan", "potty_gate"],
+            "fault_onset_x": 0.02,
+            "trace_x_key": "t_s",
+            "trace_x_unit": "s",
+            "trace_channels": [
+                {"key": "louver_deg", "label": "LOUV1 Angle", "unit": "deg", "min_val": 0.0, "max_val": 95.0, "limit_val": 85.0, "limit_label": "85 deg Open", "color_hex": "#22c55e"},
+                {"key": "co2_rise_ppm", "label": "Booth CO2", "unit": "ppm", "min_val": 0.0, "max_val": 340.0, "limit_val": 250.0, "limit_label": "250 ppm Cap", "color_hex": "#f59e0b"},
+            ],
+        },
+        "HIL-17": {
+            "short_title": "Booth heater short",
+            "highlight_parts": ["wash_bar"],
+            "fault_onset_x": 0.0,
+            "trace_x_key": "t_s",
+            "trace_x_unit": "s",
+            "trace_channels": [
+                {"key": "temp_c", "label": "Booth Heater", "unit": "C", "min_val": 20.0, "max_val": 45.0, "limit_val": 40.0, "limit_label": "40.0 C TFUSE1", "color_hex": "#ef4444"},
+                {"key": "wash_w", "label": "WASH_V Power", "unit": "W", "min_val": 0.0, "max_val": 190.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#38bdf8"},
+            ],
+        },
+    }
+
+
+def residential_step_keys(samples: list[dict[str, Any]]) -> list[str]:
+    """Identify discrete switched electrical/digital trace keys for staircase holding."""
+    if not samples:
+        return []
+    keys: list[str] = []
+    for k in samples[0]:
+        if k in RESIDENTIAL_ALWAYS_STEP_KEYS:
+            keys.append(k)
+        elif k == "dom_act_v":
+            uniq = {float(s[k]) for s in samples}
+            if uniq.issubset({0.0, 24.0}):
+                keys.append(k)
+    return keys
+
+
+def residential_playback_markers(
+    sid: str,
+    x_key: str,
+    fault_onset: float,
+    samples: list[dict[str, Any]],
+) -> dict[str, float]:
+    """Derive monotonic in-bounds semantic event jump markers from residential trace samples."""
+    if not isinstance(samples, list) or len(samples) < 2:
+        raise SchemaValidationError(f"{sid}: trace_samples must have at least 2 points")
+    for idx, sample in enumerate(samples):
+        if not isinstance(sample, dict):
+            raise SchemaValidationError(f"{sid}.trace_samples[{idx}]: sample must be a JSON object")
+    keys = set(samples[0].keys())
+    if x_key not in keys:
+        raise SchemaValidationError(f"{sid}.trace_samples[0]: missing x axis key {x_key!r}")
+    for idx, sample in enumerate(samples):
+        if x_key not in sample:
+            raise SchemaValidationError(f"{sid}.trace_samples[{idx}]: missing x axis key {x_key!r}")
+        for k in keys:
+            if k not in sample:
+                raise SchemaValidationError(f"{sid}.trace_samples[{idx}]: missing channel key {k!r}")
+            require_finite_num(sample[k], f"{sid}.trace_samples[{idx}].{k}")
+    start = float(samples[0][x_key])
+    end = float(samples[-1][x_key])
+    raw_events: list[tuple[float, str]] = []
+
+    def _first_where(pred: Any) -> float | None:
+        for s in samples:
+            if pred(s):
+                return float(s[x_key])
+        return None
+
+    def _nearest_to(target: float, key: str) -> float:
+        return float(min(samples, key=lambda s: abs(float(s[key]) - target))[x_key])
+
+    if "cross_fault" in keys:
+        t = _first_where(lambda s: float(s["cross_fault"]) >= 1.0)
+        if t is not None:
+            raw_events.append((t, "Cross-fault latch"))
+
+    if "dom_act_v" in keys:
+        t = _first_where(lambda s: float(s["dom_act_v"]) <= 0.5)
+        if t is not None:
+            if "fold_angle_deg" in keys:
+                lbl = "STOW1 STO drop"
+            elif "dom_act_v" in residential_step_keys(samples):
+                lbl = "STO drop"
+            else:
+                lbl = "Bus 0 V"
+            raw_events.append((t, lbl))
+
+    if "psu_v" in keys:
+        t = _first_where(lambda s: float(s["psu_v"]) <= 0.5)
+        if t is not None:
+            raw_events.append((t, "PSU bus 0 V"))
+
+    for pwr_key in ("wash_w", "mist_w"):
+        if pwr_key in keys and float(samples[0][pwr_key]) > 0.0:
+            t = _first_where(lambda s, pk=pwr_key: float(s[pk]) <= 0.0)
+            if t is not None:
+                raw_events.append((t, "Thermal cutoff"))
+
+    if "louver_deg" in keys:
+        hi = max(float(s["louver_deg"]) for s in samples)
+        lo = float(samples[0]["louver_deg"])
+        t_mid = _nearest_to((lo + hi) / 2.0, "louver_deg")
+        t_open = _first_where(lambda s: float(s["louver_deg"]) >= hi - 1e-6)
+        raw_events.append((t_mid, "LOUV1 halfway"))
+        if t_open is not None:
+            raw_events.append((t_open, f"LOUV1 open {hi:.0f}°"))
+
+    if "fold_angle_deg" in keys:
+        hi = max(float(s["fold_angle_deg"]) for s in samples)
+        t_mid = _nearest_to(hi / 2.0, "fold_angle_deg")
+        t_full = _first_where(lambda s: float(s["fold_angle_deg"]) >= hi - 1e-6)
+        raw_events.append((t_mid, "Fold halfway"))
+        if t_full is not None:
+            raw_events.append((t_full, f"Fold latch {hi:.0f}°"))
+
+    drum_t = None
+    if "drum_deg" in keys and float(samples[0]["drum_deg"]) > 0.0:
+        drum_t = _first_where(lambda s: float(s["drum_deg"]) <= 0.0)
+
+    deck_t = None
+    if "deck_mps" in keys and float(samples[0]["deck_mps"]) > 0.0:
+        deck_t = _first_where(lambda s: float(s["deck_mps"]) <= 0.0)
+
+    if drum_t is not None and deck_t is not None and abs(drum_t - deck_t) < 1e-9:
+        raw_events.append((drum_t, "Drum & deck stop"))
+    else:
+        if drum_t is not None:
+            raw_events.append((drum_t, "Drum sealed 0°"))
+        if deck_t is not None:
+            raw_events.append((deck_t, "Deck stopped"))
+
+    if "belt_mps" in keys and float(samples[0]["belt_mps"]) > 0.0:
+        t = _first_where(lambda s: float(s["belt_mps"]) <= 0.0)
+        if t is not None:
+            raw_events.append((t, "Belt stopped"))
+
+    if "pedal_n" in keys:
+        peak = max(float(s["pedal_n"]) for s in samples)
+        t_peak = _first_where(lambda s: float(s["pedal_n"]) >= peak - 1e-6)
+        if t_peak is not None:
+            raw_events.append((t_peak, f"{peak:.0f} N full load"))
+            t_hold = _nearest_to((t_peak + end) / 2.0, x_key)
+            if t_peak < t_hold < end:
+                raw_events.append((t_hold, "Hold check"))
+
+    if "eddy_temp_c" in keys:
+        t_mid = _nearest_to((start + end) / 2.0, x_key)
+        raw_events.append((t_mid, f"{round(t_mid / 60.0):.0f} min spin"))
+
+    if not raw_events:
+        t_mid = _nearest_to((start + end) / 2.0, x_key)
+        raw_events.append((t_mid, "Mid-hold check"))
+
+    raw_events.sort(key=lambda item: item[0])
+    events: dict[str, float] = {}
+    prev_t = fault_onset if fault_onset > start else start
+    for t, label in raw_events:
+        if not (prev_t < t < end):
+            raise SchemaValidationError(
+                f"{sid}: event {label!r} at {t} outside monotonic bounds ({prev_t}, {end})"
+            )
+        events[label] = t
+        prev_t = t
+    return events
+
+
+def _svg_polyline_points(
+    samples: list[dict[str, Any]],
+    xk: str,
+    xmax: float,
+    yk: str,
+    ymin: float,
+    ymax: float,
+    gx0: float,
+    gy0: float,
+    gw: float,
+    gh: float,
+    *,
+    step: bool,
+) -> list[str]:
+    pts: list[str] = []
+    prev_sy: float | None = None
+    for s in samples:
+        xv = float(s[xk])
+        yv = float(s[yk])
+        sx = gx0 + (xv / xmax) * gw
+        sy = gy0 + gh * (1.0 - max(0.0, min(1.0, (yv - ymin) / (ymax - ymin))))
+        if step and prev_sy is not None and abs(sy - prev_sy) > 1e-6:
+            pts.append(f"{sx:.1f},{prev_sy:.1f}")
+        pts.append(f"{sx:.1f},{sy:.1f}")
+        prev_sy = sy
+    return pts
 
 
 def render_hil_timing_svg(report: dict[str, Any]) -> str:
@@ -1874,13 +2387,11 @@ def render_hil_timing_svg(report: dict[str, Any]) -> str:
         else:
             ymin = 0.0
 
-        pts: list[str] = []
-        for s in by_id[sid]["trace_samples"]:
-            xv = float(s[xk])
-            yv = float(s[yk])
-            sx = gx0 + (xv / xmax) * gw
-            sy = gy0 + gh * (1.0 - max(0.0, min(1.0, (yv - ymin) / (ymax - ymin))))
-            pts.append(f"{sx:.1f},{sy:.1f}")
+        samples = by_id[sid]["trace_samples"]
+        pts = _svg_polyline_points(
+            samples, xk, xmax, yk, ymin, ymax, gx0, gy0, gw, gh,
+            step=(yk in residential_step_keys(samples)),
+        )
         if pts:
             svg.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{col}" stroke-width="2.4"/>')
 
@@ -1949,13 +2460,11 @@ def render_d03_hil_timing_svg(report: dict[str, Any]) -> str:
             svg.append(f'<line x1="{gx0:.1f}" y1="{y40:.1f}" x2="{gx0 + gw:.1f}" y2="{y40:.1f}" stroke="#fbbf24" stroke-dasharray="5 3" stroke-width="1.2"/>')
             svg.append(f'<text x="{gx0 + gw - 4:.1f}" y="{y40 - 4:.1f}" text-anchor="end" fill="#fbbf24" font-family="ui-monospace,monospace" font-size="8.5">40.0 C TFUSE1</text>')
 
-        pts: list[str] = []
-        for s in by_id[sid]["trace_samples"]:
-            xv = float(s[xk])
-            yv = float(s[yk])
-            sx = gx0 + (xv / xmax) * gw
-            sy = gy0 + gh * (1.0 - max(0.0, min(1.0, (yv - ymin) / (ymax - ymin))))
-            pts.append(f"{sx:.1f},{sy:.1f}")
+        samples = by_id[sid]["trace_samples"]
+        pts = _svg_polyline_points(
+            samples, xk, xmax, yk, ymin, ymax, gx0, gy0, gw, gh,
+            step=(yk in residential_step_keys(samples)),
+        )
         if pts:
             svg.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{col}" stroke-width="2.4"/>')
 
@@ -2020,13 +2529,11 @@ def render_d01_hil_timing_svg(report: dict[str, Any]) -> str:
             svg.append(f'<line x1="{gx0:.1f}" y1="{y40:.1f}" x2="{gx0 + gw:.1f}" y2="{y40:.1f}" stroke="#fbbf24" stroke-dasharray="5 3" stroke-width="1.2"/>')
             svg.append(f'<text x="{gx0 + gw - 4:.1f}" y="{y40 - 4:.1f}" text-anchor="end" fill="#fbbf24" font-family="ui-monospace,monospace" font-size="8.5">40.0 C TFUSE1</text>')
 
-        pts: list[str] = []
-        for s in by_id[sid]["trace_samples"]:
-            xv = float(s[xk])
-            yv = float(s[yk])
-            sx = gx0 + (xv / xmax) * gw
-            sy = gy0 + gh * (1.0 - max(0.0, min(1.0, (yv - ymin) / (ymax - ymin))))
-            pts.append(f"{sx:.1f},{sy:.1f}")
+        samples = by_id[sid]["trace_samples"]
+        pts = _svg_polyline_points(
+            samples, xk, xmax, yk, ymin, ymax, gx0, gy0, gw, gh,
+            step=(yk in residential_step_keys(samples)),
+        )
         if pts:
             svg.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{col}" stroke-width="2.4"/>')
 
@@ -2105,13 +2612,11 @@ def render_d04_hil_timing_svg(report: dict[str, Any]) -> str:
             svg.append(f'<line x1="{gx0:.1f}" y1="{y40:.1f}" x2="{gx0 + gw:.1f}" y2="{y40:.1f}" stroke="#fbbf24" stroke-dasharray="5 3" stroke-width="1.2"/>')
             svg.append(f'<text x="{gx0 + gw - 4:.1f}" y="{y40 - 4:.1f}" text-anchor="end" fill="#fbbf24" font-family="ui-monospace,monospace" font-size="8.5">40.0 C TFUSE1</text>')
 
-        pts: list[str] = []
-        for s in by_id[sid]["trace_samples"]:
-            xv = float(s[xk])
-            yv = float(s[yk])
-            sx = gx0 + (xv / xmax) * gw
-            sy = gy0 + gh * (1.0 - max(0.0, min(1.0, (yv - ymin) / (ymax - ymin))))
-            pts.append(f"{sx:.1f},{sy:.1f}")
+        samples = by_id[sid]["trace_samples"]
+        pts = _svg_polyline_points(
+            samples, xk, xmax, yk, ymin, ymax, gx0, gy0, gw, gh,
+            step=(yk in residential_step_keys(samples)),
+        )
         if pts:
             svg.append(f'<polyline data-channel="{yk}" points="{" ".join(pts)}" fill="none" stroke="{col}" stroke-width="2.4"/>')
 
@@ -2293,8 +2798,12 @@ def validate_tracked_hil_report(repo_root: Path | None = None) -> dict[str, Any]
         raise SchemaValidationError("Missing machines/safety-hil-report.json")
     actual = validate_hil_report(loads_strict_json(jpath), root)
     expected = run_all_hil_scenarios(root)
-    if actual != expected:
-        raise SchemaValidationError("machines/safety-hil-report.json drifted from deterministic HIL simulation")
+    if json.dumps(actual, sort_keys=True) != json.dumps(expected, sort_keys=True):
+        detail = first_json_mismatch(actual, expected, "safety_hil")
+        raise SchemaValidationError(
+            "machines/safety-hil-report.json drifted from deterministic HIL simulation "
+            f"({detail}); run `PYTHONPATH=src python3 -m dog_machines.safety_hil --build`"
+        )
 
     for key, render in TIMING_DIAGRAMS.items():
         path = root / actual[key]

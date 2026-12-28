@@ -103,14 +103,14 @@
       "thickness_mm": 6.0,
       "qty": 2,
       "dxf_path": "fabrication/d05/d05_splash_guard_panel.dxf",
-      "nominal_width_mm": 450.0,
+      "nominal_width_mm": 348.0,
       "nominal_height_mm": 590.0,
-      "compiled_width_mm": 450.0,
+      "compiled_width_mm": 348.0,
       "compiled_height_mm": 590.0,
       "expected_loop_count": 7,
       "closed_loop_count": 7,
       "entity_count": 184,
-      "description": "590 mm polycarbonate rear leg-lift splash panel with curb slots"
+      "description": "348 mm-wide x 590 mm-tall polycarbonate rear leg-lift splash panel matching 3D d05_safety_guard"
     }
   ]
 }

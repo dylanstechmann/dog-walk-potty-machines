@@ -87,24 +87,25 @@ module d02_carbon_baffle_plate() {
 }
 
 module d02_splash_guard_panel() {
-    // 1230 x 600 mm, 6 mm polycarbonate stepped side splash guard (9 loops, flat bottom edge)
+    // 1136 x 600 mm, 6 mm polycarbonate stepped side splash guard (9 loops, flat bottom edge)
+    // Rear tall section 706 x 600 mm + forward low section 430 x 260 mm matching Wave 19 3D d02_safety_guard (X = -546..+590)
     difference() {
         offset(r = 10) offset(delta = -10)
             polygon(points = [
-                [-615, -300],
-                [ 615, -300],
-                [ 615,  -40],
-                [ 185,  -40],
-                [ 185,  300],
-                [-615,  300]
+                [-568, -300],
+                [ 568, -300],
+                [ 568,  -40],
+                [ 138,  -40],
+                [ 138,  300],
+                [-568,  300]
             ]);
         // Bottom curb fastener slots
-        for (px = [-540, -240, 60, 340, 560]) {
+        for (px = [-490, -245, 0, 245, 490]) {
             translate([px, -276]) rounded_rect(22, 8, 3);
         }
-        // Rear stanchion mounting holes
+        // Rear corner-frame mounting holes
         for (py = [-120, 120, 260]) {
-            translate([-592, py]) circle(d = 6.5);
+            translate([-545, py]) circle(d = 6.5);
         }
     }
 }

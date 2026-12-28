@@ -103,14 +103,14 @@
       "thickness_mm": 6.0,
       "qty": 2,
       "dxf_path": "fabrication/d01/d01_rear_splash_guard_panel.dxf",
-      "nominal_width_mm": 460.0,
+      "nominal_width_mm": 342.0,
       "nominal_height_mm": 600.0,
-      "compiled_width_mm": 460.0,
+      "compiled_width_mm": 342.0,
       "compiled_height_mm": 600.0,
       "expected_loop_count": 7,
       "closed_loop_count": 7,
       "entity_count": 188,
-      "description": "Removable 460 mm-wide x 600 mm-tall polycarbonate side leg-lift splash panel with bottom curb mounting slots"
+      "description": "Removable 342 mm-wide x 600 mm-tall polycarbonate side leg-lift splash panel matching 3D d01_safety_guard"
     }
   ]
 }

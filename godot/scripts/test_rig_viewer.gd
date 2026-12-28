@@ -8,6 +8,7 @@ const GuardCheck := preload("res://scripts/guard_check.gd")
 const GAUGE := "paw_pinch_go_nogo_gauge"
 const OpeningMap := preload("res://scripts/opening_map.gd")
 const PadCoverage := preload("res://scripts/pad_coverage.gd")
+const ZoneFitDiagramScript := preload("res://scripts/zone_fit_diagram.gd")
 const CatalogLoaderScript := preload("res://scripts/catalog_loader.gd")
 
 const FIXTURE_ORDER := [
@@ -362,8 +363,9 @@ func set_gauge_mode(mode: String) -> void:
 	var had_zone := not zone_mode.is_empty()
 	zone_mode = ""
 	var previous: Dictionary = opening.get("approach", {})
-	if mode == "plan" and had_zone and previous.is_empty():
-		select_opening(opening["kind"], opening["index"], opening["blade_index"])
+	if mode == "plan" and previous.is_empty():
+		if had_zone:
+			select_opening(opening["kind"], opening["index"], opening["blade_index"])
 		return
 	var view: String = previous.get("view", "top")
 	var direction: int = previous.get("guard", {}).get("direction", 1)
@@ -398,6 +400,7 @@ func set_gauge_mode(mode: String) -> void:
 		opening.erase("approach")
 		_fixtures[GAUGE].basis = Basis.IDENTITY
 		_apply_layout()
+		select_opening(opening["kind"], opening["index"], opening["blade_index"])
 
 
 func _refresh_approach(mode: String, progress: int, view: String, direction: int) -> void:
@@ -474,6 +477,8 @@ func set_zone_mode(mode: String) -> void:
 	var fit: Dictionary = rig_data["deck_fit_verification"][host_id()]
 	if mode == "grate" and not bool(fit.get("relief_grate", {}).get("present", false)):
 		return
+	if mode.begins_with("apron_") and not fit.has("roller_aprons"):
+		return
 	if mode != "" and mode != "apron_rear" and mode != "apron_front" and mode != "grate":
 		return
 	if approaching():
@@ -490,18 +495,19 @@ func _place_zone_locator(fit: Dictionary) -> void:
 		return
 	_locator.visible = true
 	var mat := _locator.material_override as StandardMaterial3D
-	var warn := Color("ff876d")
-	var ok_col := Color("53e3d3")
+	var warn: Color = OpeningMap.COLORS["slat"]
+	var ok_col: Color = OpeningMap.COLORS["limit"]
 	if zone_mode == "grate":
 		var gr: Dictionary = fit["relief_grate"]
 		var gx: Array = gr["grate_x_mm"]
 		var gy: Array = gr["grate_y_mm"]
 		var gz: Array = gr["grate_z_mm"]
 		var ov := float(gr.get("plenum_overlap_x_mm", 0.0))
-		var matched := ov == 0.0 and absf(float(gr.get("width_delta_vs_dxf_mm", 0.0))) < 0.01 and absf(float(gr.get("span_delta_vs_dxf_mm", 0.0))) < 0.01
-		var col := warn if ov > 0.0 else (ok_col if matched else OpeningMap.GOLD)
+		var matched := ZoneFitDiagramScript.grate_dxf_match(gr)
+		var col: Color = warn if ov > 0.0 else (ok_col if matched else OpeningMap.GOLD)
 		if mat != null:
-			mat.albedo_color = col
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.albedo_color = Color(col, 0.36)
 		_locator_label.modulate = col
 		_locator.position = Vector3((float(gx[0]) + float(gx[1])) * 0.5, float(gz[1]) + 2.0, -(float(gy[0]) + float(gy[1])) * 0.5) * 0.001
 		(_locator.mesh as BoxMesh).size = Vector3(float(gx[1]) - float(gx[0]), 6.0, float(gy[1]) - float(gy[0])) * 0.001
@@ -524,10 +530,13 @@ func _place_zone_locator(fit: Dictionary) -> void:
 		var wid := float(fit["usable_deck_width_mm"])
 		var ov := float(e.get("solid_overlap_mm", 0.0))
 		var is_open := e.get("slat_to_obstacle_gap_mm") == null
+		var cor_clr = e.get("slat_corner_clearance_mm", null)
+		var wrap_hit := cor_clr != null and float(cor_clr) < 0.0
 		var admits := bool(e.get("admits_12mm_probe", true))
-		var col := warn if (ov > 0.0 or is_open) else (ok_col if not admits else OpeningMap.GOLD)
+		var col: Color = warn if (ov > 0.0 or is_open or wrap_hit) else (ok_col if not admits else OpeningMap.GOLD)
 		if mat != null:
-			mat.albedo_color = col
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.albedo_color = Color(col, 0.36)
 		_locator_label.modulate = col
 		var x_a := minf(slat_x, float(rx[0])) if end == "rear" else slat_x
 		var x_b := slat_x if end == "rear" else maxf(slat_x, float(rx[1]))
@@ -537,6 +546,8 @@ func _place_zone_locator(fit: Dictionary) -> void:
 			_locator_label.text = "%s apron · %.1f mm OVERLAP\n▼" % [end.capitalize(), ov]
 		elif is_open:
 			_locator_label.text = "%s roller · OPEN END\n▼" % end.capitalize()
+		elif wrap_hit:
+			_locator_label.text = "%s apron · SLAT WRAP %.1f mm\n▼" % [end.capitalize(), float(cor_clr)]
 		elif not admits:
 			_locator_label.text = "%s apron · %.1f mm (< Ø12)\n▼" % [end.capitalize(), float(e["slat_to_obstacle_gap_mm"])]
 		else:
@@ -546,8 +557,8 @@ func _place_zone_locator(fit: Dictionary) -> void:
 func _update_opening(active: bool) -> void:
 	if _locator == null:
 		return
-	if not active:
-		zone_mode = ""
+	var had_zone := not zone_mode.is_empty()
+	zone_mode = ""
 	if not active and approaching():
 		set_gauge_mode("plan")
 	_locator.visible = active and not approaching()
@@ -558,6 +569,8 @@ func _update_opening(active: bool) -> void:
 	elif opening.is_empty():
 		# Start at the middle drainage slot when present, otherwise a middle seam.
 		select_opening("gaps" if _groups["slots"].is_empty() else "slots", -1, 2)
+	elif had_zone:
+		select_opening(opening["kind"], opening["index"], opening["blade_index"])
 
 
 func select_opening(kind: String, index: int, blade_index: int) -> void:
@@ -566,6 +579,7 @@ func select_opening(kind: String, index: int, blade_index: int) -> void:
 	zone_mode = ""
 	var mat := _locator.material_override as StandardMaterial3D
 	if mat != null:
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
 		mat.albedo_color = OpeningMap.GOLD
 	_locator_label.modulate = OpeningMap.GOLD
 	var group: Array = _groups[kind]

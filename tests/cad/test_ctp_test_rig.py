@@ -9,8 +9,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from dog_machines.bench_intake import validate_tracked_intake_templates
 from dog_machines.cradle_fit import PAD, PAD_X_MM, PAD_Y_MM
 from dog_machines.gauge_approach import CENTERS_X, LENGTHS, SHOULDER_Y
+from dog_machines.ledger import validate_all_profiles
 from dog_machines.opening_fit import BLADES_MM
 from dog_machines.stl_to_glb import parse_binary_stl
 from dog_machines.schemas import CTP_TEST_RIG_SCHEMA, SchemaValidationError
@@ -54,7 +56,8 @@ class TestCtpTestRig(unittest.TestCase):
 
             # I1 & I2 physical sizing assertions
             self.assertGreaterEqual(summary["rig_cad_summary"].get("funnel_capacity_ml", 0.0), 500.0)
-            self.assertGreaterEqual(summary["rig_cad_summary"].get("shroud_inner_opening_mm", 0.0), 200.0)
+            self.assertEqual(summary["rig_cad_summary"].get("shroud_inner_opening_mm", 0.0), 236.0)
+            self.assertGreaterEqual(summary["rig_cad_summary"].get("shroud_inner_opening_mm", 0.0), 224.0)
 
             # C4: compiled CAD output must match tracked machines/ctp-test-rig-summary.json
             tracked = validate_ctp_test_rig(REPO_ROOT)
@@ -120,64 +123,47 @@ class TestCtpTestRig(unittest.TestCase):
                 export_scad_rig_part(scad_path, "nonexistent_fixture", Path(tmp) / "bad.stl")
 
     def test_tracked_test_rig_summary_and_tamper_rejected(self) -> None:
-        summary = validate_ctp_test_rig(REPO_ROOT)
+        profiles = validate_all_profiles(REPO_ROOT)
+        templates = validate_tracked_intake_templates(REPO_ROOT)
+        summary = validate_ctp_test_rig(REPO_ROOT, profiles=profiles, templates=templates)
         self.assertEqual(summary["schema"], CTP_TEST_RIG_SCHEMA)
 
-        bad_measured = copy.deepcopy(summary)
-        bad_measured["hardware_status"] = "measured"
-        with self.assertRaises(SchemaValidationError):
-            validate_test_rig_summary(bad_measured, REPO_ROOT)
+        def _shift_fixture_x(d: dict, delta: float) -> None:
+            b = d["fixtures"][0]["bounds_mm"]
+            b["min_x"] = round(b["min_x"] + delta, 2)
+            b["max_x"] = round(b["max_x"] + delta, 2)
 
-        bad_meas_list = copy.deepcopy(summary)
-        bad_meas_list["bench_measurements"] = [{"test_id": "CTP-01", "pass": True}]
-        with self.assertRaises(SchemaValidationError):
-            validate_test_rig_summary(bad_meas_list, REPO_ROOT)
+        def _swap_fixture_tris(d: dict) -> None:
+            d["fixtures"][0]["triangle_count"] += 1
+            d["fixtures"][1]["triangle_count"] -= 1
 
-        bad_overlap = copy.deepcopy(summary)
-        bad_overlap["rig_cad_summary"]["interference_count"] = 1
-        with self.assertRaises(SchemaValidationError):
-            validate_test_rig_summary(bad_overlap, REPO_ROOT)
-
-        bad_fit = copy.deepcopy(summary)
-        bad_fit["deck_fit_verification"]["d02"]["fit_pass"] = False
-        with self.assertRaises(SchemaValidationError):
-            validate_test_rig_summary(bad_fit, REPO_ROOT)
-
-        # C4: bool, NaN, bad deck clearance, bad triangle count, overlapping bounds, missing SCAD, criteria drift
-        bad_bool = copy.deepcopy(summary)
-        bad_bool["rig_cad_summary"]["interference_count"] = False
-        with self.assertRaises(SchemaValidationError):
-            validate_test_rig_summary(bad_bool, REPO_ROOT)
-
-        bad_nan = copy.deepcopy(summary)
-        bad_nan["fixtures"][0]["bounds_mm"]["min_z"] = float("nan")
-        with self.assertRaises(SchemaValidationError):
-            validate_test_rig_summary(bad_nan, REPO_ROOT)
-
-        bad_clear = copy.deepcopy(summary)
-        bad_clear["deck_fit_verification"]["d02"]["width_clearance_mm"] = -500.0
-        with self.assertRaises(SchemaValidationError):
-            validate_test_rig_summary(bad_clear, REPO_ROOT)
-
-        bad_tris = copy.deepcopy(summary)
-        bad_tris["rig_cad_summary"]["total_triangles"] = 9999999
-        with self.assertRaises(SchemaValidationError):
-            validate_test_rig_summary(bad_tris, REPO_ROOT)
-
-        bad_overlap_b = copy.deepcopy(summary)
-        bad_overlap_b["fixtures"][1]["bounds_mm"] = copy.deepcopy(bad_overlap_b["fixtures"][0]["bounds_mm"])
-        with self.assertRaises(SchemaValidationError):
-            validate_test_rig_summary(bad_overlap_b, REPO_ROOT)
-
-        bad_scad = copy.deepcopy(summary)
-        bad_scad["rig_cad_summary"]["scad_source"] = "cad/nonexistent.scad"
-        with self.assertRaises(SchemaValidationError):
-            validate_test_rig_summary(bad_scad, REPO_ROOT)
-
-        bad_crit = copy.deepcopy(summary)
-        bad_crit["ctp_protocol_matrix"][0]["d02_criteria"] = "WRONG CRITERIA"
-        with self.assertRaises(SchemaValidationError):
-            validate_test_rig_summary(bad_crit, REPO_ROOT)
+        tamper_cases = [
+            ("hardware_status", lambda d: d.__setitem__("hardware_status", "measured"), r"unmeasured"),
+            ("bench_measurements", lambda d: d.__setitem__("bench_measurements", [{"test_id": "CTP-01", "pass": True}]), r"bench_measurements"),
+            ("interference_count", lambda d: d["rig_cad_summary"].__setitem__("interference_count", 1), r"interference_count"),
+            ("fit_pass", lambda d: d["deck_fit_verification"]["d02"].__setitem__("fit_pass", False), r"drifted"),
+            ("bool_interference", lambda d: d["rig_cad_summary"].__setitem__("interference_count", False), r"integer"),
+            ("nan_bounds", lambda d: d["fixtures"][0]["bounds_mm"].__setitem__("min_z", float("nan")), r"finite"),
+            ("width_clearance", lambda d: d["deck_fit_verification"]["d02"].__setitem__("width_clearance_mm", -500.0), r"drifted"),
+            ("total_triangles", lambda d: d["rig_cad_summary"].__setitem__("total_triangles", 9999999), r"total_triangles"),
+            ("overlap_bounds", lambda d: d["fixtures"][1].__setitem__("bounds_mm", copy.deepcopy(d["fixtures"][0]["bounds_mm"])), r"AABB overlap"),
+            ("scad_source", lambda d: d["rig_cad_summary"].__setitem__("scad_source", "cad/nonexistent.scad"), r"scad_source"),
+            ("criteria", lambda d: d["ctp_protocol_matrix"][0].__setitem__("d02_criteria", "WRONG CRITERIA"), r"drifted"),
+            ("shroud_exact", lambda d: d["rig_cad_summary"].__setitem__("shroud_inner_opening_mm", 230.0), r"shroud_inner_opening_mm"),
+            ("funnel_exact", lambda d: d["rig_cad_summary"].__setitem__("funnel_capacity_ml", 505.0), r"funnel_capacity_ml"),
+            ("kit_mass_exact", lambda d: d["rig_cad_summary"].__setitem__("portable_kit_mass_kg", 99.0), r"portable_kit_mass_kg"),
+            ("model_glb_path", lambda d: d["rig_cad_summary"].__setitem__("model_glb", "godot/assets/models/d02.glb"), r"model_glb"),
+            # Shift min_x & max_x equally so size_x stays self-consistent and the real GLB vertex AABB cross-check triggers
+            ("fixture_aabb", lambda d: _shift_fixture_x(d, 2.0), r"AABB.*disagrees with summary"),
+            # Transfer +1/-1 triangles between fixtures so sum_tris == total_tris and per-fixture GLB triangle check triggers
+            ("fixture_glb_tris", _swap_fixture_tris, r"GLB triangles"),
+        ]
+        for label, mutate, pattern in tamper_cases:
+            with self.subTest(tamper=label):
+                bad = copy.deepcopy(summary)
+                mutate(bad)
+                with self.assertRaisesRegex(SchemaValidationError, pattern):
+                    validate_test_rig_summary(bad, REPO_ROOT, profiles=profiles, templates=templates)
 
 
 if __name__ == "__main__":

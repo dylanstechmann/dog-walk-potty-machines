@@ -8,7 +8,9 @@ var scenario: Dictionary = {}
 var progress: float = 0.65
 var redraw_count: int = 0
 
-var _last_sig: String = ""
+var _last_sid: String = ""
+var _last_len: int = -1
+var _last_progress: float = -1.0
 var _step_keys: Array = []
 
 
@@ -25,9 +27,10 @@ func set_scenario(sc: Dictionary, prog: float) -> void:
 	progress = clampf(prog, 0.0, 1.0)
 	var sid: String = str(sc.get("scenario_id", ""))
 	var samples: Array = sc.get("trace_samples", [])
-	var sig := "%s|%d|%.4f" % [sid, samples.size(), progress]
-	if sig != _last_sig:
-		_last_sig = sig
+	if sid != _last_sid or samples.size() != _last_len or progress != _last_progress:
+		_last_sid = sid
+		_last_len = samples.size()
+		_last_progress = progress
 		redraw_count += 1
 		queue_redraw()
 

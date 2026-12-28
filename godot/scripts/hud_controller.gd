@@ -9,11 +9,22 @@ const GaugeApproach := preload("res://scripts/gauge_approach.gd")
 const OpeningMap := preload("res://scripts/opening_map.gd")
 const OpeningDetail := preload("res://scripts/opening_detail.gd")
 const PadCoverage := preload("res://scripts/pad_coverage.gd")
-const ZoneFitDiagram := preload("res://scripts/zone_fit_diagram.gd")
+const ZoneFitDiagramScript := preload("res://scripts/zone_fit_diagram.gd")
 const CradleProfileScript := preload("res://scripts/cradle_profile.gd")
 const CycleControllerScript := preload("res://scripts/cycle_controller.gd")
 const TelemetryGraphScript := preload("res://scripts/telemetry_graph.gd")
 const HILConsolePanelScript := preload("res://scripts/hil_console_panel.gd")
+
+const FIXTURE_FIT_KEYS := {
+	"sto_drop_timer_mount": "timer_clamp",
+	"pedal_abuse_load_adapter": "pedal_adapter",
+	"smoke_tracer_plenum_shroud": "plenum_shroud",
+}
+const FIXTURE_FIT_LABELS := {
+	"sto_drop_timer_mount": "Timer clamp",
+	"pedal_abuse_load_adapter": "Pedal adapter",
+	"smoke_tracer_plenum_shroud": "Plenum shroud",
+}
 
 signal machine_selected(machine_id: String)
 signal dog_size_selected(size_id: String)
@@ -73,7 +84,7 @@ var _guard_button: Button
 var _zone_modes: HBoxContainer
 var _apron_end_row: HBoxContainer
 var _rig_zone_buttons: Dictionary = {}
-var _zone_diagram: ZoneFitDiagram
+var _zone_diagram: ZoneFitDiagramScript
 var _guard_controls: HBoxContainer
 var _guard_diagram: GuardCheck
 var _flip_button: Button
@@ -103,7 +114,10 @@ var _hil_machine_buttons: Dictionary = {}
 var _hil_case_buttons: Array[Button] = []
 var _hil_machine_ids: Array[String] = []
 var _hil_events: Array[VBoxContainer] = []
+var _hil_event_buttons: Array = []
 var _hil_visible_index := -1
+var _hil_last_idx := 0
+var _hil_last_total := 1
 var _hil_controls_box: VBoxContainer
 var _hil_selector: OptionButton
 var _hil_prev_btn: Button
@@ -293,7 +307,7 @@ func build_ui(machines: Array, hil_scenarios: Array, rig_data: Dictionary) -> vo
 	_hil_scrubber = HSlider.new()
 	_hil_scrubber.min_value = 0.0
 	_hil_scrubber.max_value = 1.0
-	_hil_scrubber.step = 0.0001
+	_hil_scrubber.step = 0.005
 	_hil_scrubber.value = 0.65
 	_hil_scrubber.value_changed.connect(func(v: float): hil_progress_changed.emit(v))
 	_hil_controls_box.add_child(_hil_scrubber)
@@ -516,7 +530,7 @@ func build_ui(machines: Array, hil_scenarios: Array, rig_data: Dictionary) -> vo
 	_opening_detail = OpeningDetail.new()
 	_opening_detail.visible = false
 	right_v.add_child(_opening_detail)
-	_zone_diagram = ZoneFitDiagram.new()
+	_zone_diagram = ZoneFitDiagramScript.new()
 	_zone_diagram.visible = false
 	right_v.add_child(_zone_diagram)
 	_rig_note = _section_hdr("")
@@ -803,11 +817,13 @@ func _show_opening(fit: Dictionary, opening: Dictionary, zone_mode: String = "")
 			button.text = "%s · %d" % [OpeningMap.SURFACES[key], counts.get(key, 0)]
 	for key in _gauge_buttons:
 		_gauge_buttons[key].disabled = (key == mode and zone_mode.is_empty())
+	var has_aprons := fit.has("roller_aprons")
 	var has_grate := bool(fit.get("relief_grate", {}).get("present", false))
+	_rig_zone_buttons["apron"].visible = has_aprons
 	_rig_zone_buttons["grate"].visible = has_grate
 	_rig_zone_buttons["apron"].disabled = zone_mode.begins_with("apron_")
 	_rig_zone_buttons["grate"].disabled = zone_mode == "grate"
-	_apron_end_row.visible = zone_mode.begins_with("apron_")
+	_apron_end_row.visible = has_aprons and zone_mode.begins_with("apron_")
 	_rig_zone_buttons["rear"].disabled = zone_mode == "apron_rear"
 	_rig_zone_buttons["front"].disabled = zone_mode == "apron_front"
 	if not zone_mode.is_empty():
@@ -889,6 +905,8 @@ func _build_hil_picker(machines: Array, scenarios: Array) -> void:
 		var events := VBoxContainer.new()
 		_hil_controls_box.add_child(events)
 		_hil_events.append(events)
+		var btn_entries: Array = []
+		_hil_event_buttons.append(btn_entries)
 		var samples: Array = sc["trace_samples"]
 		if samples.size() < 2:
 			continue
@@ -910,9 +928,12 @@ func _build_hil_picker(machines: Array, scenarios: Array) -> void:
 			btn.pressed.connect(func():
 				hil_play_toggled.emit(false)
 				hil_progress_changed.emit(progress)
+				if _hil_play_btn != null:
+					_hil_play_btn.grab_focus()
 			)
 			btn.name = label
 			events.add_child(btn)
+			btn_entries.append({"btn": btn, "progress": progress})
 	var exit_btn := _picker_button("Exit console (Esc)")
 	exit_btn.pressed.connect(func(): hil_console_toggled.emit(false))
 	_hil_controls_box.add_child(exit_btn)
@@ -1020,6 +1041,8 @@ func sync_controls(
 	if hil_console_on:
 		_sync_hil_picker(hil_idx, machine_id)
 		var htot: int = maxi(hil_total, 1)
+		_hil_last_idx = hil_idx
+		_hil_last_total = htot
 		if _hil_selector.item_count > 0:
 			_hil_selector.select(clampi(hil_idx, 0, _hil_selector.item_count - 1))
 		_hil_prev_btn.disabled = (hil_idx <= 0)
@@ -1027,7 +1050,17 @@ func sync_controls(
 		_hil_play_btn.set_pressed_no_signal(hil_playing)
 		_hil_play_btn.text = "Pause (Space)" if hil_playing else "Play (Space)"
 		_hil_scrubber.set_value_no_signal(clampf(hil_progress, 0.0, 1.0))
-		_hil_scrub_label.text = "Waveform Cursor: %d%% (Scenario %d / %d)" % [int(round(hil_progress * 100.0)), hil_idx + 1, htot]
+		if hil_idx >= 0 and hil_idx < _hil_event_buttons.size():
+			var ev_list: Array = _hil_event_buttons[hil_idx]
+			var best_idx := -1
+			var best_diff := 1e-6
+			for i in range(ev_list.size()):
+				var diff := absf(hil_progress - float(ev_list[i]["progress"]))
+				if diff < best_diff:
+					best_diff = diff
+					best_idx = i
+			for i in range(ev_list.size()):
+				(ev_list[i]["btn"] as Button).disabled = (i == best_idx)
 	_build_guide_box.visible = build_guide_on
 	if build_guide_on:
 		var total_safe: int = maxi(bg_stage_total, 1)
@@ -1123,20 +1156,55 @@ func _rig_metric(metric: Dictionary) -> String:
 	return "%s   %s %s" % [label, value, "°C" if unit == "C" else unit]
 
 
+static func _is_lower_snake_token(token: String) -> bool:
+	if token.is_empty() or "_" not in token:
+		return false
+	for i in range(token.length()):
+		var c := token.unicode_at(i)
+		var is_lower := c >= 97 and c <= 122
+		var is_digit := c >= 48 and c <= 57
+		if not (is_lower or is_digit or c == 95):
+			return false
+	return true
+
+
+static func _humanize_criteria(raw: String) -> String:
+	var out := ""
+	var pos := 0
+	while pos < raw.length():
+		var open := raw.find("(", pos)
+		if open < 0:
+			out += raw.substr(pos)
+			break
+		var close := raw.find(")", open + 1)
+		if close < 0:
+			out += raw.substr(pos)
+			break
+		out += raw.substr(pos, open - pos + 1)
+		var inner := raw.substr(open + 1, close - open - 1)
+		out += inner.replace("_", " ") if _is_lower_snake_token(inner) else inner
+		out += ")"
+		pos = close + 1
+	return out
+
+
 func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, pose: Dictionary, index: int, opening: Dictionary, zone_mode: String = "") -> void:
 	var fit: Dictionary = data["deck_fit_verification"].get(mid, {})
 	var overlay := not fit.is_empty() and not pose.is_empty()
 	var capacity := float(data["max_ballast_proof_mass_kg"])
 	var part: String = info.get("part_name", "")
+	var rows: Array = data["ctp_protocol_matrix"]
 	var inspecting := overlay and not opening.is_empty()
-	var zone_active := inspecting and not zone_mode.is_empty()
+	var zone_active := inspecting and not zone_mode.is_empty() and (
+		(zone_mode == "grate" and bool(fit.get("relief_grate", {}).get("present", false)))
+		or (zone_mode.begins_with("apron_") and fit.has("roller_aprons"))
+	)
+	var ff: Dictionary = fit.get("fixture_fits", {})
 	var fixture_diag := ""
 	if overlay and not inspecting:
-		if part == "sto_drop_timer_mount":
-			fixture_diag = "timer_clamp"
-		elif part == "pedal_abuse_load_adapter":
-			fixture_diag = "pedal_adapter"
-		elif part == "smoke_tracer_plenum_shroud" or index == 4:
+		if FIXTURE_FIT_KEYS.has(part) and ff.has(FIXTURE_FIT_KEYS[part]):
+			fixture_diag = FIXTURE_FIT_KEYS[part]
+		elif index >= 0 and index < rows.size() and str(rows[index].get("test_id", "")) == "CTP-05" and ff.has("plenum_shroud"):
 			fixture_diag = "plenum_shroud"
 	_rig_overlay_box.visible = overlay
 	_cradle_controls.visible = overlay and not inspecting
@@ -1144,7 +1212,7 @@ func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, p
 	_opening_controls.visible = inspecting
 	_gauge_modes.visible = inspecting
 	_slot_modes.visible = inspecting and opening.has("depth_data")
-	_zone_modes.visible = inspecting
+	_zone_modes.visible = inspecting and (fit.has("roller_aprons") or bool(fit.get("relief_grate", {}).get("present", false)))
 	_depth_button.visible = _slot_modes.visible
 	_guard_button.visible = _slot_modes.visible and opening.has("guard_data")
 	_gauge_box.visible = inspecting and opening.has("approach") and not zone_active
@@ -1155,7 +1223,7 @@ func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, p
 	_rig_note.visible = overlay
 	_rig_blocked = overlay and not fit["proof_within_capacity"]
 	if inspecting:
-		_show_opening(fit, opening, zone_mode)
+		_show_opening(fit, opening, zone_mode if zone_active else "")
 		if zone_active:
 			_zone_diagram.show_zone(zone_mode, mid, fit)
 	elif overlay:
@@ -1178,29 +1246,38 @@ func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, p
 		_rig_protocol_buttons[i].disabled = i == index
 
 	_inspector_clear_btn.visible = not info.is_empty() or index >= 0
-	var rows: Array = data["ctp_protocol_matrix"]
 	var lines: Array[String] = []
 	if zone_active:
 		if zone_mode == "grate":
 			var gr: Dictionary = fit["relief_grate"]
 			_inspector_title.text = "%s   ·   Rear relief grate" % mid.to_upper()
-			lines.append("%d slots at %.3f × %.0f mm in 3D vs %.1f × %.0f mm DXF (%s)." % [
+			lines.append("%d slots at %.3f × %.0f mm in 3D vs %d × %.1f × %.0f mm DXF (%s)." % [
 				int(gr["slot_count"]), float(gr["slot_width_x_mm"]), float(gr["slot_span_y_mm"]),
-				float(gr["dxf_slot_width_x_mm"]), float(gr["dxf_slot_span_y_mm"]), str(gr["dxf_plate_id"])
+				int(gr["dxf_slot_count"]), float(gr["dxf_slot_width_x_mm"]), float(gr["dxf_slot_span_y_mm"]),
+				str(gr["dxf_plate_id"])
 			])
 			lines.append("Closed rotary drum sits %.3f mm below grate underside (%.3f mm to end flange)." % [
 				float(gr["clearance_to_drum_core_mm"]), float(gr["clearance_to_drum_flange_mm"])
 			])
+			var dt := ZoneFitDiagramScript.grate_thickness_delta(gr)
+			var grate_dxf_match := ZoneFitDiagramScript.grate_dxf_match(gr)
 			if float(gr.get("plenum_overlap_x_mm", 0.0)) > 0.0:
 				lines.append("CAD overlap: carbon_plenum_housing intrudes %.1f mm into the rear grate edge." % float(gr["plenum_overlap_x_mm"]))
-			else:
+			elif grate_dxf_match:
 				lines.append("0.0 mm carbon-plenum overlap · 3D grate (%.1f mm thick) matches DXF plate." % float(gr["grate_thickness_mm"]))
+			else:
+				lines.append("DXF delta: width %+.2f mm, span %+.1f mm, thickness %+.1f mm." % [
+					float(gr.get("width_delta_vs_dxf_mm", 0.0)),
+					float(gr.get("span_delta_vs_dxf_mm", 0.0)),
+					dt,
+				])
 			lines.append("All slots admit both the 4.0 mm blade and Ø12.0 mm probe rod. Review separately from walking slat gaps.")
 		else:
 			var end := zone_mode.trim_prefix("apron_")
 			var e: Dictionary = fit["roller_aprons"][end]
 			var obs: Dictionary = e["nearest_obstacle"]
 			_inspector_title.text = "%s   ·   %s roller apron" % [mid.to_upper(), end.capitalize()]
+			var cor_clr = e.get("slat_corner_clearance_mm", null)
 			if float(e.get("solid_overlap_mm", 0.0)) > 0.0:
 				lines.append("CAD SOLID OVERLAP: %s intersects the Ø%.0f mm roller by %.1f mm." % [
 					str(obs["label"]), float(e["roller_diameter_mm"]), float(e["solid_overlap_mm"])
@@ -1208,10 +1285,14 @@ func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, p
 				lines.append("Top gap from last slat to apron is %.1f mm over the exposed roller." % float(e["slat_to_obstacle_gap_mm"]))
 			elif e.get("slat_to_obstacle_gap_mm") == null:
 				lines.append("Open deck end: no front roller apron at deck height. Roller extends %.2f mm past front slat." % float(e["exposed_roller_x_mm"]))
+			elif cor_clr != null and float(cor_clr) < 0.0:
+				lines.append("SLAT WRAP INTERFERENCE: moving slat corner clears %s by %+.2f mm (entry gap %.2f mm)." % [
+					str(obs["label"]), float(cor_clr), float(e["slat_to_obstacle_gap_mm"])
+				])
 			elif not bool(e.get("admits_12mm_probe", true)):
 				lines.append("Covered apron blocks Ø12 mm probe: %s leaves %.2f mm entry gap (%+.2f mm slat-corner / %+.2f mm roller clearance, 0.0 mm solid overlap)." % [
 					str(obs["label"]), float(e["slat_to_obstacle_gap_mm"]),
-					float(e.get("slat_corner_clearance_mm", 0.0)), float(e["roller_to_obstacle_gap_mm"])
+					float(cor_clr) if cor_clr != null else 0.0, float(e["roller_to_obstacle_gap_mm"])
 				])
 				if e.get("wash_bar_to_roller_gap_mm") != null:
 					lines.append("Under-deck wash bar clears the rear roller by %.1f mm." % float(e["wash_bar_to_roller_gap_mm"]))
@@ -1263,7 +1344,7 @@ func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, p
 		elif assignment.has("fixture_blocker"):
 			lines.append(assignment["fixture_blocker"])
 		else:
-			lines.append(row[mid + "_criteria"])
+			lines.append(_humanize_criteria(str(row[mid + "_criteria"])))
 		for m in assignment["metrics"]:
 			if inspecting and m["metric_id"] == "max_slat_gap_mm":
 				continue  # The first line already compares this target with the mesh.
@@ -1271,13 +1352,10 @@ func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, p
 		for fixture in data["fixtures"]:
 			if fixture["part_name"] in assignment["rig_fixtures"]:
 				lines.append("↳ " + str(fixture["title"]))
-		var ff: Dictionary = fit.get("fixture_fits", {})
-		if "sto_drop_timer_mount" in assignment["rig_fixtures"] and ff.has("timer_clamp"):
-			lines.append("Timer clamp CAD fit: " + str(ff["timer_clamp"]["summary"]))
-		if "pedal_abuse_load_adapter" in assignment["rig_fixtures"] and ff.has("pedal_adapter"):
-			lines.append("Pedal adapter CAD fit: " + str(ff["pedal_adapter"]["summary"]))
-		if "smoke_tracer_plenum_shroud" in assignment["rig_fixtures"] and ff.has("plenum_shroud"):
-			lines.append("Plenum shroud CAD fit: " + str(ff["plenum_shroud"]["summary"]))
+		for fpart in FIXTURE_FIT_KEYS:
+			var fkey: String = FIXTURE_FIT_KEYS[fpart]
+			if fpart in assignment["rig_fixtures"] and ff.has(fkey):
+				lines.append("%s CAD fit: %s" % [FIXTURE_FIT_LABELS[fpart], str(ff[fkey]["summary"])])
 	elif not info.is_empty():
 		_inspector_title.text = info["title"]
 		var b: Dictionary = info["bounds_mm"]
@@ -1293,13 +1371,8 @@ func update_inspector_fixture(info: Dictionary, data: Dictionary, mid: String, p
 			lines.append("%s assignments   ·   %s" % [
 				mid.to_upper(), ", ".join(assigned) if not assigned.is_empty() else "None"
 			])
-			var ff: Dictionary = fit.get("fixture_fits", {})
-			if part == "sto_drop_timer_mount" and ff.has("timer_clamp"):
-				lines.append("CAD fit: " + str(ff["timer_clamp"]["summary"]))
-			elif part == "pedal_abuse_load_adapter" and ff.has("pedal_adapter"):
-				lines.append("CAD fit: " + str(ff["pedal_adapter"]["summary"]))
-			elif part == "smoke_tracer_plenum_shroud" and ff.has("plenum_shroud"):
-				lines.append("CAD fit: " + str(ff["plenum_shroud"]["summary"]))
+			if FIXTURE_FIT_KEYS.has(part) and ff.has(FIXTURE_FIT_KEYS[part]):
+				lines.append("CAD fit: " + str(ff[FIXTURE_FIT_KEYS[part]]["summary"]))
 		else:
 			lines.append(", ".join(info["protocols"]))
 		if part != "occupancy_dummy_ballast_cradle" or not _rig_blocked:
@@ -1433,7 +1506,7 @@ func update_inspector_printable_part(part_info: Dictionary, kit_meta: Dictionary
 	_inspector_body.text = "\n".join(lines)
 
 
-func update_inspector_hil(scenario: Dictionary, progress: float) -> void:
+func update_inspector_hil(scenario: Dictionary, progress: float, hil_idx: int = -1, hil_total: int = -1) -> void:
 	_inspector_clear_btn.visible = false
 	if _hil_panel != null:
 		_hil_panel.set_scenario(scenario, progress)
@@ -1441,6 +1514,20 @@ func update_inspector_hil(scenario: Dictionary, progress: float) -> void:
 		_inspector_title.text = "Safety HIL Console"
 		_inspector_body.text = "No HIL scenario loaded."
 		return
+	var eff_idx := _hil_last_idx if hil_idx < 0 else hil_idx
+	var htot := maxi(_hil_last_total if hil_total < 0 else hil_total, 1)
+	if _hil_scrub_label != null:
+		var xk: String = str(scenario.get("trace_x_key", "t_ms"))
+		var xu: String = str(scenario.get("trace_x_unit", "ms"))
+		var sample := _hil_panel.get_interpolated_sample() if _hil_panel != null else {}
+		if sample.has(xk):
+			_hil_scrub_label.text = "Cursor: %.2f %s (%d%%) · %d / %d" % [
+				float(sample[xk]), xu, int(round(progress * 100.0)), eff_idx + 1, htot
+			]
+		else:
+			_hil_scrub_label.text = "Waveform Cursor: %d%% (Scenario %d / %d)" % [
+				int(round(progress * 100.0)), eff_idx + 1, htot
+			]
 	var sid: String = str(scenario.get("scenario_id", "HIL"))
 	var mid: String = str(scenario.get("machine_id", "")).to_upper()
 	_inspector_title.text = "%s · %s (%s / %s)" % [

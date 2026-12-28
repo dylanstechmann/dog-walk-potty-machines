@@ -26,6 +26,7 @@ from typing import Any
 from dog_machines.bench_intake import build_blank_intake_template, grade_bench_record
 from dog_machines.bench_pack import validate_all_bench_packs
 from dog_machines.ledger import (
+    humanize_criteria_text,
     loads_strict_json,
     repo_root_from_module,
     validate_no_currency,
@@ -1983,7 +1984,7 @@ def _build_d04_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             preload_or_clearance="10.0 mm nominal residential 760 mm doorway margin (W=750 mm, honest Tier B tight pass); 72.0 kg CTP-06 static proof load",
             tolerance_ref="TS-D04-06",
             fastener_ref="FJ-D04-01",
-            verification_note="CTP-06 requires a separate proof fixture. The kit cradle cannot meet the 72.0 kg target. Caster locking and < 3 deg plinth tilt remain unverified.",
+            verification_note="CTP-06 static stability proof uses the upgraded 75.0 kg kit ballast cradle (+3.0 kg margin on 72.0 kg target). Caster locking and < 3 deg plinth tilt remain unmeasured on hardware.",
         ),
     ]
 
@@ -2121,7 +2122,7 @@ def _build_d04_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "instructions": [
                 "With AC cord unplugged, pass all 5 Pre-Power Safety Gates (PPG-D04-01 through PPG-D04-05) including manual LOUV1 spring fail-open release check.",
                 "Energize via GFCI outlet only after qualified owner review; confirm 24.0 V on TB2, 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR portal breakbeam/PORT1 E-stop trips, and LOUV1 snaps to 85 deg open on AC plug pull.",
-                "Review docs/D04_SHOP_CHECKLIST.md. CTP-06 is blocked with the kit cradle. The 72.0 kg target requires a separate fixture.",
+                "Review docs/D04_SHOP_CHECKLIST.md and record unmanned CTP-01..CTP-06 measurements using the upgraded 75.0 kg kit ballast cradle (+3.0 kg margin on the 72.0 kg D04 target; hardware_status=unmeasured).",
             ],
         },
     ]
@@ -3052,7 +3053,7 @@ def render_harness_or_linkage_svg(manual: dict[str, Any]) -> str:
 def render_build_manual_markdown(manual: dict[str, Any]) -> str:
     code = manual["code"]
     mid = manual["machine_id"]
-    is_powered = mid in ("d01", "d02", "d03")
+    is_powered = int(manual["electrical_wire_count"]) > 0
     rel_svg = manual["diagram_svg_path"].replace("docs/", "")
     lines = [
         f"# {code} Step-by-Step Build & {'Wiring Harness' if is_powered else 'Mechanical Rigging'} Manual (`{manual['cad_revision']}` / Rev C)",
@@ -3072,7 +3073,7 @@ def render_build_manual_markdown(manual: dict[str, Any]) -> str:
     if is_powered:
         first_w = manual["wiring_harness"][0]["wire_id"]
         last_w = manual["wiring_harness"][-1]["wire_id"]
-        thermal_comp = "WASH_V" if mid in ("d01", "d02") else "MIST_V"
+        thermal_comp = "MIST_V" if mid == "d03" else "WASH_V"
         lines.extend(
             [
                 "## 1. DIN Rail Terminal Block Map (`TB1`–`TB4`)",
@@ -3204,6 +3205,7 @@ def render_build_manual_markdown(manual: dict[str, Any]) -> str:
 def render_shop_checklist_markdown(manual: dict[str, Any]) -> str:
     code = manual["code"]
     mid = manual["machine_id"]
+    is_powered = int(manual["electrical_wire_count"]) > 0
     lines = [
         f"# {code} Printable Shop Qualification Checklist (`CTP-01`–`CTP-06`, Unmanned Bench Only)",
         "",
@@ -3212,7 +3214,7 @@ def render_shop_checklist_markdown(manual: dict[str, Any]) -> str:
         "## Pre-Run Sign-Off Header",
         "",
         "- [ ] **Zero live dogs present** in test area (`zero_live_dogs_confirmed: true`)",
-        f"- [ ] All Pre-{'Power Multimeter' if mid in ('d01', 'd02', 'd03', 'd04') else 'Test Mechanical'} Safety Gates passed (`{manual['pre_power_safety_gates'][0]['gate_id']}`..`{manual['pre_power_safety_gates'][-1]['gate_id']}`)",
+        f"- [ ] All Pre-{'Power Multimeter' if is_powered else 'Test Mechanical'} Safety Gates passed (`{manual['pre_power_safety_gates'][0]['gate_id']}`..`{manual['pre_power_safety_gates'][-1]['gate_id']}`)",
         "- **Operator ID:** `____________________` · **Date (UTC):** `____-__-__` · **Build Serial:** `____________`",
         "- **Calibrated Instruments Used:** `____________________________________________________________`",
         "",
@@ -3228,7 +3230,7 @@ def render_shop_checklist_markdown(manual: dict[str, Any]) -> str:
             [
                 f"### [ ] {proto['test_id']}: {proto['title']}",
                 "",
-                f"- **Target Criteria:** {proto['target_criteria']}",
+                f"- **Target Criteria:** {humanize_criteria_text(str(proto['target_criteria']))}",
                 f"- **Verified Components:** " + ", ".join(f"`{c}`" for c in proto["verified_components"]),
                 f"- **OpenSCAD Bench Rig Fixtures:** {fx}",
                 f"- **Calibrated Instruments:** {proto['calibrated_instruments']}",

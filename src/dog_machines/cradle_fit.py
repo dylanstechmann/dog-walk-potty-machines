@@ -19,6 +19,10 @@ PAD_X_MM = 180.0
 PAD_Y_MM = 150.0
 
 
+def _reject_json_constant(val: str) -> Any:
+    raise ValueError(f"non-standard JSON constant {val!r}")
+
+
 def part_vertices(path: Path, name: str) -> Iterator[tuple[float, float, float]]:
     """Read an unindexed, translated part written by this project's STL-to-GLB exporter."""
     data = path.read_bytes()
@@ -26,7 +30,9 @@ def part_vertices(path: Path, name: str) -> Iterator[tuple[float, float, float]]
         magic, version, length, n, kind = struct.unpack_from("<5I", data)
         if (magic, version, length, kind) != (GLB_MAGIC, GLB_VERSION, len(data), CHUNK_JSON):
             raise ValueError("invalid GLB header")
-        doc = json.loads(data[20 : 20 + n])
+        doc = json.loads(data[20 : 20 + n], parse_constant=_reject_json_constant)
+        if not isinstance(doc, dict):
+            raise ValueError("GLB JSON root must be an object")
         size, kind = struct.unpack_from("<II", data, 20 + n)
         if kind != CHUNK_BIN or size != len(data) - 28 - n:
             raise ValueError("invalid binary chunk")

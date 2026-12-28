@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -48,6 +49,58 @@ def write_json_clean(path: Path, payload: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(payload, indent=2, sort_keys=False) + "\n"
     path.write_text(text, encoding="utf-8")
+
+
+_CRITERIA_SNAKE_TOKEN_RE = re.compile(r"\(([a-z0-9]+_[a-z0-9_]+)\)")
+
+
+def humanize_criteria_text(raw: str) -> str:
+    """Replace parenthesized lowercase snake_case tags with spaces while leaving hardware IDs intact."""
+    return _CRITERIA_SNAKE_TOKEN_RE.sub(lambda m: f"({m.group(1).replace('_', ' ')})", raw)
+
+
+def _short_repr(val: Any, limit: int = 160) -> str:
+    txt = repr(val)
+    return txt if len(txt) <= limit else txt[: limit - 3] + "..."
+
+
+def _find_first_mismatch(actual: Any, expected: Any, path: str) -> str | None:
+    if type(actual) is not type(expected):
+        return (
+            f"{path}: type {type(actual).__name__} ({_short_repr(actual)}) "
+            f"!= {type(expected).__name__} ({_short_repr(expected)})"
+        )
+    if isinstance(actual, dict):
+        if set(actual.keys()) != set(expected.keys()):
+            missing = sorted(set(expected.keys()) - set(actual.keys()))
+            extra = sorted(set(actual.keys()) - set(expected.keys()))
+            return f"{path}: key mismatch (missing={missing}, extra={extra})"
+        for k in sorted(actual.keys()):
+            diff = _find_first_mismatch(actual[k], expected[k], f"{path}.{k}")
+            if diff is not None:
+                return diff
+        return None
+    if isinstance(actual, list):
+        if len(actual) != len(expected):
+            return f"{path}: length {len(actual)} != {len(expected)}"
+        for i, (a, e) in enumerate(zip(actual, expected)):
+            diff = _find_first_mismatch(a, e, f"{path}[{i}]")
+            if diff is not None:
+                return diff
+        return None
+    if isinstance(actual, float):
+        if actual != expected or math.copysign(1.0, actual) != math.copysign(1.0, expected):
+            return f"{path}: {_short_repr(actual)} != {_short_repr(expected)}"
+        return None
+    if actual != expected:
+        return f"{path}: {_short_repr(actual)} != {_short_repr(expected)}"
+    return None
+
+
+def first_json_mismatch(actual: Any, expected: Any, path: str = "$") -> str:
+    """Locate the first nested key/index/type/sign mismatch between two JSON-compatible payloads."""
+    diff = _find_first_mismatch(actual, expected, path)
+    return diff if diff is not None else f"{path}: {_short_repr(actual)} != {_short_repr(expected)}"
 
 
 def validate_no_host_paths(obj: Any, source: str) -> None:

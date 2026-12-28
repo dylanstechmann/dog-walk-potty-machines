@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 from typing import Any
@@ -11,6 +12,7 @@ from dog_machines.d06_hil import CONTINUOUS_KEYS, d06_console_meta, playback_mar
 from dog_machines.dog_envelopes import DogEnvelope, check_dog_fit, load_dog_envelopes
 from dog_machines.ledger import (
     EXPECTED_MACHINE_IDS,
+    first_json_mismatch,
     loads_strict_json,
     repo_root_from_module,
     validate_all_profiles,
@@ -18,7 +20,13 @@ from dog_machines.ledger import (
     validate_no_host_paths,
     write_json_clean,
 )
-from dog_machines.safety_hil import validate_hil_report
+from dog_machines.safety_hil import (
+    RESIDENTIAL_ALWAYS_STEP_KEYS,
+    residential_console_meta,
+    residential_playback_markers,
+    residential_step_keys,
+    validate_hil_report,
+)
 from dog_machines.test_rig import validate_ctp_test_rig
 from dog_machines.scad_pipeline import REQUIRED_PART_NAMES, get_machine_explode_offsets_m
 from dog_machines.schemas import (
@@ -571,326 +579,9 @@ def _build_machine_build_guide(mid: str, root: Path) -> dict[str, Any]:
 
 # Godot interactive HIL Console channel definitions & 3D highlighted subassemblies
 HIL_CONSOLE_META: dict[str, dict[str, Any]] = {
-    "HIL-01": {
-        "short_title": "Occupied wash cycle",
-        "highlight_parts": ["belt", "wash_bar", "potty_gate"],
-        "fault_onset_x": 20.0,
-        "trace_x_key": "t_ms",
-        "trace_x_unit": "ms",
-        "trace_channels": [
-            {"key": "dom_act_v", "label": "DOM-ACT Bus", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "0.5 V Safe Cut", "color_hex": "#38bdf8"},
-        ],
-    },
-    "HIL-02": {
-        "short_title": "Apron trip",
-        "highlight_parts": ["belt", "safety_guard"],
-        "fault_onset_x": 20.0,
-        "trace_x_key": "t_ms",
-        "trace_x_unit": "ms",
-        "trace_channels": [
-            {"key": "belt_mps", "label": "Belt Speed", "unit": "m/s", "min_val": 0.0, "max_val": 0.55, "limit_val": 0.0, "limit_label": "", "color_hex": "#22c55e"},
-            {"key": "dom_act_v", "label": "DOM-ACT Bus", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "0.5 V STO", "color_hex": "#38bdf8"},
-        ],
-    },
-    "HIL-03": {
-        "short_title": "Mains loss in motion",
-        "highlight_parts": ["frame", "belt"],
-        "fault_onset_x": 20.0,
-        "trace_x_key": "t_ms",
-        "trace_x_unit": "ms",
-        "trace_channels": [
-            {"key": "belt_mps", "label": "Wash Belt", "unit": "m/s", "min_val": 0.0, "max_val": 0.55, "limit_val": 0.0, "limit_label": "", "color_hex": "#22c55e"},
-            {"key": "psu_v", "label": "24 V PSU", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "AC Loss 0 V", "color_hex": "#f59e0b"},
-        ],
-    },
-    "HIL-04": {
-        "short_title": "Heater short",
-        "highlight_parts": ["wash_bar"],
-        "fault_onset_x": 0.0,
-        "trace_x_key": "t_s",
-        "trace_x_unit": "s",
-        "trace_channels": [
-            {"key": "temp_c", "label": "Heater Temp", "unit": "C", "min_val": 20.0, "max_val": 45.0, "limit_val": 40.0, "limit_label": "40.0 C TFUSE1", "color_hex": "#ef4444"},
-            {"key": "wash_w", "label": "WASH_V Power", "unit": "W", "min_val": 0.0, "max_val": 180.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#38bdf8"},
-        ],
-    },
-    "HIL-05": {
-        "short_title": "Blower stall",
-        "highlight_parts": ["odor_fan", "wash_bar"],
-        "fault_onset_x": 0.0,
-        "trace_x_key": "t_s",
-        "trace_x_unit": "s",
-        "trace_channels": [
-            {"key": "odor_ppm", "label": "Sump Odor", "unit": "ppm", "min_val": 0.0, "max_val": 14.0, "limit_val": 10.0, "limit_label": "10 ppm Comfort", "color_hex": "#f59e0b"},
-            {"key": "wash_w", "label": "Blocked Wash", "unit": "W", "min_val": 0.0, "max_val": 180.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#38bdf8"},
-        ],
-    },
-    "HIL-06": {
-        "short_title": "Welded occupancy contact",
-        "highlight_parts": ["frame", "belt", "wash_bar"],
-        "fault_onset_x": 20.0,
-        "trace_x_key": "t_ms",
-        "trace_x_unit": "ms",
-        "trace_channels": [
-            {"key": "dom_act_v", "label": "DOM-ACT Latch", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "Cross-Fault 0 V", "color_hex": "#f59e0b"},
-        ],
-    },
-    "HIL-07": {
-        "short_title": "Pedal lockout",
-        "highlight_parts": ["potty_gate", "belt"],
-        "fault_onset_x": 0.0,
-        "trace_x_key": "t_ms",
-        "trace_x_unit": "ms",
-        "trace_channels": [
-            {"key": "drum_rot_deg", "label": "Drum Slip", "unit": "deg", "min_val": 0.0, "max_val": 1.4, "limit_val": 1.0, "limit_label": "1.0 deg Limit", "color_hex": "#22c55e"},
-            {"key": "pedal_n", "label": "Pedal Abuse", "unit": "N", "min_val": 0.0, "max_val": 180.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#f59e0b"},
-        ],
-    },
-    "HIL-08": {
-        "short_title": "Drum return and brake heat",
-        "highlight_parts": ["frame", "potty_gate"],
-        "fault_onset_x": 0.0,
-        "trace_x_key": "t_s",
-        "trace_x_unit": "s",
-        "trace_channels": [
-            {"key": "eddy_temp_c", "label": "Eddy Disc", "unit": "C", "min_val": 20.0, "max_val": 50.0, "limit_val": 45.0, "limit_label": "45.0 C Limit", "color_hex": "#f59e0b"},
-            {"key": "drum_deg", "label": "Drum Angle", "unit": "deg", "min_val": 0.0, "max_val": 95.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#38bdf8"},
-        ],
-    },
-    "HIL-09": {
-        "short_title": "Occupied mist cycle",
-        "highlight_parts": ["belt", "potty_gate", "wash_bar"],
-        "fault_onset_x": 20.0,
-        "trace_x_key": "t_ms",
-        "trace_x_unit": "ms",
-        "trace_channels": [
-            {"key": "dom_act_v", "label": "DOM-ACT Bus", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "0.5 V Safe Cut", "color_hex": "#38bdf8"},
-        ],
-    },
-    "HIL-10": {
-        "short_title": "Deck unlatch",
-        "highlight_parts": ["belt", "safety_guard"],
-        "fault_onset_x": 0.02,
-        "trace_x_key": "t_s",
-        "trace_x_unit": "s",
-        "trace_channels": [
-            {"key": "fold_rate_deg_s", "label": "Fold Rate", "unit": "deg/s", "min_val": 0.0, "max_val": 50.0, "limit_val": 45.0, "limit_label": "45 deg/s Limit", "color_hex": "#22c55e"},
-            {"key": "fold_angle_deg", "label": "Deck Angle", "unit": "deg", "min_val": 0.0, "max_val": 95.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#38bdf8"},
-        ],
-    },
-    "HIL-11": {
-        "short_title": "Mist heater short",
-        "highlight_parts": ["wash_bar"],
-        "fault_onset_x": 0.0,
-        "trace_x_key": "t_s",
-        "trace_x_unit": "s",
-        "trace_channels": [
-            {"key": "temp_c", "label": "Mist Heater", "unit": "C", "min_val": 20.0, "max_val": 45.0, "limit_val": 40.0, "limit_label": "40.0 C TFUSE1", "color_hex": "#ef4444"},
-            {"key": "mist_w", "label": "MIST_V Power", "unit": "W", "min_val": 0.0, "max_val": 140.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#38bdf8"},
-        ],
-    },
-    "HIL-12": {
-        "short_title": "Occupied rinse cycle",
-        "highlight_parts": ["belt", "potty_gate", "wash_bar"],
-        "fault_onset_x": 20.0,
-        "trace_x_key": "t_ms",
-        "trace_x_unit": "ms",
-        "trace_channels": [
-            {"key": "dom_act_v", "label": "DOM-ACT Bus", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "0.5 V Safe Cut", "color_hex": "#38bdf8"},
-        ],
-    },
-    "HIL-13": {
-        "short_title": "Drum return on power loss",
-        "highlight_parts": ["potty_gate", "belt"],
-        "fault_onset_x": 20.0,
-        "trace_x_key": "t_ms",
-        "trace_x_unit": "ms",
-        "trace_channels": [
-            {"key": "drum_deg", "label": "Drum Angle", "unit": "deg", "min_val": 0.0, "max_val": 95.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#a78bfa"},
-            {"key": "deck_mps", "label": "Deck Coast", "unit": "m/s", "min_val": 0.0, "max_val": 1.8, "limit_val": 0.0, "limit_label": "", "color_hex": "#22c55e"},
-        ],
-    },
-    "HIL-14": {
-        "short_title": "Rinse heater short",
-        "highlight_parts": ["wash_bar"],
-        "fault_onset_x": 0.0,
-        "trace_x_key": "t_s",
-        "trace_x_unit": "s",
-        "trace_channels": [
-            {"key": "temp_c", "label": "Rinse Heater", "unit": "C", "min_val": 20.0, "max_val": 45.0, "limit_val": 40.0, "limit_label": "40.0 C TFUSE1", "color_hex": "#ef4444"},
-            {"key": "wash_w", "label": "WASH_V Power", "unit": "W", "min_val": 0.0, "max_val": 180.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#38bdf8"},
-        ],
-    },
-    "HIL-15": {
-        "short_title": "Occupied booth",
-        "highlight_parts": ["belt", "potty_gate", "wash_bar"],
-        "fault_onset_x": 20.0,
-        "trace_x_key": "t_ms",
-        "trace_x_unit": "ms",
-        "trace_channels": [
-            {"key": "dom_act_v", "label": "DOM-ACT Bus", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "0.5 V Safe Cut", "color_hex": "#38bdf8"},
-        ],
-    },
-    "HIL-16": {
-        "short_title": "Fan loss and louver travel",
-        "highlight_parts": ["odor_fan", "potty_gate"],
-        "fault_onset_x": 0.02,
-        "trace_x_key": "t_s",
-        "trace_x_unit": "s",
-        "trace_channels": [
-            {"key": "louver_deg", "label": "LOUV1 Angle", "unit": "deg", "min_val": 0.0, "max_val": 95.0, "limit_val": 85.0, "limit_label": "85 deg Open", "color_hex": "#22c55e"},
-            {"key": "co2_rise_ppm", "label": "Booth CO2", "unit": "ppm", "min_val": 0.0, "max_val": 340.0, "limit_val": 250.0, "limit_label": "250 ppm Cap", "color_hex": "#f59e0b"},
-        ],
-    },
-    "HIL-17": {
-        "short_title": "Booth heater short",
-        "highlight_parts": ["wash_bar"],
-        "fault_onset_x": 0.0,
-        "trace_x_key": "t_s",
-        "trace_x_unit": "s",
-        "trace_channels": [
-            {"key": "temp_c", "label": "Booth Heater", "unit": "C", "min_val": 20.0, "max_val": 45.0, "limit_val": 40.0, "limit_label": "40.0 C TFUSE1", "color_hex": "#ef4444"},
-            {"key": "wash_w", "label": "WASH_V Power", "unit": "W", "min_val": 0.0, "max_val": 190.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#38bdf8"},
-        ],
-    },
+    **residential_console_meta(),
     **d06_console_meta(),
 }
-
-
-RESIDENTIAL_ALWAYS_STEP_KEYS: frozenset[str] = frozenset({"occupied", "cross_fault", "wash_w", "mist_w"})
-
-
-def residential_step_keys(samples: list[dict[str, Any]]) -> list[str]:
-    """Identify discrete switched electrical/digital trace keys for staircase holding."""
-    if not samples:
-        return []
-    keys: list[str] = []
-    for k in samples[0]:
-        if k in RESIDENTIAL_ALWAYS_STEP_KEYS:
-            keys.append(k)
-        elif k == "dom_act_v":
-            uniq = {float(s[k]) for s in samples}
-            if uniq.issubset({0.0, 24.0}):
-                keys.append(k)
-    return keys
-
-
-def residential_playback_markers(
-    sid: str,
-    x_key: str,
-    fault_onset: float,
-    samples: list[dict[str, Any]],
-) -> dict[str, float]:
-    """Derive monotonic in-bounds semantic event jump markers from residential trace samples."""
-    if len(samples) < 2:
-        raise SchemaValidationError(f"{sid}: trace_samples must have at least 2 points")
-    start = float(samples[0][x_key])
-    end = float(samples[-1][x_key])
-    keys = set(samples[0].keys())
-    raw_events: list[tuple[float, str]] = []
-
-    def _first_where(pred: Any) -> float | None:
-        for s in samples:
-            if pred(s):
-                return float(s[x_key])
-        return None
-
-    def _nearest_to(target: float, key: str) -> float:
-        return float(min(samples, key=lambda s: abs(float(s[key]) - target))[x_key])
-
-    if "cross_fault" in keys:
-        t = _first_where(lambda s: float(s["cross_fault"]) >= 1.0)
-        if t is not None:
-            raw_events.append((t, "Cross-fault latch"))
-
-    if "dom_act_v" in keys:
-        t = _first_where(lambda s: float(s["dom_act_v"]) <= 0.5)
-        if t is not None:
-            if "fold_angle_deg" in keys:
-                lbl = "STOW1 STO drop"
-            elif "dom_act_v" in residential_step_keys(samples):
-                lbl = "STO drop"
-            else:
-                lbl = "Bus 0 V"
-            raw_events.append((t, lbl))
-
-    if "psu_v" in keys:
-        t = _first_where(lambda s: float(s["psu_v"]) <= 0.5)
-        if t is not None:
-            raw_events.append((t, "PSU bus 0 V"))
-
-    for pwr_key in ("wash_w", "mist_w"):
-        if pwr_key in keys and float(samples[0][pwr_key]) > 0.0:
-            t = _first_where(lambda s, pk=pwr_key: float(s[pk]) <= 0.0)
-            if t is not None:
-                raw_events.append((t, "Thermal cutoff"))
-
-    if "louver_deg" in keys:
-        hi = max(float(s["louver_deg"]) for s in samples)
-        lo = float(samples[0]["louver_deg"])
-        t_mid = _nearest_to((lo + hi) / 2.0, "louver_deg")
-        t_open = _first_where(lambda s: float(s["louver_deg"]) >= hi - 1e-6)
-        raw_events.append((t_mid, "LOUV1 halfway"))
-        if t_open is not None:
-            raw_events.append((t_open, f"LOUV1 open {hi:.0f}°"))
-
-    if "fold_angle_deg" in keys:
-        hi = max(float(s["fold_angle_deg"]) for s in samples)
-        t_mid = _nearest_to(hi / 2.0, "fold_angle_deg")
-        t_full = _first_where(lambda s: float(s["fold_angle_deg"]) >= hi - 1e-6)
-        raw_events.append((t_mid, "Fold halfway"))
-        if t_full is not None:
-            raw_events.append((t_full, f"Fold latch {hi:.0f}°"))
-
-    drum_t = None
-    if "drum_deg" in keys and float(samples[0]["drum_deg"]) > 0.0:
-        drum_t = _first_where(lambda s: float(s["drum_deg"]) <= 0.0)
-
-    deck_t = None
-    if "deck_mps" in keys and float(samples[0]["deck_mps"]) > 0.0:
-        deck_t = _first_where(lambda s: float(s["deck_mps"]) <= 0.0)
-
-    if drum_t is not None and deck_t is not None and abs(drum_t - deck_t) < 1e-9:
-        raw_events.append((drum_t, "Drum & deck stop"))
-    else:
-        if drum_t is not None:
-            raw_events.append((drum_t, "Drum sealed 0°"))
-        if deck_t is not None:
-            raw_events.append((deck_t, "Deck stopped"))
-
-    if "belt_mps" in keys and float(samples[0]["belt_mps"]) > 0.0:
-        t = _first_where(lambda s: float(s["belt_mps"]) <= 0.0)
-        if t is not None:
-            raw_events.append((t, "Belt stopped"))
-
-    if "pedal_n" in keys:
-        peak = max(float(s["pedal_n"]) for s in samples)
-        t_peak = _first_where(lambda s: float(s["pedal_n"]) >= peak - 1e-6)
-        if t_peak is not None:
-            raw_events.append((t_peak, f"{peak:.0f} N full load"))
-            t_hold = _nearest_to((t_peak + end) / 2.0, x_key)
-            if t_peak < t_hold < end:
-                raw_events.append((t_hold, "Hold check"))
-
-    if "eddy_temp_c" in keys:
-        t_mid = _nearest_to((start + end) / 2.0, x_key)
-        raw_events.append((t_mid, f"{round(t_mid / 60.0):.0f} min spin"))
-
-    if not raw_events:
-        t_mid = _nearest_to((start + end) / 2.0, x_key)
-        raw_events.append((t_mid, "Mid-hold check"))
-
-    raw_events.sort(key=lambda item: item[0])
-    events: dict[str, float] = {}
-    prev_t = fault_onset if fault_onset > start else start
-    for t, label in raw_events:
-        if not (prev_t < t < end):
-            raise SchemaValidationError(
-                f"{sid}: event {label!r} at {t} outside monotonic bounds ({prev_t}, {end})"
-            )
-        events[label] = t
-        prev_t = t
-    return events
 
 
 def _build_safety_hil_catalog(root: Path) -> dict[str, Any]:
@@ -1035,7 +726,7 @@ def build_godot_catalog(
             }
         )
 
-    rig_raw = validate_ctp_test_rig(root)
+    rig_raw = validate_ctp_test_rig(root, profiles=profiles)
     rig_cad = rig_raw["rig_cad_summary"]
     ctp_test_rig = {
         "model_res_path": "res://assets/models/ctp_test_rig.glb",
@@ -1101,22 +792,24 @@ def validate_home_fit_artifacts(repo_root: Path | None = None) -> dict[str, Any]
 
     actual_summary = loads_strict_json(summary_path)
     validate_status_boundary(actual_summary.get("status_boundary"), "machines/home-fit-summary.json")
-    if actual_summary != expected_summary:
+    if json.dumps(actual_summary, sort_keys=True) != json.dumps(expected_summary, sort_keys=True):
+        detail = first_json_mismatch(actual_summary, expected_summary, "home_fit")
         raise SchemaValidationError(
-            "machines/home-fit-summary.json is out of sync; run `python3 -m dog_machines.home_fit`"
+            f"machines/home-fit-summary.json is out of sync ({detail}); run `PYTHONPATH=src python3 -m dog_machines.home_fit`"
         )
 
     actual_md = md_path.read_text(encoding="utf-8")
     if actual_md != expected_md:
         raise SchemaValidationError(
-            "docs/HOME_FIT.md is out of sync; run `python3 -m dog_machines.home_fit`"
+            "docs/HOME_FIT.md is out of sync; run `PYTHONPATH=src python3 -m dog_machines.home_fit`"
         )
 
     actual_catalog = loads_strict_json(catalog_path)
     validate_status_boundary(actual_catalog.get("status_boundary"), "godot/data/catalog.json")
-    if actual_catalog != expected_catalog:
+    if json.dumps(actual_catalog, sort_keys=True) != json.dumps(expected_catalog, sort_keys=True):
+        detail = first_json_mismatch(actual_catalog, expected_catalog, "catalog")
         raise SchemaValidationError(
-            "godot/data/catalog.json is out of sync; run `python3 -m dog_machines.home_fit`"
+            f"godot/data/catalog.json is out of sync ({detail}); run `PYTHONPATH=src python3 -m dog_machines.home_fit`"
         )
 
     return actual_summary

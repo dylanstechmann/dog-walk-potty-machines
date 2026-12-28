@@ -85,17 +85,17 @@ module d01_tpe_birch_slat_core() {
 }
 
 module d01_rear_splash_guard_panel() {
-    // 460 x 600 mm, 6 mm clear polycarbonate removable rear leg-lift splash panel (qty 2, 7 loops)
-    // Width 460 mm along rear potty-dock edge (X), height 600 mm vertical splash wall (Y) matching 3D d01_safety_guard
+    // 342 x 600 mm, 6 mm clear polycarbonate removable rear leg-lift splash panel (qty 2, 7 loops)
+    // Width 342 mm along rear potty-dock edge (X = -620..-278), height 600 mm vertical splash wall (Y) matching 3D d01_safety_guard
     difference() {
-        rounded_rect(460, 600, 12);
-        // 4x bottom drip-curb mounting slots along 460 mm horizontal base edge
-        for (px = [-165, -55, 55, 165]) {
+        rounded_rect(342, 600, 12);
+        // 4x bottom drip-curb mounting slots along 342 mm horizontal base edge
+        for (px = [-120, -40, 40, 120]) {
             translate([px, -276]) rounded_rect(22, 8, 3);
         }
-        // 2x rear stanchion quick-release latch bores along 600 mm vertical rear edge
+        // 2x rear corner-post quick-release latch bores along 600 mm vertical rear edge
         for (py = [-120, 120]) {
-            translate([-204, py]) circle(d = 8.4);
+            translate([-145, py]) circle(d = 8.4);
         }
     }
 }

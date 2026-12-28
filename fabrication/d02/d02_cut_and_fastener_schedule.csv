@@ -4,7 +4,7 @@ D02,cnc_dxf_plate,d02_sump_drip_pan,Under-deck washdown sump pan blank with Ø60
 D02,cnc_dxf_plate,d02_perforated_slat_profile,Drainage walking slat template with 3 longitudinal urine channels,pom_c_acetal,14.0,29,true,fabrication/d02/d02_perforated_slat_profile.dxf,unmeasured
 D02,cnc_dxf_plate,d02_scraper_blade_bar,Solid-waste scraper bar with silicone wiper holes and pivot slots,stainless_304,3.0,1,true,fabrication/d02/d02_scraper_blade_bar.dxf,unmeasured
 D02,cnc_dxf_plate,d02_carbon_baffle_plate,Rear carbon filter baffle with Ø188 mm 55 CFM impeller intake port,aluminum_5052,3.0,1,true,fabrication/d02/d02_carbon_baffle_plate.dxf,unmeasured
-D02,cnc_dxf_plate,d02_splash_guard_panel,Stepped 600 mm rear leg-lift / 260 mm forward pinch guard contour,polycarbonate_6mm,6.0,2,true,fabrication/d02/d02_splash_guard_panel.dxf,unmeasured
+D02,cnc_dxf_plate,d02_splash_guard_panel,Stepped 1136 mm-wide (706 mm rear / 430 mm front) x 600 mm-tall polycarbonate splash guard matching 3D d02_safety_guard,polycarbonate_6mm,6.0,2,true,fabrication/d02/d02_splash_guard_panel.dxf,unmeasured
 D02,cots_fastener,COTS-D02-01,M6x20 A4 stainless button-head screws + flanged locknuts (side skirts & stanchions),cots_unmodeled,,64,false,sub-bom.json,unmeasured
 D02,cots_fastener,COTS-D02-02,6204-2RS waterproof stainless ball bearings (perforated belt drum rollers),cots_unmodeled,,4,false,sub-bom.json,unmeasured
 D02,cots_fastener,COTS-D02-03,Dual-channel PNOZ-class force-guided safety relay + 4x NC deck load-cell interlocks,cots_unmodeled,,1,false,sub-bom.json,unmeasured

@@ -1640,7 +1640,7 @@ def _build_d01_pack(
 
 # Shared physically grounded D04 open-portal + fail-open rooftop LOUV1 passive buoyancy stack model
 D04_PASSIVE_STACK_CONSTANTS: dict[str, float] = {
-    "portal_width_m": 0.640,        # 640 mm open +X walk-in doorway width (W - 110)
+    "portal_width_m": 0.674,        # 674 mm open +X walk-in doorway width (W - 76, Wave 19 jamb clearance)
     "portal_height_m": 0.880,       # 880 mm clear walk-in doorway height above deck
     "louver_area_m2": 0.0394,       # Ø224 mm rooftop turret port free area
     "stack_height_m": 0.940,        # 940 mm interior floor-to-roof buoyancy column height
@@ -1661,7 +1661,7 @@ def d04_passive_buoyancy_flows(delta_t_c: float, louver_angle_deg: float) -> tup
     dt_pos = max(0.05, float(delta_t_c))
     g = 9.81
     buoy = g * (dt_pos / c["t_ambient_k"])
-    # Bidirectional natural convection across permanently open 0.64 x 0.88 m walk-in portal
+    # Bidirectional natural convection across permanently open walk-in portal (portal_width_m x portal_height_m)
     q_portal = (1.0 / 3.0) * c["discharge_coeff"] * c["portal_width_m"] * math.sqrt(buoy * (c["portal_height_m"] ** 3))
     # Rooftop fail-open LOUV1 chimney orifice scaled by sin(angle) opening area fraction
     open_frac = max(0.0, min(1.0, math.sin(math.radians(max(0.0, louver_angle_deg))) / math.sin(math.radians(85.0))))
@@ -1698,7 +1698,7 @@ def compute_d04_passive_stack_ventilation() -> dict[str, Any]:
         "steady_temp_rise_c": round(dt_ss, 2),
         "note": (
             "On 120 V mains or 80 CFM fan loss, spring-return LOUV1 opens 10->85 deg <= 0.40 s; coupled Brown & Solvason "
-            "open-portal exchange (0.563 m^2) + rooftop LOUV1 chimney (0.0394 m^2, H=0.94 m) with realistic 7.2 W/K "
+            f"open-portal exchange ({c['portal_width_m'] * c['portal_height_m']:.3f} m^2) + rooftop LOUV1 chimney ({c['louver_area_m2']:.4f} m^2, H={c['stack_height_m']:.2f} m) with realistic {c['shell_ua_w_k']:.1f} W/K "
             "insulated shell UA and 0.65 mixing factor hold steady rise < 250 ppm CO2 and < 2.5 C for a 48 kg dog."
         ),
     }

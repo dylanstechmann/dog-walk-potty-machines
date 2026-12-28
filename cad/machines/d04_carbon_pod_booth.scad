@@ -44,7 +44,7 @@ module d04_frame() {
             cube([L - 105, W - 76, 954], center = true);
         // Wide open front walk-in portal (+X): Z = 206..1100 (880 mm clear >= 840 mm large dog)
         // Wave 19: Full interior width (W - 76 = 674 mm) leaves clean 38.0 mm vertical front portal jamb walls
-        // open on +X for the 40.0 mm open-throat sto_drop_timer_mount C-clamp (245 mm clear of viewing pane)
+        // open on +X for the 40.0 mm open-throat sto_drop_timer_mount C-clamp (240 mm jamb depth; seated 64 mm C-clamp clears viewing pane by 181 mm)
         translate([L / 2 - 20, 0, 653])
             cube([140, W - 76, 894], center = true);
         // Large panoramic side viewing cutouts on both ±Y sides

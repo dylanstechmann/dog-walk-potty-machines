@@ -77,7 +77,7 @@
 
 ### [ ] CTP-06: Tip/Slide & Anchor Structural Load Proof
 
-- **Target Criteria:** Static 1.5x max dog load (39.0 kg) with < 3 deg tilt (wall_stud_french_cleat_rails_with_damped_gas_struts)
+- **Target Criteria:** Static 1.5x max dog load (39.0 kg) with < 3 deg tilt (wall stud french cleat rails with damped gas struts)
 - **Verified Components:** `STRUT1`
 - **OpenSCAD Bench Rig Fixtures:** `occupancy_dummy_ballast_cradle`
 - **Calibrated Instruments:** Calibrated 39.0 kg deadweights (1.5x 26 kg cap), digital inclinometer (+/- 0.1 deg), 16 in stud finder + torque wrench

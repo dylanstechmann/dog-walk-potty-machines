@@ -664,7 +664,7 @@ def render_nesting_markdown(nested_by_id: dict[str, dict[str, Any]]) -> str:
         [
             "## Shop Planning Notes",
             "",
-            "- **`D02` Polycarbonate Splash Guards (`2× 1230 × 600 mm`):** Under the conservative `12.0 mm` perimeter clamp margin (`1196.0 mm` usable width on a `1220 mm` sheet), two `600 mm` panels plus `6.35 mm` CNC router kerf total `1206.35 mm > 1196.0 mm`, splitting cleanly onto two sheets. On a vacuum-table router where perimeter margin can safely drop to `<= 6.8 mm` (`1220 - 1206.35 = 13.65 mm`, i.e., `6.82 mm`/edge), both `D02` guards fit on a single `4×8 ft` sheet.",
+            "- **`D02` Polycarbonate Splash Guards (`2× 1136 × 600 mm`):** Reconciling the stepped `D02` splash guard to Wave 19's `1136 mm` 3D span (`706 mm` tall rear + `430 mm` low front) lets both panels nest end-to-end on a single `2440 × 1220 mm` (`4×8 ft`) polycarbonate sheet with the full `12.0 mm` perimeter clamp margin (`2 × 1136 + 6.35 = 2278.35 mm <= 2416.0 mm` usable length), eliminating the extra second sheet previously required by the `1230 mm` panel.",
             "",
             "## Verification Command",
             "",

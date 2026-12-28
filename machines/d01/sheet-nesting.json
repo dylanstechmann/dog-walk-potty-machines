@@ -17,7 +17,7 @@
   "bench_measurements": [],
   "total_sheet_count": 6,
   "total_part_instances": 49,
-  "overall_bbox_utilization_pct": 27.7,
+  "overall_bbox_utilization_pct": 26.13,
   "sheets": [
     {
       "sheet_id": "NEST-D01-G01-S01",
@@ -575,7 +575,7 @@
       "edge_margin_mm": 12.0,
       "kerf_mm": 6.35,
       "part_count": 2,
-      "bbox_utilization_pct": 37.09,
+      "bbox_utilization_pct": 27.57,
       "placements": [
         {
           "plate_id": "d01_rear_splash_guard_panel",
@@ -584,7 +584,7 @@
           "x_mm": 12.0,
           "y_mm": 12.0,
           "placed_width_mm": 600.0,
-          "placed_height_mm": 460.0,
+          "placed_height_mm": 342.0,
           "rotated_90": true
         },
         {
@@ -592,9 +592,9 @@
           "instance_num": 2,
           "dxf_path": "fabrication/d01/d01_rear_splash_guard_panel.dxf",
           "x_mm": 12.0,
-          "y_mm": 478.35,
+          "y_mm": 360.35,
           "placed_width_mm": 600.0,
-          "placed_height_mm": 460.0,
+          "placed_height_mm": 342.0,
           "rotated_90": true
         }
       ]

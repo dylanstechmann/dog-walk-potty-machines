@@ -15,9 +15,9 @@
   },
   "hardware_status": "unmeasured",
   "bench_measurements": [],
-  "total_sheet_count": 7,
+  "total_sheet_count": 6,
   "total_part_instances": 36,
-  "overall_bbox_utilization_pct": 25.82,
+  "overall_bbox_utilization_pct": 31.69,
   "sheets": [
     {
       "sheet_id": "NEST-D02-G01-S01",
@@ -444,8 +444,8 @@
       "sheet_height_mm": 1220.0,
       "edge_margin_mm": 12.0,
       "kerf_mm": 6.35,
-      "part_count": 1,
-      "bbox_utilization_pct": 24.79,
+      "part_count": 2,
+      "bbox_utilization_pct": 45.79,
       "placements": [
         {
           "plate_id": "d02_splash_guard_panel",
@@ -453,34 +453,19 @@
           "dxf_path": "fabrication/d02/d02_splash_guard_panel.dxf",
           "x_mm": 12.0,
           "y_mm": 12.0,
-          "placed_width_mm": 1230.0,
-          "placed_height_mm": 600.0,
-          "rotated_90": false
-        }
-      ]
-    },
-    {
-      "sheet_id": "NEST-D02-G06-S02",
-      "stock_label": "4x8 ft Polycarbonate Sheet (2440 x 1220 x 6 mm)",
-      "material": "polycarbonate_6mm",
-      "thickness_mm": 6.0,
-      "process": "cnc_router_1_4in_o_flute",
-      "sheet_width_mm": 2440.0,
-      "sheet_height_mm": 1220.0,
-      "edge_margin_mm": 12.0,
-      "kerf_mm": 6.35,
-      "part_count": 1,
-      "bbox_utilization_pct": 24.79,
-      "placements": [
+          "placed_width_mm": 600.0,
+          "placed_height_mm": 1136.0,
+          "rotated_90": true
+        },
         {
           "plate_id": "d02_splash_guard_panel",
           "instance_num": 2,
           "dxf_path": "fabrication/d02/d02_splash_guard_panel.dxf",
-          "x_mm": 12.0,
+          "x_mm": 618.35,
           "y_mm": 12.0,
-          "placed_width_mm": 1230.0,
-          "placed_height_mm": 600.0,
-          "rotated_90": false
+          "placed_width_mm": 600.0,
+          "placed_height_mm": 1136.0,
+          "rotated_90": true
         }
       ]
     }

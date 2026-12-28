@@ -124,11 +124,6 @@
           "occupied": 1.0
         },
         {
-          "t_ms": 32.0,
-          "dom_act_v": 24.0,
-          "occupied": 1.0
-        },
-        {
           "t_ms": 33.0,
           "dom_act_v": 0.0,
           "occupied": 1.0
@@ -272,6 +267,11 @@
       "hardware_status": "unmeasured",
       "trace_samples": [
         {
+          "t_ms": 0.0,
+          "dom_act_v": 24.0,
+          "belt_mps": 0.45
+        },
+        {
           "t_ms": 2.0,
           "dom_act_v": 24.0,
           "belt_mps": 0.45
@@ -350,6 +350,11 @@
           "t_ms": 32.0,
           "dom_act_v": 24.0,
           "belt_mps": 0.45
+        },
+        {
+          "t_ms": 33.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.44
         },
         {
           "t_ms": 34.0,
@@ -577,6 +582,11 @@
           "belt_mps": 0.411
         },
         {
+          "t_ms": 25.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.401
+        },
+        {
           "t_ms": 26.0,
           "psu_v": 0.0,
           "belt_mps": 0.391
@@ -630,6 +640,11 @@
           "t_ms": 64.0,
           "psu_v": 0.0,
           "belt_mps": 0.018
+        },
+        {
+          "t_ms": 66.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.0
         },
         {
           "t_ms": 68.0,
@@ -759,6 +774,11 @@
       "passed": true,
       "hardware_status": "unmeasured",
       "trace_samples": [
+        {
+          "t_s": 0.0,
+          "temp_c": 22.0,
+          "wash_w": 152.0
+        },
         {
           "t_s": 0.2,
           "temp_c": 22.66,
@@ -905,7 +925,12 @@
           "wash_w": 152.0
         },
         {
-          "t_s": 5.81,
+          "t_s": 5.808,
+          "temp_c": 39.6,
+          "wash_w": 152.0
+        },
+        {
+          "t_s": 5.809,
           "temp_c": 39.6,
           "wash_w": 0.0
         },
@@ -1186,6 +1211,11 @@
           "cross_fault": 0.0
         },
         {
+          "t_ms": 21.0,
+          "dom_act_v": 24.0,
+          "cross_fault": 1.0
+        },
+        {
           "t_ms": 22.0,
           "dom_act_v": 24.0,
           "cross_fault": 1.0
@@ -1207,11 +1237,6 @@
         },
         {
           "t_ms": 30.0,
-          "dom_act_v": 24.0,
-          "cross_fault": 1.0
-        },
-        {
-          "t_ms": 32.0,
           "dom_act_v": 24.0,
           "cross_fault": 1.0
         },
@@ -1595,6 +1620,11 @@
           "eddy_temp_c": 22.0
         },
         {
+          "t_s": 0.232,
+          "drum_deg": 0.0,
+          "eddy_temp_c": 22.01
+        },
+        {
           "t_s": 0.5,
           "drum_deg": 0.0,
           "eddy_temp_c": 22.02
@@ -1887,10 +1917,6 @@
           "dom_act_v": 24.0
         },
         {
-          "t_ms": 32.0,
-          "dom_act_v": 24.0
-        },
-        {
           "t_ms": 33.0,
           "dom_act_v": 0.0
         },
@@ -2023,9 +2049,15 @@
           "dom_act_v": 24.0
         },
         {
-          "t_s": 0.03,
+          "t_s": 0.032,
+          "fold_angle_deg": 0.02,
+          "fold_rate_deg_s": 2.98,
+          "dom_act_v": 24.0
+        },
+        {
+          "t_s": 0.033,
           "fold_angle_deg": 0.03,
-          "fold_rate_deg_s": 3.33,
+          "fold_rate_deg_s": 3.16,
           "dom_act_v": 0.0
         },
         {
@@ -2377,6 +2409,12 @@
           "dom_act_v": 0.0
         },
         {
+          "t_s": 5.866,
+          "fold_angle_deg": 88.0,
+          "fold_rate_deg_s": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
           "t_s": 5.9,
           "fold_angle_deg": 88.0,
           "fold_rate_deg_s": 0.0,
@@ -2607,7 +2645,12 @@
           "mist_w": 115.0
         },
         {
-          "t_s": 6.74,
+          "t_s": 6.738,
+          "temp_c": 39.6,
+          "mist_w": 115.0
+        },
+        {
+          "t_s": 6.739,
           "temp_c": 39.6,
           "mist_w": 0.0
         },
@@ -2727,10 +2770,6 @@
         },
         {
           "t_ms": 30.0,
-          "dom_act_v": 24.0
-        },
-        {
-          "t_ms": 32.0,
           "dom_act_v": 24.0
         },
         {
@@ -2875,9 +2914,15 @@
           "dom_act_v": 20.0
         },
         {
-          "t_ms": 26.0,
-          "drum_deg": 89.75,
-          "deck_mps": 1.558,
+          "t_ms": 22.0,
+          "drum_deg": 89.96,
+          "deck_mps": 1.582,
+          "dom_act_v": 12.0
+        },
+        {
+          "t_ms": 23.0,
+          "drum_deg": 89.93,
+          "deck_mps": 1.576,
           "dom_act_v": 0.0
         },
         {
@@ -3019,6 +3064,12 @@
           "dom_act_v": 0.0
         },
         {
+          "t_ms": 252.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.202,
+          "dom_act_v": 0.0
+        },
+        {
           "t_ms": 260.0,
           "drum_deg": 0.0,
           "deck_mps": 0.154,
@@ -3034,6 +3085,12 @@
           "t_ms": 280.0,
           "drum_deg": 0.0,
           "deck_mps": 0.034,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_ms": 286.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
           "dom_act_v": 0.0
         },
         {
@@ -3327,7 +3384,12 @@
           "wash_w": 155.0
         },
         {
-          "t_s": 5.41,
+          "t_s": 5.404,
+          "temp_c": 39.6,
+          "wash_w": 155.0
+        },
+        {
+          "t_s": 5.405,
           "temp_c": 39.6,
           "wash_w": 0.0
         },
@@ -3474,8 +3536,8 @@
         "final_louver_deg": 85.0,
         "drum_return_time_s": 0.232,
         "mag_brake_coast_stop_s": 0.266,
-        "peak_co2_rise_ppm": 159.8,
-        "peak_temp_rise_c": 2.12,
+        "peak_co2_rise_ppm": 156.4,
+        "peak_temp_rise_c": 2.08,
         "dom_act_residual_v": 0.0
       },
       "passed": true,
@@ -3506,6 +3568,14 @@
           "dom_act_v": 12.32
         },
         {
+          "t_s": 0.025,
+          "louver_deg": 10.31,
+          "drum_deg": 89.82,
+          "deck_mps": 1.564,
+          "co2_rise_ppm": 111.0,
+          "dom_act_v": 0.0
+        },
+        {
           "t_s": 0.06,
           "louver_deg": 20.04,
           "drum_deg": 81.82,
@@ -3530,10 +3600,42 @@
           "dom_act_v": 0.0
         },
         {
+          "t_s": 0.221,
+          "louver_deg": 84.63,
+          "drum_deg": 8.05,
+          "deck_mps": 0.388,
+          "co2_rise_ppm": 111.4,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 0.224,
+          "louver_deg": 85.0,
+          "drum_deg": 7.12,
+          "deck_mps": 0.37,
+          "co2_rise_ppm": 111.4,
+          "dom_act_v": 0.0
+        },
+        {
           "t_s": 0.24,
           "louver_deg": 85.0,
           "drum_deg": 2.67,
           "deck_mps": 0.274,
+          "co2_rise_ppm": 111.4,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 0.252,
+          "louver_deg": 85.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.202,
+          "co2_rise_ppm": 111.5,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 0.286,
+          "louver_deg": 85.0,
+          "drum_deg": 0.0,
+          "deck_mps": 0.0,
           "co2_rise_ppm": 111.5,
           "dom_act_v": 0.0
         },
@@ -3558,7 +3660,7 @@
           "louver_deg": 85.0,
           "drum_deg": 0.0,
           "deck_mps": 0.0,
-          "co2_rise_ppm": 112.9,
+          "co2_rise_ppm": 112.8,
           "dom_act_v": 0.0
         },
         {
@@ -3566,7 +3668,7 @@
           "louver_deg": 85.0,
           "drum_deg": 0.0,
           "deck_mps": 0.0,
-          "co2_rise_ppm": 114.7,
+          "co2_rise_ppm": 114.6,
           "dom_act_v": 0.0
         },
         {
@@ -3574,7 +3676,7 @@
           "louver_deg": 85.0,
           "drum_deg": 0.0,
           "deck_mps": 0.0,
-          "co2_rise_ppm": 119.9,
+          "co2_rise_ppm": 119.5,
           "dom_act_v": 0.0
         },
         {
@@ -3582,7 +3684,7 @@
           "louver_deg": 85.0,
           "drum_deg": 0.0,
           "deck_mps": 0.0,
-          "co2_rise_ppm": 127.5,
+          "co2_rise_ppm": 126.6,
           "dom_act_v": 0.0
         },
         {
@@ -3590,7 +3692,7 @@
           "louver_deg": 85.0,
           "drum_deg": 0.0,
           "deck_mps": 0.0,
-          "co2_rise_ppm": 133.7,
+          "co2_rise_ppm": 132.5,
           "dom_act_v": 0.0
         },
         {
@@ -3598,7 +3700,7 @@
           "louver_deg": 85.0,
           "drum_deg": 0.0,
           "deck_mps": 0.0,
-          "co2_rise_ppm": 139.0,
+          "co2_rise_ppm": 137.4,
           "dom_act_v": 0.0
         },
         {
@@ -3606,7 +3708,7 @@
           "louver_deg": 85.0,
           "drum_deg": 0.0,
           "deck_mps": 0.0,
-          "co2_rise_ppm": 147.1,
+          "co2_rise_ppm": 144.9,
           "dom_act_v": 0.0
         },
         {
@@ -3614,7 +3716,7 @@
           "louver_deg": 85.0,
           "drum_deg": 0.0,
           "deck_mps": 0.0,
-          "co2_rise_ppm": 155.0,
+          "co2_rise_ppm": 152.1,
           "dom_act_v": 0.0
         },
         {
@@ -3622,7 +3724,7 @@
           "louver_deg": 85.0,
           "drum_deg": 0.0,
           "deck_mps": 0.0,
-          "co2_rise_ppm": 159.8,
+          "co2_rise_ppm": 156.4,
           "dom_act_v": 0.0
         }
       ]
@@ -3746,6 +3848,11 @@
         {
           "t_s": 5.0,
           "temp_c": 39.0,
+          "wash_w": 171.0
+        },
+        {
+          "t_s": 5.194,
+          "temp_c": 39.6,
           "wash_w": 171.0
         },
         {

@@ -267,18 +267,56 @@ class TestSchemasAndHomeFit(unittest.TestCase):
                     self.assertIn("step", ch)
                     self.assertEqual(ch["step"], ch["key"] in sc["step_keys"])
 
-        # Spot-check residential discrete step_keys and semantic event milestones
+        # Spot-check residential discrete step_keys and exact millisecond-accurate event milestones
         self.assertEqual(by_sid["HIL-01"]["step_keys"], ["dom_act_v", "occupied"])
         self.assertEqual(by_sid["HIL-01"]["events"], {"STO drop": 33.0})
+        self.assertEqual(by_sid["HIL-02"]["events"], {"STO drop": 33.0, "Belt stopped": 78.0})
+        self.assertEqual(by_sid["HIL-03"]["events"], {"PSU bus 0 V": 25.0, "Belt stopped": 66.0})
         self.assertEqual(by_sid["HIL-04"]["step_keys"], ["wash_w"])
-        self.assertEqual(by_sid["HIL-04"]["events"], {"Thermal cutoff": 5.81})
-        self.assertEqual(by_sid["HIL-06"]["events"], {"Cross-fault latch": 22.0, "STO drop": 33.0})
-        self.assertEqual(by_sid["HIL-10"]["events"], {"STOW1 STO drop": 0.03, "Fold halfway": 4.2, "Fold latch 88°": 5.9})
-        self.assertEqual(by_sid["HIL-13"]["events"], {"Bus 0 V": 26.0, "Drum sealed 0°": 260.0, "Deck stopped": 290.0})
+        self.assertEqual(by_sid["HIL-04"]["events"], {"Thermal cutoff": 5.809})
+        self.assertEqual(by_sid["HIL-06"]["events"], {"Cross-fault latch": 21.0, "STO drop": 33.0})
+        self.assertEqual([ch["key"] for ch in by_sid["HIL-06"]["trace_channels"]], ["dom_act_v", "cross_fault"])
+        self.assertEqual(by_sid["HIL-08"]["events"], {"Drum sealed 0°": 0.232, "10 min spin": 600.0})
+        self.assertEqual(by_sid["HIL-10"]["events"], {"STOW1 STO drop": 0.033, "Fold halfway": 4.2, "Fold latch 88°": 5.866})
+        self.assertEqual(by_sid["HIL-11"]["events"], {"Thermal cutoff": 6.739})
+        self.assertEqual(by_sid["HIL-13"]["events"], {"Bus 0 V": 23.0, "Drum sealed 0°": 252.0, "Deck stopped": 286.0})
+        self.assertEqual(by_sid["HIL-14"]["events"], {"Thermal cutoff": 5.405})
         self.assertEqual(
             by_sid["HIL-16"]["events"],
-            {"Bus 0 V": 0.06, "LOUV1 halfway": 0.12, "LOUV1 open 85°": 0.24, "Drum & deck stop": 0.32},
+            {"Bus 0 V": 0.025, "LOUV1 halfway": 0.12, "LOUV1 open 85°": 0.224, "Drum sealed 0°": 0.252, "Deck stopped": 0.286},
         )
+        self.assertEqual(by_sid["HIL-17"]["events"], {"Thermal cutoff": 5.195})
+
+    def test_residential_hil_helper_edge_cases(self) -> None:
+        from dog_machines.home_fit import (
+            residential_playback_markers as hf_markers,
+            residential_step_keys as hf_step_keys,
+        )
+        from dog_machines.safety_hil import residential_playback_markers, residential_step_keys
+
+        # home_fit re-exports canonical safety_hil helpers for backward compatibility
+        self.assertIs(hf_step_keys, residential_step_keys)
+        self.assertIs(hf_markers, residential_playback_markers)
+        self.assertEqual(residential_step_keys([]), [])
+        self.assertEqual(
+            residential_step_keys([{"t_ms": 0, "dom_act_v": 24.0}, {"t_ms": 33, "dom_act_v": 0.0}]),
+            ["dom_act_v"],
+        )
+        self.assertEqual(
+            residential_step_keys(
+                [{"t_ms": 0, "dom_act_v": 24.0}, {"t_ms": 20, "dom_act_v": 12.32}, {"t_ms": 60, "dom_act_v": 0.0}]
+            ),
+            [],
+        )
+        with self.assertRaises(SchemaValidationError):
+            residential_playback_markers("HIL-BAD", "t_ms", 20.0, [{"t_ms": 0.0, "dom_act_v": 24.0}])
+        with self.assertRaises(SchemaValidationError):
+            residential_playback_markers(
+                "HIL-BAD",
+                "t_ms",
+                20.0,
+                [{"t_ms": 0.0, "dom_act_v": 24.0}, {"t_ms": 20.0, "dom_act_v": 0.0}, {"t_ms": 80.0, "dom_act_v": 0.0}],
+            )
 
     def test_part_inspector_safety_notes_match_safety_wiring_components(self) -> None:
         cat = json.loads((REPO_ROOT / "godot" / "data" / "catalog.json").read_text(encoding="utf-8"))

@@ -655,7 +655,7 @@
       "preload_or_clearance": "10.0 mm nominal residential 760 mm doorway margin (W=750 mm, honest Tier B tight pass); 72.0 kg CTP-06 static proof load",
       "tolerance_ref": "TS-D04-06",
       "fastener_ref": "FJ-D04-01",
-      "verification_note": "CTP-06 requires a separate proof fixture. The kit cradle cannot meet the 72.0 kg target. Caster locking and < 3 deg plinth tilt remain unverified."
+      "verification_note": "CTP-06 static stability proof uses the upgraded 75.0 kg kit ballast cradle (+3.0 kg margin on 72.0 kg target). Caster locking and < 3 deg plinth tilt remain unmeasured on hardware."
     }
   ],
   "pre_power_safety_gates": [
@@ -929,7 +929,7 @@
       "instructions": [
         "With AC cord unplugged, pass all 5 Pre-Power Safety Gates (PPG-D04-01 through PPG-D04-05) including manual LOUV1 spring fail-open release check.",
         "Energize via GFCI outlet only after qualified owner review; confirm 24.0 V on TB2, 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR portal breakbeam/PORT1 E-stop trips, and LOUV1 snaps to 85 deg open on AC plug pull.",
-        "Review docs/D04_SHOP_CHECKLIST.md. CTP-06 is blocked with the kit cradle. The 72.0 kg target requires a separate fixture."
+        "Review docs/D04_SHOP_CHECKLIST.md and record unmanned CTP-01..CTP-06 measurements using the upgraded 75.0 kg kit ballast cradle (+3.0 kg margin on the 72.0 kg D04 target; hardware_status=unmeasured)."
       ]
     }
   ],

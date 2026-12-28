@@ -13,11 +13,13 @@ from dog_machines.safety_hil import (
     D02PlantSim,
     D03PlantSim,
     D04PlantSim,
+    _svg_polyline_points,
     render_d01_hil_timing_svg,
     render_d03_hil_timing_svg,
     render_d04_hil_timing_svg,
     render_d06_hil_timing_svg,
     render_hil_timing_svg,
+    residential_console_meta,
     run_all_hil_scenarios,
     validate_hil_report,
     validate_tracked_hil_report,
@@ -359,11 +361,59 @@ class TestSafetyHil(unittest.TestCase):
             lambda d: d["scenarios"][15]["measured_sim_metrics"].__setitem__("peak_co2_rise_ppm", 265.0),
             lambda d: d["scenarios"][15]["measured_sim_metrics"].__setitem__("peak_temp_rise_c", 2.8),
             lambda d: d["scenarios"][16]["measured_sim_metrics"].__setitem__("thermal_cutoff_trip_c", 44.0),
+            # Residential playback marker invariant check inside validate_hil_report
+            lambda d: d["scenarios"][0].__setitem__("trace_samples", [{"t_ms": 0.0, "dom_act_v": 24.0}]),
         ):
             bad = copy.deepcopy(base)
             mutate(bad)
             with self.assertRaises(SchemaValidationError):
                 validate_hil_report(bad, REPO_ROOT)
+
+    def test_svg_step_polyline_and_exact_1ms_switching_edges(self) -> None:
+        # 1. _svg_polyline_points emits vertical-hold staircase corner when step=True and straight diagonal when step=False
+        samples = [{"t": 0.0, "v": 24.0}, {"t": 10.0, "v": 0.0}]
+        pts_step = _svg_polyline_points(samples, "t", 10.0, "v", 0.0, 24.0, 0.0, 0.0, 100.0, 100.0, step=True)
+        pts_lin = _svg_polyline_points(samples, "t", 10.0, "v", 0.0, 24.0, 0.0, 0.0, 100.0, 100.0, step=False)
+        self.assertEqual(pts_step, ["0.0,0.0", "100.0,0.0", "100.0,100.0"])
+        self.assertEqual(pts_lin, ["0.0,0.0", "100.0,100.0"])
+
+        # 2. All 22 scenarios have strictly increasing timestamps (zero duplicate t_ms / t_s samples)
+        report = run_all_hil_scenarios(REPO_ROOT)
+        by_id = {s["scenario_id"]: s for s in report["scenarios"]}
+        for sid, sc in by_id.items():
+            samps = sc["trace_samples"]
+            xk = "t_s" if "t_s" in samps[0] else "t_ms"
+            ts = [float(s[xk]) for s in samps]
+            self.assertEqual(ts[0], 0.0, f"{sid}: first sample must anchor at 0.0")
+            for a, b in zip(ts, ts[1:]):
+                self.assertLess(a, b, f"{sid}: duplicate or non-monotonic {xk} ({a} >= {b})")
+
+        # 3. Exact 1 ms pre-edge & post-edge bracketing across switched residential scenarios
+        expected_edges = [
+            ("HIL-01", "t_ms", "dom_act_v", 32.0, 24.0, 33.0, 0.0),
+            ("HIL-02", "t_ms", "dom_act_v", 32.0, 24.0, 33.0, 0.0),
+            ("HIL-04", "t_s", "wash_w", 5.808, 152.0, 5.809, 0.0),
+            ("HIL-06", "t_ms", "cross_fault", 20.0, 0.0, 21.0, 1.0),
+            ("HIL-06", "t_ms", "dom_act_v", 32.0, 24.0, 33.0, 0.0),
+            ("HIL-09", "t_ms", "dom_act_v", 32.0, 24.0, 33.0, 0.0),
+            ("HIL-10", "t_s", "dom_act_v", 0.032, 24.0, 0.033, 0.0),
+            ("HIL-11", "t_s", "mist_w", 6.738, 115.0, 6.739, 0.0),
+            ("HIL-12", "t_ms", "dom_act_v", 32.0, 24.0, 33.0, 0.0),
+            ("HIL-13", "t_ms", "dom_act_v", 22.0, 12.0, 23.0, 0.0),
+            ("HIL-14", "t_s", "wash_w", 5.404, 155.0, 5.405, 0.0),
+            ("HIL-17", "t_s", "wash_w", 5.194, 171.0, 5.195, 0.0),
+        ]
+        for sid, xk, yk, t_pre, v_pre, t_post, v_post in expected_edges:
+            with self.subTest(edge=f"{sid}:{yk}"):
+                by_t = {float(s[xk]): float(s[yk]) for s in by_id[sid]["trace_samples"]}
+                self.assertIn(t_pre, by_t, f"{sid}: missing pre-edge sample {xk}={t_pre}")
+                self.assertIn(t_post, by_t, f"{sid}: missing post-edge sample {xk}={t_post}")
+                self.assertEqual(by_t[t_pre], v_pre)
+                self.assertEqual(by_t[t_post], v_post)
+
+        # 4. HIL-06 cross_fault channel has headroom (max_val == 1.1) so 1.0 line clears top plot border
+        cf_ch = next(c for c in residential_console_meta()["HIL-06"]["trace_channels"] if c["key"] == "cross_fault")
+        self.assertEqual(cf_ch["max_val"], 1.1)
 
 
 if __name__ == "__main__":

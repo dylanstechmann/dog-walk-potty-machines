@@ -87,16 +87,16 @@ module d05_grate_support_frame() {
 }
 
 module d05_splash_guard_panel() {
-    // 450 x 590 mm, 6 mm clear polycarbonate rear leg-lift splash panel
+    // 348 x 590 mm, 6 mm clear polycarbonate rear leg-lift splash panel matching Wave 19 3D d05_safety_guard (X = -598..-250)
     difference() {
-        rounded_rect(450, 590, 14);
+        rounded_rect(348, 590, 14);
         // Bottom drip-curb mounting slots
-        for (px = [-165, 0, 165]) {
+        for (px = [-115, 0, 115]) {
             translate([px, -270]) rounded_rect(24, 8, 3);
         }
-        // Side timber post fastener holes
+        // Rear corner-bracket fastener holes
         for (py = [-120, 80, 240]) {
-            translate([-204, py]) circle(d = 6.5);
+            translate([-153, py]) circle(d = 6.5);
         }
     }
 }

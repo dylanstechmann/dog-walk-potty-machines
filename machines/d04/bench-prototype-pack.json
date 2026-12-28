@@ -378,17 +378,17 @@
       }
     ],
     "passive_stack_ventilation": {
-      "portal_open_area_m2": 0.563,
+      "portal_open_area_m2": 0.593,
       "louver_open_area_m2": 0.0394,
       "stack_height_m": 0.94,
       "shell_ua_w_k": 7.2,
       "mixing_efficiency": 0.65,
-      "portal_buoyancy_airflow_m3s": 0.0292,
-      "louver_stack_airflow_m3s": 0.009,
-      "passive_airflow_m3s": 0.0382,
-      "steady_co2_rise_ppm": 169.1,
-      "steady_temp_rise_c": 2.16,
-      "note": "On 120 V mains or 80 CFM fan loss, spring-return LOUV1 opens 10->85 deg <= 0.40 s; coupled Brown & Solvason open-portal exchange (0.563 m^2) + rooftop LOUV1 chimney (0.0394 m^2, H=0.94 m) with realistic 7.2 W/K insulated shell UA and 0.65 mixing factor hold steady rise < 250 ppm CO2 and < 2.5 C for a 48 kg dog."
+      "portal_buoyancy_airflow_m3s": 0.0304,
+      "louver_stack_airflow_m3s": 0.0089,
+      "passive_airflow_m3s": 0.0393,
+      "steady_co2_rise_ppm": 164.5,
+      "steady_temp_rise_c": 2.11,
+      "note": "On 120 V mains or 80 CFM fan loss, spring-return LOUV1 opens 10->85 deg <= 0.40 s; coupled Brown & Solvason open-portal exchange (0.593 m^2) + rooftop LOUV1 chimney (0.0394 m^2, H=0.94 m) with realistic 7.2 W/K insulated shell UA and 0.65 mixing factor hold steady rise < 250 ppm CO2 and < 2.5 C for a 48 kg dog."
     },
     "psu_screening": [
       {

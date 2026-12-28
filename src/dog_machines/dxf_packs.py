@@ -48,7 +48,7 @@ DXF_PLATE_CATALOG: dict[str, dict[str, Any]] = {
             {"plate_id": "d01_rear_potty_relief_grate", "title": "Rear Potty Relief Grate", "material": "stainless_304", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 548.0, "nominal_height_mm": 320.0, "expected_loop_count": 11, "description": "6-slot 304 stainless stationary rear relief grate (0.0695 m^2 open area for 0.306 m/s inward capture draw at 45 CFM)"},
             {"plate_id": "d01_carbon_plenum_baffle", "title": "Carbon Plenum Baffle", "material": "aluminum_5052", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 320.0, "nominal_height_mm": 260.0, "expected_loop_count": 10, "description": "Rear carbon filter bulkhead baffle with Ø180 mm 45 CFM radial impeller intake port"},
             {"plate_id": "d01_tpe_birch_slat_core", "title": "Birch Walking Slat Core", "material": "baltic_birch_12mm_sealed", "thickness_mm": 12.0, "qty": 42, "nominal_width_mm": 560.0, "nominal_height_mm": 38.5, "expected_loop_count": 5, "description": "12 mm sealed Baltic birch walking slat core (full 42-slat continuous track loop; 2 mm vulcanized TPE tread; 3.5 mm nominal gap on 42 mm pitch)"},
-            {"plate_id": "d01_rear_splash_guard_panel", "title": "Rear Splash Guard Panel", "material": "polycarbonate_6mm", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 460.0, "nominal_height_mm": 600.0, "expected_loop_count": 7, "description": "Removable 460 mm-wide x 600 mm-tall polycarbonate side leg-lift splash panel with bottom curb mounting slots"},
+            {"plate_id": "d01_rear_splash_guard_panel", "title": "Rear Splash Guard Panel", "material": "polycarbonate_6mm", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 342.0, "nominal_height_mm": 600.0, "expected_loop_count": 7, "description": "Removable 342 mm-wide x 600 mm-tall polycarbonate side leg-lift splash panel matching 3D d01_safety_guard"},
         ],
     },
     "d02": {
@@ -59,7 +59,7 @@ DXF_PLATE_CATALOG: dict[str, dict[str, Any]] = {
             {"plate_id": "d02_perforated_slat_profile", "title": "Perforated Drain Slat", "material": "pom_c_acetal", "thickness_mm": 14.0, "qty": 29, "nominal_width_mm": 560.0, "nominal_height_mm": 35.0, "expected_loop_count": 6, "description": "Drainage walking slat template with 3 longitudinal urine channels"},
             {"plate_id": "d02_scraper_blade_bar", "title": "Under-Deck Scraper Bar", "material": "stainless_304", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 536.0, "nominal_height_mm": 120.0, "expected_loop_count": 9, "description": "Solid-waste scraper bar with silicone wiper holes and pivot slots"},
             {"plate_id": "d02_carbon_baffle_plate", "title": "Carbon Plenum Baffle", "material": "aluminum_5052", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 380.0, "nominal_height_mm": 260.0, "expected_loop_count": 10, "description": "Rear carbon filter baffle with Ø188 mm 55 CFM impeller intake port"},
-            {"plate_id": "d02_splash_guard_panel", "title": "Stepped Splash Guard", "material": "polycarbonate_6mm", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 1230.0, "nominal_height_mm": 600.0, "expected_loop_count": 9, "description": "Stepped 600 mm rear leg-lift / 260 mm forward pinch guard contour"},
+            {"plate_id": "d02_splash_guard_panel", "title": "Stepped Splash Guard", "material": "polycarbonate_6mm", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 1136.0, "nominal_height_mm": 600.0, "expected_loop_count": 9, "description": "Stepped 1136 mm-wide (706 mm rear / 430 mm front) x 600 mm-tall polycarbonate splash guard matching 3D d02_safety_guard"},
         ],
     },
     "d03": {
@@ -92,7 +92,7 @@ DXF_PLATE_CATALOG: dict[str, dict[str, Any]] = {
             {"plate_id": "d05_pedal_crank_arm", "title": "Foot-Pedal Crank Arm", "material": "aluminum_6061_t6", "thickness_mm": 8.0, "qty": 1, "nominal_width_mm": 160.0, "nominal_height_mm": 44.0, "expected_loop_count": 5, "description": "Mechanical crank linkage driving spring-closed rotary odor trapdoor"},
             {"plate_id": "d05_weight_interlock_latch", "title": "Weight Interlock Cam", "material": "pom_c_acetal", "thickness_mm": 10.0, "qty": 1, "nominal_width_mm": 140.0, "nominal_height_mm": 80.0, "expected_loop_count": 3, "description": "Rev B 0 W deck-weight latch cam (>= 14 mm reinforced neck engaging keyed Ø90 mm stop collar)"},
             {"plate_id": "d05_grate_support_frame", "title": "Rear Relief Grate Plate", "material": "stainless_304", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 526.0, "nominal_height_mm": 300.0, "expected_loop_count": 11, "description": "6-slot 304 stainless rear relief grate with corner alignment bores"},
-            {"plate_id": "d05_splash_guard_panel", "title": "Rear Splash Guard Panel", "material": "polycarbonate_6mm", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 450.0, "nominal_height_mm": 590.0, "expected_loop_count": 7, "description": "590 mm polycarbonate rear leg-lift splash panel with curb slots"},
+            {"plate_id": "d05_splash_guard_panel", "title": "Rear Splash Guard Panel", "material": "polycarbonate_6mm", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 348.0, "nominal_height_mm": 590.0, "expected_loop_count": 7, "description": "348 mm-wide x 590 mm-tall polycarbonate rear leg-lift splash panel matching 3D d05_safety_guard"},
         ],
     },
 }
@@ -195,6 +195,50 @@ def _analyze_contour_topology(
     return loops, open_endpoints, retracing
 
 
+def extract_closed_loop_boxes(stats: DxfGeometryStats) -> tuple[tuple[float, float], ...]:
+    """Return sorted (width_mm, height_mm) bounding boxes for every manifold closed loop in a parsed DXF."""
+    if stats.open_endpoint_count != 0 or stats.retracing_segment_count != 0:
+        raise ValueError(
+            f"DXF contour topology invalid (open_endpoints={stats.open_endpoint_count}, "
+            f"retracing={stats.retracing_segment_count})"
+        )
+    adj: dict[tuple[int, int], list[tuple[int, int]]] = defaultdict(list)
+    for x0, y0, x1, y1 in stats.segments:
+        p0 = (round(x0 * 100), round(y0 * 100))
+        p1 = (round(x1 * 100), round(y1 * 100))
+        if p0 != p1:
+            adj[p0].append(p1)
+            adj[p1].append(p0)
+
+    visited: set[tuple[int, int]] = set()
+    boxes: list[tuple[float, float]] = []
+    for node in adj:
+        if node in visited:
+            continue
+        stack = [node]
+        comp: list[tuple[int, int]] = []
+        while stack:
+            cur = stack.pop()
+            if cur in visited:
+                continue
+            visited.add(cur)
+            comp.append(cur)
+            for nb in adj[cur]:
+                if nb not in visited:
+                    stack.append(nb)
+        if not (all(len(adj[n]) == 2 for n in comp) and len(comp) >= 3):
+            raise ValueError("DXF contains non-manifold or degenerate loop component")
+        xs = [pt[0] for pt in comp]
+        ys = [pt[1] for pt in comp]
+        boxes.append((round((max(xs) - min(xs)) / 100.0, 3), round((max(ys) - min(ys)) / 100.0, 3)))
+
+    if len(boxes) != stats.closed_loop_count:
+        raise ValueError(
+            f"DXF loop box count ({len(boxes)}) != closed_loop_count ({stats.closed_loop_count})"
+        )
+    return tuple(sorted(boxes))
+
+
 def parse_dxf_geometry(path: Path) -> DxfGeometryStats:
     """Parse ASCII DXF LINE/LWPOLYLINE/CIRCLE/ARC entities to extract segments, bounds & topology."""
     if not path.exists():
@@ -237,11 +281,20 @@ def parse_dxf_geometry(path: Path) -> DxfGeometryStats:
                 i += 1
                 if etype == "LWPOLYLINE":
                     if c == 70:
-                        poly_closed = (int(float(v)) & 1) != 0
+                        flag_f = float(v)
+                        if not math.isfinite(flag_f):
+                            raise ValueError(f"Non-finite DXF attribute (LWPOLYLINE code 70): {v!r}")
+                        poly_closed = (int(flag_f) & 1) != 0
                     elif c == 10:
-                        pending_x = float(v)
+                        val_f = float(v)
+                        if not math.isfinite(val_f):
+                            raise ValueError(f"Non-finite DXF attribute (LWPOLYLINE code 10): {v!r}")
+                        pending_x = val_f
                     elif c == 20 and pending_x is not None:
-                        poly_pts.append((pending_x, float(v)))
+                        val_f = float(v)
+                        if not math.isfinite(val_f):
+                            raise ValueError(f"Non-finite DXF attribute (LWPOLYLINE code 20): {v!r}")
+                        poly_pts.append((pending_x, val_f))
                         pending_x = None
                 else:
                     if c in (10, 20, 11, 21, 40, 50, 51, 230):

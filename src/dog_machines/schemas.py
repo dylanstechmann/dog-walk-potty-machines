@@ -51,6 +51,11 @@ def validate_status_boundary(obj: Any, source: str) -> None:
     """Enforce exact honest simulation-only status flags."""
     if not isinstance(obj, dict):
         raise SchemaValidationError(f"{source}: status_boundary must be an object")
+    extra = sorted(set(obj.keys()) - set(REQUIRED_STATUS_BOUNDARY.keys()))
+    if extra:
+        raise SchemaValidationError(
+            f"{source}: status_boundary contains unexpected keys {extra!r}"
+        )
     for key, expected in REQUIRED_STATUS_BOUNDARY.items():
         if key not in obj:
             raise SchemaValidationError(

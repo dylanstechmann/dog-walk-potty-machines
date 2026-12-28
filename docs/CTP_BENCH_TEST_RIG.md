@@ -173,7 +173,7 @@ Choose **CTP-02** (or **Gap gauge**) and press **Aprons** to inspect the rear an
 | D05 | Rear | 43.75 mm | Rear above-slat anti-pinch roller apron hood | 6.00 mm | +13.00 / +1.71 mm | 0.0 mm | Blocked |
 | D05 | Front | 43.75 mm | Front above-slat anti-pinch roller apron hood | 4.94 mm | +13.50 / +2.21 mm | 0.0 mm | Blocked |
 
-All 10 residential deck ends (D01–D05 rear and front, including D02's remediated front apron, D03's fold-safe two-part rear cowl, and D05's added front apron hood) now report **0.0 mm** solid roller overlap, positive bare-roller clearance (`>= +12.50 mm`), positive moving rigid-slat corner clearance (`>= +1.71 mm` outside `R_corner = hypot(r + slat_t/2, slat_w/2)`), and above-slat anti-pinch entry openings (`4.70`–`6.50 mm < 12.0 mm`) blocking the `Ø12.0 mm` probe rod in static CAD. Physical roller-apron probe rejection remains unmeasured.
+All 10 residential deck ends (D01–D05 rear and front) report **0.0 mm** solid roller overlap, positive bare-roller clearance (`>= +12.50 mm`), positive moving rigid-slat corner clearance (`>= +1.71 mm` outside `R_corner = hypot(r + slat_t/2, slat_w/2)`), and above-slat anti-pinch entry openings (`4.70`–`6.50 mm < 12.0 mm`) blocking the `Ø12.0 mm` probe rod in static CAD. Physical roller-apron probe rejection remains unmeasured.
 
 ### Stationary rear relief grates (D01, D03, D04, D05)
 
@@ -186,7 +186,7 @@ On D01, D03, D04, and D05, press **Grate** inside **CTP-02** to inspect the stat
 | D04 | 6 × 24.000 × 502 | 6 × 24.0 × 502 | +0.000 / +0 mm | 42.316 mm | 29.197 mm | 0.0 mm |
 | D05 | 6 × 24.000 × 470 | 6 × 24.0 × 470 | +0.000 / +0 mm | 33.734 mm | 21.186 mm | 0.0 mm |
 
-All 24 modeled relief-grate slots across D01, D03, D04, and D05 admit both the 4.0 mm no-go blade and the Ø12.0 mm probe rod by design (waste-drop zone separate from the walking slat deck). All four 3D relief grates now match their 3.0 mm 304 stainless DXF plates with `0.000 mm` slot width, span, and thickness deltas and `0.0 mm` carbon-plenum overlap.
+All 24 modeled relief-grate slots across D01, D03, D04, and D05 admit both the 4.0 mm no-go blade and the Ø12.0 mm probe rod by design (waste-drop zone separate from the walking slat deck). All 4 3D relief grates match their 3.0 mm 304 stainless DXF plates with `0.000 mm` slot width, span, and thickness deltas and `0.0 mm` carbon-plenum overlap.
 
 ### Remaining CTP fixture fits (timer clamp, pedal adapter & plenum shroud)
 
@@ -215,7 +215,7 @@ Select a protocol in Godot to inspect its targets and assigned fixtures. All har
 | CTP-03 | STO Voltage-Divider & Optical Drop-Timer Clamp | Zero unintended coast/crush on AC plug pull; passive brake/seal holds |
 | CTP-04 | Thermal Probe & 500 mL Splash Funnel Stand | Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay |
 | CTP-05 | Anemometer & Smoke-Tracer Plenum Capture Shroud | Inward smoke-tracer draw into carbon plenum at rated 45 CFM target |
-| CTP-06 | 4-Paw Occupancy & Proof-Load Ballast Cradle | Static 1.5x max dog load (67.5 kg) with < 3 deg tilt (wide_rubber_leveling_feet_and_rear_wall_tether) |
+| CTP-06 | 4-Paw Occupancy & Proof-Load Ballast Cradle | Static 1.5x max dog load (67.5 kg) with < 3 deg tilt (wide rubber leveling feet and rear wall tether) |
 
 ### [D02 checklist](D02_SHOP_CHECKLIST.md)
 
@@ -226,7 +226,7 @@ Select a protocol in Godot to inspect its targets and assigned fixtures. All har
 | CTP-03 | STO Voltage-Divider & Optical Drop-Timer Clamp | Zero unintended coast/crush on AC plug pull; passive brake/seal holds |
 | CTP-04 | Thermal Probe & 500 mL Splash Funnel Stand | Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay |
 | CTP-05 | Anemometer & Smoke-Tracer Plenum Capture Shroud | Inward smoke-tracer draw into carbon plenum at rated 55 CFM target |
-| CTP-06 | 4-Paw Occupancy & Proof-Load Ballast Cradle | Static 1.5x max dog load (67.5 kg) with < 3 deg tilt (antislip_leveling_feet_and_rear_wall_antitip_brackets) |
+| CTP-06 | 4-Paw Occupancy & Proof-Load Ballast Cradle | Static 1.5x max dog load (67.5 kg) with < 3 deg tilt (antislip leveling feet and rear wall antitip brackets) |
 
 ### [D03 checklist](D03_SHOP_CHECKLIST.md)
 
@@ -237,7 +237,7 @@ Select a protocol in Godot to inspect its targets and assigned fixtures. All har
 | CTP-03 | STO Voltage-Divider & Optical Drop-Timer Clamp | Zero unintended coast/crush on AC plug pull; passive brake/seal holds |
 | CTP-04 | Thermal Probe & 500 mL Splash Funnel Stand | Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay |
 | CTP-05 | Anemometer & Smoke-Tracer Plenum Capture Shroud | Inward smoke-tracer draw into carbon plenum at rated 40 CFM target |
-| CTP-06 | 4-Paw Occupancy & Proof-Load Ballast Cradle | Static 1.5x max dog load (39.0 kg) with < 3 deg tilt (wall_stud_french_cleat_rails_with_damped_gas_struts) |
+| CTP-06 | 4-Paw Occupancy & Proof-Load Ballast Cradle | Static 1.5x max dog load (39.0 kg) with < 3 deg tilt (wall stud french cleat rails with damped gas struts) |
 
 ### [D04 checklist](D04_SHOP_CHECKLIST.md)
 
@@ -248,7 +248,7 @@ Select a protocol in Godot to inspect its targets and assigned fixtures. All har
 | CTP-03 | STO Voltage-Divider & Optical Drop-Timer Clamp | Zero unintended coast/crush on AC plug pull; passive brake/seal holds |
 | CTP-04 | Thermal Probe & 500 mL Splash Funnel Stand | Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay |
 | CTP-05 | Anemometer & Smoke-Tracer Plenum Capture Shroud | Inward smoke-tracer draw into carbon plenum at rated 80 CFM target |
-| CTP-06 | 4-Paw Occupancy & Proof-Load Ballast Cradle | Static 1.5x max dog load (72.0 kg) with < 3 deg tilt (heavy_gravity_base_with_lockable_transport_casters) |
+| CTP-06 | 4-Paw Occupancy & Proof-Load Ballast Cradle | Static 1.5x max dog load (72.0 kg) with < 3 deg tilt (heavy gravity base with lockable transport casters) |
 
 ### [D05 checklist](D05_SHOP_CHECKLIST.md)
 

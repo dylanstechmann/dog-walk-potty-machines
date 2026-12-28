@@ -1,4 +1,4 @@
-# D04 Step-by-Step Build & Mechanical Rigging Manual (`rev_c` / Rev C)
+# D04 Step-by-Step Build & Wiring Harness Manual (`rev_c` / Rev C)
 
 > **Honest Status Boundary:** Personal hobby and learning concept study developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: unmeasured`, `bench_measurements: []`). This manual is an auditable engineering guide compiled directly from [`machines/d04/build-manual.json`](../machines/d04/build-manual.json) pending owner review.
 
@@ -10,22 +10,54 @@
 
 ![D04 Harness & Linkage Diagram](manuals/d04_harness_diagram.svg)
 
-## 1. Zero-Electronics Confirmation (`0 W` / `0` Electrical Wires)
+## 1. DIN Rail Terminal Block Map (`TB1`–`TB4`)
 
-- **`electrical_wire_count: 0`**, **`terminal_blocks: []`**, **`wiring_harness: []`** — verified fail-closed by `dog_machines.build_manual --check`.
-- All speed regulation, occupancy lockout, waste drum sealing, and odor trapping rely strictly on passive mechanical hardware.
+| Block | Domain | Voltage Rating | Color Code | Terminals |
+|---|---|---|---|---|
+| **TB1** | `DOM-SUPPLY` | 120 V AC GFCI-protected upstream only -> F1 6 A DIN fuse holder -> IEC Class II 288 W PSU | Gray / Barriered AC Cover | `TB1:1` (AC-L (via F1 6 A DIN fuse holder)), `TB1:2` (AC-N (return to GFCI cord)) |
+| **TB2** | `DOM-SUPPLY` | 24 V DC SELV (UL 62368-1 ES1, 12 A / 288 W max) + isolated < 100 VA UL Class 2 / LPS 5 V buck | Amber (+24 V) / Blue (0 V Star-Point) / Slate (5 V LPS) | `TB2:1` (+24 V Main Power Bus (via F2 15 A DIN fuse, 14 AWG)), `TB2:2` (0 V SELV Star-Point Bus (14 AWG trunk from TB4:0V bar)), `TB2:3` (+24 V KSAFE1 Relay Coil Supply A1 (via F5 1 A DIN fuse)), `TB2:4` (0 V KSAFE1 Relay Coil Return A2), `TB2:5` (+24 V Continuous 80 CFM Rooftop HEPA+Carbon Turret (via F3 4 A)), `TB2:6` (0 V Continuous Turret Blower Return), `TB2:7` (+24 V -> 5 V UL Class 2 / LPS Buck Supply In (via F4 0.5 A)), `TB2:8` (0 V Isolated 5 V LPS Buck Return), `TB2:9` (Isolated Optocoupled MCU1 -> GATE_M EN_PWM Signal Pair (non-safety)) |
+| **TB3** | `DOM-STO` | 24 V DC cross-fault monitored dual-channel NC safety loop (strictly isolated from MCU1) | Crimson / Safety Red | `TB3:1` (STO Ch1 Pulse Out (KSAFE1:S11 -> OCC1:CH1_NC_IN)), `TB3:2` (STO Ch1 Mid-Series (OCC1:CH1_NC_OUT -> PORT1:CH1_NC_IN)), `TB3:3` (STO Ch1 Monitor Return (PORT1:CH1_NC_OUT -> KSAFE1:S12)), `TB3:4` (STO Ch2 Pulse Out (KSAFE1:S21 -> OCC1:CH2_NC_IN)), `TB3:5` (STO Ch2 Mid-Series (OCC1:CH2_NC_OUT -> PORT1:CH2_NC_IN)), `TB3:6` (STO Ch2 Monitor Return (PORT1:CH2_NC_OUT -> KSAFE1:S22)) |
+| **TB4** | `DOM-ACT` | 24 V DC SELV switched upstream by KSAFE1 NO contacts (0 V when OCC1 or PORT1 opens) | Sky Blue (+24 V Switched) / Crimson (TFUSE1) / Dark Blue (0 V Bridged) | `TB4:1` (Switched Booth Rotary Drum Motor +24 V (via F6 5 A DIN fuse)), `TB4:2` (Booth Rotary Drum Motor 0 V Return (bridged to TB4 0 V bar)), `TB4:3` (Switched Wall/Grate Wash Feed Upstream of TFUSE1 ONLY (via F7 10 A)), `TB4:4` (Thermal-Gated Wash Supply Strictly Downstream of TFUSE1:OUT), `TB4:5` (Wall/Grate Wash Heater & Valve 0 V Return (bridged to TB4 0 V bar)) |
 
+## 2. Point-to-Point Wiring Harness Schedule (`W-D04-01`–`W-D04-22`)
 
-## 2. Mechanical Linkage & Preload Schedule
+Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity >=` upstream branch fuse**, zero `MCU1` contact with `KSAFE1`/`TB3`, and `WASH_V` strictly downstream of `TFUSE1`.
+
+| Wire ID | Net ID | From | Via | To | AWG (Ampacity) | Max I / Fuse | Color & Termination | Routing Note |
+|---|---|---|---|---|---|---:|---|---|
+| `W-D04-01` | `NET-D04-PWR` | `AC_GFCI:L` | `TB1:1` | `PSU1:AC_L` | `16 AWG` (`16.0 A`) | `2.80 A` / `F1 6.0 A` | Black (AC Hot) · Insulated bootlace ferrule | Barriered AC channel in lower plinth IP54 bay; qualified review required |
+| `W-D04-02` | `NET-D04-PWR` | `PSU1:AC_N` | `TB1:2` | `AC_GFCI:N` | `16 AWG` (`16.0 A`) | `2.80 A` / `F1 6.0 A` | White (AC Neutral) · Insulated bootlace ferrule | Paired in strain-relieved rear bulkhead grommet |
+| `W-D04-03` | `NET-D04-PWR` | `PSU1:+24V` | `TB2:1` | `KSAFE1:13/23` | `14 AWG` (`20.0 A`) | `10.00 A` / `F2 15.0 A` | Amber (+24 V SELV) · Bootlace ferrule | 288 W SELV main feed via F2 15 A DIN fuse into KSAFE1 NO common inputs |
+| `W-D04-04` | `NET-D04-PWR` | `TB4:0V_BAR` | `TB2:2` | `PSU1:0V` | `14 AWG` (`20.0 A`) | `10.00 A` / `F2 15.0 A` | Dark Blue (0 V SELV) · Bootlace ferrule | 14 AWG star-point 0 V trunk from TB4 comb bar back to PSU1 0 V |
+| `W-D04-05` | `NET-D04-PWR` | `PSU1:+24V` | `TB2:3` | `KSAFE1:A1` | `20 AWG` (`7.5 A`) | `0.30 A` / `F5 1.0 A` | Amber/White (+24 V Coil) · Bootlace ferrule | Dedicated KSAFE1 A1 coil power via F5 1 A fuse (separate from S11/S21) |
+| `W-D04-06` | `NET-D04-PWR` | `KSAFE1:A2` | `TB2:4` | `PSU1:0V` | `20 AWG` (`7.5 A`) | `0.30 A` / `F5 1.0 A` | Blue/White (0 V Coil) · Bootlace ferrule | Dedicated KSAFE1 A2 coil return |
+| `W-D04-07` | `NET-D04-FAN` | `PSU1:+24V` | `TB2:5` | `FAN1:+24V` | `18 AWG` (`12.0 A`) | `2.00 A` / `F3 4.0 A` | Green (+24 V Turret Rail) · Bootlace ferrule + IP65 plug | Unswitched continuous 80 CFM rooftop HEPA+carbon turret blower feed (42 W) |
+| `W-D04-08` | `NET-D04-FAN` | `FAN1:0V` | `TB2:6` | `PSU1:0V` | `18 AWG` (`12.0 A`) | `2.00 A` / `F3 4.0 A` | Green/Black (0 V Turret) · Bootlace ferrule + IP65 plug | Continuous 80 CFM turret blower return |
+| `W-D04-09` | `NET-D04-OCC` | `KSAFE1:S11` | `TB3:1` | `OCC1:CH1_NC_IN` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red (STO Ch1) · Bootlace ferrule + IP67 M8 | Dual-channel STO Ch1 pulse out to booth load cells + open-portal breakbeam |
+| `W-D04-10` | `NET-D04-OCC` | `OCC1:CH1_NC_OUT` | `TB3:2` | `PORT1:CH1_NC_IN` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red/Orange (STO Ch1 Mid) · Bootlace ferrule | Series Ch1 link from OCC1 into open-portal guard & latching E-stop NC contact |
+| `W-D04-11` | `NET-D04-INT2` | `PORT1:CH1_NC_OUT` | `TB3:3` | `KSAFE1:S12` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red/White (STO Ch1 Ret) · Bootlace ferrule | STO Ch1 monitor return strictly to KSAFE1:S12 (zero MCU1 tap) |
+| `W-D04-12` | `NET-D04-OCC` | `KSAFE1:S21` | `TB3:4` | `OCC1:CH2_NC_IN` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red/Black (STO Ch2) · Bootlace ferrule + IP67 M8 | Independent STO Ch2 pulse out to redundant OCC1 Ch2 NC switch bank |
+| `W-D04-13` | `NET-D04-OCC` | `OCC1:CH2_NC_OUT` | `TB3:5` | `PORT1:CH2_NC_IN` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red/Yellow (STO Ch2 Mid) · Bootlace ferrule | Series Ch2 link from OCC1 Ch2 into redundant PORT1 Ch2 NC contact |
+| `W-D04-14` | `NET-D04-INT2` | `PORT1:CH2_NC_OUT` | `TB3:6` | `KSAFE1:S22` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red/Blue (STO Ch2 Ret) · Bootlace ferrule | STO Ch2 cross-fault monitored return to KSAFE1:S22 |
+| `W-D04-15` | `NET-D04-ACT1` | `KSAFE1:14` | `TB4:1` | `GATE_M:+24V` | `18 AWG` (`12.0 A`) | `1.80 A` / `F6 5.0 A` | Sky Blue (Switched Gate) · Bootlace ferrule + IP65 plug | STO-gated 24 V booth rotary odor-drum gearmotor feed (38 W peak) |
+| `W-D04-16` | `NET-D04-ACT1` | `GATE_M:0V` | `TB4:2` | `TB4:0V_BAR` | `18 AWG` (`12.0 A`) | `1.80 A` / `F6 5.0 A` | Dark Blue (0 V Gate) · Bootlace ferrule | Booth rotary drum 0 V return to TB4 bridged 0 V comb bar |
+| `W-D04-17` | `NET-D04-THERM` | `KSAFE1:24` | `TB4:3` | `TFUSE1:IN` | `16 AWG` (`16.0 A`) | `7.50 A` / `F7 10.0 A` | Red/Sky (Switched Wash Pre-TFUSE) · High-temp PTFE crimp ferrule | Upstream of 40 C mechanical bimetallic TFUSE1 ONLY (disjoint from TB4:4) |
+| `W-D04-18` | `NET-D04-ACT2` | `TFUSE1:OUT` | `TB4:4` | `WASH_V:+24V` | `16 AWG` (`16.0 A`) | `7.50 A` / `F7 10.0 A` | Orange (Thermal-Protected Wash) · High-temp PTFE crimp + IP67 plug | Strictly downstream of TFUSE1:OUT on isolated TB4:4 feeding 171 W wall/grate wash + breeze |
+| `W-D04-19` | `NET-D04-ACT2` | `WASH_V:0V` | `TB4:5` | `TB4:0V_BAR` | `16 AWG` (`16.0 A`) | `7.50 A` / `F7 10.0 A` | Dark Blue (0 V Wash) · High-temp PTFE crimp ferrule | Wall/grate wash manifold 0 V return to TB4 bridged 0 V comb bar |
+| `W-D04-20` | `NET-D04-CMD` | `PSU1:+24V` | `TB2:7` | `MCU1:5V_BUCK_IN` | `22 AWG` (`5.0 A`) | `0.25 A` / `F4 0.5 A` | Gray (+24V->5V LPS Buck) · Bootlace ferrule | Isolated < 100 VA UL Class 2 / LPS buck feed powering non-safety MCU1 |
+| `W-D04-21` | `NET-D04-CMD` | `MCU1:5V_BUCK_0V` | `TB2:8` | `PSU1:0V` | `22 AWG` (`5.0 A`) | `0.25 A` / `F4 0.5 A` | Gray/Black (0 V LPS Buck) · Bootlace ferrule | Isolated 5 V LPS buck return |
+| `W-D04-22` | `NET-D04-CMD` | `MCU1:OPTO_TX` | `TB2:9` | `GATE_M:EN_PWM` | `22 AWG` (`5.0 A`) | `0.05 A` / `F4 0.5 A` | Violet/White (Opto Non-Safety) · Shielded twisted pair + ferrule | Optocoupled non-safety phase enable to GATE_M; zero KSAFE1/TB3 access |
+
+## 3. Mechanical Linkage & Preload Schedule
 
 | Linkage ID | Net ID | From -> To | Mechanism | Preload / Clearance | Tol / Joint | Verification |
 |---|---|---|---|---|---|---|
 | `LK-D04-01` | `NET-D04-PASS` | `FAN1 -> LOUV1` | Rooftop torsion-spring fail-open exhaust louver (LOUV1) mounted on twin d04_louver_fail_open_hinge_bracket clevises snapping 10->85 deg open on 80 CFM fan/AC power loss | 10.0 mm radial turret impeller clearance (TS-D04-04); <= 0.40 s spring fail-open time sustaining < 250 ppm CO2 passive stack vent | `TS-D04-04` / `FJ-D04-05` | Pull AC plug with turret running at 80 CFM; verify LOUV1 opens cleanly to 85 deg <= 0.40 s and open walk-in portal stays unobstructed (CTP-03). |
 | `LK-D04-02` | `NET-D04-PASS` | `LOUV1 -> LOUV1` | Dual stainless torsion return springs on booth rotary odor drum snapping flush against 6 mm Shore-50A EPDM gasket when GATE_M de-energizes | 2.20 mm nominal EPDM compression (1.45..2.95 mm WC); <= 0.50 s fail-closed odor seal on AC loss | `TS-D04-03` / `FJ-D04-03` | Pull AC plug with rotary drum open 90 deg; verify drum snaps sealed <= 0.50 s and grips feeler uniformly (CTP-03). |
 | `LK-D04-03` | `NET-D04-PASS` | `LOUV1 -> LOUV1` | Rev C twin curved under-slat POM-C glide rails (Y=+/-96.65 mm, 193.3 mm clear span) + Ø68 mm passive magnetic-braked drum rollers | <= 3.50 mm nominal / <= 3.95 mm WC inter-slat gap across 44 continuous slats; lifts 48 kg 2g slat bending SF from 0.74x to 3.72x | `TS-D04-01` / `FJ-D04-02` | Verify 4.0 mm paw-pinch no-go blade is rejected across all 44 slats and tie-bars clear belt shrouds |Y|=293..307 mm (CTP-02). |
-| `LK-D04-04` | `NET-D04-PASS` | `LOUV1 -> LOUV1` | Weighted 92 kg base plinth with 4x 100 kg lockable polyurethane swivel transport casters & washable acoustic arch shell | 10.0 mm nominal residential 760 mm doorway margin (W=750 mm, honest Tier B tight pass); 72.0 kg CTP-06 static proof load | `TS-D04-06` / `FJ-D04-01` | CTP-06 requires a separate proof fixture. The kit cradle cannot meet the 72.0 kg target. Caster locking and < 3 deg plinth tilt remain unverified. |
+| `LK-D04-04` | `NET-D04-PASS` | `LOUV1 -> LOUV1` | Weighted 92 kg base plinth with 4x 100 kg lockable polyurethane swivel transport casters & washable acoustic arch shell | 10.0 mm nominal residential 760 mm doorway margin (W=750 mm, honest Tier B tight pass); 72.0 kg CTP-06 static proof load | `TS-D04-06` / `FJ-D04-01` | CTP-06 static stability proof uses the upgraded 75.0 kg kit ballast cradle (+3.0 kg margin on 72.0 kg target). Caster locking and < 3 deg plinth tilt remain unmeasured on hardware. |
 
-## 3. Pre-Test Mechanical Safety Gates
+## 4. Pre-Power Multimeter Safety Gates
 
 | Gate ID | Gate Title | Instrument | Procedure | Pass Criterion |
 |---|---|---|---|---|
@@ -35,7 +67,7 @@
 | **PPG-D04-04** | Isolated TB4:3/4 40 C Mechanical TFUSE1 Series Proof | Multimeter continuity across TB4:3 (W-D04-17) vs TB4:4 (W-D04-18 -> WASH_V:+24V) | Lift TFUSE1:OUT spade terminal and verify infinite resistance (OL) between TB4:3 and TB4:4/WASH_V:+24V (zero bridge jumper). | Disconnecting TFUSE1 completely isolates WASH_V wall/grate heater and valve supply. |
 | **PPG-D04-05** | LOUV1 Spring Fail-Open Mechanical Release & Branch Fuse Audit | Visual inspection + multimeter ohm check across TB2/TB4 + manual LOUV1 swing test | Verify F1=6A, F2=15A, F3=4A, F4=0.5A, F5=1A, F6=5A, F7=10A seated, > 100 Ohm across +24 V/0 V, and rooftop LOUV1 damper springs smoothly to 85 deg open unpowered. | All 7 branch fuses match schedule, zero short-circuit, and LOUV1 opens freely without binding. |
 
-## 4. Step-by-Step Assembly Sequence (7 Stages)
+## 5. Step-by-Step Assembly Sequence (7 Stages)
 
 ### Stage 1 (`STG-D04-01`): Weighted Base Plinth, Lockable Casters & Rev C Under-Slat Glide Rails
 
@@ -97,7 +129,7 @@
 
 1. With AC cord unplugged, pass all 5 Pre-Power Safety Gates (PPG-D04-01 through PPG-D04-05) including manual LOUV1 spring fail-open release check.
 2. Energize via GFCI outlet only after qualified owner review; confirm 24.0 V on TB2, 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR portal breakbeam/PORT1 E-stop trips, and LOUV1 snaps to 85 deg open on AC plug pull.
-3. Review docs/D04_SHOP_CHECKLIST.md. CTP-06 is blocked with the kit cradle. The 72.0 kg target requires a separate fixture.
+3. Review docs/D04_SHOP_CHECKLIST.md and record unmanned CTP-01..CTP-06 measurements using the upgraded 75.0 kg kit ballast cradle (+3.0 kg margin on the 72.0 kg D04 target; hardware_status=unmeasured).
 
 ## Verification Command
 

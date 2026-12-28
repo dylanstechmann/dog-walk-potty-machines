@@ -15,24 +15,29 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 import math
+import os
 import re
 import shutil
 import struct
 import subprocess
 import sys
 import tempfile
-from collections import defaultdict
+from collections import OrderedDict, defaultdict
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 from dog_machines.bench_intake import BENCH_INTAKE_MACHINES, validate_tracked_intake_templates
-from dog_machines.cradle_fit import PAD_RADIUS_MM, PAD_X_MM, PAD_Y_MM, belt_preview
+from dog_machines.cradle_fit import PAD_RADIUS_MM, PAD_X_MM, PAD_Y_MM, belt_preview, part_vertices
 from dog_machines.gauge_approach import approach_report, gauge_geometry
 from dog_machines.guard_check import guard_report
 from dog_machines.ledger import (
+    first_json_mismatch,
+    humanize_criteria_text,
     loads_strict_json,
     repo_root_from_module,
     validate_all_profiles,
@@ -50,8 +55,15 @@ from dog_machines.schemas import (
     validate_status_boundary,
 )
 from dog_machines.slot_depth import slot_depth_report
-from dog_machines.zone_fit import fixture_fits_report, relief_grate_report, roller_apron_report
+from dog_machines.zone_fit import (
+    fixture_fits_report,
+    relief_grate_report,
+    roller_apron_report,
+    shroud_geometry,
+    zone_fit_input_paths,
+)
 from dog_machines.stl_to_glb import (
+    CHUNK_JSON,
     GLB_MAGIC,
     GLB_VERSION,
     PartSpec,
@@ -59,6 +71,11 @@ from dog_machines.stl_to_glb import (
     build_glb_from_parts,
     parse_binary_stl,
 )
+
+# Canonical relative artifact paths
+RIG_SCAD_REL = "cad/test_rig/ctp_test_rig.scad"
+RIG_GLB_REL = "godot/assets/models/ctp_test_rig.glb"
+RIG_PNG_REL = "renders/ctp_test_rig.png"
 
 # Analytical inner capacities matching cad/test_rig/ctp_test_rig.scad geometry
 FUNNEL_INNER_R1_MM = 12.0
@@ -290,7 +307,12 @@ def protocol_fixtures(mid: str, protocol: dict[str, Any]) -> dict[str, Any]:
     return {"rig_fixtures": names}
 
 
-_DECK_FIT_CACHE: dict[tuple[Any, ...], dict[str, dict[str, Any]]] = {}
+_DECK_FIT_CACHE: OrderedDict[tuple[Any, ...], str] = OrderedDict()
+_DECK_FIT_CACHE_MAX = 4
+
+
+def _digest_json(obj: Any) -> str:
+    return hashlib.sha256(json.dumps(obj, sort_keys=True).encode("utf-8")).hexdigest()
 
 
 def _deck_fit_cache_key(
@@ -301,46 +323,39 @@ def _deck_fit_cache_key(
     gauge_model: Path,
 ) -> tuple[Any, ...] | None:
     try:
-        gauge_res = gauge_model.resolve()
-        g_st = gauge_res.stat()
-        file_stats: list[tuple[str, str, int, int]] = []
+        root_res = root.resolve()
+        gauge_abs = os.path.abspath(gauge_model)
+        g_st = os.stat(gauge_abs)
+        file_stats: list[tuple[str, str, int, int, int, int]] = []
         for mid in BENCH_INTAKE_MACHINES:
-            for p in (
-                root / "godot" / "assets" / "models" / f"{mid}.glb",
-                root / "cad" / "dxf" / f"{mid}_plates.scad",
-                root / "machines" / mid / "dxf-pack.json",
-                root / "machines" / mid / "safety-wiring.json",
-            ):
-                rp = p.resolve()
-                st = rp.stat()
-                file_stats.append((mid, str(rp), st.st_mtime_ns, st.st_size))
+            for p in zone_fit_input_paths(root, mid, root_resolved=root_res):
+                p_abs = os.path.abspath(p)
+                st = os.stat(p_abs)
+                file_stats.append((mid, p_abs, st.st_dev, st.st_ino, st.st_mtime_ns, st.st_size))
     except OSError:
         return None
     return (
-        str(root.resolve()),
-        json.dumps(profiles, sort_keys=True),
-        json.dumps(templates, sort_keys=True),
+        str(root_res),
+        _digest_json(profiles),
+        _digest_json(templates),
         tuple(sorted((k, float(v)) for k, v in cradle_bounds.items())),
-        (str(gauge_res), g_st.st_mtime_ns, g_st.st_size),
+        (gauge_abs, g_st.st_dev, g_st.st_ino, g_st.st_mtime_ns, g_st.st_size),
         tuple(file_stats),
     )
 
 
-def _compute_deck_fit(
+def _compute_deck_fit_uncached(
     root: Path,
     profiles: dict[str, dict[str, Any]],
     templates: dict[str, dict[str, Any]],
     cradle_bounds: dict[str, float],
     gauge_model: Path,
 ) -> dict[str, dict[str, Any]]:
-    cache_key = _deck_fit_cache_key(root, profiles, templates, cradle_bounds, gauge_model)
-    if cache_key is not None and cache_key in _DECK_FIT_CACHE:
-        return copy.deepcopy(_DECK_FIT_CACHE[cache_key])
     cradle_len = float(cradle_bounds["size_x"])
     cradle_wid = float(cradle_bounds["size_y"])
     if (cradle_len, cradle_wid) != (2 * (PAD_X_MM + PAD_RADIUS_MM), 2 * (PAD_Y_MM + PAD_RADIUS_MM)):
         raise SchemaValidationError("Cradle bounds disagree with the four-pad footprint")
-    out = {}
+    out: dict[str, dict[str, Any]] = {}
     for mid in BENCH_INTAKE_MACHINES:
         env = profiles[mid]["canine_envelope"]
         deck_l = float(env["usable_deck_length_mm"])
@@ -360,6 +375,7 @@ def _compute_deck_fit(
         fits = fixture_fits_report(mid, root, model, gauge_model, deck_z)
         primary_tc = fits["timer_clamp"]["candidates"][0]
         stanchion = float(primary_tc["section_mm"][0])
+        shim_mm = float(primary_tc["shim_needed_mm"])
         tc_fits = (
             bool(primary_tc["fits_section"])
             and bool(primary_tc["fits_height"])
@@ -373,7 +389,9 @@ def _compute_deck_fit(
             "width_clearance_mm": round(w_clear, 1),
             "length_clearance_mm": round(l_clear, 1),
             "stanchion_size_mm": stanchion,
-            "uses_shim_mm": float(primary_tc["shim_needed_mm"]),
+            # Legacy pre-Wave-19 schema compatibility flag (kept alongside uses_shim_mm)
+            "uses_4mm_shim": abs(shim_mm - 4.0) < 0.05,
+            "uses_shim_mm": shim_mm,
             "timer_clamp_fit": tc_fits,
             "fit_pass": w_clear >= 50.0 and l_clear >= 200.0,
             "proof_target_kg": target,
@@ -389,8 +407,28 @@ def _compute_deck_fit(
         if mid == "d02":
             out[mid]["slot_depth"] = slot_depth_report(model, preview, screen)
             out[mid]["guard_check"] = guard_report(model, gauge_model, out[mid])
-    if cache_key is not None:
-        _DECK_FIT_CACHE[cache_key] = copy.deepcopy(out)
+    return out
+
+
+def _compute_deck_fit(
+    root: Path,
+    profiles: dict[str, dict[str, Any]],
+    templates: dict[str, dict[str, Any]],
+    cradle_bounds: dict[str, float],
+    gauge_model: Path,
+) -> dict[str, dict[str, Any]]:
+    cache_key = _deck_fit_cache_key(root, profiles, templates, cradle_bounds, gauge_model)
+    if cache_key is None:
+        return _compute_deck_fit_uncached(root, profiles, templates, cradle_bounds, gauge_model)
+    cached = _DECK_FIT_CACHE.get(cache_key)
+    if cached is not None:
+        _DECK_FIT_CACHE.move_to_end(cache_key)
+        return json.loads(cached)
+    out = _compute_deck_fit_uncached(root, profiles, templates, cradle_bounds, gauge_model)
+    serialized = json.dumps(out)
+    _DECK_FIT_CACHE[cache_key] = serialized
+    while len(_DECK_FIT_CACHE) > _DECK_FIT_CACHE_MAX:
+        _DECK_FIT_CACHE.popitem(last=False)
     return out
 
 
@@ -561,7 +599,7 @@ def compile_ctp_test_rig(
     }
 
     if output_dir is None:
-        validate_test_rig_summary(summary, root)
+        validate_test_rig_summary(summary, root, profiles=profiles, templates=templates)
         write_json_clean(root / "machines" / "ctp-test-rig-summary.json", summary)
         md_text = render_test_rig_markdown(summary)
         (root / "docs" / "CTP_BENCH_TEST_RIG.md").write_text(md_text, encoding="utf-8")
@@ -569,7 +607,71 @@ def compile_ctp_test_rig(
     return summary
 
 
-def validate_test_rig_summary(payload: dict[str, Any], repo_root: Path | None = None) -> dict[str, Any]:
+@lru_cache(maxsize=8)
+def _inspect_rig_glb_cached(
+    abs_path: str, dev: int, ino: int, mtime_ns: int, size: int
+) -> tuple[tuple[tuple[str, int, tuple[float, float, float, float, float, float]], ...], int, dict[str, float]]:
+    """Parse and verify ctp_test_rig.glb once per file stat signature, returning part tris, AABBs, and shroud aperture."""
+    _ = (dev, ino, mtime_ns, size)
+    glb_path = Path(abs_path)
+    glb_bytes = glb_path.read_bytes()
+    if len(glb_bytes) < 28:
+        raise SchemaValidationError(f"{glb_path}: truncated GLB")
+    magic, version, total_len = struct.unpack_from("<III", glb_bytes, 0)
+    if magic != GLB_MAGIC or version != GLB_VERSION or total_len != len(glb_bytes):
+        raise SchemaValidationError(f"{glb_path}: invalid GLB header or length")
+    json_len, chunk_type = struct.unpack_from("<II", glb_bytes, 12)
+    if chunk_type != CHUNK_JSON or 20 + json_len > len(glb_bytes):
+        raise SchemaValidationError(f"{glb_path}: invalid or truncated GLB JSON chunk")
+
+    def _reject_glb_constant(val: str) -> Any:
+        raise SchemaValidationError(f"{glb_path}: non-standard GLB JSON constant {val!r}")
+
+    try:
+        raw_json = glb_bytes[20 : 20 + json_len].decode("utf-8")
+        gltf = json.loads(raw_json, parse_constant=_reject_glb_constant)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise SchemaValidationError(f"{glb_path}: corrupt GLB JSON chunk: {exc}") from exc
+    if not isinstance(gltf, dict):
+        raise SchemaValidationError(f"{glb_path}: GLB JSON root must be an object")
+    if re.search(r"-0\.0(?![0-9])", raw_json):
+        raise SchemaValidationError(f"{glb_path}: contains non-canonical -0.0 float token")
+    try:
+        nodes = gltf["nodes"]
+        meshes = gltf["meshes"]
+        accessors = gltf["accessors"]
+        node_names = tuple(n["name"] for n in nodes[1:])
+        if node_names != RIG_PART_NAMES or len(meshes) != len(RIG_PART_NAMES):
+            raise SchemaValidationError(
+                f"{glb_path}: GLB node names {node_names!r} != {RIG_PART_NAMES!r}"
+            )
+        part_stats: list[tuple[str, int, tuple[float, float, float, float, float, float]]] = []
+        glb_tris = 0
+        for pname, node in zip(RIG_PART_NAMES, nodes[1:]):
+            mesh_obj = meshes[node["mesh"]]
+            prims = mesh_obj["primitives"]
+            if not isinstance(prims, list) or len(prims) != 1:
+                raise SchemaValidationError(
+                    f"{glb_path}: fixture {pname!r} must have exactly 1 primitive"
+                )
+            acc = accessors[prims[0]["attributes"]["POSITION"]]
+            part_tris = require_strict_int(acc["count"], f"{glb_path}.{pname}.count") // 3
+            glb_tris += part_tris
+            pts = list(part_vertices(glb_path, pname))
+            xs, ys, zs = zip(*pts)
+            part_stats.append((pname, part_tris, (min(xs), max(xs), min(ys), max(ys), min(zs), max(zs))))
+    except (AttributeError, KeyError, IndexError, TypeError) as exc:
+        raise SchemaValidationError(f"{glb_path}: malformed GLB structure ({exc})") from exc
+    return tuple(part_stats), glb_tris, shroud_geometry(glb_path)
+
+
+def validate_test_rig_summary(
+    payload: dict[str, Any],
+    repo_root: Path | None = None,
+    *,
+    profiles: dict[str, dict[str, Any]] | None = None,
+    templates: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     src = "machines/ctp-test-rig-summary.json"
     if payload.get("schema") != CTP_TEST_RIG_SCHEMA:
         raise SchemaValidationError(f"{src}: unexpected schema {payload.get('schema')!r}")
@@ -587,6 +689,12 @@ def validate_test_rig_summary(payload: dict[str, Any], repo_root: Path | None = 
     cad = payload.get("rig_cad_summary")
     if not isinstance(cad, dict):
         raise SchemaValidationError(f"{src}: rig_cad_summary must be an object")
+    if cad.get("scad_source") != RIG_SCAD_REL:
+        raise SchemaValidationError(f"{src}: scad_source must be {RIG_SCAD_REL!r}")
+    if cad.get("model_glb") != RIG_GLB_REL:
+        raise SchemaValidationError(f"{src}: model_glb must be {RIG_GLB_REL!r}")
+    if cad.get("render_png") != RIG_PNG_REL:
+        raise SchemaValidationError(f"{src}: render_png must be {RIG_PNG_REL!r}")
     if require_strict_int(cad.get("fixture_count"), f"{src}.fixture_count") != len(RIG_PART_NAMES):
         raise SchemaValidationError(f"{src}: fixture_count mismatch")
     if require_strict_int(cad.get("interference_count"), f"{src}.interference_count") != 0:
@@ -594,10 +702,15 @@ def validate_test_rig_summary(payload: dict[str, Any], repo_root: Path | None = 
     if require_strict_int(cad.get("floor_clip_count"), f"{src}.floor_clip_count") != 0:
         raise SchemaValidationError(f"{src}: floor_clip_count must be 0")
     total_tris = require_strict_int(cad.get("total_triangles"), f"{src}.total_triangles")
-    if require_finite_num(cad.get("funnel_capacity_ml"), f"{src}.funnel_capacity_ml") < 500.0:
-        raise SchemaValidationError(f"{src}: funnel_capacity_ml must be >= 500 mL")
-    if require_finite_num(cad.get("shroud_inner_opening_mm"), f"{src}.shroud_inner_opening_mm") < 224.0:
-        raise SchemaValidationError(f"{src}: shroud_inner_opening_mm must clear D04 Ø224 mm port")
+    expected_kit_mass = round(sum(s.est_mass_kg for s in RIG_FIXTURE_SPECS), 2)
+    if require_finite_num(cad.get("portable_kit_mass_kg"), f"{src}.portable_kit_mass_kg") != expected_kit_mass:
+        raise SchemaValidationError(f"{src}: portable_kit_mass_kg != {expected_kit_mass}")
+    expected_funnel_ml = _funnel_capacity_ml()
+    if require_finite_num(cad.get("funnel_capacity_ml"), f"{src}.funnel_capacity_ml") != expected_funnel_ml:
+        raise SchemaValidationError(f"{src}: funnel_capacity_ml != {expected_funnel_ml}")
+    shroud_open = require_finite_num(cad.get("shroud_inner_opening_mm"), f"{src}.shroud_inner_opening_mm")
+    if shroud_open != SHROUD_INNER_OPENING_MM or shroud_open < 224.0:
+        raise SchemaValidationError(f"{src}: shroud_inner_opening_mm must equal {SHROUD_INNER_OPENING_MM} mm")
 
     fixtures = payload.get("fixtures", [])
     if not isinstance(fixtures, list):
@@ -656,50 +769,60 @@ def validate_test_rig_summary(payload: dict[str, Any], repo_root: Path | None = 
         raise SchemaValidationError(f"{src}: blade footprints differ from gauge specification")
     if require_finite_num(cad.get("max_ballast_proof_mass_kg"), src) != MAX_PROOF_BALLAST_KG:
         raise SchemaValidationError(f"{src}: cradle limit differs from fixture specification")
+
     root = repo_root or repo_root_from_module()
-    templates = validate_tracked_intake_templates(root)
+    if repo_root is not None:
+        scad_path = repo_root / RIG_SCAD_REL
+        if not scad_path.exists():
+            raise SchemaValidationError(f"{src}: missing scad_source {scad_path}")
+
+        glb_path = repo_root / RIG_GLB_REL
+        if not glb_path.exists():
+            raise SchemaValidationError(f"{src}: missing tracked GLB {glb_path}")
+        glb_abs = os.path.abspath(glb_path)
+        g_st = os.stat(glb_abs)
+        part_stats, glb_tris, glb_shroud = _inspect_rig_glb_cached(
+            glb_abs, g_st.st_dev, g_st.st_ino, g_st.st_mtime_ns, g_st.st_size
+        )
+        for f_rec, (pname, part_tris, actual_b) in zip(fixtures, part_stats):
+            if part_tris != int(f_rec["triangle_count"]):
+                raise SchemaValidationError(
+                    f"{glb_path}: fixture {pname!r} GLB triangles ({part_tris}) != summary ({f_rec['triangle_count']})"
+                )
+            b_exp = bounds_by_name[pname]
+            exp_b = (b_exp["min_x"], b_exp["max_x"], b_exp["min_y"], b_exp["max_y"], b_exp["min_z"], b_exp["max_z"])
+            if any(abs(a - e) > 0.05 for a, e in zip(actual_b, exp_b)):
+                raise SchemaValidationError(
+                    f"{glb_path}: fixture {pname!r} AABB {actual_b} disagrees with summary {exp_b}"
+                )
+        if glb_tris != total_tris:
+            raise SchemaValidationError(f"{glb_path}: GLB triangles ({glb_tris}) != summary ({total_tris})")
+        if shroud_open != glb_shroud["aperture_x_mm"] or shroud_open != glb_shroud["aperture_y_mm"]:
+            raise SchemaValidationError(
+                f"{src}: shroud_inner_opening_mm ({shroud_open}) != GLB aperture "
+                f"({glb_shroud['aperture_x_mm']} × {glb_shroud['aperture_y_mm']})"
+            )
+
+    loaded_templates = templates if templates is not None else validate_tracked_intake_templates(root)
+    loaded_profiles = profiles if profiles is not None else validate_all_profiles(root)
     expected_fit = _compute_deck_fit(
-        root, validate_all_profiles(root), templates, bounds_by_name["occupancy_dummy_ballast_cradle"],
-        root / "godot" / "assets" / "models" / "ctp_test_rig.glb",
+        root, loaded_profiles, loaded_templates, bounds_by_name["occupancy_dummy_ballast_cradle"],
+        root / RIG_GLB_REL,
     )
     if not all(fit["fit_pass"] for fit in expected_fit.values()):
         raise SchemaValidationError(f"{src}: cradle footprint violates profile clearances")
     for name, expected in (
         ("deck_fit_verification", expected_fit),
-        ("ctp_protocol_matrix", _build_ctp_matrix(templates)),
+        ("ctp_protocol_matrix", _build_ctp_matrix(loaded_templates)),
     ):
         # JSON comparison distinguishes false/true from numeric 0/1.
-        if json.dumps(payload.get(name), sort_keys=True) != json.dumps(expected, sort_keys=True):
-            raise SchemaValidationError(f"{src}: {name} drifted from profiles, meshes or intake templates")
-
-    if repo_root is not None:
-        scad_path = repo_root / str(cad.get("scad_source", ""))
-        if not scad_path.exists():
-            raise SchemaValidationError(f"{src}: missing scad_source {scad_path}")
-
-        glb_path = repo_root / str(cad.get("model_glb", ""))
-        if not glb_path.exists():
-            raise SchemaValidationError(f"{src}: missing tracked GLB {glb_path}")
-        glb_bytes = glb_path.read_bytes()
-        if len(glb_bytes) < 28:
-            raise SchemaValidationError(f"{glb_path}: truncated GLB")
-        magic, version, _total_len = struct.unpack_from("<III", glb_bytes, 0)
-        if magic != GLB_MAGIC or version != GLB_VERSION:
-            raise SchemaValidationError(f"{glb_path}: invalid GLB header")
-        json_len, _ = struct.unpack_from("<II", glb_bytes, 12)
-        raw_json = glb_bytes[20 : 20 + json_len].decode("utf-8")
-        if re.search(r"-0\.0(?![0-9])", raw_json):
-            raise SchemaValidationError(f"{glb_path}: contains non-canonical -0.0 float token")
-        gltf = json.loads(raw_json)
-        node_names = tuple(n.get("name") for n in gltf.get("nodes", [])[1:])
-        if node_names != RIG_PART_NAMES:
-            raise SchemaValidationError(f"{glb_path}: GLB node names {node_names!r} != {RIG_PART_NAMES!r}")
-        glb_tris = sum(
-            gltf["accessors"][m["primitives"][0]["attributes"]["POSITION"]]["count"] // 3
-            for m in gltf.get("meshes", [])
-        )
-        if glb_tris != total_tris:
-            raise SchemaValidationError(f"{glb_path}: GLB triangles ({glb_tris}) != summary ({total_tris})")
+        actual_val = payload.get(name)
+        if json.dumps(actual_val, sort_keys=True) != json.dumps(expected, sort_keys=True):
+            detail = first_json_mismatch(actual_val, expected, name)
+            raise SchemaValidationError(
+                f"{src}: {name} drifted from profiles, meshes, compiled DXFs or intake templates "
+                f"({detail}); run `PYTHONPATH=src python3 -m dog_machines.test_rig --build`"
+            )
 
     return payload
 
@@ -1040,18 +1163,24 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
     any_apron_admit = any(
         df["roller_aprons"][e]["admits_12mm_probe"] for df in fits.values() for e in ("rear", "front")
     )
+    all_ends = [df["roller_aprons"][e] for df in fits.values() for e in ("rear", "front")]
+    probe_d = float(next(iter(fits.values()))["roller_aprons"]["probe_diameter_mm"])
     if any_apron_overlap or any_slat_jam or any_apron_admit:
         apron_note = (
             "One or more residential deck ends still report roller-apron overlap, moving-slat corner interference, "
-            "or open Ø12 mm probe admission. Physical roller-apron probe rejection remains unmeasured."
+            f"or open Ø{probe_d:.1f} mm probe admission. Physical roller-apron probe rejection remains unmeasured."
         )
     else:
+        min_roller_clr = min(float(e["roller_to_obstacle_gap_mm"]) for e in all_ends)
+        min_corner_clr = min(float(e["slat_corner_clearance_mm"]) for e in all_ends)
+        min_entry = min(float(e["slat_to_obstacle_gap_mm"]) for e in all_ends)
+        max_entry = max(float(e["slat_to_obstacle_gap_mm"]) for e in all_ends)
         apron_note = (
-            "All 10 residential deck ends (D01–D05 rear and front, including D02's remediated front apron, "
-            "D03's fold-safe two-part rear cowl, and D05's added front apron hood) now report **0.0 mm** solid "
-            "roller overlap, positive bare-roller clearance (`>= +12.50 mm`), positive moving rigid-slat corner "
-            "clearance (`>= +1.71 mm` outside `R_corner = hypot(r + slat_t/2, slat_w/2)`), and above-slat anti-pinch "
-            "entry openings (`4.70`–`6.50 mm < 12.0 mm`) blocking the `Ø12.0 mm` probe rod in static CAD. "
+            f"All {len(all_ends)} residential deck ends (D01–D05 rear and front) report **0.0 mm** solid "
+            f"roller overlap, positive bare-roller clearance (`>= {min_roller_clr:+.2f} mm`), positive moving rigid-slat "
+            f"corner clearance (`>= {min_corner_clr:+.2f} mm` outside `R_corner = hypot(r + slat_t/2, slat_w/2)`), "
+            f"and above-slat anti-pinch entry openings (`{min_entry:.2f}`–`{max_entry:.2f} mm < {probe_d:.1f} mm`) "
+            f"blocking the `Ø{probe_d:.1f} mm` probe rod in static CAD. "
             "Physical roller-apron probe rejection remains unmeasured."
         )
     lines.extend([
@@ -1067,6 +1196,7 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
         "| Machine | 3D slot (X × Y mm) | DXF nominal (X × Y mm) | Δ width / span | Drum core clearance | Drum flange clearance | Plenum overlap |",
         "|---|---:|---:|---:|---:|---:|---:|",
     ])
+    present_grates = [df["relief_grate"] for df in fits.values() if df["relief_grate"]["present"]]
     for mid, df in fits.items():
         gr = df["relief_grate"]
         if not gr["present"]:
@@ -1078,19 +1208,49 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
             f"{gr['width_delta_vs_dxf_mm']:+.3f} / {gr['span_delta_vs_dxf_mm']:+.0f} mm | "
             f"{gr['clearance_to_drum_core_mm']:.3f} mm | {gr['clearance_to_drum_flange_mm']:.3f} mm | {ov} |"
         )
+    total_grate_slots = sum(int(gr["slot_count"]) for gr in present_grates)
+    def _grate_dxf_match(gr: dict[str, Any]) -> bool:
+        if "dxf_match" in gr:
+            return bool(gr["dxf_match"])
+        dt = float(
+            gr.get(
+                "thickness_delta_vs_dxf_mm",
+                float(gr["grate_thickness_mm"]) - float(gr["dxf_thickness_mm"]),
+            )
+        )
+        return (
+            gr["slot_count"] == gr["dxf_slot_count"]
+            and abs(float(gr["width_delta_vs_dxf_mm"])) < 1e-6
+            and abs(float(gr["span_delta_vs_dxf_mm"])) < 1e-6
+            and abs(dt) < 1e-6
+            and float(gr["plenum_overlap_x_mm"]) == 0.0
+        )
+
+    grates_match_dxf = all(_grate_dxf_match(gr) for gr in present_grates)
+    grate_thick = float(present_grates[0]["dxf_thickness_mm"])
+    grate_parity_note = (
+        f"All {len(present_grates)} 3D relief grates match their {grate_thick:.1f} mm 304 stainless DXF plates "
+        "with `0.000 mm` slot width, span, and thickness deltas and `0.0 mm` carbon-plenum overlap."
+        if grates_match_dxf
+        else "One or more 3D relief grates differ from their nominal DXF plate geometry or overlap the rear plenum."
+    )
+    tc_geom = fits["d05"]["fixture_fits"]["timer_clamp"]["fixture_geometry"]
+    pa_geom = fits["d05"]["fixture_fits"]["pedal_adapter"]["fixture_geometry"]
+    sh_geom = fits["d05"]["fixture_fits"]["plenum_shroud"]["fixture_geometry"]
     lines.extend([
         "",
-        "All 24 modeled relief-grate slots across D01, D03, D04, and D05 admit both the 4.0 mm no-go blade "
-        "and the Ø12.0 mm probe rod by design (waste-drop zone separate from the walking slat deck). "
-        "All four 3D relief grates now match their 3.0 mm 304 stainless DXF plates with `0.000 mm` slot width, "
-        "span, and thickness deltas and `0.0 mm` carbon-plenum overlap.",
+        f"All {total_grate_slots} modeled relief-grate slots across D01, D03, D04, and D05 admit both the 4.0 mm no-go blade "
+        f"and the Ø{probe_d:.1f} mm probe rod by design (waste-drop zone separate from the walking slat deck). "
+        f"{grate_parity_note}",
         "",
         "### Remaining CTP fixture fits (timer clamp, pedal adapter & plenum shroud)",
         "",
         "Select **Timer clamp**, **Pedal adapter**, or **Tracer shroud** (or **CTP-05**) on any residential "
         "deck in Godot to view the 2D fixture-fit cross-section derived from `ctp_test_rig.glb` and the host GLB.",
         "",
-        "| Machine | `sto_drop_timer_mount` (40 mm C-jaw / 76 mm tall / 40 mm open throat) | `pedal_abuse_load_adapter` (44 mm open-front cradle / 8 mm walls) | `smoke_tracer_plenum_shroud` (236 mm aperture / 260 mm flange) |",
+        f"| Machine | `sto_drop_timer_mount` ({tc_geom['jaw_width_mm']:.0f} mm C-jaw / {tc_geom['collar_height_mm']:.0f} mm tall / {tc_geom['throat_width_mm']:.0f} mm open throat) | "
+        f"`pedal_abuse_load_adapter` ({pa_geom['saddle_width_mm']:.0f} mm open-front cradle / {pa_geom['wall_thickness_mm']:.0f} mm walls) | "
+        f"`smoke_tracer_plenum_shroud` ({sh_geom['aperture_x_mm']:.0f} mm aperture / {sh_geom['outer_x_mm']:.0f} mm flange) |",
         "|---|---|---|---|",
     ])
     for mid, df in fits.items():
@@ -1123,7 +1283,8 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
             fx = ", ".join(titles[x] for x in assignment["rig_fixtures"])
             if "fixture_blocker" in assignment:
                 fx += f" **{assignment['fixture_blocker']}**"
-            lines.append(f"| {row['test_id']} | {fx.strip()} | {row[mid + '_criteria']} |")
+            crit = humanize_criteria_text(str(row[mid + "_criteria"]))
+            lines.append(f"| {row['test_id']} | {fx.strip()} | {crit} |")
 
     lines.extend(
         [
@@ -1146,13 +1307,18 @@ def render_test_rig_markdown(summary: dict[str, Any]) -> str:
     return out
 
 
-def validate_ctp_test_rig(repo_root: Path | None = None) -> dict[str, Any]:
+def validate_ctp_test_rig(
+    repo_root: Path | None = None,
+    *,
+    profiles: dict[str, dict[str, Any]] | None = None,
+    templates: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     root = repo_root or repo_root_from_module()
     json_path = root / "machines" / "ctp-test-rig-summary.json"
     if not json_path.exists():
         raise SchemaValidationError(f"Missing {json_path}")
     actual = loads_strict_json(json_path)
-    validate_test_rig_summary(actual, root)
+    validate_test_rig_summary(actual, root, profiles=profiles, templates=templates)
 
     md_path = root / "docs" / "CTP_BENCH_TEST_RIG.md"
     expected_md = render_test_rig_markdown(actual)

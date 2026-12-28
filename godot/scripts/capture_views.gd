@@ -1,6 +1,6 @@
 extends SceneTree
 ## Graphical smoke test & showcase screenshot capture script for Godot 4.7.2 (xvfb-run + opengl3).
-## Saves 27 showcase screenshots into ../renders/:
+## Saves 31 showcase screenshots into ../renders/:
 ## 1. godot_showroom.png        — 6-Machine Interactive Showroom with articulated dogs
 ## 2. godot_d02_walk.png        — D02 Flagship active walk + articulated dog + cyan airflow + sparklines
 ## 3. godot_d02_exploded.png    — D02 Exploded + X-Ray cutaway + warm-rinse spray droplets
@@ -29,7 +29,7 @@ extends SceneTree
 ## 25. godot_d02_guard_post.png — integral rod overlaps guard and post
 ## 26. godot_d02_guard_flip.png — same opening with the gauge reversed
 ## 27. godot_d02_guard_edge.png — reversed rod beyond the guard end
-## 28. godot_d02_ctp_apron.png — D02 remediated front roller apron hood (0.0 mm overlap, 8.0 mm top gap blocking Ø12 mm probe)
+## 28. godot_d02_ctp_apron.png — D02 remediated front roller apron hood (0.0 mm overlap, 5.50 mm entry gap, +2.08 mm slat-corner clearance blocking Ø12 mm probe)
 ## 29. godot_d01_ctp_grate.png — D01 stationary rear relief grate (1:1 3D-vs-DXF match, 0.0 mm plenum overlap)
 ## 30. godot_d05_ctp_fixtures.png — D05 slim 44 mm open-front pedal adapter clearing -Y birch cheek & crank arm
 ## 31. godot_d03_hil_events.png — HIL-10 D03 residential event jump (Fold halfway · 4.2 s) & step-hold waveform

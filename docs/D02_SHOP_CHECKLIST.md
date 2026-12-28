@@ -76,7 +76,7 @@
 
 ### [ ] CTP-06: Tip/Slide & Anchor Structural Load Proof
 
-- **Target Criteria:** Static 1.5x max dog load (67.5 kg) with < 3 deg tilt (antislip_leveling_feet_and_rear_wall_antitip_brackets)
+- **Target Criteria:** Static 1.5x max dog load (67.5 kg) with < 3 deg tilt (antislip leveling feet and rear wall antitip brackets)
 - **Verified Components:** `SPR_BRK`
 - **OpenSCAD Bench Rig Fixtures:** `occupancy_dummy_ballast_cradle`
 - **Calibrated Instruments:** Calibrated 67.5 kg deadweights (1.5x max dog mass), digital inclinometer (+/- 0.1 deg), 150 N push-pull force gauge, straightedge

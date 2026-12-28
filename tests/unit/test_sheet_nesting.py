@@ -114,7 +114,8 @@ class TestSheetNesting(unittest.TestCase):
         self.assertEqual(d05["total_sheet_count"], 6)
 
         md_txt = (REPO_ROOT / "docs" / "D02_D05_STOCK_NESTING.md").read_text(encoding="utf-8")
-        self.assertIn("6.8 mm", md_txt)
+        self.assertIn("2 × 1136 + 6.35 = 2278.35", md_txt)
+        self.assertEqual(d02["total_sheet_count"], 6)
         self.assertIn("D01", md_txt)
         self.assertIn("D03", md_txt)
         self.assertIn("D04", md_txt)
