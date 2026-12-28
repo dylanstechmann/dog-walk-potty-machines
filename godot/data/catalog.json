@@ -209,6 +209,7 @@
         "wash_and_dry_w": 155.0,
         "hardware_status": "unmeasured"
       },
+      "restart_dwell_s": 1.0,
       "part_inspector": {
         "frame": {
           "part_name": "frame",
@@ -958,6 +959,7 @@
         "wash_and_dry_w": 191.0,
         "hardware_status": "unmeasured"
       },
+      "restart_dwell_s": 1.0,
       "part_inspector": {
         "frame": {
           "part_name": "frame",
@@ -1723,6 +1725,7 @@
         "wash_and_dry_w": 115.0,
         "hardware_status": "unmeasured"
       },
+      "restart_dwell_s": 1.0,
       "part_inspector": {
         "frame": {
           "part_name": "frame",
@@ -2474,6 +2477,7 @@
         "wash_and_dry_w": 171.0,
         "hardware_status": "unmeasured"
       },
+      "restart_dwell_s": 1.0,
       "part_inspector": {
         "frame": {
           "part_name": "frame",
@@ -3213,6 +3217,7 @@
         "wash_and_dry_w": 0.0,
         "hardware_status": "unmeasured"
       },
+      "restart_dwell_s": 0.0,
       "part_inspector": {
         "frame": {
           "part_name": "frame",
@@ -3931,6 +3936,7 @@
         "wash_and_dry_w": 780.0,
         "hardware_status": "unmeasured"
       },
+      "restart_dwell_s": 0.0,
       "part_inspector": {
         "frame": {
           "part_name": "frame",
@@ -8879,6 +8885,18 @@
                   6.0
                 ],
                 "unit": "kg"
+              },
+              {
+                "metric_id": "restart_dwell_ms",
+                "kind": "min",
+                "limit": 1000.0,
+                "unit": "ms"
+              },
+              {
+                "metric_id": "rocking_ballast_rail_zero",
+                "kind": "bool_true",
+                "limit": true,
+                "unit": "bool"
               }
             ]
           },
@@ -8908,6 +8926,18 @@
                   6.0
                 ],
                 "unit": "kg"
+              },
+              {
+                "metric_id": "restart_dwell_ms",
+                "kind": "min",
+                "limit": 1000.0,
+                "unit": "ms"
+              },
+              {
+                "metric_id": "rocking_ballast_rail_zero",
+                "kind": "bool_true",
+                "limit": true,
+                "unit": "bool"
               }
             ]
           },
@@ -8937,6 +8967,18 @@
                   6.0
                 ],
                 "unit": "kg"
+              },
+              {
+                "metric_id": "restart_dwell_ms",
+                "kind": "min",
+                "limit": 1000.0,
+                "unit": "ms"
+              },
+              {
+                "metric_id": "rocking_ballast_rail_zero",
+                "kind": "bool_true",
+                "limit": true,
+                "unit": "bool"
               }
             ]
           },
@@ -8966,6 +9008,18 @@
                   6.0
                 ],
                 "unit": "kg"
+              },
+              {
+                "metric_id": "restart_dwell_ms",
+                "kind": "min",
+                "limit": 1000.0,
+                "unit": "ms"
+              },
+              {
+                "metric_id": "rocking_ballast_rail_zero",
+                "kind": "bool_true",
+                "limit": true,
+                "unit": "bool"
               }
             ]
           },
@@ -8999,10 +9053,10 @@
             ]
           }
         },
-        "d01_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash",
-        "d02_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash",
-        "d03_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash",
-        "d04_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash",
+        "d01_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until the pad has been clear for >= 1000 ms",
+        "d02_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until the pad has been clear for >= 1000 ms",
+        "d03_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until the pad has been clear for >= 1000 ms",
+        "d04_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until the pad has been clear for >= 1000 ms",
         "d05_criteria": "Pedal resists 150 N foot force without rotating drum under 5 kg dummy deck load"
       },
       {

@@ -7,7 +7,7 @@ D02,cnc_dxf_plate,d02_carbon_baffle_plate,Rear carbon filter baffle with Ø188 m
 D02,cnc_dxf_plate,d02_splash_guard_panel,Stepped 1136 mm-wide (706 mm rear / 430 mm front) x 600 mm-tall polycarbonate splash guard matching 3D d02_safety_guard,polycarbonate_6mm,6.0,2,true,fabrication/d02/d02_splash_guard_panel.dxf,unmeasured
 D02,cots_fastener,COTS-D02-01,M6x20 A4 stainless button-head screws + flanged locknuts (side skirts & stanchions),cots_unmodeled,,64,false,sub-bom.json,unmeasured
 D02,cots_fastener,COTS-D02-02,6204-2RS waterproof stainless ball bearings (perforated belt drum rollers),cots_unmodeled,,4,false,sub-bom.json,unmeasured
-D02,cots_fastener,COTS-D02-03,Dual-channel PNOZ-class force-guided safety relay + 4x NC deck load-cell interlocks,cots_unmodeled,,1,false,sub-bom.json,unmeasured
+D02,cots_fastener,COTS-D02-03,Dual-channel PNOZ-class force-guided safety relay with >= 1000 ms start delay + 4x NC deck load-cell interlocks,cots_unmodeled,,1,false,sub-bom.json,unmeasured
 D02,cots_fastener,COTS-D02-04,40 C series mechanical bimetallic snap-action thermal cutoff fuse (warm rinse heater),cots_unmodeled,,1,false,sub-bom.json,unmeasured
 D02,cots_fastener,COTS-D02-05,ASTM-F2057 rear wall anti-tip stainless brackets + M8 masonry/stud lag anchors,cots_unmodeled,,2,false,sub-bom.json,unmeasured
 D02,cots_fastener,COTS-D02-06,Silicone O-ring & lip seals (wash manifold quick-disconnects & sump drawer perimeter),cots_unmodeled,,6,false,sub-bom.json,unmeasured

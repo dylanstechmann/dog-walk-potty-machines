@@ -42,6 +42,10 @@ var fan_cfm_active: float = 45.0
 var interlock_blocked: bool = false
 var interlock_reason: String = ""
 var passive_notice: String = ""
+## KSAFE1 re-closes after its inputs have been clear this long (0 = no modeled hold).
+var restart_dwell_s: float = 0.0
+var restart_held: bool = false
+var _relay_clear_s: float = 0.0
 var odor_index_ppm: float = 1.2
 var power_draw_w: float = 0.0
 var psu_rated_w: float = 288.0
@@ -71,6 +75,8 @@ func configure_machine(data: Dictionary) -> void:
 	interlock_reason = ""
 	var pwr: Dictionary = data.get("power_profile_w", {})
 	psu_rated_w = float(pwr.get("psu_rated_w", 0.0 if not bool(data.get("electronics_required", true)) else 288.0))
+	restart_dwell_s = float(data.get("restart_dwell_s", 0.0))
+	_relay_clear_s = 0.0
 	odor_history.clear()
 	power_history.clear()
 	interlock_history.clear()
@@ -150,6 +156,7 @@ func _recompute_outputs(dt: float) -> void:
 
 	interlock_blocked = false
 	interlock_reason = ""
+	restart_held = false
 	passive_notice = ""
 	wash_active = false
 	scraper_active = false
@@ -165,6 +172,14 @@ func _recompute_outputs(dt: float) -> void:
 
 	if power_lost and not needs_power:
 		passive_notice = "0 W PASSIVE UNIT: Unaffected by mains power loss"
+
+	# Any open input restarts the hold. The dog only leaves the pad after POTTY_PAUSE.
+	var pad_loaded: bool = occupied_override or phase not in ["WASTE_CAPTURE", "WASH_AND_DRY", "ODOR_PURGE"]
+	if pad_loaded or paw_tripped or power_lost or deck_stowed:
+		_relay_clear_s = 0.0
+	else:
+		_relay_clear_s += dt
+	var relay_open: bool = _relay_clear_s < restart_dwell_s
 
 	fan_running = has_fan and (not power_lost) and (not fan_fault)
 	fan_cfm_active = rated_cfm if fan_running else 0.0
@@ -209,9 +224,8 @@ func _recompute_outputs(dt: float) -> void:
 			_update_odor(dt, seal_leak, unsealed_leak, purge_rate * 0.55, true)
 		"WASTE_CAPTURE":
 			dog_present = occupied_override
-			if dog_present:
-				interlock_blocked = true
-				interlock_reason = "OCCUPANCY INTERLOCK: Dog on deck — rotary gate & scraper locked"
+			if dog_present or relay_open:
+				_block_actuators("OCCUPANCY INTERLOCK: Dog on deck — rotary gate & scraper locked")
 				_update_odor(dt, seal_leak, unsealed_leak * 0.7, purge_rate * 0.5, true)
 			else:
 				gate_open = true
@@ -220,9 +234,8 @@ func _recompute_outputs(dt: float) -> void:
 				_update_odor(dt, seal_leak, unsealed_leak * 0.45, purge_rate * 0.9, true)
 		"WASH_AND_DRY":
 			dog_present = occupied_override
-			if dog_present:
-				interlock_blocked = true
-				interlock_reason = "OCCUPANCY INTERLOCK: Dog on deck — rinse manifold & belt wash blocked"
+			if dog_present or relay_open:
+				_block_actuators("OCCUPANCY INTERLOCK: Dog on deck — rinse manifold & belt wash blocked")
 				_update_odor(dt, seal_leak, unsealed_leak * 0.3, purge_rate * 0.6, false)
 			else:
 				wash_active = true
@@ -238,6 +251,14 @@ func _recompute_outputs(dt: float) -> void:
 			belt_speed_mps = 0.0
 
 	_update_power()
+
+
+func _block_actuators(occupied_reason: String) -> void:
+	interlock_blocked = true
+	restart_held = not dog_present
+	interlock_reason = occupied_reason
+	if restart_held:
+		interlock_reason = "RESTART HOLD: KSAFE1 re-closes after %.0f s with the deck clear" % restart_dwell_s
 
 
 func _update_power() -> void:

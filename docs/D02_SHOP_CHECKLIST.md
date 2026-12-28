@@ -13,7 +13,7 @@
 
 ### [ ] CTP-01: Occupancy Interlock Zero-Motion Proof
 
-- **Target Criteria:** Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash
+- **Target Criteria:** Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until the pad has been clear for >= 1000 ms
 - **Verified Components:** `OCC1`, `KSAFE1`
 - **OpenSCAD Bench Rig Fixtures:** `occupancy_dummy_ballast_cradle`, `sto_drop_timer_mount`
 - **Calibrated Instruments:** 2-channel digital storage oscilloscope or optical drop timer (<= 1 ms res), True-RMS multimeter, calibrated 5.0 kg deadweight
@@ -23,6 +23,8 @@
 | `[ ]` | `sto_drop_time_ms` (Hardware STO relay drop time (OCC1 -> KSAFE1)) | `max` `25.0` | `ms` | `________` | `[ ] P / [ ] F` |
 | `[ ]` | `dom_act_residual_v` (Residual DOM-ACT rail voltage under forced MCU wash command) | `max` `0.5` | `V` | `________` | `[ ] P / [ ] F` |
 | `[ ]` | `ballast_mass_kg` (4-paw dummy occupancy trip ballast applied) | `range` `[5.0, 6.0]` | `kg` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `restart_dwell_ms` (DOM-ACT rail off-time after the ballast lifts clear, MCU wash command held on) | `min` `1000.0` | `ms` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `rocking_ballast_rail_zero` (DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
 
 ### [ ] CTP-02: Paw/Tail Pinch & Slat-Gap Gauge Proof
 

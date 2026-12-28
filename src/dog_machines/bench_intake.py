@@ -26,7 +26,7 @@ from dog_machines.ledger import (
     validate_no_host_paths,
     write_json_clean,
 )
-from dog_machines.safety_wiring import validate_all_safety_wiring
+from dog_machines.safety_wiring import RESTART_DWELL_MS, validate_all_safety_wiring
 from dog_machines.schemas import (
     BENCH_INTAKE_SCHEMA,
     REQUIRED_STATUS_BOUNDARY,
@@ -56,6 +56,14 @@ def _metric(
     }
 
 
+def _restart_metrics() -> list[dict[str, Any]]:
+    """Recovery checks for the D01-D04 relay, taken with the MCU wash command still held on."""
+    return [
+        _metric("restart_dwell_ms", "DOM-ACT rail off-time after the ballast lifts clear, MCU wash command held on", "min", "ms", float(RESTART_DWELL_MS)),
+        _metric("rocking_ballast_rail_zero", "DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad", "bool_true", "bool", True),
+    ]
+
+
 def _protocol_metric_specs(
     machine_id: str,
     bench_pack: dict[str, Any],
@@ -73,6 +81,7 @@ def _protocol_metric_specs(
                 _metric("sto_drop_time_ms", "Hardware STO relay drop time (OCC1 -> KSAFE1)", "max", "ms", 25.0),
                 _metric("dom_act_residual_v", "Residual DOM-ACT rail voltage under forced MCU gate/wash command", "max", "V", 0.5),
                 _metric("ballast_mass_kg", "4-paw dummy occupancy trip ballast applied to slat deck", "range", "kg", [5.0, 6.0]),
+                *_restart_metrics(),
             ],
             "CTP-02": [
                 _metric("max_slat_gap_mm", "Maximum measured curved slat gap along walking deck", "max", "mm", 3.5),
@@ -107,6 +116,7 @@ def _protocol_metric_specs(
                 _metric("sto_drop_time_ms", "Hardware STO relay drop time (OCC1 -> KSAFE1)", "max", "ms", 25.0),
                 _metric("dom_act_residual_v", "Residual DOM-ACT rail voltage under forced MCU wash command", "max", "V", 0.5),
                 _metric("ballast_mass_kg", "4-paw dummy occupancy trip ballast applied", "range", "kg", [5.0, 6.0]),
+                *_restart_metrics(),
             ],
             "CTP-02": [
                 _metric("max_slat_gap_mm", "Maximum measured drainage slat gap along belt", "max", "mm", 3.0),
@@ -141,6 +151,7 @@ def _protocol_metric_specs(
                 _metric("sto_drop_time_ms", "Hardware STO relay drop time (OCC1 -> KSAFE1)", "max", "ms", 25.0),
                 _metric("dom_act_residual_v", "Residual DOM-ACT rail voltage under forced MCU wash/gate command", "max", "V", 0.5),
                 _metric("ballast_mass_kg", "4-paw dummy occupancy trip ballast applied to compact deck", "range", "kg", [5.0, 6.0]),
+                *_restart_metrics(),
             ],
             "CTP-02": [
                 _metric("max_slat_gap_mm", "Maximum measured compact slat gap along walking deck", "max", "mm", 3.5),
@@ -175,6 +186,7 @@ def _protocol_metric_specs(
                 _metric("sto_drop_time_ms", "Hardware STO relay drop time (OCC1 -> KSAFE1)", "max", "ms", 25.0),
                 _metric("dom_act_residual_v", "Residual DOM-ACT rail voltage under forced MCU wash/gate command", "max", "V", 0.5),
                 _metric("ballast_mass_kg", "4-paw dummy occupancy trip ballast applied to booth slat deck", "range", "kg", [5.0, 6.0]),
+                *_restart_metrics(),
             ],
             "CTP-02": [
                 _metric("max_slat_gap_mm", "Maximum measured curved slat gap along booth walking deck", "max", "mm", 3.5),

@@ -22,6 +22,7 @@ from dog_machines.ledger import (
 )
 from dog_machines.safety_hil import (
     RESIDENTIAL_ALWAYS_STEP_KEYS,
+    _load_hil_thresholds,
     residential_console_meta,
     residential_playback_markers,
     residential_step_keys,
@@ -679,6 +680,7 @@ def build_godot_catalog(
     """Build self-contained res://data/catalog.json consumed by Godot 4.7.2."""
     root = repo_root or repo_root_from_module()
     summary_by_id = {row["machine_id"]: row for row in summary["machines"]}
+    hil_limits = _load_hil_thresholds(root)
     machines_out: list[dict[str, Any]] = []
     for mid in EXPECTED_MACHINE_IDS:
         p = profiles[mid]
@@ -721,6 +723,7 @@ def build_godot_catalog(
                 "explode_offsets_m": get_machine_explode_offsets_m(mid),
                 "sim_tuning": p["sim_tuning"],
                 "power_profile_w": dict(MACHINE_POWER_PROFILES_W[mid]),
+                "restart_dwell_s": hil_limits.get(f"{mid}_restart_dwell_ms", 0.0) / 1000.0,
                 "part_inspector": _build_part_inspector(mid, p, sub_bom, safety, dxf_pack),
                 "build_guide": _build_machine_build_guide(mid, root),
             }

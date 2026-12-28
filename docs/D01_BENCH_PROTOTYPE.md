@@ -10,7 +10,7 @@ Generated from [`machines/d01/bench-prototype-pack.json`](../machines/d01/bench-
 
 - **Track Role:** Track 1 Dog-Paced Rear Potty-Dock Slat-Mill (Tier A, 45 kg cap)
 - **Reconciled Mass & Envelope:** **`68.5 kg`** (`0.00 kg` overhead moving mass), deployed footprint `1520 × 700 × 960 mm`
-- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d01/sub-bom.json) (`39` CAD parts), [`dxf-pack.json`](../machines/d01/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d01/safety-wiring.json) (`5` FMEAs, `6` CTPs), [`d01_cut_and_fastener_schedule.csv`](../fabrication/d01/d01_cut_and_fastener_schedule.csv)
+- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d01/sub-bom.json) (`39` CAD parts), [`dxf-pack.json`](../machines/d01/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d01/safety-wiring.json) (`7` FMEAs, `6` CTPs), [`d01_cut_and_fastener_schedule.csv`](../fabrication/d01/d01_cut_and_fastener_schedule.csv)
 
 ## 2. Critical 1D Tolerance Stack-Up Analysis (Worst-Case & 3-Sigma RSS)
 

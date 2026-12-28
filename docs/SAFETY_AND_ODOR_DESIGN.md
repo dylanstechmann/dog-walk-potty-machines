@@ -18,6 +18,7 @@ Unlike human infant changing stations, indoor dog walk-and-potty machines face d
    - `D04` (`1.15 kg` overhead damper/fan assembly) and `D06` (`4.20 kg` overhead UV-C hood) honestly receive Tier B / Tier C flags for overhead mass.
 4. **Hardware-Style Occupancy Interlock (Modeled in Godot):**
    - Rotating waste gates, under-deck scrapers, belt wash indexing, and spray/UV manifolds are strictly interlocked against dog occupancy (`occupancy_interlock_required: true`). In the Godot simulator, enabling **Occupancy Override** proves that requesting or continuing `WASTE_CAPTURE` or `WASH_AND_DRY` immediately halts moving waste/wash actuators (`interlock_blocked = true`).
+   - On `D01`–`D04`, capture and wash restart only after the deck has been clear for one second. The delay covers a dog that hops or a pad that flickers. The [verification guide](SAFETY_HIL_VERIFICATION.md#restart-hold-on-the-d01d04-relay) explains the assumption and lists the open design gaps, including the missing E-stop reset.
 
 ## 2. Multi-Layer Indoor Odor Containment Strategy
 

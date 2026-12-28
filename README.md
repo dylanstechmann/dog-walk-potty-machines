@@ -255,6 +255,36 @@ Both commands print JSON. A failing sweep includes the first failing `case_id`, 
 
 The agent-run sweep checks the existing D02 model on a fixed timing grid. PAW1 pulses last 1, 2, 14, or 25 ms and mains-loss pulses last 1 or 6 ms. Both vary in onset relative to the 20 ms occupancy edge. Hardware status remains `unmeasured`.
 
+**Correction, added in Wave 22:** This sweep missed a hazard. The D02 relay re-closed on a single clear reading from the pad. In 38 of the 2,610 cases, that put 24 V back on the actuators for up to 14 ms with the dog on the deck. The sweep passed those cases because it expected the relay to re-close. It also never tried a bounce later than 2 ms after the dog steps on. The next section describes the fix.
+
+## Restart hold on D01–D04 (Wave 22)
+
+On the four powered home machines, the actuators now stay off until the deck has been clear for one full second. Before this wave, a 1 ms flicker in the deck pad could switch them back on with the dog still standing there.
+
+| Dog on the deck from 20 to 60 ms, pad flickers at 34 ms | Wave 21 relay | Wave 22 relay |
+|---|---|---|
+| Actuators switch off | 33 ms | 33 ms |
+| Back on under the dog | 34–47 ms | Never |
+| Back on after the dog leaves | 60 ms | 1,059 ms |
+
+All four machines give the same times. The [timing sweep](src/dog_machines/hil_sweep.py) now runs 2,986 cases on each of them. These include the Wave 21 list, a bounce at any point in the visit, a pad that chatters throughout, and a second visit or fault during the hold.
+
+```bash
+PYTHONPATH=src python3 -m dog_machines.hil_sweep --sweep
+PYTHONPATH=src python3 -m dog_machines.hil_sweep --machine d03 --replay 2622
+```
+
+The first command takes about 15 seconds. The second replays the case in the table. The Wave 21 commands and case IDs still work, and the D02 sweep now runs the longer list.
+
+The Godot simulator holds capture and wash for the same second and shows **RESTART HOLD** while it waits. `CTP-01` asks for two more bench readings: how long the hold lasts, and whether the rail stays at 0 V while the ballast is rocked on and off the pad.
+
+One second is an assumption. A dog that hops 0.30 m is off the pad for about half a second, and the hold allows twice that. A stock safety relay may need an added delay to meet it. For example, the [Pilz PNOZ s4](https://www.pilz.com/download/open/PNOZ_s4_Operat_Man_21396-EN-16.pdf) switches on within 300 ms in automatic start mode.
+
+Two design gaps remain open.
+
+- **E-stop release (D01, D02, D04).** The wiring has no reset input, so releasing the E-stop lets the machine restart one second later. Under IEC 60204-1, [resetting an emergency stop must not initiate a restart](https://www.idec.com/en-apac/solutions/safety/law/iso-iec/iec60204). A powered build needs a monitored manual reset.
+- **Belt power (D02, D06).** The walking belt is fed through the same relay that opens when a dog stands on the deck. As wired, neither belt could walk a dog.
+
 ## Interactive Godot 4.7.2 Simulator
 
 Open [`godot/project.godot`](godot/project.godot) in **Godot 4.7+** and press **F5** (compiled `.glb` models from OpenSCAD—including all six `D01`–`D06` machines, `ctp_test_rig.glb`, and `printable_stls_kit.glb`—are tracked in `godot/assets/models/` and loaded directly at runtime via `GLTFDocument`, so the project works immediately after `git clone` with zero pre-cached `.godot/` files).

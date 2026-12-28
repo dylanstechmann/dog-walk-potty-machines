@@ -25,6 +25,28 @@ Each D06 run starts with an energized load. At `20 ms` a single input changes. T
 
 CTP links identify related components. These traces cover electrical isolation and illustrative travel only. They cannot establish UV shielding or exposure, belt stopping distance, pinch clearance, water ingress protection or physical qualification.
 
+## Restart hold on the D01–D04 relay
+
+D01–D04 share one KSAFE1 model. The first open input commits the relay to drop after `14 ms`, so a contact bounce cannot postpone or cancel it. The relay re-closes once every input has stayed healthy for `1000 ms`. Any open input during that time starts the count again. A welded OCC1 contact latches the relay open until the run ends.
+
+The hold is an assumption. A dog that hops `0.30 m` is off the pad for `2 × √(2h / g) = 0.49 s`, and the hold allows twice that. `CTP-01` asks for it to be timed on a bench.
+
+The [timing sweep](../src/dog_machines/hil_sweep.py) runs `2,986` cases on each machine with every actuator command held on. It works out the expected relay state from the scheduled inputs alone.
+
+| Cases | IDs | Covers |
+|---|---|---|
+| `overlap` | `1`–`2610` | Weld, early bounce, second interlock and mains loss in combination (Wave 21) |
+| `late_bounce` | `2611`–`2830` | One bounce of `1`, `2`, `14` or `25 ms`, starting `3 ms` or more into the visit |
+| `chatter` | `2831`–`2950` | Bounces that repeat until the dog leaves |
+| `recovery` | `2951`–`2986` | The full hold, with a new visit, interlock trip or mains loss during it |
+
+The model leaves these gaps open.
+
+- **E-stop release (D01, D02, D04).** The netlists have no reset input, so releasing the latching E-stop lets KSAFE1 re-close after the hold. [IEC 60204-1 does not allow an emergency-stop reset to start the machine](https://www.idec.com/en-apac/solutions/safety/law/iso-iec/iec60204). A powered build needs a monitored manual reset.
+- **Belt power (D02, D06).** `BELT_M` and `CONV_M` are fed only through KSAFE1, which opens when a dog stands on the deck. As wired, neither belt could walk a dog. `HIL-03`’s trot case and the simulator’s walk phase assume a belt that can run.
+- **D06 trip latch.** The D06 simulation keeps each trip latched until the run ends. Its netlist has no part that does so.
+- **Relay choice.** A stock safety relay may switch on sooner than the hold allows. The [Pilz PNOZ s4](https://www.pilz.com/download/open/PNOZ_s4_Operat_Man_21396-EN-16.pdf) switches on within `300 ms` in automatic start mode, so it would need an added delay.
+
 ## Fault-Injection Matrix (`HIL-01`–`HIL-22`)
 
 | ID | Machine | FMEA / CTP | Fault Injected | Simulated Metrics (`unmeasured` hardware) | Verdict |
@@ -56,4 +78,6 @@ CTP links identify related components. These traces cover electrical isolation a
 
 ```bash
 PYTHONPATH=src python3 -m dog_machines.safety_hil --check
+PYTHONPATH=src python3 -m dog_machines.hil_sweep --sweep
+PYTHONPATH=src python3 -m dog_machines.hil_sweep --machine d03 --replay 2622
 ```

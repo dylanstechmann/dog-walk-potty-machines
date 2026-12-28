@@ -10,7 +10,7 @@ Generated from [`machines/d03/bench-prototype-pack.json`](../machines/d03/bench-
 
 - **Track Role:** Track 1 Compact Apartment Wall-Mount Champion (Tier A, <= 26 kg)
 - **Reconciled Mass & Envelope:** **`48.0 kg`** (`0.00 kg` overhead moving mass), deployed footprint `1280 × 660 × 1280 mm`
-- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d03/sub-bom.json) (`34` CAD parts), [`dxf-pack.json`](../machines/d03/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d03/safety-wiring.json) (`5` FMEAs, `6` CTPs), [`d03_cut_and_fastener_schedule.csv`](../fabrication/d03/d03_cut_and_fastener_schedule.csv)
+- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d03/sub-bom.json) (`34` CAD parts), [`dxf-pack.json`](../machines/d03/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d03/safety-wiring.json) (`6` FMEAs, `6` CTPs), [`d03_cut_and_fastener_schedule.csv`](../fabrication/d03/d03_cut_and_fastener_schedule.csv)
 
 ## 2. Critical 1D Tolerance Stack-Up Analysis (Worst-Case & 3-Sigma RSS)
 

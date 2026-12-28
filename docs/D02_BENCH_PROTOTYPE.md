@@ -10,7 +10,7 @@ Generated from [`machines/d02/bench-prototype-pack.json`](../machines/d02/bench-
 
 - **Track Role:** Track 1 Automated Home Flagship (Tier A)
 - **Reconciled Mass & Envelope:** **`72.0 kg`** (`0.00 kg` overhead moving mass), deployed footprint `1380 × 720 × 920 mm`
-- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d02/sub-bom.json) (`48` CAD parts), [`dxf-pack.json`](../machines/d02/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d02/safety-wiring.json) (`5` FMEAs, `6` CTPs), [`d02_cut_and_fastener_schedule.csv`](../fabrication/d02/d02_cut_and_fastener_schedule.csv)
+- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d02/sub-bom.json) (`48` CAD parts), [`dxf-pack.json`](../machines/d02/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d02/safety-wiring.json) (`7` FMEAs, `6` CTPs), [`d02_cut_and_fastener_schedule.csv`](../fabrication/d02/d02_cut_and_fastener_schedule.csv)
 
 ## 2. Critical 1D Tolerance Stack-Up Analysis (Worst-Case & 3-Sigma RSS)
 

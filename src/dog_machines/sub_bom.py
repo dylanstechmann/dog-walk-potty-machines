@@ -113,7 +113,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         "cots_fastener_schedule": [
             {"item": "M6x20 A4 stainless button-head screws + flanged locknuts (side skirts & stanchions)", "qty_est": 64, "cad_modeled": False},
             {"item": "6204-2RS waterproof stainless ball bearings (perforated belt drum rollers)", "qty_est": 4, "cad_modeled": False},
-            {"item": "Dual-channel PNOZ-class force-guided safety relay + 4x NC deck load-cell interlocks", "qty_est": 1, "cad_modeled": False},
+            {"item": "Dual-channel PNOZ-class force-guided safety relay with >= 1000 ms start delay + 4x NC deck load-cell interlocks", "qty_est": 1, "cad_modeled": False},
             {"item": "40 C series mechanical bimetallic snap-action thermal cutoff fuse (warm rinse heater)", "qty_est": 1, "cad_modeled": False},
             {"item": "ASTM-F2057 rear wall anti-tip stainless brackets + M8 masonry/stud lag anchors", "qty_est": 2, "cad_modeled": False},
             {"item": "Silicone O-ring & lip seals (wash manifold quick-disconnects & sump drawer perimeter)", "qty_est": 6, "cad_modeled": False},
@@ -197,7 +197,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             {"item": "M6x25 stainless flange bolts + rivnuts (split-shell booth assembly)", "qty_est": 58, "cad_modeled": False},
             {"item": "Lockable polyurethane swivel transport casters (100 kg rating each)", "qty_est": 4, "cad_modeled": False},
             {"item": "Closed-cell acoustic foam lining tiles (washable sealed skin)", "qty_est": 8, "cad_modeled": False},
-            {"item": "Fail-open spring return louver damper + dual-NC occupancy STO relay", "qty_est": 1, "cad_modeled": False},
+            {"item": "Fail-open spring return louver damper + dual-NC occupancy STO relay with >= 1000 ms start delay", "qty_est": 1, "cad_modeled": False},
         ],
         "assembly_sequence": [
             "1. Level weighted base plinth on 4 lockable casters and mount the sloped washdown basin, rotary trapdoor, waste drawer, and wash bar.",

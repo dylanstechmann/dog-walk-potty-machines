@@ -210,7 +210,7 @@ Select a protocol in Godot to inspect its targets and assigned fixtures. All har
 
 | Protocol | Fixture assignment | Target |
 |---|---|---|
-| CTP-01 | 4-Paw Occupancy & Proof-Load Ballast Cradle, STO Voltage-Divider & Optical Drop-Timer Clamp | Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash |
+| CTP-01 | 4-Paw Occupancy & Proof-Load Ballast Cradle, STO Voltage-Divider & Optical Drop-Timer Clamp | Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until the pad has been clear for >= 1000 ms |
 | CTP-02 | Stepped 3.0/3.5/4.0 mm Paw-Pinch Go/No-Go Gauge | <= 3.5 mm slat gap gauge pass + covered roller apron probe clearance |
 | CTP-03 | STO Voltage-Divider & Optical Drop-Timer Clamp | Zero unintended coast/crush on AC plug pull; passive brake/seal holds |
 | CTP-04 | Thermal Probe & 500 mL Splash Funnel Stand | Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay |
@@ -221,7 +221,7 @@ Select a protocol in Godot to inspect its targets and assigned fixtures. All har
 
 | Protocol | Fixture assignment | Target |
 |---|---|---|
-| CTP-01 | 4-Paw Occupancy & Proof-Load Ballast Cradle, STO Voltage-Divider & Optical Drop-Timer Clamp | Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash |
+| CTP-01 | 4-Paw Occupancy & Proof-Load Ballast Cradle, STO Voltage-Divider & Optical Drop-Timer Clamp | Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until the pad has been clear for >= 1000 ms |
 | CTP-02 | Stepped 3.0/3.5/4.0 mm Paw-Pinch Go/No-Go Gauge | <= 3.0 mm slat gap gauge pass + covered roller apron probe clearance |
 | CTP-03 | STO Voltage-Divider & Optical Drop-Timer Clamp | Zero unintended coast/crush on AC plug pull; passive brake/seal holds |
 | CTP-04 | Thermal Probe & 500 mL Splash Funnel Stand | Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay |
@@ -232,7 +232,7 @@ Select a protocol in Godot to inspect its targets and assigned fixtures. All har
 
 | Protocol | Fixture assignment | Target |
 |---|---|---|
-| CTP-01 | 4-Paw Occupancy & Proof-Load Ballast Cradle, STO Voltage-Divider & Optical Drop-Timer Clamp | Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash |
+| CTP-01 | 4-Paw Occupancy & Proof-Load Ballast Cradle, STO Voltage-Divider & Optical Drop-Timer Clamp | Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until the pad has been clear for >= 1000 ms |
 | CTP-02 | Stepped 3.0/3.5/4.0 mm Paw-Pinch Go/No-Go Gauge | <= 3.5 mm slat gap gauge pass + covered roller apron probe clearance |
 | CTP-03 | STO Voltage-Divider & Optical Drop-Timer Clamp | Zero unintended coast/crush on AC plug pull; passive brake/seal holds |
 | CTP-04 | Thermal Probe & 500 mL Splash Funnel Stand | Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay |
@@ -243,7 +243,7 @@ Select a protocol in Godot to inspect its targets and assigned fixtures. All har
 
 | Protocol | Fixture assignment | Target |
 |---|---|---|
-| CTP-01 | 4-Paw Occupancy & Proof-Load Ballast Cradle, STO Voltage-Divider & Optical Drop-Timer Clamp | Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash |
+| CTP-01 | 4-Paw Occupancy & Proof-Load Ballast Cradle, STO Voltage-Divider & Optical Drop-Timer Clamp | Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until the pad has been clear for >= 1000 ms |
 | CTP-02 | Stepped 3.0/3.5/4.0 mm Paw-Pinch Go/No-Go Gauge | <= 3.5 mm slat gap gauge pass + covered roller apron probe clearance |
 | CTP-03 | STO Voltage-Divider & Optical Drop-Timer Clamp | Zero unintended coast/crush on AC plug pull; passive brake/seal holds |
 | CTP-04 | Thermal Probe & 500 mL Splash Funnel Stand | Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay |

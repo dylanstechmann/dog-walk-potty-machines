@@ -14,7 +14,7 @@
 
 - **OpenSCAD 2D Source:** [`cad/dxf/d01_plates.scad`](../cad/dxf/d01_plates.scad)
 - **Reconciled Sub-BOM:** [`machines/d01/sub-bom.json`](../machines/d01/sub-bom.json) (`39` CAD parts, `68.5 kg`)
-- **Hardware Safety Netlist:** [`machines/d01/safety-wiring.json`](../machines/d01/safety-wiring.json) (`5` single-fault FMEAs, `hardware_status: unmeasured`)
+- **Hardware Safety Netlist:** [`machines/d01/safety-wiring.json`](../machines/d01/safety-wiring.json) (`7` single-fault FMEAs, `hardware_status: unmeasured`)
 
 ![D01 2D DXF Cut Sheet](dxf_previews/d01_plates_sheet.svg)
 
@@ -31,7 +31,7 @@
 
 - **OpenSCAD 2D Source:** [`cad/dxf/d02_plates.scad`](../cad/dxf/d02_plates.scad)
 - **Reconciled Sub-BOM:** [`machines/d02/sub-bom.json`](../machines/d02/sub-bom.json) (`48` CAD parts, `72.0 kg`)
-- **Hardware Safety Netlist:** [`machines/d02/safety-wiring.json`](../machines/d02/safety-wiring.json) (`5` single-fault FMEAs, `hardware_status: unmeasured`)
+- **Hardware Safety Netlist:** [`machines/d02/safety-wiring.json`](../machines/d02/safety-wiring.json) (`7` single-fault FMEAs, `hardware_status: unmeasured`)
 
 ![D02 2D DXF Cut Sheet](dxf_previews/d02_plates_sheet.svg)
 
@@ -48,7 +48,7 @@
 
 - **OpenSCAD 2D Source:** [`cad/dxf/d03_plates.scad`](../cad/dxf/d03_plates.scad)
 - **Reconciled Sub-BOM:** [`machines/d03/sub-bom.json`](../machines/d03/sub-bom.json) (`34` CAD parts, `48.0 kg`)
-- **Hardware Safety Netlist:** [`machines/d03/safety-wiring.json`](../machines/d03/safety-wiring.json) (`5` single-fault FMEAs, `hardware_status: unmeasured`)
+- **Hardware Safety Netlist:** [`machines/d03/safety-wiring.json`](../machines/d03/safety-wiring.json) (`6` single-fault FMEAs, `hardware_status: unmeasured`)
 
 ![D03 2D DXF Cut Sheet](dxf_previews/d03_plates_sheet.svg)
 
@@ -65,7 +65,7 @@
 
 - **OpenSCAD 2D Source:** [`cad/dxf/d04_plates.scad`](../cad/dxf/d04_plates.scad)
 - **Reconciled Sub-BOM:** [`machines/d04/sub-bom.json`](../machines/d04/sub-bom.json) (`63` CAD parts, `92.0 kg`)
-- **Hardware Safety Netlist:** [`machines/d04/safety-wiring.json`](../machines/d04/safety-wiring.json) (`5` single-fault FMEAs, `hardware_status: unmeasured`)
+- **Hardware Safety Netlist:** [`machines/d04/safety-wiring.json`](../machines/d04/safety-wiring.json) (`7` single-fault FMEAs, `hardware_status: unmeasured`)
 
 ![D04 2D DXF Cut Sheet](dxf_previews/d04_plates_sheet.svg)
 

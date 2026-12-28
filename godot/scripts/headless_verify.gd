@@ -129,6 +129,8 @@ func _init() -> void:
 	d02_rig.load_machine(by_id["d02"], catalog["dog_envelopes"])
 	ctrl.set_fault("occupancy_override", false)
 	ctrl.request_phase("WASTE_CAPTURE")
+	ctrl.step(0.75)
+	_assert_true(ctrl.restart_held and not ctrl.gate_open, "gate must stay shut until the deck has been clear for 1 s")
 	ctrl.step(0.25)
 	d02_rig.apply_cycle_state(ctrl, 0.25)
 	_assert_true(ctrl.gate_open, "gate_open true during unoccupied WASTE_CAPTURE")
@@ -154,7 +156,9 @@ func _init() -> void:
 	# Clearing occupancy allows WASH_AND_DRY; re-triggering occupancy mid-wash halts immediately
 	ctrl.set_fault("occupancy_override", false)
 	ctrl.request_phase("WASH_AND_DRY")
-	ctrl.step(0.2)
+	ctrl.step(0.75)
+	_assert_true(ctrl.restart_held and not ctrl.wash_active, "wash must stay off until the deck has been clear for 1 s")
+	ctrl.step(0.25)
 	_assert_true(not ctrl.interlock_blocked, "wash allowed when unoccupied")
 	_assert_true(ctrl.wash_active, "wash_active true during unoccupied WASH_AND_DRY")
 	ctrl.set_fault("occupancy_override", true)
@@ -163,6 +167,7 @@ func _init() -> void:
 	_assert_true(not ctrl.wash_active, "mid-wash occupancy immediately stops wash")
 	_assert_true(not ctrl.scraper_active, "mid-wash occupancy immediately stops scraper")
 	ctrl.set_fault("occupancy_override", false)
+	_verify_restart_hold(ctrl, by_id)
 
 	# Odor fan fault causes odor ppm to rise during POTTY_PAUSE and fan purge reduces it
 	ctrl.request_phase("POTTY_PAUSE")
@@ -291,7 +296,10 @@ func _init() -> void:
 		root.add_child(fv)
 		ctrl.configure_machine(by_id["d02"])
 		ctrl.request_phase("WASH_AND_DRY")
-		ctrl.step(0.2)
+		ctrl.step(0.5)
+		fv.update_fluids(ctrl, 0.2, Vector3(0.12, 0.14, 0.0), Vector3(-0.22, 0.26, 0.0), true)
+		_assert_true(fv.active_wash_count == 0, "FluidVisualizer must not spray during the restart hold")
+		ctrl.step(0.5)
 		fv.update_fluids(ctrl, 0.2, Vector3(0.12, 0.14, 0.0), Vector3(-0.22, 0.26, 0.0), true)
 		_assert_true(fv.active_wash_count > 0, "FluidVisualizer must emit rinse spray during WASH_AND_DRY")
 		# Wave 5 Task 4 minor cleanup: set_fluids_visible(false) immediately zeros active counts
@@ -762,8 +770,12 @@ func _process(_dt: float) -> bool:
 			_main_node.set_dog_size("medium_22kg")
 			_assert_true(not _main_node._hud._fold_deck_btn.disabled, "Fold/Stow button must be enabled on foldable D03")
 			_main_node._cycle.request_phase("WASH_AND_DRY")
-			_main_node._process(0.1)
+			_main_node._process(0.5)
+			var banner: Label = _main_node._hud._interlock_banner
+			_assert_true(banner.text.begins_with("RESTART HOLD"), "HUD must name the restart hold, got '%s'" % banner.text)
+			_main_node._process(0.5)
 			_assert_true(_main_node._cycle.wash_active, "Precondition: D03 unoccupied WASH_AND_DRY active before folding")
+			_assert_true(banner.text.begins_with("Interlocks: NOMINAL"), "HUD must clear the restart hold, got '%s'" % banner.text)
 			_main_node.set_deck_folded(true, true)
 			_main_node._process(0.1)
 			_assert_true(_main_node.deck_folded, "D03 deck_folded active")
@@ -1033,6 +1045,57 @@ func _process(_dt: float) -> bool:
 	_main_node.queue_free()
 	_finish()
 	return false
+
+
+## Every KSAFE1 input that opens on D01-D04 must keep capture and wash off for a full second.
+func _verify_restart_hold(ctrl, by_id: Dictionary) -> void:
+	for mid in ["d01", "d02", "d03", "d04"]:
+		ctrl.configure_machine(by_id[mid])
+		_assert_true(is_equal_approx(ctrl.restart_dwell_s, 1.0), "%s restart_dwell_s must be 1 s" % mid)
+		var inputs: Array = ["occupancy_override", "paw_guard_tripped", "power_loss"]
+		if mid == "d03":
+			inputs.append("deck_stowed")
+		for fault in inputs:
+			for phase in ["WASTE_CAPTURE", "WASH_AND_DRY"]:
+				var label: String = "%s %s after %s" % [mid, phase, fault]
+				ctrl.request_phase(phase)
+				ctrl.step(1.0)
+				_assert_true(ctrl.scraper_active and not ctrl.interlock_blocked, label + ": runs before the fault")
+				ctrl.set_fault(fault, true)
+				ctrl.step(0.1)
+				_assert_true(ctrl.interlock_blocked and not ctrl.scraper_active, label + ": stops at once")
+				ctrl.set_fault(fault, false)
+				ctrl.request_phase(phase)
+				ctrl.step(0.75)
+				_assert_true(ctrl.restart_held and not (ctrl.scraper_active or ctrl.gate_open or ctrl.wash_active), label + ": still held at 0.75 s")
+				# A second trip during the hold starts the second again.
+				ctrl.set_fault(fault, true)
+				ctrl.set_fault(fault, false)
+				ctrl.request_phase(phase)
+				ctrl.step(0.75)
+				_assert_true(ctrl.restart_held and not ctrl.scraper_active, label + ": a second trip restarts the hold")
+				ctrl.step(0.25)
+				_assert_true(ctrl.scraper_active and not ctrl.restart_held, label + ": runs after 1 s clear")
+
+	# The dog standing on the pad opens the relay too, so an auto cycle waits before capture.
+	ctrl.configure_machine(by_id["d02"])
+	ctrl.request_phase("POTTY_PAUSE")
+	ctrl.set_auto_cycle(true)
+	ctrl.step(3.5)
+	_assert_true(ctrl.phase == "WASTE_CAPTURE" and ctrl.restart_held, "auto cycle must hold as the dog steps off")
+	ctrl.step(0.75)
+	_assert_true(ctrl.restart_held and is_equal_approx(ctrl.phase_timer, 0.0), "the hold must not use up capture time")
+	ctrl.step(0.25)
+	_assert_true(ctrl.gate_open, "auto cycle captures after 1 s clear")
+	ctrl.set_auto_cycle(false)
+
+	# D05 has no relay and the D06 netlist makes no dwell claim.
+	for mid in ["d05", "d06"]:
+		ctrl.configure_machine(by_id[mid])
+		ctrl.request_phase("WASTE_CAPTURE")
+		ctrl.step(0.1)
+		_assert_true(ctrl.gate_open and not ctrl.restart_held, "%s has no restart hold" % mid)
+	ctrl.configure_machine(by_id["d02"])
 
 
 func _verify_pad_sweep(mid: String, preview: Dictionary) -> void:

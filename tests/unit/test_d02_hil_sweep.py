@@ -28,9 +28,13 @@ class TestD02HilSweep(unittest.TestCase):
     def test_sweep_passes_all_distinct_cases(self) -> None:
         status, report = self.run_cli("--sweep")
         self.assertEqual(status, 0)
-        self.assertEqual(len(set(CASES)), 2610)
-        self.assertEqual(report["cases_tested"], 2610)
+        self.assertEqual(len(set(CASES)), 2986)
+        self.assertEqual(report["cases_tested"], 2986)
         self.assertEqual(report["cases_failed"], 0)
+        # Wave 21 published IDs 1-2610, so they must keep their numbers.
+        self.assertEqual(
+            report["case_groups"]["overlap"], {"first_case_id": 1, "cases_tested": 2610, "cases_failed": 0}
+        )
         self.assertIsNone(report["first_failed_case"])
         validate_status_boundary(report["status_boundary"], "d02_hil_sweep.--sweep")
         validate_no_currency(report, "d02_hil_sweep.--sweep")
@@ -205,11 +209,14 @@ class TestD02HilSweep(unittest.TestCase):
                 )
             return sample
 
+        # The dog leaves at 60 ms and KSAFE1 must re-close after 1000 clear ticks, at 1059 ms.
+        recovery_case_id = CASES.index(FaultCase(False, duration_ms=1070)) + 1
+        self.assertEqual(recovery_case_id, 2951)
         with patch.object(D02PlantSim, "step_1ms", stuck_open_on_recovery):
-            status, report = self.run_cli("--replay", "1")
+            status, report = self.run_cli("--replay", str(recovery_case_id))
         self.assertEqual(status, 2)
         self.assertEqual(report["case"]["first_violation"]["check"], "relay_recovery_on_healthy_inputs")
-        self.assertEqual(report["case"]["first_violation"]["sample"]["t_ms"], 60)
+        self.assertEqual(report["case"]["first_violation"]["sample"]["t_ms"], 1059)
 
         mains_case_id = CASES.index(FaultCase(False, None, None, Pulse(6, 6))) + 1
 

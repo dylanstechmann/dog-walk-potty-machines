@@ -40,6 +40,9 @@ SAFETY_WIRING_SCHEMA = "dog-walk-potty-machines/safety-wiring-netlist/1"
 STO_DROP_LIMIT_MS = 25
 THERMAL_CUTOFF_LIMIT_C = 40
 OCCUPANCY_TEST_KG = 5
+# How long every KSAFE1 input must stay healthy before D01-D04 re-energize. A dog that hops
+# 0.30 m leaves the pad for 2 * sqrt(2h / g) = 0.49 s, so 1 s allows twice that. Assumed, not measured.
+RESTART_DWELL_MS = 1000
 
 VALID_SAFETY_ROLES: tuple[str, ...] = (
     "power_source",
@@ -74,9 +77,17 @@ def _powered_blueprint(
     passive_link_from: str,
     passive_link_label: str,
     fmea_extra: dict[str, str],
+    estop_without_reset: bool = False,
 ) -> dict[str, Any]:
     code = profile["code"]
     is_commercial = "commercial" in str(profile["mechanics"]["power_class"]).lower()
+    # The D06 simulation latches each trip until the run ends, so only D01-D04 carry a restart dwell.
+    sto_targets = f"<= {STO_DROP_LIMIT_MS} ms target, unmeasured"
+    relay_restart = ctp01_restart = ""
+    if not is_commercial:
+        sto_targets = f"<= {STO_DROP_LIMIT_MS} ms drop and >= {RESTART_DWELL_MS} ms restart dwell targets, unmeasured"
+        relay_restart = f"; start delay holds it open until every input has stayed healthy for {RESTART_DWELL_MS} ms"
+        ctp01_restart = f", and stays at 0 V until the pad has been clear for >= {RESTART_DWELL_MS} ms"
     supply_domain_name = (
         "Commercial 240 V AC GFCI & Isolated Safety PSU"
         if is_commercial
@@ -98,7 +109,7 @@ def _powered_blueprint(
         {
             "domain_id": "DOM-STO",
             "name": "Zero-Software Hardware STO Safety Chain",
-            "nominal_rating": f"Dual-channel NC interlocks -> force-guided safety relay (<= {STO_DROP_LIMIT_MS} ms target, unmeasured)",
+            "nominal_rating": f"Dual-channel NC interlocks -> force-guided safety relay ({sto_targets})",
             "safety_isolated": True,
         },
         {
@@ -125,7 +136,7 @@ def _powered_blueprint(
         {"id": "PSU1", "label": psu_label, "domain": "DOM-SUPPLY", "safety_role": "power_source", "spec": supply_spec, "hardware_status": "unmeasured"},
         {"id": "OCC1", "label": "Dual-NC Occupancy Pad", "domain": "DOM-STO", "safety_role": "hardware_cutoff", "spec": occupancy_spec, "hardware_status": "unmeasured"},
         {"id": extra_interlock[0], "label": extra_interlock[1], "domain": "DOM-STO", "safety_role": "hardware_cutoff", "spec": extra_interlock[2], "hardware_status": "unmeasured"},
-        {"id": "KSAFE1", "label": "Force-Guided STO Relay", "domain": "DOM-STO", "safety_role": "hardware_cutoff", "spec": "Dual-channel redundant NO contactors cutting actuator bus independently of MCU", "hardware_status": "unmeasured"},
+        {"id": "KSAFE1", "label": "Force-Guided STO Relay", "domain": "DOM-STO", "safety_role": "hardware_cutoff", "spec": f"Dual-channel redundant NO contactors cutting actuator bus independently of MCU{relay_restart}", "hardware_status": "unmeasured"},
         {"id": "TFUSE1", "label": "40 C Thermal Cutoff", "domain": "DOM-ACT", "safety_role": "hardware_cutoff", "spec": "Series mechanical bimetallic snap-action fuse on rinse heater", "hardware_status": "unmeasured"},
     ]
     for aid, alabel, aspec in actuators:
@@ -197,9 +208,31 @@ def _powered_blueprint(
             "hardware_status": "unmeasured",
         },
     ]
+    if not is_commercial:
+        fmea.append(
+            {
+                "fault_id": f"FMEA-{code}-06",
+                "scenario": "Pad contact bounces or the dog hops while an actuator command is stuck on",
+                "affected_components": ["OCC1", "KSAFE1"],
+                "hardware_mitigation": f"The first open contact commits the KSAFE1 drop. KSAFE1 re-closes only after {RESTART_DWELL_MS} ms with every input healthy, twice the airborne time of an assumed 0.30 m hop.",
+                "residual_risk": "low_pending_bench_proof",
+                "hardware_status": "unmeasured",
+            }
+        )
+    if estop_without_reset:
+        fmea.append(
+            {
+                "fault_id": f"FMEA-{code}-07",
+                "scenario": "Latching E-stop is released while an actuator command is stuck on",
+                "affected_components": [extra_interlock[0], "KSAFE1"],
+                "hardware_mitigation": f"Open gap. The netlist has no reset input, so KSAFE1 re-closes {RESTART_DWELL_MS} ms after release. A powered build needs a monitored manual reset.",
+                "residual_risk": "open_design_gap",
+                "hardware_status": "unmeasured",
+            }
+        )
 
     ctp = [
-        {"test_id": "CTP-01", "title": "Occupancy Interlock Zero-Motion Proof", "target_criteria": f"Wash/gate actuator rail reads 0 V within <= {STO_DROP_LIMIT_MS} ms under {OCCUPANCY_TEST_KG} kg dummy load while MCU commands wash", "verified_components": ["OCC1", "KSAFE1"], "hardware_status": "unmeasured", "bench_measurements": []},
+        {"test_id": "CTP-01", "title": "Occupancy Interlock Zero-Motion Proof", "target_criteria": f"Wash/gate actuator rail reads 0 V within <= {STO_DROP_LIMIT_MS} ms under {OCCUPANCY_TEST_KG} kg dummy load while MCU commands wash{ctp01_restart}", "verified_components": ["OCC1", "KSAFE1"], "hardware_status": "unmeasured", "bench_measurements": []},
         {"test_id": "CTP-02", "title": "Paw/Tail Pinch & Slat-Gap Gauge Proof", "target_criteria": f"<= {profile['mechanics']['slat_gap_mm']} mm slat gap gauge pass + covered roller apron probe clearance", "verified_components": [extra_interlock[0], actuators[0][0]], "hardware_status": "unmeasured", "bench_measurements": []},
         {"test_id": "CTP-03", "title": "Mains Power-Loss Safe-Stop Proof", "target_criteria": "Zero unintended coast/crush on AC plug pull; passive brake/seal holds", "verified_components": ["PSU1", passive_element[0]], "hardware_status": "unmeasured", "bench_measurements": []},
         {"test_id": "CTP-04", "title": "40 C Thermal Cutoff & Splash Barrier Proof", "target_criteria": f"Series thermal fuse trips <= {THERMAL_CUTOFF_LIMIT_C} C on forced heater fault; zero liquid ingress into PSU bay", "verified_components": ["TFUSE1", actuators[-1][0]], "hardware_status": "unmeasured", "bench_measurements": []},
@@ -321,6 +354,7 @@ def build_safety_wiring(machine_id: str, profile: dict[str, Any]) -> dict[str, A
                 "affected_components": ["FAN1", "SPR_BRK"],
                 "hardware_mitigation": "Tachometer loss raises owner fault LED while spring-closed gasketed rotary drum retains primary mechanical seal.",
             },
+            estop_without_reset=True,
         )
     elif machine_id == "d02":
         nl = _powered_blueprint(
@@ -344,6 +378,7 @@ def build_safety_wiring(machine_id: str, profile: dict[str, Any]) -> dict[str, A
                 "affected_components": ["FAN1", "SCRP_M"],
                 "hardware_mitigation": "Differential pressure/tach fault halts automated wash queuing while enclosed lower sump and sealed bagger drawer slow vapor escape.",
             },
+            estop_without_reset=True,
         )
     elif machine_id == "d03":
         nl = _powered_blueprint(
@@ -388,6 +423,7 @@ def build_safety_wiring(machine_id: str, profile: dict[str, Any]) -> dict[str, A
                 "affected_components": ["FAN1", "LOUV1", "PORT1"],
                 "hardware_mitigation": "Fail-open spring louver opens top vent and permanently open walk-in front portal ensures natural airflow and free exit.",
             },
+            estop_without_reset=True,
         )
     elif machine_id == "d05":
         nl = _build_d05_passive_blueprint(profile)

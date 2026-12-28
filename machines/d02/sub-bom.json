@@ -215,7 +215,7 @@
       "cad_modeled": false
     },
     {
-      "item": "Dual-channel PNOZ-class force-guided safety relay + 4x NC deck load-cell interlocks",
+      "item": "Dual-channel PNOZ-class force-guided safety relay with >= 1000 ms start delay + 4x NC deck load-cell interlocks",
       "qty_est": 1,
       "cad_modeled": false
     },

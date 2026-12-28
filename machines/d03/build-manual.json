@@ -938,7 +938,7 @@
     {
       "test_id": "CTP-01",
       "title": "Occupancy Interlock Zero-Motion Proof",
-      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash",
+      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until the pad has been clear for >= 1000 ms",
       "verified_components": [
         "OCC1",
         "KSAFE1"
@@ -972,6 +972,20 @@
             5.0,
             6.0
           ]
+        },
+        {
+          "metric_id": "restart_dwell_ms",
+          "label": "DOM-ACT rail off-time after the ballast lifts clear, MCU wash command held on",
+          "kind": "min",
+          "unit": "ms",
+          "limit": 1000.0
+        },
+        {
+          "metric_id": "rocking_ballast_rail_zero",
+          "label": "DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true
         }
       ],
       "hardware_status": "unmeasured"

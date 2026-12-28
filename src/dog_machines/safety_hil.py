@@ -32,6 +32,7 @@ from dog_machines.ledger import (
     validate_no_host_paths,
     write_json_clean,
 )
+from dog_machines.safety_wiring import RESTART_DWELL_MS
 from dog_machines.schemas import (
     REQUIRED_STATUS_BOUNDARY,
     SAFETY_HIL_SCHEMA,
@@ -100,6 +101,7 @@ def _load_hil_thresholds(repo_root: Path) -> dict[str, Any]:
             _limit(d01_specs, "CTP-01", "sto_drop_time_ms"),
         ),
         "d01_dom_act_residual_max_v": _limit(d01_specs, "CTP-01", "dom_act_residual_v"),
+        "d01_restart_dwell_ms": _limit(d01_specs, "CTP-01", "restart_dwell_ms"),
         "d01_drum_return_max_s": _limit(d01_specs, "CTP-03", "drum_return_time_s"),
         "d01_mag_brake_max_s": _limit(d01_specs, "CTP-03", "mag_brake_coast_stop_s"),
         "d01_thermal_cutoff_c": float(d01_drv["thermal_cutoff_c"]),
@@ -108,6 +110,7 @@ def _load_hil_thresholds(repo_root: Path) -> dict[str, Any]:
             _limit(d02_specs, "CTP-01", "sto_drop_time_ms"),
         ),
         "d02_dom_act_residual_max_v": _limit(d02_specs, "CTP-01", "dom_act_residual_v"),
+        "d02_restart_dwell_ms": _limit(d02_specs, "CTP-01", "restart_dwell_ms"),
         "d02_wash_index_stop_limit_mm": _limit(d02_specs, "CTP-03", "sto_stopping_distance_mm"),
         "d02_trot_stop_limit_mm": float(d02_drv["sto_max_trot_stopping_distance_mm"]),
         "d02_thermal_cutoff_c": float(d02_drv["thermal_cutoff_c"]),
@@ -116,6 +119,7 @@ def _load_hil_thresholds(repo_root: Path) -> dict[str, Any]:
             _limit(d03_specs, "CTP-01", "sto_drop_time_ms"),
         ),
         "d03_dom_act_residual_max_v": _limit(d03_specs, "CTP-01", "dom_act_residual_v"),
+        "d03_restart_dwell_ms": _limit(d03_specs, "CTP-01", "restart_dwell_ms"),
         "d03_thermal_cutoff_c": float(d03_drv["thermal_cutoff_c"]),
         "d03_max_fold_rate_deg_s": min(
             float(d03_drv["max_allowed_fold_rate_deg_s"]),
@@ -126,6 +130,7 @@ def _load_hil_thresholds(repo_root: Path) -> dict[str, Any]:
             _limit(d04_specs, "CTP-01", "sto_drop_time_ms"),
         ),
         "d04_dom_act_residual_max_v": _limit(d04_specs, "CTP-01", "dom_act_residual_v"),
+        "d04_restart_dwell_ms": _limit(d04_specs, "CTP-01", "restart_dwell_ms"),
         "d04_louver_open_max_s": _limit(d04_specs, "CTP-03", "louver_fail_open_s"),
         "d04_drum_return_max_s": _limit(d04_specs, "CTP-03", "drum_return_time_s"),
         "d04_thermal_cutoff_c": float(d04_drv["thermal_cutoff_c"]),
@@ -136,11 +141,53 @@ def _load_hil_thresholds(repo_root: Path) -> dict[str, Any]:
     }
 
 
+# Simulated KSAFE1 behavior. The 25 ms drop limit and the restart dwell are bench targets (CTP-01).
+RELAY_DROP_MS = 14
+CROSS_FAULT_DETECT_MS = 2
+
+
 @dataclass
-class D04PlantSim:
-    """Discrete-time (1 ms) deterministic D04 enclosed carbon-pod booth safety & stack-vent plant."""
+class Ksafe1Plant:
+    """Dual-channel KSAFE1 relay shared by the D01-D04 plants. MCU1 has no input to it."""
 
     t_ms: int = 0
+    occ1_ch1_welded_closed: bool = False
+    restart_dwell_ms: int = RESTART_DWELL_MS
+    ksafe1_closed: bool = True
+    ksafe1_cross_fault_latched: bool = False
+    _sto_open_ms: int = 0
+    _sto_healthy_ms: int = 0
+    _cross_mismatch_ms: int = 0
+
+    def _step_ksafe1(self, *, occupied: bool, interlock_open: bool, supply_ok: bool, supply_lost: bool) -> None:
+        """Advance the relay by 1 ms.
+
+        Both channels run through OCC1 and the machine's second interlock (S11-S12 and S21-S22).
+        A welded OCC1 Ch1 contact hides the dog from one channel. The second interlock opens both.
+        """
+        ch1_closed = not interlock_open and (self.occ1_ch1_welded_closed or not occupied)
+        ch2_closed = not interlock_open and not occupied
+        self._cross_mismatch_ms = self._cross_mismatch_ms + 1 if ch1_closed != ch2_closed else 0
+        if self._cross_mismatch_ms >= CROSS_FAULT_DETECT_MS:
+            self.ksafe1_cross_fault_latched = True
+
+        healthy = supply_ok and ch1_closed and ch2_closed and not self.ksafe1_cross_fault_latched
+        self._sto_healthy_ms = self._sto_healthy_ms + 1 if healthy else 0
+        if self.ksafe1_closed:
+            # The first open input commits the drop. A contact bounce cannot cancel or restart it.
+            if self._sto_open_ms or not healthy:
+                self._sto_open_ms += 1
+                if self._sto_open_ms >= RELAY_DROP_MS or supply_lost:
+                    self.ksafe1_closed = False
+        elif self._sto_healthy_ms >= self.restart_dwell_ms:
+            self.ksafe1_closed = True
+            self._sto_open_ms = 0
+
+
+@dataclass
+class D04PlantSim(Ksafe1Plant):
+    """Discrete-time (1 ms) deterministic D04 enclosed carbon-pod booth safety & stack-vent plant."""
+
     ac_mains_ok: bool = True
     psu_voltage_v: float = 24.0
     dog_mass_kg: float = 0.0
@@ -152,8 +199,6 @@ class D04PlantSim:
     mcu_thermistor_frozen: bool = False
 
     # Internal hardware state
-    ksafe1_closed: bool = True
-    _sto_open_ms: int = 0
     _ac_loss_ms: int = 0
     tfuse1_closed: bool = True
     wash_heater_temp_c: float = 22.0
@@ -184,18 +229,12 @@ class D04PlantSim:
             if self.psu_voltage_v < 0.05:
                 self.psu_voltage_v = 0.0
 
-        occupied = self.dog_mass_kg >= 4.0
-        sto_ok = self.ac_mains_ok and (not occupied) and (not self.port1_tripped)
-        if not sto_ok:
-            self._sto_open_ms += 1
-            if not self.ac_mains_ok and self._ac_loss_ms >= 6:
-                self.ksafe1_closed = False
-            elif self._sto_open_ms >= 14:
-                self.ksafe1_closed = False
-        else:
-            self._sto_open_ms = 0
-            self.ksafe1_closed = True
-
+        self._step_ksafe1(
+            occupied=self.dog_mass_kg >= 4.0,
+            interlock_open=self.port1_tripped,
+            supply_ok=self.ac_mains_ok,
+            supply_lost=self._ac_loss_ms >= 6,
+        )
         self.dom_act_voltage_v = self.psu_voltage_v if self.ksafe1_closed else 0.0
 
         if self.wash_heater_temp_c >= self.tfuse_trip_c:
@@ -278,10 +317,9 @@ class D04PlantSim:
 
 
 @dataclass
-class D01PlantSim:
+class D01PlantSim(Ksafe1Plant):
     """Discrete-time (1 ms) deterministic D01 rear potty-dock slat-mill safety plant."""
 
-    t_ms: int = 0
     ac_mains_ok: bool = True
     psu_voltage_v: float = 24.0
     dog_mass_kg: float = 0.0
@@ -292,8 +330,6 @@ class D01PlantSim:
     mcu_thermistor_frozen: bool = False
 
     # Internal hardware state
-    ksafe1_closed: bool = True
-    _sto_open_ms: int = 0
     _ac_loss_ms: int = 0
     tfuse1_closed: bool = True
     wash_heater_temp_c: float = 22.0
@@ -318,16 +354,12 @@ class D01PlantSim:
             self._ac_loss_ms += 1
             self.psu_voltage_v = max(0.0, 24.0 * (1.0 - self._ac_loss_ms / 6.0))
 
-        occupied = self.dog_mass_kg >= 4.0
-        sto_healthy = (self.psu_voltage_v >= 18.0) and (not occupied) and (not self.paw1_tripped)
-        if not sto_healthy:
-            self._sto_open_ms += 1
-            if self._sto_open_ms >= 14 or self.psu_voltage_v < 12.0:
-                self.ksafe1_closed = False
-        else:
-            self._sto_open_ms = 0
-            self.ksafe1_closed = True
-
+        self._step_ksafe1(
+            occupied=self.dog_mass_kg >= 4.0,
+            interlock_open=self.paw1_tripped,
+            supply_ok=self.psu_voltage_v >= 18.0,
+            supply_lost=self.psu_voltage_v < 12.0,
+        )
         self.dom_act_voltage_v = self.psu_voltage_v if self.ksafe1_closed else 0.0
 
         # Series 40 C mechanical bimetallic TFUSE1 on 143 W under-dock rinse heater
@@ -379,15 +411,13 @@ class D01PlantSim:
 
 
 @dataclass
-class D02PlantSim:
+class D02PlantSim(Ksafe1Plant):
     """Discrete-time (1 ms) deterministic D02 electrical/mechanical safety plant."""
 
-    t_ms: int = 0
     ac_mains_ok: bool = True
     psu_voltage_v: float = 24.0
     dog_mass_kg: float = 0.0
     paw1_tripped: bool = False
-    occ1_ch1_welded_closed: bool = False
     heater_mosfet_shorted: bool = False
     fan_stalled: bool = False
     mcu_force_wash_cmd: bool = False
@@ -395,10 +425,6 @@ class D02PlantSim:
     mcu_thermistor_frozen: bool = False
 
     # Internal hardware state
-    ksafe1_closed: bool = True
-    ksafe1_cross_fault_latched: bool = False
-    _sto_open_ms: int = 0
-    _cross_mismatch_ms: int = 0
     _ac_loss_ms: int = 0
     tfuse1_closed: bool = True
     rinse_heater_temp_c: float = 22.0
@@ -427,33 +453,13 @@ class D02PlantSim:
             self.psu_voltage_v = max(0.0, 24.0 * (1.0 - self._ac_loss_ms / 6.0))
 
         # 2. Dual-channel series NC interlocks: S11->OCC1:CH1->PAW1:CH1->S12 & S21->OCC1:CH2->PAW1:CH2->S22
-        occupied = self.dog_mass_kg >= 4.0
-        occ_ch1_closed = True if self.occ1_ch1_welded_closed else (not occupied)
-        occ_ch2_closed = not occupied
-        ch1_closed = occ_ch1_closed and (not self.paw1_tripped)
-        ch2_closed = occ_ch2_closed and (not self.paw1_tripped)
-
-        if ch1_closed != ch2_closed:
-            self._cross_mismatch_ms += 1
-            if self._cross_mismatch_ms >= 2:
-                self.ksafe1_cross_fault_latched = True
-        else:
-            self._cross_mismatch_ms = 0
-
         # 3. Force-guided KSAFE1 relay: MCU1 has ZERO input; drops in 14 ms (<= 25 ms spec)
-        sto_healthy = (
-            self.psu_voltage_v >= 18.0
-            and ch1_closed
-            and ch2_closed
-            and (not self.ksafe1_cross_fault_latched)
+        self._step_ksafe1(
+            occupied=self.dog_mass_kg >= 4.0,
+            interlock_open=self.paw1_tripped,
+            supply_ok=self.psu_voltage_v >= 18.0,
+            supply_lost=self.psu_voltage_v < 12.0,
         )
-        if not sto_healthy:
-            self._sto_open_ms += 1
-            if self._sto_open_ms >= 14 or self.psu_voltage_v < 12.0:
-                self.ksafe1_closed = False
-        else:
-            self._sto_open_ms = 0
-            self.ksafe1_closed = True
 
         # 4. DOM-ACT bus voltage (strictly upstream-gated by KSAFE1)
         self.dom_act_voltage_v = self.psu_voltage_v if self.ksafe1_closed else 0.0
@@ -512,10 +518,9 @@ class D02PlantSim:
 
 
 @dataclass
-class D03PlantSim:
+class D03PlantSim(Ksafe1Plant):
     """Discrete-time (1 ms) deterministic D03 wall-mount fold-away safety plant."""
 
-    t_ms: int = 0
     ac_mains_ok: bool = True
     psu_voltage_v: float = 24.0
     dog_mass_kg: float = 0.0
@@ -526,8 +531,6 @@ class D03PlantSim:
     mcu_thermistor_frozen: bool = False
 
     # Internal hardware state
-    ksafe1_closed: bool = True
-    _sto_open_ms: int = 0
     _ac_loss_ms: int = 0
     tfuse1_closed: bool = True
     mist_heater_temp_c: float = 22.0
@@ -551,17 +554,12 @@ class D03PlantSim:
             self.psu_voltage_v = max(0.0, 24.0 * (1.0 - self._ac_loss_ms / 6.0))
 
         # Dual-channel series STO: S11/S21 -> OCC1 (dog >= 4 kg) -> STOW1 (deck unlatched) -> S12/S22
-        occupied = self.dog_mass_kg >= 4.0
-        stow1_closed = not self.deck_unlatched
-        sto_healthy = (self.psu_voltage_v >= 18.0) and (not occupied) and stow1_closed
-        if not sto_healthy:
-            self._sto_open_ms += 1
-            if self._sto_open_ms >= 14 or self.psu_voltage_v < 12.0:
-                self.ksafe1_closed = False
-        else:
-            self._sto_open_ms = 0
-            self.ksafe1_closed = True
-
+        self._step_ksafe1(
+            occupied=self.dog_mass_kg >= 4.0,
+            interlock_open=self.deck_unlatched,
+            supply_ok=self.psu_voltage_v >= 18.0,
+            supply_lost=self.psu_voltage_v < 12.0,
+        )
         self.dom_act_voltage_v = self.psu_voltage_v if self.ksafe1_closed else 0.0
 
         # Series 40 C mechanical bimetallic TFUSE1 on compact mist-rinse heater
@@ -2752,6 +2750,39 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
         "travel only. They cannot establish UV shielding or exposure, belt stopping distance, "
         "pinch clearance, water ingress protection or physical qualification.",
         "",
+        "## Restart hold on the D01–D04 relay",
+        "",
+        "D01–D04 share one KSAFE1 model. The first open input commits the relay to drop after "
+        f"`{RELAY_DROP_MS} ms`, so a contact bounce cannot postpone or cancel it. The relay re-closes once every "
+        f"input has stayed healthy for `{RESTART_DWELL_MS} ms`. Any open input during that time starts the "
+        "count again. A welded OCC1 contact latches the relay open until the run ends.",
+        "",
+        "The hold is an assumption. A dog that hops `0.30 m` is off the pad for `2 × √(2h / g) = 0.49 s`, "
+        "and the hold allows twice that. `CTP-01` asks for it to be timed on a bench.",
+        "",
+        "The [timing sweep](../src/dog_machines/hil_sweep.py) runs `2,986` cases on each machine with every "
+        "actuator command held on. It works out the expected relay state from the scheduled inputs alone.",
+        "",
+        "| Cases | IDs | Covers |",
+        "|---|---|---|",
+        "| `overlap` | `1`–`2610` | Weld, early bounce, second interlock and mains loss in combination (Wave 21) |",
+        "| `late_bounce` | `2611`–`2830` | One bounce of `1`, `2`, `14` or `25 ms`, starting `3 ms` or more into the visit |",
+        "| `chatter` | `2831`–`2950` | Bounces that repeat until the dog leaves |",
+        "| `recovery` | `2951`–`2986` | The full hold, with a new visit, interlock trip or mains loss during it |",
+        "",
+        "The model leaves these gaps open.",
+        "",
+        "- **E-stop release (D01, D02, D04).** The netlists have no reset input, so releasing the latching E-stop "
+        "lets KSAFE1 re-close after the hold. [IEC 60204-1 does not allow an emergency-stop reset to start the "
+        "machine](https://www.idec.com/en-apac/solutions/safety/law/iso-iec/iec60204). A powered build needs a monitored manual reset.",
+        "- **Belt power (D02, D06).** `BELT_M` and `CONV_M` are fed only through KSAFE1, which opens when a dog "
+        "stands on the deck. As wired, neither belt could walk a dog. `HIL-03`’s trot case and the "
+        "simulator’s walk phase assume a belt that can run.",
+        "- **D06 trip latch.** The D06 simulation keeps each trip latched until the run ends. Its netlist "
+        "has no part that does so.",
+        "- **Relay choice.** A stock safety relay may switch on sooner than the hold allows. The [Pilz PNOZ s4](https://www.pilz.com/download/open/PNOZ_s4_Operat_Man_21396-EN-16.pdf) "
+        "switches on within `300 ms` in automatic start mode, so it would need an added delay.",
+        "",
         f"## Fault-Injection Matrix (`HIL-01`–`{EXPECTED_HIL_SCENARIO_IDS[-1]}`)",
         "",
         "| ID | Machine | FMEA / CTP | Fault Injected | Simulated Metrics (`unmeasured` hardware) | Verdict |",
@@ -2770,6 +2801,8 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
             "",
             "```bash",
             "PYTHONPATH=src python3 -m dog_machines.safety_hil --check",
+            "PYTHONPATH=src python3 -m dog_machines.hil_sweep --sweep",
+            "PYTHONPATH=src python3 -m dog_machines.hil_sweep --machine d03 --replay 2622",
             "```",
             "",
         ]

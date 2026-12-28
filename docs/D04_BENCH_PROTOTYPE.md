@@ -10,7 +10,7 @@ Generated from [`machines/d04/bench-prototype-pack.json`](../machines/d04/bench-
 
 - **Track Role:** Track 1 Acoustic & HEPA Enclosed Carbon-Pod Booth (Tier B Conditional Home, 48 kg cap)
 - **Reconciled Mass & Envelope:** **`92.0 kg`** (`1.15 kg` overhead moving mass), deployed footprint `1560 × 750 × 1280 mm`
-- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d04/sub-bom.json) (`63` CAD parts), [`dxf-pack.json`](../machines/d04/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d04/safety-wiring.json) (`5` FMEAs, `6` CTPs), [`d04_cut_and_fastener_schedule.csv`](../fabrication/d04/d04_cut_and_fastener_schedule.csv)
+- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d04/sub-bom.json) (`63` CAD parts), [`dxf-pack.json`](../machines/d04/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d04/safety-wiring.json) (`7` FMEAs, `6` CTPs), [`d04_cut_and_fastener_schedule.csv`](../fabrication/d04/d04_cut_and_fastener_schedule.csv)
 
 ## 2. Critical 1D Tolerance Stack-Up Analysis (Worst-Case & 3-Sigma RSS)
 

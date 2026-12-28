@@ -25,7 +25,7 @@
     {
       "domain_id": "DOM-STO",
       "name": "Zero-Software Hardware STO Safety Chain",
-      "nominal_rating": "Dual-channel NC interlocks -> force-guided safety relay (<= 25 ms target, unmeasured)",
+      "nominal_rating": "Dual-channel NC interlocks -> force-guided safety relay (<= 25 ms drop and >= 1000 ms restart dwell targets, unmeasured)",
       "safety_isolated": true
     },
     {
@@ -77,7 +77,7 @@
       "label": "Force-Guided STO Relay",
       "domain": "DOM-STO",
       "safety_role": "hardware_cutoff",
-      "spec": "Dual-channel redundant NO contactors cutting actuator bus independently of MCU",
+      "spec": "Dual-channel redundant NO contactors cutting actuator bus independently of MCU; start delay holds it open until every input has stayed healthy for 1000 ms",
       "hardware_status": "unmeasured"
     },
     {
@@ -252,13 +252,35 @@
       "hardware_mitigation": "Tachometer loss raises owner fault LED while spring-closed gasketed rotary drum retains primary mechanical seal.",
       "residual_risk": "medium_odor_or_service_notice",
       "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D01-06",
+      "scenario": "Pad contact bounces or the dog hops while an actuator command is stuck on",
+      "affected_components": [
+        "OCC1",
+        "KSAFE1"
+      ],
+      "hardware_mitigation": "The first open contact commits the KSAFE1 drop. KSAFE1 re-closes only after 1000 ms with every input healthy, twice the airborne time of an assumed 0.30 m hop.",
+      "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D01-07",
+      "scenario": "Latching E-stop is released while an actuator command is stuck on",
+      "affected_components": [
+        "PAW1",
+        "KSAFE1"
+      ],
+      "hardware_mitigation": "Open gap. The netlist has no reset input, so KSAFE1 re-closes 1000 ms after release. A powered build needs a monitored manual reset.",
+      "residual_risk": "open_design_gap",
+      "hardware_status": "unmeasured"
     }
   ],
   "ctp_traceability": [
     {
       "test_id": "CTP-01",
       "title": "Occupancy Interlock Zero-Motion Proof",
-      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash",
+      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until the pad has been clear for >= 1000 ms",
       "verified_components": [
         "OCC1",
         "KSAFE1"

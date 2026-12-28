@@ -9,6 +9,7 @@ from pathlib import Path
 
 from dog_machines.ledger import EXPECTED_MACHINE_IDS, validate_all_profiles
 from dog_machines.safety_wiring import (
+    RESTART_DWELL_MS,
     SAFETY_WIRING_SCHEMA,
     build_safety_wiring,
     render_safety_schematic_svg,
@@ -78,6 +79,29 @@ class TestSafetyWiring(unittest.TestCase):
         svg_xml = render_safety_schematic_svg(base)
         parsed = ET.fromstring(svg_xml)
         self.assertTrue(parsed.tag.endswith("svg"))
+
+    def test_restart_dwell_and_estop_release_gap_are_declared(self) -> None:
+        netlists = validate_all_safety_wiring(REPO_ROOT)
+        for mid in ("d01", "d02", "d03", "d04"):
+            with self.subTest(machine=mid):
+                nl = netlists[mid]
+                components = {c["id"]: c for c in nl["components"]}
+                fmea = {row["fault_id"]: row for row in nl["single_fault_fmea"]}
+                self.assertIn(f"healthy for {RESTART_DWELL_MS} ms", components["KSAFE1"]["spec"])
+                self.assertIn(f">= {RESTART_DWELL_MS} ms", nl["ctp_traceability"][0]["target_criteria"])
+                self.assertEqual(fmea[f"FMEA-{mid.upper()}-06"]["affected_components"], ["OCC1", "KSAFE1"])
+
+                # Releasing a latching E-stop restarts the machine. D03 has no E-stop to release.
+                estops = [c["id"] for c in components.values() if "latching e-stop" in c["spec"].lower()]
+                gap = fmea.get(f"FMEA-{mid.upper()}-07")
+                if mid == "d03":
+                    self.assertEqual((estops, gap), ([], None))
+                else:
+                    self.assertEqual(gap["affected_components"], [*estops, "KSAFE1"])
+                    self.assertEqual(gap["residual_risk"], "open_design_gap")
+
+        # The D06 simulation latches every trip, so its netlist makes no dwell claim.
+        self.assertNotIn("1000 ms", str(netlists["d06"]))
 
     def test_enforces_mcu_isolation_ungated_actuator_and_passive_links(self) -> None:
         profiles = validate_all_profiles(REPO_ROOT)

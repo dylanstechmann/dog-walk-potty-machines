@@ -1638,6 +1638,9 @@ func update_state(
 	elif test_rig_on:
 		_interlock_banner.text = "CTP-06 blocked   ·   Above cradle limit" if _rig_blocked else "Bench preview   ·   Hardware unmeasured"
 		_interlock_banner.add_theme_color_override("font_color", Color(1.0, 0.48, 0.38) if _rig_blocked else Color(0.45, 0.88, 0.98))
+	elif ctrl.restart_held:
+		_interlock_banner.text = ctrl.interlock_reason
+		_interlock_banner.add_theme_color_override("font_color", Color(0.98, 0.72, 0.24))
 	elif ctrl.interlock_blocked:
 		_interlock_banner.text = "SAFETY HALT: " + ctrl.interlock_reason
 		_interlock_banner.add_theme_color_override("font_color", Color(0.99, 0.32, 0.32))

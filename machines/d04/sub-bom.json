@@ -231,7 +231,7 @@
       "cad_modeled": false
     },
     {
-      "item": "Fail-open spring return louver damper + dual-NC occupancy STO relay",
+      "item": "Fail-open spring return louver damper + dual-NC occupancy STO relay with >= 1000 ms start delay",
       "qty_est": 1,
       "cad_modeled": false
     }

@@ -161,6 +161,16 @@ class TestSchemasAndHomeFit(unittest.TestCase):
         self.assertTrue(by_id["d04"]["part_inspector"]["odor_fan"]["dxf_plates"])
         self.assertTrue(by_id["d05"]["part_inspector"]["potty_gate"]["dxf_plates"])
 
+    def test_godot_catalog_publishes_the_relay_restart_hold(self) -> None:
+        from dog_machines.ledger import loads_strict_json
+
+        cat = loads_strict_json(REPO_ROOT / "godot" / "data" / "catalog.json")
+        # D05 has no relay, and the D06 netlist makes no dwell claim.
+        self.assertEqual(
+            {m["machine_id"]: m["restart_dwell_s"] for m in cat["machines"]},
+            {"d01": 1.0, "d02": 1.0, "d03": 1.0, "d04": 1.0, "d05": 0.0, "d06": 0.0},
+        )
+
     def test_godot_catalog_includes_wave7_build_guide_and_printable_kit(self) -> None:
         from dog_machines.ledger import loads_strict_json
         from dog_machines.printable_stls import FDM_BUILD_VOLUME_MM, PRINTABLE_PART_NAMES
