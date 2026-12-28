@@ -242,6 +242,19 @@ Wave 18 extended read-only static CAD qualification across all five residential 
 
 All Wave 18–19 checks evaluate static CAD solids and deterministic 1 ms plant simulations only (`simulation_only: true`, `hardware_status: "unmeasured"`, `physical_operation_authorized: false`, `manufacturing_release: false`).
 
+## D02 compound-fault simulation (Wave 21)
+
+Run the optional D02 [timing sweep](src/dog_machines/d02_hil_sweep.py) to check 2,610 combinations of a welded occupancy contact, a one-tick occupancy bounce, an apron/E-stop pulse, and a brief loss of mains. The model holds wash and belt commands on throughout. Cases exercise whether the actuator rail drops on time, whether wash and scraper power and belt acceleration stay off after isolation, and whether the cross-fault latch holds through power restoration and occupancy release.
+
+```bash
+PYTHONPATH=src python3 -m dog_machines.d02_hil_sweep --sweep
+PYTHONPATH=src python3 -m dog_machines.d02_hil_sweep --replay 1899
+```
+
+Both commands print JSON. A failing sweep includes the first failing `case_id`, the input schedule, and the first failed check, and exits with status `2`. Pass that ID to `--replay` for all 90 one-millisecond samples. Case `1899` shows a welded contact with overlapping occupancy bounce, apron trip, and mains loss.
+
+The agent-run sweep checks the existing D02 model on a fixed timing grid. PAW1 pulses last 1, 2, 14, or 25 ms and mains-loss pulses last 1 or 6 ms. Both vary in onset relative to the 20 ms occupancy edge. Hardware status remains `unmeasured`.
+
 ## Interactive Godot 4.7.2 Simulator
 
 Open [`godot/project.godot`](godot/project.godot) in **Godot 4.7+** and press **F5** (compiled `.glb` models from OpenSCAD—including all six `D01`–`D06` machines, `ctp_test_rig.glb`, and `printable_stls_kit.glb`—are tracked in `godot/assets/models/` and loaded directly at runtime via `GLTFDocument`, so the project works immediately after `git clone` with zero pre-cached `.godot/` files).
