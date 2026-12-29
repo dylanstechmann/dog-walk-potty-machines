@@ -19,7 +19,7 @@ from dog_machines.dxf_packs import validate_all_dxf_packs
 from dog_machines.ledger import validate_all_profiles
 from dog_machines.safety_wiring import validate_all_safety_wiring
 from dog_machines.schemas import BENCH_PROTOTYPE_PACK_SCHEMA, SchemaValidationError
-from dog_machines.sub_bom import validate_all_sub_boms
+from dog_machines.sub_bom import describe_rating, part_label, validate_all_sub_boms
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -58,6 +58,7 @@ class TestBenchPack(unittest.TestCase):
 
     def test_build_and_validate_d02_and_d05_bench_packs(self) -> None:
         packs = validate_all_bench_packs(REPO_ROOT)
+        boms = validate_all_sub_boms(REPO_ROOT)
         self.assertEqual(tuple(sorted(packs.keys())), BENCH_PACK_MACHINES)
 
         for mid in BENCH_PACK_MACHINES:
@@ -103,6 +104,15 @@ class TestBenchPack(unittest.TestCase):
             rows = list(csv.DictReader(csv_text.splitlines()))
             plate_rows = [r for r in rows if r["record_type"] == "cnc_dxf_plate"]
             fastener_rows = [r for r in rows if r["record_type"] == "cots_fastener"]
+            electrical_rows = [
+                (r["item_id"], r["description"], r["material_or_spec"], r["qty"], r["cad_modeled"])
+                for r in rows
+                if r["record_type"] == "electrical_part"
+            ]
+            self.assertEqual(electrical_rows, [
+                (part_label(p["ids"]), p["item"], describe_rating(p["rating"]), str(p["qty_est"]), str(p["counted_in"] is not None).lower())
+                for p in boms[mid]["electrical_parts"]
+            ])
             self.assertEqual(len(plate_rows), 6)
             self.assertGreaterEqual(len(fastener_rows), 4)
 

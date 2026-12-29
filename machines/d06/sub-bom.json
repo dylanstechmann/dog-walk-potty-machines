@@ -148,7 +148,10 @@
           "est_mass_kg": 4.2,
           "moving": true,
           "cad_modeled": true,
-          "description": "High-flow hot-rinse rail + overhead fail-closed shuttered UV-C sanitizer bar (4.20 kg overhead moving mass -> Tier C)"
+          "description": "High-flow hot-rinse rail + overhead fail-closed shuttered UV-C sanitizer bar (4.20 kg overhead moving mass -> Tier C)",
+          "ids": [
+            "UV_SH"
+          ]
         }
       ]
     },
@@ -191,31 +194,148 @@
       "item": "2-inch sanitary P-trap flange & backflow preventer (facility sewer connection)",
       "qty_est": 1,
       "cad_modeled": false
+    }
+  ],
+  "electrical_parts": [
+    {
+      "ids": [
+        "PSU1"
+      ],
+      "item": "240 V AC industrial supply with isolated 48 V and 24 V DC outputs",
+      "qty_est": 1,
+      "rating": {},
+      "counted_in": null
     },
     {
-      "item": "IP67 industrial light curtains + dual floor weight pads (hardwired UV-C & conveyor STO)",
+      "ids": [
+        "KEST1"
+      ],
+      "item": "Dual-channel force-guided E-stop relay with a monitored manual start",
+      "qty_est": 1,
+      "rating": {},
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "RST1"
+      ],
+      "item": "Reset button that springs back when released",
+      "qty_est": 1,
+      "rating": {},
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "KSAFE1"
+      ],
+      "item": "Dual-channel force-guided safety relay that a second press of RST1 closes",
+      "qty_est": 1,
+      "rating": {},
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "KWALK1"
+      ],
+      "item": "Dual-channel force-guided belt relay with a start loop",
+      "qty_est": 1,
+      "rating": {},
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "WKEY1"
+      ],
+      "item": "Walk key on a cord, and the socket it plugs into",
+      "qty_est": 1,
+      "rating": {
+        "no": 2,
+        "nc": 2
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "OCC1"
+      ],
+      "item": "IP67 light curtain and floor weight pad, one pair for each end of the tunnel",
       "qty_est": 2,
-      "cad_modeled": false
+      "rating": {},
+      "counted_in": null
     },
     {
-      "item": "Emergency pull-cord safety switches (entry and exit ends of tunnel)",
+      "ids": [
+        "PULL1"
+      ],
+      "item": "Emergency pull-cord switches, one for each end of the tunnel",
       "qty_est": 2,
-      "cad_modeled": false
+      "rating": {},
+      "counted_in": null
     },
     {
-      "item": "KEST1 dual-channel force-guided E-stop relay with a monitored manual start + RST1 press-and-release reset button",
+      "ids": [
+        "TFUSE1"
+      ],
+      "item": "Bimetallic thermal cutoff that stays open after a trip",
       "qty_est": 1,
-      "cad_modeled": false
+      "rating": {
+        "trip_c": 40
+      },
+      "counted_in": null
     },
     {
-      "item": "KWALK1 dual-channel force-guided belt relay + WKEY1 tethered walk key and socket (2 NO + 2 NC contacts)",
+      "ids": [
+        "MCU1"
+      ],
+      "item": "Controller board with an isolated 24 V to 5 V converter and an opto-isolated output for each load",
       "qty_est": 1,
-      "cad_modeled": false
+      "rating": {},
+      "counted_in": null
     },
     {
-      "item": "KCMD1 command-off interface relay (blocks a relay start while a command is on, not safety-rated)",
+      "ids": [
+        "KCMD1"
+      ],
+      "item": "Relay that senses any command and blocks a restart (not safety-rated)",
       "qty_est": 1,
-      "cad_modeled": false
+      "rating": {},
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "CONV_M"
+      ],
+      "item": "48 V washdown conveyor gearmotor",
+      "qty_est": 1,
+      "rating": {},
+      "counted_in": "commercial_conveyor_rollers_motor"
+    },
+    {
+      "ids": [
+        "MAC_P"
+      ],
+      "item": "Macerator pump and flush valve",
+      "qty_est": 1,
+      "rating": {},
+      "counted_in": "plumbed_macerator_sump_cassette"
+    },
+    {
+      "ids": [
+        "UVC_H"
+      ],
+      "item": "UV-C lamp hood, and the hot-rinse valve and its heater",
+      "qty_est": 1,
+      "rating": {},
+      "counted_in": "hot_rinse_and_interlocked_uvc_hood"
+    },
+    {
+      "ids": [
+        "FAN1"
+      ],
+      "item": "120 CFM exhaust blower motor",
+      "qty_est": 1,
+      "rating": {},
+      "counted_in": null
     }
   ],
   "assembly_sequence": [

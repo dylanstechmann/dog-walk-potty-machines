@@ -6,17 +6,21 @@ import copy
 import unittest
 from pathlib import Path
 
-from dog_machines.ledger import EXPECTED_MACHINE_IDS, validate_all_profiles
+from dog_machines.ledger import EXPECTED_MACHINE_IDS, loads_strict_json, validate_all_profiles
 from dog_machines.schemas import SchemaValidationError
 from dog_machines.sub_bom import (
     SUB_BOM_CATEGORIES,
     SUB_BOM_SCHEMA,
     build_sub_bom,
+    describe_rating,
+    part_label,
     validate_all_sub_boms,
     validate_sub_bom,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+FASTENER_ROWS = {"d01": 5, "d02": 4, "d03": 4, "d04": 5, "d05": 5, "d06": 2}
+ELECTRICAL_ROWS = {"d01": 15, "d02": 19, "d03": 16, "d04": 15, "d05": 0, "d06": 15}
 
 
 class TestSubBom(unittest.TestCase):
@@ -37,7 +41,7 @@ class TestSubBom(unittest.TestCase):
             self.assertAlmostEqual(bom_mass, profile_mass, delta=0.20)
 
             # Every unmodeled COTS fastener/seal must explicitly declare cad_modeled=False
-            self.assertGreaterEqual(len(bom["cots_fastener_schedule"]), 4)
+            self.assertEqual(len(bom["cots_fastener_schedule"]), FASTENER_ROWS[mid])
             for item in bom["cots_fastener_schedule"]:
                 self.assertIs(item["cad_modeled"], False)
                 self.assertGreater(int(item["qty_est"]), 0)
@@ -52,6 +56,55 @@ class TestSubBom(unittest.TestCase):
         # Wave 10 review Important #6: D04 continuous-loop walking slats reconciled to 44 matching DXF/nesting/manual
         d04_soft = {p["name"]: p for p in boms["d04"]["groups"]["soft_contact_and_consumables"]["parts"]}
         self.assertEqual(d04_soft["booth_elastomer_walking_slats"]["qty"], 44)
+
+    def test_electrical_rows_are_complete_and_never_repeat_a_part(self) -> None:
+        profiles = validate_all_profiles(REPO_ROOT)
+        boms = {mid: build_sub_bom(mid, profiles[mid]) for mid in EXPECTED_MACHINE_IDS}
+        self.assertEqual({mid: len(bom["electrical_parts"]) for mid, bom in boms.items()}, ELECTRICAL_ROWS)
+
+        for mid, message, change in (
+            ("d02", "needs electrical_parts", lambda bom: bom["electrical_parts"].clear()),
+            ("d02", "needs electrical_parts", lambda bom: bom.pop("electrical_parts")),
+            ("d05", "0 W machine has none", lambda bom: bom["electrical_parts"].append(boms["d02"]["electrical_parts"][0])),
+            ("d02", "KEST1 is already on the list", lambda bom: bom["electrical_parts"][5].update(ids=["KEST1"])),
+            ("d02", "F9 is already on the list", lambda bom: bom["electrical_parts"][5].update(ids=["F9"])),
+            ("d02", "F1-F1 is already on the list", lambda bom: bom["electrical_parts"][2].update(ids=["F1", "F1"])),
+            ("d02", "name at least one part", lambda bom: bom["electrical_parts"][5].update(ids=[])),
+            ("d02", "missing item", lambda bom: bom["electrical_parts"][5].update(item=" ")),
+            ("d02", "invalid qty_est", lambda bom: bom["electrical_parts"][5].update(qty_est=0)),
+            ("d02", "names no CAD part", lambda bom: bom["electrical_parts"][5].update(counted_in="FAN1")),
+            ("d02", "rating must be an object", lambda bom: bom["electrical_parts"][5].update(rating="24 V")),
+            ("d06", "must not be empty", lambda bom: bom["cots_fastener_schedule"].clear()),
+        ):
+            bad = copy.deepcopy(boms[mid])
+            change(bad)
+            with self.subTest(machine=mid, message=message), self.assertRaisesRegex(SchemaValidationError, message):
+                validate_sub_bom(bad, mid, profiles[mid])
+
+    def test_ratings_read_the_way_a_shop_lists_them(self) -> None:
+        rows = {part_label(row["ids"]): row for row in validate_all_sub_boms(REPO_ROOT)["d02"]["electrical_parts"]}
+        for label, text in (
+            ("AC_GFCI", "at least 5 A at 120 V AC"),
+            ("F1-F9", "F1 5 A, F2 15 A, F3 3 A, F4 0.5 A, F5 1 A, F6 10 A, F7 5 A, F8 10 A, F9 1 A"),
+            ("TB1-TB4", "TB1 2, TB2 19, TB3 22, TB4 7"),
+            ("RST1", "1 NO contact"),
+            ("KSAFE1", "3 NO contacts; at least 7.5 A on 13-14, 3.2 A on 23-24, 8.2 A on 33-34 at 24 V DC; start delay at least 1000 ms"),
+            ("WKEY1", "2 NO + 2 NC contacts"),
+            ("TFUSE1", "at least 8.2 A at 24 V DC; opens by 40 °C"),
+            ("BELT_M", "draws at most 6 A at 24 V DC"),
+            ("SPR_BRK", ""),
+        ):
+            with self.subTest(part=label):
+                self.assertEqual(describe_rating(rows[label]["rating"]), text)
+
+    def test_slat_counts_match_the_plates_to_cut(self) -> None:
+        for mid, count in (("d01", 42), ("d02", 29), ("d04", 44)):
+            groups = validate_all_sub_boms(REPO_ROOT)[mid]["groups"].values()
+            plates = loads_strict_json(REPO_ROOT / "machines" / mid / "dxf-pack.json")["plates"]
+            listed = [p["qty"] for group in groups for p in group["parts"] if p["name"].endswith("_slats")]
+            with self.subTest(machine=mid):
+                self.assertEqual(listed, [count])
+                self.assertEqual([p["qty"] for p in plates if "_slat_" in p["plate_id"]], [count])
 
     def test_rejects_cad_modeled_fastener_mass_drift_and_currency(self) -> None:
         profiles = validate_all_profiles(REPO_ROOT)

@@ -324,6 +324,31 @@ The [timing sweep](src/dog_machines/hil_sweep.py) grew to 14,918 cases, and all 
 
 The [verification guide](docs/SAFETY_HIL_VERIFICATION.md#when-a-relay-closes-again) lists the gaps that remain. The main ones are that the control software has not been written, that the relay sensing the commands is not safety-rated, and that nothing checks whether the walk key is clipped to the dog. Hardware remains unmeasured.
 
+## Electrical parts lists (Wave 25)
+
+Every part in a wiring diagram now has a row on that machine's parts list. Before this wave, 21 did not. The controller board was missing from all five powered machines, and the thermal cutoff from four. No list had a power cord, fuses or terminals.
+
+| | D01 | D02 | D03 | D04 | D05 | D06 |
+|---|---:|---:|---:|---:|---:|---:|
+| Diagram parts missing before | 3 | 3 | 5 | 5 | 0 | 5 |
+| Electrical rows now | 15 | 19 | 16 | 15 | 0 | 15 |
+
+- **Ratings.** The [D01](docs/D01_BUILD_AND_WIRING_MANUAL.md#electrical-parts-to-buy), [D02](docs/D02_BUILD_AND_WIRING_MANUAL.md#electrical-parts-to-buy), [D03](docs/D03_BUILD_AND_WIRING_MANUAL.md#electrical-parts-to-buy) and [D04](docs/D04_BUILD_AND_WIRING_MANUAL.md#electrical-parts-to-buy) manuals start with a table of electrical parts and the rating each one needs. D06 has no wire harness yet, so its parts have no current ratings.
+- **Checks.** If a current, fuse, contact or terminal changes in the harness, the checks fail until the parts list matches. They also fail if a diagram gains a part that nobody listed.
+- **Before you buy.** Common relays and thermal cutoffs can fall short of what these machines need. The [buying notes](docs/SAFETY_SCHEMATICS_AND_SUB_BOMS.md#4-buying-the-electrical-parts) say what to look for.
+- **D01 belt slats.** The list had 20 where the cutting file has 42. It now has 42, and the estimated weight is unchanged.
+- **Cut-off table rows.** GitHub showed three rows in the D03 and D04 documents without their last cells, which hid the check on D03's gas struts. They now show in full.
+
+These gaps remain:
+
+- **Parts no diagram shows.** The safety analysis relies on a thermistor that tells the controller how hot the rinse heater is, on all five powered machines. It also names a fan-speed signal on D01 and D02 and a fault light on D01. None of them is drawn, wired or listed yet. Without the thermistor, only the thermal cutoff would limit the heater.
+- **Brake on D02.** It needs 24 V to release. The harness says it shares the belt motor's supply wire, `W-D02-15`, but lists no wire from there to the brake.
+- **Belt slats on D02, D03, D05 and D06.** Their lists hold only the slats on top of the deck, which is half a loop or less. A full loop would take D02 from 72 kg to about 83 kg, over the 80 kg limit for Tier A.
+- **Rollers on D03.** The cutting plate sets them 540 mm apart, but the 3D model has 612 mm. In the 3D model the rear roller also runs into the hinge shaft.
+- **Deck switches on D03 and D04.** No drawing says how many to fit. The lists assume four, one per corner, as on D01 and D02.
+- **Rinse water.** D01–D04 rinse with warm water, but no document says where it comes from.
+- **Weights.** The estimates leave out most of the electrical parts. Each manual says which ones are counted.
+
 ## Interactive Godot 4.7.2 Simulator
 
 Open [`godot/project.godot`](godot/project.godot) in **Godot 4.7+** and press **F5** (compiled `.glb` models from OpenSCAD—including all six `D01`–`D06` machines, `ctp_test_rig.glb`, and `printable_stls_kit.glb`—are tracked in `godot/assets/models/` and loaded directly at runtime via `GLTFDocument`, so the project works immediately after `git clone` with zero pre-cached `.godot/` files).

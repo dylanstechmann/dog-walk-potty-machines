@@ -137,7 +137,10 @@
           "est_mass_kg": 2.2,
           "moving": true,
           "cad_modeled": true,
-          "description": "Twin hydraulic-damped gas struts preventing deck drop on unlatch"
+          "description": "Twin hydraulic-damped gas struts preventing deck drop on unlatch",
+          "ids": [
+            "STRUT1"
+          ]
         },
         {
           "name": "compact_slat_mill_rollers",
@@ -242,24 +245,222 @@
       "cad_modeled": false
     },
     {
-      "item": "Positive mechanical floor-latch detent + stow-interlock NC limit switch",
+      "ids": [
+        "STRUT1"
+      ],
+      "item": "Positive mechanical floor-latch detents",
       "qty_est": 2,
       "cad_modeled": false
+    }
+  ],
+  "electrical_parts": [
+    {
+      "ids": [
+        "AC_GFCI"
+      ],
+      "item": "120 V AC power cord with a GFCI plug",
+      "qty_est": 1,
+      "rating": {
+        "min_a": 5.0,
+        "at": "120 V AC"
+      },
+      "counted_in": null
     },
     {
-      "item": "PAW1 latching E-stop button + covered apron reed switch (2 NC contacts each)",
+      "ids": [
+        "PSU1"
+      ],
+      "item": "IEC Class II power supply with a 24 V DC SELV output",
       "qty_est": 1,
-      "cad_modeled": false
+      "rating": {
+        "min_a": 8.0
+      },
+      "counted_in": "wall_cabinet_psu_sto_and_blower"
     },
     {
-      "item": "KEST1 dual-channel force-guided E-stop relay with a monitored manual start + RST1 press-and-release reset button",
-      "qty_est": 1,
-      "cad_modeled": false
+      "ids": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F7"
+      ],
+      "item": "DIN-rail fuse holders with fuses. F1 is on 120 V AC, the rest on 24 V DC",
+      "qty_est": 7,
+      "rating": {
+        "fuse_a": {
+          "F1": 5.0,
+          "F2": 10.0,
+          "F3": 3.0,
+          "F4": 0.5,
+          "F5": 1.0,
+          "F6": 5.0,
+          "F7": 8.0
+        }
+      },
+      "counted_in": null
     },
     {
-      "item": "KCMD1 command-off interface relay (blocks a relay start while a command is on, not safety-rated)",
+      "ids": [
+        "TB1",
+        "TB2",
+        "TB3",
+        "TB4"
+      ],
+      "item": "DIN-rail terminals, plus a 0 V bridge bar for TB4",
+      "qty_est": 38,
+      "rating": {
+        "terminals": {
+          "TB1": 2,
+          "TB2": 15,
+          "TB3": 16,
+          "TB4": 5
+        }
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "KEST1"
+      ],
+      "item": "Dual-channel force-guided E-stop relay with a monitored manual start",
       "qty_est": 1,
-      "cad_modeled": false
+      "rating": {
+        "no": 3,
+        "contacts_a": {
+          "13-14": 10.0
+        }
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "RST1"
+      ],
+      "item": "Reset button that springs back when released",
+      "qty_est": 1,
+      "rating": {
+        "no": 1
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "KSAFE1"
+      ],
+      "item": "Dual-channel force-guided safety relay with a start loop and a start delay",
+      "qty_est": 1,
+      "rating": {
+        "no": 2,
+        "contacts_a": {
+          "13-14": 1.9,
+          "23-24": 6.3
+        },
+        "start_delay_ms": 1000
+      },
+      "counted_in": "wall_cabinet_psu_sto_and_blower"
+    },
+    {
+      "ids": [
+        "OCC1"
+      ],
+      "item": "Dual-NC deck occupancy switches, one per corner",
+      "qty_est": 4,
+      "rating": {
+        "nc": 2
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "PAW1"
+      ],
+      "item": "Set: one latching E-stop button and one covered apron reed switch, each dual-NC",
+      "qty_est": 1,
+      "rating": {
+        "nc": 2
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "STOW1"
+      ],
+      "item": "Positive-opening fold switch at the deck hinge",
+      "qty_est": 1,
+      "rating": {
+        "nc": 2
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "TFUSE1"
+      ],
+      "item": "Bimetallic thermal cutoff that stays open after a trip",
+      "qty_est": 1,
+      "rating": {
+        "min_a": 6.3,
+        "trip_c": 40
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "MCU1"
+      ],
+      "item": "Controller board with an isolated 24 V to 5 V converter and an opto-isolated output for each load",
+      "qty_est": 1,
+      "rating": {
+        "max_a": 0.25
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "KCMD1"
+      ],
+      "item": "Relay that senses any command and blocks a restart (not safety-rated)",
+      "qty_est": 1,
+      "rating": {
+        "nc": 1
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "GATE_M"
+      ],
+      "item": "Rotary drum gearmotor with a PWM enable input",
+      "qty_est": 1,
+      "rating": {
+        "max_a": 1.5
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "MIST_V"
+      ],
+      "item": "Normally closed mist valve and its heater, switched by an enable input",
+      "qty_est": 1,
+      "rating": {
+        "max_a": 5.0
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "FAN1"
+      ],
+      "item": "40 CFM brushless blower",
+      "qty_est": 1,
+      "rating": {
+        "max_a": 0.9
+      },
+      "counted_in": "wall_cabinet_psu_sto_and_blower"
     }
   ],
   "assembly_sequence": [

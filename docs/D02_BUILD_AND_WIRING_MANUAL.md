@@ -10,6 +10,35 @@
 
 ![D02 Harness & Linkage Diagram](manuals/d02_harness_diagram.svg)
 
+## Electrical Parts to Buy
+
+Each part is listed once. Check the relays, the main fuse and the thermal cutoff against [the buying notes](SAFETY_SCHEMATICS_AND_SUB_BOMS.md#4-buying-the-electrical-parts) before ordering. NO means normally open, and NC normally closed.
+
+| Part | What to Buy | Rating | Qty |
+|---|---|---|---:|
+| `AC_GFCI` | 120 V AC power cord with a GFCI plug | at least 5 A at 120 V AC | 1 |
+| `PSU1` | IEC Class II power supply with a 24 V DC SELV output | at least 12 A at 24 V DC | 1 |
+| `F1-F9` | DIN-rail fuse holders with fuses. F1 is on 120 V AC, the rest on 24 V DC | F1 5 A, F2 15 A, F3 3 A, F4 0.5 A, F5 1 A, F6 10 A, F7 5 A, F8 10 A, F9 1 A | 9 |
+| `TB1-TB4` | DIN-rail terminals, plus a 0 V bridge bar for TB4 | TB1 2, TB2 19, TB3 22, TB4 7 | 50 |
+| `KEST1` | Dual-channel force-guided E-stop relay with a monitored manual start | 3 NO contacts; at least 15 A on 13-14 at 24 V DC | 1 |
+| `RST1` | Reset button that springs back when released | 1 NO contact | 1 |
+| `KSAFE1` | Dual-channel force-guided safety relay with a start loop and a start delay | 3 NO contacts; at least 7.5 A on 13-14, 3.2 A on 23-24, 8.2 A on 33-34 at 24 V DC; start delay at least 1000 ms | 1 |
+| `KWALK1` | Dual-channel force-guided belt relay with a start loop | 1 NO contact; at least 7.5 A on 13-14 at 24 V DC | 1 |
+| `WKEY1` | Walk key on a cord, and the socket it plugs into | 2 NO + 2 NC contacts | 1 |
+| `OCC1` | Dual-NC deck occupancy switches, one per corner | 2 NC contacts | 4 |
+| `PAW1` | Set: one latching E-stop button and two apron switches, front and rear, each dual-NC | 2 NC contacts | 1 |
+| `TFUSE1` | Bimetallic thermal cutoff that stays open after a trip | at least 8.2 A at 24 V DC; opens by 40 °C | 1 |
+| `MCU1` | Controller board with an isolated 24 V to 5 V converter and an opto-isolated output for each load | draws at most 0.25 A at 24 V DC | 1 |
+| `KCMD1` | Relay that senses any command and blocks a restart (not safety-rated) | 2 NC contacts | 1 |
+| `BELT_M` | Soft-start, torque-limited brushless belt gearmotor with a PWM enable input | draws at most 6 A at 24 V DC | 1 |
+| `SPR_BRK` | Spring-applied 8 N·m belt brake that needs 24 V DC to release | — | 1 |
+| `SCRP_M` | Scraper gearmotor with an enable input | draws at most 2.5 A at 24 V DC | 1 |
+| `WASH_V` | Normally closed rinse valve and its heater, switched by an enable input | draws at most 6.5 A at 24 V DC | 1 |
+| `FAN1` | 55 CFM brushless blower | draws at most 1.2 A at 24 V DC | 1 |
+
+- **Already in the weight estimate:** `PSU1`, `KSAFE1`, `FAN1` in `safety_sto_psu_and_blower_drive`; `TFUSE1` in `underdeck_warm_rinse_airknife_bar`; `BELT_M`, `SPR_BRK` in `soft_start_belt_rollers_and_drive`. The other parts here are not counted.
+- **Not in this table:** the enclosure, DIN rail, wire, ferrules and connectors. Section 2 gives each wire's gauge and color, but no lengths. The heater also needs a thermistor that `MCU1` can read, which no diagram shows yet.
+
 ## 1. DIN Rail Terminal Block Map (`TB1`–`TB4`)
 
 | Block | Domain | Voltage Rating | Color Code | Terminals |

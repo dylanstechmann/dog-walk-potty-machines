@@ -10,6 +10,32 @@
 
 ![D03 Harness & Linkage Diagram](manuals/d03_harness_diagram.svg)
 
+## Electrical Parts to Buy
+
+Each part is listed once. Check the relays, the main fuse and the thermal cutoff against [the buying notes](SAFETY_SCHEMATICS_AND_SUB_BOMS.md#4-buying-the-electrical-parts) before ordering. NO means normally open, and NC normally closed.
+
+| Part | What to Buy | Rating | Qty |
+|---|---|---|---:|
+| `AC_GFCI` | 120 V AC power cord with a GFCI plug | at least 5 A at 120 V AC | 1 |
+| `PSU1` | IEC Class II power supply with a 24 V DC SELV output | at least 8 A at 24 V DC | 1 |
+| `F1-F7` | DIN-rail fuse holders with fuses. F1 is on 120 V AC, the rest on 24 V DC | F1 5 A, F2 10 A, F3 3 A, F4 0.5 A, F5 1 A, F6 5 A, F7 8 A | 7 |
+| `TB1-TB4` | DIN-rail terminals, plus a 0 V bridge bar for TB4 | TB1 2, TB2 15, TB3 16, TB4 5 | 38 |
+| `KEST1` | Dual-channel force-guided E-stop relay with a monitored manual start | 3 NO contacts; at least 10 A on 13-14 at 24 V DC | 1 |
+| `RST1` | Reset button that springs back when released | 1 NO contact | 1 |
+| `KSAFE1` | Dual-channel force-guided safety relay with a start loop and a start delay | 2 NO contacts; at least 1.9 A on 13-14, 6.3 A on 23-24 at 24 V DC; start delay at least 1000 ms | 1 |
+| `OCC1` | Dual-NC deck occupancy switches, one per corner | 2 NC contacts | 4 |
+| `PAW1` | Set: one latching E-stop button and one covered apron reed switch, each dual-NC | 2 NC contacts | 1 |
+| `STOW1` | Positive-opening fold switch at the deck hinge | 2 NC contacts | 1 |
+| `TFUSE1` | Bimetallic thermal cutoff that stays open after a trip | at least 6.3 A at 24 V DC; opens by 40 °C | 1 |
+| `MCU1` | Controller board with an isolated 24 V to 5 V converter and an opto-isolated output for each load | draws at most 0.25 A at 24 V DC | 1 |
+| `KCMD1` | Relay that senses any command and blocks a restart (not safety-rated) | 1 NC contact | 1 |
+| `GATE_M` | Rotary drum gearmotor with a PWM enable input | draws at most 1.5 A at 24 V DC | 1 |
+| `MIST_V` | Normally closed mist valve and its heater, switched by an enable input | draws at most 5 A at 24 V DC | 1 |
+| `FAN1` | 40 CFM brushless blower | draws at most 0.9 A at 24 V DC | 1 |
+
+- **Already in the weight estimate:** `PSU1`, `KSAFE1`, `FAN1` in `wall_cabinet_psu_sto_and_blower`. The other parts here are not counted.
+- **Not in this table:** the enclosure, DIN rail, wire, ferrules and connectors. Section 2 gives each wire's gauge and color, but no lengths. The heater also needs a thermistor that `MCU1` can read, which no diagram shows yet.
+
 ## 1. DIN Rail Terminal Block Map (`TB1`–`TB4`)
 
 | Block | Domain | Voltage Rating | Color Code | Terminals |
@@ -68,7 +94,7 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 
 | Linkage ID | Net ID | From -> To | Mechanism | Preload / Clearance | Tol / Joint | Verification |
 |---|---|---|---|---|---|---|
-| `LK-D03-01` | `NET-D03-PASS` | `STOW1 -> STRUT1` | Twin 220 N hydraulic-damped gas struts mounted outboard on M8 ball studs (|Y|=320 mm, clear of splash wings) across the Ø12 mm hardened deck pivot shaft at X=-58, Z=152 mm (28 mm from rail rear edge matching DXF) | 0.015..0.065 mm bronze bushing running fit; 79.2 Nm strut assist governs full 88 deg fold-lift / lowering rate <= 45 deg/s (39.5 deg/s simulated peak) | `TS-D03-02` / `FJ-D03-03` | Release deck unassisted through full 88 deg fold/unfold stroke; verify smooth damped rate <= 45 deg/s with zero slam. |
+| `LK-D03-01` | `NET-D03-PASS` | `STOW1 -> STRUT1` | Twin 220 N hydraulic-damped gas struts mounted outboard on M8 ball studs (Y=+/-320 mm, clear of splash wings) across the Ø12 mm hardened deck pivot shaft at X=-58, Z=152 mm (28 mm from rail rear edge matching DXF) | 0.015..0.065 mm bronze bushing running fit; 79.2 Nm strut assist governs full 88 deg fold-lift / lowering rate <= 45 deg/s (39.5 deg/s simulated peak) | `TS-D03-02` / `FJ-D03-03` | Release deck unassisted through full 88 deg fold/unfold stroke; verify smooth damped rate <= 45 deg/s with zero slam. |
 | `LK-D03-02` | `NET-D03-PASS` | `STOW1 -> STRUT1` | PETG-CF positive-opening hinge cam bracket (d03_stow_interlock_cam_bracket) actuating dual-channel STOW1 NC switch at hinge line | 2.80 mm nominal plunger overtravel (1.90..3.70 mm WC); breaks both NC contacts within <= 5 deg deck lift | `TS-D03-03` / `FJ-D03-02` | Lift deck front edge 10 mm off floor latch; multimeter confirms open circuit on both TB3:15 to 3 and TB3:16 to 6. |
 | `LK-D03-03` | `NET-D03-PASS` | `STRUT1 -> STRUT1` | Twin positive mechanical floor-latch detent guides (d03_fold_latch_detent_housing) locking deck level during walk and stowed upright inside 280 mm depth | 268.0 mm nominal stowed projection (+12.0 mm nominal / +9.2 mm WC margin vs 280 mm hallway cap) | `TS-D03-06` / `FJ-D03-02` | Confirm positive audible latch click in both deployed (0 deg) and stowed (+88 deg) postures. |
 | `LK-D03-04` | `NET-D03-PASS` | `STRUT1 -> STRUT1` | Twin 6 mm 6061-T6 interlocking French-cleat wall bars (d03_french_cleat_wall_bar) bolted into two 16 in (406.4 mm) structural wood studs | 24x9 mm horizontal M8 slots absorb +/-3.5 mm framing wander (3.5..11.5 mm WC); 8x M8x75 lag bolts (11.6x pullout SF) | `TS-D03-04` / `FJ-D03-01` | Verify solid wood-stud embedment (never drywall toggles) and torque FJ-D03-01 to 14.0 N*m before hanging cabinet. |
@@ -104,7 +130,7 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 - **Tolerance Checks:** **TS-D03-02** (nom `0.040 mm`, WC `[0.015, 0.065] mm`); **TS-D03-01** (nom `3.100 mm`, WC `[2.650, 3.550] mm`)
 
 1. Press flanged SAE 841 bronze bushings into both 6 mm 6061-T6 d03_fold_deck_side_rail.dxf hinge bores at X=-58, Z=152 mm (28 mm from rear rail edge) and fit the Ø12 mm hardened pivot shaft (0.015..0.065 mm WC fit, TS-D03-02) secured via FJ-D03-02 at 12.0 N*m.
-2. Mount twin 220 N hydraulic-damped gas struts (STRUT1) on outboard |Y|=320 mm M8 ball studs using FJ-D03-03 at 10.0 N*m (LK-D03-01) and bolt both d03_fold_latch_detent_housing guides (LK-D03-03).
+2. Mount twin 220 N hydraulic-damped gas struts (STRUT1) on outboard Y=+/-320 mm M8 ball studs using FJ-D03-03 at 10.0 N*m (LK-D03-01) and bolt both d03_fold_latch_detent_housing guides (LK-D03-03).
 3. Seat 6002-2RS rollers on Ø15 mm shafts with POM-C edge tracks + center support rib (220 mm clear span, SF=4.45x) and wrap 15 beveled TPE-birch slats (<= 3.10 mm nom / <= 3.55 mm WC gap, TS-D03-01).
 
 ### Stage 3 (`STG-D03-03`): Rear Potty Dock Relief Grate, Rotary Drum & Compact Mist-Rinse Manifold

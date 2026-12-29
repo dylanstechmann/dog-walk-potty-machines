@@ -70,7 +70,7 @@ Governing canine envelope: **`26.0 kg`** max dog (`255.0 N` static, **`509.9 N`*
 | Redline ID | Status | Rev C Closure Summary | Updated Artifact |
 |---|---|---|---|
 | **RL-D03-01** | `closed_in_rev_c_cad_and_dxf` | Parametric 406.4 mm (16 in) stud-slotted 6 mm 6061-T6 French cleats and 18 mm wall cabinet side panels compiled in d03_plates.scad. | `cad/dxf/d03_plates.scad` |
-| **RL-D03-02** | `closed_in_rev_c_cad_and_dxf` | Hinged 726 mm fold-deck side rail (Ø12 mm hinge bore 28 mm from rear edge -> X=-58, Z=152 mm) aligned 1:1 with 3D fold pivot and outboard |Y|=320 mm gas-strut clevises. | `cad/machines/d03_wallmount_foldaway.scad` |
+| **RL-D03-02** | `closed_in_rev_c_cad_and_dxf` | Hinged 726 mm fold-deck side rail (Ø12 mm hinge bore 28 mm from rear edge -> X=-58, Z=152 mm) aligned 1:1 with 3D fold pivot and outboard Y=+/-320 mm gas-strut clevises. | `cad/machines/d03_wallmount_foldaway.scad` |
 | **RL-D03-03** | `closed_in_rev_c_cad_and_dxf` | 4 single-body desktop-FDM prototype parts (Ø190 mm 40 CFM impeller, STOW1 cam bracket, compact mist manifold, floor-latch detent) verified Z=0 with 0 degenerate tris. | `cad/printables/d03_printables.scad` |
 
 ## 7. Linked Hardware Safety Chain (`D03`, Zero-Software Cutoff)

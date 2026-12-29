@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -45,6 +46,8 @@ OCCUPANCY_TEST_KG = 5
 RESTART_DWELL_MS = 1000
 # Motors that carry a dog. OCC1 opens KSAFE1 whenever a dog is on the deck, so these need KWALK1 as well.
 WALK_BELTS = {"BELT_M", "CONV_M"}
+# Parts a wire harness needs that no wiring diagram draws: the mains cord, fuses and terminals.
+HARNESS_ONLY_PART = re.compile(r"AC_GFCI|F\d|TB\d")
 
 VALID_SAFETY_ROLES: tuple[str, ...] = (
     "power_source",
@@ -697,6 +700,31 @@ def validate_safety_wiring(
     return payload
 
 
+def check_parts_listed(netlist: dict[str, Any], bom: dict[str, Any]) -> None:
+    """Every part in a diagram needs a row on the parts list. Electrical parts share no row with mechanical ones."""
+    src = f"machines/{netlist['machine_id']}/sub-bom.json"
+    drawn = {c["id"]: c for c in netlist["components"]}
+    electrical = {part: row["rating"] for row in bom["electrical_parts"] for part in row["ids"]}
+    cad_parts = [part for group in bom["groups"].values() for part in group["parts"]]
+    mechanical = {part for row in [*cad_parts, *bom["cots_fastener_schedule"]] for part in row.get("ids", [])}
+    listed = electrical.keys() | mechanical
+    for parts, problem in (
+        (drawn.keys() - listed, "does not list"),
+        ({part for part in listed - drawn.keys() if not HARNESS_ONLY_PART.fullmatch(part)}, "lists parts no diagram has,"),
+        (electrical.keys() & mechanical, "lists as both electrical and mechanical"),
+    ):
+        if parts:
+            raise SchemaValidationError(f"{src} {problem} {sorted(parts)}")
+    # Both limits are part of the safety case, so the part to buy must promise them.
+    waits = "KSAFE1" in drawn and f"{RESTART_DWELL_MS} ms" in drawn["KSAFE1"]["spec"]
+    for part, limit, value in (
+        ("KSAFE1", "start_delay_ms", RESTART_DWELL_MS if waits else None),
+        ("TFUSE1", "trip_c", THERMAL_CUTOFF_LIMIT_C),
+    ):
+        if part in electrical and electrical[part].get(limit) != value:
+            raise SchemaValidationError(f"{src}: {part} needs {limit} {value}, not {electrical[part].get(limit)}")
+
+
 def _word_truncate(text: str, max_len: int) -> str:
     if len(text) <= max_len:
         return text
@@ -918,6 +946,49 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
     return xml_text
 
 
+def _buying_section(boms: dict[str, dict[str, Any]]) -> list[str]:
+    """What to check before buying the relays, the main fuse and the cutoff, with ratings taken from the parts lists."""
+    rated = {
+        mid.upper(): {part: row["rating"] for row in boms[mid]["electrical_parts"] for part in row["ids"]}
+        for mid in ("d01", "d02", "d03", "d04")
+    }
+    estop = {code: parts["KEST1"]["contacts_a"]["13-14"] for code, parts in rated.items()}
+    safety = max(amps for parts in rated.values() for amps in parts["KSAFE1"]["contacts_a"].values())
+    # The PNOZ s10 carries 12 A, and allows a slow fuse of up to 10 A.
+    weak = " and ".join(code for code, amps in estop.items() if amps > 12.0)
+    *others, last = [code for code, parts in rated.items() if parts["F2"]["fuse_a"]["F2"] > 10.0]
+    return [
+        "## 4. Buying the Electrical Parts",
+        "",
+        "Each `sub-bom.json` lists every electrical part in the wiring diagram and harness, under the same name. The D01–D04 build "
+        "manuals print that list with the rating each part needs. A check fails if a rating stops matching the wire harness, "
+        "the start delay or the cutoff temperature. D06 has no harness yet, so its parts have no current ratings.",
+        "",
+        "One part is missing from every list. The FMEA relies on a thermistor that tells `MCU1` how hot the rinse heater is, "
+        "but no diagram or harness shows one yet.",
+        "",
+        "Four parts are easy to get wrong:",
+        "",
+        f"- **Relay contacts.** Each must carry 1.25 times its circuit's current at 24 V DC. That is `{min(estop.values()):g}` to "
+        f"`{max(estop.values()):g} A` for `KEST1` and up to `{safety:g} A` for `KSAFE1`. Common safety relays carry less. A Pilz "
+        "PNOZ s4 is rated for [6 A per contact](https://www.pilz.com/download/open/PNOZ_s4_Operat_Man_21396-EN-16.pdf). The "
+        "[PNOZ s10 contact block](https://www.pilz.com/download/open/PNOZ_s10_Operat_Man_21402-EN-16.pdf) carries 12 A, which "
+        f"is still too little for `KEST1` on {weak}. For motors and other inductive loads its limit drops to 7.5 A.",
+        "- **Main fuse.** The harness gives `F2` a size but not a type. The PNOZ s10 allows a quick-acting fuse of up to 16 A "
+        f"ahead of its contacts, but a slow one of only 10 A. A slow `F2` would be too big on {', '.join(others)} and {last}.",
+        "- **Thermal cutoff.** The simulated controller turns the heater off at 36 °C. `TFUSE1` must open by "
+        f"`{THERMAL_CUTOFF_LIMIT_C} °C` and stay open until someone resets it. That means a manual-reset part set to 38 °C and "
+        "accurate to 2 °C. The [KSD301](http://www.mantech.co.za/Datasheets/Products/KSD301-H31-SERIES.pdf) and "
+        "[AT-T24](https://www.alpha-therm.com/wp-content/uploads/2023/02/AT-T24-Series.pdf) datasheets offer 3 °C at best, but "
+        "the AT-T24's maker takes custom orders. The AT-T24 was lab-tested at 10 A and 24 V DC. The KSD301 datasheet lists no DC rating.",
+        f"- **Start delay.** `KSAFE1` must wait at least `{RESTART_DWELL_MS} ms`. A timer can close before its setting, so set it "
+        "longer. If a part inside it fails, a [PNOZ s9](https://www.pilz.com/download/open/PNOZ_s9_Operat_Man_21401-EN-16.pdf) "
+        "can close 15% plus 20 ms early. Its 1 s setting then guarantees only 0.83 s, and its 1.5 s setting 1.25 s.",
+        "",
+        "These figures come from the makers' datasheets. No part has been bought or tested.",
+    ]
+
+
 def render_safety_and_sub_bom_markdown(
     netlists: dict[str, dict[str, Any]],
     boms: dict[str, dict[str, Any]],
@@ -929,8 +1000,8 @@ def render_safety_and_sub_bom_markdown(
         "",
         "## 1. Cross-Catalog Safety & Sub-BOM Summary",
         "",
-        "| ID | Safety Architecture | Reconciled Mass | CAD Parts | Unmodeled Fasteners (`cad_modeled: false`) | FMEA Cases | Hardware Schematic |",
-        "|---|---|---:|---:|---:|---:|---|",
+        "| ID | Safety Architecture | Reconciled Mass | CAD Parts | Unmodeled Fasteners (`cad_modeled: false`) | Electrical Parts | FMEA Cases | Hardware Schematic |",
+        "|---|---|---:|---:|---:|---:|---:|---|",
     ]
     for mid in EXPECTED_MACHINE_IDS:
         nl = netlists[mid]
@@ -938,7 +1009,8 @@ def render_safety_and_sub_bom_markdown(
         tot = bom["cad_bom_totals"]
         lines.append(
             f"| **{nl['code']}** | `{nl['architecture_class']}` | `{tot['total_estimated_mass_kg']:.1f} kg` (Δ `{tot['mass_delta_kg']:+.2f}`) | "
-            f"`{tot['part_count']}` | `{len(bom['cots_fastener_schedule'])}` schedules | `{len(nl['single_fault_fmea'])}` | "
+            f"`{tot['part_count']}` | `{len(bom['cots_fastener_schedule'])}` schedules | "
+            f"`{len(bom['electrical_parts'])}` rows | `{len(nl['single_fault_fmea'])}` | "
             f"[SVG](schematics/{mid}_safety_schematic.svg) / [`safety-wiring.json`](../machines/{mid}/safety-wiring.json) |"
         )
 
@@ -968,7 +1040,9 @@ def render_safety_and_sub_bom_markdown(
             "`MCU1` has a separate command for every actuator. `KCMD1` senses them all and blocks `KSAFE1` and `KWALK1` from "
             "closing while one is on. It cannot close either relay or hold one closed, and it is not safety-rated.",
             "",
-            "## 4. Canine Test Protocol Traceability (`CTP-01`–`CTP-06` — All `unmeasured`)",
+            *_buying_section(boms),
+            "",
+            "## 5. Canine Test Protocol Traceability (`CTP-01`–`CTP-06` — All `unmeasured`)",
             "",
             "| Test ID | Protocol Focus | Hardware Status |",
             "|---|---|---|",
@@ -979,7 +1053,7 @@ def render_safety_and_sub_bom_markdown(
             "| **CTP-05** | Negative-Pressure Carbon Airflow / Passive Siphon Odor Seal Proof | `unmeasured` |",
             "| **CTP-06** | `1.5×` Max Dog Load Tip/Slide & Wall-Anchor Structural Proof | `unmeasured` |",
             "",
-            "## 5. Verification Commands",
+            "## 6. Verification Commands",
             "",
             "```bash",
             "PYTHONPATH=src python3 -m dog_machines.sub_bom --check",
@@ -1003,6 +1077,7 @@ def write_all_safety_wiring(repo_root: Path | None = None) -> dict[str, dict[str
     svg_dir.mkdir(parents=True, exist_ok=True)
     for mid in EXPECTED_MACHINE_IDS:
         nl = build_safety_wiring(mid, profiles[mid])
+        check_parts_listed(nl, boms[mid])
         write_json_clean(root / "machines" / mid / "safety-wiring.json", nl)
         (svg_dir / f"{mid}_safety_schematic.svg").write_text(
             render_safety_schematic_svg(nl), encoding="utf-8"
@@ -1030,6 +1105,7 @@ def validate_all_safety_wiring(repo_root: Path | None = None) -> dict[str, dict[
         actual = validate_safety_wiring(loads_strict_json(json_p), mid, profiles[mid])
         if actual != expected:
             raise SchemaValidationError(f"machines/{mid}/safety-wiring.json out of sync")
+        check_parts_listed(actual, boms[mid])
         expected_svg = render_safety_schematic_svg(actual)
         actual_svg = svg_p.read_text(encoding="utf-8")
         ET.fromstring(actual_svg)

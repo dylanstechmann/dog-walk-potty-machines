@@ -14,11 +14,11 @@
   },
   "hardware_status": "unmeasured",
   "cad_bom_totals": {
-    "part_count": 39,
+    "part_count": 61,
     "fabricated_part_count": 4,
     "printable_part_count": 5,
     "cots_modeled_part_count": 5,
-    "soft_consumable_part_count": 25,
+    "soft_consumable_part_count": 47,
     "total_estimated_mass_kg": 68.5,
     "profile_estimated_mass_kg": 68.5,
     "mass_delta_kg": 0.0
@@ -26,15 +26,15 @@
   "groups": {
     "fabricated_structural": {
       "part_count": 4,
-      "est_mass_kg": 30.4,
+      "est_mass_kg": 30.46,
       "parts": [
         {
           "name": "chassis_aluminum_extrusion_frame",
           "scad_part": "frame",
           "material": "aluminum_6061_t6",
           "qty": 1,
-          "unit_mass_kg": 19.0,
-          "est_mass_kg": 19.0,
+          "unit_mass_kg": 19.06,
+          "est_mass_kg": 19.06,
           "moving": false,
           "cad_modeled": true,
           "description": "3030 aluminum base rails, vertical stanchions, front entry ramp, and stationary front harness-tether arch"
@@ -137,7 +137,10 @@
           "est_mass_kg": 6.4,
           "moving": true,
           "cad_modeled": true,
-          "description": "Machined front and rear aluminum slat-mill drum rollers with magnetic brake"
+          "description": "Machined front and rear aluminum slat-mill drum rollers with magnetic brake",
+          "ids": [
+            "SPR_BRK"
+          ]
         },
         {
           "name": "rotary_gate_24v_gearmotor_and_brake",
@@ -175,19 +178,19 @@
       ]
     },
     "soft_contact_and_consumables": {
-      "part_count": 25,
-      "est_mass_kg": 13.5,
+      "part_count": 47,
+      "est_mass_kg": 13.44,
       "parts": [
         {
           "name": "elastomer_traction_walking_slats",
           "scad_part": "belt",
           "material": "tpe_over_birch_slats",
-          "qty": 20,
-          "unit_mass_kg": 0.36,
-          "est_mass_kg": 7.2,
+          "qty": 42,
+          "unit_mass_kg": 0.17,
+          "est_mass_kg": 7.14,
           "moving": true,
           "cad_modeled": true,
-          "description": "Beveled vulcanized-rubber walking slats with <= 3.5 mm anti-claw gap"
+          "description": "42 continuous-loop beveled birch slats with rubber treads and a <= 3.5 mm anti-claw gap"
         },
         {
           "name": "polycarbonate_rear_splash_shields",
@@ -242,34 +245,221 @@
       "cad_modeled": false
     },
     {
-      "item": "Dual-NC floor load-cell / reed occupancy interlock switches (hardwired STO)",
-      "qty_est": 4,
-      "cad_modeled": false
-    },
-    {
       "item": "15 N calibrated magnetic breakaway clips (side guide tether rails)",
       "qty_est": 2,
       "cad_modeled": false
     },
     {
-      "item": "PAW1 latching E-stop button + covered apron reed switch (2 NC contacts each)",
-      "qty_est": 1,
+      "ids": [
+        "SPR_BRK"
+      ],
+      "item": "Stainless torsion return springs (close the rotary odor drum when GATE_M loses power)",
+      "qty_est": 2,
       "cad_modeled": false
+    }
+  ],
+  "electrical_parts": [
+    {
+      "ids": [
+        "AC_GFCI"
+      ],
+      "item": "120 V AC power cord with a GFCI plug",
+      "qty_est": 1,
+      "rating": {
+        "min_a": 5.0,
+        "at": "120 V AC"
+      },
+      "counted_in": null
     },
     {
-      "item": "KEST1 dual-channel force-guided E-stop relay with a monitored manual start + RST1 press-and-release reset button",
+      "ids": [
+        "PSU1"
+      ],
+      "item": "IEC Class II power supply with a 24 V DC SELV output",
       "qty_est": 1,
-      "cad_modeled": false
+      "rating": {
+        "min_a": 10.0
+      },
+      "counted_in": "brushless_45cfm_blower_motor_and_psu"
     },
     {
-      "item": "KCMD1 command-off interface relay (blocks a relay start while a command is on, not safety-rated)",
+      "ids": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F7"
+      ],
+      "item": "DIN-rail fuse holders with fuses. F1 is on 120 V AC, the rest on 24 V DC",
+      "qty_est": 7,
+      "rating": {
+        "fuse_a": {
+          "F1": 5.0,
+          "F2": 12.0,
+          "F3": 3.0,
+          "F4": 0.5,
+          "F5": 1.0,
+          "F6": 5.0,
+          "F7": 10.0
+        }
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "TB1",
+        "TB2",
+        "TB3",
+        "TB4"
+      ],
+      "item": "DIN-rail terminals, plus a 0 V bridge bar for TB4",
+      "qty_est": 36,
+      "rating": {
+        "terminals": {
+          "TB1": 2,
+          "TB2": 15,
+          "TB3": 14,
+          "TB4": 5
+        }
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "KEST1"
+      ],
+      "item": "Dual-channel force-guided E-stop relay with a monitored manual start",
       "qty_est": 1,
-      "cad_modeled": false
+      "rating": {
+        "no": 3,
+        "contacts_a": {
+          "13-14": 10.0
+        }
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "RST1"
+      ],
+      "item": "Reset button that springs back when released",
+      "qty_est": 1,
+      "rating": {
+        "no": 1
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "KSAFE1"
+      ],
+      "item": "Dual-channel force-guided safety relay with a start loop and a start delay",
+      "qty_est": 1,
+      "rating": {
+        "no": 2,
+        "contacts_a": {
+          "13-14": 2.3,
+          "23-24": 8.3
+        },
+        "start_delay_ms": 1000
+      },
+      "counted_in": "brushless_45cfm_blower_motor_and_psu"
+    },
+    {
+      "ids": [
+        "OCC1"
+      ],
+      "item": "Dual-NC deck occupancy switches, one per corner",
+      "qty_est": 4,
+      "rating": {
+        "nc": 2
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "PAW1"
+      ],
+      "item": "Set: one latching E-stop button and one covered apron reed switch, each dual-NC",
+      "qty_est": 1,
+      "rating": {
+        "nc": 2
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "TFUSE1"
+      ],
+      "item": "Bimetallic thermal cutoff that stays open after a trip",
+      "qty_est": 1,
+      "rating": {
+        "min_a": 8.3,
+        "trip_c": 40
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "MCU1"
+      ],
+      "item": "Controller board with an isolated 24 V to 5 V converter and an opto-isolated output for each load",
+      "qty_est": 1,
+      "rating": {
+        "max_a": 0.25
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "KCMD1"
+      ],
+      "item": "Relay that senses any command and blocks a restart (not safety-rated)",
+      "qty_est": 1,
+      "rating": {
+        "nc": 1
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "GATE_M"
+      ],
+      "item": "Rotary drum gearmotor with a PWM enable input",
+      "qty_est": 1,
+      "rating": {
+        "max_a": 1.8
+      },
+      "counted_in": "rotary_gate_24v_gearmotor_and_brake"
+    },
+    {
+      "ids": [
+        "WASH_V"
+      ],
+      "item": "Normally closed rinse valve and its heater, switched by an enable input",
+      "qty_est": 1,
+      "rating": {
+        "max_a": 6.6
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "FAN1"
+      ],
+      "item": "45 CFM brushless blower",
+      "qty_est": 1,
+      "rating": {
+        "max_a": 1.0
+      },
+      "counted_in": "brushless_45cfm_blower_motor_and_psu"
     }
   ],
   "assembly_sequence": [
     "1. Level the 3030 aluminum base rails on 4 rubber leveling pads and bolt crossbars, front entry ramp, and stationary front harness arch.",
-    "2. Seat front/rear slat-mill drum rollers in 6202-2RS pillow blocks, fit POM-C anti-pinch side tracks, and tension the 20 elastomer walking slats.",
+    "2. Seat front/rear slat-mill drum rollers in 6202-2RS pillow blocks, fit POM-C anti-pinch side tracks, and tension the 42 elastomer walking slats.",
     "3. Mount the sloped rear sump funnel, rotary odor drum + 24 V gearmotor, under-dock rinse/air-knife bar, and slide-out twist-bagger + urine bottle drawer.",
     "4. Install the rear carbon filter housing, 45 CFM brushless impeller, replaceable 1.2 kg carbon cartridge, removable slotted grate, and 600 mm splash shields."
   ],

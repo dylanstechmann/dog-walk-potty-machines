@@ -4,7 +4,7 @@
 
 ## 1. Residential Home Concepts Covered (5/5 Complete: 4 Tier A + 1 Tier B)
 
-- **Track 1 Dog-Paced Slat-Mill — `D01` Rear Potty-Dock Slat-Mill (`Tier A`):** `68.5 kg` reconciled sub-BOM (`39` CAD parts, `0 W` dog-paced slat deck + `45 CFM` rear carbon dock), dual-channel 24 V DC Hardware-STO schematic (`docs/schematics/d01_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d01/`).
+- **Track 1 Dog-Paced Slat-Mill — `D01` Rear Potty-Dock Slat-Mill (`Tier A`):** `68.5 kg` reconciled sub-BOM (`61` CAD parts, `0 W` dog-paced slat deck + `45 CFM` rear carbon dock), dual-channel 24 V DC Hardware-STO schematic (`docs/schematics/d01_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d01/`).
 - **Track 1 Automated Home Flagship — `D02` Under-Deck Washdown Belt (`Tier A`):** `72.0 kg` reconciled sub-BOM (`48` CAD parts), dual-channel 24 V DC Hardware-STO safety schematic (`docs/schematics/d02_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d02/`).
 - **Track 1 Compact Apartment Champion — `D03` Wall-Mount Fold-Away Station (`Tier A`):** `48.0 kg` reconciled sub-BOM (`34` CAD parts, folds to `280 mm` wall depth for dogs `<= 26 kg`), dual-channel 24 V DC Hardware-STO + `STOW1` fold-interlock schematic (`docs/schematics/d03_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d03/`).
 - **Track 1 Acoustic & HEPA Booth — `D04` Enclosed Carbon-Pod Booth (`Tier B Conditional Home`):** `92.0 kg` reconciled sub-BOM (`63` CAD parts, `46 dBA` acoustic shell, `80 CFM` dual-stage HEPA + `2.5 kg` carbon turret, `1.15 kg` fail-open rooftop louver/impeller -> honest Tier B rating), dual-channel 24 V DC Hardware-STO schematic (`docs/schematics/d04_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d04/`).
@@ -13,7 +13,7 @@
 ## D01 Rear Potty-Dock Slat-Mill
 
 - **OpenSCAD 2D Source:** [`cad/dxf/d01_plates.scad`](../cad/dxf/d01_plates.scad)
-- **Reconciled Sub-BOM:** [`machines/d01/sub-bom.json`](../machines/d01/sub-bom.json) (`39` CAD parts, `68.5 kg`)
+- **Reconciled Sub-BOM:** [`machines/d01/sub-bom.json`](../machines/d01/sub-bom.json) (`61` CAD parts, `68.5 kg`)
 - **Hardware Safety Netlist:** [`machines/d01/safety-wiring.json`](../machines/d01/safety-wiring.json) (`7` single-fault FMEAs, `hardware_status: unmeasured`)
 
 ![D01 2D DXF Cut Sheet](dxf_previews/d01_plates_sheet.svg)

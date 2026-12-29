@@ -44,7 +44,7 @@ from dog_machines.schemas import (
     require_strict_int,
     validate_status_boundary,
 )
-from dog_machines.sub_bom import validate_all_sub_boms
+from dog_machines.sub_bom import describe_rating, part_label, validate_all_sub_boms
 
 BENCH_PACK_MACHINES: tuple[str, ...] = ("d01", "d02", "d03", "d04", "d05")
 G_ACCEL = 9.80665
@@ -1268,7 +1268,7 @@ def _build_d03_pack(
         {
             "redline_id": "RL-D03-02",
             "status": "closed_in_rev_c_cad_and_dxf",
-            "summary": "Hinged 726 mm fold-deck side rail (Ø12 mm hinge bore 28 mm from rear edge -> X=-58, Z=152 mm) aligned 1:1 with 3D fold pivot and outboard |Y|=320 mm gas-strut clevises.",
+            "summary": "Hinged 726 mm fold-deck side rail (Ø12 mm hinge bore 28 mm from rear edge -> X=-58, Z=152 mm) aligned 1:1 with 3D fold pivot and outboard Y=+/-320 mm gas-strut clevises.",
             "artifact_ref": "cad/machines/d03_wallmount_foldaway.scad",
         },
         {
@@ -2262,6 +2262,21 @@ def render_cut_and_fastener_csv(
                 "",
                 int(f["qty_est"]),
                 "false",
+                "sub-bom.json",
+                "unmeasured",
+            ]
+        )
+    for part in sub_bom["electrical_parts"]:
+        writer.writerow(
+            [
+                machine_id.upper(),
+                "electrical_part",
+                part_label(part["ids"]),
+                part["item"],
+                describe_rating(part["rating"]),
+                "",
+                int(part["qty_est"]),
+                "true" if part["counted_in"] else "false",
                 "sub-bom.json",
                 "unmeasured",
             ]

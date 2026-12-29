@@ -19,6 +19,7 @@ from dog_machines.build_manual import (
     validate_build_manual,
 )
 from dog_machines.schemas import BUILD_MANUAL_SCHEMA, SchemaValidationError
+from dog_machines.sub_bom import part_label
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -637,6 +638,81 @@ class TestBuildManual(unittest.TestCase):
         ):
             with self.subTest(machine=machine_id, message=message):
                 self.assert_wires_rejected(build_machine_manual(machine_id, REPO_ROOT, ctx=self.ctx), message, changes)
+
+    def test_parts_list_must_carry_what_the_harness_needs(self) -> None:
+        def assert_rejected(manual: dict[str, Any], bom: dict[str, Any], message: str) -> None:
+            ctx = {**self.ctx, "sub_boms": {manual["machine_id"]: bom}}
+            with self.subTest(machine=manual["machine_id"], message=message):
+                with self.assertRaisesRegex(SchemaValidationError, re.escape(message)):
+                    validate_build_manual(manual, manual["machine_id"], REPO_ROOT, ctx=ctx)
+
+        nudged = 0
+        for machine_id in ("d01", "d02", "d03", "d04"):
+            manual = build_machine_manual(machine_id, REPO_ROOT, ctx=self.ctx)
+            bom = self.ctx["sub_boms"][machine_id]
+            for n, row in enumerate(bom["electrical_parts"]):
+                if row["ids"] == ["SPR_BRK"]:
+                    continue  # No wire reaches the brake. The wiring diagram check covers it.
+                short = copy.deepcopy(bom)
+                del short["electrical_parts"][n]
+                assert_rejected(manual, short, f"the parts list leaves out {sorted(row['ids'])}")
+                # A change of 0.1 to any figure has to be caught. safety_wiring checks these two limits.
+                for key in row["rating"].keys() - {"start_delay_ms", "trip_c"}:
+                    for name in row["rating"][key] if isinstance(row["rating"][key], dict) else [key]:
+                        bad = copy.deepcopy(bom)
+                        rating = bad["electrical_parts"][n]["rating"]
+                        figures = rating[key] if isinstance(rating[key], dict) else rating
+                        figures[name] = "24 V DC" if name == "at" else figures[name] + 0.1
+                        assert_rejected(manual, bad, f"the harness needs {part_label(row['ids'])} rated")
+                        nudged += 1
+        self.assertEqual(nudged, 28 + 36 + 29 + 28)  # figures on the D01, D02, D03 and D04 lists
+
+        # A part nobody wired, and a harness that changes under the list.
+        d02 = build_machine_manual("d02", REPO_ROOT, ctx=self.ctx)
+        extra = copy.deepcopy(self.ctx["sub_boms"]["d02"])
+        extra["electrical_parts"][5]["ids"].append("KEST2")
+        assert_rejected(d02, extra, "the parts list has no use for ['KEST2']")
+        for wire in d02["wiring_harness"]:
+            if "SCRP_M" in (wire["from_component"], wire["to_component"]) and wire["circuit_max_current_a"] == 2.5:
+                wire["circuit_max_current_a"] = 3.0
+        assert_rejected(d02, self.ctx["sub_boms"]["d02"], "the harness needs KSAFE1 rated")
+
+    def test_manuals_print_the_electrical_parts_list(self) -> None:
+        for machine_id, lines in (
+            ("d01", ("| `PSU1` | IEC Class II power supply with a 24 V DC SELV output | at least 10 A at 24 V DC | 1 |",)),
+            ("d02", (
+                "| `KEST1` | Dual-channel force-guided E-stop relay with a monitored manual start | "
+                "3 NO contacts; at least 15 A on 13-14 at 24 V DC | 1 |",
+                "| `SPR_BRK` | Spring-applied 8 N·m belt brake that needs 24 V DC to release | — | 1 |",
+                "- **Already in the weight estimate:** `PSU1`, `KSAFE1`, `FAN1` in `safety_sto_psu_and_blower_drive`; "
+                "`TFUSE1` in `underdeck_warm_rinse_airknife_bar`; `BELT_M`, `SPR_BRK` in `soft_start_belt_rollers_and_drive`. "
+                "The other parts here are not counted.",
+            )),
+            ("d03", ("| `STOW1` | Positive-opening fold switch at the deck hinge | 2 NC contacts | 1 |",)),
+            ("d04", ("| `OCC1` | Set: four dual-NC deck occupancy switches, one per corner, and one portal light beam with two safety outputs | "
+                     "2 NC contacts | 1 |",)),
+        ):
+            manual = (REPO_ROOT / "docs" / f"{machine_id.upper()}_BUILD_AND_WIRING_MANUAL.md").read_text(encoding="utf-8")
+            section = manual.split("## Electrical Parts to Buy\n")[1].split("\n## ")[0].splitlines()
+            printed = [line.split("`")[1] for line in section if line.startswith("| `")]
+            with self.subTest(machine=machine_id):
+                self.assertEqual(printed, [part_label(row["ids"]) for row in self.ctx["sub_boms"][machine_id]["electrical_parts"]])
+                for line in lines:
+                    self.assertIn(line, section)
+        d05 = (REPO_ROOT / "docs" / "D05_BUILD_AND_WIRING_MANUAL.md").read_text(encoding="utf-8")
+        self.assertNotIn("Electrical Parts to Buy", d05)
+
+    def test_every_table_row_in_the_docs_fits_its_header(self) -> None:
+        """A bare | inside a cell splits it, and GitHub then drops the last cells of the row."""
+        torn = []
+        for path in (REPO_ROOT / "README.md", *sorted((REPO_ROOT / "docs").glob("*.md"))):
+            header = 0
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+                cells = len(re.findall(r"(?<!\\)\|", line)) if line.startswith("|") else 0
+                if header and cells and cells != header:
+                    torn.append(f"{path.name}:{number}")
+                header = cells and (header or cells)
+        self.assertEqual(torn, [])
 
     def test_mcu_reaches_kcmd1_only_at_its_coil(self) -> None:
         d02 = build_machine_manual("d02", REPO_ROOT, ctx=self.ctx)

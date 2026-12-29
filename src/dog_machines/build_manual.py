@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import math
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -42,6 +43,7 @@ from dog_machines.schemas import (
     require_strict_int,
     validate_status_boundary,
 )
+from dog_machines.sub_bom import describe_rating, part_label
 from dog_machines.test_rig import protocol_fixtures
 
 BUILD_MANUAL_MACHINES: tuple[str, ...] = ("d01", "d02", "d03", "d04", "d05")
@@ -1505,7 +1507,7 @@ def _build_d03_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             net_id="NET-D03-PASS",
             from_component="STOW1",
             to_component="STRUT1",
-            mechanism="Twin 220 N hydraulic-damped gas struts mounted outboard on M8 ball studs (|Y|=320 mm, clear of splash wings) across the Ø12 mm hardened deck pivot shaft at X=-58, Z=152 mm (28 mm from rail rear edge matching DXF)",
+            mechanism="Twin 220 N hydraulic-damped gas struts mounted outboard on M8 ball studs (Y=+/-320 mm, clear of splash wings) across the Ø12 mm hardened deck pivot shaft at X=-58, Z=152 mm (28 mm from rail rear edge matching DXF)",
             preload_or_clearance="0.015..0.065 mm bronze bushing running fit; 79.2 Nm strut assist governs full 88 deg fold-lift / lowering rate <= 45 deg/s (39.5 deg/s simulated peak)",
             tolerance_ref="TS-D03-02",
             fastener_ref="FJ-D03-03",
@@ -1610,7 +1612,7 @@ def _build_d03_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D03-02"), _stack_ref(stacks_by_id, "TS-D03-01")],
             "instructions": [
                 "Press flanged SAE 841 bronze bushings into both 6 mm 6061-T6 d03_fold_deck_side_rail.dxf hinge bores at X=-58, Z=152 mm (28 mm from rear rail edge) and fit the Ø12 mm hardened pivot shaft (0.015..0.065 mm WC fit, TS-D03-02) secured via FJ-D03-02 at 12.0 N*m.",
-                "Mount twin 220 N hydraulic-damped gas struts (STRUT1) on outboard |Y|=320 mm M8 ball studs using FJ-D03-03 at 10.0 N*m (LK-D03-01) and bolt both d03_fold_latch_detent_housing guides (LK-D03-03).",
+                "Mount twin 220 N hydraulic-damped gas struts (STRUT1) on outboard Y=+/-320 mm M8 ball studs using FJ-D03-03 at 10.0 N*m (LK-D03-01) and bolt both d03_fold_latch_detent_housing guides (LK-D03-03).",
                 "Seat 6002-2RS rollers on Ø15 mm shafts with POM-C edge tracks + center support rib (220 mm clear span, SF=4.45x) and wrap 15 beveled TPE-birch slats (<= 3.10 mm nom / <= 3.55 mm WC gap, TS-D03-01).",
             ],
         },
@@ -2126,7 +2128,7 @@ def _build_d04_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             preload_or_clearance="<= 3.50 mm nominal / <= 3.95 mm WC inter-slat gap across 44 continuous slats; lifts 48 kg 2g slat bending SF from 0.74x to 3.72x",
             tolerance_ref="TS-D04-01",
             fastener_ref="FJ-D04-02",
-            verification_note="Verify 4.0 mm paw-pinch no-go blade is rejected across all 44 slats and tie-bars clear belt shrouds |Y|=293..307 mm (CTP-02).",
+            verification_note="Verify 4.0 mm paw-pinch no-go blade is rejected across all 44 slats and tie-bars clear belt shrouds at Y=+/-293..307 mm (CTP-02).",
         ),
         _linkage(
             linkage_id="LK-D04-04",
@@ -2440,6 +2442,61 @@ def _check_wiring(machine_id: str, wires: list[dict[str, Any]], src: str) -> Non
             raise SchemaValidationError(f"{src}: {block} joins separate wires {[w['wire_id'] for w in sharing]}")
 
 
+def _contact_kind(terminal: str) -> str | None:
+    """Whether a relay or switch contact leaves at this terminal, and if so which kind."""
+    if terminal in {"14", "24", "34"} or terminal.endswith("NO_OUT"):
+        return "no"
+    return "nc" if terminal in {"12", "22"} or terminal.endswith("NC_OUT") else None
+
+
+def _harness_needs(machine_id: str, manual: dict[str, Any], psu_w: float) -> dict[str, dict[str, Any]]:
+    """The rating the wire harness asks of each part. Contacts and cutoffs get the 1.25x margin the wires get."""
+    wires = manual["wiring_harness"]
+    most: dict[str, float] = {}
+    for wire in wires:
+        for end in _ends(wire):
+            most[end] = max(most.get(end, 0.0), float(wire["circuit_max_current_a"]))
+    fuses = {w["fuse_id"]: float(w["fuse_rating_a"]) for w in wires}
+    blocks = {tb["block_id"]: len(tb["terminals"]) for tb in manual["terminal_blocks"]}
+    needs: dict[str, dict[str, Any]] = {end.partition(":")[0]: {} for end in most}
+    needs.update({fuse: {"fuse_a": fuses} for fuse in fuses}, **{block: {"terminals": blocks} for block in blocks})
+    needs["AC_GFCI"] = {"min_a": fuses["F1"], "at": "120 V AC"}
+    needs["PSU1"] = {"min_a": psu_w / 24.0}
+    for end in most:
+        part, _, terminal = end.partition(":")
+        kind = _contact_kind(terminal)
+        if kind:
+            needs[part][kind] = needs[part].get(kind, 0) + 1
+    for source, loads in _required_feeds(machine_id).items():
+        part, _, terminal = source.partition(":")
+        carried = math.ceil(round(most[source] * 12.5, 6)) / 10  # 1.25x, rounded up to 0.1 A
+        if part == "TFUSE1":
+            needs[part]["min_a"] = carried
+        elif part not in {"PSU1", "MCU1"}:
+            needs[part].setdefault("contacts_a", {})[f"{int(terminal) - 1}-{terminal}"] = carried
+        for load in loads:
+            part, _, terminal = load.partition(":")
+            if terminal.startswith(("+24V", "5V_BUCK")):
+                needs[part]["max_a"] = most[load]
+    return needs
+
+
+def _check_parts_rated(needs: dict[str, dict[str, Any]], drawn: set[str], bom: dict[str, Any], src: str) -> None:
+    """The parts list must hold every part the harness uses, at the rating the harness needs."""
+    listed = {part for row in bom["electrical_parts"] for part in row["ids"]}
+    for parts, problem in ((needs.keys() - listed, "leaves out"), (listed - needs.keys() - drawn, "has no use for")):
+        if parts:
+            raise SchemaValidationError(f"{src}: the parts list {problem} {sorted(parts)}")
+    for row in bom["electrical_parts"]:
+        # safety_wiring checks these two. They are design limits, not something the wires decide.
+        rating = {k: v for k, v in row["rating"].items() if k not in {"start_delay_ms", "trip_c"}}
+        for need in (needs[part] for part in row["ids"] if part in needs):
+            if rating != need:
+                raise SchemaValidationError(
+                    f"{src}: the harness needs {part_label(row['ids'])} rated {need}, but the parts list has {rating}"
+                )
+
+
 def build_machine_manual(
     machine_id: str,
     repo_root: Path | None = None,
@@ -2672,6 +2729,8 @@ def validate_build_manual(
             )
 
         _check_wiring(expected_machine_id, wires, src)
+        needs = _harness_needs(expected_machine_id, payload, float(pack["drive_and_safety_screening"]["psu_rated_power_w"]))
+        _check_parts_rated(needs, {c["id"] for c in safety["components"]}, shared["sub_boms"][expected_machine_id], src)
 
         # MCU1 must not share any terminal block position with safety components or mix power + OPTO_TX signal
         mcu_pwr_tbs: set[str] = set()
@@ -3244,7 +3303,32 @@ def render_harness_or_linkage_svg(manual: dict[str, Any]) -> str:
     return xml_text
 
 
-def render_build_manual_markdown(manual: dict[str, Any]) -> str:
+def _parts_section(parts: list[dict[str, Any]]) -> list[str]:
+    """The electrical shopping list, and which of its parts the weight estimate already counts."""
+    counted: dict[str, list[str]] = {}
+    for row in parts:
+        if row["counted_in"]:
+            counted.setdefault(row["counted_in"], []).append(f"`{part_label(row['ids'])}`")
+    weighed = "; ".join(f"{', '.join(names)} in `{cad_part}`" for cad_part, names in counted.items())
+    return [
+        "## Electrical Parts to Buy",
+        "",
+        "Each part is listed once. Check the relays, the main fuse and the thermal cutoff against "
+        "[the buying notes](SAFETY_SCHEMATICS_AND_SUB_BOMS.md#4-buying-the-electrical-parts) before ordering. "
+        "NO means normally open, and NC normally closed.",
+        "",
+        "| Part | What to Buy | Rating | Qty |",
+        "|---|---|---|---:|",
+        *(f"| `{part_label(row['ids'])}` | {row['item']} | {describe_rating(row['rating']) or '—'} | {row['qty_est']} |" for row in parts),
+        "",
+        f"- **Already in the weight estimate:** {weighed}. The other parts here are not counted.",
+        "- **Not in this table:** the enclosure, DIN rail, wire, ferrules and connectors. Section 2 gives each wire's gauge and color, "
+        "but no lengths. The heater also needs a thermistor that `MCU1` can read, which no diagram shows yet.",
+        "",
+    ]
+
+
+def render_build_manual_markdown(manual: dict[str, Any], electrical_parts: list[dict[str, Any]]) -> str:
     code = manual["code"]
     mid = manual["machine_id"]
     is_powered = int(manual["electrical_wire_count"]) > 0
@@ -3268,6 +3352,7 @@ def render_build_manual_markdown(manual: dict[str, Any]) -> str:
         first_w = manual["wiring_harness"][0]["wire_id"]
         last_w = manual["wiring_harness"][-1]["wire_id"]
         thermal_comp = "MIST_V" if mid == "d03" else "WASH_V"
+        lines.extend(_parts_section(electrical_parts))
         lines.extend(
             [
                 "## 1. DIN Rail Terminal Block Map (`TB1`–`TB4`)",
@@ -3472,7 +3557,7 @@ def write_all_build_manuals(repo_root: Path | None = None) -> dict[str, dict[str
             render_harness_or_linkage_svg(manual), encoding="utf-8"
         )
         (root / manual["manual_md_path"]).write_text(
-            render_build_manual_markdown(manual), encoding="utf-8"
+            render_build_manual_markdown(manual, ctx["sub_boms"][mid]["electrical_parts"]), encoding="utf-8"
         )
         (root / manual["shop_checklist_md_path"]).write_text(
             render_shop_checklist_markdown(manual), encoding="utf-8"
@@ -3501,7 +3586,7 @@ def validate_all_build_manuals(repo_root: Path | None = None) -> dict[str, dict[
         ET.fromstring(exp_svg)
 
         md_path = root / actual["manual_md_path"]
-        exp_md = render_build_manual_markdown(actual)
+        exp_md = render_build_manual_markdown(actual, ctx["sub_boms"][mid]["electrical_parts"])
         if not md_path.exists() or md_path.read_text(encoding="utf-8") != exp_md:
             raise SchemaValidationError(f"{actual['manual_md_path']} drifted from build-manual.json")
 

@@ -1002,7 +1002,7 @@
       "net_id": "NET-D03-PASS",
       "from_component": "STOW1",
       "to_component": "STRUT1",
-      "mechanism": "Twin 220 N hydraulic-damped gas struts mounted outboard on M8 ball studs (|Y|=320 mm, clear of splash wings) across the \u00d812 mm hardened deck pivot shaft at X=-58, Z=152 mm (28 mm from rail rear edge matching DXF)",
+      "mechanism": "Twin 220 N hydraulic-damped gas struts mounted outboard on M8 ball studs (Y=+/-320 mm, clear of splash wings) across the \u00d812 mm hardened deck pivot shaft at X=-58, Z=152 mm (28 mm from rail rear edge matching DXF)",
       "preload_or_clearance": "0.015..0.065 mm bronze bushing running fit; 79.2 Nm strut assist governs full 88 deg fold-lift / lowering rate <= 45 deg/s (39.5 deg/s simulated peak)",
       "tolerance_ref": "TS-D03-02",
       "fastener_ref": "FJ-D03-03",
@@ -1202,7 +1202,7 @@
       ],
       "instructions": [
         "Press flanged SAE 841 bronze bushings into both 6 mm 6061-T6 d03_fold_deck_side_rail.dxf hinge bores at X=-58, Z=152 mm (28 mm from rear rail edge) and fit the \u00d812 mm hardened pivot shaft (0.015..0.065 mm WC fit, TS-D03-02) secured via FJ-D03-02 at 12.0 N*m.",
-        "Mount twin 220 N hydraulic-damped gas struts (STRUT1) on outboard |Y|=320 mm M8 ball studs using FJ-D03-03 at 10.0 N*m (LK-D03-01) and bolt both d03_fold_latch_detent_housing guides (LK-D03-03).",
+        "Mount twin 220 N hydraulic-damped gas struts (STRUT1) on outboard Y=+/-320 mm M8 ball studs using FJ-D03-03 at 10.0 N*m (LK-D03-01) and bolt both d03_fold_latch_detent_housing guides (LK-D03-03).",
         "Seat 6002-2RS rollers on \u00d815 mm shafts with POM-C edge tracks + center support rib (220 mm clear span, SF=4.45x) and wrap 15 beveled TPE-birch slats (<= 3.10 mm nom / <= 3.55 mm WC gap, TS-D03-01)."
       ]
     },

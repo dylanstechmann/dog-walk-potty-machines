@@ -215,16 +215,6 @@
       "cad_modeled": false
     },
     {
-      "item": "Dual-channel PNOZ-class force-guided safety relay with >= 1000 ms start delay + 4x NC deck load-cell interlocks",
-      "qty_est": 1,
-      "cad_modeled": false
-    },
-    {
-      "item": "40 C series mechanical bimetallic snap-action thermal cutoff fuse (warm rinse heater)",
-      "qty_est": 1,
-      "cad_modeled": false
-    },
-    {
       "item": "ASTM-F2057 rear wall anti-tip stainless brackets + M8 masonry/stud lag anchors",
       "qty_est": 2,
       "cad_modeled": false
@@ -233,26 +223,256 @@
       "item": "Silicone O-ring & lip seals (wash manifold quick-disconnects & sump drawer perimeter)",
       "qty_est": 6,
       "cad_modeled": false
+    }
+  ],
+  "electrical_parts": [
+    {
+      "ids": [
+        "AC_GFCI"
+      ],
+      "item": "120 V AC power cord with a GFCI plug",
+      "qty_est": 1,
+      "rating": {
+        "min_a": 5.0,
+        "at": "120 V AC"
+      },
+      "counted_in": null
     },
     {
-      "item": "PAW1 latching E-stop button + front and rear apron switches (2 NC contacts each)",
+      "ids": [
+        "PSU1"
+      ],
+      "item": "IEC Class II power supply with a 24 V DC SELV output",
       "qty_est": 1,
-      "cad_modeled": false
+      "rating": {
+        "min_a": 12.0
+      },
+      "counted_in": "safety_sto_psu_and_blower_drive"
     },
     {
-      "item": "KEST1 dual-channel force-guided E-stop relay with a monitored manual start + RST1 press-and-release reset button",
-      "qty_est": 1,
-      "cad_modeled": false
+      "ids": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F7",
+        "F8",
+        "F9"
+      ],
+      "item": "DIN-rail fuse holders with fuses. F1 is on 120 V AC, the rest on 24 V DC",
+      "qty_est": 9,
+      "rating": {
+        "fuse_a": {
+          "F1": 5.0,
+          "F2": 15.0,
+          "F3": 3.0,
+          "F4": 0.5,
+          "F5": 1.0,
+          "F6": 10.0,
+          "F7": 5.0,
+          "F8": 10.0,
+          "F9": 1.0
+        }
+      },
+      "counted_in": null
     },
     {
-      "item": "KWALK1 dual-channel force-guided belt relay + WKEY1 tethered walk key and socket (2 NO + 2 NC contacts)",
-      "qty_est": 1,
-      "cad_modeled": false
+      "ids": [
+        "TB1",
+        "TB2",
+        "TB3",
+        "TB4"
+      ],
+      "item": "DIN-rail terminals, plus a 0 V bridge bar for TB4",
+      "qty_est": 50,
+      "rating": {
+        "terminals": {
+          "TB1": 2,
+          "TB2": 19,
+          "TB3": 22,
+          "TB4": 7
+        }
+      },
+      "counted_in": null
     },
     {
-      "item": "KCMD1 command-off interface relay (blocks a relay start while a command is on, not safety-rated)",
+      "ids": [
+        "KEST1"
+      ],
+      "item": "Dual-channel force-guided E-stop relay with a monitored manual start",
       "qty_est": 1,
-      "cad_modeled": false
+      "rating": {
+        "no": 3,
+        "contacts_a": {
+          "13-14": 15.0
+        }
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "RST1"
+      ],
+      "item": "Reset button that springs back when released",
+      "qty_est": 1,
+      "rating": {
+        "no": 1
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "KSAFE1"
+      ],
+      "item": "Dual-channel force-guided safety relay with a start loop and a start delay",
+      "qty_est": 1,
+      "rating": {
+        "no": 3,
+        "contacts_a": {
+          "13-14": 7.5,
+          "23-24": 3.2,
+          "33-34": 8.2
+        },
+        "start_delay_ms": 1000
+      },
+      "counted_in": "safety_sto_psu_and_blower_drive"
+    },
+    {
+      "ids": [
+        "KWALK1"
+      ],
+      "item": "Dual-channel force-guided belt relay with a start loop",
+      "qty_est": 1,
+      "rating": {
+        "no": 1,
+        "contacts_a": {
+          "13-14": 7.5
+        }
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "WKEY1"
+      ],
+      "item": "Walk key on a cord, and the socket it plugs into",
+      "qty_est": 1,
+      "rating": {
+        "no": 2,
+        "nc": 2
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "OCC1"
+      ],
+      "item": "Dual-NC deck occupancy switches, one per corner",
+      "qty_est": 4,
+      "rating": {
+        "nc": 2
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "PAW1"
+      ],
+      "item": "Set: one latching E-stop button and two apron switches, front and rear, each dual-NC",
+      "qty_est": 1,
+      "rating": {
+        "nc": 2
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "TFUSE1"
+      ],
+      "item": "Bimetallic thermal cutoff that stays open after a trip",
+      "qty_est": 1,
+      "rating": {
+        "min_a": 8.2,
+        "trip_c": 40
+      },
+      "counted_in": "underdeck_warm_rinse_airknife_bar"
+    },
+    {
+      "ids": [
+        "MCU1"
+      ],
+      "item": "Controller board with an isolated 24 V to 5 V converter and an opto-isolated output for each load",
+      "qty_est": 1,
+      "rating": {
+        "max_a": 0.25
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "KCMD1"
+      ],
+      "item": "Relay that senses any command and blocks a restart (not safety-rated)",
+      "qty_est": 1,
+      "rating": {
+        "nc": 2
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "BELT_M"
+      ],
+      "item": "Soft-start, torque-limited brushless belt gearmotor with a PWM enable input",
+      "qty_est": 1,
+      "rating": {
+        "max_a": 6.0
+      },
+      "counted_in": "soft_start_belt_rollers_and_drive"
+    },
+    {
+      "ids": [
+        "SPR_BRK"
+      ],
+      "item": "Spring-applied 8 N\u00b7m belt brake that needs 24 V DC to release",
+      "qty_est": 1,
+      "rating": {},
+      "counted_in": "soft_start_belt_rollers_and_drive"
+    },
+    {
+      "ids": [
+        "SCRP_M"
+      ],
+      "item": "Scraper gearmotor with an enable input",
+      "qty_est": 1,
+      "rating": {
+        "max_a": 2.5
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "WASH_V"
+      ],
+      "item": "Normally closed rinse valve and its heater, switched by an enable input",
+      "qty_est": 1,
+      "rating": {
+        "max_a": 6.5
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "FAN1"
+      ],
+      "item": "55 CFM brushless blower",
+      "qty_est": 1,
+      "rating": {
+        "max_a": 1.2
+      },
+      "counted_in": "safety_sto_psu_and_blower_drive"
     }
   ],
   "assembly_sequence": [

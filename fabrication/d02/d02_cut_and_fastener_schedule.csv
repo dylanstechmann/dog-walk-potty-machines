@@ -7,14 +7,27 @@ D02,cnc_dxf_plate,d02_carbon_baffle_plate,Rear carbon filter baffle with Ø188 m
 D02,cnc_dxf_plate,d02_splash_guard_panel,Stepped 1136 mm-wide (706 mm rear / 430 mm front) x 600 mm-tall polycarbonate splash guard matching 3D d02_safety_guard,polycarbonate_6mm,6.0,2,true,fabrication/d02/d02_splash_guard_panel.dxf,unmeasured
 D02,cots_fastener,COTS-D02-01,M6x20 A4 stainless button-head screws + flanged locknuts (side skirts & stanchions),cots_unmodeled,,64,false,sub-bom.json,unmeasured
 D02,cots_fastener,COTS-D02-02,6204-2RS waterproof stainless ball bearings (perforated belt drum rollers),cots_unmodeled,,4,false,sub-bom.json,unmeasured
-D02,cots_fastener,COTS-D02-03,Dual-channel PNOZ-class force-guided safety relay with >= 1000 ms start delay + 4x NC deck load-cell interlocks,cots_unmodeled,,1,false,sub-bom.json,unmeasured
-D02,cots_fastener,COTS-D02-04,40 C series mechanical bimetallic snap-action thermal cutoff fuse (warm rinse heater),cots_unmodeled,,1,false,sub-bom.json,unmeasured
-D02,cots_fastener,COTS-D02-05,ASTM-F2057 rear wall anti-tip stainless brackets + M8 masonry/stud lag anchors,cots_unmodeled,,2,false,sub-bom.json,unmeasured
-D02,cots_fastener,COTS-D02-06,Silicone O-ring & lip seals (wash manifold quick-disconnects & sump drawer perimeter),cots_unmodeled,,6,false,sub-bom.json,unmeasured
-D02,cots_fastener,COTS-D02-07,PAW1 latching E-stop button + front and rear apron switches (2 NC contacts each),cots_unmodeled,,1,false,sub-bom.json,unmeasured
-D02,cots_fastener,COTS-D02-08,KEST1 dual-channel force-guided E-stop relay with a monitored manual start + RST1 press-and-release reset button,cots_unmodeled,,1,false,sub-bom.json,unmeasured
-D02,cots_fastener,COTS-D02-09,KWALK1 dual-channel force-guided belt relay + WKEY1 tethered walk key and socket (2 NO + 2 NC contacts),cots_unmodeled,,1,false,sub-bom.json,unmeasured
-D02,cots_fastener,COTS-D02-10,"KCMD1 command-off interface relay (blocks a relay start while a command is on, not safety-rated)",cots_unmodeled,,1,false,sub-bom.json,unmeasured
+D02,cots_fastener,COTS-D02-03,ASTM-F2057 rear wall anti-tip stainless brackets + M8 masonry/stud lag anchors,cots_unmodeled,,2,false,sub-bom.json,unmeasured
+D02,cots_fastener,COTS-D02-04,Silicone O-ring & lip seals (wash manifold quick-disconnects & sump drawer perimeter),cots_unmodeled,,6,false,sub-bom.json,unmeasured
+D02,electrical_part,AC_GFCI,120 V AC power cord with a GFCI plug,at least 5 A at 120 V AC,,1,false,sub-bom.json,unmeasured
+D02,electrical_part,PSU1,IEC Class II power supply with a 24 V DC SELV output,at least 12 A at 24 V DC,,1,true,sub-bom.json,unmeasured
+D02,electrical_part,F1-F9,"DIN-rail fuse holders with fuses. F1 is on 120 V AC, the rest on 24 V DC","F1 5 A, F2 15 A, F3 3 A, F4 0.5 A, F5 1 A, F6 10 A, F7 5 A, F8 10 A, F9 1 A",,9,false,sub-bom.json,unmeasured
+D02,electrical_part,TB1-TB4,"DIN-rail terminals, plus a 0 V bridge bar for TB4","TB1 2, TB2 19, TB3 22, TB4 7",,50,false,sub-bom.json,unmeasured
+D02,electrical_part,KEST1,Dual-channel force-guided E-stop relay with a monitored manual start,3 NO contacts; at least 15 A on 13-14 at 24 V DC,,1,false,sub-bom.json,unmeasured
+D02,electrical_part,RST1,Reset button that springs back when released,1 NO contact,,1,false,sub-bom.json,unmeasured
+D02,electrical_part,KSAFE1,Dual-channel force-guided safety relay with a start loop and a start delay,"3 NO contacts; at least 7.5 A on 13-14, 3.2 A on 23-24, 8.2 A on 33-34 at 24 V DC; start delay at least 1000 ms",,1,true,sub-bom.json,unmeasured
+D02,electrical_part,KWALK1,Dual-channel force-guided belt relay with a start loop,1 NO contact; at least 7.5 A on 13-14 at 24 V DC,,1,false,sub-bom.json,unmeasured
+D02,electrical_part,WKEY1,"Walk key on a cord, and the socket it plugs into",2 NO + 2 NC contacts,,1,false,sub-bom.json,unmeasured
+D02,electrical_part,OCC1,"Dual-NC deck occupancy switches, one per corner",2 NC contacts,,4,false,sub-bom.json,unmeasured
+D02,electrical_part,PAW1,"Set: one latching E-stop button and two apron switches, front and rear, each dual-NC",2 NC contacts,,1,false,sub-bom.json,unmeasured
+D02,electrical_part,TFUSE1,Bimetallic thermal cutoff that stays open after a trip,at least 8.2 A at 24 V DC; opens by 40 °C,,1,true,sub-bom.json,unmeasured
+D02,electrical_part,MCU1,Controller board with an isolated 24 V to 5 V converter and an opto-isolated output for each load,draws at most 0.25 A at 24 V DC,,1,false,sub-bom.json,unmeasured
+D02,electrical_part,KCMD1,Relay that senses any command and blocks a restart (not safety-rated),2 NC contacts,,1,false,sub-bom.json,unmeasured
+D02,electrical_part,BELT_M,"Soft-start, torque-limited brushless belt gearmotor with a PWM enable input",draws at most 6 A at 24 V DC,,1,true,sub-bom.json,unmeasured
+D02,electrical_part,SPR_BRK,Spring-applied 8 N·m belt brake that needs 24 V DC to release,,,1,true,sub-bom.json,unmeasured
+D02,electrical_part,SCRP_M,Scraper gearmotor with an enable input,draws at most 2.5 A at 24 V DC,,1,false,sub-bom.json,unmeasured
+D02,electrical_part,WASH_V,"Normally closed rinse valve and its heater, switched by an enable input",draws at most 6.5 A at 24 V DC,,1,false,sub-bom.json,unmeasured
+D02,electrical_part,FAN1,55 CFM brushless blower,draws at most 1.2 A at 24 V DC,,1,true,sub-bom.json,unmeasured
 D02,joint_torque_spec,FJ-D02-01,6 mm 6061-T6 side chassis skirts to sloped 304 SS sump pan & cross-ties,M6x20 ISO 7380 A4-70 stainless + serrated flanged locknuts,,20,false,6.5,unmeasured
 D02,joint_torque_spec,FJ-D02-02,Perimeter 28 mm vertical stanchions & upper guard rails to side chassis,M6x20 ISO 7380 A4-70 stainless + A4 fender washers,,16,false,6.0,unmeasured
 D02,joint_torque_spec,FJ-D02-03,Stepped 6 mm polycarbonate splash guards to stanchions & drip curb,M6x20 ISO 7380 A4-70 + EPDM bonded sealing washers,,16,false,2.8,unmeasured

@@ -4,14 +4,14 @@
 
 ## 1. Cross-Catalog Safety & Sub-BOM Summary
 
-| ID | Safety Architecture | Reconciled Mass | CAD Parts | Unmodeled Fasteners (`cad_modeled: false`) | FMEA Cases | Hardware Schematic |
-|---|---|---:|---:|---:|---:|---|
-| **D01** | `dual_channel_24v_sto_rear_dock` | `68.5 kg` (Δ `+0.00`) | `39` | `8` schedules | `7` | [SVG](schematics/d01_safety_schematic.svg) / [`safety-wiring.json`](../machines/d01/safety-wiring.json) |
-| **D02** | `dual_channel_24v_sto_underdeck_washdown` | `72.0 kg` (Δ `+0.00`) | `48` | `10` schedules | `8` | [SVG](schematics/d02_safety_schematic.svg) / [`safety-wiring.json`](../machines/d02/safety-wiring.json) |
-| **D03** | `dual_channel_24v_sto_wall_foldaway` | `48.0 kg` (Δ `+0.00`) | `34` | `7` schedules | `7` | [SVG](schematics/d03_safety_schematic.svg) / [`safety-wiring.json`](../machines/d03/safety-wiring.json) |
-| **D04** | `dual_channel_24v_sto_enclosed_pod` | `92.0 kg` (Δ `+0.00`) | `63` | `7` schedules | `7` | [SVG](schematics/d04_safety_schematic.svg) / [`safety-wiring.json`](../machines/d04/safety-wiring.json) |
-| **D05** | `zero_electronics_pure_mechanical_interlock` | `52.0 kg` (Δ `+0.00`) | `38` | `5` schedules | `5` | [SVG](schematics/d05_safety_schematic.svg) / [`safety-wiring.json`](../machines/d05/safety-wiring.json) |
-| **D06** | `industrial_240v_sto_commercial_tunnel` | `165.0 kg` (Δ `+0.00`) | `44` | `7` schedules | `7` | [SVG](schematics/d06_safety_schematic.svg) / [`safety-wiring.json`](../machines/d06/safety-wiring.json) |
+| ID | Safety Architecture | Reconciled Mass | CAD Parts | Unmodeled Fasteners (`cad_modeled: false`) | Electrical Parts | FMEA Cases | Hardware Schematic |
+|---|---|---:|---:|---:|---:|---:|---|
+| **D01** | `dual_channel_24v_sto_rear_dock` | `68.5 kg` (Δ `+0.00`) | `61` | `5` schedules | `15` rows | `7` | [SVG](schematics/d01_safety_schematic.svg) / [`safety-wiring.json`](../machines/d01/safety-wiring.json) |
+| **D02** | `dual_channel_24v_sto_underdeck_washdown` | `72.0 kg` (Δ `+0.00`) | `48` | `4` schedules | `19` rows | `8` | [SVG](schematics/d02_safety_schematic.svg) / [`safety-wiring.json`](../machines/d02/safety-wiring.json) |
+| **D03** | `dual_channel_24v_sto_wall_foldaway` | `48.0 kg` (Δ `+0.00`) | `34` | `4` schedules | `16` rows | `7` | [SVG](schematics/d03_safety_schematic.svg) / [`safety-wiring.json`](../machines/d03/safety-wiring.json) |
+| **D04** | `dual_channel_24v_sto_enclosed_pod` | `92.0 kg` (Δ `+0.00`) | `63` | `5` schedules | `15` rows | `7` | [SVG](schematics/d04_safety_schematic.svg) / [`safety-wiring.json`](../machines/d04/safety-wiring.json) |
+| **D05** | `zero_electronics_pure_mechanical_interlock` | `52.0 kg` (Δ `+0.00`) | `38` | `5` schedules | `0` rows | `5` | [SVG](schematics/d05_safety_schematic.svg) / [`safety-wiring.json`](../machines/d05/safety-wiring.json) |
+| **D06** | `industrial_240v_sto_commercial_tunnel` | `165.0 kg` (Δ `+0.00`) | `44` | `2` schedules | `15` rows | `7` | [SVG](schematics/d06_safety_schematic.svg) / [`safety-wiring.json`](../machines/d06/safety-wiring.json) |
 
 ## 2. Flagship Contrast: `D02` Hardware-STO vs. `D05` Zero-Electronics Mechanical Interlock
 
@@ -33,7 +33,22 @@ A relay that feeds a load never closes while an actuator command is on, so every
 
 `MCU1` has a separate command for every actuator. `KCMD1` senses them all and blocks `KSAFE1` and `KWALK1` from closing while one is on. It cannot close either relay or hold one closed, and it is not safety-rated.
 
-## 4. Canine Test Protocol Traceability (`CTP-01`–`CTP-06` — All `unmeasured`)
+## 4. Buying the Electrical Parts
+
+Each `sub-bom.json` lists every electrical part in the wiring diagram and harness, under the same name. The D01–D04 build manuals print that list with the rating each part needs. A check fails if a rating stops matching the wire harness, the start delay or the cutoff temperature. D06 has no harness yet, so its parts have no current ratings.
+
+One part is missing from every list. The FMEA relies on a thermistor that tells `MCU1` how hot the rinse heater is, but no diagram or harness shows one yet.
+
+Four parts are easy to get wrong:
+
+- **Relay contacts.** Each must carry 1.25 times its circuit's current at 24 V DC. That is `10` to `15 A` for `KEST1` and up to `9.4 A` for `KSAFE1`. Common safety relays carry less. A Pilz PNOZ s4 is rated for [6 A per contact](https://www.pilz.com/download/open/PNOZ_s4_Operat_Man_21396-EN-16.pdf). The [PNOZ s10 contact block](https://www.pilz.com/download/open/PNOZ_s10_Operat_Man_21402-EN-16.pdf) carries 12 A, which is still too little for `KEST1` on D02 and D04. For motors and other inductive loads its limit drops to 7.5 A.
+- **Main fuse.** The harness gives `F2` a size but not a type. The PNOZ s10 allows a quick-acting fuse of up to 16 A ahead of its contacts, but a slow one of only 10 A. A slow `F2` would be too big on D01, D02 and D04.
+- **Thermal cutoff.** The simulated controller turns the heater off at 36 °C. `TFUSE1` must open by `40 °C` and stay open until someone resets it. That means a manual-reset part set to 38 °C and accurate to 2 °C. The [KSD301](http://www.mantech.co.za/Datasheets/Products/KSD301-H31-SERIES.pdf) and [AT-T24](https://www.alpha-therm.com/wp-content/uploads/2023/02/AT-T24-Series.pdf) datasheets offer 3 °C at best, but the AT-T24's maker takes custom orders. The AT-T24 was lab-tested at 10 A and 24 V DC. The KSD301 datasheet lists no DC rating.
+- **Start delay.** `KSAFE1` must wait at least `1000 ms`. A timer can close before its setting, so set it longer. If a part inside it fails, a [PNOZ s9](https://www.pilz.com/download/open/PNOZ_s9_Operat_Man_21401-EN-16.pdf) can close 15% plus 20 ms early. Its 1 s setting then guarantees only 0.83 s, and its 1.5 s setting 1.25 s.
+
+These figures come from the makers' datasheets. No part has been bought or tested.
+
+## 5. Canine Test Protocol Traceability (`CTP-01`–`CTP-06` — All `unmeasured`)
 
 | Test ID | Protocol Focus | Hardware Status |
 |---|---|---|
@@ -44,7 +59,7 @@ A relay that feeds a load never closes while an actuator command is on, so every
 | **CTP-05** | Negative-Pressure Carbon Airflow / Passive Siphon Odor Seal Proof | `unmeasured` |
 | **CTP-06** | `1.5×` Max Dog Load Tip/Slide & Wall-Anchor Structural Proof | `unmeasured` |
 
-## 5. Verification Commands
+## 6. Verification Commands
 
 ```bash
 PYTHONPATH=src python3 -m dog_machines.sub_bom --check

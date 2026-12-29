@@ -7,19 +7,33 @@ import re
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from typing import Any, Callable
+from unittest.mock import patch
 
 from dog_machines.ledger import EXPECTED_MACHINE_IDS, validate_all_profiles
 from dog_machines.safety_wiring import (
     RESTART_DWELL_MS,
     SAFETY_WIRING_SCHEMA,
     build_safety_wiring,
+    check_parts_listed,
     render_safety_schematic_svg,
     validate_all_safety_wiring,
     validate_safety_wiring,
 )
 from dog_machines.schemas import SchemaValidationError
+from dog_machines.sub_bom import validate_all_sub_boms
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _listed_rows(bom: dict[str, Any]) -> list[dict[str, Any]]:
+    """Every row of a parts list that can name a part in the wiring diagram."""
+    cad_parts = [part for group in bom["groups"].values() for part in group["parts"]]
+    return [*bom["electrical_parts"], *bom["cots_fastener_schedule"], *cad_parts]
+
+
+def _rating(bom: dict[str, Any], part: str) -> dict[str, Any]:
+    return next(row["rating"] for row in bom["electrical_parts"] if part in row["ids"])
 
 
 class TestSafetyWiring(unittest.TestCase):
@@ -207,6 +221,46 @@ class TestSafetyWiring(unittest.TestCase):
         assert_rejected("d03", "OCC1 must open KSAFE1", drop=(("OCC1", "KSAFE1", sto),))
         assert_rejected("d03", "KCMD1 must block the start of ['KSAFE1'] alone", drop=(("KCMD1", "KSAFE1", inhibit),))
         assert_rejected("d03", "MCU1 must drive every actuator and KCMD1", drop=(("MCU1", "MIST_V", command),))
+
+    def test_parts_lists_match_the_diagrams(self) -> None:
+        netlists = validate_all_safety_wiring(REPO_ROOT)
+        boms = validate_all_sub_boms(REPO_ROOT)
+
+        def assert_rejected(machine_id: str, message: str, change: Callable[[dict[str, Any]], Any]) -> None:
+            bad = copy.deepcopy(boms[machine_id])
+            change(bad)
+            with self.subTest(machine=machine_id, message=message):
+                with self.assertRaisesRegex(SchemaValidationError, re.escape(message)):
+                    check_parts_listed(netlists[machine_id], bad)
+
+        for mid, netlist in netlists.items():
+            for part in (component["id"] for component in netlist["components"]):
+
+                def drop(bom: dict[str, Any]) -> None:
+                    for row in _listed_rows(bom):
+                        row["ids"] = [name for name in row.get("ids", []) if name != part]
+
+                assert_rejected(mid, f"does not list ['{part}']", drop)
+
+        for mid, message, change in (
+            ("d03", "lists parts no diagram has, ['KWALK1']", lambda bom: bom["electrical_parts"][0]["ids"].append("KWALK1")),
+            ("d05", "lists parts no diagram has, ['PSU1']", lambda bom: bom["cots_fastener_schedule"][0].update(ids=["PSU1"])),
+            ("d04", "lists as both electrical and mechanical ['GATE_M']",
+             lambda bom: bom["cots_fastener_schedule"][0].update(ids=["GATE_M"])),
+            ("d01", "KSAFE1 needs start_delay_ms 1000, not 500", lambda bom: _rating(bom, "KSAFE1").update(start_delay_ms=500)),
+            ("d02", "KSAFE1 needs start_delay_ms 1000, not None", lambda bom: _rating(bom, "KSAFE1").pop("start_delay_ms")),
+            ("d06", "KSAFE1 needs start_delay_ms None, not 1000", lambda bom: _rating(bom, "KSAFE1").update(start_delay_ms=1000)),
+            ("d03", "TFUSE1 needs trip_c 40, not 45", lambda bom: _rating(bom, "TFUSE1").update(trip_c=45)),
+            ("d06", "TFUSE1 needs trip_c 40, not None", lambda bom: _rating(bom, "TFUSE1").pop("trip_c")),
+        ):
+            assert_rejected(mid, message, change)
+
+        # The command-line check has to run it too.
+        short = copy.deepcopy(boms)
+        short["d03"]["electrical_parts"] = [row for row in short["d03"]["electrical_parts"] if row["ids"] != ["KEST1"]]
+        with patch("dog_machines.safety_wiring.validate_all_sub_boms", return_value=short):
+            with self.assertRaisesRegex(SchemaValidationError, re.escape("d03/sub-bom.json does not list ['KEST1']")):
+                validate_all_safety_wiring(REPO_ROOT)
 
     def test_enforces_mcu_isolation_ungated_actuator_and_passive_links(self) -> None:
         profiles = validate_all_profiles(REPO_ROOT)

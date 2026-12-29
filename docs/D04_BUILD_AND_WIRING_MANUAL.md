@@ -10,6 +10,31 @@
 
 ![D04 Harness & Linkage Diagram](manuals/d04_harness_diagram.svg)
 
+## Electrical Parts to Buy
+
+Each part is listed once. Check the relays, the main fuse and the thermal cutoff against [the buying notes](SAFETY_SCHEMATICS_AND_SUB_BOMS.md#4-buying-the-electrical-parts) before ordering. NO means normally open, and NC normally closed.
+
+| Part | What to Buy | Rating | Qty |
+|---|---|---|---:|
+| `AC_GFCI` | 120 V AC power cord with a GFCI plug | at least 6 A at 120 V AC | 1 |
+| `PSU1` | IEC Class II power supply with a 24 V DC SELV output | at least 12 A at 24 V DC | 1 |
+| `F1-F7` | DIN-rail fuse holders with fuses. F1 is on 120 V AC, the rest on 24 V DC | F1 6 A, F2 15 A, F3 4 A, F4 0.5 A, F5 1 A, F6 5 A, F7 10 A | 7 |
+| `TB1-TB4` | DIN-rail terminals, plus a 0 V bridge bar for TB4 | TB1 2, TB2 15, TB3 14, TB4 5 | 36 |
+| `KEST1` | Dual-channel force-guided E-stop relay with a monitored manual start | 3 NO contacts; at least 12.5 A on 13-14 at 24 V DC | 1 |
+| `RST1` | Reset button that springs back when released | 1 NO contact | 1 |
+| `KSAFE1` | Dual-channel force-guided safety relay with a start loop and a start delay | 2 NO contacts; at least 2.3 A on 13-14, 9.4 A on 23-24 at 24 V DC; start delay at least 1000 ms | 1 |
+| `OCC1` | Set: four dual-NC deck occupancy switches, one per corner, and one portal light beam with two safety outputs | 2 NC contacts | 1 |
+| `PORT1` | Latching E-stop button beside the open portal | 2 NC contacts | 1 |
+| `TFUSE1` | Bimetallic thermal cutoff that stays open after a trip | at least 9.4 A at 24 V DC; opens by 40 °C | 1 |
+| `MCU1` | Controller board with an isolated 24 V to 5 V converter and an opto-isolated output for each load | draws at most 0.25 A at 24 V DC | 1 |
+| `KCMD1` | Relay that senses any command and blocks a restart (not safety-rated) | 1 NC contact | 1 |
+| `GATE_M` | Rotary drum gearmotor with a PWM enable input | draws at most 1.8 A at 24 V DC | 1 |
+| `WASH_V` | Normally closed wash valves and the rinse and breeze heater, switched by an enable input | draws at most 7.5 A at 24 V DC | 1 |
+| `FAN1` | 80 CFM brushless blower | draws at most 2 A at 24 V DC | 1 |
+
+- **Already in the weight estimate:** `PSU1`, `KSAFE1`, `FAN1` in `high_flow_80cfm_drive_and_sto_psu`. The other parts here are not counted.
+- **Not in this table:** the enclosure, DIN rail, wire, ferrules and connectors. Section 2 gives each wire's gauge and color, but no lengths. The heater also needs a thermistor that `MCU1` can read, which no diagram shows yet.
+
 ## 1. DIN Rail Terminal Block Map (`TB1`–`TB4`)
 
 | Block | Domain | Voltage Rating | Color Code | Terminals |
@@ -68,7 +93,7 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 |---|---|---|---|---|---|---|
 | `LK-D04-01` | `NET-D04-PASS` | `FAN1 -> LOUV1` | Rooftop torsion-spring fail-open exhaust louver (LOUV1) mounted on twin d04_louver_fail_open_hinge_bracket clevises snapping 10->85 deg open on 80 CFM fan/AC power loss | 10.0 mm radial turret impeller clearance (TS-D04-04); <= 0.40 s spring fail-open time sustaining < 250 ppm CO2 passive stack vent | `TS-D04-04` / `FJ-D04-05` | Pull AC plug with turret running at 80 CFM; verify LOUV1 opens cleanly to 85 deg <= 0.40 s and open walk-in portal stays unobstructed (CTP-03). |
 | `LK-D04-02` | `NET-D04-PASS` | `LOUV1 -> LOUV1` | Dual stainless torsion return springs on booth rotary odor drum snapping flush against 6 mm Shore-50A EPDM gasket when GATE_M de-energizes | 2.20 mm nominal EPDM compression (1.45..2.95 mm WC); <= 0.50 s fail-closed odor seal on AC loss | `TS-D04-03` / `FJ-D04-03` | Pull AC plug with rotary drum open 90 deg; verify drum snaps sealed <= 0.50 s and grips feeler uniformly (CTP-03). |
-| `LK-D04-03` | `NET-D04-PASS` | `LOUV1 -> LOUV1` | Rev C twin curved under-slat POM-C glide rails (Y=+/-96.65 mm, 193.3 mm clear span) + Ø68 mm passive magnetic-braked drum rollers | <= 3.50 mm nominal / <= 3.95 mm WC inter-slat gap across 44 continuous slats; lifts 48 kg 2g slat bending SF from 0.74x to 3.72x | `TS-D04-01` / `FJ-D04-02` | Verify 4.0 mm paw-pinch no-go blade is rejected across all 44 slats and tie-bars clear belt shrouds |Y|=293..307 mm (CTP-02). |
+| `LK-D04-03` | `NET-D04-PASS` | `LOUV1 -> LOUV1` | Rev C twin curved under-slat POM-C glide rails (Y=+/-96.65 mm, 193.3 mm clear span) + Ø68 mm passive magnetic-braked drum rollers | <= 3.50 mm nominal / <= 3.95 mm WC inter-slat gap across 44 continuous slats; lifts 48 kg 2g slat bending SF from 0.74x to 3.72x | `TS-D04-01` / `FJ-D04-02` | Verify 4.0 mm paw-pinch no-go blade is rejected across all 44 slats and tie-bars clear belt shrouds at Y=+/-293..307 mm (CTP-02). |
 | `LK-D04-04` | `NET-D04-PASS` | `LOUV1 -> LOUV1` | Weighted 92 kg base plinth with 4x 100 kg lockable polyurethane swivel transport casters & washable acoustic arch shell | 10.0 mm nominal residential 760 mm doorway margin (W=750 mm, honest Tier B tight pass); 72.0 kg CTP-06 static proof load | `TS-D04-06` / `FJ-D04-01` | CTP-06 static stability proof uses the upgraded 75.0 kg kit ballast cradle (+3.0 kg margin on 72.0 kg target). Caster locking and < 3 deg plinth tilt remain unmeasured on hardware. |
 
 ## 4. Pre-Power Multimeter Safety Gates

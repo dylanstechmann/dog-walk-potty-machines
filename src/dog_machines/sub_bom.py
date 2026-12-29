@@ -4,6 +4,7 @@ Generates and validates ``machines/d01..d06/sub-bom.json`` with strict mass
 reconciliation against ``machines/<id>/profile.json``, grouping OpenSCAD-modeled
 assemblies into four procurement/fabrication categories while separating
 explicitly unmodeled COTS fasteners, bearings, and seals (``cad_modeled: false``).
+Electrical parts have their own list, keyed by their names in the wiring diagram.
 """
 
 from __future__ import annotations
@@ -41,12 +42,103 @@ SUB_BOM_CATEGORIES: tuple[str, ...] = (
     "soft_contact_and_consumables",
 )
 
+# Parts that read the same on every machine that uses them.
+SHARED_ITEMS: dict[str, str] = {
+    "AC_GFCI": "120 V AC power cord with a GFCI plug",
+    "KEST1": "Dual-channel force-guided E-stop relay with a monitored manual start",
+    "RST1": "Reset button that springs back when released",
+    "KWALK1": "Dual-channel force-guided belt relay with a start loop",
+    "WKEY1": "Walk key on a cord, and the socket it plugs into",
+    "TFUSE1": "Bimetallic thermal cutoff that stays open after a trip",
+    "MCU1": "Controller board with an isolated 24 V to 5 V converter and an opto-isolated output for each load",
+    "KCMD1": "Relay that senses any command and blocks a restart (not safety-rated)",
+}
+
+
+def _part(
+    ids: str, item: str | None = None, qty_est: int = 1, *, counted_in: str | None = None, **rating: Any
+) -> dict[str, Any]:
+    """One row to buy, under its names in the wiring diagram. ``counted_in`` is the CAD part that already weighs it."""
+    return {
+        "ids": ids.split(),
+        "item": item or SHARED_ITEMS[ids],
+        "qty_est": qty_est,
+        "rating": rating,
+        "counted_in": counted_in,
+    }
+
+
+def _electrical_parts(
+    *,
+    power_unit: str,
+    psu_a: float,
+    fuse_a: list[float],
+    terminals: list[int],
+    estop_a: float,
+    safety_a: list[float],
+    switches: list[dict[str, Any]],
+    loads: list[dict[str, Any]],
+    start_loops: int = 1,
+    cutoff_in: str | None = None,
+) -> list[dict[str, Any]]:
+    """The electrical parts of D01-D04. build_manual checks every rating against the wire harness.
+
+    ``power_unit`` is the CAD part that weighs PSU1 and KSAFE1. The last KSAFE1 contact feeds the cutoff.
+    """
+    fuses = {f"F{n}": amps for n, amps in enumerate(fuse_a, start=1)}
+    blocks = {f"TB{n}": count for n, count in enumerate(terminals, start=1)}
+    return [
+        _part("AC_GFCI", min_a=fuses["F1"], at="120 V AC"),
+        _part("PSU1", "IEC Class II power supply with a 24 V DC SELV output", counted_in=power_unit, min_a=psu_a),
+        _part(" ".join(fuses), "DIN-rail fuse holders with fuses. F1 is on 120 V AC, the rest on 24 V DC",
+              len(fuses), fuse_a=fuses),
+        _part(" ".join(blocks), "DIN-rail terminals, plus a 0 V bridge bar for TB4", sum(terminals), terminals=blocks),
+        _part("KEST1", no=3, contacts_a={"13-14": estop_a}),
+        _part("RST1", no=1),
+        _part("KSAFE1", "Dual-channel force-guided safety relay with a start loop and a start delay", counted_in=power_unit,
+              no=len(safety_a), contacts_a=dict(zip(("13-14", "23-24", "33-34"), safety_a)), start_delay_ms=1000),
+        *switches,
+        _part("TFUSE1", counted_in=cutoff_in, min_a=safety_a[-1], trip_c=40),
+        _part("MCU1", max_a=0.25),
+        _part("KCMD1", nc=start_loops),
+        *loads,
+    ]
+
+
+def part_label(ids: list[str]) -> str:
+    """Name a row by its part, or by both ends of a run such as F1-F7."""
+    return ids[0] if len(ids) == 1 else f"{ids[0]}-{ids[-1]}"
+
+
+def describe_rating(rating: dict[str, Any]) -> str:
+    """Say what a part must be rated for, as printed in the build manuals and cut schedules."""
+    at = f" at {rating.get('at', '24 V DC')}"
+    count = rating.get("no", 0) + rating.get("nc", 0)
+    kinds = " + ".join(f"{rating[k]} {k.upper()}" for k in ("no", "nc") if k in rating)
+    text = [f"{kinds} contact{'s' if count > 1 else ''}"] if kinds else []
+    if "contacts_a" in rating:
+        text.append("at least " + ", ".join(f"{amps:g} A on {name}" for name, amps in rating["contacts_a"].items()) + at)
+    if "min_a" in rating:
+        text.append(f"at least {rating['min_a']:g} A{at}")
+    if "max_a" in rating:
+        text.append(f"draws at most {rating['max_a']:g} A{at}")
+    if "start_delay_ms" in rating:
+        text.append(f"start delay at least {rating['start_delay_ms']} ms")
+    if "trip_c" in rating:
+        text.append(f"opens by {rating['trip_c']} °C")
+    if "fuse_a" in rating:
+        text.append(", ".join(f"{name} {amps:g} A" for name, amps in rating["fuse_a"].items()))
+    if "terminals" in rating:
+        text.append(", ".join(f"{name} {n}" for name, n in rating["terminals"].items()))
+    return "; ".join(text)
+
+
 # Exact part catalogs for each machine; sum of (qty * unit_mass_kg) reconciles to profile estimated_mass_kg.
 MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
     "d01": {
         "parts": {
             "fabricated_structural": [
-                {"name": "chassis_aluminum_extrusion_frame", "scad_part": "frame", "material": "aluminum_6061_t6", "qty": 1, "unit_mass_kg": 19.0, "moving": False, "description": "3030 aluminum base rails, vertical stanchions, front entry ramp, and stationary front harness-tether arch"},
+                {"name": "chassis_aluminum_extrusion_frame", "scad_part": "frame", "material": "aluminum_6061_t6", "qty": 1, "unit_mass_kg": 19.06, "moving": False, "description": "3030 aluminum base rails, vertical stanchions, front entry ramp, and stationary front harness-tether arch"},
                 {"name": "rear_slotted_potty_relief_grate", "scad_part": "frame", "material": "stainless_304", "qty": 1, "unit_mass_kg": 4.4, "moving": False, "description": "Removable 304 stainless slotted relief grate above rear rotary trapdoor"},
                 {"name": "carbon_plenum_housing_shell", "scad_part": "frame", "material": "aluminum_5052", "qty": 1, "unit_mass_kg": 3.8, "moving": False, "description": "Rear sheet-aluminum negative-pressure carbon filter bulkhead enclosure"},
                 {"name": "sloped_rear_sump_funnel_pan", "scad_part": "frame", "material": "stainless_304", "qty": 1, "unit_mass_kg": 3.2, "moving": False, "description": "Hydrophobic sloped under-dock funnel feeding urine bottle and waste chute"},
@@ -58,13 +150,13 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
                 {"name": "sealed_waste_drawer_tub", "scad_part": "waste_drawer", "material": "hdpe_food_grade", "qty": 1, "unit_mass_kg": 3.4, "moving": True, "description": "Slide-out sealed twist-bagger tub with perimeter silicone gasket groove"},
             ],
             "cots_hardware_and_drive": [
-                {"name": "curved_slat_mill_drum_rollers", "scad_part": "belt", "material": "aluminum_6061_t6", "qty": 2, "unit_mass_kg": 3.2, "moving": True, "description": "Machined front and rear aluminum slat-mill drum rollers with magnetic brake"},
+                {"name": "curved_slat_mill_drum_rollers", "ids": ["SPR_BRK"], "scad_part": "belt", "material": "aluminum_6061_t6", "qty": 2, "unit_mass_kg": 3.2, "moving": True, "description": "Machined front and rear aluminum slat-mill drum rollers with magnetic brake"},
                 {"name": "rotary_gate_24v_gearmotor_and_brake", "scad_part": "potty_gate", "material": "steel_copper_assembly", "qty": 1, "unit_mass_kg": 2.2, "moving": True, "description": "24 V DC planetary gearmotor with spring-closed fail-safe position hold"},
                 {"name": "wash_rinse_and_airknife_manifold", "scad_part": "wash_bar", "material": "stainless_304", "qty": 1, "unit_mass_kg": 3.1, "moving": True, "description": "Under-dock warm rinse nozzle rail, exit paw-rinse bar, and air-knife plenum"},
                 {"name": "brushless_45cfm_blower_motor_and_psu", "scad_part": "odor_fan", "material": "steel_copper_assembly", "qty": 1, "unit_mass_kg": 2.8, "moving": False, "description": "24 V DC brushless blower drive, Class-II isolated PSU, and dual-channel safety relay"},
             ],
             "soft_contact_and_consumables": [
-                {"name": "elastomer_traction_walking_slats", "scad_part": "belt", "material": "tpe_over_birch_slats", "qty": 20, "unit_mass_kg": 0.36, "moving": True, "description": "Beveled vulcanized-rubber walking slats with <= 3.5 mm anti-claw gap"},
+                {"name": "elastomer_traction_walking_slats", "scad_part": "belt", "material": "tpe_over_birch_slats", "qty": 42, "unit_mass_kg": 0.17, "moving": True, "description": "42 continuous-loop beveled birch slats with rubber treads and a <= 3.5 mm anti-claw gap"},
                 {"name": "polycarbonate_rear_splash_shields", "scad_part": "safety_guard", "material": "polycarbonate_6mm", "qty": 3, "unit_mass_kg": 1.3, "moving": False, "description": "Removable 600 mm side and rear leg-lift splash guards with drip curb"},
                 {"name": "activated_carbon_filter_cartridge", "scad_part": "odor_fan", "material": "pelletized_carbon_hepa", "qty": 1, "unit_mass_kg": 1.2, "moving": False, "description": "Replaceable 1.2 kg activated-carbon + pre-filter odor cartridge"},
                 {"name": "twist_bag_cassette_and_urine_bottle", "scad_part": "waste_drawer", "material": "hdpe_ldpe", "qty": 1, "unit_mass_kg": 1.2, "moving": False, "description": "Multi-layer odor-barrier twist-bag refill ring and quick-disconnect urine bottle"},
@@ -74,15 +166,26 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             {"item": "M6x16 A4 stainless SHCS + 3030 T-nuts (chassis & stanchions)", "qty_est": 52, "cad_modeled": False},
             {"item": "6202-2RS sealed deep-groove ball bearings (slat rollers & rotary drum)", "qty_est": 6, "cad_modeled": False},
             {"item": "EPDM closed-cell silicone gasket cord (6 mm, rotary gate & drawer rim)", "qty_est": 2, "cad_modeled": False},
-            {"item": "Dual-NC floor load-cell / reed occupancy interlock switches (hardwired STO)", "qty_est": 4, "cad_modeled": False},
             {"item": "15 N calibrated magnetic breakaway clips (side guide tether rails)", "qty_est": 2, "cad_modeled": False},
-            {"item": "PAW1 latching E-stop button + covered apron reed switch (2 NC contacts each)", "qty_est": 1, "cad_modeled": False},
-            {"item": "KEST1 dual-channel force-guided E-stop relay with a monitored manual start + RST1 press-and-release reset button", "qty_est": 1, "cad_modeled": False},
-            {"item": "KCMD1 command-off interface relay (blocks a relay start while a command is on, not safety-rated)", "qty_est": 1, "cad_modeled": False},
+            {"ids": ["SPR_BRK"], "item": "Stainless torsion return springs (close the rotary odor drum when GATE_M loses power)", "qty_est": 2, "cad_modeled": False},
         ],
+        "electrical_parts": _electrical_parts(
+            power_unit="brushless_45cfm_blower_motor_and_psu",
+            psu_a=10.0, fuse_a=[5.0, 12.0, 3.0, 0.5, 1.0, 5.0, 10.0], terminals=[2, 15, 14, 5],
+            estop_a=10.0, safety_a=[2.3, 8.3],
+            switches=[
+                _part("OCC1", "Dual-NC deck occupancy switches, one per corner", 4, nc=2),
+                _part("PAW1", "Set: one latching E-stop button and one covered apron reed switch, each dual-NC", nc=2),
+            ],
+            loads=[
+                _part("GATE_M", "Rotary drum gearmotor with a PWM enable input", counted_in="rotary_gate_24v_gearmotor_and_brake", max_a=1.8),
+                _part("WASH_V", "Normally closed rinse valve and its heater, switched by an enable input", max_a=6.6),
+                _part("FAN1", "45 CFM brushless blower", counted_in="brushless_45cfm_blower_motor_and_psu", max_a=1.0),
+            ],
+        ),
         "assembly_sequence": [
             "1. Level the 3030 aluminum base rails on 4 rubber leveling pads and bolt crossbars, front entry ramp, and stationary front harness arch.",
-            "2. Seat front/rear slat-mill drum rollers in 6202-2RS pillow blocks, fit POM-C anti-pinch side tracks, and tension the 20 elastomer walking slats.",
+            "2. Seat front/rear slat-mill drum rollers in 6202-2RS pillow blocks, fit POM-C anti-pinch side tracks, and tension the 42 elastomer walking slats.",
             "3. Mount the sloped rear sump funnel, rotary odor drum + 24 V gearmotor, under-dock rinse/air-knife bar, and slide-out twist-bagger + urine bottle drawer.",
             "4. Install the rear carbon filter housing, 45 CFM brushless impeller, replaceable 1.2 kg carbon cartridge, removable slotted grate, and 600 mm splash shields.",
         ],
@@ -116,15 +219,27 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         "cots_fastener_schedule": [
             {"item": "M6x20 A4 stainless button-head screws + flanged locknuts (side skirts & stanchions)", "qty_est": 64, "cad_modeled": False},
             {"item": "6204-2RS waterproof stainless ball bearings (perforated belt drum rollers)", "qty_est": 4, "cad_modeled": False},
-            {"item": "Dual-channel PNOZ-class force-guided safety relay with >= 1000 ms start delay + 4x NC deck load-cell interlocks", "qty_est": 1, "cad_modeled": False},
-            {"item": "40 C series mechanical bimetallic snap-action thermal cutoff fuse (warm rinse heater)", "qty_est": 1, "cad_modeled": False},
             {"item": "ASTM-F2057 rear wall anti-tip stainless brackets + M8 masonry/stud lag anchors", "qty_est": 2, "cad_modeled": False},
             {"item": "Silicone O-ring & lip seals (wash manifold quick-disconnects & sump drawer perimeter)", "qty_est": 6, "cad_modeled": False},
-            {"item": "PAW1 latching E-stop button + front and rear apron switches (2 NC contacts each)", "qty_est": 1, "cad_modeled": False},
-            {"item": "KEST1 dual-channel force-guided E-stop relay with a monitored manual start + RST1 press-and-release reset button", "qty_est": 1, "cad_modeled": False},
-            {"item": "KWALK1 dual-channel force-guided belt relay + WKEY1 tethered walk key and socket (2 NO + 2 NC contacts)", "qty_est": 1, "cad_modeled": False},
-            {"item": "KCMD1 command-off interface relay (blocks a relay start while a command is on, not safety-rated)", "qty_est": 1, "cad_modeled": False},
         ],
+        "electrical_parts": _electrical_parts(
+            power_unit="safety_sto_psu_and_blower_drive",
+            psu_a=12.0, fuse_a=[5.0, 15.0, 3.0, 0.5, 1.0, 10.0, 5.0, 10.0, 1.0], terminals=[2, 19, 22, 7],
+            estop_a=15.0, safety_a=[7.5, 3.2, 8.2], start_loops=2, cutoff_in="underdeck_warm_rinse_airknife_bar",
+            switches=[
+                _part("KWALK1", no=1, contacts_a={"13-14": 7.5}),
+                _part("WKEY1", no=2, nc=2),
+                _part("OCC1", "Dual-NC deck occupancy switches, one per corner", 4, nc=2),
+                _part("PAW1", "Set: one latching E-stop button and two apron switches, front and rear, each dual-NC", nc=2),
+            ],
+            loads=[
+                _part("BELT_M", "Soft-start, torque-limited brushless belt gearmotor with a PWM enable input", counted_in="soft_start_belt_rollers_and_drive", max_a=6.0),
+                _part("SPR_BRK", "Spring-applied 8 N·m belt brake that needs 24 V DC to release", counted_in="soft_start_belt_rollers_and_drive"),
+                _part("SCRP_M", "Scraper gearmotor with an enable input", max_a=2.5),
+                _part("WASH_V", "Normally closed rinse valve and its heater, switched by an enable input", max_a=6.5),
+                _part("FAN1", "55 CFM brushless blower", counted_in="safety_sto_psu_and_blower_drive", max_a=1.2),
+            ],
+        ),
         "assembly_sequence": [
             "1. Bolt the CNC 6061-T6 lower side chassis plates onto the sloped 304 stainless sump pan, leveling feet, front anti-pinch roller apron, and rear ASTM anti-tip brackets.",
             "2. Install the under-deck stainless scraper bar, slide-out dual-compartment bagger/graywater drawer, and under-deck warm-rinse + air-knife manifold below the belt return path.",
@@ -148,7 +263,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
                 {"name": "pom_deck_edge_guides", "scad_part": "belt", "material": "pom_c_acetal", "qty": 2, "unit_mass_kg": 0.9, "moving": False, "description": "Compact POM-C slat end tracks preventing paw pinch"},
             ],
             "cots_hardware_and_drive": [
-                {"name": "twin_damped_gas_struts_and_hinge", "scad_part": "frame", "material": "steel_nitride", "qty": 2, "unit_mass_kg": 1.1, "moving": True, "description": "Twin hydraulic-damped gas struts preventing deck drop on unlatch"},
+                {"name": "twin_damped_gas_struts_and_hinge", "ids": ["STRUT1"], "scad_part": "frame", "material": "steel_nitride", "qty": 2, "unit_mass_kg": 1.1, "moving": True, "description": "Twin hydraulic-damped gas struts preventing deck drop on unlatch"},
                 {"name": "compact_slat_mill_rollers", "scad_part": "belt", "material": "aluminum_6061_t6", "qty": 2, "unit_mass_kg": 1.8, "moving": True, "description": "Lightweight front/rear dog-paced drum rollers for <= 26 kg dogs"},
                 {"name": "compact_mist_rinse_bar", "scad_part": "wash_bar", "material": "stainless_304", "qty": 1, "unit_mass_kg": 1.8, "moving": True, "description": "Compact mist-rinse manifold and wipe-pad rail"},
                 {"name": "wall_cabinet_psu_sto_and_blower", "scad_part": "odor_fan", "material": "steel_copper_assembly", "qty": 1, "unit_mass_kg": 2.4, "moving": False, "description": "24 V isolated wall PSU, hardware STO occupancy relay, and 40 CFM blower drive"},
@@ -164,11 +279,23 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             {"item": "M8x75 structural wood-stud lag bolts + washers (French-cleat wall anchors)", "qty_est": 8, "cad_modeled": False},
             {"item": "10 mm gas-strut ball-stud pins + retaining clips", "qty_est": 4, "cad_modeled": False},
             {"item": "12 mm hardened deck pivot shaft + flanged bronze sleeve bushings", "qty_est": 2, "cad_modeled": False},
-            {"item": "Positive mechanical floor-latch detent + stow-interlock NC limit switch", "qty_est": 2, "cad_modeled": False},
-            {"item": "PAW1 latching E-stop button + covered apron reed switch (2 NC contacts each)", "qty_est": 1, "cad_modeled": False},
-            {"item": "KEST1 dual-channel force-guided E-stop relay with a monitored manual start + RST1 press-and-release reset button", "qty_est": 1, "cad_modeled": False},
-            {"item": "KCMD1 command-off interface relay (blocks a relay start while a command is on, not safety-rated)", "qty_est": 1, "cad_modeled": False},
+            {"ids": ["STRUT1"], "item": "Positive mechanical floor-latch detents", "qty_est": 2, "cad_modeled": False},
         ],
+        "electrical_parts": _electrical_parts(
+            power_unit="wall_cabinet_psu_sto_and_blower",
+            psu_a=8.0, fuse_a=[5.0, 10.0, 3.0, 0.5, 1.0, 5.0, 8.0], terminals=[2, 15, 16, 5],
+            estop_a=10.0, safety_a=[1.9, 6.3],
+            switches=[
+                _part("OCC1", "Dual-NC deck occupancy switches, one per corner", 4, nc=2),
+                _part("PAW1", "Set: one latching E-stop button and one covered apron reed switch, each dual-NC", nc=2),
+                _part("STOW1", "Positive-opening fold switch at the deck hinge", nc=2),
+            ],
+            loads=[
+                _part("GATE_M", "Rotary drum gearmotor with a PWM enable input", max_a=1.5),
+                _part("MIST_V", "Normally closed mist valve and its heater, switched by an enable input", max_a=5.0),
+                _part("FAN1", "40 CFM brushless blower", counted_in="wall_cabinet_psu_sto_and_blower", max_a=0.9),
+            ],
+        ),
         "assembly_sequence": [
             "1. Anchor top and bottom French-cleat rails into verified wall studs and hang the 280 mm wall cabinet.",
             "2. Install the upper carbon filter housing, 40 CFM blower, 24 V STO controller, and 1.4 kg vertical carbon cartridge.",
@@ -188,7 +315,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             "printable_petg_pom": [
                 {"name": "booth_rotary_odor_drum", "scad_part": "potty_gate", "material": "petg_cf", "qty": 1, "unit_mass_kg": 2.9, "moving": True, "description": "Silicone-gasketed rotary waste seal drum below booth grate"},
                 {"name": "booth_sealed_waste_drawer", "scad_part": "waste_drawer", "material": "hdpe_food_grade", "qty": 1, "unit_mass_kg": 3.6, "moving": True, "description": "Slide-out sealed waste cassette and graywater tank drawer"},
-                {"name": "rooftop_80cfm_impeller_and_louver", "scad_part": "odor_fan", "material": "petg_cf", "qty": 1, "unit_mass_kg": 1.15, "moving": True, "description": "Overhead 80 CFM radial impeller and fail-open exhaust louver (1.15 kg overhead moving mass -> Tier B flag)"},
+                {"name": "rooftop_80cfm_impeller_and_louver", "ids": ["LOUV1"], "scad_part": "odor_fan", "material": "petg_cf", "qty": 1, "unit_mass_kg": 1.15, "moving": True, "description": "Overhead 80 CFM radial impeller and fail-open exhaust louver (1.15 kg overhead moving mass -> Tier B flag)"},
                 {"name": "booth_belt_edge_shrouds", "scad_part": "belt", "material": "pom_c_acetal", "qty": 2, "unit_mass_kg": 1.5, "moving": False, "description": "Anti-pinch POM-C belt side tracks"},
             ],
             "cots_hardware_and_drive": [
@@ -207,11 +334,23 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             {"item": "M6x25 stainless flange bolts + rivnuts (split-shell booth assembly)", "qty_est": 58, "cad_modeled": False},
             {"item": "Lockable polyurethane swivel transport casters (100 kg rating each)", "qty_est": 4, "cad_modeled": False},
             {"item": "Closed-cell acoustic foam lining tiles (washable sealed skin)", "qty_est": 8, "cad_modeled": False},
-            {"item": "Fail-open spring return louver damper + dual-NC occupancy STO relay with >= 1000 ms start delay", "qty_est": 1, "cad_modeled": False},
-            {"item": "PORT1 latching E-stop button beside the open portal (2 NC contacts)", "qty_est": 1, "cad_modeled": False},
-            {"item": "KEST1 dual-channel force-guided E-stop relay with a monitored manual start + RST1 press-and-release reset button", "qty_est": 1, "cad_modeled": False},
-            {"item": "KCMD1 command-off interface relay (blocks a relay start while a command is on, not safety-rated)", "qty_est": 1, "cad_modeled": False},
+            {"ids": ["LOUV1"], "item": "Fail-open spring return louver damper (weight counted in rooftop_80cfm_impeller_and_louver)", "qty_est": 1, "cad_modeled": False},
+            {"item": "Stainless torsion return springs (close the rotary odor drum when GATE_M loses power)", "qty_est": 2, "cad_modeled": False},
         ],
+        "electrical_parts": _electrical_parts(
+            power_unit="high_flow_80cfm_drive_and_sto_psu",
+            psu_a=12.0, fuse_a=[6.0, 15.0, 4.0, 0.5, 1.0, 5.0, 10.0], terminals=[2, 15, 14, 5],
+            estop_a=12.5, safety_a=[2.3, 9.4],
+            switches=[
+                _part("OCC1", "Set: four dual-NC deck occupancy switches, one per corner, and one portal light beam with two safety outputs", nc=2),
+                _part("PORT1", "Latching E-stop button beside the open portal", nc=2),
+            ],
+            loads=[
+                _part("GATE_M", "Rotary drum gearmotor with a PWM enable input", max_a=1.8),
+                _part("WASH_V", "Normally closed wash valves and the rinse and breeze heater, switched by an enable input", max_a=7.5),
+                _part("FAN1", "80 CFM brushless blower", counted_in="high_flow_80cfm_drive_and_sto_psu", max_a=2.0),
+            ],
+        ),
         "assembly_sequence": [
             "1. Level weighted base plinth on 4 lockable casters and mount the sloped washdown basin, rotary trapdoor, waste drawer, and wash bar.",
             "2. Install slat-mill rollers, POM-C anti-pinch side tracks, and 44 continuous-loop quiet elastomer slats flush with the rear relief grate.",
@@ -225,34 +364,35 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             "fabricated_structural": [
                 {"name": "baltic_birch_sculpted_side_cheeks", "scad_part": "frame", "material": "baltic_birch_18mm_sealed", "qty": 2, "unit_mass_kg": 4.7, "moving": False, "description": "CNC 18 mm marine-sealed Baltic birch side frames with weight-saving cutouts and timber guide arches"},
                 {"name": "birch_crossbars_and_rear_backboard", "scad_part": "frame", "material": "baltic_birch_18mm_sealed", "qty": 1, "unit_mass_kg": 5.8, "moving": False, "description": "Floor cross-ties, top front timber arch bar, and rear charcoal chimney backboard"},
-                {"name": "passive_eddy_current_flywheel_disc", "scad_part": "frame", "material": "copper_c110_6mm", "qty": 1, "unit_mass_kg": 2.9, "moving": True, "description": "6 mm C110 copper/aluminum passive magnetic eddy-current drag flywheel disc"},
+                {"name": "passive_eddy_current_flywheel_disc", "ids": ["EDDY1"], "scad_part": "frame", "material": "copper_c110_6mm", "qty": 1, "unit_mass_kg": 2.9, "moving": True, "description": "6 mm C110 copper/aluminum passive magnetic eddy-current drag flywheel disc"},
                 {"name": "stainless_slotted_relief_grate", "scad_part": "frame", "material": "stainless_304", "qty": 1, "unit_mass_kg": 3.8, "moving": False, "description": "3 mm 304 stainless CNC slotted rear potty grate"},
             ],
             "printable_petg_pom": [
-                {"name": "mechanical_weight_interlock_latch", "scad_part": "potty_gate", "material": "pom_c_acetal", "qty": 1, "unit_mass_kg": 0.9, "moving": True, "description": "10 mm CNC POM-C zero-electronics deck-weight latch cam blocking pedal when occupied"},
-                {"name": "pedal_driven_rotary_odor_drum", "scad_part": "potty_gate", "material": "petg_cf", "qty": 1, "unit_mass_kg": 2.6, "moving": True, "description": "Spring-closed silicone-gasketed rotary waste trapdoor drum + CNC 6061 foot-pedal crank arm"},
+                {"name": "mechanical_weight_interlock_latch", "ids": ["CAM_LCK"], "scad_part": "potty_gate", "material": "pom_c_acetal", "qty": 1, "unit_mass_kg": 0.9, "moving": True, "description": "10 mm CNC POM-C zero-electronics deck-weight latch cam blocking pedal when occupied"},
+                {"name": "pedal_driven_rotary_odor_drum", "ids": ["PEDAL1", "DRUM1"], "scad_part": "potty_gate", "material": "petg_cf", "qty": 1, "unit_mass_kg": 2.6, "moving": True, "description": "Spring-closed silicone-gasketed rotary waste trapdoor drum + CNC 6061 foot-pedal crank arm"},
                 {"name": "charcoal_lined_sealed_drop_bin", "scad_part": "waste_drawer", "material": "hdpe_food_grade", "qty": 1, "unit_mass_kg": 3.4, "moving": True, "description": "Slide-out gasketed drop bin + passive gravity urine siphon bottle"},
-                {"name": "passive_charcoal_chimney_cartridge", "scad_part": "odor_fan", "material": "petg_cf", "qty": 1, "unit_mass_kg": 1.8, "moving": False, "description": "0 W removable passive activated-carbon chimney housing (zero motor, zero impeller)"},
+                {"name": "passive_charcoal_chimney_cartridge", "ids": ["CHAR1"], "scad_part": "odor_fan", "material": "petg_cf", "qty": 1, "unit_mass_kg": 1.8, "moving": False, "description": "0 W removable passive activated-carbon chimney housing (zero motor, zero impeller)"},
             ],
             "cots_hardware_and_drive": [
-                {"name": "passive_slat_mill_drum_rollers", "scad_part": "belt", "material": "aluminum_6061_t6", "qty": 2, "unit_mass_kg": 3.0, "moving": True, "description": "Free-spinning low-friction front/rear aluminum drum rollers with 42 dBA sealed bearings"},
+                {"name": "passive_slat_mill_drum_rollers", "ids": ["PAW_DRV"], "scad_part": "belt", "material": "aluminum_6061_t6", "qty": 2, "unit_mass_kg": 3.0, "moving": True, "description": "Free-spinning low-friction front/rear aluminum drum rollers with 42 dBA sealed bearings"},
                 {"name": "manual_pull_squeegee_wash_cassette", "scad_part": "wash_bar", "material": "stainless_304", "qty": 1, "unit_mass_kg": 2.5, "moving": True, "description": "0 W hand-pull T-handle squeegee and spring-return manual rinse wiper bar"},
-                {"name": "eddy_drag_magnet_caliper_bracket", "scad_part": "frame", "material": "aluminum_neodymium", "qty": 1, "unit_mass_kg": 1.3, "moving": False, "description": "Thumb-screw adjustable permanent-magnet caliper creating smooth zero-wear eddy drag"},
+                {"name": "eddy_drag_magnet_caliper_bracket", "ids": ["EDDY1"], "scad_part": "frame", "material": "aluminum_neodymium", "qty": 1, "unit_mass_kg": 1.3, "moving": False, "description": "Thumb-screw adjustable permanent-magnet caliper creating smooth zero-wear eddy drag"},
             ],
             "soft_contact_and_consumables": [
-                {"name": "curved_elastomer_walking_slats", "scad_part": "belt", "material": "tpe_over_birch_slats", "qty": 20, "unit_mass_kg": 0.34, "moving": True, "description": "20 curved dog-powered traction slats with <= 3.5 mm anti-pinch gap"},
+                {"name": "curved_elastomer_walking_slats", "ids": ["PAW_DRV"], "scad_part": "belt", "material": "tpe_over_birch_slats", "qty": 20, "unit_mass_kg": 0.34, "moving": True, "description": "20 curved dog-powered traction slats with <= 3.5 mm anti-pinch gap"},
                 {"name": "rear_590mm_polycarbonate_splash", "scad_part": "safety_guard", "material": "polycarbonate_6mm", "qty": 3, "unit_mass_kg": 1.1, "moving": False, "description": "6 mm polycarbonate side and rear splash shields around passive relief deck"},
-                {"name": "passive_charcoal_media_pack", "scad_part": "odor_fan", "material": "pelletized_carbon", "qty": 1, "unit_mass_kg": 0.9, "moving": False, "description": "0.9 kg passive granular activated-carbon odor absorber media"},
-                {"name": "urine_siphon_bottle_and_gaskets", "scad_part": "waste_drawer", "material": "hdpe_silicone", "qty": 1, "unit_mass_kg": 0.6, "moving": False, "description": "Gravity siphon trap urine bottle and silicone trapdoor return gaskets"},
+                {"name": "passive_charcoal_media_pack", "ids": ["CHAR1"], "scad_part": "odor_fan", "material": "pelletized_carbon", "qty": 1, "unit_mass_kg": 0.9, "moving": False, "description": "0.9 kg passive granular activated-carbon odor absorber media"},
+                {"name": "urine_siphon_bottle_and_gaskets", "ids": ["CHAR1"], "scad_part": "waste_drawer", "material": "hdpe_silicone", "qty": 1, "unit_mass_kg": 0.6, "moving": False, "description": "Gravity siphon trap urine bottle and silicone trapdoor return gaskets"},
             ],
         },
         "cots_fastener_schedule": [
             {"item": "M6x40 stainless barrel bolts + threaded wood inserts (18 mm Baltic birch joints)", "qty_est": 44, "cad_modeled": False},
             {"item": "6202-2RS low-noise ABEC-5 ball bearings (42 dBA passive slat rollers & flywheel)", "qty_est": 6, "cad_modeled": False},
-            {"item": "Stainless torsion return spring (keeps rotary odor drum spring-closed when pedal released)", "qty_est": 2, "cad_modeled": False},
-            {"item": "Compression deck-weight springs (25 N preload driving POM-C mechanical occupancy latch)", "qty_est": 4, "cad_modeled": False},
+            {"ids": ["DRUM1"], "item": "Stainless torsion return spring (keeps rotary odor drum spring-closed when pedal released)", "qty_est": 2, "cad_modeled": False},
+            {"ids": ["WT_SPR"], "item": "Compression deck-weight springs (25 N preload driving POM-C mechanical occupancy latch)", "qty_est": 4, "cad_modeled": False},
             {"item": "EPDM lip-seal strip (airtight mechanical trapdoor perimeter)", "qty_est": 2, "cad_modeled": False},
         ],
+        "electrical_parts": [],
         "assembly_sequence": [
             "1. Join CNC 18 mm marine-sealed Baltic birch side cheeks with floor crossbars, leveling feet, timber guide arch, and rear backboard.",
             "2. Mount low-noise drum rollers, curved elastomer walking slats, and the C110 copper eddy-current flywheel with manual thumb-screw drag caliper.",
@@ -277,7 +417,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             "cots_hardware_and_drive": [
                 {"name": "commercial_conveyor_rollers_motor", "scad_part": "belt", "material": "stainless_copper_assembly", "qty": 1, "unit_mass_kg": 9.8, "moving": True, "description": "240 V / 48 V industrial washdown gearmotor and stainless drum rollers"},
                 {"name": "plumbed_macerator_sump_cassette", "scad_part": "waste_drawer", "material": "stainless_316", "qty": 1, "unit_mass_kg": 7.5, "moving": True, "description": "Plumbed macerator hopper and sanitary P-trap drain coupling"},
-                {"name": "hot_rinse_and_interlocked_uvc_hood", "scad_part": "wash_bar", "material": "stainless_quartz_uvc", "qty": 1, "unit_mass_kg": 4.2, "moving": True, "description": "High-flow hot-rinse rail + overhead fail-closed shuttered UV-C sanitizer bar (4.20 kg overhead moving mass -> Tier C)"},
+                {"name": "hot_rinse_and_interlocked_uvc_hood", "ids": ["UV_SH"], "scad_part": "wash_bar", "material": "stainless_quartz_uvc", "qty": 1, "unit_mass_kg": 4.2, "moving": True, "description": "High-flow hot-rinse rail + overhead fail-closed shuttered UV-C sanitizer bar (4.20 kg overhead moving mass -> Tier C)"},
             ],
             "soft_contact_and_consumables": [
                 {"name": "industrial_tunnel_viewing_panels", "scad_part": "safety_guard", "material": "polycarbonate_10mm", "qty": 2, "unit_mass_kg": 2.5, "moving": False, "description": "10 mm impact-resistant full-length inspection and splash flank panels"},
@@ -287,11 +427,23 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         "cots_fastener_schedule": [
             {"item": "M12x100 stainless concrete expansion anchor bolts (6 bolted commercial floor flanges)", "qty_est": 24, "cad_modeled": False},
             {"item": "2-inch sanitary P-trap flange & backflow preventer (facility sewer connection)", "qty_est": 1, "cad_modeled": False},
-            {"item": "IP67 industrial light curtains + dual floor weight pads (hardwired UV-C & conveyor STO)", "qty_est": 2, "cad_modeled": False},
-            {"item": "Emergency pull-cord safety switches (entry and exit ends of tunnel)", "qty_est": 2, "cad_modeled": False},
-            {"item": "KEST1 dual-channel force-guided E-stop relay with a monitored manual start + RST1 press-and-release reset button", "qty_est": 1, "cad_modeled": False},
-            {"item": "KWALK1 dual-channel force-guided belt relay + WKEY1 tethered walk key and socket (2 NO + 2 NC contacts)", "qty_est": 1, "cad_modeled": False},
-            {"item": "KCMD1 command-off interface relay (blocks a relay start while a command is on, not safety-rated)", "qty_est": 1, "cad_modeled": False},
+        ],
+        "electrical_parts": [
+            _part("PSU1", "240 V AC industrial supply with isolated 48 V and 24 V DC outputs"),
+            _part("KEST1"),
+            _part("RST1"),
+            _part("KSAFE1", "Dual-channel force-guided safety relay that a second press of RST1 closes"),
+            _part("KWALK1"),
+            _part("WKEY1", no=2, nc=2),
+            _part("OCC1", "IP67 light curtain and floor weight pad, one pair for each end of the tunnel", 2),
+            _part("PULL1", "Emergency pull-cord switches, one for each end of the tunnel", 2),
+            _part("TFUSE1", trip_c=40),
+            _part("MCU1"),
+            _part("KCMD1"),
+            _part("CONV_M", "48 V washdown conveyor gearmotor", counted_in="commercial_conveyor_rollers_motor"),
+            _part("MAC_P", "Macerator pump and flush valve", counted_in="plumbed_macerator_sump_cassette"),
+            _part("UVC_H", "UV-C lamp hood, and the hot-rinse valve and its heater", counted_in="hot_rinse_and_interlocked_uvc_hood"),
+            _part("FAN1", "120 CFM exhaust blower motor"),
         ],
         "assembly_sequence": [
             "1. Anchor the 2100 x 940 mm welded stainless trough to commercial floor concrete and couple the sanitary P-trap drain and macerator sump.",
@@ -336,6 +488,7 @@ def build_sub_bom(machine_id: str, profile: dict[str, Any]) -> dict[str, Any]:
                     "moving": bool(p["moving"]),
                     "cad_modeled": True,
                     "description": str(p["description"]),
+                    **({"ids": list(p["ids"])} if "ids" in p else {}),
                 }
             )
         cat_mass = round(cat_mass, 3)
@@ -372,6 +525,7 @@ def build_sub_bom(machine_id: str, profile: dict[str, Any]) -> dict[str, Any]:
         },
         "groups": groups_out,
         "cots_fastener_schedule": [dict(x) for x in spec["cots_fastener_schedule"]],
+        "electrical_parts": [dict(x) for x in spec["electrical_parts"]],
         "assembly_sequence": list(spec["assembly_sequence"]),
         "serviceability_notes": str(spec["serviceability_notes"]),
     }
@@ -463,8 +617,8 @@ def validate_sub_bom(
         )
 
     fasteners = payload.get("cots_fastener_schedule")
-    if not isinstance(fasteners, list) or len(fasteners) < 4:
-        raise SchemaValidationError(f"{src}: cots_fastener_schedule must list >= 4 items")
+    if not isinstance(fasteners, list) or not fasteners:
+        raise SchemaValidationError(f"{src}: cots_fastener_schedule must not be empty")
     for idx, f in enumerate(fasteners):
         if f.get("cad_modeled") is not False:
             raise SchemaValidationError(
@@ -474,11 +628,38 @@ def validate_sub_bom(
         if isinstance(qty_est, bool) or not isinstance(qty_est, int) or qty_est <= 0:
             raise SchemaValidationError(f"{src}.cots_fastener_schedule[{idx}]: invalid qty_est")
 
+    _validate_electrical_parts(payload, src, powered=bool(profile["mechanics"]["electronics_required"]))
+
     seq = payload.get("assembly_sequence")
     if not isinstance(seq, list) or len(seq) < 4:
         raise SchemaValidationError(f"{src}: assembly_sequence must contain >= 4 steps")
 
     return payload
+
+
+def _validate_electrical_parts(payload: dict[str, Any], src: str, *, powered: bool) -> None:
+    """Check each row, and that no part has two of them. safety_wiring and build_manual check what is missing."""
+    parts = payload.get("electrical_parts")
+    if not isinstance(parts, list) or bool(parts) != powered:
+        raise SchemaValidationError(f"{src}: a powered machine needs electrical_parts, and a 0 W machine has none")
+    cad_parts = {p["name"] for group in payload["groups"].values() for p in group["parts"]}
+    seen: set[str] = set()
+    for idx, row in enumerate(parts):
+        where = f"{src}.electrical_parts[{idx}]"
+        ids = row.get("ids")
+        if not isinstance(ids, list) or not ids or not all(isinstance(i, str) and i for i in ids):
+            raise SchemaValidationError(f"{where}: ids must name at least one part")
+        if len(set(ids)) != len(ids) or seen & set(ids):
+            raise SchemaValidationError(f"{where}: {part_label(ids)} is already on the list")
+        seen.update(ids)
+        if not isinstance(row.get("item"), str) or not row["item"].strip():
+            raise SchemaValidationError(f"{where}: missing item")
+        if require_strict_int(row.get("qty_est"), f"{where}.qty_est") <= 0:
+            raise SchemaValidationError(f"{where}: invalid qty_est")
+        if row.get("counted_in") is not None and row["counted_in"] not in cad_parts:
+            raise SchemaValidationError(f"{where}: counted_in names no CAD part ({row['counted_in']!r})")
+        if not isinstance(row.get("rating"), dict):
+            raise SchemaValidationError(f"{where}: rating must be an object")
 
 
 def write_all_sub_boms(repo_root: Path | None = None) -> dict[str, dict[str, Any]]:

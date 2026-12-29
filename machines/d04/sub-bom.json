@@ -109,7 +109,10 @@
           "est_mass_kg": 1.15,
           "moving": true,
           "cad_modeled": true,
-          "description": "Overhead 80 CFM radial impeller and fail-open exhaust louver (1.15 kg overhead moving mass -> Tier B flag)"
+          "description": "Overhead 80 CFM radial impeller and fail-open exhaust louver (1.15 kg overhead moving mass -> Tier B flag)",
+          "ids": [
+            "LOUV1"
+          ]
         },
         {
           "name": "booth_belt_edge_shrouds",
@@ -231,24 +234,216 @@
       "cad_modeled": false
     },
     {
-      "item": "Fail-open spring return louver damper + dual-NC occupancy STO relay with >= 1000 ms start delay",
+      "ids": [
+        "LOUV1"
+      ],
+      "item": "Fail-open spring return louver damper (weight counted in rooftop_80cfm_impeller_and_louver)",
       "qty_est": 1,
       "cad_modeled": false
     },
     {
-      "item": "PORT1 latching E-stop button beside the open portal (2 NC contacts)",
-      "qty_est": 1,
+      "item": "Stainless torsion return springs (close the rotary odor drum when GATE_M loses power)",
+      "qty_est": 2,
       "cad_modeled": false
+    }
+  ],
+  "electrical_parts": [
+    {
+      "ids": [
+        "AC_GFCI"
+      ],
+      "item": "120 V AC power cord with a GFCI plug",
+      "qty_est": 1,
+      "rating": {
+        "min_a": 6.0,
+        "at": "120 V AC"
+      },
+      "counted_in": null
     },
     {
-      "item": "KEST1 dual-channel force-guided E-stop relay with a monitored manual start + RST1 press-and-release reset button",
+      "ids": [
+        "PSU1"
+      ],
+      "item": "IEC Class II power supply with a 24 V DC SELV output",
       "qty_est": 1,
-      "cad_modeled": false
+      "rating": {
+        "min_a": 12.0
+      },
+      "counted_in": "high_flow_80cfm_drive_and_sto_psu"
     },
     {
-      "item": "KCMD1 command-off interface relay (blocks a relay start while a command is on, not safety-rated)",
+      "ids": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F7"
+      ],
+      "item": "DIN-rail fuse holders with fuses. F1 is on 120 V AC, the rest on 24 V DC",
+      "qty_est": 7,
+      "rating": {
+        "fuse_a": {
+          "F1": 6.0,
+          "F2": 15.0,
+          "F3": 4.0,
+          "F4": 0.5,
+          "F5": 1.0,
+          "F6": 5.0,
+          "F7": 10.0
+        }
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "TB1",
+        "TB2",
+        "TB3",
+        "TB4"
+      ],
+      "item": "DIN-rail terminals, plus a 0 V bridge bar for TB4",
+      "qty_est": 36,
+      "rating": {
+        "terminals": {
+          "TB1": 2,
+          "TB2": 15,
+          "TB3": 14,
+          "TB4": 5
+        }
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "KEST1"
+      ],
+      "item": "Dual-channel force-guided E-stop relay with a monitored manual start",
       "qty_est": 1,
-      "cad_modeled": false
+      "rating": {
+        "no": 3,
+        "contacts_a": {
+          "13-14": 12.5
+        }
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "RST1"
+      ],
+      "item": "Reset button that springs back when released",
+      "qty_est": 1,
+      "rating": {
+        "no": 1
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "KSAFE1"
+      ],
+      "item": "Dual-channel force-guided safety relay with a start loop and a start delay",
+      "qty_est": 1,
+      "rating": {
+        "no": 2,
+        "contacts_a": {
+          "13-14": 2.3,
+          "23-24": 9.4
+        },
+        "start_delay_ms": 1000
+      },
+      "counted_in": "high_flow_80cfm_drive_and_sto_psu"
+    },
+    {
+      "ids": [
+        "OCC1"
+      ],
+      "item": "Set: four dual-NC deck occupancy switches, one per corner, and one portal light beam with two safety outputs",
+      "qty_est": 1,
+      "rating": {
+        "nc": 2
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "PORT1"
+      ],
+      "item": "Latching E-stop button beside the open portal",
+      "qty_est": 1,
+      "rating": {
+        "nc": 2
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "TFUSE1"
+      ],
+      "item": "Bimetallic thermal cutoff that stays open after a trip",
+      "qty_est": 1,
+      "rating": {
+        "min_a": 9.4,
+        "trip_c": 40
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "MCU1"
+      ],
+      "item": "Controller board with an isolated 24 V to 5 V converter and an opto-isolated output for each load",
+      "qty_est": 1,
+      "rating": {
+        "max_a": 0.25
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "KCMD1"
+      ],
+      "item": "Relay that senses any command and blocks a restart (not safety-rated)",
+      "qty_est": 1,
+      "rating": {
+        "nc": 1
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "GATE_M"
+      ],
+      "item": "Rotary drum gearmotor with a PWM enable input",
+      "qty_est": 1,
+      "rating": {
+        "max_a": 1.8
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "WASH_V"
+      ],
+      "item": "Normally closed wash valves and the rinse and breeze heater, switched by an enable input",
+      "qty_est": 1,
+      "rating": {
+        "max_a": 7.5
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "FAN1"
+      ],
+      "item": "80 CFM brushless blower",
+      "qty_est": 1,
+      "rating": {
+        "max_a": 2.0
+      },
+      "counted_in": "high_flow_80cfm_drive_and_sto_psu"
     }
   ],
   "assembly_sequence": [

@@ -217,13 +217,13 @@
         "frame": {
           "part_name": "frame",
           "display_name": "Structural Chassis & Frame",
-          "sub_bom_mass_kg": 30.4,
+          "sub_bom_mass_kg": 30.46,
           "sub_bom_parts": [
             {
               "name": "chassis_aluminum_extrusion_frame",
               "material": "aluminum_6061_t6",
               "qty": 1,
-              "est_mass_kg": 19.0,
+              "est_mass_kg": 19.06,
               "moving": false
             },
             {
@@ -264,7 +264,7 @@
         "belt": {
           "part_name": "belt",
           "display_name": "Walking Deck / Slat-Belt Drive",
-          "sub_bom_mass_kg": 16.8,
+          "sub_bom_mass_kg": 16.74,
           "sub_bom_parts": [
             {
               "name": "slat_belt_edge_shroud_tracks",
@@ -283,8 +283,8 @@
             {
               "name": "elastomer_traction_walking_slats",
               "material": "tpe_over_birch_slats",
-              "qty": 20,
-              "est_mass_kg": 7.2,
+              "qty": 42,
+              "est_mass_kg": 7.14,
               "moving": true
             }
           ],
@@ -2170,7 +2170,7 @@
             ],
             "instructions": [
               "Press flanged SAE 841 bronze bushings into both 6 mm 6061-T6 d03_fold_deck_side_rail.dxf hinge bores at X=-58, Z=152 mm (28 mm from rear rail edge) and fit the \u00d812 mm hardened pivot shaft (0.015..0.065 mm WC fit, TS-D03-02) secured via FJ-D03-02 at 12.0 N*m.",
-              "Mount twin 220 N hydraulic-damped gas struts (STRUT1) on outboard |Y|=320 mm M8 ball studs using FJ-D03-03 at 10.0 N*m (LK-D03-01) and bolt both d03_fold_latch_detent_housing guides (LK-D03-03).",
+              "Mount twin 220 N hydraulic-damped gas struts (STRUT1) on outboard Y=+/-320 mm M8 ball studs using FJ-D03-03 at 10.0 N*m (LK-D03-01) and bolt both d03_fold_latch_detent_housing guides (LK-D03-03).",
               "Seat 6002-2RS rollers on \u00d815 mm shafts with POM-C edge tracks + center support rib (220 mm clear span, SF=4.45x) and wrap 15 beveled TPE-birch slats (<= 3.10 mm nom / <= 3.55 mm WC gap, TS-D03-01)."
             ]
           },

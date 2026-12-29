@@ -498,7 +498,7 @@
     {
       "redline_id": "RL-D03-02",
       "status": "closed_in_rev_c_cad_and_dxf",
-      "summary": "Hinged 726 mm fold-deck side rail (\u00d812 mm hinge bore 28 mm from rear edge -> X=-58, Z=152 mm) aligned 1:1 with 3D fold pivot and outboard |Y|=320 mm gas-strut clevises.",
+      "summary": "Hinged 726 mm fold-deck side rail (\u00d812 mm hinge bore 28 mm from rear edge -> X=-58, Z=152 mm) aligned 1:1 with 3D fold pivot and outboard Y=+/-320 mm gas-strut clevises.",
       "artifact_ref": "cad/machines/d03_wallmount_foldaway.scad"
     },
     {

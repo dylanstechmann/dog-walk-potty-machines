@@ -980,7 +980,7 @@
       "preload_or_clearance": "<= 3.50 mm nominal / <= 3.95 mm WC inter-slat gap across 44 continuous slats; lifts 48 kg 2g slat bending SF from 0.74x to 3.72x",
       "tolerance_ref": "TS-D04-01",
       "fastener_ref": "FJ-D04-02",
-      "verification_note": "Verify 4.0 mm paw-pinch no-go blade is rejected across all 44 slats and tie-bars clear belt shrouds |Y|=293..307 mm (CTP-02)."
+      "verification_note": "Verify 4.0 mm paw-pinch no-go blade is rejected across all 44 slats and tie-bars clear belt shrouds at Y=+/-293..307 mm (CTP-02)."
     },
     {
       "linkage_id": "LK-D04-04",
