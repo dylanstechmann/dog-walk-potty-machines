@@ -16,7 +16,7 @@ PYTHONPATH=src python3 -m dog_machines.bench_intake --grade /tmp/d02_run1.json
 PYTHONPATH=src python3 -m dog_machines.bench_intake --check
 ```
 
-> **Threshold Margin Note (`D02` `CTP-03`):** The bench qualification limit `sto_stopping_distance_mm <= 50.0 mm` provides `1.4×` safety headroom above the `35.5 mm` analytical wash-index stopping distance in `machines/d02/bench-prototype-pack.json` to absorb real relay/brake friction scatter while staying strictly below pinch reach.
+> **Threshold Margin Note (`D02` `CTP-03`):** The bench qualification limit `sto_stopping_distance_mm <= 50.0 mm` provides `1.3×` safety headroom above the `37.1 mm` analytical wash-index stopping distance in `machines/d02/bench-prototype-pack.json` to absorb real relay/brake friction scatter while staying strictly below pinch reach.
 
 ## `D01` Qualification Thresholds ([`bench_logs/d01_ctp_template.json`](../bench_logs/d01_ctp_template.json))
 
@@ -85,7 +85,7 @@ PYTHONPATH=src python3 -m dog_machines.bench_intake --check
 | **CTP-02** | `nogo_4mm_probe_blocked` | `bool_true` | `True` | `bool` | 4.0 mm paw-pinch no-go blade rejected across all gaps |
 | **CTP-02** | `roller_apron_probe_blocked` | `bool_true` | `True` | `bool` | 12 mm roller-apron probe blocked at front/rear pinch points |
 | **CTP-03** | `stow_interlock_drop_ms` | `max` | `25.0` | `ms` | STOW1 positive-opening NC switch drop time on deck unlatch/lift |
-| **CTP-03** | `damped_fold_rate_deg_s` | `max` | `45.0` | `deg/s` | Peak hydraulic-damped gas-strut fold-lift / lowering angular velocity |
+| **CTP-03** | `damped_fold_rate_deg_s` | `max` | `45.0` | `deg/s` | Peak speed of the deck as the lift springs fold it |
 | **CTP-03** | `unintended_drop_zero` | `bool_true` | `True` | `bool` | Zero uncontrolled deck drop or crush on unlatch / mains loss |
 | **CTP-03** | `rail_zero_until_reset` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V after the E-stop is released and after mains power returns, until RST1 is pressed and let go |
 | **CTP-04** | `thermal_cutoff_trip_c` | `max` | `40.0` | `C` | Series mechanical bimetallic TFUSE1 cutoff trip temperature |

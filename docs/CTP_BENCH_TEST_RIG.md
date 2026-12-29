@@ -46,9 +46,9 @@ The preview keeps the 420 × 360 mm footprint inside the upper slat span. The le
 
 | Machine | Upper slat span | Rear pose gap | Center pose gap | Front pose gap |
 |---|---:|---:|---:|---:|
-| D01 | 752.5 mm | 0.06 mm | 2.93 mm | 13.52 mm |
+| D01 | 752.5 mm | 0.06 mm | 3.02 mm | 13.89 mm |
 | D02 | 1099.0 mm | 0.00 mm | 0.00 mm | 0.00 mm |
-| D03 | 584.5 mm | 2.18 mm | 4.11 mm | 9.76 mm |
+| D03 | 530.3 mm | 4.25 mm | 6.86 mm | 10.09 mm |
 | D04 | 752.5 mm | 0.05 mm | 2.56 mm | 11.85 mm |
 | D05 | 752.5 mm | 0.08 mm | 3.93 mm | 18.06 mm |
 
@@ -62,7 +62,7 @@ The table gives the percentage of the four footprints combined that lies over ma
 |---|---:|---:|---:|---:|
 | D01 | 28.46% | 35.36% | 2.06% | 0.02–92.09% |
 | D02 | 52.74% | 53.66% | 52.74% | 52.68–54.30% |
-| D03 | 11.06% | 35.36% | 16.62% | 0.06–36.35% |
+| D03 | 6.97% | 12.50% | 18.61% | 0.01–32.46% |
 | D04 | 28.46% | 35.36% | 2.06% | 0.02–92.09% |
 | D05 | 28.46% | 35.36% | 2.06% | 0.02–92.09% |
 
@@ -76,9 +76,9 @@ Choose **CTP-02** or **Gap gauge** to expose the deployed deck. Select **Gaps** 
 
 | Deck | Slat gaps | Widest gap | Intake limit | Above limit | Largest height step | Internal slots |
 |---|---:|---:|---:|---:|---:|---:|
-| D01 | 17 | 3.5 mm | 3.5 mm | 0 | 3.370 mm | 0 |
+| D01 | 17 | 3.5 mm | 3.5 mm | 0 | 3.457 mm | 0 |
 | D02 | 28 | 3.0 mm | 3.0 mm | 0 | 0.000 mm | 87 |
-| D03 | 13 | 3.5 mm | 3.5 mm | 0 | 3.130 mm | 0 |
+| D03 | 13 | 3.1 mm | 3.5 mm | 0 | 3.228 mm | 0 |
 | D04 | 17 | 3.5 mm | 3.5 mm | 0 | 2.958 mm | 0 |
 | D05 | 17 | 3.5 mm | 3.5 mm | 0 | 4.494 mm | 0 |
 
@@ -89,7 +89,7 @@ Each count below compares a blade tip to an opening in plan. **Clear** leaves sp
 | Opening type | Blade tip | Clear | Touch | Overlap |
 |---|---|---:|---:|---:|
 | Gaps | 3.0 × 18 mm | 64 | 28 | 0 |
-| Gaps | 3.5 × 18 mm | 0 | 64 | 28 |
+| Gaps | 3.5 × 18 mm | 0 | 51 | 41 |
 | Gaps | 4.0 × 18 mm | 0 | 0 | 92 |
 | Slots | 3.0 × 18 mm | 87 | 0 | 0 |
 | Slots | 3.5 × 18 mm | 87 | 0 | 0 |
@@ -162,18 +162,18 @@ Choose **CTP-02** (or **Gap gauge**) and press **Aprons** to inspect the rear an
 
 | Machine | End | Exposed roller | Nearest structure | Entry opening | Roller / slat-corner clr | Solid overlap | Ø12 mm probe |
 |---|---|---:|---|---:|---:|---:|---|
-| D01 | Rear | 48.75 mm | Rear above-slat anti-pinch roller apron hood | 6.00 mm | +13.00 / +1.71 mm | 0.0 mm | Blocked |
-| D01 | Front | 48.75 mm | Front above-slat anti-pinch roller apron hood | 4.98 mm | +13.50 / +2.21 mm | 0.0 mm | Blocked |
+| D01 | Rear | 43.75 mm | Rear above-slat anti-pinch roller apron hood | 6.00 mm | +13.00 / +1.71 mm | 0.0 mm | Blocked |
+| D01 | Front | 43.75 mm | Front above-slat anti-pinch roller apron hood | 4.61 mm | +13.50 / +2.21 mm | 0.0 mm | Blocked |
 | D02 | Rear | 45.50 mm | Rear above-slat anti-pinch roller apron hood | 5.50 mm | +12.50 / +2.08 mm | 0.0 mm | Blocked |
 | D02 | Front | 45.50 mm | Front above-slat anti-pinch roller apron hood | 5.50 mm | +12.50 / +2.08 mm | 0.0 mm | Blocked |
-| D03 | Rear | 47.75 mm | Fold-safe rear apron hood & stationary cowl | 6.50 mm | +13.10 / +1.80 mm | 0.0 mm | Blocked |
-| D03 | Front | 47.75 mm | Front fold-deck bumper & sloped apron hood | 4.70 mm | +14.00 / +2.71 mm | 0.0 mm | Blocked |
+| D03 | Rear | 38.85 mm | Rear fold-deck anti-pinch apron hood | 6.49 mm | +13.21 / +2.64 mm | 0.0 mm | Blocked |
+| D03 | Front | 38.85 mm | Front fold-deck bumper & sloped apron hood | 4.36 mm | +18.00 / +7.42 mm | 0.0 mm | Blocked |
 | D04 | Rear | 53.75 mm | Rear above-slat anti-pinch roller apron hood | 6.00 mm | +13.00 / +1.71 mm | 0.0 mm | Blocked |
 | D04 | Front | 53.75 mm | Front above-slat anti-pinch roller apron hood | 5.15 mm | +13.50 / +2.21 mm | 0.0 mm | Blocked |
 | D05 | Rear | 43.75 mm | Rear above-slat anti-pinch roller apron hood | 6.00 mm | +13.00 / +1.71 mm | 0.0 mm | Blocked |
 | D05 | Front | 43.75 mm | Front above-slat anti-pinch roller apron hood | 4.94 mm | +13.50 / +2.21 mm | 0.0 mm | Blocked |
 
-All 10 residential deck ends (D01–D05 rear and front) report **0.0 mm** solid roller overlap, positive bare-roller clearance (`>= +12.50 mm`), positive moving rigid-slat corner clearance (`>= +1.71 mm` outside `R_corner = hypot(r + slat_t/2, slat_w/2)`), and above-slat anti-pinch entry openings (`4.70`–`6.50 mm < 12.0 mm`) blocking the `Ø12.0 mm` probe rod in static CAD. Physical roller-apron probe rejection remains unmeasured.
+All 10 residential deck ends (D01–D05 rear and front) report **0.0 mm** solid roller overlap, positive bare-roller clearance (`>= +12.50 mm`), positive moving rigid-slat corner clearance (`>= +1.71 mm` outside `R_corner = hypot(r + slat_t/2, slat_w/2)`), and above-slat anti-pinch entry openings (`4.36`–`6.49 mm < 12.0 mm`) blocking the `Ø12.0 mm` probe rod in static CAD. Physical roller-apron probe rejection remains unmeasured.
 
 ### Stationary rear relief grates (D01, D03, D04, D05)
 
@@ -237,7 +237,7 @@ Select a protocol in Godot to inspect its targets and assigned fixtures. All har
 | CTP-03 | STO Voltage-Divider & Optical Drop-Timer Clamp | Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns and after the E-stop is released, until RST1 is pressed and let go |
 | CTP-04 | Thermal Probe & 500 mL Splash Funnel Stand | Series thermal fuse trips <= 40 C on forced heater fault; zero liquid ingress into PSU bay |
 | CTP-05 | Anemometer & Smoke-Tracer Plenum Capture Shroud | Inward smoke-tracer draw into carbon plenum at rated 40 CFM target |
-| CTP-06 | 4-Paw Occupancy & Proof-Load Ballast Cradle | Static 1.5x max dog load (39.0 kg) with < 3 deg tilt (wall stud french cleat rails with damped gas struts) |
+| CTP-06 | 4-Paw Occupancy & Proof-Load Ballast Cradle | Static 1.5x max dog load (39.0 kg) with < 3 deg tilt (wall stud french cleat rails with pull type lift springs) |
 
 ### [D04 checklist](D04_SHOP_CHECKLIST.md)
 

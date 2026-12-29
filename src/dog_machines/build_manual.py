@@ -24,6 +24,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
+from dog_machines import fold_deck
 from dog_machines.bench_intake import build_blank_intake_template, grade_bench_record
 from dog_machines.bench_pack import validate_all_bench_packs
 from dog_machines.ledger import (
@@ -650,7 +651,7 @@ def _build_d01_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "fastener_joints": [_joint_ref(joints_by_id, "FJ-D01-01"), _joint_ref(joints_by_id, "FJ-D01-02")],
             "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D01-06")],
             "instructions": [
-                "Inspect both 6 mm 6061-T6 side chassis plates (d01_chassis_side_rail_plate.dxf) for 782.0 mm-spaced Ø35 mm H7 drum bores and rear drawer cutout.",
+                "Inspect both 6 mm 6061-T6 side chassis plates (d01_chassis_side_rail_plate.dxf) for 772.0 mm-spaced Ø35 mm H7 drum bores and rear drawer cutout.",
                 "Bolt side rails to 3030 base extrusions, front ramp, and stationary tether arch via FJ-D01-01 (16x M6x16 @ 8.0 N*m) verifying overall width <= 700 mm (50 mm doorway margin, TS-D01-06).",
                 "Fasten Rev C transverse tie-bars (X=-125, +545, Z=184 mm), front riser pedestals, twin curved POM-C glide rails (Y=+/-93.35 mm, 186.7 mm span), and 6x d01_slat_end_shroud_clip units via FJ-D01-02 @ 8.0 N*m.",
             ],
@@ -1315,7 +1316,7 @@ def _build_d02_manual(ctx: dict[str, Any]) -> dict[str, Any]:
         {
             "stage_num": 2,
             "stage_id": "STG-D02-02",
-            "title": "6204-2RS Drum Rollers, 29 Perforated Slats & Forward Suction Baffle",
+            "title": "6204-2RS Drum Rollers, 65 Perforated Slats & Forward Suction Baffle",
             "dxf_plates": ["d02_perforated_slat_profile"],
             "printable_parts": [],
             "fastener_joints": [],
@@ -1323,7 +1324,7 @@ def _build_d02_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "instructions": [
                 "Slip-fit 4x waterproof 6204-2RS bearings into the unilateral H7 Ø47 mm chassis bores (0.000..+0.036 mm fit, TS-D02-02) and seat external stainless circlips.",
                 "Install the 4 mm stainless under-deck forward suction baffle (X=-120..+555 mm, Z=222..226 mm) so 55 CFM negative pressure focuses strictly on the 8 rear relief slats.",
-                "Fit Ø20 mm 304 SS shafts, 8.0 N*m fail-safe spring brake (LK-D02-01), 24 V belt drive, and 29 POM-C drainage slats; verify every inter-slat gap <= 3.0 mm nominal (<= 3.45 mm WC, TS-D02-01).",
+                "Fit Ø20 mm 304 SS shafts, 8.0 N*m fail-safe spring brake (LK-D02-01), 24 V belt drive, and 65 POM-C drainage slats, which close the loop with 7.8 mm of slack; verify every inter-slat gap <= 3.0 mm nominal (<= 3.45 mm WC, TS-D02-01).",
             ],
         },
         {
@@ -1563,11 +1564,19 @@ def _build_d03_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             net_id="NET-D03-PASS",
             from_component="STOW1",
             to_component="STRUT1",
-            mechanism="Twin 220 N hydraulic-damped gas struts mounted outboard on M8 ball studs (Y=+/-320 mm, clear of splash wings) across the Ø12 mm hardened deck pivot shaft at X=-58, Z=152 mm (28 mm from rail rear edge matching DXF)",
-            preload_or_clearance="0.015..0.065 mm bronze bushing running fit; 79.2 Nm strut assist governs full 88 deg fold-lift / lowering rate <= 45 deg/s (39.5 deg/s simulated peak)",
+            mechanism="Twin 300 N pull-type gas springs above the deck, on outboard M8 ball studs (Y=+/-320 mm, clear of splash wings; cabinet stud at X=-280, Z=550 mm and deck stud at X=78, Z=174 mm). They turn the deck about its Ø12 mm hardened shaft at X=-58, Z=152 mm (28 mm from rail rear edge matching DXF)",
+            preload_or_clearance=(
+                "0.015..0.065 mm bronze bushing running fit; 2 mm between the deck rails' R36 ends and the fixed rails. "
+                f"The springs lift with {fold_deck.springs_nm(0.0):.1f} N*m against the deck's {fold_deck.weight_nm(0.0):.1f} N*m, "
+                f"at <= 45 deg/s ({fold_deck.free_fold()[1]:.1f} deg/s simulated peak)"
+            ),
             tolerance_ref="TS-D03-02",
             fastener_ref="FJ-D03-03",
-            verification_note="Release deck unassisted through full 88 deg fold/unfold stroke; verify smooth damped rate <= 45 deg/s with zero slam.",
+            verification_note=(
+                "Unlatch the deck, stand clear and let it fold itself through 88 deg: <= 45 deg/s. It is fastest just as it reaches "
+                "the upright latch, and nothing cushions that stop. Then push it down at the front edge, which should take about "
+                f"{fold_deck.push_down_n():.0f} N at most."
+            ),
         ),
         _linkage(
             linkage_id="LK-D03-02",
@@ -1585,9 +1594,9 @@ def _build_d03_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             net_id="NET-D03-PASS",
             from_component="STRUT1",
             to_component="STRUT1",
-            mechanism="Twin positive mechanical floor-latch detent guides (d03_fold_latch_detent_housing) locking deck level during walk and stowed upright inside 280 mm depth",
-            preload_or_clearance="268.0 mm nominal stowed projection (+12.0 mm nominal / +9.2 mm WC margin vs 280 mm hallway cap)",
-            tolerance_ref="TS-D03-06",
+            mechanism="Twin positive mechanical floor-latch detent guides (d03_fold_latch_detent_housing) locking deck level during walk and upright when folded",
+            preload_or_clearance=f"Folded, the deck's feet reach {fold_deck.folded_depth_mm():.0f} mm from the wall. The cabinet alone is 280 mm deep",
+            tolerance_ref="TS-D03-03",
             fastener_ref="FJ-D03-02",
             verification_note="Confirm positive audible latch click in both deployed (0 deg) and stowed (+88 deg) postures.",
         ),
@@ -1597,7 +1606,7 @@ def _build_d03_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             from_component="STRUT1",
             to_component="STRUT1",
             mechanism="Twin 6 mm 6061-T6 interlocking French-cleat wall bars (d03_french_cleat_wall_bar) bolted into two 16 in (406.4 mm) structural wood studs",
-            preload_or_clearance="24x9 mm horizontal M8 slots absorb +/-3.5 mm framing wander (3.5..11.5 mm WC); 8x M8x75 lag bolts (11.6x pullout SF)",
+            preload_or_clearance="24x9 mm horizontal M8 slots absorb +/-3.5 mm framing wander (3.5..11.5 mm WC); 8x M8x75 lag bolts (7.7x pullout SF)",
             tolerance_ref="TS-D03-04",
             fastener_ref="FJ-D03-01",
             verification_note="Verify solid wood-stud embedment (never drywall toggles) and torque FJ-D03-01 to 14.0 N*m before hanging cabinet.",
@@ -1655,21 +1664,21 @@ def _build_d03_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "instructions": [
                 "Locate two solid structural wall studs on 406.4 mm (16 in) centers and lag-bolt both 6 mm 6061-T6 French cleats (d03_french_cleat_wall_bar.dxf) via FJ-D03-01 (8x M8x75 @ 14.0 N*m), confirming 24 mm slots center cleanly on stud framing (TS-D03-04, LK-D03-04).",
                 "Assemble the 18 mm marine-sealed Baltic birch wall cabinet side panels (d03_wall_cabinet_side_panel.dxf) with brass threaded inserts using FJ-D03-04 (M6x20 @ 5.5 N*m).",
-                "Hang cabinet carcass onto wall cleats and verify stowed wall depth <= 268 mm nominal (+12.0 mm margin inside 280 mm hallway envelope, TS-D03-06).",
+                "Hang cabinet carcass onto wall cleats and check that its face stands 280 mm from the wall, 10 mm short of the splash wings (7.2 mm at worst, TS-D03-06).",
             ],
         },
         {
             "stage_num": 2,
             "stage_id": "STG-D03-02",
-            "title": "Hinged 726 mm Fold-Deck Rails, Ø12 mm Pivot Shaft, Gas Struts & 15 Slats",
+            "title": "Hinged 726 mm Fold-Deck Rails, Ø12 mm Pivot Shaft, Lift Springs & 34 Slats",
             "dxf_plates": ["d03_fold_deck_side_rail"],
             "printable_parts": ["d03_fold_latch_detent_housing"],
             "fastener_joints": [_joint_ref(joints_by_id, "FJ-D03-02"), _joint_ref(joints_by_id, "FJ-D03-03")],
             "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D03-02"), _stack_ref(stacks_by_id, "TS-D03-01")],
             "instructions": [
-                "Press flanged SAE 841 bronze bushings into both 6 mm 6061-T6 d03_fold_deck_side_rail.dxf hinge bores at X=-58, Z=152 mm (28 mm from rear rail edge) and fit the Ø12 mm hardened pivot shaft (0.015..0.065 mm WC fit, TS-D03-02) secured via FJ-D03-02 at 12.0 N*m.",
-                "Mount twin 220 N hydraulic-damped gas struts (STRUT1) on outboard Y=+/-320 mm M8 ball studs using FJ-D03-03 at 10.0 N*m (LK-D03-01) and bolt both d03_fold_latch_detent_housing guides (LK-D03-03).",
-                "Seat 6002-2RS rollers on Ø15 mm shafts with POM-C edge tracks + center support rib (220 mm clear span, SF=4.45x) and wrap 15 beveled TPE-birch slats (<= 3.10 mm nom / <= 3.55 mm WC gap, TS-D03-01).",
+                "Press flanged SAE 841 bronze bushings into both 6 mm 6061-T6 d03_fold_deck_side_rail.dxf hinge bores at X=-58, Z=152 mm (28 mm from rear rail edge) and fit the Ø12 mm hardened pivot shaft (0.015..0.065 mm WC fit, TS-D03-02) through both deck rails and both fixed hinge brackets, secured via FJ-D03-02 at 12.0 N*m.",
+                "Mount twin 300 N pull-type gas springs (STRUT1) on outboard Y=+/-320 mm M8 ball studs, rod end at the deck, using FJ-D03-03 at 10.0 N*m (LK-D03-01). Ordinary push-type struts would hold the deck down. Then bolt both d03_fold_latch_detent_housing guides (LK-D03-03).",
+                "Seat 6202-2RS rollers on Ø15 mm shafts with POM-C edge tracks + center support rib (220 mm clear span, SF=4.45x) and wrap 34 beveled TPE-birch slats, which close the loop with 1.8 mm of slack (<= 3.10 mm nom / <= 3.55 mm WC gap, TS-D03-01).",
             ],
         },
         {
@@ -1703,15 +1712,15 @@ def _build_d03_manual(ctx: dict[str, Any]) -> dict[str, Any]:
         {
             "stage_num": 5,
             "stage_id": "STG-D03-05",
-            "title": "STOW1 Positive-Opening Hinge Cam & Telescoping 500 mm Splash Wings",
+            "title": "STOW1 Positive-Opening Hinge Cam & 500 mm Splash Wings",
             "dxf_plates": ["d03_telescoping_splash_wing"],
             "printable_parts": ["d03_stow_interlock_cam_bracket"],
             "fastener_joints": [_joint_ref(joints_by_id, "FJ-D03-05")],
             "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D03-03")],
             "instructions": [
                 "Bolt d03_stow_interlock_cam_bracket to the hinge pivot gusset and adjust the positive-opening dual-NC STOW1 switch for 2.80 mm nominal overtravel when floor-latched (1.90..3.70 mm WC, TS-D03-03; LK-D03-02).",
-                "Fasten both 6 mm polycarbonate telescoping side splash wings (d03_telescoping_splash_wing.dxf) with EPDM sealing washers using FJ-D03-05 at 2.8 N*m.",
-                "Fold deck smoothly to +88 deg stowed position and verify splash wings retract cleanly behind the upright deck (X=-350..-128 mm) without pinching hinge cables or hitting struts.",
+                "Fold the deck to +88 deg before the splash wings go on, and check that it clears the fixed rails, the cowl, the hinge cables and the lift springs.",
+                "Fasten both 6 mm polycarbonate side splash wings (d03_telescoping_splash_wing.dxf) with EPDM sealing washers using FJ-D03-05 at 2.8 N*m. Each is one sheet across the hinge, so take both off before folding the deck.",
             ],
         },
         {
@@ -1799,7 +1808,7 @@ def _build_d05_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             net_id="NET-D05-K1",
             from_component="PAW_DRV",
             to_component="EDDY1",
-            mechanism="Dog-paced curved walking slats drive front Ø96 mm aluminum roller stepped hub (Ø15->Ø20 mm) bolted to Ø190 x 6 mm C110 copper flywheel",
+            mechanism="Dog-paced curved walking slats drive front Ø68 mm aluminum roller stepped hub (Ø15->Ø20 mm) bolted to Ø190 x 6 mm C110 copper flywheel",
             preload_or_clearance="0.000..+0.036 mm H7 6202-2RS bearing slip fit inside flanged steel sleeves; zero belt motor",
             tolerance_ref="TS-D05-02",
             fastener_ref="FJ-D05-03",
@@ -1953,7 +1962,7 @@ def _build_d05_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "fastener_joints": [_joint_ref(joints_by_id, "FJ-D05-03")],
             "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D05-01")],
             "instructions": [
-                "Seat front/rear Ø96 mm passive aluminum drum rollers (stepped Ø15->Ø20 mm front hub) and wrap the 20 curved TPE-over-birch walking slats.",
+                "Seat front/rear Ø68 mm passive aluminum drum rollers (stepped Ø15->Ø20 mm front hub) and wrap the 42 curved TPE-over-birch walking slats, which close the loop with 6.4 mm of slack.",
                 "Check inter-slat spacing along the entire curved deck with the stepped gauge (<= 3.5 mm nominal, <= 3.90 mm WC, TS-D05-01).",
                 "Bolt the Ø190 x 6 mm vented C110 copper flywheel (d05_eddy_flywheel_disc.dxf) to the front roller hub flange using FJ-D05-03 M5x16 socket caps + medium threadlocker at 4.0 N*m (LK-D05-01).",
             ],
@@ -2181,17 +2190,17 @@ def _build_d04_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             from_component="LOUV1",
             to_component="LOUV1",
             mechanism="Rev C twin curved under-slat POM-C glide rails (Y=+/-96.65 mm, 193.3 mm clear span) + Ø68 mm passive magnetic-braked drum rollers",
-            preload_or_clearance="<= 3.50 mm nominal / <= 3.95 mm WC inter-slat gap across 44 continuous slats; lifts 48 kg 2g slat bending SF from 0.74x to 3.72x",
+            preload_or_clearance="<= 3.50 mm nominal / <= 3.95 mm WC inter-slat gap across 43 continuous slats; lifts 48 kg 2g slat bending SF from 0.74x to 3.72x",
             tolerance_ref="TS-D04-01",
             fastener_ref="FJ-D04-02",
-            verification_note="Verify 4.0 mm paw-pinch no-go blade is rejected across all 44 slats and tie-bars clear belt shrouds at Y=+/-293..307 mm (CTP-02).",
+            verification_note="Verify 4.0 mm paw-pinch no-go blade is rejected across all 43 slats and tie-bars clear belt shrouds at Y=+/-293..307 mm (CTP-02).",
         ),
         _linkage(
             linkage_id="LK-D04-04",
             net_id="NET-D04-PASS",
             from_component="LOUV1",
             to_component="LOUV1",
-            mechanism="Weighted 92 kg base plinth with 4x 100 kg lockable polyurethane swivel transport casters & washable acoustic arch shell",
+            mechanism="Weighted base plinth under the 116 kg booth, with 4x 100 kg lockable polyurethane swivel transport casters & washable acoustic arch shell",
             preload_or_clearance="10.0 mm nominal residential 760 mm doorway margin (W=750 mm, honest Tier B tight pass); 72.0 kg CTP-06 static proof load",
             tolerance_ref="TS-D04-06",
             fastener_ref="FJ-D04-01",
@@ -2256,7 +2265,7 @@ def _build_d04_manual(ctx: dict[str, Any]) -> dict[str, Any]:
         {
             "stage_num": 2,
             "stage_id": "STG-D04-02",
-            "title": "6202-2RS Ø68 mm Drum Rollers, Passive Mag Brake & 44 Walking Slats",
+            "title": "6202-2RS Ø68 mm Drum Rollers, Passive Mag Brake & 43 Walking Slats",
             "dxf_plates": ["d04_tpe_birch_slat_core"],
             "printable_parts": [],
             "fastener_joints": [_joint_ref(joints_by_id, "FJ-D04-03")],
@@ -2264,7 +2273,7 @@ def _build_d04_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "instructions": [
                 "Slip-fit 6202-2RS sealed bearings into the unilateral H7 Ø35 mm plinth bores (0.000..+0.036 mm WC fit, TS-D04-02) and secure retainers via FJ-D04-03 @ 9.0 N*m.",
                 "Mount front/rear Ø68 mm passive aluminum drum rollers with quiet bearing blocks and passive magnetic drag brake caliper (0 W belt drive).",
-                "Assemble all 44 marine-sealed birch core slats (d04_tpe_birch_slat_core.dxf + TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D04-01; LK-D04-03).",
+                "Assemble all 43 marine-sealed birch core slats (d04_tpe_birch_slat_core.dxf + TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D04-01; LK-D04-03).",
             ],
         },
         {
@@ -3074,7 +3083,7 @@ _HARNESS_DIAGRAMS: dict[str, dict[str, Any]] = {
         "name": "D03 Wall-Mount Fold-Away Harness & DIN Terminal Strip Map",
         "summary": "120V GFCI -> IEC Class II 24V 8A (192W) SELV | KEST1 E-Stop Relay, Reset by RST1 | Dual-Ch OCC1 + STOW1 STO | Isolated TB4:3/4 TFUSE1 | 16 in Stud Cleats | Rev C",
         "accent": "#6ee7b7",
-        "load_zone": ("ZONE 5: ACTUATORS, STRUTS & CLEATS", "#12241d", "#22c55e"),
+        "load_zone": ("ZONE 5: ACTUATORS, SPRINGS & CLEATS", "#12241d", "#22c55e"),
         "boxes": [
             ("AC_GFCI", 1, 1, "supply", "120 V AC GFCI + TB1 (F1 5A)", "W-D03-01/02 | 16 AWG (16A)", "Upper Cabinet AC Input"),
             ("PSU1", 1, 2, "supply", "IEC Class II 24 V 8 A PSU", "192 W SELV (UL 62368-1 ES1)", "Peak Load 139 W (72.4%)"),
@@ -3091,8 +3100,8 @@ _HARNESS_DIAGRAMS: dict[str, dict[str, Any]] = {
             ("TB4", 4, 4, "load", "DIN Strip TB4 (Switched 24V)", "TB4:1-2 Gate | TB4:3 IN / TB4:4 OUT", "0 V Comb Bar -> TB2:2 (16AWG)"),
             ("TFUSE1", 4, 5, "safety", "40 C Mechanical Thermal Fuse", "TB4:3 W-D03-17 -> TB4:4 W-D03-18", "Isolated Terminals (No Bridge)"),
             ("GATE_M", 5, 1, "load", "Compact Rotary Drum Motor", "W-D03-15/16 | 18 AWG (12A)", "EN W-D03-22 | 1.5 A (32 W), STO-Gated"),
-            ("STRUT1", 5, 2, "passive", "Twin 220 N Damped Gas Struts", "LK-D03-01..03 | Ø12 mm Pivot", "Controls Fold <= 45 deg/s"),
-            ("CLEAT1", 5, 3, "passive", "Twin 16 in Stud French Cleats", "LK-D03-04 | 8x M8x75 @ 14 Nm", "11.6x Pullout SF (No Drywall)"),
+            ("STRUT1", 5, 2, "passive", "Twin 300 N Pull-Type Springs", "LK-D03-01..03 | Ø12 mm Pivot", "Controls Fold <= 45 deg/s"),
+            ("CLEAT1", 5, 3, "passive", "Twin 16 in Stud French Cleats", "LK-D03-04 | 8x M8x75 @ 14 Nm", "7.7x Pullout SF (No Drywall)"),
             ("MIST_V", 5, 5, "load", "Compact Mist-Rinse & Heater", "W-D03-18/19 | 16 AWG PTFE", "EN W-D03-38 | 115 W, Downstream TB4:4"),
         ],
         "mechanical": [("STRUT1", "CLEAT1", "LK-D03-04 Stud Load Path")],
@@ -3120,12 +3129,12 @@ _HARNESS_DIAGRAMS: dict[str, dict[str, Any]] = {
             ("TFUSE1", 4, 5, "safety", "40 C Mechanical Thermal Fuse", "TB4:3 W-D04-17 -> TB4:4 W-D04-18", "Isolated Terminals (No Bridge)"),
             ("GATE_M", 5, 1, "load", "Booth Rotary Odor Drum", "W-D04-15/16 | 18 AWG (12A)", "EN W-D04-22 | 1.8 A (38 W), STO-Gated"),
             ("LOUV1", 5, 2, "passive", "Fail-Open Rooftop Louver", "LK-D04-01 | 10->85 deg <= 0.4s", "Passive Stack Vent (<250 ppm)"),
-            ("ACOUST", 5, 3, "passive", "46 dBA Acoustic Shell + Rails", "LK-D04-03/04 | 193.3 mm Span", "92 kg / 1.15 kg Ovh -> Tier B"),
+            ("ACOUST", 5, 3, "passive", "46 dBA Acoustic Shell + Rails", "LK-D04-03/04 | 193.3 mm Span", "116 kg / 1.15 kg Ovh -> Tier B"),
             ("WASH_V", 5, 5, "load", "Wall/Grate Wash & Breeze", "W-D04-18/19 | 16 AWG PTFE", "EN W-D04-36 | 171 W, Downstream TB4:4"),
         ],
-        "mechanical": [("GATE_M", "LOUV1", "LK-D04-01 Fail-Open <=0.4s"), ("LOUV1", "ACOUST", "LK-D04-03 44-Slat Deck")],
+        "mechanical": [("GATE_M", "LOUV1", "LK-D04-01 Fail-Open <=0.4s"), ("LOUV1", "ACOUST", "LK-D04-03 43-Slat Deck")],
         "gauges": "14 AWG = 20.0 A (F2 15A) | 16 AWG = 16.0 A (F1 6A, F7 10A) | 18 AWG = 12.0 A (F3 4A, F6 5A) | 20 AWG = 7.5 A (F5 1A) | 22 AWG = 5.0 A (F4 0.5A)",
-        "warning": "WARNING: 120 V AC GFCI mains work upstream of IEC Class II PSU1 requires qualified human review; D04 stays Tier B (92 kg, 1.15 kg overhead louver).",
+        "warning": "WARNING: 120 V AC GFCI mains work upstream of IEC Class II PSU1 requires qualified human review; D04 stays Tier B (116 kg, 1.15 kg overhead louver).",
     },
 }
 
@@ -3359,7 +3368,7 @@ def render_harness_or_linkage_svg(manual: dict[str, Any]) -> str:
 
         nodes = [
             # Zone 1
-            ("PAW_DRV", 36, 136, 264, 96, "Dog-Paced Curved Slat Deck", "20 TPE-Birch Slats (<= 3.5 mm)", "0 Motors | Instant Stop", "#132920", "#22c55e", False),
+            ("PAW_DRV", 36, 136, 264, 96, "Dog-Paced Curved Slat Deck", "42 TPE-Birch Slats (<= 3.5 mm)", "0 Motors | Instant Stop", "#132920", "#22c55e", False),
             ("GLIDE_R", 36, 282, 264, 96, "Twin Curved POM-C Rails", "180 mm Span (SF = 3.77x)", "Rev C Z=174 mm Tie-Bars", "#132920", "#22c55e", False),
             ("EDDY1", 36, 428, 264, 96, "C110 Copper Eddy Flywheel", "Ø190 x 6 mm | FJ-D05-03 4.0 Nm", "2.0 mm Caliper Air Gap", "#132920", "#22c55e", False),
             # Zone 2

@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest.mock import patch
 
+from dog_machines.ledger import loads_strict_json
 from dog_machines.safety_hil import (
     EXPECTED_HIL_SCENARIO_IDS,
     D01PlantSim,
@@ -299,8 +300,15 @@ class TestSafetyHil(unittest.TestCase):
                     self.assertEqual((metrics["max_dom_act_v_after_release"], metrics["max_dom_act_v_after_reset"]), volts)
                     self.assertEqual(result["passed"], volts == (0.0, 0.0))
 
+    def test_a_timing_graph_never_cuts_off_its_run(self) -> None:
+        report = copy.deepcopy(loads_strict_json(REPO_ROOT / "machines" / "safety-hil-report.json"))
+        fold = next(s for s in report["scenarios"] if s["scenario_id"] == "HIL-10")
+        fold["trace_samples"][-1]["t_s"] = 9.5
+        with self.assertRaisesRegex(ValueError, "HIL-10 runs past the 9"):
+            render_d03_hil_timing_svg(report)
+
     def test_d02_belt_keeps_its_speed_until_the_brake_grips(self) -> None:
-        for speed, decel, plant in ((0.45, 9.816, D02PlantSim(mcu_force_belt_cmd=True)), (1.8, 7.85, D02PlantSim.walking())):
+        for speed, decel, plant in ((0.45, 8.485, D02PlantSim(mcu_force_belt_cmd=True)), (1.8, 7.85, D02PlantSim.walking())):
             with self.subTest(speed=speed):
                 self.run_plant(plant, 1000)
                 self.assertEqual(plant.belt_speed_mps, speed)
@@ -317,7 +325,7 @@ class TestSafetyHil(unittest.TestCase):
         self.run_plant(plant, 1000)
         self.assertEqual(self.run_plant(plant, BRAKE_GRIP_MS, mcu_force_belt_cmd=False), 24.0)
         self.assertEqual(plant.belt_speed_mps, 0.45)
-        self.run_plant(plant, 46)
+        self.run_plant(plant, 54)
         self.assertEqual(plant.belt_speed_mps, 0.0)
 
     def test_d02_walk_key_picks_the_belt_or_the_wash(self) -> None:

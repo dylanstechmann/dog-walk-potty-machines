@@ -97,10 +97,10 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 
 | Linkage ID | Net ID | From -> To | Mechanism | Preload / Clearance | Tol / Joint | Verification |
 |---|---|---|---|---|---|---|
-| `LK-D03-01` | `NET-D03-PASS` | `STOW1 -> STRUT1` | Twin 220 N hydraulic-damped gas struts mounted outboard on M8 ball studs (Y=+/-320 mm, clear of splash wings) across the Ø12 mm hardened deck pivot shaft at X=-58, Z=152 mm (28 mm from rail rear edge matching DXF) | 0.015..0.065 mm bronze bushing running fit; 79.2 Nm strut assist governs full 88 deg fold-lift / lowering rate <= 45 deg/s (39.5 deg/s simulated peak) | `TS-D03-02` / `FJ-D03-03` | Release deck unassisted through full 88 deg fold/unfold stroke; verify smooth damped rate <= 45 deg/s with zero slam. |
+| `LK-D03-01` | `NET-D03-PASS` | `STOW1 -> STRUT1` | Twin 300 N pull-type gas springs above the deck, on outboard M8 ball studs (Y=+/-320 mm, clear of splash wings; cabinet stud at X=-280, Z=550 mm and deck stud at X=78, Z=174 mm). They turn the deck about its Ø12 mm hardened shaft at X=-58, Z=152 mm (28 mm from rail rear edge matching DXF) | 0.015..0.065 mm bronze bushing running fit; 2 mm between the deck rails' R36 ends and the fixed rails. The springs lift with 84.8 N*m against the deck's 70.7 N*m, at <= 45 deg/s (34.8 deg/s simulated peak) | `TS-D03-02` / `FJ-D03-03` | Unlatch the deck, stand clear and let it fold itself through 88 deg: <= 45 deg/s. It is fastest just as it reaches the upright latch, and nothing cushions that stop. Then push it down at the front edge, which should take about 66 N at most. |
 | `LK-D03-02` | `NET-D03-PASS` | `STOW1 -> STRUT1` | PETG-CF positive-opening hinge cam bracket (d03_stow_interlock_cam_bracket) actuating dual-channel STOW1 NC switch at hinge line | 2.80 mm nominal plunger overtravel (1.90..3.70 mm WC); breaks both NC contacts within <= 5 deg deck lift | `TS-D03-03` / `FJ-D03-02` | Lift deck front edge 10 mm off floor latch; multimeter confirms open circuit on both TB3:15 to 3 and TB3:16 to 6. |
-| `LK-D03-03` | `NET-D03-PASS` | `STRUT1 -> STRUT1` | Twin positive mechanical floor-latch detent guides (d03_fold_latch_detent_housing) locking deck level during walk and stowed upright inside 280 mm depth | 268.0 mm nominal stowed projection (+12.0 mm nominal / +9.2 mm WC margin vs 280 mm hallway cap) | `TS-D03-06` / `FJ-D03-02` | Confirm positive audible latch click in both deployed (0 deg) and stowed (+88 deg) postures. |
-| `LK-D03-04` | `NET-D03-PASS` | `STRUT1 -> STRUT1` | Twin 6 mm 6061-T6 interlocking French-cleat wall bars (d03_french_cleat_wall_bar) bolted into two 16 in (406.4 mm) structural wood studs | 24x9 mm horizontal M8 slots absorb +/-3.5 mm framing wander (3.5..11.5 mm WC); 8x M8x75 lag bolts (11.6x pullout SF) | `TS-D03-04` / `FJ-D03-01` | Verify solid wood-stud embedment (never drywall toggles) and torque FJ-D03-01 to 14.0 N*m before hanging cabinet. |
+| `LK-D03-03` | `NET-D03-PASS` | `STRUT1 -> STRUT1` | Twin positive mechanical floor-latch detent guides (d03_fold_latch_detent_housing) locking deck level during walk and upright when folded | Folded, the deck's feet reach 757 mm from the wall. The cabinet alone is 280 mm deep | `TS-D03-03` / `FJ-D03-02` | Confirm positive audible latch click in both deployed (0 deg) and stowed (+88 deg) postures. |
+| `LK-D03-04` | `NET-D03-PASS` | `STRUT1 -> STRUT1` | Twin 6 mm 6061-T6 interlocking French-cleat wall bars (d03_french_cleat_wall_bar) bolted into two 16 in (406.4 mm) structural wood studs | 24x9 mm horizontal M8 slots absorb +/-3.5 mm framing wander (3.5..11.5 mm WC); 8x M8x75 lag bolts (7.7x pullout SF) | `TS-D03-04` / `FJ-D03-01` | Verify solid wood-stud embedment (never drywall toggles) and torque FJ-D03-01 to 14.0 N*m before hanging cabinet. |
 
 ## 4. Pre-Power Multimeter Safety Gates
 
@@ -119,22 +119,22 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 
 - **DXF Plates:** `d03_french_cleat_wall_bar.dxf`, `d03_wall_cabinet_side_panel.dxf`
 - **Fastener Torques (synced to `bench-prototype-pack.json`):** **FJ-D03-01** (`8x` M8x75 structural wood-stud lag bolts + fender washers @ **`14.0 N·m`**); **FJ-D03-04** (`8x` M6x20 ISO 7380 A4-70 + brass threaded wood inserts @ **`5.5 N·m`**)
-- **Tolerance Checks:** **TS-D03-04** (nom `7.500 mm`, WC `[3.500, 11.500] mm`); **TS-D03-06** (nom `12.000 mm`, WC `[9.200, 14.800] mm`)
+- **Tolerance Checks:** **TS-D03-04** (nom `7.500 mm`, WC `[3.500, 11.500] mm`); **TS-D03-06** (nom `10.000 mm`, WC `[7.200, 12.800] mm`)
 
 1. Locate two solid structural wall studs on 406.4 mm (16 in) centers and lag-bolt both 6 mm 6061-T6 French cleats (d03_french_cleat_wall_bar.dxf) via FJ-D03-01 (8x M8x75 @ 14.0 N*m), confirming 24 mm slots center cleanly on stud framing (TS-D03-04, LK-D03-04).
 2. Assemble the 18 mm marine-sealed Baltic birch wall cabinet side panels (d03_wall_cabinet_side_panel.dxf) with brass threaded inserts using FJ-D03-04 (M6x20 @ 5.5 N*m).
-3. Hang cabinet carcass onto wall cleats and verify stowed wall depth <= 268 mm nominal (+12.0 mm margin inside 280 mm hallway envelope, TS-D03-06).
+3. Hang cabinet carcass onto wall cleats and check that its face stands 280 mm from the wall, 10 mm short of the splash wings (7.2 mm at worst, TS-D03-06).
 
-### Stage 2 (`STG-D03-02`): Hinged 726 mm Fold-Deck Rails, Ø12 mm Pivot Shaft, Gas Struts & 15 Slats
+### Stage 2 (`STG-D03-02`): Hinged 726 mm Fold-Deck Rails, Ø12 mm Pivot Shaft, Lift Springs & 34 Slats
 
 - **DXF Plates:** `d03_fold_deck_side_rail.dxf`
 - **Desktop-FDM STLs:** `d03_fold_latch_detent_housing.stl`
-- **Fastener Torques (synced to `bench-prototype-pack.json`):** **FJ-D03-02** (`4x` M8x30 ISO 7380 A4-70 stainless + nyloc nuts @ **`12.0 N·m`**); **FJ-D03-03** (`4x` M8 hardened gas-strut ball studs + A4 flanged locknuts @ **`10.0 N·m`**)
+- **Fastener Torques (synced to `bench-prototype-pack.json`):** **FJ-D03-02** (`4x` M8x30 ISO 7380 A4-70 stainless + nyloc nuts @ **`12.0 N·m`**); **FJ-D03-03** (`4x` M8 hardened 13 mm ball studs + A4 flanged locknuts @ **`10.0 N·m`**)
 - **Tolerance Checks:** **TS-D03-02** (nom `0.040 mm`, WC `[0.015, 0.065] mm`); **TS-D03-01** (nom `3.100 mm`, WC `[2.650, 3.550] mm`)
 
-1. Press flanged SAE 841 bronze bushings into both 6 mm 6061-T6 d03_fold_deck_side_rail.dxf hinge bores at X=-58, Z=152 mm (28 mm from rear rail edge) and fit the Ø12 mm hardened pivot shaft (0.015..0.065 mm WC fit, TS-D03-02) secured via FJ-D03-02 at 12.0 N*m.
-2. Mount twin 220 N hydraulic-damped gas struts (STRUT1) on outboard Y=+/-320 mm M8 ball studs using FJ-D03-03 at 10.0 N*m (LK-D03-01) and bolt both d03_fold_latch_detent_housing guides (LK-D03-03).
-3. Seat 6002-2RS rollers on Ø15 mm shafts with POM-C edge tracks + center support rib (220 mm clear span, SF=4.45x) and wrap 15 beveled TPE-birch slats (<= 3.10 mm nom / <= 3.55 mm WC gap, TS-D03-01).
+1. Press flanged SAE 841 bronze bushings into both 6 mm 6061-T6 d03_fold_deck_side_rail.dxf hinge bores at X=-58, Z=152 mm (28 mm from rear rail edge) and fit the Ø12 mm hardened pivot shaft (0.015..0.065 mm WC fit, TS-D03-02) through both deck rails and both fixed hinge brackets, secured via FJ-D03-02 at 12.0 N*m.
+2. Mount twin 300 N pull-type gas springs (STRUT1) on outboard Y=+/-320 mm M8 ball studs, rod end at the deck, using FJ-D03-03 at 10.0 N*m (LK-D03-01). Ordinary push-type struts would hold the deck down. Then bolt both d03_fold_latch_detent_housing guides (LK-D03-03).
+3. Seat 6202-2RS rollers on Ø15 mm shafts with POM-C edge tracks + center support rib (220 mm clear span, SF=4.45x) and wrap 34 beveled TPE-birch slats, which close the loop with 1.8 mm of slack (<= 3.10 mm nom / <= 3.55 mm WC gap, TS-D03-01).
 
 ### Stage 3 (`STG-D03-03`): Rear Potty Dock Relief Grate, Rotary Drum & Compact Mist-Rinse Manifold
 
@@ -155,7 +155,7 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 2. Mount the PETG-CF d03_40cfm_radial_impeller_190mm onto the 24 V brushless blower shaft and spin by hand to verify 7.00 mm radial tip clearance (6.05..7.95 mm WC, TS-D03-05).
 3. Install the 1.4 kg refillable vertical activated-carbon canister (280 x 200 x 52 mm, 0.154 s EBCT, 0.477 m/s relief-grate draw).
 
-### Stage 5 (`STG-D03-05`): STOW1 Positive-Opening Hinge Cam & Telescoping 500 mm Splash Wings
+### Stage 5 (`STG-D03-05`): STOW1 Positive-Opening Hinge Cam & 500 mm Splash Wings
 
 - **DXF Plates:** `d03_telescoping_splash_wing.dxf`
 - **Desktop-FDM STLs:** `d03_stow_interlock_cam_bracket.stl`
@@ -163,8 +163,8 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 - **Tolerance Checks:** **TS-D03-03** (nom `2.800 mm`, WC `[1.900, 3.700] mm`)
 
 1. Bolt d03_stow_interlock_cam_bracket to the hinge pivot gusset and adjust the positive-opening dual-NC STOW1 switch for 2.80 mm nominal overtravel when floor-latched (1.90..3.70 mm WC, TS-D03-03; LK-D03-02).
-2. Fasten both 6 mm polycarbonate telescoping side splash wings (d03_telescoping_splash_wing.dxf) with EPDM sealing washers using FJ-D03-05 at 2.8 N*m.
-3. Fold deck smoothly to +88 deg stowed position and verify splash wings retract cleanly behind the upright deck (X=-350..-128 mm) without pinching hinge cables or hitting struts.
+2. Fold the deck to +88 deg before the splash wings go on, and check that it clears the fixed rails, the cowl, the hinge cables and the lift springs.
+3. Fasten both 6 mm polycarbonate side splash wings (d03_telescoping_splash_wing.dxf) with EPDM sealing washers using FJ-D03-05 at 2.8 N*m. Each is one sheet across the hinge, so take both off before folding the deck.
 
 ### Stage 6 (`STG-D03-06`): Upper Cabinet IP54 DIN Rail (TB1-TB4), 192 W SELV PSU & 40-Wire Harness
 

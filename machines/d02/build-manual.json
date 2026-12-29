@@ -40,7 +40,7 @@
       "d02_wash_nozzle_manifold_block",
       "d02_load_cell_isolation_mount"
     ],
-    "cad_part_count": 48,
+    "cad_part_count": 82,
     "safety_net_count": 27
   },
   "electrical_wire_count": 60,
@@ -1519,7 +1519,7 @@
       "from_component": "BELT_M",
       "to_component": "SPR_BRK",
       "mechanism": "8.0 N*m electromagnetic spring-applied fail-safe brake keyed onto rear \u00d820 mm 304 SS drive shaft",
-      "preload_or_clearance": "0.30 mm air gap energized; 8.0 N*m holding torque at 0 V (35.5 mm analytical stop from 0.45 m/s)",
+      "preload_or_clearance": "0.30 mm air gap energized; 8.0 N*m holding torque at 0 V (37.1 mm analytical stop from 0.45 m/s)",
       "tolerance_ref": "TS-D02-02",
       "fastener_ref": "FJ-D02-01",
       "verification_note": "Verify shaft locks solid by hand at 0 V and halts <= 50.0 mm on CTP-03 mains plug pull."
@@ -1614,7 +1614,7 @@
     {
       "stage_num": 2,
       "stage_id": "STG-D02-02",
-      "title": "6204-2RS Drum Rollers, 29 Perforated Slats & Forward Suction Baffle",
+      "title": "6204-2RS Drum Rollers, 65 Perforated Slats & Forward Suction Baffle",
       "dxf_plates": [
         "d02_perforated_slat_profile"
       ],
@@ -1651,7 +1651,7 @@
       "instructions": [
         "Slip-fit 4x waterproof 6204-2RS bearings into the unilateral H7 \u00d847 mm chassis bores (0.000..+0.036 mm fit, TS-D02-02) and seat external stainless circlips.",
         "Install the 4 mm stainless under-deck forward suction baffle (X=-120..+555 mm, Z=222..226 mm) so 55 CFM negative pressure focuses strictly on the 8 rear relief slats.",
-        "Fit \u00d820 mm 304 SS shafts, 8.0 N*m fail-safe spring brake (LK-D02-01), 24 V belt drive, and 29 POM-C drainage slats; verify every inter-slat gap <= 3.0 mm nominal (<= 3.45 mm WC, TS-D02-01)."
+        "Fit \u00d820 mm 304 SS shafts, 8.0 N*m fail-safe spring brake (LK-D02-01), 24 V belt drive, and 65 POM-C drainage slats, which close the loop with 7.8 mm of slack; verify every inter-slat gap <= 3.0 mm nominal (<= 3.45 mm WC, TS-D02-01)."
       ]
     },
     {

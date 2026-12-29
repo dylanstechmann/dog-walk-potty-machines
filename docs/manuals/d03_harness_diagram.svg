@@ -19,7 +19,7 @@
 <rect x="968" y="92" width="256" height="648" rx="10" fill="#122230" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.4"/>
 <text x="980.0" y="114.0" text-anchor="start" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700">ZONE 4: SWITCHED 24V (TB4) &amp; TFUSE1</text>
 <rect x="1252" y="92" width="256" height="648" rx="10" fill="#12241d" stroke="#22c55e" stroke-opacity="0.55" stroke-width="1.4"/>
-<text x="1264.0" y="114.0" text-anchor="start" fill="#22c55e" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700">ZONE 5: ACTUATORS, STRUTS &amp; CLEATS</text>
+<text x="1264.0" y="114.0" text-anchor="start" fill="#22c55e" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700">ZONE 5: ACTUATORS, SPRINGS &amp; CLEATS</text>
 <path data-role="wire-route" data-from="AC_GFCI" data-to="PSU1" d="M 144 214 L 144 250" fill="none" stroke="#f59e0b" stroke-width="2.4" marker-end="url(#arr-amber)"/>
 <path data-role="wire-route" data-from="PSU1" data-to="TB2" d="M 144 338 L 144 374" fill="none" stroke="#f59e0b" stroke-width="2.4" marker-end="url(#arr-amber)"/>
 <path data-role="wire-route" data-from="TB2" data-to="FAN1" d="M 144 462 L 144 498" fill="none" stroke="#22c55e" stroke-width="2.2" marker-end="url(#arr-green)"/>
@@ -122,14 +122,14 @@
 <text x="1380.0" y="202.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">EN W-D03-22 | 1.5 A (32 W), STO-Gated</text>
 <rect data-role="node-box" data-id="STRUT1" x="1264.0" y="250.0" width="232.0" height="88.0" rx="8" fill="#132920" stroke="#22c55e" stroke-width="2.0"/>
 <text x="1380.0" y="272.0" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="11" font-weight="700">STRUT1</text>
-<text x="1380.0" y="292.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">Twin 220 N Damped Gas Struts</text>
+<text x="1380.0" y="292.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">Twin 300 N Pull-Type Springs</text>
 <text x="1380.0" y="310.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">LK-D03-01..03 | Ø12 mm Pivot</text>
 <text x="1380.0" y="326.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">Controls Fold &lt;= 45 deg/s</text>
 <rect data-role="node-box" data-id="CLEAT1" x="1264.0" y="374.0" width="232.0" height="88.0" rx="8" fill="#132920" stroke="#22c55e" stroke-width="2.0"/>
 <text x="1380.0" y="396.0" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="11" font-weight="700">CLEAT1</text>
 <text x="1380.0" y="416.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">Twin 16 in Stud French Cleats</text>
 <text x="1380.0" y="434.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">LK-D03-04 | 8x M8x75 @ 14 Nm</text>
-<text x="1380.0" y="450.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">11.6x Pullout SF (No Drywall)</text>
+<text x="1380.0" y="450.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">7.7x Pullout SF (No Drywall)</text>
 <rect data-role="node-box" data-id="MIST_V" x="1264.0" y="622.0" width="232.0" height="88.0" rx="8" fill="#132638" stroke="#38bdf8" stroke-width="2.0"/>
 <text x="1380.0" y="644.0" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="11" font-weight="700">MIST_V</text>
 <text x="1380.0" y="664.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">Compact Mist-Rinse &amp; Heater</text>

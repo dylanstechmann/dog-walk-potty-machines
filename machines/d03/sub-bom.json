@@ -14,14 +14,14 @@
   },
   "hardware_status": "unmeasured",
   "cad_bom_totals": {
-    "part_count": 34,
+    "part_count": 53,
     "fabricated_part_count": 4,
     "printable_part_count": 5,
     "cots_modeled_part_count": 6,
-    "soft_consumable_part_count": 19,
-    "total_estimated_mass_kg": 48.0,
-    "profile_estimated_mass_kg": 48.0,
-    "mass_delta_kg": 0.0
+    "soft_consumable_part_count": 38,
+    "total_estimated_mass_kg": 54.704,
+    "profile_estimated_mass_kg": 54.7,
+    "mass_delta_kg": 0.004
   },
   "groups": {
     "fabricated_structural": {
@@ -129,7 +129,7 @@
       "est_mass_kg": 10.0,
       "parts": [
         {
-          "name": "twin_damped_gas_struts_and_hinge",
+          "name": "twin_pull_type_lift_springs_and_hinge",
           "scad_part": "frame",
           "material": "steel_nitride",
           "qty": 2,
@@ -137,7 +137,7 @@
           "est_mass_kg": 2.2,
           "moving": true,
           "cad_modeled": true,
-          "description": "Twin hydraulic-damped gas struts preventing deck drop on unlatch",
+          "description": "Pull-type gas springs above the deck, oil-damped, with their brackets and half of the hinge: 300 N pulled in, 200 mm stroke, 324 mm between pins when closed, \u00d819 mm body",
           "ids": [
             "STRUT1"
           ]
@@ -178,30 +178,30 @@
       ]
     },
     "soft_contact_and_consumables": {
-      "part_count": 19,
-      "est_mass_kg": 6.9,
+      "part_count": 38,
+      "est_mass_kg": 13.604,
       "parts": [
         {
           "name": "compact_elastomer_walking_slats",
           "scad_part": "belt",
           "material": "tpe_over_birch_slats",
-          "qty": 15,
-          "unit_mass_kg": 0.2,
-          "est_mass_kg": 3.0,
+          "qty": 34,
+          "unit_mass_kg": 0.176,
+          "est_mass_kg": 5.984,
           "moving": true,
           "cad_modeled": true,
-          "description": "15 beveled walking slats (480 mm inner width, small/medium dogs <= 26 kg)"
+          "description": "Beveled walking slats (480 mm inner width, small/medium dogs <= 26 kg). 34 close the loop"
         },
         {
           "name": "telescoping_500mm_splash_wings",
           "scad_part": "safety_guard",
           "material": "polycarbonate_6mm",
           "qty": 2,
-          "unit_mass_kg": 0.8,
-          "est_mass_kg": 1.6,
+          "unit_mass_kg": 2.66,
+          "est_mass_kg": 5.32,
           "moving": false,
           "cad_modeled": true,
-          "description": "Removable 500 mm side splash wings stowing flat inside folded deck"
+          "description": "500 mm side splash wings, one sheet each. Both come off before the deck folds"
         },
         {
           "name": "wall_tower_carbon_cartridge",
@@ -235,12 +235,12 @@
       "cad_modeled": false
     },
     {
-      "item": "10 mm gas-strut ball-stud pins + retaining clips",
+      "item": "13 mm (M8) lift-spring ball studs + retaining clips",
       "qty_est": 4,
       "cad_modeled": false
     },
     {
-      "item": "12 mm hardened deck pivot shaft + flanged bronze sleeve bushings",
+      "item": "Fixed hinge brackets with flanged bronze bushings for the 12 mm hardened deck shaft",
       "qty_est": 2,
       "cad_modeled": false
     },
@@ -475,8 +475,8 @@
   "assembly_sequence": [
     "1. Anchor top and bottom French-cleat rails into verified wall studs and hang the 280 mm wall cabinet.",
     "2. Install the upper carbon filter housing, 40 CFM blower, 24 V STO controller, and 1.4 kg vertical carbon cartridge.",
-    "3. Pin the hinged fold-down slat-deck frame, twin damped gas struts, mechanical floor latch, and compact slat-mill rollers.",
-    "4. Seat the forward relief grate, rotary trapdoor drum, mist-rinse bar, slide-out potty drawer, and telescoping 500 mm splash wings."
+    "3. Pin the hinged fold-down slat-deck frame, twin pull-type lift springs, mechanical floor latch, and compact slat-mill rollers.",
+    "4. Seat the forward relief grate, rotary trapdoor drum, mist-rinse bar, slide-out potty drawer, and 500 mm splash wings."
   ],
-  "serviceability_notes": "Folds vertical to 280 mm hallway depth; stow-interlock NC switch cuts wash/gate power whenever deck is lifted. Strictly sized for small/medium dogs <= 26 kg."
+  "serviceability_notes": "Folds to 757 mm from the wall, once both splash wings are off; stow-interlock NC switch cuts wash/gate power whenever deck is lifted. Strictly sized for small/medium dogs <= 26 kg."
 }

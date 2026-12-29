@@ -1,5 +1,5 @@
 // D03 — Wall-Mount Fold-Away Apartment Station (Track 1 Automated Home / Tier A Compact)
-// Deployed footprint target: 1280 x 660 x 1280 mm | Stowed wall depth: 280 mm
+// Deployed footprint target: 1280 x 660 x 1280 mm | Folded: 757 mm from the wall
 // Designed for small & medium dogs (<= 26 kg); large_38kg explicitly out of envelope
 use <../lib/common.scad>;
 use <../lib/dog_envelope.scad>;
@@ -15,8 +15,19 @@ H = 1280;
 DECK_Z = 190;
 INNER_W = 480;
 
+// Deck hinge. Everything on the deck behind the hinge stays inside NOSE_R, so it can turn past the fixed parts.
+HINGE = [-58, 152];
+NOSE_R = 37.8;
+// Pull-type lift springs (|Y| = 320 mm): cabinet pin and deck pin.
+SPRING_CABINET = [-280, 550];
+SPRING_DECK = [78, 174];
+
+// Points on a circle about the hinge, from angle a0 to a1.
+function about_hinge(r, a0, a1, n = 22) =
+    [for (i = [0 : n]) let (a = a0 + (a1 - a0) * i / n) HINGE + r * [cos(a), sin(a)]];
+
 module d03_frame() {
-    // Stationary rear wall-mount French-cleat cabinet (X = -640..-360 -> 280 mm stowed depth)
+    // Stationary rear wall-mount French-cleat cabinet (X = -640..-360, 280 mm deep)
     translate([-500, 0, H / 2])
         difference() {
             cube([280, W, H], center = true);
@@ -34,17 +45,31 @@ module d03_frame() {
         rotate([0, 0, 180])
             carbon_plenum_housing(box_x = 150, box_y = 330, box_z = 310, port_r = 102);
 
-    // Stationary rear potty-dock side rails (X = -360..-88 -> cleanly stops behind X = -86 mm rail split)
+    // Stationary rear potty-dock side rails (X = -360..-96). The deck rails' rounded ends swing out to X = -94.
     for (sy = [-1, 1]) {
-        translate([-224, sy * (W / 2 - 28), DECK_Z - 38])
-            cube([272, 44, 72], center = true);
+        translate([-228, sy * (W / 2 - 28), DECK_Z - 38])
+            cube([264, 44, 72], center = true);
         // Rear dock support legs under stationary hinge gusset (X = -112)
         foot_pad([-112, sy * (W / 2 - 40)], 22, 24);
         translate([-112, sy * (W / 2 - 36), 24])
             extrusion_beam_z(DECK_Z - 60, 28);
-        // Outboard upper cabinet gas-strut ball-stud clevis (|Y| = 320 mm, clears splash wings [292..312])
-        translate([-354, sy * 320, 560])
-            cube([14, 14, 24], center = true);
+        // Hinge bracket on the outside of the fixed rail. It carries the deck shaft in a Ø12.5 mm hole and stands
+        // 0.5 mm off the deck rail.
+        translate([-123, sy * 326.5, HINGE[1]])
+            cube([54, 7, 44], center = true);
+        translate([HINGE[0], sy * 327.25, HINGE[1]])
+            rotate([90, 0, 0])
+                linear_extrude(height = 5.5, center = true)
+                    difference() {
+                        hull() {
+                            circle(r = 20);
+                            translate([-42, 0]) square([8, 40], center = true);
+                        }
+                        circle(d = 12.5);
+                    }
+        // Bracket that carries the lift spring's upper pin 80 mm ahead of the cabinet, outboard of the splash wings
+        translate([-317, sy * 320, SPRING_CABINET[1]])
+            cube([88, 14, 24], center = true);
     }
 
     // Stationary rear slotted relief grate clearly forward of cabinet face (X = -340..-140)
@@ -54,84 +79,86 @@ module d03_frame() {
             len_x = 200, wid_y = INNER_W - 16, z_center = DECK_Z - 1.5,
             slot_count = 6, slot_w = 16, slot_span = 412, slot_pitch = 26, thick = 3
         );
-    // Wave 19/20: Stationary rear anti-pinch roller apron cowl clearing d03_wash_bar (X_max = -117) by +1.0 mm
-    // and clearing the entire 0..88 deg hinged d03_belt + folding top hood sweep by >= +1.65 mm.
-    // Upper cowl spans |Y| <= 272 (clearing rear leg clamp zone |Y| >= 280 and splash wings |Y| >= 292),
-    // with lower side mounting tabs (|Y| = 269..285, Z = 116..188) anchored solidly into the stationary rear rails.
-    translate([-114.75, 0, 159.75])
-        cube([2.5, 544, 87.5], center = true);
-    translate([-105.25, 0, 202.0])
-        cube([21.5, 544, 3.0], center = true);
+    // Fixed cowl behind the deck's rounded nose: 2.7 mm from it at every fold angle, and 1.0 mm clear of the wash bar
+    // (X_max = -117). Side tabs (|Y| = 269..285) tie it into the fixed rails.
+    translate([-99.75, 0, 153])
+        cube([2.5, 544, 74], center = true);
+    translate([-107.25, 0, 188.75])
+        cube([17.5, 544, 2.5], center = true);
     for (sy = [-1, 1]) {
-        translate([-114.75, sy * 277.0, 152.0])
+        translate([-99.75, sy * 277.0, 152.0])
             cube([2.5, 16.0, 72.0], center = true);
     }
 }
 
 module d03_belt() {
-    // Hinged 726 mm fold-away walking deck assembly (X = -86..+640, pivoting at X = -58, Z = 152 mm — 28 mm from rear edge matching DXF)
-    // Clears wash_bar (-183..-117) across the entire 0..88 deg fold sweep with zero overlap
+    // Hinged 726 mm fold-away walking deck (X = -86..+640), turning about X = -58, Z = 152 mm (28 mm from the rail's rear
+    // edge, as in d03_fold_deck_side_rail.dxf) from 0 to 88 deg.
     for (sy = [-1, 1]) {
-        // 726 x 72 mm fold-deck side rail matching d03_fold_deck_side_rail.dxf
-        translate([277, sy * (W / 2 - 28), DECK_Z - 38])
-            cube([726, 44, 72], center = true);
-        // Outboard deck gas-strut ball-stud clevis ahead of hinge (|Y| = 320 mm, clears splash wings [292..312])
-        translate([42, sy * 320, DECK_Z - 14])
+        // 726 x 72 mm deck side rail. Its rear end is rounded to R36 about the hinge.
+        translate([0, sy * (W / 2 - 28), 0])
+            rotate([90, 0, 0])
+                linear_extrude(height = 44, center = true)
+                    intersection() {
+                        translate([277, DECK_Z - 38]) square([726, 72], center = true);
+                        union() {
+                            translate(HINGE) circle(r = 36, $fn = 96);
+                            translate([HINGE[0], 0]) square([800, 400]);
+                        }
+                    }
+        // Lower pin of the lift spring, outboard of the splash wings
+        translate([SPRING_DECK[0], sy * 320, SPRING_DECK[1]])
             cube([16, 14, 20], center = true);
         // Front flip-down support legs & feet that fold cleanly upright with the deck
         foot_pad([590, sy * (W / 2 - 40)], 24, 24);
         translate([590, sy * (W / 2 - 36), 24])
             extrusion_beam_z(DECK_Z - 60, 32);
     }
-    // Ø12 mm hardened deck hinge pivot shaft aligned 1:1 with DXF bore (28 mm from -86 rear edge -> X = -58, Z = 152 mm)
-    translate([-58, 0, DECK_Z - 38])
+    // Ø12 mm hardened hinge shaft, running through both deck rails and both fixed hinge brackets
+    translate([HINGE[0], 0, HINGE[1]])
         rotate([90, 0, 0])
-            cylinder(h = W - 12, r = 6, center = true);
-    // Front deck crossbar bumper recessed to X = 614..640 (+2.71 mm clear of front moving-slat R_corner = 611.29)
+            cylinder(h = W, r = 6, center = true);
+    // Front deck crossbar bumper recessed to X = 614..640 (+7.4 mm clear of the front slats' corners at X = 606.6)
     translate([627, 0, DECK_Z - 38])
         cube([26, W - 16, 72], center = true);
-    // Wave 19: Fold-safe above-slat anti-pinch roller apron hoods riding with d03_belt
-    // Both hoods use strictly sloped upper/lower faces (zero flat horizontal face >= DECK_Z = 190 so belt_preview
-    // isolates walking slats cleanly) and clear the moving rigid-slat corner envelope (R_corner = 45.29 mm) by >= +1.80 mm.
-    // Rear folding top hood (X = -86.0..-32.25, 6.50 mm entry gap above DECK_Z = 190; 8.86 mm 2D seam to stationary cowl < 12 mm probe)
-    // Inboard cheek plates (|Y| = 274..280, strictly inboard of stationary rear rail/leg at |Y| >= 280 and outboard of upper cowl |Y| <= 272)
-    // anchor into both hinged fold-deck side rails via low-radius pivot bosses (X = -66..-42, |Y| = 272.5..288, Z = 144..160;
-    // max pivot radius 17.89 mm -> min_x = -75.89 mm, clearing stationary rail X = -88 by +12.11 mm across 0..88 deg).
+    // Roller hoods that ride with the deck. Their faces all slope, because belt_preview reads any flat face at or above
+    // DECK_Z as a slat. They clear the moving slats' corners (R = 44.6 mm about the roller) by >= 1.8 mm.
+    // Rear hood: 3 mm sheet with a nose rolled about the hinge, so its gap to the fixed cowl never changes. It runs forward
+    // under DECK_Z, then rises over the roller to a lip 6.5 mm above the rear slat's edge.
     rotate([90, 0, 0])
         linear_extrude(height = 560, center = true)
-            polygon(points = [
-                [-32.25, 196.5],
-                [-32.25, 199.5],
-                [-86.0, 198.0],
-                [-86.0, 195.0]
-            ]);
+            polygon(points = concat(
+                about_hinge(NOSE_R, 205, 92),
+                [[-12.7, 189.2], [7.26, 198.57], [26.85, 199.5], [26.85, 196.5], [8, 195.6], [-12, 186.2]],
+                about_hinge(NOSE_R - 3, 90, 205)
+            ));
+    // Cheek plates (|Y| = 274..280) close the hood's ends. Bosses (|Y| = 272.5..288) weld them to the deck rails.
     for (sy = [-1, 1]) {
         translate([0, sy * 277.0, 0])
             rotate([90, 0, 0])
                 linear_extrude(height = 6.0, center = true)
-                    polygon(points = [
-                        [-32.25, 144.0],
-                        [-32.25, 199.5],
-                        [-86.0, 198.0],
-                        [-86.0, 144.0]
-                    ]);
+                    polygon(points = concat(
+                        about_hinge(NOSE_R, 205, 92),
+                        [[-12.7, 189.2], [7.26, 198.57], [26.85, 199.5], [26.85, 144]]
+                    ));
         translate([-54.0, sy * 280.25, 152.0])
             cube([24.0, 15.5, 16.0], center = true);
     }
-    // Front sloped above-slat roller apron hood (4.74 mm entry gap above front slat Z = 199.76; joins bumper X = 614..640)
+    // Front hood: lip 4.4 mm above the front slat (Z = 200.09), joined to the bumper at X = 614..640
     rotate([90, 0, 0])
         linear_extrude(height = 560, center = true)
             polygon(points = [
-                [552.25, 204.5],
-                [552.25, 207.5],
+                [557.15, 204.5],
+                [557.15, 207.5],
                 [640.0, 199.0],
                 [640.0, 188.0],
                 [614.0, 188.0],
                 [614.0, 196.0]
             ]);
-    // Compact dog-paced slat-mill deck (X = -80..+600)
-    translate([260, 0, 0])
-        slat_mill_deck(len_x = 680, wid_y = INNER_W, z_top = DECK_Z, curve_rise = 16);
+    // Compact dog-paced slat-mill deck. Rollers at X = 22 and 562, as in d03_fold_deck_side_rail.dxf, so 34 slats on a
+    // 38.1 mm pitch close the loop with 1.8 mm of slack.
+    translate([292, 0, 0])
+        slat_mill_deck(len_x = 608, wid_y = INNER_W, z_top = DECK_Z, slat_pitch = 38.1, slat_gap = 3.1, curve_rise = 16);
 }
 
 module d03_potty_gate() {
@@ -180,10 +207,14 @@ else if (part == "safety_guard") d03_safety_guard();
 else if (part == "dog_proxy") d03_dog_proxy();
 else if (part == "assembly") {
     color([0.28, 0.32, 0.37]) d03_frame();
-    // Deployed outboard damped gas struts (|Y| = 320 mm, zero splash-wing penetration)
+    // Pull-type lift springs with the deck down: Ø19 mm cylinder at the cabinet, Ø6 mm rod at the deck
     color([0.18, 0.22, 0.27])
         for (sy = [-1, 1]) {
-            capsule([-354, sy * 320, 560], [42, sy * 320, DECK_Z - 14], 7, 5.5);
+            top = [SPRING_CABINET[0], sy * 320, SPRING_CABINET[1]];
+            low = [SPRING_DECK[0], sy * 320, SPRING_DECK[1]];
+            mid = top + (low - top) * 294 / norm(low - top);
+            capsule(top, mid, 9.5);
+            capsule(mid, low, 3);
         }
     color([0.14, 0.16, 0.18]) translate([0, 0, 150 * exploded]) d03_belt();
     color([0.64, 0.70, 0.75]) translate([-100 * exploded, 0, 60 * exploded]) d03_potty_gate();

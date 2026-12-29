@@ -18,7 +18,7 @@
   "cut_fastener_csv_path": "fabrication/d01/d01_cut_and_fastener_schedule.csv",
   "markdown_doc_path": "docs/D01_BENCH_PROTOTYPE.md",
   "reconciled_summary": {
-    "estimated_mass_kg": 68.5,
+    "estimated_mass_kg": 72.8,
     "overhead_moving_mass_kg": 0.0,
     "deployed_footprint_mm": [
       1520.0,
@@ -111,7 +111,7 @@
           "source": "ISO 492 6202-2RS OD (35.000 +0/-0.011)"
         }
       ],
-      "mitigation": "True unilateral H7 slip fit (0.000..+0.036 mm WC, zero unintended interference) across both 782 mm drum bores and rear rotary drum bore.",
+      "mitigation": "True unilateral H7 slip fit (0.000..+0.036 mm WC, zero unintended interference) across both 772 mm drum bores and rear rotary drum bore.",
       "hardware_status": "unmeasured"
     },
     {
@@ -339,10 +339,10 @@
     "tip_stability": {
       "stance_width_mm": 616.0,
       "push_height_mm": 800.0,
-      "restoring_moment_nm": 342.82,
-      "freestanding_tip_threshold_n": 428.53,
+      "restoring_moment_nm": 355.81,
+      "freestanding_tip_threshold_n": 444.76,
       "design_lateral_lean_n": 132.39,
-      "lateral_tip_sf": 3.24,
+      "lateral_tip_sf": 3.36,
       "ctp06_static_proof_mass_kg": 67.5,
       "anchoring_method": "wide_rubber_leveling_feet_and_rear_wall_tether",
       "hardware_status": "unmeasured"
@@ -467,7 +467,7 @@
   ],
   "cad_to_prototype_redlines": [
     "[CLOSED in Rev C] Twin curved under-slat POM-C glide rails (Y=+/-93.35 mm, 186.7 mm clear span) modeled in d01_rear_dock_mill.scad (unsupported 560 mm birch slats REJECTED at SF=0.82x).",
-    "[CLOSED in Rev C] 6 parametric 2D CNC/laser plates compiled in cad/dxf/d01_plates.scad with 782 mm \u00d835 mm H7 6202-2RS bores, \u00d8180 mm carbon intake port, and 6-slot 0.0695 m^2 stainless relief grate.",
+    "[CLOSED in Rev C] 6 parametric 2D CNC/laser plates compiled in cad/dxf/d01_plates.scad with 772 mm \u00d835 mm H7 6202-2RS bores, \u00d8180 mm carbon intake port, and 6-slot 0.0695 m^2 stainless relief grate.",
     "[CLOSED in Rev C] 4 single-body Z=0 desktop-FDM prototype parts (\u00d8168 mm 45 CFM impeller, 15 N magnetic breakaway clip, slat-end shroud clip, twist-bagger funnel collar) verified with 0 degenerate tris."
   ],
   "rev_b_redline_closures": [
@@ -480,7 +480,7 @@
     {
       "redline_id": "RL-D01-02",
       "status": "closed_in_rev_c_cad_and_dxf",
-      "summary": "6 CNC/laser DXF plates compiled in d01_plates.scad matching 782 mm 6202-2RS drum spacing, \u00d8180 mm plenum intake, and 6-slot stainless relief grate.",
+      "summary": "6 CNC/laser DXF plates compiled in d01_plates.scad matching 772 mm 6202-2RS drum spacing, \u00d8180 mm plenum intake, and 6-slot stainless relief grate.",
       "artifact_ref": "cad/dxf/d01_plates.scad"
     },
     {

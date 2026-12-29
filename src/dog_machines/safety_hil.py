@@ -22,6 +22,8 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 from dog_machines.bench_intake import _protocol_metric_specs
+from dog_machines import fold_deck
+from dog_machines.belts import D02_BRAKE_MPS2
 from dog_machines.bench_pack import D04_PASSIVE_STACK_CONSTANTS, d04_passive_buoyancy_flows
 from dog_machines.d06_hil import CASES as D06_CASES, d06_console_meta, run_d06_scenarios
 from dog_machines.ledger import (
@@ -438,7 +440,7 @@ class D02PlantSim(RelayPlant):
     sump_odor_ppm: float = 1.0
     mcu_wash_queue_blocked: bool = False
     tfuse_trip_c: float = 39.6
-    _brake_decel_mps2: float = 9.816  # 8.0 Nm / 0.05 m / 16.3 kg belt inertia
+    _brake_decel_mps2: float = D02_BRAKE_MPS2
     _brake_wait_ms: int = 0  # Time until SPR_BRK grips, once it loses power
     _trot_mode: bool = False
 
@@ -570,7 +572,7 @@ class D03PlantSim(RelayPlant):
     tfuse_trip_c: float = 39.6
 
     def step_1ms(self) -> dict[str, float | bool | int]:
-        """Advance D03 electrical STO, thermal cutoff & damped gas-strut dynamics by 1 ms."""
+        """Advance D03 electrical STO, thermal cutoff & lift-spring dynamics by 1 ms."""
         self.t_ms += 1
         dt_s = 0.001
 
@@ -611,21 +613,9 @@ class D03PlantSim(RelayPlant):
         q_loss = 1.2 * (self.mist_heater_temp_c - 22.0)
         self.mist_heater_temp_c += ((p_heat - q_loss) / 36.0) * dt_s
 
-        # Twin 220 N hydraulic-damped gas struts governing hinged deck fold angular rate (<= 45 deg/s)
-        if self.deck_unlatched and self.fold_angle_deg < 88.0:
-            # Net strut assist torque (~15.65 Nm over 63.55 Nm deck gravity) vs hydraulic orifice damping
-            theta_rad = math.radians(self.fold_angle_deg)
-            omega_rad = math.radians(self.fold_rate_deg_s)
-            t_net = 79.2 - 63.55 * math.cos(theta_rad)
-            # Hydraulic orifice damper c = 110 Nm*s/rad limits terminal rate well below 45 deg/s
-            c_hyd = 110.0
-            i_deck = 3.2
-            alpha_rad = (t_net - c_hyd * omega_rad) / i_deck
-            omega_rad = max(0.0, omega_rad + alpha_rad * dt_s)
-            self.fold_rate_deg_s = math.degrees(omega_rad)
-            self.fold_angle_deg = min(88.0, self.fold_angle_deg + self.fold_rate_deg_s * dt_s)
-            if self.fold_angle_deg >= 88.0:
-                self.fold_rate_deg_s = 0.0
+        # Once unlatched, the pull-type springs fold the deck against their oil damping (<= 45 deg/s)
+        if self.deck_unlatched:
+            self.fold_angle_deg, self.fold_rate_deg_s = fold_deck.step(self.fold_angle_deg, self.fold_rate_deg_s, dt_s)
         else:
             self.fold_rate_deg_s = 0.0
 
@@ -1158,7 +1148,7 @@ def _run_hil_10_d03_stow1_and_damped_fold(thresholds: dict[str, Any]) -> dict[st
     prev_ang = 0.0
     prev_rate = 0.0
 
-    for ms in range(1, 6501):
+    for ms in range(1, round(fold_deck.free_fold()[0] * 1000.0) + 401):
         if ms == trip_start_ms:
             p.deck_unlatched = True
         st = p.step_1ms()
@@ -1221,9 +1211,9 @@ def _run_hil_10_d03_stow1_and_damped_fold(thresholds: dict[str, Any]) -> dict[st
         "machine_id": "d03",
         "fmea_ref": "FMEA-D03-05",
         "ctp_ref": "CTP-03",
-        "title": "D03 Mid-Rinse Deck Unlatch (STOW1 Hardware-STO + STRUT1 Full 88 deg Damped Lift)",
+        "title": "D03 Mid-Rinse Deck Unlatch (STOW1 Hardware-STO + STRUT1 Springs Fold the Deck Through 88 deg)",
         "fault_injected": "Hinged walking deck unlatched & lifted through full 88 deg stow stroke mid-rinse at t=20 ms",
-        "expected_safe_behavior": "Positive-opening STOW1 drops KSAFE1 <= 25 ms (0 W mist) while twin damped struts limit full-stroke fold rate <= 45 deg/s",
+        "expected_safe_behavior": "Positive-opening STOW1 drops KSAFE1 <= 25 ms (0 W mist), and the pull-type springs fold the deck at <= 45 deg/s",
         "measured_sim_metrics": {
             "sto_drop_time_ms": float(drop_ms),
             "dom_act_residual_v": round(p.dom_act_voltage_v, 2),
@@ -2633,6 +2623,8 @@ def _render_timing_grid(
             svg.append(f'<text x="{gx0 + gw - 6:.1f}" y="{limit_y - 4:.1f}" text-anchor="end" fill="#fbbf24" font-family="ui-monospace,monospace" font-size="9">{html.escape(label)}</text>')
 
         samples = by_id[p.scenario_id]["trace_samples"]
+        if samples[-1][p.x_key] > p.x_max:
+            raise ValueError(f"{p.scenario_id} runs past the {p.x_max:g} that its graph shows")
         pts = _svg_polyline_points(
             samples, p.x_key, p.x_max, p.y_key, p.y_min, p.y_max, gx0, gy0, gw, gh,
             step=(p.y_key in residential_step_keys(samples)),
@@ -2696,7 +2688,7 @@ def render_d03_hil_timing_svg(report: dict[str, Any]) -> str:
         "D03 Wall-Mount Fold-Away 1 ms discrete-time Python stdlib model (src/dog_machines/safety_hil.py) | FMEA-D03-01, 04, 05 & 07.",
         [
             TimingPanel("HIL-09", "HIL-09: OCC1 5 kg Entry (t=20 ms)", f"OCC1 -> {float(m['HIL-09']['sto_drop_time_ms']):.0f} ms KSAFE1 drop (<= 25 ms)", volts, "t_ms", 80.0, "dom_act_v", 0.0, 26.0, "#38bdf8"),
-            TimingPanel("HIL-10", "HIL-10: STOW1 + STRUT1 Full 88 deg Lift", f"STOW1 {float(m['HIL-10']['sto_drop_time_ms']):.0f} ms | Peak {float(m['HIL-10']['peak_fold_rate_deg_s']):.1f} deg/s", "Fold Rate (deg/s)", "t_s", 6.5, "fold_rate_deg_s", 0.0, 50.0, "#22c55e", limit=(45.0, "45 deg/s Limit")),
+            TimingPanel("HIL-10", "HIL-10: STOW1 + STRUT1 Full 88 deg Lift", f"STOW1 {float(m['HIL-10']['sto_drop_time_ms']):.0f} ms | Peak {float(m['HIL-10']['peak_fold_rate_deg_s']):.1f} deg/s", "Fold Rate (deg/s)", "t_s", 9.0, "fold_rate_deg_s", 0.0, 50.0, "#22c55e", limit=(45.0, "45 deg/s Limit")),
             TimingPanel("HIL-11", "HIL-11: Mist Heater TFUSE1 Cutoff", f"TFUSE1 trips @ {float(m['HIL-11']['thermal_cutoff_trip_c']):.2f} C (<= 40 C)", "Heater Temp (20-45 C)", "t_s", 8.0, "temp_c", 20.0, 45.0, "#ef4444", limit=(40.0, "40.0 C TFUSE1 Limit")),
             TimingPanel("HIL-27", "HIL-27: E-Stop Released, Then Reset With the Mist Command Stuck On", "KEST1 holds 0 V until the reset; KCMD1 holds it until the command goes off", volts, "t_ms", 2800.0, "dom_act_v", 0.0, 26.0, "#38bdf8", mark_events=True),
         ],
@@ -3022,7 +3014,7 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
         "",
         "`CTP-03` limits the stop from wash speed to `50.0 mm`. Its limit for the stop from `1.8 m/s` is the pack's own estimate, so that limit "
         f"moves whenever the estimate does. Nothing independent says how far is safe. The `{BRAKE_GRIP_MS} ms` comes from one brake's datasheet, "
-        "where it is an average.",
+        "where it is an average for a 205 V coil. D02's coil is 24 V.",
         "",
         "## Gaps in the model",
         "",

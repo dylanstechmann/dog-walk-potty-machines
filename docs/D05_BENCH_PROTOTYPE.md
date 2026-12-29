@@ -9,8 +9,8 @@ Generated from [`machines/d05/bench-prototype-pack.json`](../machines/d05/bench-
 ## 1. Architecture & Reconciled Summary
 
 - **Track Role:** Track 2 Zero-Electronics Passive Champion (Tier A, 0 W)
-- **Reconciled Mass & Envelope:** **`52.0 kg`** (`0.00 kg` overhead moving mass), deployed footprint `1480 × 680 × 900 mm`
-- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d05/sub-bom.json) (`38` CAD parts), [`dxf-pack.json`](../machines/d05/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d05/safety-wiring.json) (`5` FMEAs, `6` CTPs), [`d05_cut_and_fastener_schedule.csv`](../fabrication/d05/d05_cut_and_fastener_schedule.csv)
+- **Reconciled Mass & Envelope:** **`56.6 kg`** (`0.00 kg` overhead moving mass), deployed footprint `1480 × 680 × 900 mm`
+- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d05/sub-bom.json) (`60` CAD parts), [`dxf-pack.json`](../machines/d05/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d05/safety-wiring.json) (`5` FMEAs, `6` CTPs), [`d05_cut_and_fastener_schedule.csv`](../fabrication/d05/d05_cut_and_fastener_schedule.csv)
 
 ## 2. Critical 1D Tolerance Stack-Up Analysis (Worst-Case & 3-Sigma RSS)
 
@@ -37,8 +37,8 @@ Governing canine envelope: **`45.0 kg`** max dog (`441.3 N` static, **`882.6 N`*
 ### 3b. Drum Shaft, ISO 281 Bearing Life & Tip Stability
 
 - **Drum Shaft (`304 stainless steel`, `Ø15.0 mm`, `48.0 mm` overhang):** per-bearing radial load `340.6 N`, peak bending stress `49.35 MPa` (**`4.36x`** yield SF).
-- **Drum Bearings (`6202-2RS low-noise ABEC-5`, $C = 7650\text{ N}$):** on `Ø96 mm` drum at `318.3 RPM` with `1.5×` canine trot shock factor (`P = 511.0 N`), analytical ISO 281 life **$L_{10h} = 175,706\text{ hr}$** (`hardware_status: unmeasured`; washdown sealing/corrosion dominates service intervals).
-- **Lateral Tip Stability (`CTP-06`):** `600 mm` foot stance gives `285.4 N·m` restoring moment and **`361.2 N`** freestanding tip threshold at `790 mm` shoulder height (**`2.73x`** vs `132.4 N` lateral dog lean; anchoring: `gravity_antislip_feet_and_floor_levelers`).
+- **Drum Bearings (`6202-2RS low-noise ABEC-5`, $C = 7650\text{ N}$):** on `Ø68 mm` drum at `449.4 RPM` with `1.5×` canine trot shock factor (`P = 511.0 N`), analytical ISO 281 life **$L_{10h} = 124,458\text{ hr}$** (`hardware_status: unmeasured`; washdown sealing/corrosion dominates service intervals).
+- **Lateral Tip Stability (`CTP-06`):** `600 mm` foot stance gives `298.9 N·m` restoring moment and **`378.4 N`** freestanding tip threshold at `790 mm` shoulder height (**`2.86x`** vs `132.4 N` lateral dog lean; anchoring: `gravity_antislip_feet_and_floor_levelers`).
 
 ## 4. Drive, Safety Cutoff / Thermal & Odor Containment Screening
 

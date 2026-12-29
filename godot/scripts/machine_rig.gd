@@ -379,8 +379,9 @@ func _update_d03_struts() -> void:
 		if not show_struts:
 			continue
 		var sz: float = sides[i]
-		var p_cab := Vector3(-0.354, 0.560, sz)
-		var p_deck: Vector3 = belt_node.transform * Vector3(0.100, 0.024, sz)
+		# Pins of the pull-type lift springs, as in src/dog_machines/fold_deck.py (the deck's own origin is its hinge)
+		var p_cab := Vector3(-0.280, 0.550, sz)
+		var p_deck: Vector3 = belt_node.transform * Vector3(0.136, 0.022, sz)
 		var diff := p_deck - p_cab
 		var dist := diff.length()
 		if dist > 0.01:
@@ -969,7 +970,7 @@ func _apply_part_transforms(ctrl: CycleControllerScript = null) -> void:
 					# Hinge pivot at (-58, 0, 152) mm (28 mm from rear rail edge): +88 deg folds deck cleanly upright
 					dyn_rot.z += deg_to_rad(88.0) * _fold_amount
 				elif part_name == "safety_guard":
-					# Telescoping side splash wings retract to 0.30x (X=-350..-128), clearing folded belt by +24 mm
+					# The viewer slides the splash wings back to X = -350..-128. The cut wings are one sheet and can't do that yet
 					var bs: Vector3 = _base_scale[part_name]
 					n3.scale = Vector3(bs.x * lerpf(1.0, 0.30, _fold_amount), bs.y, bs.z)
 			if _hil_active and _hil_gate_deg >= 0.0 and part_name == "potty_gate":

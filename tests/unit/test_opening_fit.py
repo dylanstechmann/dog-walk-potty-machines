@@ -23,8 +23,9 @@ class TestOpeningFit(unittest.TestCase):
         for mid, n in zip(sorted(self.fits), (17, 28, 13, 17, 17), strict=True):
             screen = self.fits[mid]["opening_screen"]
             limit = 3.0 if mid == "d02" else 3.5
+            gap = 3.1 if mid == "d03" else limit
             self.assertEqual(screen["slat_gap_limit_mm"], limit)
-            self.assertEqual(screen["max_gap_width_mm"], limit)
+            self.assertEqual(screen["max_gap_width_mm"], gap)
             self.assertEqual(screen["gaps_above_limit"], 0)
             self.assertEqual(screen["gaps"]["count"], n)
             self.assertEqual(screen["slots"]["count"], 87 if mid == "d02" else 0)
@@ -33,11 +34,11 @@ class TestOpeningFit(unittest.TestCase):
                 group = screen[kind]
                 for blade, counts in zip(BLADES_MM, group["by_blade"], strict=True):
                     self.assertEqual(sum(counts.values()), group["count"])
-                    self.assertEqual(counts["overlap"], n if kind == "gaps" and blade[0] > limit else 0)
-                    self.assertEqual(counts["touch"], n if kind == "gaps" and blade[0] == limit else 0)
+                    self.assertEqual(counts["overlap"], n if kind == "gaps" and blade[0] > gap else 0)
+                    self.assertEqual(counts["touch"], n if kind == "gaps" and blade[0] == gap else 0)
                     for key in results:
                         results[key] += counts[key]
-        self.assertEqual(results, {"clear": 325, "touch": 92, "overlap": 120})
+        self.assertEqual(results, {"clear": 325, "touch": 79, "overlap": 133})
 
     def test_d02_slot_area_and_centers_match_drain_pattern(self) -> None:
         fit = self.fits["d02"]

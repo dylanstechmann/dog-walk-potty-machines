@@ -17,7 +17,7 @@ Every tracked 2D DXF plate in `fabrication/d01/` through `fabrication/d05/` is e
 | `NEST-D01-G05-S01` | 5x5 ft European Baltic Birch (1525 x 1525 x 12 mm) | `baltic_birch_12mm_sealed` | 12.0 | `cnc_router_1_4in_compression` | 6.35 | 42 | `38.9%` |
 | `NEST-D01-G06-S01` | 4x4 ft Polycarbonate Half-Sheet (1220 x 1220 x 6 mm) | `polycarbonate_6mm` | 6.0 | `cnc_router_1_4in_o_flute` | 6.35 | 2 | `27.6%` |
 
-## D02 Stock Sheet Nesting (`6` Sheets · `36` Part Instances · `31.7%` BBox Utilization)
+## D02 Stock Sheet Nesting (`8` Sheets · `72` Part Instances · `33.5%` BBox Utilization)
 
 ![D02 Stock Sheet Nesting](nesting/d02_stock_nesting.svg)
 
@@ -26,6 +26,8 @@ Every tracked 2D DXF plate in `fabrication/d01/` through `fabrication/d05/` is e
 | `NEST-D02-G01-S01` | 4x8 ft 6061-T6 Sheet (2440 x 1220 x 6 mm) | `aluminum_6061_t6` | 6.0 | `waterjet_or_cnc_mill` | 2.00 | 2 | `21.0%` |
 | `NEST-D02-G02-S01` | 4x8 ft 304 SS Sheet (2440 x 1220 x 2 mm) | `stainless_304` | 2.0 | `fiber_laser` | 2.00 | 1 | `27.4%` |
 | `NEST-D02-G03-S01` | 2x4 ft POM-C Plate (1220 x 610 x 14 mm) | `pom_c_acetal` | 14.0 | `cnc_router_1_4in_endmill` | 6.35 | 29 | `76.4%` |
+| `NEST-D02-G03-S02` | 2x4 ft POM-C Plate (1220 x 610 x 14 mm) | `pom_c_acetal` | 14.0 | `cnc_router_1_4in_endmill` | 6.35 | 29 | `76.4%` |
+| `NEST-D02-G03-S03` | 2x4 ft POM-C Plate (1220 x 610 x 14 mm) | `pom_c_acetal` | 14.0 | `cnc_router_1_4in_endmill` | 6.35 | 7 | `18.4%` |
 | `NEST-D02-G04-S01` | 2x4 ft 304 SS Sheet (1220 x 610 x 3 mm) | `stainless_304` | 3.0 | `fiber_laser` | 2.00 | 1 | `8.6%` |
 | `NEST-D02-G05-S01` | 2x4 ft 5052-H32 Sheet (1220 x 610 x 3 mm) | `aluminum_5052` | 3.0 | `fiber_laser` | 2.00 | 1 | `13.3%` |
 | `NEST-D02-G06-S01` | 4x8 ft Polycarbonate Sheet (2440 x 1220 x 6 mm) | `polycarbonate_6mm` | 6.0 | `cnc_router_1_4in_o_flute` | 6.35 | 2 | `45.8%` |
@@ -42,7 +44,7 @@ Every tracked 2D DXF plate in `fabrication/d01/` through `fabrication/d05/` is e
 | `NEST-D03-G04-S01` | 2x4 ft 5052-H32 Sheet (1220 x 610 x 3 mm) | `aluminum_5052` | 3.0 | `fiber_laser` | 2.00 | 1 | `13.8%` |
 | `NEST-D03-G05-S01` | 4x4 ft Polycarbonate Half-Sheet (1220 x 1220 x 6 mm) | `polycarbonate_6mm` | 6.0 | `cnc_router_1_4in_o_flute` | 6.35 | 2 | `49.7%` |
 
-## D04 Stock Sheet Nesting (`7` Sheets · `52` Part Instances · `38.8%` BBox Utilization)
+## D04 Stock Sheet Nesting (`7` Sheets · `51` Part Instances · `38.7%` BBox Utilization)
 
 ![D04 Stock Sheet Nesting](nesting/d04_stock_nesting.svg)
 
@@ -53,7 +55,7 @@ Every tracked 2D DXF plate in `fabrication/d01/` through `fabrication/d05/` is e
 | `NEST-D04-G02-S02` | 4x8 ft 5052-H32 Sheet (2440 x 1220 x 6 mm) | `aluminum_5052` | 6.0 | `waterjet_or_cnc_mill` | 2.00 | 1 | `49.7%` |
 | `NEST-D04-G03-S01` | 2x4 ft 304 SS Sheet (1220 x 610 x 3 mm) | `stainless_304` | 3.0 | `fiber_laser` | 2.00 | 1 | `24.3%` |
 | `NEST-D04-G04-S01` | 2x4 ft 5052-H32 Sheet (1220 x 610 x 3 mm) | `aluminum_5052` | 3.0 | `fiber_laser` | 2.00 | 1 | `18.3%` |
-| `NEST-D04-G05-S01` | 5x5 ft European Baltic Birch (1525 x 1525 x 12 mm) | `baltic_birch_12mm_sealed` | 12.0 | `cnc_router_1_4in_compression` | 6.35 | 44 | `42.2%` |
+| `NEST-D04-G05-S01` | 5x5 ft European Baltic Birch (1525 x 1525 x 12 mm) | `baltic_birch_12mm_sealed` | 12.0 | `cnc_router_1_4in_compression` | 6.35 | 43 | `41.3%` |
 | `NEST-D04-G06-S01` | 4x4 ft Polycarbonate Half-Sheet (1220 x 1220 x 6 mm) | `polycarbonate_6mm` | 6.0 | `cnc_router_1_4in_o_flute` | 6.35 | 2 | `44.9%` |
 
 ## D05 Stock Sheet Nesting (`6` Sheets · `8` Part Instances · `24.7%` BBox Utilization)

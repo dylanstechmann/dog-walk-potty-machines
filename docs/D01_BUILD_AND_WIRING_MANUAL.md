@@ -124,7 +124,7 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 - **Fastener Torques (synced to `bench-prototype-pack.json`):** **FJ-D01-01** (`16x` M6x16 A4-70 stainless SHCS + 3030 T-nuts + serrated washers @ **`8.0 N·m`**); **FJ-D01-02** (`8x` M6x20 A4-70 stainless SHCS + threadlocker @ **`8.0 N·m`**)
 - **Tolerance Checks:** **TS-D01-06** (nom `50.000 mm`, WC `[43.000, 57.000] mm`)
 
-1. Inspect both 6 mm 6061-T6 side chassis plates (d01_chassis_side_rail_plate.dxf) for 782.0 mm-spaced Ø35 mm H7 drum bores and rear drawer cutout.
+1. Inspect both 6 mm 6061-T6 side chassis plates (d01_chassis_side_rail_plate.dxf) for 772.0 mm-spaced Ø35 mm H7 drum bores and rear drawer cutout.
 2. Bolt side rails to 3030 base extrusions, front ramp, and stationary tether arch via FJ-D01-01 (16x M6x16 @ 8.0 N*m) verifying overall width <= 700 mm (50 mm doorway margin, TS-D01-06).
 3. Fasten Rev C transverse tie-bars (X=-125, +545, Z=184 mm), front riser pedestals, twin curved POM-C glide rails (Y=+/-93.35 mm, 186.7 mm span), and 6x d01_slat_end_shroud_clip units via FJ-D01-02 @ 8.0 N*m.
 

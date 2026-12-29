@@ -1,7 +1,7 @@
 machine_id,record_type,item_id,description,material_or_spec,thickness_mm,qty,cad_modeled,source_or_torque_nm,hardware_status
 D02,cnc_dxf_plate,d02_side_chassis_plate,Rev B lower washdown chassis side plate with 1118 mm-spaced Ø47 mm H7 drum bores and 84 mm drawer bay,aluminum_6061_t6,6.0,2,true,fabrication/d02/d02_side_chassis_plate.dxf,unmeasured
 D02,cnc_dxf_plate,d02_sump_drip_pan,Under-deck washdown sump pan blank with Ø60 mm graywater drain port,stainless_304,2.0,1,true,fabrication/d02/d02_sump_drip_pan.dxf,unmeasured
-D02,cnc_dxf_plate,d02_perforated_slat_profile,Drainage walking slat template with 3 longitudinal urine channels,pom_c_acetal,14.0,29,true,fabrication/d02/d02_perforated_slat_profile.dxf,unmeasured
+D02,cnc_dxf_plate,d02_perforated_slat_profile,Drainage walking slat with 3 longitudinal urine channels (full 65-slat loop on 38 mm pitch),pom_c_acetal,14.0,65,true,fabrication/d02/d02_perforated_slat_profile.dxf,unmeasured
 D02,cnc_dxf_plate,d02_scraper_blade_bar,Solid-waste scraper bar with silicone wiper holes and pivot slots,stainless_304,3.0,1,true,fabrication/d02/d02_scraper_blade_bar.dxf,unmeasured
 D02,cnc_dxf_plate,d02_carbon_baffle_plate,Rear carbon filter baffle with Ø188 mm 55 CFM impeller intake port,aluminum_5052,3.0,1,true,fabrication/d02/d02_carbon_baffle_plate.dxf,unmeasured
 D02,cnc_dxf_plate,d02_splash_guard_panel,Stepped 1136 mm-wide (706 mm rear / 430 mm front) x 600 mm-tall polycarbonate splash guard matching 3D d02_safety_guard,polycarbonate_6mm,6.0,2,true,fabrication/d02/d02_splash_guard_panel.dxf,unmeasured

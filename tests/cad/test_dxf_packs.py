@@ -7,6 +7,7 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from dog_machines.belts import BELTS
 from dog_machines.dxf_packs import (
     DXF_PACK_MACHINES,
     DXF_PACK_SCHEMA,
@@ -182,7 +183,7 @@ class TestDxfPacks(unittest.TestCase):
                 boxes.append((min(xs), min(ys), max(xs), max(ys)))
             return boxes
 
-        # D02 side chassis Ø47 mm drum bores must reconcile to 1118.0 mm spacing (matching 3D d02_belt)
+        # D02 side chassis Ø47 mm drum bores must sit as far apart as the belt's rollers
         d02_boxes = _loop_boxes(REPO_ROOT / "fabrication" / "d02" / "d02_side_chassis_plate.dxf")
         d02_47 = [
             ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
@@ -191,7 +192,7 @@ class TestDxfPacks(unittest.TestCase):
         ]
         self.assertEqual(len(d02_47), 2, f"Expected 2 Ø47 mm drum bores on D02 side plate, got {d02_47}")
         d02_spacing = abs(d02_47[0][0] - d02_47[1][0])
-        self.assertAlmostEqual(d02_spacing, 1118.0, delta=1.0)
+        self.assertAlmostEqual(d02_spacing, BELTS["d02"].spacing_mm, delta=0.05)
         # Rev C: D02 drawer bay cutout (310x84) centered at Y=-64 mm -> Z=34..118 matching 3D drawer Z=36..116
         d02_bay = [
             ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
@@ -209,7 +210,7 @@ class TestDxfPacks(unittest.TestCase):
             if 40.5 <= (b[2] - b[0]) <= 43.5 and 40.5 <= (b[3] - b[1]) <= 43.5
         ]
         self.assertEqual(len(d05_42), 2, f"Expected 2 Ø42 mm flanged-sleeve bores on D05 cheek, got {d05_42}")
-        self.assertAlmostEqual(abs(d05_42[0][0] - d05_42[1][0]), 772.0, delta=1.0)
+        self.assertAlmostEqual(abs(d05_42[0][0] - d05_42[1][0]), BELTS["d05"].spacing_mm, delta=0.05)
         for bx, by in d05_42:
             self.assertAlmostEqual(by, 49.0, delta=1.0)
         # D05 rotary shaft Ø28 mm bore centered at Y = +32 mm (Z = 152 mm)
@@ -224,7 +225,7 @@ class TestDxfPacks(unittest.TestCase):
         # Wave 10A: all 5 residential concepts (D01-D05) have tracked 2D DXF packs (30 plates total)
         self.assertEqual(DXF_PACK_MACHINES, ("d01", "d02", "d03", "d04", "d05"))
 
-        # Wave 9A: D01 side chassis has 2x Ø35 mm drum bores at 782 mm spacing + 1x Ø35 mm rotary drum bore,
+        # Wave 9A: D01 side chassis has 2x Ø35 mm drum bores at the belt's roller spacing + 1x Ø35 mm rotary drum bore,
         # and carbon plenum baffle has central Ø180 mm 45 CFM intake port
         d01_side_boxes = _loop_boxes(REPO_ROOT / "fabrication" / "d01" / "d01_chassis_side_rail_plate.dxf")
         d01_35 = [
@@ -234,7 +235,7 @@ class TestDxfPacks(unittest.TestCase):
         ]
         self.assertEqual(len(d01_35), 3, f"Expected 3x Ø35 mm 6202-2RS bores on D01 side rail, got {d01_35}")
         d01_35_xs = sorted(x for x, _ in d01_35)
-        self.assertAlmostEqual(d01_35_xs[2] - d01_35_xs[1], 782.0, delta=1.0)
+        self.assertAlmostEqual(d01_35_xs[2] - d01_35_xs[1], BELTS["d01"].spacing_mm, delta=0.05)
 
         d01_baffle_boxes = _loop_boxes(REPO_ROOT / "fabrication" / "d01" / "d01_carbon_plenum_baffle.dxf")
         d01_180 = [
@@ -300,7 +301,7 @@ class TestDxfPacks(unittest.TestCase):
         ]
         self.assertEqual(len(d04_35), 3, f"Expected 3x Ø35 mm 6202-2RS bores on D04 base plinth, got {d04_35}")
         d04_35_xs = sorted(x for x, _ in d04_35)
-        self.assertAlmostEqual(d04_35_xs[2] - d04_35_xs[1], 792.0, delta=1.0)
+        self.assertAlmostEqual(d04_35_xs[2] - d04_35_xs[1], BELTS["d04"].spacing_mm, delta=0.05)
         d04_bay = [
             ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
             for b in d04_side_boxes
@@ -346,6 +347,10 @@ class TestDxfPacks(unittest.TestCase):
         d03_35 = [b for b in d03_rail_boxes if 33.8 <= (b[2] - b[0]) <= 36.2 and 33.8 <= (b[3] - b[1]) <= 36.2]
         self.assertGreaterEqual(len(d03_12), 1, f"Missing Ø12 mm hinge pivot bore on D03 fold rail: {d03_rail_boxes}")
         self.assertEqual(len(d03_35), 2, f"Expected 2x Ø35 mm roller bores on D03 fold rail, got {len(d03_35)}")
+        # The plate is drawn about X = 277, Z = 152 mm on the machine. Its bores follow the belt's rollers.
+        for box, x in zip(sorted(d03_35), (BELTS["d03"].rear_x_mm, BELTS["d03"].front_x_mm), strict=True):
+            self.assertAlmostEqual((box[0] + box[2]) / 2.0 + 277.0, x, delta=0.05)
+            self.assertAlmostEqual((box[1] + box[3]) / 2.0 + 152.0, BELTS["d03"].axis_z_mm, delta=0.05)
 
 
 if __name__ == "__main__":

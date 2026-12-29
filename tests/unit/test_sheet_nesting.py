@@ -78,10 +78,10 @@ class TestSheetNesting(unittest.TestCase):
         d02 = nested["d02"]
         self.assertEqual(d02["schema"], SHEET_NESTING_SCHEMA)
         self.assertEqual(d02["hardware_status"], "unmeasured")
-        self.assertEqual(d02["total_part_instances"], 36)  # 2+1+29+1+1+2
+        self.assertEqual(d02["total_part_instances"], 72)  # 2+1+65+1+1+2
         self.assertGreaterEqual(d02["total_sheet_count"], 6)
 
-        # Wave 7A Minor #10: rounded shelf cursor preserves exact >= 6.35 mm gap on 29-slat sheet
+        # Wave 7A Minor #10: rounded shelf cursor preserves exact >= 6.35 mm gap on the slat sheet
         slat_sh = next(s for s in d02["sheets"] if s["material"] == "pom_c_acetal")
         pls = slat_sh["placements"]
         for i in range(len(pls)):
@@ -100,12 +100,12 @@ class TestSheetNesting(unittest.TestCase):
         d04 = nested["d04"]
         self.assertEqual(d04["schema"], SHEET_NESTING_SCHEMA)
         self.assertEqual(d04["hardware_status"], "unmeasured")
-        self.assertEqual(d04["total_part_instances"], 52)  # 2+2+1+1+44+2 (full continuous 44-slat loop)
+        self.assertEqual(d04["total_part_instances"], 51)  # 2+2+1+1+43+2 (full continuous 43-slat loop)
         self.assertEqual(d04["total_sheet_count"], 7)
         d04_birch = next(s for s in d04["sheets"] if s["material"] == "baltic_birch_12mm_sealed")
         self.assertEqual(d04_birch["sheet_width_mm"], 1525.0)
         self.assertEqual(d04_birch["sheet_height_mm"], 1525.0)
-        self.assertEqual(len(d04_birch["placements"]), 44)
+        self.assertEqual(len(d04_birch["placements"]), 43)
 
         d05 = nested["d05"]
         self.assertEqual(d05["schema"], SHEET_NESTING_SCHEMA)
@@ -115,7 +115,7 @@ class TestSheetNesting(unittest.TestCase):
 
         md_txt = (REPO_ROOT / "docs" / "D02_D05_STOCK_NESTING.md").read_text(encoding="utf-8")
         self.assertIn("2 × 1136 + 6.35 = 2278.35", md_txt)
-        self.assertEqual(d02["total_sheet_count"], 6)
+        self.assertEqual(d02["total_sheet_count"], 8)
         self.assertIn("D01", md_txt)
         self.assertIn("D03", md_txt)
         self.assertIn("D04", md_txt)
@@ -131,7 +131,7 @@ class TestSheetNesting(unittest.TestCase):
     def test_sheet_nesting_validator_fails_closed_on_overlap_kerf_margin_and_tamper(self) -> None:
         base = build_sheet_nesting("d02", REPO_ROOT)
 
-        # Find the POM-C 29-slat sheet for overlap & kerf tests
+        # Find the POM-C slat sheet for overlap & kerf tests
         slat_sheet_idx = next(
             idx for idx, s in enumerate(base["sheets"]) if s["material"] == "pom_c_acetal"
         )
@@ -160,7 +160,7 @@ class TestSheetNesting(unittest.TestCase):
         with self.assertRaises(SchemaValidationError):
             validate_sheet_nesting(margin_bad, "d02", REPO_ROOT)
 
-        # 4. Missing plate instance (28 slats instead of 29)
+        # 4. Missing plate instance (one slat short)
         missing_slat = copy.deepcopy(base)
         missing_slat["sheets"][slat_sheet_idx]["placements"].pop()
         missing_slat["total_part_instances"] -= 1

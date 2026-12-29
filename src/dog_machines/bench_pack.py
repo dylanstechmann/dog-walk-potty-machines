@@ -1,7 +1,7 @@
 """Closed-form D02 & D05 bench-prototype engineering packs (zero third-party dependencies).
 
 Computes, validates, and renders reconciled analytical bench-prototype packages for the
-two Tier A track champions:
+two track champions:
   - D02 Under-Deck Washdown Belt (Track 1 Automated Home Flagship)
   - D05 Zero-Electronics Passive Gravity-Slat Unit (Track 2, 0 W)
 
@@ -26,6 +26,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from dog_machines import fold_deck
+from dog_machines.belts import BELTS, D02_BRAKE_MPS2
 from dog_machines.dxf_packs import validate_all_dxf_packs
 from dog_machines.ledger import (
     loads_strict_json,
@@ -274,8 +276,8 @@ def _build_d02_pack(
             stack_id="TS-D02-01",
             title="Perforated Walking Slat Paw-Pinch Gap (vs 4.0 mm Max Claw Limit)",
             contributors=[
-                StackContributor("chain_link_pitch", +1, 38.00, 0.15, "COTS roller-chain link pitch"),
-                StackContributor("pom_slat_width", -1, 35.00, 0.15, "d02_perforated_slat_profile.dxf CNC"),
+                StackContributor("chain_link_pitch", +1, BELTS["d02"].slat_pitch_mm, 0.15, "COTS roller-chain link pitch"),
+                StackContributor("pom_slat_width", -1, BELTS["d02"].slat_width_mm, 0.15, "d02_perforated_slat_profile.dxf CNC"),
                 StackContributor("thermal_moisture_drift", +1, 0.00, 0.15, "POM-C warm washdown expansion"),
             ],
             allowed_min_mm=1.50,
@@ -377,7 +379,7 @@ def _build_d02_pack(
         overhang_mm=55.0,
         bearing_code="6204-2RS waterproof stainless",
         bearing_c_n=12800.0,
-        drum_dia_mm=100.0,
+        drum_dia_mm=BELTS["d02"].roller_dia_mm,
         max_speed_mps=float(profile["mechanics"]["max_belt_speed_mps"]),
         belt_pretension_n=320.0,
         dog_dynamic_load_n=dyn_n,
@@ -396,10 +398,7 @@ def _build_d02_pack(
     wash_v = 0.45
     trot_v = float(profile["mechanics"]["max_belt_speed_mps"])
     t_stop_s = 0.025 + BRAKE_GRIP_MS / 1000.0  # KSAFE1 opens, then the brake grips. The belt keeps its speed until then.
-    brake_torque_nm = 8.0
-    brake_force_n = brake_torque_nm / 0.05
-    belt_inertia_kg = 16.3
-    wash_decel = brake_force_n / belt_inertia_kg
+    wash_decel = D02_BRAKE_MPS2
     sto_wash_stop_mm = (wash_v * t_stop_s + (wash_v**2) / (2.0 * wash_decel)) * 1000.0
     # The slowest brake that still keeps the wash stop inside the 50 mm limit in CTP-03.
     grip_limit_ms = math.floor((0.050 - wash_v**2 / (2.0 * wash_decel)) / wash_v * 1000.0 - 25.0)
@@ -479,7 +478,7 @@ def _build_d02_pack(
                 "face_velocity_mps": round(unbaffled_face_vel_mps, 3),
                 "ebct_s": round(carbon_ebct_s, 3),
                 "verdict": "REJECTED",
-                "rationale": f"All 29 DXF slats expose {unbaffled_full_deck_area_m2:.4f} m^2; unbaffled 55 CFM drops inward draw to {unbaffled_face_vel_mps:.3f} m/s (< 0.25 m/s capture minimum). Under-deck forward-zone suction baffle is mandatory.",
+                "rationale": f"The {top_run_slats} slats on top of the deck expose {unbaffled_full_deck_area_m2:.4f} m^2; unbaffled 55 CFM drops inward draw to {unbaffled_face_vel_mps:.3f} m/s (< 0.25 m/s capture minimum). Under-deck forward-zone suction baffle is mandatory.",
             },
             {
                 "option_id": "15_cfm_axial_fan_low_static",
@@ -597,7 +596,7 @@ def _build_d02_pack(
         "machine_id": "d02",
         "code": "D02",
         "display_name": profile["display_name"],
-        "track_role": "Track 1 Automated Home Flagship (Tier A)",
+        "track_role": "Track 1 Automated Home Flagship (Tier B)",
         "markdown_doc_path": "docs/D02_BENCH_PROTOTYPE.md",
         "cut_fastener_csv_path": "fabrication/d02/d02_cut_and_fastener_schedule.csv",
         "status_boundary": dict(REQUIRED_STATUS_BOUNDARY),
@@ -646,8 +645,8 @@ def _build_d05_pack(
             stack_id="TS-D05-01",
             title="Curved Elastomer Walking Slat Paw-Pinch Gap (vs 4.0 mm Max Claw Limit)",
             contributors=[
-                StackContributor("slat_belt_pitch", +1, 37.50, 0.15, "CNC fixture pitch on timing belt"),
-                StackContributor("tpe_birch_slat_width", -1, 34.00, 0.15, "CNC sealed birch + molded TPE cap"),
+                StackContributor("slat_belt_pitch", +1, BELTS["d05"].slat_pitch_mm, 0.15, "CNC fixture pitch on timing belt"),
+                StackContributor("tpe_birch_slat_width", -1, BELTS["d05"].slat_width_mm, 0.15, "CNC sealed birch + molded TPE cap"),
                 StackContributor("humidity_swell_margin", +1, 0.00, 0.10, "Marine-varnished birch humidity shift"),
             ],
             allowed_min_mm=1.50,
@@ -748,7 +747,7 @@ def _build_d05_pack(
         overhang_mm=48.0,
         bearing_code="6202-2RS low-noise ABEC-5",
         bearing_c_n=7650.0,
-        drum_dia_mm=96.0,  # subsystems.scad 2*34 + 28 mm pitch diameter
+        drum_dia_mm=BELTS["d05"].roller_dia_mm,
         max_speed_mps=float(profile["mechanics"]["max_belt_speed_mps"]),
         belt_pretension_n=240.0,
         dog_dynamic_load_n=dyn_n,
@@ -988,13 +987,13 @@ def _build_d03_pack(
             stack_id="TS-D03-01",
             title="Compact Walking Slat Paw-Pinch Gap (vs 4.0 mm Max Claw Limit)",
             contributors=[
-                StackContributor("slat_pitch_chain", +1, 38.10, 0.15, "Compact dog-paced side-belt pitch"),
-                StackContributor("tpe_birch_slat_width", -1, 35.00, 0.15, "15x beveled elastomer-over-birch slats"),
+                StackContributor("slat_pitch_chain", +1, BELTS["d03"].slat_pitch_mm, 0.15, "Compact dog-paced side-belt pitch"),
+                StackContributor("tpe_birch_slat_width", -1, BELTS["d03"].slat_width_mm, 0.15, f"{BELTS['d03'].slats}x beveled elastomer-over-birch slats"),
                 StackContributor("humidity_drift", +1, 0.00, 0.15, "Sealed birch + TPE expansion"),
             ],
             allowed_min_mm=1.50,
             allowed_max_mm=4.00,
-            mitigation="WC max 3.55 mm stays 0.45 mm below the 4.0 mm canine claw-pinch limit across all 15 compact slats.",
+            mitigation="WC max 3.55 mm stays 0.45 mm below the 4.0 mm canine claw-pinch limit across all 34 compact slats.",
         ),
         compute_tolerance_stackup(
             stack_id="TS-D03-02",
@@ -1045,15 +1044,15 @@ def _build_d03_pack(
         ),
         compute_tolerance_stackup(
             stack_id="TS-D03-06",
-            title="Upper Wall Cabinet Carcass Depth Margin vs 280 mm Target Envelope",
+            title="Wall Cabinet Face to Splash Wing Gap",
             contributors=[
-                StackContributor("stowed_envelope_cap", +1, 280.00, 0.00, "D03 upper wall-cabinet 280 mm depth target"),
-                StackContributor("cabinet_side_depth", -1, 260.00, 1.00, "d03_wall_cabinet_side_panel.dxf carcass"),
-                StackContributor("cleat_and_latch_projection", -1, 8.00, 1.80, "6 mm cleat + recessed latch handle"),
+                StackContributor("splash_wing_rear_edge", +1, 290.00, 0.00, "Wall to the rear edge of d03_telescoping_splash_wing.dxf"),
+                StackContributor("cabinet_side_depth", -1, 280.00, 1.00, "d03_wall_cabinet_side_panel.dxf carcass"),
+                StackContributor("wall_flatness", -1, 0.00, 1.80, "Uneven wall behind the cleats"),
             ],
             allowed_min_mm=4.00,
             allowed_max_mm=None,
-            mitigation="268.0 mm nominal upper cabinet depth leaves +12.0 mm clearance (+9.2 mm WC) inside the 280 mm doorway/cabinet target; stationary lower potty dock + folded upright deck projects 642 mm at rail face (757 mm over rigid front legs vs 1280 mm deployed, saving 523 mm floor span).",
+            mitigation=f"The cabinet is 280 mm deep, so its face stops 10 mm short of the splash wings (7.2 mm at worst). The folded machine is deeper than the cabinet: 642 mm at the deck rails and {fold_deck.folded_depth_mm():.0f} mm over the deck's feet, against 1280 mm with the deck down.",
         ),
     ]
 
@@ -1089,9 +1088,9 @@ def _build_d03_pack(
         shaft_dia_mm=15.0,
         shaft_yield_mpa=215.0,
         overhang_mm=22.0,
-        bearing_code="6002-2RS ABEC-5 sealed deep-groove (C = 5850 N)",
-        bearing_c_n=5850.0,
-        drum_dia_mm=80.0,
+        bearing_code="6202-2RS ABEC-5 sealed deep-groove (C = 7650 N)",
+        bearing_c_n=7650.0,
+        drum_dia_mm=BELTS["d03"].roller_dia_mm,
         max_speed_mps=float(profile["mechanics"]["max_belt_speed_mps"]),
         belt_pretension_n=180.0,
         dog_dynamic_load_n=dyn_n,
@@ -1106,24 +1105,26 @@ def _build_d03_pack(
         anchoring_method=str(profile["safety_architecture"]["anchoring_method"]),
     )
 
-    # Wall-stud French-cleat pullout & shear (8x M8x75 lag bolts across 2 studs at 406.4 mm / 16 in OC)
-    # Conservative zero-floor-leg-reaction cantilever envelope (worst-case unlatched/settled floor check):
-    # 39.0 kg proof dog load at 0.78 m from wall + 20.0 kg hinged deck/dock mass at 0.62 m from wall.
-    unit_mass_kg = float(profile["dimensions"]["estimated_mass_kg"])  # 48.0 kg
-    proof_dog_kg = 1.5 * max_dog_kg  # 39.0 kg
-    total_wall_shear_n = (unit_mass_kg + proof_dog_kg) * G_ACCEL  # 853.2 N across 8 bolts (426.6 N on upper 4)
-    overturn_moment_nm = (proof_dog_kg * G_ACCEL * 0.78) + (20.0 * G_ACCEL * 0.62)  # 420.5 N*m
-    upper_cleat_pullout_n = overturn_moment_nm / 0.66  # 660 mm cleat vertical separation -> 636.2 N across 4 upper bolts
-    per_upper_lag_pullout_n = upper_cleat_pullout_n / 4.0  # 159.1 N/bolt
-    upper_cleat_combined_n = math.hypot(upper_cleat_pullout_n, 0.5 * total_wall_shear_n)  # 766.0 N across critical 4 upper bolts
+    # Wall-stud French-cleat pullout & shear (8x M8x75 lag bolts across 2 studs at 406.4 mm / 16 in OC).
+    # Worst case: the floor legs carry nothing. Distances are from the wall (X = -640 mm) in the 3D model: the proof load
+    # stands mid-belt, the deck hangs at its centre of mass, and the rest is taken at the cabinet's front face.
+    unit_mass_kg = float(profile["dimensions"]["estimated_mass_kg"])
+    proof_dog_kg = 1.5 * max_dog_kg
+    belt = BELTS["d03"]
+    proof_arm_m = ((belt.rear_x_mm + belt.front_x_mm) / 2.0 + 640.0) / 1000.0
+    deck_arm_m = (fold_deck.HINGE_MM[0] + 640.0) / 1000.0 + fold_deck.DECK_CENTRE_M
+    total_wall_shear_n = (unit_mass_kg + proof_dog_kg) * G_ACCEL
+    overturn_moment_nm = G_ACCEL * (
+        proof_dog_kg * proof_arm_m + fold_deck.deck_kg() * deck_arm_m + (unit_mass_kg - fold_deck.deck_kg()) * 0.28
+    )
+    upper_cleat_pullout_n = overturn_moment_nm / 0.66  # 660 mm between the cleats, across the 4 upper bolts
+    upper_cleat_combined_n = math.hypot(upper_cleat_pullout_n, 0.5 * total_wall_shear_n)
     nds_spf_lag_withdrawal_n = 1850.0  # Conservative 50 mm embedment M8 lag in SPF/Douglas Fir wood stud
-    wall_stud_pullout_sf = round(nds_spf_lag_withdrawal_n / per_upper_lag_pullout_n, 1)
+    wall_stud_pullout_sf = round(nds_spf_lag_withdrawal_n * 4.0 / upper_cleat_pullout_n, 1)
+    wall_stud_combined_sf = round(nds_spf_lag_withdrawal_n * 4.0 / upper_cleat_combined_n, 1)
 
-    # Twin hydraulic-damped gas struts balancing 18 kg hinged deck (centroid 0.36 m -> 63.55 N*m gravity torque)
-    # Full 0->88 deg lift stroke (79.2 Nm strut assist vs 110 Nm*s/rad hydraulic damper) peaks at 39.5 deg/s (<= 45 deg/s)
-    hinged_deck_torque_nm = 18.0 * G_ACCEL * 0.36  # 63.55 N*m
-    strut_assist_torque_nm = 2.0 * 220.0 * 0.18  # 79.2 N*m twin 220 N struts at 180 mm lever arm
-    damped_fold_rate_deg_s = 39.5  # Full 88 deg HIL-10 end-of-stroke peak <= 45 deg/s ceiling
+    # Pull-type gas springs fold the deck once it is unlatched. HIL-10 runs the same model.
+    fold_time_s, damped_fold_rate_deg_s = fold_deck.free_fold()
 
     # 40 CFM vertical upper-cabinet carbon tower
     cfm = float(profile["odor_and_hygiene"]["negative_pressure_fan_cfm"])  # 40.0
@@ -1135,7 +1136,7 @@ def _build_d03_pack(
     ebct_s = bed_vol_m3 / q_m3s
 
     drive_safety = {
-        "belt_drive_rating": "Dog-paced 0 W curved slat-mill deck (15 slats <= 3.5 mm gap) + 24 V rotary odor drum & mist-rinse",
+        "belt_drive_rating": f"Dog-paced 0 W curved slat-mill deck ({BELTS['d03'].slats} slats <= 3.5 mm gap) + 24 V rotary odor drum & mist-rinse",
         "psu_rated_power_w": 192.0,
         "steady_walk_power_w": 24.0,
         "concurrent_peak_power_w": 139.0,
@@ -1147,24 +1148,30 @@ def _build_d03_pack(
         "wall_total_proof_shear_n": round(total_wall_shear_n, 1),
         "upper_cleat_pullout_load_n": round(upper_cleat_pullout_n, 1),
         "wall_stud_pullout_sf": wall_stud_pullout_sf,
-        "hinged_deck_gravity_torque_nm": round(hinged_deck_torque_nm, 2),
-        "twin_gas_strut_assist_torque_nm": round(strut_assist_torque_nm, 2),
-        "damped_fold_angular_rate_deg_s": damped_fold_rate_deg_s,
+        "hinged_deck_gravity_torque_nm": round(fold_deck.weight_nm(0.0), 2),
+        "twin_gas_strut_assist_torque_nm": round(fold_deck.springs_nm(0.0), 2),
+        "damped_fold_angular_rate_deg_s": round(damped_fold_rate_deg_s, 1),
+        "free_fold_time_s": round(fold_time_s, 1),
+        "one_spring_holds_deck_from_deg": fold_deck.one_spring_holds_from_deg(),
+        "max_push_to_lower_deck_n": round(fold_deck.push_down_n(), 0),
         "max_allowed_fold_rate_deg_s": 45.0,
         "upper_cabinet_depth_mm": 280.0,
         "folded_deck_face_projection_mm": 642.0,
-        "folded_rigid_legs_projection_mm": 757.0,
-        "cantilever_envelope_note": "Wall-cleat overturning check conservatively assumes zero floor-leg reaction (0.78 m proof load, 0.62 m deck mass) and sizes critical 4 upper bolts for 766.0 N combined pullout+shear (9.7x SF; 11.6x pure pullout).",
+        "folded_rigid_legs_projection_mm": round(fold_deck.folded_depth_mm(), 0),
+        "cantilever_envelope_note": (
+            f"Wall-cleat overturning check conservatively assumes zero floor-leg reaction (proof load {proof_arm_m:.2f} m and deck {deck_arm_m:.2f} m "
+            f"from the wall) and sizes critical 4 upper bolts for {upper_cleat_combined_n:.1f} N combined pullout+shear ({wall_stud_combined_sf}x SF; {wall_stud_pullout_sf}x pure pullout)."
+        ),
         "psu_screening": [
             {
                 "option_id": "drywall_toggle_anchors_only",
                 "verdict": "REJECTED",
-                "rationale": "Hollow-wall drywall anchors cannot safely carry 636 N upper-cleat overturning tension during 39 kg proof loading; wood-stud French-cleat lag mounting is mandatory.",
+                "rationale": f"Hollow-wall drywall anchors cannot safely carry {upper_cleat_pullout_n:.0f} N upper-cleat overturning tension during 39 kg proof loading; wood-stud French-cleat lag mounting is mandatory.",
             },
             {
                 "option_id": "dual_16in_stud_french_cleats_plus_192w_selv",
                 "verdict": "RECOMMENDED",
-                "rationale": "8x M8x75 lag bolts across two 406.4 mm (16 in) wood studs (critical 4 upper bolts: 11.6x pullout SF, 9.7x combined SF under zero-floor-leg cantilever check) + twin 220 N hydraulic-damped struts (39.5 deg/s full-stroke peak <= 45 deg/s) + 24 V 8 A IEC Class II SELV PSU with OCC1/STOW1 Hardware-STO and a KEST1 E-stop relay with manual reset.",
+                "rationale": f"8x M8x75 lag bolts across two 406.4 mm (16 in) wood studs (critical 4 upper bolts: {wall_stud_pullout_sf}x pullout SF, {wall_stud_combined_sf}x combined SF under zero-floor-leg cantilever check) + twin 300 N pull-type gas springs ({damped_fold_rate_deg_s:.1f} deg/s full-stroke peak <= 45 deg/s) + 24 V 8 A IEC Class II SELV PSU with OCC1/STOW1 Hardware-STO and a KEST1 E-stop relay with manual reset.",
             },
         ],
         "hardware_status": "unmeasured",
@@ -1223,13 +1230,13 @@ def _build_d03_pack(
         ),
         _fastener_joint(
             joint_id="FJ-D03-03",
-            location="Twin 220 N hydraulic-damped gas-strut ball-stud mounts",
-            fastener_callout="M8 hardened gas-strut ball studs + A4 flanged locknuts",
+            location="Twin 300 N pull-type gas spring ball-stud mounts",
+            fastener_callout="M8 hardened 13 mm ball studs + A4 flanged locknuts",
             qty=4,
             bolt_tensile_area_mm2=36.6,
             bolt_proof_mpa=600.0,
             substrate_limit_n_per_bolt=3800.0,
-            governing_load_n=520.0,
+            governing_load_n=4.0 * fold_deck.spring(0.0)[1],  # every stud carries one spring's whole pull
             recommended_torque_nm=10.0,
         ),
         _fastener_joint(
@@ -1245,7 +1252,7 @@ def _build_d03_pack(
         ),
         _fastener_joint(
             joint_id="FJ-D03-05",
-            location="Telescoping 500 mm polycarbonate side splash wings to deck curb",
+            location="500 mm polycarbonate side splash wings to deck curb",
             fastener_callout="M6x20 ISO 7380 A4-70 + EPDM bonded sealing washers",
             qty=12,
             bolt_tensile_area_mm2=20.1,
@@ -1258,7 +1265,7 @@ def _build_d03_pack(
 
     redlines = [
         "Wall-stud verification required: D03 French cleats MUST anchor into solid 16 in (406.4 mm) structural wood studs or masonry anchors—never hollow drywall.",
-        "Hinged deck pivot aligned 1:1 at X = -58, Z = 152 mm (28 mm from -86 mm rail rear edge matching d03_fold_deck_side_rail.dxf); wash_bar recessed to X = -150 mm clears 0..88 deg fold sweep; upper wall cabinet is 280 mm deep while stationary rear potty dock + folded deck projects 642 mm (757 mm over rigid front legs vs 1280 mm deployed).",
+        "Hinged deck pivot aligned 1:1 at X = -58, Z = 152 mm (28 mm from -86 mm rail rear edge matching d03_fold_deck_side_rail.dxf); wash_bar (recessed to X = -150 mm) and every other fixed part clear the 0..88 deg fold sweep once both splash wings are off; upper wall cabinet is 280 mm deep while stationary rear potty dock + folded deck projects 642 mm (757 mm over rigid front legs vs 1280 mm deployed).",
         "Explicit small/medium canine cap (<= 26 kg, <= 1000 mm deck): large_38kg remains strictly out of envelope.",
     ]
     rev_b_closures = [
@@ -1271,7 +1278,7 @@ def _build_d03_pack(
         {
             "redline_id": "RL-D03-02",
             "status": "closed_in_rev_c_cad_and_dxf",
-            "summary": "Hinged 726 mm fold-deck side rail (Ø12 mm hinge bore 28 mm from rear edge -> X=-58, Z=152 mm) aligned 1:1 with 3D fold pivot and outboard Y=+/-320 mm gas-strut clevises.",
+            "summary": "Hinged 726 mm fold-deck side rail (Ø12 mm hinge bore 28 mm from rear edge -> X=-58, Z=152 mm) aligned 1:1 with 3D fold pivot and outboard Y=+/-320 mm lift-spring pins. Rear end rounded to R36 so it turns past the fixed rails, and roller bores at X=22 and X=562 mm match the 3D model.",
             "artifact_ref": "cad/machines/d03_wallmount_foldaway.scad",
         },
         {
@@ -1338,8 +1345,8 @@ def _build_d01_pack(
             stack_id="TS-D01-01",
             title="Dog-Paced Elastomer Walking Slat Paw-Pinch Gap (vs 4.0 mm Max Claw Limit)",
             contributors=[
-                StackContributor("slat_belt_pitch", +1, 42.00, 0.15, "Side-belt slat cleat pitch"),
-                StackContributor("birch_tpe_slat_width", -1, 38.50, 0.15, "d01_tpe_birch_slat_core.dxf + TPE cap"),
+                StackContributor("slat_belt_pitch", +1, BELTS["d01"].slat_pitch_mm, 0.15, "Side-belt slat cleat pitch"),
+                StackContributor("birch_tpe_slat_width", -1, BELTS["d01"].slat_width_mm, 0.15, "d01_tpe_birch_slat_core.dxf + TPE cap"),
                 StackContributor("humidity_thermal_drift", +1, 0.00, 0.15, "Sealed birch + TPE expansion"),
             ],
             allowed_min_mm=1.50,
@@ -1355,7 +1362,7 @@ def _build_d01_pack(
             ],
             allowed_min_mm=0.000,
             allowed_max_mm=0.050,
-            mitigation="True unilateral H7 slip fit (0.000..+0.036 mm WC, zero unintended interference) across both 782 mm drum bores and rear rotary drum bore.",
+            mitigation="True unilateral H7 slip fit (0.000..+0.036 mm WC, zero unintended interference) across both 772 mm drum bores and rear rotary drum bore.",
         ),
         compute_tolerance_stackup(
             stack_id="TS-D01-03",
@@ -1440,7 +1447,7 @@ def _build_d01_pack(
         overhang_mm=24.0,
         bearing_code="6202-2RS sealed deep-groove (C = 7650 N)",
         bearing_c_n=7650.0,
-        drum_dia_mm=68.0,
+        drum_dia_mm=BELTS["d01"].roller_dia_mm,
         max_speed_mps=float(profile["mechanics"]["max_belt_speed_mps"]),
         belt_pretension_n=200.0,
         dog_dynamic_load_n=dyn_n,
@@ -1577,7 +1584,7 @@ def _build_d01_pack(
 
     redlines = [
         "[CLOSED in Rev C] Twin curved under-slat POM-C glide rails (Y=+/-93.35 mm, 186.7 mm clear span) modeled in d01_rear_dock_mill.scad (unsupported 560 mm birch slats REJECTED at SF=0.82x).",
-        "[CLOSED in Rev C] 6 parametric 2D CNC/laser plates compiled in cad/dxf/d01_plates.scad with 782 mm Ø35 mm H7 6202-2RS bores, Ø180 mm carbon intake port, and 6-slot 0.0695 m^2 stainless relief grate.",
+        "[CLOSED in Rev C] 6 parametric 2D CNC/laser plates compiled in cad/dxf/d01_plates.scad with 772 mm Ø35 mm H7 6202-2RS bores, Ø180 mm carbon intake port, and 6-slot 0.0695 m^2 stainless relief grate.",
         "[CLOSED in Rev C] 4 single-body Z=0 desktop-FDM prototype parts (Ø168 mm 45 CFM impeller, 15 N magnetic breakaway clip, slat-end shroud clip, twist-bagger funnel collar) verified with 0 degenerate tris.",
     ]
     rev_b_closures = [
@@ -1590,7 +1597,7 @@ def _build_d01_pack(
         {
             "redline_id": "RL-D01-02",
             "status": "closed_in_rev_c_cad_and_dxf",
-            "summary": "6 CNC/laser DXF plates compiled in d01_plates.scad matching 782 mm 6202-2RS drum spacing, Ø180 mm plenum intake, and 6-slot stainless relief grate.",
+            "summary": "6 CNC/laser DXF plates compiled in d01_plates.scad matching 772 mm 6202-2RS drum spacing, Ø180 mm plenum intake, and 6-slot stainless relief grate.",
             "artifact_ref": "cad/dxf/d01_plates.scad",
         },
         {
@@ -1723,13 +1730,13 @@ def _build_d04_pack(
             stack_id="TS-D04-01",
             title="Booth Dog-Paced Walking Slat Paw-Pinch Gap (vs 4.0 mm Max Claw Limit)",
             contributors=[
-                StackContributor("slat_belt_pitch", +1, 42.00, 0.15, "Side-belt slat cleat pitch"),
-                StackContributor("birch_tpe_slat_width", -1, 38.50, 0.15, "d04_tpe_birch_slat_core.dxf + TPE cap"),
+                StackContributor("slat_belt_pitch", +1, BELTS["d04"].slat_pitch_mm, 0.15, "Side-belt slat cleat pitch"),
+                StackContributor("birch_tpe_slat_width", -1, BELTS["d04"].slat_width_mm, 0.15, "d04_tpe_birch_slat_core.dxf + TPE cap"),
                 StackContributor("humidity_thermal_drift", +1, 0.00, 0.15, "Sealed birch + TPE washdown expansion"),
             ],
             allowed_min_mm=1.50,
             allowed_max_mm=4.00,
-            mitigation="WC max 3.95 mm stays strictly below the 4.0 mm canine toe/claw pinch ceiling across all 44 continuous-loop slats.",
+            mitigation="WC max 3.95 mm stays strictly below the 4.0 mm canine toe/claw pinch ceiling across all 43 continuous-loop slats.",
         ),
         compute_tolerance_stackup(
             stack_id="TS-D04-02",
@@ -1787,7 +1794,7 @@ def _build_d04_pack(
             ],
             allowed_min_mm=4.00,
             allowed_max_mm=None,
-            mitigation="10.0 mm nominal (5.5 mm WC min) doorway clearance passes 30 in doors carefully; combined with 92 kg mass & 1.15 kg overhead louver keeps D04 honestly Tier B.",
+            mitigation="10.0 mm nominal (5.5 mm WC min) doorway clearance passes 30 in doors carefully; combined with 116 kg mass & 1.15 kg overhead louver keeps D04 honestly Tier B.",
         ),
     ]
 
@@ -1825,7 +1832,7 @@ def _build_d04_pack(
         overhang_mm=24.0,
         bearing_code="6202-2RS sealed deep-groove (C = 7650 N)",
         bearing_c_n=7650.0,
-        drum_dia_mm=68.0,
+        drum_dia_mm=BELTS["d04"].roller_dia_mm,
         max_speed_mps=float(profile["mechanics"]["max_belt_speed_mps"]),
         belt_pretension_n=210.0,
         dog_dynamic_load_n=dyn_n,
@@ -1853,7 +1860,7 @@ def _build_d04_pack(
     passive_stack = compute_d04_passive_stack_ventilation()
 
     drive_safety = {
-        "belt_drive_rating": "Dog-paced 0 W curved slat-mill deck (44 slats <= 3.5 mm gap) + passive magnetic drag brake",
+        "belt_drive_rating": "Dog-paced 0 W curved slat-mill deck (43 slats <= 3.5 mm gap) + passive magnetic drag brake",
         "psu_rated_power_w": 288.0,
         "steady_walk_power_w": 48.0,
         "concurrent_peak_power_w": 219.0,
@@ -1989,7 +1996,7 @@ def _build_d04_pack(
 
     redlines = [
         "[CLOSED in Rev C] Twin curved under-slat POM-C glide rails (Y=+/-96.65 mm, 193.3 mm clear span), widened 620 mm plinth trough, and Z=34..114 mm drawer datum modeled in d04_carbon_pod_booth.scad.",
-        "[CLOSED in Rev C] 6 parametric 2D CNC/laser plates compiled in cad/dxf/d04_plates.scad matching 792 mm Ø35 mm H7 drum bores, Ø224 mm turret port, 44 continuous slats, and 440x760 mm splash liners.",
+        "[CLOSED in Rev C] 6 parametric 2D CNC/laser plates compiled in cad/dxf/d04_plates.scad matching 792 mm Ø35 mm H7 drum bores, Ø224 mm turret port, 43 continuous slats, and 440x760 mm splash liners.",
         "[CLOSED in Rev C] 4 single-body Z=0 desktop-FDM prototype parts (Ø204 mm 80 CFM turret impeller, LOUV1 fail-open hinge bracket, HEPA/carbon latch, OCC1 open-portal breakbeam hood) verified with 0 degenerate tris.",
     ]
     rev_b_closures = [
@@ -2002,7 +2009,7 @@ def _build_d04_pack(
         {
             "redline_id": "RL-D04-02",
             "status": "closed_in_rev_c_cad_and_dxf",
-            "summary": "6 CNC/laser DXF plates compiled in d04_plates.scad matching 792 mm 6202-2RS bores, Ø224 mm rooftop turret port, 44 continuous slats, and 440x760 mm interior splash liners.",
+            "summary": "6 CNC/laser DXF plates compiled in d04_plates.scad matching 792 mm 6202-2RS bores, Ø224 mm rooftop turret port, 43 continuous slats, and 440x760 mm interior splash liners.",
             "artifact_ref": "cad/dxf/d04_plates.scad",
         },
         {
@@ -2435,7 +2442,7 @@ def render_bench_pack_markdown(
     elif mid == "d03":
         lines.extend(
             [
-                f"- **Wall-Stud French-Cleat Anchoring (`{drv['wall_stud_spacing_mm']:.1f} mm` / `16 in` OC) & Damped Fold Kinematics (`STRUT1`):** `8× M8×75` structural lag bolts across two `16 in` wood studs carry `{drv['wall_total_proof_shear_n']:.1f} N` vertical proof shear and `{drv['upper_cleat_pullout_load_n']:.1f} N` upper-cleat overturning tension (**`{drv['wall_stud_pullout_sf']:.1f}x`** analytical pullout SF). Twin `220 N` hydraulic-damped gas struts (`{drv['twin_gas_strut_assist_torque_nm']:.1f} N·m` assist vs `{drv['hinged_deck_gravity_torque_nm']:.1f} N·m` deck torque) hold unassisted fold velocity at **`{drv['damped_fold_angular_rate_deg_s']:.1f} deg/s`** (`<= {drv['max_allowed_fold_rate_deg_s']:.0f} deg/s`).",
+                f"- **Wall-Stud French-Cleat Anchoring (`{drv['wall_stud_spacing_mm']:.1f} mm` / `16 in` OC) & Damped Fold Kinematics (`STRUT1`):** `8× M8×75` structural lag bolts across two `16 in` wood studs carry `{drv['wall_total_proof_shear_n']:.1f} N` vertical proof shear and `{drv['upper_cleat_pullout_load_n']:.1f} N` upper-cleat overturning tension (**`{drv['wall_stud_pullout_sf']:.1f}x`** analytical pullout SF). Twin `300 N` pull-type gas springs above the deck lift with `{drv['twin_gas_strut_assist_torque_nm']:.1f} N·m` against the deck's `{drv['hinged_deck_gravity_torque_nm']:.1f} N·m`, so an unlatched deck folds itself in about `{drv['free_fold_time_s']:.0f} s`. It is fastest, at **`{drv['damped_fold_angular_rate_deg_s']:.1f} deg/s`** (`<= {drv['max_allowed_fold_rate_deg_s']:.0f} deg/s`), just as it reaches the upright latch, and nothing cushions that stop. Lowering it takes up to `{drv['max_push_to_lower_deck_n']:.0f} N` at the front edge. One spring alone still holds it up from `{drv['one_spring_holds_deck_from_deg']} deg`. The `50 mm/s` rod speed and the deck's centre of mass are assumptions to check on the bench.",
                 f"- **24 V 8 A SELV Power Budget & Hardware STO:** {drv['power_budget_note']} Dual-channel `OCC1` + `STOW1` drop `KSAFE1`, and `PAW1` drops `KEST1` ahead of it, each in `<= {drv['sto_relay_drop_target_ms']:.0f} ms`; series mechanical `TFUSE1` trips at **`{drv['thermal_cutoff_c']:.0f} °C`**.",
                 "- **Anchoring & Supply Architecture Screening:**",
             ]
@@ -2459,7 +2466,7 @@ def render_bench_pack_markdown(
         sv = drv["passive_stack_ventilation"]
         lines.extend(
             [
-                f"- **24 V 12 A SELV Power Budget, Hardware STO & Fail-Open Rooftop Damper (`LOUV1`):** {drv['power_budget_note']} Dual-channel `OCC1` drops `KSAFE1`, and `PORT1` drops `KEST1` ahead of it, each in `<= {drv['sto_relay_drop_target_ms']:.0f} ms`; series `TFUSE1` trips at **`{drv['thermal_cutoff_c']:.0f} °C`**; torsion-spring `LOUV1` opens `10° -> 85°` in **`{drv['louver_fail_open_time_s']:.2f} s`** (`<= 0.40 s`), keeping `D04` honestly **Tier B** (`92.0 kg`, `{drv['overhead_moving_mass_kg']:.2f} kg` overhead moving mass).",
+                f"- **24 V 12 A SELV Power Budget, Hardware STO & Fail-Open Rooftop Damper (`LOUV1`):** {drv['power_budget_note']} Dual-channel `OCC1` drops `KSAFE1`, and `PORT1` drops `KEST1` ahead of it, each in `<= {drv['sto_relay_drop_target_ms']:.0f} ms`; series `TFUSE1` trips at **`{drv['thermal_cutoff_c']:.0f} °C`**; torsion-spring `LOUV1` opens `10° -> 85°` in **`{drv['louver_fail_open_time_s']:.2f} s`** (`<= 0.40 s`), keeping `D04` honestly **Tier B** (`{pack['reconciled_summary']['estimated_mass_kg']:.1f} kg`, `{drv['overhead_moving_mass_kg']:.2f} kg` overhead moving mass).",
                 f"- **Passive Natural-Convection Stack Ventilation on Fan / Mains Loss:** Open front portal (`{sv['portal_open_area_m2']:.3f} m²`) + open rooftop `LOUV1` (`{sv['louver_open_area_m2']:.4f} m²`, `{sv['stack_height_m']:.2f} m` stack) sustain `{sv['passive_airflow_m3s']:.4f} m³/s` buoyancy airflow, holding steady interior CO₂ rise to **`{sv['steady_co2_rise_ppm']:.1f} ppm`** (`< 250 ppm`) and temperature rise to **`{sv['steady_temp_rise_c']:.2f} °C`** (`< 2.5 °C`).",
                 "- **Acoustic Shell Attenuation Screening (`46 dBA` Target):**",
                 "",

@@ -144,10 +144,10 @@
     },
     {
       "id": "STRUT1",
-      "label": "Gas Struts + Floor Latch",
+      "label": "Lift Springs + Floor Latch",
       "domain": "DOM-PASSIVE",
       "safety_role": "passive_mechanical",
-      "spec": "Hydraulic-damped gas struts prevent uncontrolled deck drop + positive mechanical floor latch",
+      "spec": "Pull-type gas springs above the deck hold it up and damp its fold + positive mechanical floor latch",
       "hardware_status": "unmeasured"
     },
     {
@@ -322,7 +322,7 @@
         "KEST1",
         "STRUT1"
       ],
-      "hardware_mitigation": "KEST1 drops open passively; Gas Struts + Floor Latch engages mechanical safe state with zero stored downward crush hazard. When power returns, KEST1 stays open until RST1 is pressed and let go.",
+      "hardware_mitigation": "KEST1 drops open passively; Lift Springs + Floor Latch engages mechanical safe state with zero stored downward crush hazard. When power returns, KEST1 stays open until RST1 is pressed and let go.",
       "residual_risk": "low_pending_bench_proof",
       "hardware_status": "unmeasured"
     },
@@ -346,7 +346,7 @@
         "KSAFE1",
         "STRUT1"
       ],
-      "hardware_mitigation": "STOW1 positive-opening NC switch drops KSAFE1 immediately; twin damped struts control fold velocity.",
+      "hardware_mitigation": "STOW1 positive-opening NC switch drops KSAFE1 immediately; the damped pull-type springs control fold velocity, and one alone still holds the folded deck up.",
       "residual_risk": "medium_odor_or_service_notice",
       "hardware_status": "unmeasured"
     },
@@ -436,7 +436,7 @@
     {
       "test_id": "CTP-06",
       "title": "Tip/Slide & Anchor Structural Load Proof",
-      "target_criteria": "Static 1.5x max dog load (39.0 kg) with < 3 deg tilt (wall_stud_french_cleat_rails_with_damped_gas_struts)",
+      "target_criteria": "Static 1.5x max dog load (39.0 kg) with < 3 deg tilt (wall_stud_french_cleat_rails_with_pull_type_lift_springs)",
       "verified_components": [
         "STRUT1"
       ],

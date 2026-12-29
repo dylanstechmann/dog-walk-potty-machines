@@ -18,14 +18,14 @@
   "cut_fastener_csv_path": "fabrication/d04/d04_cut_and_fastener_schedule.csv",
   "markdown_doc_path": "docs/D04_BENCH_PROTOTYPE.md",
   "reconciled_summary": {
-    "estimated_mass_kg": 92.0,
+    "estimated_mass_kg": 116.3,
     "overhead_moving_mass_kg": 1.15,
     "deployed_footprint_mm": [
       1560.0,
       750.0,
       1280.0
     ],
-    "cad_part_count": 63,
+    "cad_part_count": 62,
     "dxf_plate_count": 6,
     "fmea_scenario_count": 7,
     "ctp_protocol_count": 6
@@ -73,7 +73,7 @@
           "source": "Sealed birch + TPE washdown expansion"
         }
       ],
-      "mitigation": "WC max 3.95 mm stays strictly below the 4.0 mm canine toe/claw pinch ceiling across all 44 continuous-loop slats.",
+      "mitigation": "WC max 3.95 mm stays strictly below the 4.0 mm canine toe/claw pinch ceiling across all 43 continuous-loop slats.",
       "hardware_status": "unmeasured"
     },
     {
@@ -284,7 +284,7 @@
           "source": "Countersunk flush arch perimeter bolts"
         }
       ],
-      "mitigation": "10.0 mm nominal (5.5 mm WC min) doorway clearance passes 30 in doors carefully; combined with 92 kg mass & 1.15 kg overhead louver keeps D04 honestly Tier B.",
+      "mitigation": "10.0 mm nominal (5.5 mm WC min) doorway clearance passes 30 in doors carefully; combined with 116 kg mass & 1.15 kg overhead louver keeps D04 honestly Tier B.",
       "hardware_status": "unmeasured"
     }
   ],
@@ -339,17 +339,17 @@
     "tip_stability": {
       "stance_width_mm": 640.0,
       "push_height_mm": 820.0,
-      "restoring_moment_nm": 439.34,
-      "freestanding_tip_threshold_n": 535.78,
+      "restoring_moment_nm": 515.59,
+      "freestanding_tip_threshold_n": 628.77,
       "design_lateral_lean_n": 141.22,
-      "lateral_tip_sf": 3.79,
+      "lateral_tip_sf": 4.45,
       "ctp06_static_proof_mass_kg": 72.0,
       "anchoring_method": "heavy_gravity_base_with_lockable_transport_casters",
       "hardware_status": "unmeasured"
     }
   },
   "drive_and_safety_screening": {
-    "belt_drive_rating": "Dog-paced 0 W curved slat-mill deck (44 slats <= 3.5 mm gap) + passive magnetic drag brake",
+    "belt_drive_rating": "Dog-paced 0 W curved slat-mill deck (43 slats <= 3.5 mm gap) + passive magnetic drag brake",
     "psu_rated_power_w": 288.0,
     "steady_walk_power_w": 48.0,
     "concurrent_peak_power_w": 219.0,
@@ -503,7 +503,7 @@
   ],
   "cad_to_prototype_redlines": [
     "[CLOSED in Rev C] Twin curved under-slat POM-C glide rails (Y=+/-96.65 mm, 193.3 mm clear span), widened 620 mm plinth trough, and Z=34..114 mm drawer datum modeled in d04_carbon_pod_booth.scad.",
-    "[CLOSED in Rev C] 6 parametric 2D CNC/laser plates compiled in cad/dxf/d04_plates.scad matching 792 mm \u00d835 mm H7 drum bores, \u00d8224 mm turret port, 44 continuous slats, and 440x760 mm splash liners.",
+    "[CLOSED in Rev C] 6 parametric 2D CNC/laser plates compiled in cad/dxf/d04_plates.scad matching 792 mm \u00d835 mm H7 drum bores, \u00d8224 mm turret port, 43 continuous slats, and 440x760 mm splash liners.",
     "[CLOSED in Rev C] 4 single-body Z=0 desktop-FDM prototype parts (\u00d8204 mm 80 CFM turret impeller, LOUV1 fail-open hinge bracket, HEPA/carbon latch, OCC1 open-portal breakbeam hood) verified with 0 degenerate tris."
   ],
   "rev_b_redline_closures": [
@@ -516,7 +516,7 @@
     {
       "redline_id": "RL-D04-02",
       "status": "closed_in_rev_c_cad_and_dxf",
-      "summary": "6 CNC/laser DXF plates compiled in d04_plates.scad matching 792 mm 6202-2RS bores, \u00d8224 mm rooftop turret port, 44 continuous slats, and 440x760 mm interior splash liners.",
+      "summary": "6 CNC/laser DXF plates compiled in d04_plates.scad matching 792 mm 6202-2RS bores, \u00d8224 mm rooftop turret port, 43 continuous slats, and 440x760 mm interior splash liners.",
       "artifact_ref": "cad/dxf/d04_plates.scad"
     },
     {

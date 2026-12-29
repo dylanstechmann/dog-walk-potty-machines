@@ -12,6 +12,7 @@
 
 2. **Zero-Dependency Python Pipeline (`src/dog_machines/`):**
    - `schemas.py`, `dog_envelopes.py`, `ledger.py`, `home_fit.py`: enforce the honest `status_boundary`, reject host paths and pricing strings, check dog clearance envelopes, and generate `machines/home-fit-summary.json`, `docs/HOME_FIT.md`, and `godot/data/catalog.json` (with `--check` CI parity).
+   - `belts.py`, `fold_deck.py`: one place for each machine’s belt (slat count, slat weight, roller positions) and for the springs that lift D03’s deck. The parts lists, packs, manuals and safety simulation read from them. Tests compare them with the 3D models, the cutting plates and the Godot rig.
    - `stl_to_glb.py`: parses binary STLs with fail-closed validation (rejects 0-triangle or truncated files), transforms OpenSCAD right-handed Z-up millimeters into Godot right-handed Y-up meters via `(x, y, z)_mm -> (x/1000, z/1000, -y/1000)_m` (`det = +1`, preserving outward CCW winding), offsets local vertices around each subassembly's declared mechanical `pivot_mm` (storing node `translation` in meters), recomputes unit face normals, and writes a spec-compliant multi-node glTF 2.0 `.glb`.
    - `scad_pipeline.py`: compiles all 8 standardized articulated parts (`frame`, `belt`, `potty_gate`, `waste_drawer`, `wash_bar`, `odor_fan`, `safety_guard`, `dog_proxy`) per machine, checks floor contact (`|min_z| <= 2.5 mm`) and bounding-box parity against `profile.json` (`±35 mm`), packs `godot/assets/models/d01..d06.glb`, and renders `renders/d01..d06.png`.
 

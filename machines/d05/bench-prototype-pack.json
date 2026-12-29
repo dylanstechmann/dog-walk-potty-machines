@@ -18,14 +18,14 @@
   "hardware_status": "unmeasured",
   "bench_measurements": [],
   "reconciled_summary": {
-    "estimated_mass_kg": 52.0,
+    "estimated_mass_kg": 56.6,
     "overhead_moving_mass_kg": 0.0,
     "deployed_footprint_mm": [
       1480.0,
       680.0,
       900.0
     ],
-    "cad_part_count": 38,
+    "cad_part_count": 60,
     "dxf_plate_count": 6,
     "fmea_scenario_count": 5,
     "ctp_protocol_count": 6
@@ -54,14 +54,14 @@
         {
           "name": "slat_belt_pitch",
           "sign": 1,
-          "nominal_mm": 37.5,
+          "nominal_mm": 42.0,
           "tol_mm": 0.15,
           "source": "CNC fixture pitch on timing belt"
         },
         {
           "name": "tpe_birch_slat_width",
           "sign": -1,
-          "nominal_mm": 34.0,
+          "nominal_mm": 38.5,
           "tol_mm": 0.15,
           "source": "CNC sealed birch + molded TPE cap"
         },
@@ -330,19 +330,19 @@
       "shaft_bending_sf": 4.36,
       "bearing_callout": "6202-2RS low-noise ABEC-5",
       "bearing_dynamic_rating_c_n": 7650.0,
-      "drum_pitch_diameter_mm": 96.0,
-      "drum_rpm_at_max_speed": 318.3,
+      "drum_pitch_diameter_mm": 68.0,
+      "drum_rpm_at_max_speed": 449.4,
       "bearing_equiv_load_n": 510.97,
-      "bearing_l10h_hours": 175705.5,
+      "bearing_l10h_hours": 124458.1,
       "hardware_status": "unmeasured"
     },
     "tip_stability": {
       "stance_width_mm": 600.0,
       "push_height_mm": 790.0,
-      "restoring_moment_nm": 285.37,
-      "freestanding_tip_threshold_n": 361.23,
+      "restoring_moment_nm": 298.91,
+      "freestanding_tip_threshold_n": 378.36,
       "design_lateral_lean_n": 132.39,
-      "lateral_tip_sf": 2.73,
+      "lateral_tip_sf": 2.86,
       "ctp06_static_proof_mass_kg": 67.5,
       "anchoring_method": "gravity_antislip_feet_and_floor_levelers",
       "hardware_status": "unmeasured"

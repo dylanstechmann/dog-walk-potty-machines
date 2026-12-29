@@ -9,7 +9,7 @@ Generated from [`machines/d01/bench-prototype-pack.json`](../machines/d01/bench-
 ## 1. Architecture & Reconciled Summary
 
 - **Track Role:** Track 1 Dog-Paced Rear Potty-Dock Slat-Mill (Tier A, 45 kg cap)
-- **Reconciled Mass & Envelope:** **`68.5 kg`** (`0.00 kg` overhead moving mass), deployed footprint `1520 × 700 × 960 mm`
+- **Reconciled Mass & Envelope:** **`72.8 kg`** (`0.00 kg` overhead moving mass), deployed footprint `1520 × 700 × 960 mm`
 - **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d01/sub-bom.json) (`61` CAD parts), [`dxf-pack.json`](../machines/d01/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d01/safety-wiring.json) (`7` FMEAs, `6` CTPs), [`d01_cut_and_fastener_schedule.csv`](../fabrication/d01/d01_cut_and_fastener_schedule.csv)
 
 ## 2. Critical 1D Tolerance Stack-Up Analysis (Worst-Case & 3-Sigma RSS)
@@ -17,7 +17,7 @@ Generated from [`machines/d01/bench-prototype-pack.json`](../machines/d01/bench-
 | ID | Critical Fit / Clearance Loop | Nominal (mm) | WC Range (mm) | 3-Sigma RSS (mm) | Allowed (mm) | Status | Mitigation |
 |---|---|---:|---:|---:|---|---|---|
 | **TS-D01-01** | Dog-Paced Elastomer Walking Slat Paw-Pinch Gap (vs 4.0 mm Max Claw Limit) | 3.500 | `[3.050, 3.950]` | `[3.240, 3.760]` | `[1.50, 4.00]` | **`pass`** | WC max 3.95 mm stays strictly below the 4.0 mm canine toe/claw pinch ceiling across all 42 continuous-loop slats. |
-| **TS-D01-02** | 6202-2RS Bearing OD in 6 mm 6061-T6 Side Chassis Unilateral ISO 286 H7 Bore | 0.018 | `[0.000, 0.036]` | `[0.004, 0.032]` | `[0.000, 0.050]` | **`pass`** | True unilateral H7 slip fit (0.000..+0.036 mm WC, zero unintended interference) across both 782 mm drum bores and rear rotary drum bore. |
+| **TS-D01-02** | 6202-2RS Bearing OD in 6 mm 6061-T6 Side Chassis Unilateral ISO 286 H7 Bore | 0.018 | `[0.000, 0.036]` | `[0.004, 0.032]` | `[0.000, 0.050]` | **`pass`** | True unilateral H7 slip fit (0.000..+0.036 mm WC, zero unintended interference) across both 772 mm drum bores and rear rotary drum bore. |
 | **TS-D01-03** | Spring-Closed Rotary Odor Drum 6 mm Shore-50A EPDM Lip-Seal Compression | 2.200 | `[1.450, 2.950]` | `[1.659, 2.741]` | `[0.80, 3.60]` | **`pass`** | 2.20 mm nominal compression (36.7%; 1.45..2.95 mm WC) seals odor chamber reliably while letting torsion springs snap shut <= 0.50 s. |
 | **TS-D01-04** | Rear Carbon Plenum Ø180 mm Port to Ø168 mm 45 CFM Radial Impeller Tip Clearance | 6.000 | `[5.100, 6.900]` | `[5.466, 6.534]` | `[2.00, 8.50]` | **`pass`** | 6.00 mm nominal radial clearance (5.10..6.90 mm WC) eliminates impeller shroud rub while preserving 45 CFM suction. |
 | **TS-D01-05** | Rear Twist-Bagger & Urine-Bottle Waste Drawer Vertical Bay Clearance | 4.000 | `[2.900, 5.100]` | `[3.344, 4.656]` | `[1.50, 7.50]` | **`pass`** | 4.00 mm nominal vertical clearance (2.90..5.10 mm WC) prevents binding during tool-free side drawer extraction while preserving 6 mm clearance beneath the rotary drum. |
@@ -38,7 +38,7 @@ Governing canine envelope: **`45.0 kg`** max dog (`441.3 N` static, **`882.6 N`*
 
 - **Drum Shaft (`304 stainless steel (Ø15 mm passive drum shaft)`, `Ø15.0 mm`, `24.0 mm` overhang):** per-bearing radial load `320.6 N`, peak bending stress `23.23 MPa` (**`9.26x`** yield SF).
 - **Drum Bearings (`6202-2RS sealed deep-groove (C = 7650 N)`, $C = 7650\text{ N}$):** on `Ø68 mm` drum at `449.4 RPM` with `1.5×` canine trot shock factor (`P = 481.0 N`), analytical ISO 281 life **$L_{10h} = 149,230\text{ hr}$** (`hardware_status: unmeasured`; washdown sealing/corrosion dominates service intervals).
-- **Lateral Tip Stability (`CTP-06`):** `616 mm` foot stance gives `342.8 N·m` restoring moment and **`428.5 N`** freestanding tip threshold at `800 mm` shoulder height (**`3.24x`** vs `132.4 N` lateral dog lean; anchoring: `wide_rubber_leveling_feet_and_rear_wall_tether`).
+- **Lateral Tip Stability (`CTP-06`):** `616 mm` foot stance gives `355.8 N·m` restoring moment and **`444.8 N`** freestanding tip threshold at `800 mm` shoulder height (**`3.36x`** vs `132.4 N` lateral dog lean; anchoring: `wide_rubber_leveling_feet_and_rear_wall_tether`).
 
 ## 4. Drive, Safety Cutoff / Thermal & Odor Containment Screening
 
@@ -69,7 +69,7 @@ Governing canine envelope: **`45.0 kg`** max dog (`441.3 N` static, **`882.6 N`*
 | Redline ID | Status | Rev C Closure Summary | Updated Artifact |
 |---|---|---|---|
 | **RL-D01-01** | `closed_in_rev_c_cad_and_dxf` | Twin curved under-slat POM-C glide rails (186.7 mm clear span) + transverse tie-bars modeled in d01_frame(), lifting 45 kg 2g slat bending SF from 0.82x to 4.11x. | `cad/machines/d01_rear_dock_mill.scad` |
-| **RL-D01-02** | `closed_in_rev_c_cad_and_dxf` | 6 CNC/laser DXF plates compiled in d01_plates.scad matching 782 mm 6202-2RS drum spacing, Ø180 mm plenum intake, and 6-slot stainless relief grate. | `cad/dxf/d01_plates.scad` |
+| **RL-D01-02** | `closed_in_rev_c_cad_and_dxf` | 6 CNC/laser DXF plates compiled in d01_plates.scad matching 772 mm 6202-2RS drum spacing, Ø180 mm plenum intake, and 6-slot stainless relief grate. | `cad/dxf/d01_plates.scad` |
 | **RL-D01-03** | `closed_in_rev_c_cad_and_dxf` | 4 single-body Z=0 desktop-FDM prototype parts (Ø168 mm impeller, 15 N breakaway clip, slat shroud clip, twist-bagger funnel) compiled in d01_printables.scad. | `cad/printables/d01_printables.scad` |
 
 ## 7. Linked Hardware Safety Chain (`D01`, Zero-Software Cutoff)

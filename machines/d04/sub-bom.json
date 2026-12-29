@@ -14,30 +14,30 @@
   },
   "hardware_status": "unmeasured",
   "cad_bom_totals": {
-    "part_count": 63,
+    "part_count": 62,
     "fabricated_part_count": 4,
     "printable_part_count": 5,
     "cots_modeled_part_count": 4,
-    "soft_consumable_part_count": 50,
-    "total_estimated_mass_kg": 92.0,
-    "profile_estimated_mass_kg": 92.0,
-    "mass_delta_kg": 0.0
+    "soft_consumable_part_count": 49,
+    "total_estimated_mass_kg": 116.292,
+    "profile_estimated_mass_kg": 116.3,
+    "mass_delta_kg": -0.008
   },
   "groups": {
     "fabricated_structural": {
       "part_count": 4,
-      "est_mass_kg": 50.88,
+      "est_mass_kg": 66.47,
       "parts": [
         {
           "name": "acoustic_walkthrough_pod_shell",
           "scad_part": "frame",
-          "material": "hdpe_aluminum_sandwich",
+          "material": "aluminum_5052",
           "qty": 1,
-          "unit_mass_kg": 23.78,
-          "est_mass_kg": 23.78,
+          "unit_mass_kg": 39.37,
+          "est_mass_kg": 39.37,
           "moving": false,
           "cad_modeled": true,
-          "description": "Semi-enclosed acoustic walk-through booth shell with 940 mm clear headroom and open +X entry portal"
+          "description": "Semi-enclosed acoustic walk-through booth shell with 940 mm clear headroom and open +X entry portal: two 6 mm side frames (32.25 kg) with a 3 mm aluminum-composite roof and rear wall"
         },
         {
           "name": "heavy_gravity_base_and_basin",
@@ -167,30 +167,41 @@
       ]
     },
     "soft_contact_and_consumables": {
-      "part_count": 50,
-      "est_mass_kg": 16.52,
+      "part_count": 49,
+      "est_mass_kg": 25.222,
       "parts": [
         {
           "name": "booth_elastomer_walking_slats",
           "scad_part": "belt",
           "material": "tpe_over_birch_slats",
-          "qty": 44,
-          "unit_mass_kg": 0.18,
-          "est_mass_kg": 7.92,
+          "qty": 43,
+          "unit_mass_kg": 0.234,
+          "est_mass_kg": 10.062,
           "moving": true,
           "cad_modeled": true,
-          "description": "44 continuous-loop quiet rubberized birch walking slats with <= 3.5 mm spacing"
+          "description": "Quiet rubberized birch walking slats with <= 3.5 mm spacing. 43 close the loop"
         },
         {
-          "name": "panoramic_windows_and_760mm_splash",
+          "name": "panoramic_side_windows",
           "scad_part": "safety_guard",
           "material": "polycarbonate_6mm",
-          "qty": 4,
-          "unit_mass_kg": 1.25,
-          "est_mass_kg": 5.0,
+          "qty": 2,
+          "unit_mass_kg": 3.38,
+          "est_mass_kg": 6.76,
           "moving": false,
           "cad_modeled": true,
-          "description": "Clear side viewing panes and 760 mm washable interior splash liners"
+          "description": "Clear 810 x 580 mm side viewing panes"
+        },
+        {
+          "name": "interior_760mm_splash_liners",
+          "scad_part": "safety_guard",
+          "material": "polycarbonate_6mm",
+          "qty": 2,
+          "unit_mass_kg": 2.4,
+          "est_mass_kg": 4.8,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Washable 440 x 760 mm interior splash liners"
         },
         {
           "name": "dual_stage_hepa_2p5kg_carbon_bank",
@@ -457,9 +468,9 @@
   ],
   "assembly_sequence": [
     "1. Level weighted base plinth on 4 lockable casters and mount the sloped washdown basin, rotary trapdoor, waste drawer, and wash bar.",
-    "2. Install slat-mill rollers, POM-C anti-pinch side tracks, and 44 continuous-loop quiet elastomer slats flush with the rear relief grate.",
+    "2. Install slat-mill rollers, POM-C anti-pinch side tracks, and 43 continuous-loop quiet elastomer slats flush with the rear relief grate.",
     "3. Bolt the semi-enclosed acoustic arch shell over the base, sealing panoramic side windows and 760 mm interior splash liners.",
     "4. Seat the rooftop HEPA + 2.5 kg carbon turret housing, 80 CFM impeller, fail-open exhaust louver, and isolated 24 V STO controller."
   ],
-  "serviceability_notes": "Retains Tier B Conditional Home status honestly due to 92.0 kg total mass (> 80 kg) and 1.15 kg overhead impeller/louver mass (> 0.75 kg). Top filter turret lifts open without tools."
+  "serviceability_notes": "Retains Tier B Conditional Home status honestly due to 116.3 kg total mass (> 80 kg) and 1.15 kg overhead impeller/louver mass (> 0.75 kg). Top filter turret lifts open without tools."
 }

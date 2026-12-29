@@ -584,6 +584,29 @@ def _max_component_seam_gap(segs: list[Seg2]) -> float:
     return round(max_edge, 3)
 
 
+def _covered(comp: list[Seg2], hood: list[Seg2], end: str) -> bool:
+    """True if the hood passes above and outboard of every point of comp, so nothing outside can reach it."""
+    outward = -1.0 if end == "rear" else 1.0
+
+    def _hit(px: float, pz: float) -> bool:
+        above = outside = False
+        for (x0, z0), (x1, z1) in hood:
+            if min(x0, x1) <= px <= max(x0, x1) and x0 != x1:
+                above |= z0 + (px - x0) * (z1 - z0) / (x1 - x0) > pz
+            if min(z0, z1) <= pz <= max(z0, z1) and z0 != z1:
+                outside |= (x0 + (pz - z0) * (x1 - x0) / (z1 - z0) - px) * outward > 0.0
+        return above and outside
+
+    return all(_hit(*point) for seg in comp for point in seg)
+
+
+def _max_open_seam(segs: list[Seg2], end: str) -> float:
+    """Widest seam between hood parts, ignoring parts that another part covers, such as a shaft inside a rolled hood."""
+    comps = _seg_components(segs)
+    exposed = [c for c in comps if not any(_covered(c, hood, end) for hood in comps if hood is not c)]
+    return _max_component_seam_gap([seg for comp in exposed for seg in comp])
+
+
 def _outer_skirt_bounds(
     segs: list[Seg2],
     roller_x: tuple[float, float],
@@ -717,8 +740,13 @@ def _select_nearest_obstacle_segs(
             kept.extend(comp)
         return kept or segs
 
+    def _whole_hoods(segs: list[Seg2], outer_reach: float) -> list[Seg2]:
+        """Keep a deck-mounted hood in one piece, even where it reaches past the capture band."""
+        near = {id(seg) for seg in _filter(segs, outer_reach)}
+        return [seg for comp in _seg_components(segs) if any(id(s) in near for s in comp) for seg in comp]
+
     f_local = _prune_behind_closed_skirt(_filter(frame_segs, 42.0))
-    b_local = _prune_behind_closed_skirt(_filter(belt_guard_segs, 42.0))
+    b_local = _prune_behind_closed_skirt(_whole_hoods(belt_guard_segs, 42.0))
     if not f_local and not b_local:
         f_local = _prune_behind_closed_skirt(_filter(frame_segs, 95.0))
         b_local = _prune_behind_closed_skirt(_filter(belt_guard_segs, 95.0))
@@ -834,7 +862,7 @@ def roller_apron_report(
             slat_gap = top_open_2d if horiz_gap <= 0.05 else max(horiz_gap, top_open_2d)
 
             outer_end_closed, _ = _outer_skirt_bounds(obs_segs, roller_x, roller_z, end)
-            seam_gap = _max_component_seam_gap(obs_segs)
+            seam_gap = _max_open_seam(obs_segs, end)
 
             admits = (
                 (slat_gap >= probe_d)

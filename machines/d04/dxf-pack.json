@@ -85,7 +85,7 @@
       "title": "Birch Walking Slat Core",
       "material": "baltic_birch_12mm_sealed",
       "thickness_mm": 12.0,
-      "qty": 44,
+      "qty": 43,
       "dxf_path": "fabrication/d04/d04_tpe_birch_slat_core.dxf",
       "nominal_width_mm": 580.0,
       "nominal_height_mm": 38.5,
@@ -94,7 +94,7 @@
       "expected_loop_count": 5,
       "closed_loop_count": 5,
       "entity_count": 124,
-      "description": "12 mm sealed Baltic birch walking slat core (full 44-slat continuous track loop; 3.5 mm nominal gap on 42 mm pitch)"
+      "description": "12 mm sealed Baltic birch walking slat core (full 43-slat continuous track loop; 3.5 mm nominal gap on 42 mm pitch)"
     },
     {
       "plate_id": "d04_interior_splash_liner",

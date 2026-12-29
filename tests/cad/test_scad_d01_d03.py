@@ -2,22 +2,28 @@
 
 from __future__ import annotations
 
+import math
 import tempfile
 import unittest
+from collections import defaultdict
 from pathlib import Path
 
+from dog_machines import fold_deck
 from dog_machines.cradle_fit import belt_preview
 from dog_machines.guard_check import guard_report
 from dog_machines.ledger import loads_strict_json
 from dog_machines.scad_pipeline import (
+    MACHINE_PART_PIVOTS_MM,
     REQUIRED_PART_NAMES,
     compile_machine_scad,
     export_scad_part_stl,
 )
 from dog_machines.slot_depth import slot_depth_report
+from dog_machines.stl_to_glb import parse_binary_stl
 from dog_machines.zone_fit import (
     _part_tris,
     _point_in_slice,
+    _seg_to_seg_dist,
     _slice_tris_y,
     fixture_fits_report,
     relief_grate_report,
@@ -36,6 +42,46 @@ def _aabb_overlap_mm(b1: dict[str, list[float]], b2: dict[str, list[float]]) -> 
     if all(ov > 0.5 for ov in overlaps):
         return min(overlaps)
     return 0.0
+
+
+def _turned(segs, deg):
+    """Slice segments of D03's deck, turned about its hinge."""
+    (hx, hz), c, s = fold_deck.HINGE_MM, math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    return [tuple((hx + (x - hx) * c - (z - hz) * s, hz + (x - hx) * s + (z - hz) * c) for x, z in seg) for seg in segs]
+
+
+def _segs_cross(sa, sb) -> bool:
+    (ax, az), (bx, bz) = sa
+    (cx, cz), (dx, dz) = sb
+    d1 = (bx - ax) * (cz - az) - (bz - az) * (cx - ax)
+    d2 = (bx - ax) * (dz - az) - (bz - az) * (dx - ax)
+    d3 = (dx - cx) * (az - cz) - (dz - cz) * (ax - cx)
+    d4 = (dx - cx) * (bz - cz) - (dz - cz) * (bx - cx)
+    return d1 * d2 < -1e-6 and d3 * d4 < -1e-6
+
+
+def _inside(x, z, segs) -> bool:
+    """Even-odd test to the left and to the right, so a ray through a corner cannot fool it."""
+    return _point_in_slice(x, z, segs) and _point_in_slice(-x, z, [((-a, b), (-c, d)) for (a, b), (c, d) in segs])
+
+
+def _welded(tris, start, goal) -> bool:
+    """True if one connected surface holds both a start vertex and a goal vertex."""
+    links, found, goals = defaultdict(set), set(), set()
+    for tri in tris:
+        keys = [tuple(round(v * 10) for v in p) for p in tri]
+        for key, p in zip(keys, tri):
+            links[key].update(keys)
+            if start(p):
+                found.add(key)
+            if goal(p):
+                goals.add(key)
+    queue = list(found)
+    while queue and not found & goals:
+        fresh = links[queue.pop()] - found
+        found |= fresh
+        queue.extend(fresh)
+    return bool(found & goals)
 
 
 class TestOpenScadD01ToD03(unittest.TestCase):
@@ -206,231 +252,76 @@ class TestOpenScadD01ToD03(unittest.TestCase):
                                         f"D02 frame rail crossbar pierces d02_belt side rail: tri X=[{tx0:.1f},{tx1:.1f}] Y=[{ty0:.1f},{ty1:.1f}] Z=[{tz0:.1f},{tz1:.1f}]"
                                     )
 
-                    # D03 potty_gate and hinged belt must clear the rear wall cabinet & wash_bar,
-                    # and d03_belt must carry the hinged 726 mm fold rails & front legs (X=-86..+640, Z>=0)
-                    # with exact 2D/3D hinge-bore parity (28 mm from rail rear edge -> X=-58, Z=152),
-                    # zero swept-angle (0..88 deg) collision with wash_bar or retracted safety_guard,
-                    # and zero stationary frame/strut penetration through safety_guard panels.
+                    # D03's hinged deck stays ahead of the potty gate and carries its 726 mm rails and front legs
                     if mid == "d03":
-                        import math
-                        from dog_machines.scad_pipeline import MACHINE_PART_PIVOTS_MM
-                        from dog_machines.stl_to_glb import parse_binary_stl
-
                         self.assertGreaterEqual(pb["potty_gate"]["min"][0], -360.0)
                         self.assertGreaterEqual(pb["belt"]["min"][0], pb["potty_gate"]["max"][0])
-                        self.assertAlmostEqual(pb["belt"]["min"][0], -86.0, delta=2.0)
+                        self.assertAlmostEqual(pb["belt"]["min"][0], fold_deck.HINGE_MM[0] - 37.8, delta=0.5)
                         self.assertAlmostEqual(pb["belt"]["max"][0], 640.0, delta=2.0)
                         self.assertAlmostEqual(pb["belt"]["min"][2], 0.0, delta=1.0)
-                        piv = MACHINE_PART_PIVOTS_MM["d03"]["belt"]
-                        self.assertEqual(piv, (-58.0, 0.0, 152.0))
 
-                        scad3 = REPO_ROOT / "cad" / "machines" / "d03_wallmount_foldaway.scad"
-                        belt_stl = out_dir / "d03_belt_sweep.stl"
-                        frame_stl = out_dir / "d03_frame_strut.stl"
-                        export_scad_part_stl(scad3, "belt", belt_stl)
-                        export_scad_part_stl(scad3, "frame", frame_stl)
-                        bmesh = parse_binary_stl(belt_stl)
-                        fmesh = parse_binary_stl(frame_stl)
+    def test_d03_deck_folds_without_touching_anything_fixed(self) -> None:
+        """Turn slices of the deck from 0 to 88 degrees past slices of the fixed parts, across the whole width."""
+        hx, hz = fold_deck.HINGE_MM
+        self.assertEqual(MACHINE_PART_PIVOTS_MM["d03"]["belt"], (hx, 0.0, hz))
+        scad = REPO_ROOT / "cad" / "machines" / "d03_wallmount_foldaway.scad"
+        tris = {}
+        with tempfile.TemporaryDirectory() as tmp:
+            for part in ("belt", "frame", "wash_bar", "safety_guard"):
+                stl = Path(tmp) / f"{part}.stl"
+                export_scad_part_stl(scad, part, stl)
+                tris[part] = parse_binary_stl(stl).triangles
 
-                        def _segs_cross(sa, sb) -> bool:
-                            (ax, az), (bx, bz) = sa
-                            (cx, cz), (dx, dz) = sb
-                            d1 = (bx - ax) * (cz - az) - (bz - az) * (cx - ax)
-                            d2 = (bx - ax) * (dz - az) - (bz - az) * (dx - ax)
-                            d3 = (dx - cx) * (az - cz) - (dz - cz) * (ax - cx)
-                            d4 = (dx - cx) * (bz - cz) - (dz - cz) * (bx - cx)
-                            return (d1 * d2 < -1e-6) and (d3 * d4 < -1e-6)
+        # Nothing on the folding deck gets behind X = -104, so only fixed parts ahead of X = -135 matter.
+        for y in (0.0005, 250.0, 271.5, -271.5, 277.0, -277.0, 284.0, 302.0, -302.0, 322.0, 327.0, -327.0):
+            deck = _slice_tris_y(tris["belt"], y)
+            fixed = [
+                seg for part in ("frame", "wash_bar") for seg in _slice_tris_y(tris[part], y)
+                if max(seg[0][0], seg[1][0]) > -135.0
+            ]
+            self.assertTrue(deck and fixed, f"nothing to compare at Y = {y}")
+            for deg in range(0, 89, 2):
+                turned = _turned(deck, deg)
+                near = [seg for seg in turned if min(seg[0][0], seg[1][0]) < -30.0]
+                with self.subTest(y=y, deg=deg):
+                    self.assertFalse(any(_segs_cross(a, b) for a in near for b in fixed))
+                    self.assertFalse(any(_inside(*seg[0], fixed) for seg in near))
+                    self.assertFalse(any(_inside(*seg[0], turned) for seg in fixed))
 
-                        # Wave 20: verify D03 stationary rear cowl mounting tabs & folding hood inboard cheek plates + pivot bosses
-                        # on BOTH +Y and -Y sides, zero hood protrusion into |Y| > 280 above Z = 188, and welded connectivity to rails.
-                        for sign_lbl, pred in (("+Y", lambda y: y > 0.0), ("-Y", lambda y: y < 0.0)):
-                            cowl_tabs = [
-                                t for t in fmesh.triangles
-                                if all(-116.5 <= p[0] <= -113.0 and 268.5 <= abs(p[1]) <= 285.5 and pred(p[1]) and 115.5 <= p[2] <= 188.5 for p in t)
-                            ]
-                            self.assertGreater(len(cowl_tabs), 0, f"D03 stationary rear cowl missing {sign_lbl} mounting tab")
-                            hood_cheeks = [
-                                t for t in bmesh.triangles
-                                if all(-86.5 <= p[0] <= -31.5 and 273.5 <= abs(p[1]) <= 280.5 and pred(p[1]) and 143.5 <= p[2] <= 200.0 for p in t)
-                            ]
-                            self.assertGreater(len(hood_cheeks), 0, f"D03 folding rear top hood missing {sign_lbl} inboard cheek plate")
-                            pivot_bosses = [
-                                t for t in bmesh.triangles
-                                if all(-66.5 <= p[0] <= -41.5 and 272.0 <= abs(p[1]) <= 288.5 and pred(p[1]) and 143.5 <= p[2] <= 160.5 for p in t)
-                            ]
-                            self.assertGreater(len(pivot_bosses), 0, f"D03 folding rear top hood missing {sign_lbl} pivot anchor boss")
+        # The hood's nose keeps one narrow gap to the fixed cowl, too small for a claw, at every angle.
+        nose = _slice_tris_y(tris["belt"], 0.0005)
+        cowl = [seg for seg in _slice_tris_y(tris["frame"], 0.0005) if min(seg[0][0], seg[1][0]) > -120.0]
+        for deg in (0, 22, 44, 66, 88):
+            gap = min(_seg_to_seg_dist(a, b) for a in _turned(nose, deg) for b in cowl)
+            self.assertTrue(2.0 <= gap <= 3.0, f"{gap:.2f} mm between hood and cowl at {deg} deg")
 
-                        # Ensure no hood/cheek structure protrudes outboard into stationary rail/leg plane |Y| > 280 above Z = 188
-                        outboard_hood_tris = [
-                            t for t in bmesh.triangles
-                            if any(abs(p[1]) > 280.1 and p[2] > 188.5 and p[0] < 0.0 for p in t)
-                        ]
-                        self.assertEqual(len(outboard_hood_tris), 0, "D03 folding rear hood must stay inboard of |Y|=280 above Z=188")
+        # Folded, the deck also clears X = -350..-128, where the 3D viewer slides the splash wings. The cut wings come off instead.
+        for seg in _turned(_slice_tris_y(tris["belt"], 302.0), 88):
+            self.assertGreater(min(seg[0][0], seg[1][0]), -128.0)
+        # The fixed parts, with the spring brackets, stay out of the wings' panels.
+        for tri in tris["frame"]:
+            for x, y, z in tri:
+                self.assertFalse(x > -348.0 and 297.0 <= abs(y) <= 307.0 and 196.0 <= z <= 685.0, (x, y, z))
 
-                        # Verify single-body topological connectivity: cowl -> stationary frame rails, and folding hood -> hinged deck rails
-                        def _part_connected(tris, seed_pred, target_pred) -> bool:
-                            from collections import defaultdict
-                            adj = defaultdict(set)
-                            seeds = set()
-                            targets = set()
-                            for tri in tris:
-                                ks = [(round(v[0] * 10), round(v[1] * 10), round(v[2] * 10)) for v in tri]
-                                for k, v in zip(ks, tri):
-                                    if seed_pred(v):
-                                        seeds.add(k)
-                                    if target_pred(v):
-                                        targets.add(k)
-                                adj[ks[0]].update((ks[1], ks[2]))
-                                adj[ks[1]].update((ks[0], ks[2]))
-                                adj[ks[2]].update((ks[0], ks[1]))
-                            if not seeds or not targets:
-                                return False
-                            seen = set(seeds)
-                            stack = list(seeds)
-                            while stack:
-                                cur = stack.pop()
-                                if cur in targets:
-                                    return True
-                                for nb in adj[cur]:
-                                    if nb not in seen:
-                                        seen.add(nb)
-                                        stack.append(nb)
-                            return False
+        # On both sides the hinge shaft runs through a hole in a fixed bracket that is part of the frame.
+        for y in (327.0, -327.0):
+            hole = [math.hypot(p[0] - hx, p[1] - hz) for seg in _slice_tris_y(tris["frame"], y) for p in seg]
+            shaft = [math.hypot(p[0] - hx, p[1] - hz) for seg in _slice_tris_y(tris["belt"], y) for p in seg]
+            self.assertAlmostEqual(max(r for r in shaft if r < 10.0), 6.0, delta=0.05)
+            self.assertTrue(6.05 < min(hole) < 6.3, f"the shaft hole's radius is {min(hole):.2f} mm")
+        for sign in (1.0, -1.0):
+            self.assertTrue(_welded(tris["frame"], lambda v: v[1] * sign > 325.0 and math.hypot(v[0] - hx, v[2] - hz) < 21.0,
+                                    lambda v: v[1] * sign < 281.0 and v[0] < -300.0), "hinge bracket is loose")
+            self.assertTrue(_welded(tris["frame"], lambda v: abs(v[1]) < 272.5 and -116.5 < v[0] < -98.0 and v[2] > 189.0,
+                                    lambda v: v[1] * sign > 290.0 and v[0] < -300.0), "cowl is loose")
+            self.assertTrue(_welded(tris["belt"], lambda v: abs(v[1]) < 281.0 and 7.0 < v[0] < 27.0 and v[2] > 195.0,
+                                    lambda v: v[1] * sign > 290.0 and v[0] > 600.0), "rear hood is loose")
 
-                        self.assertTrue(
-                            _part_connected(
-                                fmesh.triangles,
-                                lambda v: -116.5 <= v[0] <= -94.0 and abs(v[1]) <= 272.0 and v[2] >= 200.0,
-                                lambda v: -361.0 <= v[0] <= -87.0 and abs(v[1]) >= 290.0 and 115.0 <= v[2] <= 189.0,
-                            ),
-                            "D03 stationary rear cowl must be solidly connected to stationary rear rails",
-                        )
-                        self.assertTrue(
-                            _part_connected(
-                                bmesh.triangles,
-                                lambda v: -86.5 <= v[0] <= -32.0 and abs(v[1]) <= 274.0 and v[2] >= 195.0,
-                                lambda v: -87.0 <= v[0] <= 641.0 and abs(v[1]) >= 290.0 and 115.0 <= v[2] <= 189.0,
-                            ),
-                            "D03 folding rear top hood must be solidly connected to hinged fold-deck side rails",
-                        )
-
-                        wb = pb["wash_bar"]
-                        # Retracted safety_guard (scale_x=0.30 around X=-350 -> X in [-350, -128])
-                        sg_retracted_max_x = -350.0 + (pb["safety_guard"]["max"][0] - (-350.0)) * 0.30
-                        for deg in (15, 30, 45, 60, 75, 88):
-                            rad = math.radians(deg)
-                            c, s = math.cos(rad), math.sin(rad)
-                            for tri in bmesh.triangles:
-                                for (vx, vy, vz) in tri:
-                                    dx, dz = vx - piv[0], vz - piv[2]
-                                    rx = piv[0] + dx * c - dz * s
-                                    rz = piv[2] + dx * s + dz * c
-                                    if (
-                                        wb["min"][0] <= rx <= wb["max"][0]
-                                        and wb["min"][1] <= vy <= wb["max"][1]
-                                        and wb["min"][2] <= rz <= wb["max"][2]
-                                    ):
-                                        self.fail(
-                                            f"D03 folded belt at {deg} deg clips wash_bar at ({rx:.1f}, {vy:.1f}, {rz:.1f})"
-                                        )
-                                    if deg == 88 and (
-                                        -350.0 <= rx <= sg_retracted_max_x
-                                        and 292.0 <= abs(vy) <= 312.0
-                                        and 190.0 <= rz <= 690.0
-                                    ):
-                                        self.fail(
-                                            f"D03 folded belt at 88 deg clips retracted safety_guard at ({rx:.1f}, {vy:.1f}, {rz:.1f})"
-                                        )
-
-                        # Wave 20: Exact 2D rotated cross-section sweep against ALL stationary rear cowl/rail/leg geometry
-                        # across 0..88 deg (2 deg steps) at centerline, upper cowl edge, and inboard cheek plate planes
-                        for y_pl in (0.0005, 270.0, 277.0):
-                            all_stat_segs = _slice_tris_y(fmesh.triangles, y_pl)
-                            all_belt_segs = _slice_tris_y(bmesh.triangles, y_pl)
-                            stat_segs = [
-                                seg for seg in all_stat_segs
-                                if min(seg[0][1], seg[1][1]) >= 24.0
-                            ]
-                            self.assertTrue(stat_segs, f"D03 missing stationary rear cross-section at Y={y_pl}")
-                            self.assertTrue(all_belt_segs, f"D03 missing rear belt cross-section at Y={y_pl}")
-                            for deg in range(0, 89, 2):
-                                rad = math.radians(deg)
-                                c, s = math.cos(rad), math.sin(rad)
-                                all_rot_segs = [
-                                    (
-                                        (piv[0] + (ax - piv[0]) * c - (az - piv[2]) * s, piv[2] + (ax - piv[0]) * s + (az - piv[2]) * c),
-                                        (piv[0] + (bx - piv[0]) * c - (bz - piv[2]) * s, piv[2] + (bx - piv[0]) * s + (bz - piv[2]) * c),
-                                    )
-                                    for (ax, az), (bx, bz) in all_belt_segs
-                                ]
-                                rear_rot_segs = [
-                                    rseg for rseg in all_rot_segs
-                                    if min(rseg[0][0], rseg[1][0]) <= -60.0
-                                ]
-                                for rseg in rear_rot_segs:
-                                    for cseg in stat_segs:
-                                        if _segs_cross(rseg, cseg):
-                                            self.fail(
-                                                f"D03 rotated belt segment crosses stationary frame at deg={deg}, Y={y_pl}: {rseg} vs {cseg}"
-                                            )
-                                    if _point_in_slice(rseg[0][0], rseg[0][1], all_stat_segs) or _point_in_slice(rseg[1][0], rseg[1][1], all_stat_segs):
-                                        self.fail(
-                                            f"D03 rotated belt vertex inside stationary frame at deg={deg}, Y={y_pl}: {rseg}"
-                                        )
-                                for cseg in stat_segs:
-                                    if _point_in_slice(cseg[0][0], cseg[0][1], all_rot_segs):
-                                        self.fail(
-                                            f"D03 stationary frame vertex inside rotated belt at deg={deg}, Y={y_pl}: {cseg[0]}"
-                                        )
-
-                        # Also sweep the REAL compiled STL slice of the proud pivot anchor boss (at Y = +/-273.0,
-                        # where the boss is the sole belt body below Z = 190) against ALL stationary rail/leg/tab
-                        # geometry at Y = +/-284.0 across 0..88 deg (no hardcoded rectangle, no X <= -86 blind spot).
-                        for sign in (1.0, -1.0):
-                            all_stat_rail_segs = _slice_tris_y(fmesh.triangles, sign * 284.0)
-                            stat_rail_segs = [
-                                seg for seg in all_stat_rail_segs
-                                if min(seg[0][1], seg[1][1]) >= 24.0
-                            ]
-                            self.assertTrue(stat_rail_segs, f"D03 missing stationary rail/leg cross-section at Y={sign * 284.0}")
-                            boss_segs = [
-                                seg for seg in _slice_tris_y(bmesh.triangles, sign * 273.0)
-                                if max(seg[0][0], seg[1][0]) < 0.0 and max(seg[0][1], seg[1][1]) < 190.0
-                            ]
-                            self.assertTrue(boss_segs, f"D03 missing compiled pivot anchor boss cross-section at Y={sign * 273.0}")
-                            for deg in range(0, 89, 2):
-                                rad = math.radians(deg)
-                                c, s = math.cos(rad), math.sin(rad)
-                                rot_boss = [
-                                    (
-                                        (piv[0] + (ax - piv[0]) * c - (az - piv[2]) * s, piv[2] + (ax - piv[0]) * s + (az - piv[2]) * c),
-                                        (piv[0] + (bx - piv[0]) * c - (bz - piv[2]) * s, piv[2] + (bx - piv[0]) * s + (bz - piv[2]) * c),
-                                    )
-                                    for (ax, az), (bx, bz) in boss_segs
-                                ]
-                                for rseg in rot_boss:
-                                    for cseg in stat_rail_segs:
-                                        if _segs_cross(rseg, cseg):
-                                            self.fail(
-                                                f"D03 pivot anchor boss crosses stationary rail/leg at deg={deg}, Y={sign * 284.0}: {rseg} vs {cseg}"
-                                            )
-                                    if _point_in_slice(rseg[0][0], rseg[0][1], all_stat_rail_segs) or _point_in_slice(rseg[1][0], rseg[1][1], all_stat_rail_segs):
-                                        self.fail(
-                                            f"D03 pivot anchor boss inside stationary rail/leg at deg={deg}, Y={sign * 284.0}: {rseg}"
-                                        )
-                                for cseg in stat_rail_segs:
-                                    if _point_in_slice(cseg[0][0], cseg[0][1], rot_boss):
-                                        self.fail(
-                                            f"D03 stationary rail/leg inside pivot anchor boss at deg={deg}, Y={sign * 284.0}: {cseg[0]}"
-                                        )
-
-                        # Frame/struts must NOT pierce the polycarbonate splash wing panels (X>-348, |Y| in [297,307], Z in [196,685])
-                        for tri in fmesh.triangles:
-                            for (vx, vy, vz) in tri:
-                                if vx > -348.0 and 297.0 <= abs(vy) <= 307.0 and 196.0 <= vz <= 685.0:
-                                    self.fail(
-                                        f"D03 frame/strut vertex pierces splash wing at ({vx:.1f}, {vy:.1f}, {vz:.1f})"
-                                    )
+        # The spring pins sit where the lift is worked out.
+        for part, (px, pz) in (("frame", fold_deck.CABINET_PIN_MM), ("belt", fold_deck.DECK_PIN_MM)):
+            for sign in (1.0, -1.0):
+                xs, zs = zip(*(p for seg in _slice_tris_y(tris[part], sign * 326.0) for p in seg if math.dist(p, (px, pz)) < 95.0))
+                self.assertTrue(min(xs) < px < max(xs) and min(zs) < pz < max(zs), f"no {part} pin at {px}, {pz}")
 
     def test_invalid_part_name_fails_closed(self) -> None:
         scad_path = REPO_ROOT / "cad" / "machines" / "d01_rear_dock_mill.scad"

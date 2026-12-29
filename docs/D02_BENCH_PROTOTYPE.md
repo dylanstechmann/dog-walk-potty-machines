@@ -8,9 +8,9 @@ Generated from [`machines/d02/bench-prototype-pack.json`](../machines/d02/bench-
 
 ## 1. Architecture & Reconciled Summary
 
-- **Track Role:** Track 1 Automated Home Flagship (Tier A)
-- **Reconciled Mass & Envelope:** **`72.0 kg`** (`0.00 kg` overhead moving mass), deployed footprint `1380 × 720 × 920 mm`
-- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d02/sub-bom.json) (`48` CAD parts), [`dxf-pack.json`](../machines/d02/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d02/safety-wiring.json) (`10` FMEAs, `6` CTPs), [`d02_cut_and_fastener_schedule.csv`](../fabrication/d02/d02_cut_and_fastener_schedule.csv)
+- **Track Role:** Track 1 Automated Home Flagship (Tier B)
+- **Reconciled Mass & Envelope:** **`95.2 kg`** (`0.00 kg` overhead moving mass), deployed footprint `1380 × 720 × 920 mm`
+- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d02/sub-bom.json) (`82` CAD parts), [`dxf-pack.json`](../machines/d02/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d02/safety-wiring.json) (`10` FMEAs, `6` CTPs), [`d02_cut_and_fastener_schedule.csv`](../fabrication/d02/d02_cut_and_fastener_schedule.csv)
 
 ## 2. Critical 1D Tolerance Stack-Up Analysis (Worst-Case & 3-Sigma RSS)
 
@@ -37,13 +37,13 @@ Governing canine envelope: **`45.0 kg`** max dog (`441.3 N` static, **`882.6 N`*
 ### 3b. Drum Shaft, ISO 281 Bearing Life & Tip Stability
 
 - **Drum Shaft (`304 stainless steel`, `Ø20.0 mm`, `55.0 mm` overhang):** per-bearing radial load `380.6 N`, peak bending stress `26.66 MPa` (**`8.07x`** yield SF).
-- **Drum Bearings (`6204-2RS waterproof stainless`, $C = 12800\text{ N}$):** on `Ø100 mm` drum at `343.8 RPM` with `1.5×` canine trot shock factor (`P = 571.0 N`), analytical ISO 281 life **$L_{10h} = 546,204\text{ hr}$** (`hardware_status: unmeasured`; washdown sealing/corrosion dominates service intervals).
-- **Lateral Tip Stability (`CTP-06`):** `636 mm` foot stance gives `364.9 N·m` restoring moment and **`434.4 N`** freestanding tip threshold at `840 mm` shoulder height (**`3.28x`** vs `132.4 N` lateral dog lean; anchoring: `antislip_leveling_feet_and_rear_wall_antitip_brackets`).
+- **Drum Bearings (`6204-2RS waterproof stainless`, $C = 12800\text{ N}$):** on `Ø72 mm` drum at `477.5 RPM` with `1.5×` canine trot shock factor (`P = 571.0 N`), analytical ISO 281 life **$L_{10h} = 393,267\text{ hr}$** (`hardware_status: unmeasured`; washdown sealing/corrosion dominates service intervals).
+- **Lateral Tip Stability (`CTP-06`):** `636 mm` foot stance gives `437.2 N·m` restoring moment and **`520.5 N`** freestanding tip threshold at `840 mm` shoulder height (**`3.93x`** vs `132.4 N` lateral dog lean; anchoring: `antislip_leveling_feet_and_rear_wall_antitip_brackets`).
 
 ## 4. Drive, Safety Cutoff / Thermal & Odor Containment Screening
 
-- **24 V SELV Drive, Power Budget & Hardware STO Stopping Budget:** Walk (203.2 W) and unoccupied wash/rinse (255.0 W: 45 W index + 30 W brake release + 28 W blower + 140 W rinse heater + 12 W solenoid) are mutually exclusive, because the walk key that enables KWALK1 opens KSAFE1. This keeps peak load <= 288 W (89% of 24 V 12 A IEC Class II SELV PSU). At `0.45 m/s` wash-index speed, `25 ms` `KSAFE1` drop + `31 ms` brake grip + `8.0 N·m` spring brake yields **`35.5 mm`** analytical stopping distance (`307.2 mm` smooth `~0.8g` decel from `1.8 m/s` max trot); series mechanical thermal fuse at **`40 °C`**.
-- **Slowest Brake Allowed:** The wash stop stays inside its `50.0 mm` limit if `SPR_BRK` grips within `63 ms`. The trot stop has no limit of its own. `CTP-03` holds it to the `307.2 mm` estimate above.
+- **24 V SELV Drive, Power Budget & Hardware STO Stopping Budget:** Walk (203.2 W) and unoccupied wash/rinse (255.0 W: 45 W index + 30 W brake release + 28 W blower + 140 W rinse heater + 12 W solenoid) are mutually exclusive, because the walk key that enables KWALK1 opens KSAFE1. This keeps peak load <= 288 W (89% of 24 V 12 A IEC Class II SELV PSU). At `0.45 m/s` wash-index speed, `25 ms` `KSAFE1` drop + `31 ms` brake grip + `8.0 N·m` spring brake yields **`37.1 mm`** analytical stopping distance (`307.2 mm` smooth `~0.8g` decel from `1.8 m/s` max trot); series mechanical thermal fuse at **`40 °C`**.
+- **Slowest Brake Allowed:** The wash stop stays inside its `50.0 mm` limit if `SPR_BRK` grips within `59 ms`. The trot stop has no limit of its own. `CTP-03` holds it to the `307.2 mm` estimate above.
 - **Power Supply Architecture Screening:**
   - **`unisolated_120v_mains_direct_actuators` (`REJECTED`):** Direct 120 V AC motor/heater wiring near wet canine washdown sump introduces lethal shock risk if a splash seal degrades.
   - **`gfci_plus_iec_class2_24v_12a_selv_psu` (`RECOMMENDED`):** Upstream residential GFCI + 5 A fuse + IEC Class II double-insulated 24 V DC 12 A (288 W) SELV supply (UL 62368-1 ES1, with separate < 100 VA UL Class 2 / LPS 5 V logic rail) keeps all deck/sump wiring safely below 25 V DC.
@@ -53,7 +53,7 @@ Governing canine envelope: **`45.0 kg`** max dog (`441.3 N` static, **`882.6 N`*
 
 | Blower / Baffle / Carbon Option | Face Velocity (m/s) | EBCT (s) | Verdict | Rationale |
 |---|---:|---:|---|---|
-| `unbaffled_full_deck_55_cfm` | 0.133 | 0.138 | **`REJECTED`** | All 29 DXF slats expose 0.1954 m^2; unbaffled 55 CFM drops inward draw to 0.133 m/s (< 0.25 m/s capture minimum). Under-deck forward-zone suction baffle is mandatory. |
+| `unbaffled_full_deck_55_cfm` | 0.133 | 0.138 | **`REJECTED`** | The 29 slats on top of the deck expose 0.1954 m^2; unbaffled 55 CFM drops inward draw to 0.133 m/s (< 0.25 m/s capture minimum). Under-deck forward-zone suction baffle is mandatory. |
 | `15_cfm_axial_fan_low_static` | 0.127 | 0.507 | **`REJECTED`** | Even with a baffled relief zone, 15 CFM yields only 0.127 m/s face velocity (< 0.25 m/s) and axial fans stall against pelletized carbon static pressure. |
 | `5mm_carbon_foam_sheet_at_55_cfm` | 0.464 | 0.014 | **`REJECTED`** | Empty-bed contact time (0.014 s) is 7x below the 0.10 s VOC canister minimum, causing immediate ammonia/mercaptan breakthrough. |
 | `55_cfm_radial_blower_baffled_rear_zone_and_48mm_bed` | 0.464 | 0.138 | **`RECOMMENDED`** | Under-deck suction baffle focuses 55 CFM through 8 rear relief slats (0.0559 m^2) for 0.464 m/s inward capture draw (572 ACH sump) and 0.138 s EBCT across 1.8 kg pelletized carbon. |

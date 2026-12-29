@@ -5,7 +5,7 @@
   "machine_id": "d02",
   "code": "D02",
   "display_name": "D02 Under-Deck Washdown Belt (Home Flagship)",
-  "track_role": "Track 1 Automated Home Flagship (Tier A)",
+  "track_role": "Track 1 Automated Home Flagship (Tier B)",
   "markdown_doc_path": "docs/D02_BENCH_PROTOTYPE.md",
   "cut_fastener_csv_path": "fabrication/d02/d02_cut_and_fastener_schedule.csv",
   "status_boundary": {
@@ -18,14 +18,14 @@
   "hardware_status": "unmeasured",
   "bench_measurements": [],
   "reconciled_summary": {
-    "estimated_mass_kg": 72.0,
+    "estimated_mass_kg": 95.2,
     "overhead_moving_mass_kg": 0.0,
     "deployed_footprint_mm": [
       1380.0,
       720.0,
       920.0
     ],
-    "cad_part_count": 48,
+    "cad_part_count": 82,
     "dxf_plate_count": 6,
     "fmea_scenario_count": 10,
     "ctp_protocol_count": 6
@@ -337,19 +337,19 @@
       "shaft_bending_sf": 8.07,
       "bearing_callout": "6204-2RS waterproof stainless",
       "bearing_dynamic_rating_c_n": 12800.0,
-      "drum_pitch_diameter_mm": 100.0,
-      "drum_rpm_at_max_speed": 343.8,
+      "drum_pitch_diameter_mm": 72.0,
+      "drum_rpm_at_max_speed": 477.5,
       "bearing_equiv_load_n": 570.97,
-      "bearing_l10h_hours": 546203.9,
+      "bearing_l10h_hours": 393266.8,
       "hardware_status": "unmeasured"
     },
     "tip_stability": {
       "stance_width_mm": 636.0,
       "push_height_mm": 840.0,
-      "restoring_moment_nm": 364.87,
-      "freestanding_tip_threshold_n": 434.36,
+      "restoring_moment_nm": 437.22,
+      "freestanding_tip_threshold_n": 520.49,
       "design_lateral_lean_n": 132.39,
-      "lateral_tip_sf": 3.28,
+      "lateral_tip_sf": 3.93,
       "ctp06_static_proof_mass_kg": 67.5,
       "anchoring_method": "antislip_leveling_feet_and_rear_wall_antitip_brackets",
       "hardware_status": "unmeasured"
@@ -362,8 +362,8 @@
     "concurrent_peak_power_w": 255.0,
     "power_budget_note": "Walk (203.2 W) and unoccupied wash/rinse (255.0 W: 45 W index + 30 W brake release + 28 W blower + 140 W rinse heater + 12 W solenoid) are mutually exclusive, because the walk key that enables KWALK1 opens KSAFE1. This keeps peak load <= 288 W (89% of 24 V 12 A IEC Class II SELV PSU).",
     "sto_relay_drop_target_ms": 25.0,
-    "sto_stopping_distance_mm": 35.5,
-    "brake_grip_limit_ms": 63,
+    "sto_stopping_distance_mm": 37.1,
+    "brake_grip_limit_ms": 59,
     "sto_stopping_regime": "Unoccupied belt wash-index intrusion at 0.45 m/s (25 ms KSAFE1 drop + 31 ms brake grip + 8.0 N\u00b7m spring brake)",
     "sto_max_trot_stopping_distance_mm": 307.2,
     "sto_max_trot_regime": "Max trot speed 1.8 m/s with dog-safe ~0.8g controlled spring-brake deceleration",
@@ -404,7 +404,7 @@
         "face_velocity_mps": 0.133,
         "ebct_s": 0.138,
         "verdict": "REJECTED",
-        "rationale": "All 29 DXF slats expose 0.1954 m^2; unbaffled 55 CFM drops inward draw to 0.133 m/s (< 0.25 m/s capture minimum). Under-deck forward-zone suction baffle is mandatory."
+        "rationale": "The 29 slats on top of the deck expose 0.1954 m^2; unbaffled 55 CFM drops inward draw to 0.133 m/s (< 0.25 m/s capture minimum). Under-deck forward-zone suction baffle is mandatory."
       },
       {
         "option_id": "15_cfm_axial_fan_low_static",

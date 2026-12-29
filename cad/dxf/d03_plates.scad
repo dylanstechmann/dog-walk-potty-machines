@@ -45,14 +45,21 @@ module d03_fold_deck_side_rail() {
     // 726 x 72 mm, 6 mm 6061-T6 hinged fold-down slat-deck side rail (qty 2, 9 loops)
     // Spans 3D X = -86..+640 mm ahead of stationary potty dock; hinges on Ø12 mm shaft at rear
     difference() {
-        rounded_rect(726, 72, 8);
-        // Rear Ø12 mm hardened deck hinge pivot shaft bore (3D X = -86, Z = 152 mm)
+        intersection() {
+            rounded_rect(726, 72, 8);
+            // Rear end rounded to R36 about the hinge, so it turns past the fixed rails
+            union() {
+                translate([-335, 0]) circle(r = 36, $fn = 96);
+                translate([-335, -50]) square([800, 100]);
+            }
+        }
+        // Rear Ø12 mm hardened deck hinge pivot shaft bore (3D X = -58, Z = 152 mm)
         translate([-335, 0]) circle(d = 12);
-        // Twin Ø35 mm flanged bearing bores for compact slat-mill drum rollers (540 mm center spacing)
-        translate([-255, 6]) circle(d = 35);
-        translate([285, 6]) circle(d = 35);
-        // Hydraulic-damped gas-strut ball-stud mounting bore (M8)
-        translate([-195, 14]) circle(d = 8.4);
+        // Twin Ø35 mm flanged bearing bores for compact slat-mill drum rollers (3D X = 22 & 562, Z = 149, 540 mm apart)
+        translate([-255, -3]) circle(d = 35);
+        translate([285, -3]) circle(d = 35);
+        // M8 pin bore for the pull-type lift spring (3D X = 78, Z = 174)
+        translate([-199, 22]) circle(d = 8.4);
         // Twin structural lightweighting pockets
         translate([-75, -4]) rounded_rect(180, 32, 8);
         translate([125, -4]) rounded_rect(180, 32, 8);
@@ -93,14 +100,14 @@ module d03_carbon_tower_baffle() {
 }
 
 module d03_telescoping_splash_wing() {
-    // 740 x 500 mm, 6 mm clear polycarbonate telescoping side splash wing (qty 2, 7 loops)
+    // 740 x 500 mm, 6 mm clear polycarbonate side splash wing (qty 2, 7 loops)
     difference() {
         rounded_rect(740, 500, 14);
         // Bottom fold-deck curb mounting slots
         for (px = [-280, -95, 95, 280]) {
             translate([px, -228]) rounded_rect(22, 8, 3);
         }
-        // Rear cabinet telescoping latch pin bores
+        // Rear cabinet latch pin bores
         for (py = [-80, 140]) {
             translate([-345, py]) circle(d = 8.4);
         }

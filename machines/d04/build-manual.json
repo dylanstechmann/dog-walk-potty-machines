@@ -40,7 +40,7 @@
       "d04_hepa_carbon_filter_latch",
       "d04_open_portal_breakbeam_hood"
     ],
-    "cad_part_count": 63,
+    "cad_part_count": 62,
     "safety_net_count": 15
   },
   "electrical_wire_count": 38,
@@ -1025,17 +1025,17 @@
       "from_component": "LOUV1",
       "to_component": "LOUV1",
       "mechanism": "Rev C twin curved under-slat POM-C glide rails (Y=+/-96.65 mm, 193.3 mm clear span) + \u00d868 mm passive magnetic-braked drum rollers",
-      "preload_or_clearance": "<= 3.50 mm nominal / <= 3.95 mm WC inter-slat gap across 44 continuous slats; lifts 48 kg 2g slat bending SF from 0.74x to 3.72x",
+      "preload_or_clearance": "<= 3.50 mm nominal / <= 3.95 mm WC inter-slat gap across 43 continuous slats; lifts 48 kg 2g slat bending SF from 0.74x to 3.72x",
       "tolerance_ref": "TS-D04-01",
       "fastener_ref": "FJ-D04-02",
-      "verification_note": "Verify 4.0 mm paw-pinch no-go blade is rejected across all 44 slats and tie-bars clear belt shrouds at Y=+/-293..307 mm (CTP-02)."
+      "verification_note": "Verify 4.0 mm paw-pinch no-go blade is rejected across all 43 slats and tie-bars clear belt shrouds at Y=+/-293..307 mm (CTP-02)."
     },
     {
       "linkage_id": "LK-D04-04",
       "net_id": "NET-D04-PASS",
       "from_component": "LOUV1",
       "to_component": "LOUV1",
-      "mechanism": "Weighted 92 kg base plinth with 4x 100 kg lockable polyurethane swivel transport casters & washable acoustic arch shell",
+      "mechanism": "Weighted base plinth under the 116 kg booth, with 4x 100 kg lockable polyurethane swivel transport casters & washable acoustic arch shell",
       "preload_or_clearance": "10.0 mm nominal residential 760 mm doorway margin (W=750 mm, honest Tier B tight pass); 72.0 kg CTP-06 static proof load",
       "tolerance_ref": "TS-D04-06",
       "fastener_ref": "FJ-D04-01",
@@ -1135,7 +1135,7 @@
     {
       "stage_num": 2,
       "stage_id": "STG-D04-02",
-      "title": "6202-2RS \u00d868 mm Drum Rollers, Passive Mag Brake & 44 Walking Slats",
+      "title": "6202-2RS \u00d868 mm Drum Rollers, Passive Mag Brake & 43 Walking Slats",
       "dxf_plates": [
         "d04_tpe_birch_slat_core"
       ],
@@ -1180,7 +1180,7 @@
       "instructions": [
         "Slip-fit 6202-2RS sealed bearings into the unilateral H7 \u00d835 mm plinth bores (0.000..+0.036 mm WC fit, TS-D04-02) and secure retainers via FJ-D04-03 @ 9.0 N*m.",
         "Mount front/rear \u00d868 mm passive aluminum drum rollers with quiet bearing blocks and passive magnetic drag brake caliper (0 W belt drive).",
-        "Assemble all 44 marine-sealed birch core slats (d04_tpe_birch_slat_core.dxf + TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D04-01; LK-D04-03)."
+        "Assemble all 43 marine-sealed birch core slats (d04_tpe_birch_slat_core.dxf + TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D04-01; LK-D04-03)."
       ]
     },
     {

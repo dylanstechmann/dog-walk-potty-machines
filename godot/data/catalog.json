@@ -80,7 +80,7 @@
         960.0
       ],
       "deployed_area_m2": 1.064,
-      "estimated_mass_kg": 68.5,
+      "estimated_mass_kg": 72.8,
       "overhead_moving_mass_kg": 0.0,
       "estimated_noise_dba": 51.0,
       "electronics_required": true,
@@ -264,7 +264,7 @@
         "belt": {
           "part_name": "belt",
           "display_name": "Walking Deck / Slat-Belt Drive",
-          "sub_bom_mass_kg": 16.74,
+          "sub_bom_mass_kg": 19.092,
           "sub_bom_parts": [
             {
               "name": "slat_belt_edge_shroud_tracks",
@@ -284,7 +284,7 @@
               "name": "elastomer_traction_walking_slats",
               "material": "tpe_over_birch_slats",
               "qty": 42,
-              "est_mass_kg": 7.14,
+              "est_mass_kg": 9.492,
               "moving": true
             }
           ],
@@ -419,13 +419,13 @@
         "safety_guard": {
           "part_name": "safety_guard",
           "display_name": "Splash & Pinch Guard Panels",
-          "sub_bom_mass_kg": 3.9,
+          "sub_bom_mass_kg": 5.82,
           "sub_bom_parts": [
             {
               "name": "polycarbonate_rear_splash_shields",
               "material": "polycarbonate_6mm",
               "qty": 3,
-              "est_mass_kg": 3.9,
+              "est_mass_kg": 5.82,
               "moving": false
             }
           ],
@@ -553,7 +553,7 @@
               }
             ],
             "instructions": [
-              "Inspect both 6 mm 6061-T6 side chassis plates (d01_chassis_side_rail_plate.dxf) for 782.0 mm-spaced \u00d835 mm H7 drum bores and rear drawer cutout.",
+              "Inspect both 6 mm 6061-T6 side chassis plates (d01_chassis_side_rail_plate.dxf) for 772.0 mm-spaced \u00d835 mm H7 drum bores and rear drawer cutout.",
               "Bolt side rails to 3030 base extrusions, front ramp, and stationary tether arch via FJ-D01-01 (16x M6x16 @ 8.0 N*m) verifying overall width <= 700 mm (50 mm doorway margin, TS-D01-06).",
               "Fasten Rev C transverse tie-bars (X=-125, +545, Z=184 mm), front riser pedestals, twin curved POM-C glide rails (Y=+/-93.35 mm, 186.7 mm span), and 6x d01_slat_end_shroud_clip units via FJ-D01-02 @ 8.0 N*m."
             ]
@@ -829,9 +829,11 @@
       "short_name": "Under-Deck Washdown Belt",
       "summary": "Compact home flagship with zero overhead moving mass: a micro-perforated drainage slat-belt locks stationary during potty breaks, then (strictly after occupancy clears) indexes below deck past a stainless solid-waste scraper into a sealed bagger hopper, warm-water wash manifold, air-knife dryer, and continuous negative-pressure activated-carbon sump.",
       "model_res_path": "res://assets/models/d02.glb",
-      "home_fit_tier": "Tier A",
+      "home_fit_tier": "Tier B",
       "track": "track_1_automated_home",
-      "tier_flags": [],
+      "tier_flags": [
+        "mass_gt_80kg"
+      ],
       "doorway_pass": true,
       "doorway_min_mm": 720.0,
       "deployed_footprint_mm": [
@@ -840,7 +842,7 @@
         920.0
       ],
       "deployed_area_m2": 0.994,
-      "estimated_mass_kg": 72.0,
+      "estimated_mass_kg": 95.2,
       "overhead_moving_mass_kg": 0.0,
       "estimated_noise_dba": 53.0,
       "electronics_required": true,
@@ -978,7 +980,7 @@
         "frame": {
           "part_name": "frame",
           "display_name": "Structural Chassis & Frame",
-          "sub_bom_mass_kg": 31.8,
+          "sub_bom_mass_kg": 38.32,
           "sub_bom_parts": [
             {
               "name": "enclosed_lower_sump_chassis_frame",
@@ -991,7 +993,7 @@
               "name": "sloped_stainless_washdown_sump_pan",
               "material": "stainless_304",
               "qty": 1,
-              "est_mass_kg": 6.4,
+              "est_mass_kg": 12.92,
               "moving": false
             },
             {
@@ -1018,13 +1020,13 @@
         "belt": {
           "part_name": "belt",
           "display_name": "Walking Deck / Slat-Belt Drive",
-          "sub_bom_mass_kg": 19.5,
+          "sub_bom_mass_kg": 29.39,
           "sub_bom_parts": [
             {
               "name": "perforated_drainage_belt_slats",
               "material": "pom_c_acetal",
-              "qty": 29,
-              "est_mass_kg": 8.7,
+              "qty": 65,
+              "est_mass_kg": 18.59,
               "moving": true
             },
             {
@@ -1167,13 +1169,20 @@
         "safety_guard": {
           "part_name": "safety_guard",
           "display_name": "Splash & Pinch Guard Panels",
-          "sub_bom_mass_kg": 3.8,
+          "sub_bom_mass_kg": 10.58,
           "sub_bom_parts": [
             {
               "name": "stepped_polycarbonate_splash_guards",
               "material": "polycarbonate_6mm",
-              "qty": 5,
-              "est_mass_kg": 3.8,
+              "qty": 2,
+              "est_mass_kg": 7.7,
+              "moving": false
+            },
+            {
+              "name": "rear_splash_shield",
+              "material": "polycarbonate_6mm",
+              "qty": 1,
+              "est_mass_kg": 2.88,
               "moving": false
             }
           ],
@@ -1303,7 +1312,7 @@
           {
             "stage_num": 2,
             "stage_id": "STG-D02-02",
-            "title": "6204-2RS Drum Rollers, 29 Perforated Slats & Forward Suction Baffle",
+            "title": "6204-2RS Drum Rollers, 65 Perforated Slats & Forward Suction Baffle",
             "active_parts": [
               "belt"
             ],
@@ -1346,7 +1355,7 @@
             "instructions": [
               "Slip-fit 4x waterproof 6204-2RS bearings into the unilateral H7 \u00d847 mm chassis bores (0.000..+0.036 mm fit, TS-D02-02) and seat external stainless circlips.",
               "Install the 4 mm stainless under-deck forward suction baffle (X=-120..+555 mm, Z=222..226 mm) so 55 CFM negative pressure focuses strictly on the 8 rear relief slats.",
-              "Fit \u00d820 mm 304 SS shafts, 8.0 N*m fail-safe spring brake (LK-D02-01), 24 V belt drive, and 29 POM-C drainage slats; verify every inter-slat gap <= 3.0 mm nominal (<= 3.45 mm WC, TS-D02-01)."
+              "Fit \u00d820 mm 304 SS shafts, 8.0 N*m fail-safe spring brake (LK-D02-01), 24 V belt drive, and 65 POM-C drainage slats, which close the loop with 7.8 mm of slack; verify every inter-slat gap <= 3.0 mm nominal (<= 3.45 mm WC, TS-D02-01)."
             ]
           },
           {
@@ -1603,20 +1612,20 @@
       "code": "D03",
       "display_name": "D03 Wall-Mount Fold-Away Apartment Station",
       "short_name": "Wall-Mount Fold-Away",
-      "summary": "Hallway and apartment space-saver anchored to wall studs on French cleats: folds to 280 mm stowed depth with damped gas struts, deploying a compact dog-paced slat deck for small and medium dogs (up to 26 kg), telescoping splash wings, slide-out gasketed potty drawer, and vertical wall-cabinet carbon scrubber.",
+      "summary": "Hallway and apartment space-saver anchored to wall studs on French cleats: folds from 1280 mm to 757 mm deep on damped pull-type springs, deploying a compact dog-paced slat deck for small and medium dogs (up to 26 kg), splash wings, slide-out gasketed potty drawer, and vertical wall-cabinet carbon scrubber.",
       "model_res_path": "res://assets/models/d03.glb",
       "home_fit_tier": "Tier A",
       "track": "track_1_automated_home",
       "tier_flags": [],
       "doorway_pass": true,
-      "doorway_min_mm": 280.0,
+      "doorway_min_mm": 660.0,
       "deployed_footprint_mm": [
         1280.0,
         660.0,
         1280.0
       ],
       "deployed_area_m2": 0.845,
-      "estimated_mass_kg": 48.0,
+      "estimated_mass_kg": 54.7,
       "overhead_moving_mass_kg": 0.0,
       "estimated_noise_dba": 49.0,
       "electronics_required": true,
@@ -1677,7 +1686,7 @@
       ],
       "safety_features": [
         "zero_overhead_moving_mass",
-        "twin_damped_gas_struts_prevent_deck_drop",
+        "twin_pull_type_springs_hold_the_deck_up",
         "positive_mechanical_floor_latch_when_deployed",
         "dog_paced_slat_mill_with_covered_edges",
         "small_medium_weight_cap_26kg_explicit"
@@ -1780,7 +1789,7 @@
               "moving": false
             },
             {
-              "name": "twin_damped_gas_struts_and_hinge",
+              "name": "twin_pull_type_lift_springs_and_hinge",
               "material": "steel_nitride",
               "qty": 2,
               "est_mass_kg": 2.2,
@@ -1792,7 +1801,7 @@
             "d03_french_cleat_wall_bar.dxf (aluminum_6061_t6, 6 mm)"
           ],
           "safety_domain": "DOM-SUPPLY / STRUCT",
-          "sto_chain_note": "Stud-anchored wall cabinet & fold frame (dual_channel_24v_sto_wall_foldaway) with STRUT1 damped gas struts; 1.5x load proof (unmeasured)",
+          "sto_chain_note": "Stud-anchored wall cabinet & fold frame (dual_channel_24v_sto_wall_foldaway) with STRUT1 pull-type lift springs; 1.5x load proof (unmeasured)",
           "ctp_protocols": [
             "CTP-04",
             "CTP-06"
@@ -1802,7 +1811,7 @@
         "belt": {
           "part_name": "belt",
           "display_name": "Walking Deck / Slat-Belt Drive",
-          "sub_bom_mass_kg": 16.0,
+          "sub_bom_mass_kg": 18.984,
           "sub_bom_parts": [
             {
               "name": "fold_down_deck_side_rails_and_legs",
@@ -1828,8 +1837,8 @@
             {
               "name": "compact_elastomer_walking_slats",
               "material": "tpe_over_birch_slats",
-              "qty": 15,
-              "est_mass_kg": 3.0,
+              "qty": 34,
+              "est_mass_kg": 5.984,
               "moving": true
             }
           ],
@@ -1837,7 +1846,7 @@
             "d03_fold_deck_side_rail.dxf (aluminum_6061_t6, 6 mm)"
           ],
           "safety_domain": "DOM-PASSIVE / KINETIC",
-          "sto_chain_note": "Dog-paced non-motorized fold-away slat deck (<= 3.5 mm gap) with STRUT1 damped gas struts & floor latch (unmeasured)",
+          "sto_chain_note": "Dog-paced non-motorized fold-away slat deck (<= 3.5 mm gap) with STRUT1 pull-type lift springs & floor latch (unmeasured)",
           "ctp_protocols": [
             "CTP-02",
             "CTP-06"
@@ -1959,13 +1968,13 @@
         "safety_guard": {
           "part_name": "safety_guard",
           "display_name": "Splash & Pinch Guard Panels",
-          "sub_bom_mass_kg": 1.6,
+          "sub_bom_mass_kg": 5.32,
           "sub_bom_parts": [
             {
               "name": "telescoping_500mm_splash_wings",
               "material": "polycarbonate_6mm",
               "qty": 2,
-              "est_mass_kg": 1.6,
+              "est_mass_kg": 5.32,
               "moving": false
             }
           ],
@@ -2092,11 +2101,11 @@
               },
               {
                 "stack_id": "TS-D03-06",
-                "title": "Upper Wall Cabinet Carcass Depth Margin vs 280 mm Target Envelope",
-                "nominal_mm": 12.0,
+                "title": "Wall Cabinet Face to Splash Wing Gap",
+                "nominal_mm": 10.0,
                 "wc_range_mm": [
-                  9.2,
-                  14.8
+                  7.2,
+                  12.8
                 ],
                 "allowed_range_mm": [
                   4.0,
@@ -2107,13 +2116,13 @@
             "instructions": [
               "Locate two solid structural wall studs on 406.4 mm (16 in) centers and lag-bolt both 6 mm 6061-T6 French cleats (d03_french_cleat_wall_bar.dxf) via FJ-D03-01 (8x M8x75 @ 14.0 N*m), confirming 24 mm slots center cleanly on stud framing (TS-D03-04, LK-D03-04).",
               "Assemble the 18 mm marine-sealed Baltic birch wall cabinet side panels (d03_wall_cabinet_side_panel.dxf) with brass threaded inserts using FJ-D03-04 (M6x20 @ 5.5 N*m).",
-              "Hang cabinet carcass onto wall cleats and verify stowed wall depth <= 268 mm nominal (+12.0 mm margin inside 280 mm hallway envelope, TS-D03-06)."
+              "Hang cabinet carcass onto wall cleats and check that its face stands 280 mm from the wall, 10 mm short of the splash wings (7.2 mm at worst, TS-D03-06)."
             ]
           },
           {
             "stage_num": 2,
             "stage_id": "STG-D03-02",
-            "title": "Hinged 726 mm Fold-Deck Rails, \u00d812 mm Pivot Shaft, Gas Struts & 15 Slats",
+            "title": "Hinged 726 mm Fold-Deck Rails, \u00d812 mm Pivot Shaft, Lift Springs & 34 Slats",
             "active_parts": [
               "belt"
             ],
@@ -2136,10 +2145,10 @@
               },
               {
                 "joint_id": "FJ-D03-03",
-                "fastener_callout": "M8 hardened gas-strut ball studs + A4 flanged locknuts",
+                "fastener_callout": "M8 hardened 13 mm ball studs + A4 flanged locknuts",
                 "qty": 4,
                 "recommended_torque_nm": 10.0,
-                "location": "Twin 220 N hydraulic-damped gas-strut ball-stud mounts"
+                "location": "Twin 300 N pull-type gas spring ball-stud mounts"
               }
             ],
             "tolerance_checks": [
@@ -2171,9 +2180,9 @@
               }
             ],
             "instructions": [
-              "Press flanged SAE 841 bronze bushings into both 6 mm 6061-T6 d03_fold_deck_side_rail.dxf hinge bores at X=-58, Z=152 mm (28 mm from rear rail edge) and fit the \u00d812 mm hardened pivot shaft (0.015..0.065 mm WC fit, TS-D03-02) secured via FJ-D03-02 at 12.0 N*m.",
-              "Mount twin 220 N hydraulic-damped gas struts (STRUT1) on outboard Y=+/-320 mm M8 ball studs using FJ-D03-03 at 10.0 N*m (LK-D03-01) and bolt both d03_fold_latch_detent_housing guides (LK-D03-03).",
-              "Seat 6002-2RS rollers on \u00d815 mm shafts with POM-C edge tracks + center support rib (220 mm clear span, SF=4.45x) and wrap 15 beveled TPE-birch slats (<= 3.10 mm nom / <= 3.55 mm WC gap, TS-D03-01)."
+              "Press flanged SAE 841 bronze bushings into both 6 mm 6061-T6 d03_fold_deck_side_rail.dxf hinge bores at X=-58, Z=152 mm (28 mm from rear rail edge) and fit the \u00d812 mm hardened pivot shaft (0.015..0.065 mm WC fit, TS-D03-02) through both deck rails and both fixed hinge brackets, secured via FJ-D03-02 at 12.0 N*m.",
+              "Mount twin 300 N pull-type gas springs (STRUT1) on outboard Y=+/-320 mm M8 ball studs, rod end at the deck, using FJ-D03-03 at 10.0 N*m (LK-D03-01). Ordinary push-type struts would hold the deck down. Then bolt both d03_fold_latch_detent_housing guides (LK-D03-03).",
+              "Seat 6202-2RS rollers on \u00d815 mm shafts with POM-C edge tracks + center support rib (220 mm clear span, SF=4.45x) and wrap 34 beveled TPE-birch slats, which close the loop with 1.8 mm of slack (<= 3.10 mm nom / <= 3.55 mm WC gap, TS-D03-01)."
             ]
           },
           {
@@ -2248,7 +2257,7 @@
           {
             "stage_num": 5,
             "stage_id": "STG-D03-05",
-            "title": "STOW1 Positive-Opening Hinge Cam & Telescoping 500 mm Splash Wings",
+            "title": "STOW1 Positive-Opening Hinge Cam & 500 mm Splash Wings",
             "active_parts": [
               "safety_guard"
             ],
@@ -2272,7 +2281,7 @@
                 "fastener_callout": "M6x20 ISO 7380 A4-70 + EPDM bonded sealing washers",
                 "qty": 12,
                 "recommended_torque_nm": 2.8,
-                "location": "Telescoping 500 mm polycarbonate side splash wings to deck curb"
+                "location": "500 mm polycarbonate side splash wings to deck curb"
               }
             ],
             "tolerance_checks": [
@@ -2292,8 +2301,8 @@
             ],
             "instructions": [
               "Bolt d03_stow_interlock_cam_bracket to the hinge pivot gusset and adjust the positive-opening dual-NC STOW1 switch for 2.80 mm nominal overtravel when floor-latched (1.90..3.70 mm WC, TS-D03-03; LK-D03-02).",
-              "Fasten both 6 mm polycarbonate telescoping side splash wings (d03_telescoping_splash_wing.dxf) with EPDM sealing washers using FJ-D03-05 at 2.8 N*m.",
-              "Fold deck smoothly to +88 deg stowed position and verify splash wings retract cleanly behind the upright deck (X=-350..-128 mm) without pinching hinge cables or hitting struts."
+              "Fold the deck to +88 deg before the splash wings go on, and check that it clears the fixed rails, the cowl, the hinge cables and the lift springs.",
+              "Fasten both 6 mm polycarbonate side splash wings (d03_telescoping_splash_wing.dxf) with EPDM sealing washers using FJ-D03-05 at 2.8 N*m. Each is one sheet across the hinge, so take both off before folding the deck."
             ]
           },
           {
@@ -2383,7 +2392,7 @@
         1280.0
       ],
       "deployed_area_m2": 1.17,
-      "estimated_mass_kg": 92.0,
+      "estimated_mass_kg": 116.3,
       "overhead_moving_mass_kg": 1.15,
       "estimated_noise_dba": 46.0,
       "electronics_required": true,
@@ -2519,13 +2528,13 @@
         "frame": {
           "part_name": "frame",
           "display_name": "Structural Chassis & Frame",
-          "sub_bom_mass_kg": 50.88,
+          "sub_bom_mass_kg": 66.47,
           "sub_bom_parts": [
             {
               "name": "acoustic_walkthrough_pod_shell",
-              "material": "hdpe_aluminum_sandwich",
+              "material": "aluminum_5052",
               "qty": 1,
-              "est_mass_kg": 23.78,
+              "est_mass_kg": 39.37,
               "moving": false
             },
             {
@@ -2566,7 +2575,7 @@
         "belt": {
           "part_name": "belt",
           "display_name": "Walking Deck / Slat-Belt Drive",
-          "sub_bom_mass_kg": 17.72,
+          "sub_bom_mass_kg": 19.862,
           "sub_bom_parts": [
             {
               "name": "booth_belt_edge_shrouds",
@@ -2585,8 +2594,8 @@
             {
               "name": "booth_elastomer_walking_slats",
               "material": "tpe_over_birch_slats",
-              "qty": 44,
-              "est_mass_kg": 7.92,
+              "qty": 43,
+              "est_mass_kg": 10.062,
               "moving": true
             }
           ],
@@ -2714,13 +2723,20 @@
         "safety_guard": {
           "part_name": "safety_guard",
           "display_name": "Splash & Pinch Guard Panels",
-          "sub_bom_mass_kg": 5.0,
+          "sub_bom_mass_kg": 11.56,
           "sub_bom_parts": [
             {
-              "name": "panoramic_windows_and_760mm_splash",
+              "name": "panoramic_side_windows",
               "material": "polycarbonate_6mm",
-              "qty": 4,
-              "est_mass_kg": 5.0,
+              "qty": 2,
+              "est_mass_kg": 6.76,
+              "moving": false
+            },
+            {
+              "name": "interior_760mm_splash_liners",
+              "material": "polycarbonate_6mm",
+              "qty": 2,
+              "est_mass_kg": 4.8,
               "moving": false
             }
           ],
@@ -2854,7 +2870,7 @@
           {
             "stage_num": 2,
             "stage_id": "STG-D04-02",
-            "title": "6202-2RS \u00d868 mm Drum Rollers, Passive Mag Brake & 44 Walking Slats",
+            "title": "6202-2RS \u00d868 mm Drum Rollers, Passive Mag Brake & 43 Walking Slats",
             "active_parts": [
               "belt"
             ],
@@ -2905,7 +2921,7 @@
             "instructions": [
               "Slip-fit 6202-2RS sealed bearings into the unilateral H7 \u00d835 mm plinth bores (0.000..+0.036 mm WC fit, TS-D04-02) and secure retainers via FJ-D04-03 @ 9.0 N*m.",
               "Mount front/rear \u00d868 mm passive aluminum drum rollers with quiet bearing blocks and passive magnetic drag brake caliper (0 W belt drive).",
-              "Assemble all 44 marine-sealed birch core slats (d04_tpe_birch_slat_core.dxf + TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D04-01; LK-D04-03)."
+              "Assemble all 43 marine-sealed birch core slats (d04_tpe_birch_slat_core.dxf + TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D04-01; LK-D04-03)."
             ]
           },
           {
@@ -3133,7 +3149,7 @@
         900.0
       ],
       "deployed_area_m2": 1.006,
-      "estimated_mass_kg": 52.0,
+      "estimated_mass_kg": 56.6,
       "overhead_moving_mass_kg": 0.0,
       "estimated_noise_dba": 42.0,
       "electronics_required": false,
@@ -3322,7 +3338,7 @@
         "belt": {
           "part_name": "belt",
           "display_name": "Walking Deck / Slat-Belt Drive",
-          "sub_bom_mass_kg": 12.8,
+          "sub_bom_mass_kg": 15.114,
           "sub_bom_parts": [
             {
               "name": "passive_slat_mill_drum_rollers",
@@ -3334,8 +3350,8 @@
             {
               "name": "curved_elastomer_walking_slats",
               "material": "tpe_over_birch_slats",
-              "qty": 20,
-              "est_mass_kg": 6.8,
+              "qty": 42,
+              "est_mass_kg": 9.114,
               "moving": true
             }
           ],
@@ -3461,13 +3477,13 @@
         "safety_guard": {
           "part_name": "safety_guard",
           "display_name": "Splash & Pinch Guard Panels",
-          "sub_bom_mass_kg": 3.3,
+          "sub_bom_mass_kg": 5.55,
           "sub_bom_parts": [
             {
               "name": "rear_590mm_polycarbonate_splash",
               "material": "polycarbonate_6mm",
               "qty": 3,
-              "est_mass_kg": 3.3,
+              "est_mass_kg": 5.55,
               "moving": false
             }
           ],
@@ -3660,7 +3676,7 @@
               }
             ],
             "instructions": [
-              "Seat front/rear \u00d896 mm passive aluminum drum rollers (stepped \u00d815->\u00d820 mm front hub) and wrap the 20 curved TPE-over-birch walking slats.",
+              "Seat front/rear \u00d868 mm passive aluminum drum rollers (stepped \u00d815->\u00d820 mm front hub) and wrap the 42 curved TPE-over-birch walking slats, which close the loop with 6.4 mm of slack.",
               "Check inter-slat spacing along the entire curved deck with the stepped gauge (<= 3.5 mm nominal, <= 3.90 mm WC, TS-D05-01).",
               "Bolt the \u00d8190 x 6 mm vented C110 copper flywheel (d05_eddy_flywheel_disc.dxf) to the front roller hub flange using FJ-D05-03 M5x16 socket caps + medium threadlocker at 4.0 N*m (LK-D05-01)."
             ]
@@ -3856,7 +3872,7 @@
         1340.0
       ],
       "deployed_area_m2": 1.974,
-      "estimated_mass_kg": 165.0,
+      "estimated_mass_kg": 197.6,
       "overhead_moving_mass_kg": 4.2,
       "estimated_noise_dba": 64.0,
       "electronics_required": true,
@@ -4034,13 +4050,13 @@
         "belt": {
           "part_name": "belt",
           "display_name": "Walking Deck / Slat-Belt Drive",
-          "sub_bom_mass_kg": 24.2,
+          "sub_bom_mass_kg": 35.464,
           "sub_bom_parts": [
             {
               "name": "heavy_perforated_conveyor_slats",
               "material": "pom_c_acetal",
-              "qty": 32,
-              "est_mass_kg": 14.4,
+              "qty": 64,
+              "est_mass_kg": 25.664,
               "moving": true
             },
             {
@@ -4158,13 +4174,13 @@
         "safety_guard": {
           "part_name": "safety_guard",
           "display_name": "Splash & Pinch Guard Panels",
-          "sub_bom_mass_kg": 5.0,
+          "sub_bom_mass_kg": 26.34,
           "sub_bom_parts": [
             {
               "name": "industrial_tunnel_viewing_panels",
               "material": "polycarbonate_10mm",
               "qty": 2,
-              "est_mass_kg": 5.0,
+              "est_mass_kg": 26.34,
               "moving": false
             }
           ],
@@ -4223,94 +4239,94 @@
           "slat_span_mm": 752.5,
           "slats_x_min_max_z_mm": [
             [
-              -166.25,
-              -127.75,
+              -171.25,
+              -132.75,
               220.0
             ],
             [
-              -124.25,
-              -85.75,
+              -129.25,
+              -90.75,
               220.0
             ],
             [
-              -82.25,
-              -43.75,
+              -87.25,
+              -48.75,
               220.0
             ],
             [
-              -40.25,
-              -1.75,
+              -45.25,
+              -6.75,
               220.0
             ],
             [
-              1.75,
-              40.25,
+              -3.25,
+              35.25,
               220.0
             ],
             [
-              43.75,
-              82.25,
+              38.75,
+              77.25,
               220.0
             ],
             [
-              85.75,
-              124.25,
+              80.75,
+              119.25,
               220.0
             ],
             [
-              127.75,
-              166.25,
+              122.75,
+              161.25,
               220.0
             ],
             [
-              169.75,
-              208.25,
+              164.75,
+              203.25,
               220.0
             ],
             [
-              211.75,
-              250.25,
+              206.75,
+              245.25,
               220.0
             ],
             [
-              253.75,
-              292.25,
-              220.057
+              248.75,
+              287.25,
+              220.062
             ],
             [
-              295.75,
-              334.25,
-              220.534
+              290.75,
+              329.25,
+              220.556
             ],
             [
-              337.75,
-              376.25,
-              221.493
+              332.75,
+              371.25,
+              221.543
             ],
             [
-              379.75,
-              418.25,
-              222.934
+              374.75,
+              413.25,
+              223.025
             ],
             [
-              421.75,
-              460.25,
-              224.857
+              416.75,
+              455.25,
+              225.0
             ],
             [
-              463.75,
-              502.25,
-              227.263
+              458.75,
+              497.25,
+              227.469
             ],
             [
-              505.75,
-              544.25,
-              230.151
+              500.75,
+              539.25,
+              230.432
             ],
             [
-              547.75,
-              586.25,
-              233.521
+              542.75,
+              581.25,
+              233.889
             ]
           ],
           "slat_top_rectangles_mm": [
@@ -4327,8 +4343,8 @@
           "pad_sides": 24,
           "pad_area_mm2": 2795.2457,
           "travel_x_mm": [
-            43.75,
-            376.25
+            38.75,
+            371.25
           ],
           "sweep_at_plane_pct": [
             92.0888,
@@ -4435,19 +4451,19 @@
           ],
           "poses": {
             "rear": {
-              "center_x_mm": 77.0,
-              "base_z_mm": 220.057,
-              "rear_gap_mm": 0.057,
+              "center_x_mm": 72.0,
+              "base_z_mm": 220.062,
+              "rear_gap_mm": 0.062,
               "front_gap_mm": 0.0,
               "pads": {
                 "rear_left": {
-                  "gap_mm": 0.057,
+                  "gap_mm": 0.062,
                   "at_plane_mm2": 0.0,
                   "below_mm2": 2502.6733,
                   "opening_mm2": 292.5724
                 },
                 "rear_right": {
-                  "gap_mm": 0.057,
+                  "gap_mm": 0.062,
                   "at_plane_mm2": 0.0,
                   "below_mm2": 2502.6733,
                   "opening_mm2": 292.5724
@@ -4468,19 +4484,19 @@
               "at_plane_pct": 28.4632
             },
             "center": {
-              "center_x_mm": 210.0,
-              "base_z_mm": 222.934,
-              "rear_gap_mm": 2.934,
+              "center_x_mm": 205.0,
+              "base_z_mm": 223.025,
+              "rear_gap_mm": 3.025,
               "front_gap_mm": 0.0,
               "pads": {
                 "rear_left": {
-                  "gap_mm": 2.934,
+                  "gap_mm": 3.025,
                   "at_plane_mm2": 0.0,
                   "below_mm2": 2584.1643,
                   "opening_mm2": 211.0814
                 },
                 "rear_right": {
-                  "gap_mm": 2.934,
+                  "gap_mm": 3.025,
                   "at_plane_mm2": 0.0,
                   "below_mm2": 2584.1643,
                   "opening_mm2": 211.0814
@@ -4501,19 +4517,19 @@
               "at_plane_pct": 35.3552
             },
             "front": {
-              "center_x_mm": 343.0,
-              "base_z_mm": 233.521,
-              "rear_gap_mm": 13.521,
+              "center_x_mm": 338.0,
+              "base_z_mm": 233.889,
+              "rear_gap_mm": 13.889,
               "front_gap_mm": 0.0,
               "pads": {
                 "rear_left": {
-                  "gap_mm": 13.521,
+                  "gap_mm": 13.889,
                   "at_plane_mm2": 0.0,
                   "below_mm2": 2589.8535,
                   "opening_mm2": 205.3922
                 },
                 "rear_right": {
-                  "gap_mm": 13.521,
+                  "gap_mm": 13.889,
                   "at_plane_mm2": 0.0,
                   "below_mm2": 2589.8535,
                   "opening_mm2": 205.3922
@@ -4540,7 +4556,7 @@
           "slat_gap_limit_mm": 3.5,
           "max_gap_width_mm": 3.5,
           "gaps_above_limit": 0,
-          "max_height_step_mm": 3.37,
+          "max_height_step_mm": 3.457,
           "slot_rectangles_mm": [],
           "gaps": {
             "count": 17,
@@ -4650,7 +4666,7 @@
         "roller_aprons": {
           "probe_diameter_mm": 12.0,
           "rear": {
-            "slat_edge_x_mm": -166.25,
+            "slat_edge_x_mm": -171.25,
             "slat_top_z_mm": 220.0,
             "roller_x_mm": [
               -215.0,
@@ -4663,13 +4679,13 @@
             "roller_diameter_mm": 68.0,
             "slat_outer_radius_mm": 41.0,
             "slat_corner_radius_mm": 45.294,
-            "exposed_roller_x_mm": 48.75,
+            "exposed_roller_x_mm": 43.75,
             "nearest_obstacle": {
               "part": "frame",
               "label": "Rear above-slat anti-pinch roller apron hood",
               "x_mm": [
                 -231.0,
-                -166.25
+                -171.25
               ],
               "z_mm": [
                 156.0,
@@ -4691,7 +4707,7 @@
                 [
                   -231.0,
                   229.0,
-                  -166.25,
+                  -171.25,
                   229.0
                 ],
                 [
@@ -4703,13 +4719,13 @@
                 [
                   -228.0,
                   226.0,
-                  -166.25,
+                  -171.25,
                   226.0
                 ],
                 [
-                  -166.25,
+                  -171.25,
                   226.0,
-                  -166.25,
+                  -171.25,
                   229.0
                 ]
               ]
@@ -4727,11 +4743,11 @@
             "status": "covered_apron_blocks_probe"
           },
           "front": {
-            "slat_edge_x_mm": 586.25,
-            "slat_top_z_mm": 233.521,
+            "slat_edge_x_mm": 581.25,
+            "slat_top_z_mm": 233.889,
             "roller_x_mm": [
-              567.0,
-              635.0
+              557.0,
+              625.0
             ],
             "roller_z_mm": [
               145.0,
@@ -4740,83 +4756,59 @@
             "roller_diameter_mm": 68.0,
             "slat_outer_radius_mm": 41.0,
             "slat_corner_radius_mm": 45.294,
-            "exposed_roller_x_mm": 48.75,
+            "exposed_roller_x_mm": 43.75,
             "nearest_obstacle": {
               "part": "frame",
               "label": "Front above-slat anti-pinch roller apron hood",
               "x_mm": [
-                586.25,
-                720.0
+                581.25,
+                655.0
               ],
               "z_mm": [
-                117.0,
+                156.0,
                 241.5
               ],
               "profile_segments_xz_mm": [
                 [
-                  586.25,
+                  581.25,
                   238.5,
-                  586.25,
+                  581.25,
                   241.5
                 ],
                 [
-                  586.25,
+                  581.25,
                   238.5,
-                  648.5,
+                  638.5,
                   238.5
                 ],
                 [
-                  586.25,
+                  581.25,
                   241.5,
-                  665.0,
+                  655.0,
                   241.5
                 ],
                 [
-                  648.5,
+                  638.5,
                   156.0,
-                  648.5,
+                  638.5,
                   238.5
                 ],
                 [
-                  648.5,
+                  638.5,
                   156.0,
-                  665.0,
+                  655.0,
                   156.0
                 ],
                 [
-                  665.0,
+                  655.0,
                   156.0,
-                  665.0,
-                  196.0
-                ],
-                [
-                  665.0,
-                  196.0,
-                  696.224,
-                  128.0
-                ],
-                [
-                  665.0,
-                  216.0,
-                  665.0,
+                  655.0,
                   241.5
-                ],
-                [
-                  665.0,
-                  216.0,
-                  675.0,
-                  216.0
-                ],
-                [
-                  675.0,
-                  216.0,
-                  720.0,
-                  117.0
                 ]
               ]
             },
-            "slat_to_obstacle_gap_mm": 4.979,
-            "top_opening_2d_mm": 4.979,
+            "slat_to_obstacle_gap_mm": 4.611,
+            "top_opening_2d_mm": 4.611,
             "roller_to_obstacle_gap_mm": 13.5,
             "slat_outer_clearance_mm": 6.5,
             "slat_corner_clearance_mm": 2.206,
@@ -6402,84 +6394,84 @@
         "proof_margin_kg": 36.0,
         "proof_within_capacity": true,
         "preview": {
-          "slat_span_mm": 584.5,
+          "slat_span_mm": 530.3,
           "slats_x_min_max_z_mm": [
             [
-              -32.25,
-              6.25,
+              26.85,
+              61.85,
               190.0
             ],
             [
-              9.75,
-              48.25,
+              64.95,
+              99.95,
               190.0
             ],
             [
-              51.75,
-              90.25,
+              103.05,
+              138.05,
               190.0
             ],
             [
-              93.75,
-              132.25,
+              141.15,
+              176.15,
               190.0
             ],
             [
-              135.75,
-              174.25,
+              179.25,
+              214.25,
               190.0
             ],
             [
-              177.75,
-              216.25,
+              217.35,
+              252.35,
               190.0
             ],
             [
-              219.75,
-              258.25,
+              255.45,
+              290.45,
               190.0
             ],
             [
-              261.75,
-              300.25,
+              293.55,
+              328.55,
               190.0
             ],
             [
-              303.75,
-              342.25,
-              190.144
+              331.65,
+              366.65,
+              190.153
             ],
             [
-              345.75,
-              384.25,
-              190.861
+              369.75,
+              404.75,
+              190.899
             ],
             [
-              387.75,
-              426.25,
-              192.182
+              407.85,
+              442.85,
+              192.265
             ],
             [
-              429.75,
-              468.25,
-              194.105
+              445.95,
+              480.95,
+              194.252
             ],
             [
-              471.75,
-              510.25,
-              196.631
+              484.05,
+              519.05,
+              196.86
             ],
             [
-              513.75,
-              552.25,
-              199.761
+              522.15,
+              557.15,
+              200.088
             ]
           ],
           "slat_top_rectangles_mm": [
             [
               0.0,
               -240.0,
-              38.5,
+              35.0,
               240.0
             ]
           ],
@@ -6489,220 +6481,220 @@
           "pad_sides": 24,
           "pad_area_mm2": 2795.2457,
           "travel_x_mm": [
-            177.75,
-            342.25
+            236.85,
+            347.15
           ],
           "sweep_at_plane_pct": [
-            36.3539,
-            0.3317,
-            0.994,
-            1.8733,
-            2.8894,
-            4.0316,
-            5.2888,
-            6.6232,
-            8.032,
-            9.515,
-            11.059,
-            12.6434,
-            14.2678,
-            15.9324,
-            17.6338,
-            19.3517,
-            21.0823,
-            22.8257,
-            24.5818,
-            26.3432,
-            28.0926,
-            29.8293,
-            31.5532,
-            33.2643,
-            34.8174,
-            35.8933,
-            0.0806,
-            0.6126,
-            1.3843,
-            2.3332,
-            3.4084,
-            4.6092,
-            5.9042,
-            7.2734,
-            8.7169,
-            10.2326,
-            11.7956,
-            13.3988,
-            15.042,
-            16.7253,
-            18.4364,
-            20.1602,
-            21.8968,
-            23.6461,
-            25.4075,
-            27.1637,
-            28.9071,
-            30.6378,
-            32.3557,
-            34.0559,
-            35.3552,
-            36.3027,
-            0.2974,
-            0.9447,
-            1.8128,
-            2.8208,
-            3.9549,
-            5.2061,
-            6.5358,
-            7.9398,
-            9.4181,
-            10.9592,
-            12.541,
-            14.1629,
-            15.8249,
-            17.5246,
-            19.2417,
-            20.9715,
-            22.714,
-            24.4693,
-            26.2311,
-            27.9813,
-            29.7188,
-            31.4435,
-            33.1555,
-            34.7376,
-            35.8328,
-            0.0601,
-            0.5713,
-            1.3281,
-            2.2689,
-            3.336,
-            4.5291,
-            5.8193,
-            7.1838,
-            8.6225,
-            10.1342,
-            11.6947,
-            13.2952,
-            14.9359,
-            16.6167,
-            18.3268,
-            20.0498,
-            21.7856,
-            23.5341,
-            25.295,
-            27.052,
-            28.7962,
-            30.5277,
-            32.2465,
-            33.9498
+            0.1101,
+            0.456,
+            0.9083,
+            1.465,
+            2.0951,
+            2.7818,
+            3.5253,
+            4.3254,
+            5.1739,
+            6.0561,
+            6.9716,
+            7.9206,
+            8.9029,
+            9.9183,
+            10.9564,
+            12.0125,
+            13.0867,
+            14.1789,
+            15.2891,
+            16.4174,
+            17.561,
+            18.7111,
+            19.8669,
+            21.0285,
+            22.1958,
+            23.3688,
+            24.5475,
+            25.7298,
+            26.9072,
+            28.0788,
+            29.2448,
+            30.4038,
+            31.3679,
+            32.1412,
+            0.0124,
+            0.2546,
+            0.65,
+            1.1505,
+            1.7464,
+            2.4024,
+            3.1151,
+            3.8846,
+            4.7096,
+            5.5737,
+            6.4711,
+            7.4019,
+            8.3662,
+            9.3638,
+            10.3913,
+            11.4377,
+            12.5021,
+            13.5845,
+            14.685,
+            15.8035,
+            16.9399,
+            18.0869,
+            19.2396,
+            20.398,
+            21.5622,
+            22.7321,
+            23.9077,
+            25.0891,
+            26.2696,
+            27.4443,
+            28.6134,
+            29.7767,
+            30.8857,
+            31.7357,
+            32.4582,
+            0.0885,
+            0.4226,
+            0.8661,
+            1.4145,
+            2.0397,
+            2.7217,
+            3.4604,
+            4.2558,
+            5.1011,
+            5.9804,
+            6.8931,
+            7.8393,
+            8.8188,
+            9.8316,
+            10.8682,
+            11.9228,
+            12.9954,
+            14.0861,
+            15.1948,
+            16.3216,
+            17.4643,
+            18.6139,
+            19.7693,
+            20.9303,
+            22.0971,
+            23.2696,
+            24.4479,
+            25.6303,
+            26.8081,
+            27.9803,
+            29.1467,
+            30.3074
           ],
           "poses": {
             "rear": {
-              "center_x_mm": 194.2,
-              "base_z_mm": 192.182,
-              "rear_gap_mm": 2.182,
+              "center_x_mm": 247.88,
+              "base_z_mm": 194.252,
+              "rear_gap_mm": 4.252,
               "front_gap_mm": 0.0,
               "pads": {
                 "rear_left": {
-                  "gap_mm": 2.182,
+                  "gap_mm": 4.252,
                   "at_plane_mm2": 0.0,
-                  "below_mm2": 2590.9691,
-                  "opening_mm2": 204.2766
+                  "below_mm2": 2612.9025,
+                  "opening_mm2": 182.3432
                 },
                 "rear_right": {
-                  "gap_mm": 2.182,
+                  "gap_mm": 4.252,
                   "at_plane_mm2": 0.0,
-                  "below_mm2": 2590.9691,
-                  "opening_mm2": 204.2766
+                  "below_mm2": 2612.9025,
+                  "opening_mm2": 182.3432
                 },
                 "front_left": {
                   "gap_mm": 0.0,
-                  "at_plane_mm2": 618.2522,
-                  "below_mm2": 1969.0442,
-                  "opening_mm2": 207.9492
+                  "at_plane_mm2": 389.7472,
+                  "below_mm2": 2123.8414,
+                  "opening_mm2": 281.657
                 },
                 "front_right": {
                   "gap_mm": 0.0,
-                  "at_plane_mm2": 618.2522,
-                  "below_mm2": 1969.0442,
-                  "opening_mm2": 207.9492
+                  "at_plane_mm2": 389.7472,
+                  "below_mm2": 2123.8414,
+                  "opening_mm2": 281.657
                 }
               },
-              "at_plane_pct": 11.059
+              "at_plane_pct": 6.9716
             },
             "center": {
-              "center_x_mm": 260.0,
-              "base_z_mm": 194.105,
-              "rear_gap_mm": 4.105,
+              "center_x_mm": 292.0,
+              "base_z_mm": 196.86,
+              "rear_gap_mm": 6.86,
               "front_gap_mm": 0.0,
               "pads": {
                 "rear_left": {
-                  "gap_mm": 4.105,
+                  "gap_mm": 6.86,
                   "at_plane_mm2": 0.0,
-                  "below_mm2": 2584.1643,
-                  "opening_mm2": 211.0814
+                  "below_mm2": 2553.999,
+                  "opening_mm2": 241.2466
                 },
                 "rear_right": {
-                  "gap_mm": 4.105,
+                  "gap_mm": 6.86,
                   "at_plane_mm2": 0.0,
-                  "below_mm2": 2584.1643,
-                  "opening_mm2": 211.0814
+                  "below_mm2": 2553.999,
+                  "opening_mm2": 241.2466
                 },
                 "front_left": {
                   "gap_mm": 0.0,
-                  "at_plane_mm2": 1976.5281,
-                  "below_mm2": 607.6362,
-                  "opening_mm2": 211.0814
+                  "at_plane_mm2": 698.9283,
+                  "below_mm2": 1855.0707,
+                  "opening_mm2": 241.2466
                 },
                 "front_right": {
                   "gap_mm": 0.0,
-                  "at_plane_mm2": 1976.5281,
-                  "below_mm2": 607.6362,
-                  "opening_mm2": 211.0814
+                  "at_plane_mm2": 698.9283,
+                  "below_mm2": 1855.0707,
+                  "opening_mm2": 241.2466
                 }
               },
-              "at_plane_pct": 35.3552
+              "at_plane_pct": 12.5021
             },
             "front": {
-              "center_x_mm": 325.8,
-              "base_z_mm": 199.761,
-              "rear_gap_mm": 9.761,
+              "center_x_mm": 336.12,
+              "base_z_mm": 200.088,
+              "rear_gap_mm": 10.088,
               "front_gap_mm": 0.0,
               "pads": {
                 "rear_left": {
-                  "gap_mm": 9.761,
+                  "gap_mm": 10.088,
                   "at_plane_mm2": 0.0,
-                  "below_mm2": 2587.2965,
-                  "opening_mm2": 207.9492
+                  "below_mm2": 2513.5887,
+                  "opening_mm2": 281.657
                 },
                 "rear_right": {
-                  "gap_mm": 9.761,
+                  "gap_mm": 10.088,
                   "at_plane_mm2": 0.0,
-                  "below_mm2": 2587.2965,
-                  "opening_mm2": 207.9492
+                  "below_mm2": 2513.5887,
+                  "opening_mm2": 281.657
                 },
                 "front_left": {
                   "gap_mm": 0.0,
-                  "at_plane_mm2": 928.9533,
-                  "below_mm2": 1662.0158,
-                  "opening_mm2": 204.2766
+                  "at_plane_mm2": 1040.6098,
+                  "below_mm2": 1572.2926,
+                  "opening_mm2": 182.3432
                 },
                 "front_right": {
                   "gap_mm": 0.0,
-                  "at_plane_mm2": 928.9533,
-                  "below_mm2": 1662.0158,
-                  "opening_mm2": 204.2766
+                  "at_plane_mm2": 1040.6098,
+                  "below_mm2": 1572.2926,
+                  "opening_mm2": 182.3432
                 }
               },
-              "at_plane_pct": 16.6167
+              "at_plane_pct": 18.6139
             }
           },
           "contact_verified": false
         },
         "opening_screen": {
           "slat_gap_limit_mm": 3.5,
-          "max_gap_width_mm": 3.5,
+          "max_gap_width_mm": 3.1,
           "gaps_above_limit": 0,
-          "max_height_step_mm": 3.13,
+          "max_height_step_mm": 3.228,
           "slot_rectangles_mm": [],
           "gaps": {
             "count": 13,
@@ -6714,8 +6706,8 @@
               },
               {
                 "clear": 0,
-                "touch": 13,
-                "overlap": 0
+                "touch": 0,
+                "overlap": 13
               },
               {
                 "clear": 0,
@@ -6812,11 +6804,11 @@
         "roller_aprons": {
           "probe_diameter_mm": 12.0,
           "rear": {
-            "slat_edge_x_mm": -32.25,
+            "slat_edge_x_mm": 26.85,
             "slat_top_z_mm": 190.0,
             "roller_x_mm": [
-              -80.0,
-              -12.0
+              -12.0,
+              56.0
             ],
             "roller_z_mm": [
               115.0,
@@ -6824,100 +6816,466 @@
             ],
             "roller_diameter_mm": 68.0,
             "slat_outer_radius_mm": 41.0,
-            "slat_corner_radius_mm": 45.294,
-            "exposed_roller_x_mm": 47.75,
+            "slat_corner_radius_mm": 44.579,
+            "exposed_roller_x_mm": 38.85,
             "nearest_obstacle": {
-              "part": "frame+belt",
-              "label": "Fold-safe rear apron hood & stationary cowl",
+              "part": "belt",
+              "label": "Rear fold-deck anti-pinch apron hood",
               "x_mm": [
-                -116.0,
-                -32.25
+                -95.797,
+                26.85
               ],
               "z_mm": [
-                116.0,
-                203.5
+                136.025,
+                199.5
               ],
               "profile_segments_xz_mm": [
                 [
-                  -116.0,
-                  116.0,
-                  -116.0,
-                  203.5
+                  -95.797,
+                  152.45,
+                  -95.686,
+                  149.064
                 ],
                 [
-                  -116.0,
-                  116.0,
-                  -113.5,
-                  116.0
+                  -95.797,
+                  152.45,
+                  -95.605,
+                  155.832
                 ],
                 [
-                  -116.0,
-                  203.5,
-                  -94.5,
-                  203.5
+                  -95.686,
+                  149.064,
+                  -95.272,
+                  145.702
                 ],
                 [
-                  -113.5,
-                  116.0,
-                  -113.5,
-                  200.5
+                  -95.605,
+                  155.832,
+                  -95.111,
+                  159.183
                 ],
                 [
-                  -113.5,
-                  200.5,
-                  -94.5,
-                  200.5
+                  -95.272,
+                  145.702,
+                  -94.558,
+                  142.391
                 ],
                 [
-                  -94.5,
-                  200.5,
-                  -94.5,
-                  203.5
+                  -95.111,
+                  159.183,
+                  -94.319,
+                  162.477
                 ],
                 [
-                  -86.0,
-                  195.0,
-                  -86.0,
-                  198.0
+                  -94.558,
+                  142.391,
+                  -93.551,
+                  139.156
                 ],
                 [
-                  -86.0,
-                  195.0,
-                  -32.25,
-                  196.5
+                  -94.319,
+                  162.477,
+                  -93.235,
+                  165.686
                 ],
                 [
-                  -86.0,
-                  198.0,
-                  -32.25,
+                  -93.551,
+                  139.156,
+                  -92.258,
+                  136.025
+                ],
+                [
+                  -93.235,
+                  165.686,
+                  -91.869,
+                  168.786
+                ],
+                [
+                  -92.793,
+                  152.69,
+                  -92.711,
+                  149.517
+                ],
+                [
+                  -92.793,
+                  152.69,
+                  -92.586,
+                  155.857
+                ],
+                [
+                  -92.711,
+                  149.517,
+                  -92.341,
+                  146.365
+                ],
+                [
+                  -92.586,
+                  155.857,
+                  -92.09,
+                  158.992
+                ],
+                [
+                  -92.341,
+                  146.365,
+                  -91.685,
+                  143.26
+                ],
+                [
+                  -92.258,
+                  136.025,
+                  -89.54,
+                  137.293
+                ],
+                [
+                  -92.09,
+                  158.992,
+                  -91.312,
+                  162.069
+                ],
+                [
+                  -91.869,
+                  168.786,
+                  -90.23,
+                  171.75
+                ],
+                [
+                  -91.685,
+                  143.26,
+                  -90.748,
+                  140.227
+                ],
+                [
+                  -91.312,
+                  162.069,
+                  -90.256,
+                  165.062
+                ],
+                [
+                  -90.748,
+                  140.227,
+                  -89.54,
+                  137.293
+                ],
+                [
+                  -90.256,
+                  165.062,
+                  -88.931,
+                  167.946
+                ],
+                [
+                  -90.23,
+                  171.75,
+                  -88.332,
+                  174.557
+                ],
+                [
+                  -88.931,
+                  167.946,
+                  -87.35,
+                  170.698
+                ],
+                [
+                  -88.332,
+                  174.557,
+                  -86.191,
+                  177.182
+                ],
+                [
+                  -87.35,
+                  170.698,
+                  -85.524,
+                  173.294
+                ],
+                [
+                  -86.191,
+                  177.182,
+                  -83.823,
+                  179.604
+                ],
+                [
+                  -85.524,
+                  173.294,
+                  -83.47,
+                  175.713
+                ],
+                [
+                  -83.823,
+                  179.604,
+                  -81.248,
+                  181.805
+                ],
+                [
+                  -83.47,
+                  175.713,
+                  -81.204,
+                  177.935
+                ],
+                [
+                  -81.248,
+                  181.805,
+                  -78.487,
+                  183.767
+                ],
+                [
+                  -81.204,
+                  177.935,
+                  -78.744,
+                  179.941
+                ],
+                [
+                  -78.744,
+                  179.941,
+                  -76.112,
+                  181.715
+                ],
+                [
+                  -78.487,
+                  183.767,
+                  -75.56,
+                  185.473
+                ],
+                [
+                  -76.112,
+                  181.715,
+                  -73.33,
+                  183.242
+                ],
+                [
+                  -75.56,
+                  185.473,
+                  -72.493,
+                  186.911
+                ],
+                [
+                  -73.33,
+                  183.242,
+                  -70.42,
+                  184.508
+                ],
+                [
+                  -72.493,
+                  186.911,
+                  -69.309,
+                  188.068
+                ],
+                [
+                  -70.42,
+                  184.508,
+                  -67.406,
+                  185.505
+                ],
+                [
+                  -69.309,
+                  188.068,
+                  -66.035,
+                  188.936
+                ],
+                [
+                  -67.406,
+                  185.505,
+                  -64.315,
+                  186.222
+                ],
+                [
+                  -66.035,
+                  188.936,
+                  -62.696,
+                  189.507
+                ],
+                [
+                  -64.315,
+                  186.222,
+                  -61.171,
+                  186.655
+                ],
+                [
+                  -63.918,
+                  151.012,
+                  -63.918,
+                  152.988
+                ],
+                [
+                  -63.918,
+                  151.012,
+                  -63.277,
+                  149.144
+                ],
+                [
+                  -63.918,
+                  152.988,
+                  -63.277,
+                  154.856
+                ],
+                [
+                  -63.277,
+                  149.144,
+                  -62.064,
+                  147.586
+                ],
+                [
+                  -63.277,
+                  154.856,
+                  -62.064,
+                  156.414
+                ],
+                [
+                  -62.696,
+                  189.507,
+                  -59.319,
+                  189.777
+                ],
+                [
+                  -62.064,
+                  147.586,
+                  -60.41,
+                  146.505
+                ],
+                [
+                  -62.064,
+                  156.414,
+                  -60.41,
+                  157.495
+                ],
+                [
+                  -61.171,
+                  186.655,
+                  -58.0,
+                  186.8
+                ],
+                [
+                  -60.41,
+                  146.505,
+                  -58.495,
+                  146.02
+                ],
+                [
+                  -60.41,
+                  157.495,
+                  -58.495,
+                  157.98
+                ],
+                [
+                  -59.319,
+                  189.777,
+                  -12.7,
+                  189.2
+                ],
+                [
+                  -58.495,
+                  146.02,
+                  -56.527,
+                  146.184
+                ],
+                [
+                  -58.495,
+                  157.98,
+                  -56.527,
+                  157.816
+                ],
+                [
+                  -58.0,
+                  186.8,
+                  -12.0,
+                  186.2
+                ],
+                [
+                  -56.527,
+                  146.184,
+                  -54.718,
+                  146.977
+                ],
+                [
+                  -56.527,
+                  157.816,
+                  -54.718,
+                  157.023
+                ],
+                [
+                  -54.718,
+                  146.977,
+                  -53.265,
+                  148.315
+                ],
+                [
+                  -54.718,
+                  157.023,
+                  -53.265,
+                  155.685
+                ],
+                [
+                  -53.265,
+                  148.315,
+                  -52.325,
+                  150.052
+                ],
+                [
+                  -53.265,
+                  155.685,
+                  -52.325,
+                  153.948
+                ],
+                [
+                  -52.325,
+                  150.052,
+                  -52.0,
+                  152.0
+                ],
+                [
+                  -52.325,
+                  153.948,
+                  -52.0,
+                  152.0
+                ],
+                [
+                  -12.7,
+                  189.2,
+                  7.26,
+                  198.57
+                ],
+                [
+                  -12.0,
+                  186.2,
+                  8.0,
+                  195.6
+                ],
+                [
+                  7.26,
+                  198.57,
+                  26.85,
                   199.5
                 ],
                 [
-                  -32.25,
+                  8.0,
+                  195.6,
+                  26.85,
+                  196.5
+                ],
+                [
+                  26.85,
                   196.5,
-                  -32.25,
+                  26.85,
                   199.5
                 ]
               ]
             },
-            "slat_to_obstacle_gap_mm": 6.497,
-            "top_opening_2d_mm": 6.497,
-            "roller_to_obstacle_gap_mm": 13.098,
-            "slat_outer_clearance_mm": 6.098,
-            "slat_corner_clearance_mm": 1.804,
-            "max_hood_seam_gap_mm": 8.86,
+            "slat_to_obstacle_gap_mm": 6.493,
+            "top_opening_2d_mm": 6.493,
+            "roller_to_obstacle_gap_mm": 13.215,
+            "slat_outer_clearance_mm": 6.215,
+            "slat_corner_clearance_mm": 2.636,
+            "max_hood_seam_gap_mm": 0.0,
             "outer_end_closed": true,
-            "wash_bar_to_roller_gap_mm": 41.0,
+            "wash_bar_to_roller_gap_mm": 109.0,
             "solid_overlap_mm": 0.0,
             "admits_12mm_probe": false,
             "status": "covered_apron_blocks_probe"
           },
           "front": {
-            "slat_edge_x_mm": 552.25,
-            "slat_top_z_mm": 199.761,
+            "slat_edge_x_mm": 557.15,
+            "slat_top_z_mm": 200.088,
             "roller_x_mm": [
-              532.0,
-              600.0
+              528.0,
+              596.0
             ],
             "roller_z_mm": [
               115.0,
@@ -6925,13 +7283,13 @@
             ],
             "roller_diameter_mm": 68.0,
             "slat_outer_radius_mm": 41.0,
-            "slat_corner_radius_mm": 45.294,
-            "exposed_roller_x_mm": 47.75,
+            "slat_corner_radius_mm": 44.579,
+            "exposed_roller_x_mm": 38.85,
             "nearest_obstacle": {
               "part": "belt",
               "label": "Front fold-deck bumper & sloped apron hood",
               "x_mm": [
-                552.25,
+                557.15,
                 640.0
               ],
               "z_mm": [
@@ -6940,19 +7298,19 @@
               ],
               "profile_segments_xz_mm": [
                 [
-                  552.25,
+                  557.15,
                   204.5,
-                  552.25,
+                  557.15,
                   207.5
                 ],
                 [
-                  552.25,
+                  557.15,
                   204.5,
                   614.0,
                   196.0
                 ],
                 [
-                  552.25,
+                  557.15,
                   207.5,
                   640.0,
                   199.0
@@ -6977,11 +7335,11 @@
                 ]
               ]
             },
-            "slat_to_obstacle_gap_mm": 4.695,
-            "top_opening_2d_mm": 4.695,
-            "roller_to_obstacle_gap_mm": 14.0,
-            "slat_outer_clearance_mm": 7.0,
-            "slat_corner_clearance_mm": 2.706,
+            "slat_to_obstacle_gap_mm": 4.363,
+            "top_opening_2d_mm": 4.363,
+            "roller_to_obstacle_gap_mm": 18.0,
+            "slat_outer_clearance_mm": 11.0,
+            "slat_corner_clearance_mm": 7.421,
             "max_hood_seam_gap_mm": 0.0,
             "outer_end_closed": true,
             "wash_bar_to_roller_gap_mm": null,
@@ -9825,7 +10183,7 @@
         },
         "d01_criteria": "Static 1.5x max dog load (67.5 kg) with < 3 deg tilt (wide_rubber_leveling_feet_and_rear_wall_tether)",
         "d02_criteria": "Static 1.5x max dog load (67.5 kg) with < 3 deg tilt (antislip_leveling_feet_and_rear_wall_antitip_brackets)",
-        "d03_criteria": "Static 1.5x max dog load (39.0 kg) with < 3 deg tilt (wall_stud_french_cleat_rails_with_damped_gas_struts)",
+        "d03_criteria": "Static 1.5x max dog load (39.0 kg) with < 3 deg tilt (wall_stud_french_cleat_rails_with_pull_type_lift_springs)",
         "d04_criteria": "Static 1.5x max dog load (72.0 kg) with < 3 deg tilt (heavy_gravity_base_with_lockable_transport_casters)",
         "d05_criteria": "Static 67.5 kg proof load (< 3 deg tilt) and eddy copper disc stays <= 45 C during 20 min spin"
       }
@@ -10761,7 +11119,7 @@
         "fault_injected": "PAW1 dual-NC apron/E-stop opens at t=20 ms while belt indexes at 0.45 m/s",
         "expected_safe_behavior": "Both KEST1 channels open (complementing CTP-02 gauge); KEST1 drops and 8.0 Nm SPR_BRK halts belt <= 50.0 mm",
         "measured_sim_metrics": {
-          "sto_stopping_distance_mm": 29.89,
+          "sto_stopping_distance_mm": 31.51,
           "final_belt_speed_mps": 0.0,
           "dom_act_residual_v": 0.0
         },
@@ -10967,137 +11325,132 @@
           {
             "t_ms": 64.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.44
+            "belt_mps": 0.442
           },
           {
             "t_ms": 66.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.421
+            "belt_mps": 0.425
           },
           {
             "t_ms": 68.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.401
+            "belt_mps": 0.408
           },
           {
             "t_ms": 70.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.381
+            "belt_mps": 0.391
           },
           {
             "t_ms": 72.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.362
+            "belt_mps": 0.374
           },
           {
             "t_ms": 74.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.342
+            "belt_mps": 0.357
           },
           {
             "t_ms": 76.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.322
+            "belt_mps": 0.34
           },
           {
             "t_ms": 78.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.303
+            "belt_mps": 0.323
           },
           {
             "t_ms": 80.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.283
+            "belt_mps": 0.306
           },
           {
             "t_ms": 82.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.263
+            "belt_mps": 0.289
           },
           {
             "t_ms": 84.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.244
+            "belt_mps": 0.272
           },
           {
             "t_ms": 86.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.224
+            "belt_mps": 0.255
           },
           {
             "t_ms": 88.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.205
+            "belt_mps": 0.238
           },
           {
             "t_ms": 90.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.185
+            "belt_mps": 0.221
           },
           {
             "t_ms": 92.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.165
+            "belt_mps": 0.204
           },
           {
             "t_ms": 94.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.146
+            "belt_mps": 0.187
           },
           {
             "t_ms": 96.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.126
+            "belt_mps": 0.17
           },
           {
             "t_ms": 98.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.106
+            "belt_mps": 0.153
           },
           {
             "t_ms": 100.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.087
+            "belt_mps": 0.136
           },
           {
             "t_ms": 102.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.067
+            "belt_mps": 0.119
           },
           {
             "t_ms": 104.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.048
+            "belt_mps": 0.102
           },
           {
             "t_ms": 106.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.028
+            "belt_mps": 0.085
           },
           {
             "t_ms": 108.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.008
-          },
-          {
-            "t_ms": 109.0,
-            "dom_act_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.068
           },
           {
             "t_ms": 110.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.051
           },
           {
             "t_ms": 112.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.034
           },
           {
             "t_ms": 114.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.017
           },
           {
             "t_ms": 116.0,
@@ -11195,7 +11548,7 @@
         ],
         "events": {
           "STO drop": 33.0,
-          "Belt stopped": 109.0
+          "Belt stopped": 116.0
         }
       },
       {
@@ -11208,7 +11561,7 @@
         "fault_injected": "AC mains lost at t=20 ms during both 0.45 m/s wash index (CTP-03) and max 1.80 m/s trot with a dog on the deck and the walk key in",
         "expected_safe_behavior": "PSU1 & DOM-ACT collapse to 0 V, SPR_BRK stops wash index <= 50.0 mm and max trot <= 307.2 mm smoothly",
         "measured_sim_metrics": {
-          "wash_index_stopping_distance_mm": 24.49,
+          "wash_index_stopping_distance_mm": 26.11,
           "trot_stopping_distance_mm": 263.07,
           "final_psu_voltage_v": 0.0,
           "dom_act_residual_v": 0.0,
@@ -11326,72 +11679,67 @@
           {
             "t_ms": 52.0,
             "psu_v": 0.0,
-            "belt_mps": 0.44
+            "belt_mps": 0.442
           },
           {
             "t_ms": 56.0,
             "psu_v": 0.0,
-            "belt_mps": 0.401
+            "belt_mps": 0.408
           },
           {
             "t_ms": 60.0,
             "psu_v": 0.0,
-            "belt_mps": 0.362
+            "belt_mps": 0.374
           },
           {
             "t_ms": 64.0,
             "psu_v": 0.0,
-            "belt_mps": 0.322
+            "belt_mps": 0.34
           },
           {
             "t_ms": 68.0,
             "psu_v": 0.0,
-            "belt_mps": 0.283
+            "belt_mps": 0.306
           },
           {
             "t_ms": 72.0,
             "psu_v": 0.0,
-            "belt_mps": 0.244
+            "belt_mps": 0.272
           },
           {
             "t_ms": 76.0,
             "psu_v": 0.0,
-            "belt_mps": 0.205
+            "belt_mps": 0.238
           },
           {
             "t_ms": 80.0,
             "psu_v": 0.0,
-            "belt_mps": 0.165
+            "belt_mps": 0.204
           },
           {
             "t_ms": 84.0,
             "psu_v": 0.0,
-            "belt_mps": 0.126
+            "belt_mps": 0.17
           },
           {
             "t_ms": 88.0,
             "psu_v": 0.0,
-            "belt_mps": 0.087
+            "belt_mps": 0.136
           },
           {
             "t_ms": 92.0,
             "psu_v": 0.0,
-            "belt_mps": 0.048
+            "belt_mps": 0.102
           },
           {
             "t_ms": 96.0,
             "psu_v": 0.0,
-            "belt_mps": 0.008
-          },
-          {
-            "t_ms": 97.0,
-            "psu_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.068
           },
           {
             "t_ms": 100.0,
             "psu_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.034
           },
           {
             "t_ms": 104.0,
@@ -11462,7 +11810,7 @@
         "step_keys": [],
         "events": {
           "PSU bus 0 V": 25.0,
-          "Belt stopped": 97.0
+          "Belt stopped": 104.0
         }
       },
       {
@@ -12948,16 +13296,16 @@
         "machine_id": "d03",
         "fmea_ref": "FMEA-D03-05",
         "ctp_ref": "CTP-03",
-        "title": "D03 Mid-Rinse Deck Unlatch (STOW1 Hardware-STO + STRUT1 Full 88 deg Damped Lift)",
+        "title": "D03 Mid-Rinse Deck Unlatch (STOW1 Hardware-STO + STRUT1 Springs Fold the Deck Through 88 deg)",
         "short_title": "Deck unlatch",
         "fault_injected": "Hinged walking deck unlatched & lifted through full 88 deg stow stroke mid-rinse at t=20 ms",
-        "expected_safe_behavior": "Positive-opening STOW1 drops KSAFE1 <= 25 ms (0 W mist) while twin damped struts limit full-stroke fold rate <= 45 deg/s",
+        "expected_safe_behavior": "Positive-opening STOW1 drops KSAFE1 <= 25 ms (0 W mist), and the pull-type springs fold the deck at <= 45 deg/s",
         "measured_sim_metrics": {
           "sto_drop_time_ms": 14.0,
           "dom_act_residual_v": 0.0,
           "post_drop_mist_power_w": 0.0,
           "final_fold_angle_deg": 88.0,
-          "peak_fold_rate_deg_s": 39.43
+          "peak_fold_rate_deg_s": 34.84
         },
         "passed": true,
         "hardware_status": "unmeasured",
@@ -13002,413 +13350,563 @@
           {
             "t_s": 0.02,
             "fold_angle_deg": 0.0,
-            "fold_rate_deg_s": 0.28,
+            "fold_rate_deg_s": 0.23,
             "dom_act_v": 24.0
           },
           {
             "t_s": 0.032,
             "fold_angle_deg": 0.02,
-            "fold_rate_deg_s": 2.98,
+            "fold_rate_deg_s": 2.28,
             "dom_act_v": 24.0
           },
           {
             "t_s": 0.033,
-            "fold_angle_deg": 0.03,
-            "fold_rate_deg_s": 3.16,
+            "fold_angle_deg": 0.02,
+            "fold_rate_deg_s": 2.41,
             "dom_act_v": 0.0
           },
           {
             "t_s": 0.1,
-            "fold_angle_deg": 0.44,
-            "fold_rate_deg_s": 7.67,
+            "fold_angle_deg": 0.31,
+            "fold_rate_deg_s": 5.1,
             "dom_act_v": 0.0
           },
           {
             "t_s": 0.2,
-            "fold_angle_deg": 1.25,
-            "fold_rate_deg_s": 8.14,
+            "fold_angle_deg": 0.84,
+            "fold_rate_deg_s": 5.31,
             "dom_act_v": 0.0
           },
           {
             "t_s": 0.3,
-            "fold_angle_deg": 2.06,
-            "fold_rate_deg_s": 8.17,
+            "fold_angle_deg": 1.37,
+            "fold_rate_deg_s": 5.39,
             "dom_act_v": 0.0
           },
           {
             "t_s": 0.4,
-            "fold_angle_deg": 2.88,
-            "fold_rate_deg_s": 8.19,
+            "fold_angle_deg": 1.91,
+            "fold_rate_deg_s": 5.47,
             "dom_act_v": 0.0
           },
           {
             "t_s": 0.5,
-            "fold_angle_deg": 3.7,
-            "fold_rate_deg_s": 8.21,
+            "fold_angle_deg": 2.47,
+            "fold_rate_deg_s": 5.55,
             "dom_act_v": 0.0
           },
           {
             "t_s": 0.6,
-            "fold_angle_deg": 4.52,
-            "fold_rate_deg_s": 8.24,
+            "fold_angle_deg": 3.02,
+            "fold_rate_deg_s": 5.62,
             "dom_act_v": 0.0
           },
           {
             "t_s": 0.7,
-            "fold_angle_deg": 5.35,
-            "fold_rate_deg_s": 8.28,
+            "fold_angle_deg": 3.59,
+            "fold_rate_deg_s": 5.7,
             "dom_act_v": 0.0
           },
           {
             "t_s": 0.8,
-            "fold_angle_deg": 6.18,
-            "fold_rate_deg_s": 8.33,
+            "fold_angle_deg": 4.16,
+            "fold_rate_deg_s": 5.78,
             "dom_act_v": 0.0
           },
           {
             "t_s": 0.9,
-            "fold_angle_deg": 7.02,
-            "fold_rate_deg_s": 8.38,
+            "fold_angle_deg": 4.75,
+            "fold_rate_deg_s": 5.85,
             "dom_act_v": 0.0
           },
           {
             "t_s": 1.0,
-            "fold_angle_deg": 7.86,
-            "fold_rate_deg_s": 8.44,
+            "fold_angle_deg": 5.33,
+            "fold_rate_deg_s": 5.93,
             "dom_act_v": 0.0
           },
           {
             "t_s": 1.1,
-            "fold_angle_deg": 8.7,
-            "fold_rate_deg_s": 8.51,
+            "fold_angle_deg": 5.93,
+            "fold_rate_deg_s": 6.01,
             "dom_act_v": 0.0
           },
           {
             "t_s": 1.2,
-            "fold_angle_deg": 9.56,
-            "fold_rate_deg_s": 8.59,
+            "fold_angle_deg": 6.54,
+            "fold_rate_deg_s": 6.08,
             "dom_act_v": 0.0
           },
           {
             "t_s": 1.3,
-            "fold_angle_deg": 10.42,
-            "fold_rate_deg_s": 8.67,
+            "fold_angle_deg": 7.15,
+            "fold_rate_deg_s": 6.16,
             "dom_act_v": 0.0
           },
           {
             "t_s": 1.4,
-            "fold_angle_deg": 11.29,
-            "fold_rate_deg_s": 8.76,
+            "fold_angle_deg": 7.77,
+            "fold_rate_deg_s": 6.23,
             "dom_act_v": 0.0
           },
           {
             "t_s": 1.5,
-            "fold_angle_deg": 12.18,
-            "fold_rate_deg_s": 8.87,
+            "fold_angle_deg": 8.4,
+            "fold_rate_deg_s": 6.31,
             "dom_act_v": 0.0
           },
           {
             "t_s": 1.6,
-            "fold_angle_deg": 13.07,
-            "fold_rate_deg_s": 8.98,
+            "fold_angle_deg": 9.03,
+            "fold_rate_deg_s": 6.39,
             "dom_act_v": 0.0
           },
           {
             "t_s": 1.7,
-            "fold_angle_deg": 13.97,
-            "fold_rate_deg_s": 9.09,
+            "fold_angle_deg": 9.67,
+            "fold_rate_deg_s": 6.46,
             "dom_act_v": 0.0
           },
           {
             "t_s": 1.8,
-            "fold_angle_deg": 14.89,
-            "fold_rate_deg_s": 9.22,
+            "fold_angle_deg": 10.32,
+            "fold_rate_deg_s": 6.54,
             "dom_act_v": 0.0
           },
           {
             "t_s": 1.9,
-            "fold_angle_deg": 15.82,
-            "fold_rate_deg_s": 9.36,
+            "fold_angle_deg": 10.98,
+            "fold_rate_deg_s": 6.61,
             "dom_act_v": 0.0
           },
           {
             "t_s": 2.0,
-            "fold_angle_deg": 16.76,
-            "fold_rate_deg_s": 9.51,
+            "fold_angle_deg": 11.65,
+            "fold_rate_deg_s": 6.69,
             "dom_act_v": 0.0
           },
           {
             "t_s": 2.1,
-            "fold_angle_deg": 17.72,
-            "fold_rate_deg_s": 9.67,
+            "fold_angle_deg": 12.32,
+            "fold_rate_deg_s": 6.76,
             "dom_act_v": 0.0
           },
           {
             "t_s": 2.2,
-            "fold_angle_deg": 18.7,
-            "fold_rate_deg_s": 9.85,
+            "fold_angle_deg": 13.0,
+            "fold_rate_deg_s": 6.84,
             "dom_act_v": 0.0
           },
           {
             "t_s": 2.3,
-            "fold_angle_deg": 19.69,
-            "fold_rate_deg_s": 10.03,
+            "fold_angle_deg": 13.69,
+            "fold_rate_deg_s": 6.91,
             "dom_act_v": 0.0
           },
           {
             "t_s": 2.4,
-            "fold_angle_deg": 20.7,
-            "fold_rate_deg_s": 10.23,
+            "fold_angle_deg": 14.38,
+            "fold_rate_deg_s": 6.99,
             "dom_act_v": 0.0
           },
           {
             "t_s": 2.5,
-            "fold_angle_deg": 21.74,
-            "fold_rate_deg_s": 10.44,
+            "fold_angle_deg": 15.08,
+            "fold_rate_deg_s": 7.07,
             "dom_act_v": 0.0
           },
           {
             "t_s": 2.6,
-            "fold_angle_deg": 22.79,
-            "fold_rate_deg_s": 10.67,
+            "fold_angle_deg": 15.79,
+            "fold_rate_deg_s": 7.14,
             "dom_act_v": 0.0
           },
           {
             "t_s": 2.7,
-            "fold_angle_deg": 23.87,
-            "fold_rate_deg_s": 10.91,
+            "fold_angle_deg": 16.51,
+            "fold_rate_deg_s": 7.22,
             "dom_act_v": 0.0
           },
           {
             "t_s": 2.8,
-            "fold_angle_deg": 24.97,
-            "fold_rate_deg_s": 11.17,
+            "fold_angle_deg": 17.24,
+            "fold_rate_deg_s": 7.3,
             "dom_act_v": 0.0
           },
           {
             "t_s": 2.9,
-            "fold_angle_deg": 26.11,
-            "fold_rate_deg_s": 11.45,
+            "fold_angle_deg": 17.97,
+            "fold_rate_deg_s": 7.38,
             "dom_act_v": 0.0
           },
           {
             "t_s": 3.0,
-            "fold_angle_deg": 27.26,
-            "fold_rate_deg_s": 11.74,
+            "fold_angle_deg": 18.71,
+            "fold_rate_deg_s": 7.45,
             "dom_act_v": 0.0
           },
           {
             "t_s": 3.1,
-            "fold_angle_deg": 28.45,
-            "fold_rate_deg_s": 12.06,
+            "fold_angle_deg": 19.46,
+            "fold_rate_deg_s": 7.53,
             "dom_act_v": 0.0
           },
           {
             "t_s": 3.2,
-            "fold_angle_deg": 29.68,
-            "fold_rate_deg_s": 12.39,
+            "fold_angle_deg": 20.22,
+            "fold_rate_deg_s": 7.61,
             "dom_act_v": 0.0
           },
           {
             "t_s": 3.3,
-            "fold_angle_deg": 30.93,
-            "fold_rate_deg_s": 12.75,
+            "fold_angle_deg": 20.99,
+            "fold_rate_deg_s": 7.69,
             "dom_act_v": 0.0
           },
           {
             "t_s": 3.4,
-            "fold_angle_deg": 32.23,
-            "fold_rate_deg_s": 13.14,
+            "fold_angle_deg": 21.76,
+            "fold_rate_deg_s": 7.77,
             "dom_act_v": 0.0
           },
           {
             "t_s": 3.5,
-            "fold_angle_deg": 33.56,
-            "fold_rate_deg_s": 13.55,
+            "fold_angle_deg": 22.54,
+            "fold_rate_deg_s": 7.85,
             "dom_act_v": 0.0
           },
           {
             "t_s": 3.6,
-            "fold_angle_deg": 34.94,
-            "fold_rate_deg_s": 13.99,
+            "fold_angle_deg": 23.33,
+            "fold_rate_deg_s": 7.94,
             "dom_act_v": 0.0
           },
           {
             "t_s": 3.7,
-            "fold_angle_deg": 36.36,
-            "fold_rate_deg_s": 14.46,
+            "fold_angle_deg": 24.13,
+            "fold_rate_deg_s": 8.02,
             "dom_act_v": 0.0
           },
           {
             "t_s": 3.8,
-            "fold_angle_deg": 37.83,
-            "fold_rate_deg_s": 14.96,
+            "fold_angle_deg": 24.93,
+            "fold_rate_deg_s": 8.11,
             "dom_act_v": 0.0
           },
           {
             "t_s": 3.9,
-            "fold_angle_deg": 39.35,
-            "fold_rate_deg_s": 15.5,
+            "fold_angle_deg": 25.75,
+            "fold_rate_deg_s": 8.19,
             "dom_act_v": 0.0
           },
           {
             "t_s": 4.0,
-            "fold_angle_deg": 40.93,
-            "fold_rate_deg_s": 16.07,
+            "fold_angle_deg": 26.57,
+            "fold_rate_deg_s": 8.28,
             "dom_act_v": 0.0
           },
           {
             "t_s": 4.1,
-            "fold_angle_deg": 42.57,
-            "fold_rate_deg_s": 16.69,
+            "fold_angle_deg": 27.4,
+            "fold_rate_deg_s": 8.37,
             "dom_act_v": 0.0
           },
           {
             "t_s": 4.2,
-            "fold_angle_deg": 44.27,
-            "fold_rate_deg_s": 17.35,
+            "fold_angle_deg": 28.25,
+            "fold_rate_deg_s": 8.46,
             "dom_act_v": 0.0
           },
           {
             "t_s": 4.3,
-            "fold_angle_deg": 46.04,
-            "fold_rate_deg_s": 18.06,
+            "fold_angle_deg": 29.1,
+            "fold_rate_deg_s": 8.55,
             "dom_act_v": 0.0
           },
           {
             "t_s": 4.4,
-            "fold_angle_deg": 47.89,
-            "fold_rate_deg_s": 18.83,
+            "fold_angle_deg": 29.96,
+            "fold_rate_deg_s": 8.65,
             "dom_act_v": 0.0
           },
           {
             "t_s": 4.5,
-            "fold_angle_deg": 49.81,
-            "fold_rate_deg_s": 19.65,
+            "fold_angle_deg": 30.83,
+            "fold_rate_deg_s": 8.74,
             "dom_act_v": 0.0
           },
           {
             "t_s": 4.6,
-            "fold_angle_deg": 51.82,
-            "fold_rate_deg_s": 20.53,
+            "fold_angle_deg": 31.71,
+            "fold_rate_deg_s": 8.84,
             "dom_act_v": 0.0
           },
           {
             "t_s": 4.7,
-            "fold_angle_deg": 53.92,
-            "fold_rate_deg_s": 21.47,
+            "fold_angle_deg": 32.59,
+            "fold_rate_deg_s": 8.94,
             "dom_act_v": 0.0
           },
           {
             "t_s": 4.8,
-            "fold_angle_deg": 56.12,
-            "fold_rate_deg_s": 22.49,
+            "fold_angle_deg": 33.49,
+            "fold_rate_deg_s": 9.05,
             "dom_act_v": 0.0
           },
           {
             "t_s": 4.9,
-            "fold_angle_deg": 58.42,
-            "fold_rate_deg_s": 23.59,
+            "fold_angle_deg": 34.4,
+            "fold_rate_deg_s": 9.15,
             "dom_act_v": 0.0
           },
           {
             "t_s": 5.0,
-            "fold_angle_deg": 60.84,
-            "fold_rate_deg_s": 24.77,
+            "fold_angle_deg": 35.32,
+            "fold_rate_deg_s": 9.26,
             "dom_act_v": 0.0
           },
           {
             "t_s": 5.1,
-            "fold_angle_deg": 63.38,
-            "fold_rate_deg_s": 26.04,
+            "fold_angle_deg": 36.26,
+            "fold_rate_deg_s": 9.38,
             "dom_act_v": 0.0
           },
           {
             "t_s": 5.2,
-            "fold_angle_deg": 66.05,
-            "fold_rate_deg_s": 27.4,
+            "fold_angle_deg": 37.2,
+            "fold_rate_deg_s": 9.49,
             "dom_act_v": 0.0
           },
           {
             "t_s": 5.3,
-            "fold_angle_deg": 68.87,
-            "fold_rate_deg_s": 28.87,
+            "fold_angle_deg": 38.15,
+            "fold_rate_deg_s": 9.61,
             "dom_act_v": 0.0
           },
           {
             "t_s": 5.4,
-            "fold_angle_deg": 71.83,
-            "fold_rate_deg_s": 30.45,
+            "fold_angle_deg": 39.12,
+            "fold_rate_deg_s": 9.74,
             "dom_act_v": 0.0
           },
           {
             "t_s": 5.5,
-            "fold_angle_deg": 74.96,
-            "fold_rate_deg_s": 32.15,
+            "fold_angle_deg": 40.1,
+            "fold_rate_deg_s": 9.87,
             "dom_act_v": 0.0
           },
           {
             "t_s": 5.6,
-            "fold_angle_deg": 78.27,
-            "fold_rate_deg_s": 33.97,
+            "fold_angle_deg": 41.1,
+            "fold_rate_deg_s": 10.0,
             "dom_act_v": 0.0
           },
           {
             "t_s": 5.7,
-            "fold_angle_deg": 81.76,
-            "fold_rate_deg_s": 35.92,
+            "fold_angle_deg": 42.1,
+            "fold_rate_deg_s": 10.14,
             "dom_act_v": 0.0
           },
           {
             "t_s": 5.8,
-            "fold_angle_deg": 85.46,
-            "fold_rate_deg_s": 38.01,
-            "dom_act_v": 0.0
-          },
-          {
-            "t_s": 5.866,
-            "fold_angle_deg": 88.0,
-            "fold_rate_deg_s": 0.0,
+            "fold_angle_deg": 43.13,
+            "fold_rate_deg_s": 10.29,
             "dom_act_v": 0.0
           },
           {
             "t_s": 5.9,
-            "fold_angle_deg": 88.0,
-            "fold_rate_deg_s": 0.0,
+            "fold_angle_deg": 44.16,
+            "fold_rate_deg_s": 10.44,
             "dom_act_v": 0.0
           },
           {
             "t_s": 6.0,
-            "fold_angle_deg": 88.0,
-            "fold_rate_deg_s": 0.0,
+            "fold_angle_deg": 45.21,
+            "fold_rate_deg_s": 10.61,
             "dom_act_v": 0.0
           },
           {
             "t_s": 6.1,
-            "fold_angle_deg": 88.0,
-            "fold_rate_deg_s": 0.0,
+            "fold_angle_deg": 46.28,
+            "fold_rate_deg_s": 10.77,
             "dom_act_v": 0.0
           },
           {
             "t_s": 6.2,
-            "fold_angle_deg": 88.0,
-            "fold_rate_deg_s": 0.0,
+            "fold_angle_deg": 47.37,
+            "fold_rate_deg_s": 10.95,
             "dom_act_v": 0.0
           },
           {
             "t_s": 6.3,
-            "fold_angle_deg": 88.0,
-            "fold_rate_deg_s": 0.0,
+            "fold_angle_deg": 48.47,
+            "fold_rate_deg_s": 11.14,
             "dom_act_v": 0.0
           },
           {
             "t_s": 6.4,
+            "fold_angle_deg": 49.6,
+            "fold_rate_deg_s": 11.34,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 6.5,
+            "fold_angle_deg": 50.74,
+            "fold_rate_deg_s": 11.55,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 6.6,
+            "fold_angle_deg": 51.91,
+            "fold_rate_deg_s": 11.77,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 6.7,
+            "fold_angle_deg": 53.1,
+            "fold_rate_deg_s": 12.01,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 6.8,
+            "fold_angle_deg": 54.31,
+            "fold_rate_deg_s": 12.27,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 6.9,
+            "fold_angle_deg": 55.55,
+            "fold_rate_deg_s": 12.55,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 7.0,
+            "fold_angle_deg": 56.82,
+            "fold_rate_deg_s": 12.85,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 7.1,
+            "fold_angle_deg": 58.12,
+            "fold_rate_deg_s": 13.17,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 7.2,
+            "fold_angle_deg": 59.46,
+            "fold_rate_deg_s": 13.53,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 7.3,
+            "fold_angle_deg": 60.83,
+            "fold_rate_deg_s": 13.92,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 7.4,
+            "fold_angle_deg": 62.24,
+            "fold_rate_deg_s": 14.34,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 7.5,
+            "fold_angle_deg": 63.7,
+            "fold_rate_deg_s": 14.82,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 7.6,
+            "fold_angle_deg": 65.21,
+            "fold_rate_deg_s": 15.35,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 7.7,
+            "fold_angle_deg": 66.78,
+            "fold_rate_deg_s": 15.95,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 7.8,
+            "fold_angle_deg": 68.41,
+            "fold_rate_deg_s": 16.64,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 7.9,
+            "fold_angle_deg": 70.11,
+            "fold_rate_deg_s": 17.43,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 8.0,
+            "fold_angle_deg": 71.9,
+            "fold_rate_deg_s": 18.36,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 8.1,
+            "fold_angle_deg": 73.79,
+            "fold_rate_deg_s": 19.46,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 8.2,
+            "fold_angle_deg": 75.8,
+            "fold_rate_deg_s": 20.79,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 8.3,
+            "fold_angle_deg": 77.96,
+            "fold_rate_deg_s": 22.44,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 8.4,
+            "fold_angle_deg": 80.3,
+            "fold_rate_deg_s": 24.55,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 8.5,
+            "fold_angle_deg": 82.89,
+            "fold_rate_deg_s": 27.36,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 8.6,
+            "fold_angle_deg": 85.82,
+            "fold_rate_deg_s": 31.28,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 8.667,
             "fold_angle_deg": 88.0,
             "fold_rate_deg_s": 0.0,
             "dom_act_v": 0.0
           },
           {
-            "t_s": 6.5,
+            "t_s": 8.7,
+            "fold_angle_deg": 88.0,
+            "fold_rate_deg_s": 0.0,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 8.8,
+            "fold_angle_deg": 88.0,
+            "fold_rate_deg_s": 0.0,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 8.9,
+            "fold_angle_deg": 88.0,
+            "fold_rate_deg_s": 0.0,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 9.0,
             "fold_angle_deg": 88.0,
             "fold_rate_deg_s": 0.0,
             "dom_act_v": 0.0
@@ -13419,8 +13917,8 @@
         ],
         "events": {
           "STOW1 STO drop": 0.033,
-          "Fold halfway": 4.2,
-          "Fold latch 88\u00b0": 5.866
+          "Fold halfway": 5.9,
+          "Fold latch 88\u00b0": 8.667
         }
       },
       {

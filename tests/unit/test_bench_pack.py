@@ -16,7 +16,7 @@ from dog_machines.bench_pack import (
     validate_bench_pack,
 )
 from dog_machines.dxf_packs import validate_all_dxf_packs
-from dog_machines.ledger import validate_all_profiles
+from dog_machines.ledger import loads_strict_json, validate_all_profiles
 from dog_machines.safety_wiring import validate_all_safety_wiring
 from dog_machines.schemas import BENCH_PROTOTYPE_PACK_SCHEMA, SchemaValidationError
 from dog_machines.sub_bom import describe_rating, part_label, validate_all_sub_boms
@@ -171,14 +171,16 @@ class TestBenchPack(unittest.TestCase):
         self.assertGreaterEqual(d01_od["inward_face_velocity_mps"], 0.25)
         self.assertGreaterEqual(d01_od["carbon_ebct_s"], 0.10)
 
-        # D03 compact wall-mount fold-away checks (16 in studs, gas struts, 192 W SELV, 40 CFM vertical carbon tower)
+        # D03 compact wall-mount fold-away checks (16 in studs, lift springs, 192 W SELV, 40 CFM vertical carbon tower)
         d03 = packs["d03"]
         d03_drv = d03["drive_and_safety_screening"]
         self.assertEqual(d03_drv["psu_rated_power_w"], 192.0)
         self.assertLessEqual(d03_drv["concurrent_peak_power_w"], 192.0)
         self.assertEqual(d03_drv["wall_stud_spacing_mm"], 406.4)
         self.assertGreaterEqual(d03_drv["wall_stud_pullout_sf"], 4.0)
-        self.assertGreaterEqual(d03_drv["damped_fold_angular_rate_deg_s"], 35.0)
+        hil = loads_strict_json(REPO_ROOT / "machines" / "safety-hil-report.json")["scenarios"]
+        fold = next(s["measured_sim_metrics"] for s in hil if s["scenario_id"] == "HIL-10")
+        self.assertAlmostEqual(d03_drv["damped_fold_angular_rate_deg_s"], fold["peak_fold_rate_deg_s"], delta=0.051)
         self.assertLessEqual(d03_drv["damped_fold_angular_rate_deg_s"], 45.0)
         self.assertEqual(d03_drv["thermal_cutoff_c"], 40.0)
         # Wave 8 review Important #3 & Critical #1 honest engineering checks

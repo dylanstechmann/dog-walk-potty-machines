@@ -6,7 +6,7 @@
   "display_name": "D03 Wall-Mount Fold-Away Apartment Station",
   "short_name": "Wall-Mount Fold-Away",
   "archetype": "wall_mount_foldaway",
-  "summary": "Hallway and apartment space-saver anchored to wall studs on French cleats: folds to 280 mm stowed depth with damped gas struts, deploying a compact dog-paced slat deck for small and medium dogs (up to 26 kg), telescoping splash wings, slide-out gasketed potty drawer, and vertical wall-cabinet carbon scrubber.",
+  "summary": "Hallway and apartment space-saver anchored to wall studs on French cleats: folds from 1280 mm to 757 mm deep on damped pull-type springs, deploying a compact dog-paced slat deck for small and medium dogs (up to 26 kg), splash wings, slide-out gasketed potty drawer, and vertical wall-cabinet carbon scrubber.",
   "status_boundary": {
     "simulation_only": true,
     "physical_operation_authorized": false,
@@ -21,9 +21,9 @@
     "render_png": "renders/d03.png"
   },
   "dimensions": {
-    "stowed_footprint_mm": [280.0, 660.0, 1280.0],
+    "stowed_footprint_mm": [757.0, 660.0, 1280.0],
     "deployed_footprint_mm": [1280.0, 660.0, 1280.0],
-    "estimated_mass_kg": 48.0,
+    "estimated_mass_kg": 54.7,
     "overhead_moving_mass_kg": 0.0
   },
   "canine_envelope": {
@@ -53,10 +53,10 @@
   "safety_architecture": {
     "hardware_verification_status": "unmeasured",
     "occupancy_interlock_required": true,
-    "anchoring_method": "wall_stud_french_cleat_rails_with_damped_gas_struts",
+    "anchoring_method": "wall_stud_french_cleat_rails_with_pull_type_lift_springs",
     "passive_safety_features": [
       "zero_overhead_moving_mass",
-      "twin_damped_gas_struts_prevent_deck_drop",
+      "twin_pull_type_springs_hold_the_deck_up",
       "positive_mechanical_floor_latch_when_deployed",
       "dog_paced_slat_mill_with_covered_edges",
       "small_medium_weight_cap_26kg_explicit"

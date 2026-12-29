@@ -16,8 +16,8 @@
   "hardware_status": "unmeasured",
   "bench_measurements": [],
   "total_sheet_count": 7,
-  "total_part_instances": 52,
-  "overall_bbox_utilization_pct": 38.81,
+  "total_part_instances": 51,
+  "overall_bbox_utilization_pct": 38.66,
   "sheets": [
     {
       "sheet_id": "NEST-D04-G01-S01",
@@ -164,8 +164,8 @@
       "sheet_height_mm": 1525.0,
       "edge_margin_mm": 12.0,
       "kerf_mm": 6.35,
-      "part_count": 44,
-      "bbox_utilization_pct": 42.25,
+      "part_count": 43,
+      "bbox_utilization_pct": 41.29,
       "placements": [
         {
           "plate_id": "d04_tpe_birch_slat_core",
@@ -592,16 +592,6 @@
           "instance_num": 43,
           "dxf_path": "fabrication/d04/d04_tpe_birch_slat_core.dxf",
           "x_mm": 12.0,
-          "y_mm": 953.85,
-          "placed_width_mm": 580.0,
-          "placed_height_mm": 38.5,
-          "rotated_90": false
-        },
-        {
-          "plate_id": "d04_tpe_birch_slat_core",
-          "instance_num": 44,
-          "dxf_path": "fabrication/d04/d04_tpe_birch_slat_core.dxf",
-          "x_mm": 598.35,
           "y_mm": 953.85,
           "placed_width_mm": 580.0,
           "placed_height_mm": 38.5,

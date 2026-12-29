@@ -2,8 +2,8 @@
 use <common.scad>;
 
 // Dog-paced curved or flat rubberized slat-mill belt (anti-pinch <= 3.5 mm slat gap)
-module slat_mill_deck(len_x, wid_y, z_top, slat_pitch = 42, curve_rise = 20) {
-    slat_w = slat_pitch - 3.5;
+module slat_mill_deck(len_x, wid_y, z_top, slat_pitch = 42, slat_gap = 3.5, curve_rise = 20) {
+    slat_w = slat_pitch - slat_gap;
     slat_t = 14;
     roller_r = 34;
     count = floor((len_x - 2 * roller_r) / slat_pitch);

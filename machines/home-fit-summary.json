@@ -19,11 +19,11 @@
   "tier_summary": {
     "Tier A": [
       "D01",
-      "D02",
       "D03",
       "D05"
     ],
     "Tier B": [
+      "D02",
       "D04"
     ],
     "Tier C": [
@@ -52,7 +52,7 @@
         960.0
       ],
       "deployed_area_m2": 1.064,
-      "estimated_mass_kg": 68.5,
+      "estimated_mass_kg": 72.8,
       "overhead_moving_mass_kg": 0.0,
       "estimated_noise_dba": 51.0,
       "power_class": "120v_household",
@@ -106,7 +106,7 @@
       "display_name": "D02 Under-Deck Washdown Belt (Home Flagship)",
       "short_name": "Under-Deck Washdown Belt",
       "track": "track_1_automated_home",
-      "home_fit_tier": "Tier A",
+      "home_fit_tier": "Tier B",
       "doorway_pass": true,
       "doorway_min_mm": 720.0,
       "doorway_mid_mm": 920.0,
@@ -121,7 +121,7 @@
         920.0
       ],
       "deployed_area_m2": 0.994,
-      "estimated_mass_kg": 72.0,
+      "estimated_mass_kg": 95.2,
       "overhead_moving_mass_kg": 0.0,
       "estimated_noise_dba": 53.0,
       "power_class": "120v_household",
@@ -166,7 +166,9 @@
           "reasons": []
         }
       },
-      "tier_flags": [],
+      "tier_flags": [
+        "mass_gt_80kg"
+      ],
       "anchoring_note": "antislip_leveling_feet_and_rear_wall_antitip_brackets"
     },
     {
@@ -177,10 +179,10 @@
       "track": "track_1_automated_home",
       "home_fit_tier": "Tier A",
       "doorway_pass": true,
-      "doorway_min_mm": 280.0,
-      "doorway_mid_mm": 660.0,
+      "doorway_min_mm": 660.0,
+      "doorway_mid_mm": 757.0,
       "stowed_footprint_mm": [
-        280.0,
+        757.0,
         660.0,
         1280.0
       ],
@@ -190,7 +192,7 @@
         1280.0
       ],
       "deployed_area_m2": 0.845,
-      "estimated_mass_kg": 48.0,
+      "estimated_mass_kg": 54.7,
       "overhead_moving_mass_kg": 0.0,
       "estimated_noise_dba": 49.0,
       "power_class": "120v_household",
@@ -240,7 +242,7 @@
         }
       },
       "tier_flags": [],
-      "anchoring_note": "wall_stud_french_cleat_rails_with_damped_gas_struts"
+      "anchoring_note": "wall_stud_french_cleat_rails_with_pull_type_lift_springs"
     },
     {
       "machine_id": "d04",
@@ -263,7 +265,7 @@
         1280.0
       ],
       "deployed_area_m2": 1.17,
-      "estimated_mass_kg": 92.0,
+      "estimated_mass_kg": 116.3,
       "overhead_moving_mass_kg": 1.15,
       "estimated_noise_dba": 46.0,
       "power_class": "120v_household",
@@ -335,7 +337,7 @@
         900.0
       ],
       "deployed_area_m2": 1.006,
-      "estimated_mass_kg": 52.0,
+      "estimated_mass_kg": 56.6,
       "overhead_moving_mass_kg": 0.0,
       "estimated_noise_dba": 42.0,
       "power_class": "none_zero_electronics",
@@ -404,7 +406,7 @@
         1340.0
       ],
       "deployed_area_m2": 1.974,
-      "estimated_mass_kg": 165.0,
+      "estimated_mass_kg": 197.6,
       "overhead_moving_mass_kg": 4.2,
       "estimated_noise_dba": 64.0,
       "power_class": "commercial_plumbed_240v",

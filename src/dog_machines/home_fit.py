@@ -436,7 +436,7 @@ def _part_safety_metadata(
             belt_note = "Dog-paced non-motorized slat deck (<= 3.5 mm gap) with SPR_BRK passive brake/hold; zero belt drive motor (unmeasured)"
         elif "STRUT1" in comp_ids:
             belt_domain = "DOM-PASSIVE / KINETIC"
-            belt_note = "Dog-paced non-motorized fold-away slat deck (<= 3.5 mm gap) with STRUT1 damped gas struts & floor latch (unmeasured)"
+            belt_note = "Dog-paced non-motorized fold-away slat deck (<= 3.5 mm gap) with STRUT1 pull-type lift springs & floor latch (unmeasured)"
         else:
             belt_domain = "DOM-PASSIVE / KINETIC"
             belt_note = "Dog-paced non-motorized slat deck (<= 3.5 mm gap); zero drive motor, stops immediately when dog stops (unmeasured)"
@@ -477,7 +477,7 @@ def _part_safety_metadata(
     if "LOUV1" in comp_ids:
         frame_note = f"Grounded/isolated booth frame ({arch}) with LOUV1 fail-open exhaust louver; 1.5x static proof (unmeasured)"
     elif "STRUT1" in comp_ids:
-        frame_note = f"Stud-anchored wall cabinet & fold frame ({arch}) with STRUT1 damped gas struts; 1.5x load proof (unmeasured)"
+        frame_note = f"Stud-anchored wall cabinet & fold frame ({arch}) with STRUT1 pull-type lift springs; 1.5x load proof (unmeasured)"
     else:
         frame_note = f"Grounded/isolated frame housing ({arch}); static 1.5x load & anti-tip anchor proof (unmeasured)"
 

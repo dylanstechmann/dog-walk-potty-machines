@@ -20,7 +20,7 @@
 
 | Linkage ID | Net ID | From -> To | Mechanism | Preload / Clearance | Tol / Joint | Verification |
 |---|---|---|---|---|---|---|
-| `LK-D05-01` | `NET-D05-K1` | `PAW_DRV -> EDDY1` | Dog-paced curved walking slats drive front Ø96 mm aluminum roller stepped hub (Ø15->Ø20 mm) bolted to Ø190 x 6 mm C110 copper flywheel | 0.000..+0.036 mm H7 6202-2RS bearing slip fit inside flanged steel sleeves; zero belt motor | `TS-D05-02` / `FJ-D05-03` | Spin deck by hand; slats coast smoothly (~42 dBA) and stop immediately when push ceases. |
+| `LK-D05-01` | `NET-D05-K1` | `PAW_DRV -> EDDY1` | Dog-paced curved walking slats drive front Ø68 mm aluminum roller stepped hub (Ø15->Ø20 mm) bolted to Ø190 x 6 mm C110 copper flywheel | 0.000..+0.036 mm H7 6202-2RS bearing slip fit inside flanged steel sleeves; zero belt motor | `TS-D05-02` / `FJ-D05-03` | Spin deck by hand; slats coast smoothly (~42 dBA) and stop immediately when push ceases. |
 | `LK-D05-02` | `NET-D05-K1` | `EDDY1 -> EDDY1` | Dual-Halbach neodymium magnet caliper (d05_eddy_caliper_magnet_carrier) straddling C110 copper disc with thumb-screw drag adjuster | 2.00 mm nominal per-side air gap (1.60..2.40 mm WC); zero mechanical rub | `TS-D05-03` / `FJ-D05-03` | Verify 1.6 mm feeler passes freely on both copper faces across full 360 deg rotation. |
 | `LK-D05-03` | `NET-D05-M1` | `PAW_DRV -> WT_SPR` | 4x 25 N stainless compression springs under curved walking deck rail frame sensing canine occupancy mechanically | 100 N total spring stack preload; deflects deck yoke cleanly under >= 4.0 kg (5.0 kg CTP-01 ballast) | `TS-D05-04` / `FJ-D05-01` | Confirm full deck rebound to unloaded stop when 5.0 kg ballast is lifted. |
 | `LK-D05-04` | `NET-D05-M2` | `WT_SPR -> CAM_LCK` | Deck deflection pushrod pivots POM-C mechanical latch cam (10 mm CNC plate or 14 mm FDM prototype w/ +4 mm clevis spacer) on flanged bronze bushing | Free pivot clearance 0.15 mm on M6 shoulder bolt; zero binding across 12 deg engagement arc | `TS-D05-04` / `FJ-D05-04` | Verify latch drops smoothly into engagement under 5.0 kg deck ballast and retracts cleanly unloaded. |
@@ -66,7 +66,7 @@
 - **Fastener Torques (synced to `bench-prototype-pack.json`):** **FJ-D05-03** (`4x` M5x16 ISO 4762 A4-70 socket cap screws + medium threadlocker @ **`4.0 N·m`**)
 - **Tolerance Checks:** **TS-D05-01** (nom `3.500 mm`, WC `[3.100, 3.900] mm`)
 
-1. Seat front/rear Ø96 mm passive aluminum drum rollers (stepped Ø15->Ø20 mm front hub) and wrap the 20 curved TPE-over-birch walking slats.
+1. Seat front/rear Ø68 mm passive aluminum drum rollers (stepped Ø15->Ø20 mm front hub) and wrap the 42 curved TPE-over-birch walking slats, which close the loop with 6.4 mm of slack.
 2. Check inter-slat spacing along the entire curved deck with the stepped gauge (<= 3.5 mm nominal, <= 3.90 mm WC, TS-D05-01).
 3. Bolt the Ø190 x 6 mm vented C110 copper flywheel (d05_eddy_flywheel_disc.dxf) to the front roller hub flange using FJ-D05-03 M5x16 socket caps + medium threadlocker at 4.0 N*m (LK-D05-01).
 

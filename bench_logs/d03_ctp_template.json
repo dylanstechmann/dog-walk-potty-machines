@@ -140,7 +140,7 @@
         },
         {
           "metric_id": "damped_fold_rate_deg_s",
-          "label": "Peak hydraulic-damped gas-strut fold-lift / lowering angular velocity",
+          "label": "Peak speed of the deck as the lift springs fold it",
           "kind": "max",
           "unit": "deg/s",
           "limit": 45.0,
@@ -231,7 +231,7 @@
     {
       "test_id": "CTP-06",
       "title": "Tip/Slide & Anchor Structural Load Proof",
-      "target_criteria": "Static 1.5x max dog load (39.0 kg) with < 3 deg tilt (wall_stud_french_cleat_rails_with_damped_gas_struts)",
+      "target_criteria": "Static 1.5x max dog load (39.0 kg) with < 3 deg tilt (wall_stud_french_cleat_rails_with_pull_type_lift_springs)",
       "verified_components": [
         "STRUT1"
       ],

@@ -14,14 +14,14 @@
   },
   "hardware_status": "unmeasured",
   "cad_bom_totals": {
-    "part_count": 44,
+    "part_count": 76,
     "fabricated_part_count": 4,
-    "printable_part_count": 34,
+    "printable_part_count": 66,
     "cots_modeled_part_count": 3,
     "soft_consumable_part_count": 3,
-    "total_estimated_mass_kg": 165.0,
-    "profile_estimated_mass_kg": 165.0,
-    "mass_delta_kg": 0.0
+    "total_estimated_mass_kg": 197.604,
+    "profile_estimated_mass_kg": 197.6,
+    "mass_delta_kg": 0.004
   },
   "groups": {
     "fabricated_structural": {
@@ -75,19 +75,19 @@
       ]
     },
     "printable_petg_pom": {
-      "part_count": 34,
-      "est_mass_kg": 20.8,
+      "part_count": 66,
+      "est_mass_kg": 32.064,
       "parts": [
         {
           "name": "heavy_perforated_conveyor_slats",
           "scad_part": "belt",
           "material": "pom_c_acetal",
-          "qty": 32,
-          "unit_mass_kg": 0.45,
-          "est_mass_kg": 14.4,
+          "qty": 64,
+          "unit_mass_kg": 0.401,
+          "est_mass_kg": 25.664,
           "moving": true,
           "cad_modeled": true,
-          "description": "32 heavy-duty perforated POM-C drainage conveyor slats rated for <= 65 kg giant breeds"
+          "description": "Heavy-duty perforated POM-C drainage conveyor slats rated for <= 65 kg giant breeds. 64 close the loop"
         },
         {
           "name": "commercial_rotary_flush_baffle",
@@ -157,18 +157,18 @@
     },
     "soft_contact_and_consumables": {
       "part_count": 3,
-      "est_mass_kg": 8.2,
+      "est_mass_kg": 29.54,
       "parts": [
         {
           "name": "industrial_tunnel_viewing_panels",
           "scad_part": "safety_guard",
           "material": "polycarbonate_10mm",
           "qty": 2,
-          "unit_mass_kg": 2.5,
-          "est_mass_kg": 5.0,
+          "unit_mass_kg": 13.17,
+          "est_mass_kg": 26.34,
           "moving": false,
           "cad_modeled": true,
-          "description": "10 mm impact-resistant full-length inspection and splash flank panels"
+          "description": "10 mm impact-resistant 1960 x 560 mm inspection and splash flank panels"
         },
         {
           "name": "commercial_3p2kg_carbon_bank",
@@ -349,7 +349,7 @@
   ],
   "assembly_sequence": [
     "1. Anchor the 2100 x 940 mm welded stainless trough to commercial floor concrete and couple the sanitary P-trap drain and macerator sump.",
-    "2. Install industrial washdown conveyor rollers, 32 heavy POM-C perforated slats, flush diversion drum, and rear 316 stainless grate.",
+    "2. Install industrial washdown conveyor rollers, 64 heavy POM-C perforated slats, flush diversion drum, and rear 316 stainless grate.",
     "3. Erect the five tunnel gantry arches, 10 mm polycarbonate inspection flank panels, hot-rinse rail, and fail-closed shuttered UV-C hood.",
     "4. Bolt the 120 CFM exhaust plenum bank, 3.2 kg carbon filter, dual light curtains, and emergency pull-cord safety stops."
   ],

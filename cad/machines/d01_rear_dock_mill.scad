@@ -66,17 +66,17 @@ module d01_frame() {
     // Rear roller apron hood (roller center X=-181, Z=179, r=34; R_corner X=-226.29, Z=224.29; wash_bar X_max=-232)
     translate([-229.5, 0, 192.5])
         cube([3, 620, 73], center = true);
-    translate([-198.625, 0, 227.5])
-        cube([64.75, 620, 3], center = true);
-    // Front roller apron hood (roller center X=601, Z=179, r=34; R_corner X=646.29; front slat X=586.25, Z_top=233.52)
-    translate([656.75, 0, 198.75])
+    translate([-201.125, 0, 227.5])
+        cube([59.75, 620, 3], center = true);
+    // Front roller apron hood (roller center X=591, Z=179, r=34; R_corner X=636.29; front slat X=581.25, Z_top=233.89)
+    translate([646.75, 0, 198.75])
         cube([16.5, 620, 85.5], center = true);
-    translate([625.625, 0, 240.0])
-        cube([78.75, 620, 3], center = true);
+    translate([618.125, 0, 240.0])
+        cube([73.75, 620, 3], center = true);
     // Rev C: twin curved under-slat POM-C glide rails (Y = +/-93.35 mm, 186.7 mm clear span)
     // supported by two transverse 6061-T6 tie-bars (|Y| <= 280 mm, clearing d01_belt side shrouds at |Y| = 283..297 mm
     // and return slats at Z <= 143.6 mm) plus front riser pedestals bridging the curved nose rise.
-    for (px = [-125, 545]) {
+    for (px = [-125, 535]) {
         translate([px, 0, 184])
             cube([20, INNER_W, 16], center = true);
         // Wave 9A Minor #3: Z-drop side-channel mounting brackets tying tie-bars to lower base rail
@@ -90,13 +90,13 @@ module d01_frame() {
         }
     }
     for (sy = [-1, 1]) {
-        translate([545, sy * 93.35, 198])
+        translate([535, sy * 93.35, 198])
             cube([20, 20, 16], center = true);
         for (i = [0 : 12]) {
             x0 = -130 + i * 52;
             x1 = x0 + 52;
-            u0 = (x0 + 215) / 850;
-            u1 = (x1 + 215) / 850;
+            u0 = (x0 + 215) / 840;
+            u1 = (x1 + 215) / 840;
             z0 = 198 + 20 * pow(max(0, (u0 - 0.55) / 0.45), 2);
             z1 = 198 + 20 * pow(max(0, (u1 - 0.55) / 0.45), 2);
             hull() {
@@ -108,8 +108,9 @@ module d01_frame() {
 }
 
 module d01_belt() {
-    translate([210, 0, 0])
-        slat_mill_deck(len_x = 850, wid_y = INNER_W, z_top = DECK_Z, curve_rise = 20);
+    // Rollers at X = -181 and 591, so 42 slats on a 42 mm pitch close the loop with 6.4 mm of slack.
+    translate([205, 0, 0])
+        slat_mill_deck(len_x = 840, wid_y = INNER_W, z_top = DECK_Z, curve_rise = 20);
 }
 
 module d01_potty_gate() {

@@ -10,7 +10,7 @@ extends SceneTree
 ## 7. godot_d02_build_guide.png — D02 Interactive Build Guide (Stage 3/8 active scraper/wash/drawer + ghost guards)
 ## 8. godot_printable_kit.png   — 20-Part 4x5 Desktop-FDM Printable Kit (D01-D05) + 250x210x210 mm FDM cage
 ## 9. godot_d03_folded.png      — D03 Fold-Away Stowed (+88 deg upright) + STOW1 Hardware-STO lockout (24 W)
-## 10. godot_d03_build_guide.png — D03 Interactive Build Guide (Stage 2/7 hinged fold-deck rails & gas struts)
+## 10. godot_d03_build_guide.png — D03 Interactive Build Guide (Stage 2/7 hinged fold-deck rails & lift springs)
 ## 11. godot_d01_build_guide.png — D01 Interactive Build Guide (Stage 3/7 rear sump, rotary drum & drawer)
 ## 12. godot_hil_console.png    — Live Safety HIL Waveform Console (HIL-10 D03 STOW1 + mid-fold 3D playback)
 ## 13. godot_d04_build_guide.png — D04 Interactive Build Guide (Stage 5/7 rooftop HEPA+carbon turret & LOUV1)
@@ -163,7 +163,7 @@ func _process(_dt: float) -> bool:
 	elif _frame == 74:
 		_save_shot("godot_d03_folded.png")
 
-	# Shot 10: D03 Interactive Build Guide Stage 2/7 (hinged 726 mm fold-deck rails, Ø12 mm pivot & twin gas struts)
+	# Shot 10: D03 Interactive Build Guide Stage 2/7 (hinged 726 mm fold-deck rails, Ø12 mm pivot & twin lift springs)
 	elif _frame == 76:
 		_main.set_deck_folded(false, true)
 		_main.set_build_guide_mode(true, true)

@@ -41,7 +41,7 @@
       "label": "Dog-Paced Curved Slat Deck",
       "domain": "DOM-KINETIC",
       "safety_role": "passive_mechanical",
-      "spec": "20 curved elastomer slats (<= 3.5 mm gap), 0 motors, instant stop when dog pauses",
+      "spec": "42 curved elastomer slats (<= 3.5 mm gap), 0 motors, instant stop when dog pauses",
       "hardware_status": "unmeasured"
     },
     {

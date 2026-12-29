@@ -30,7 +30,7 @@
       "expected_loop_count": 11,
       "closed_loop_count": 11,
       "entity_count": 276,
-      "description": "280 mm stowed-depth wall cabinet side panel with upper carbon scrubber bay and hinge gusset bores"
+      "description": "280 mm deep wall cabinet side panel with upper carbon scrubber bay and hinge gusset bores"
     },
     {
       "plate_id": "d03_french_cleat_wall_bar",
@@ -61,8 +61,8 @@
       "compiled_height_mm": 72.0,
       "expected_loop_count": 9,
       "closed_loop_count": 9,
-      "entity_count": 228,
-      "description": "726 mm fold-away deck side rail with \u00d812 mm hinge pivot bore, gas-strut boss, and 540 mm roller bores"
+      "entity_count": 244,
+      "description": "726 mm fold-away deck side rail with a rounded hinge end, \u00d812 mm hinge pivot bore, lift-spring pin bore, and roller bores 540 mm apart"
     },
     {
       "plate_id": "d03_relief_grate_compact",
@@ -98,7 +98,7 @@
     },
     {
       "plate_id": "d03_telescoping_splash_wing",
-      "title": "Telescoping Splash Wing",
+      "title": "Side Splash Wing",
       "material": "polycarbonate_6mm",
       "thickness_mm": 6.0,
       "qty": 2,
@@ -110,7 +110,7 @@
       "expected_loop_count": 7,
       "closed_loop_count": 7,
       "entity_count": 188,
-      "description": "500 mm clear polycarbonate side splash wing stowing flat inside folded deck"
+      "description": "Clear polycarbonate side splash wing. It is one sheet, so it comes off before the deck folds"
     }
   ]
 }

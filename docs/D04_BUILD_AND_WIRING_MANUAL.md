@@ -96,8 +96,8 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 |---|---|---|---|---|---|---|
 | `LK-D04-01` | `NET-D04-PASS` | `FAN1 -> LOUV1` | Rooftop torsion-spring fail-open exhaust louver (LOUV1) mounted on twin d04_louver_fail_open_hinge_bracket clevises snapping 10->85 deg open on 80 CFM fan/AC power loss | 10.0 mm radial turret impeller clearance (TS-D04-04); <= 0.40 s spring fail-open time sustaining < 250 ppm CO2 passive stack vent | `TS-D04-04` / `FJ-D04-05` | Pull AC plug with turret running at 80 CFM; verify LOUV1 opens cleanly to 85 deg <= 0.40 s and open walk-in portal stays unobstructed (CTP-03). |
 | `LK-D04-02` | `NET-D04-PASS` | `LOUV1 -> LOUV1` | Dual stainless torsion return springs on booth rotary odor drum snapping flush against 6 mm Shore-50A EPDM gasket when GATE_M de-energizes | 2.20 mm nominal EPDM compression (1.45..2.95 mm WC); <= 0.50 s fail-closed odor seal on AC loss | `TS-D04-03` / `FJ-D04-03` | Pull AC plug with rotary drum open 90 deg; verify drum snaps sealed <= 0.50 s and grips feeler uniformly (CTP-03). |
-| `LK-D04-03` | `NET-D04-PASS` | `LOUV1 -> LOUV1` | Rev C twin curved under-slat POM-C glide rails (Y=+/-96.65 mm, 193.3 mm clear span) + Ø68 mm passive magnetic-braked drum rollers | <= 3.50 mm nominal / <= 3.95 mm WC inter-slat gap across 44 continuous slats; lifts 48 kg 2g slat bending SF from 0.74x to 3.72x | `TS-D04-01` / `FJ-D04-02` | Verify 4.0 mm paw-pinch no-go blade is rejected across all 44 slats and tie-bars clear belt shrouds at Y=+/-293..307 mm (CTP-02). |
-| `LK-D04-04` | `NET-D04-PASS` | `LOUV1 -> LOUV1` | Weighted 92 kg base plinth with 4x 100 kg lockable polyurethane swivel transport casters & washable acoustic arch shell | 10.0 mm nominal residential 760 mm doorway margin (W=750 mm, honest Tier B tight pass); 72.0 kg CTP-06 static proof load | `TS-D04-06` / `FJ-D04-01` | CTP-06 static stability proof uses the upgraded 75.0 kg kit ballast cradle (+3.0 kg margin on 72.0 kg target). Caster locking and < 3 deg plinth tilt remain unmeasured on hardware. |
+| `LK-D04-03` | `NET-D04-PASS` | `LOUV1 -> LOUV1` | Rev C twin curved under-slat POM-C glide rails (Y=+/-96.65 mm, 193.3 mm clear span) + Ø68 mm passive magnetic-braked drum rollers | <= 3.50 mm nominal / <= 3.95 mm WC inter-slat gap across 43 continuous slats; lifts 48 kg 2g slat bending SF from 0.74x to 3.72x | `TS-D04-01` / `FJ-D04-02` | Verify 4.0 mm paw-pinch no-go blade is rejected across all 43 slats and tie-bars clear belt shrouds at Y=+/-293..307 mm (CTP-02). |
+| `LK-D04-04` | `NET-D04-PASS` | `LOUV1 -> LOUV1` | Weighted base plinth under the 116 kg booth, with 4x 100 kg lockable polyurethane swivel transport casters & washable acoustic arch shell | 10.0 mm nominal residential 760 mm doorway margin (W=750 mm, honest Tier B tight pass); 72.0 kg CTP-06 static proof load | `TS-D04-06` / `FJ-D04-01` | CTP-06 static stability proof uses the upgraded 75.0 kg kit ballast cradle (+3.0 kg margin on 72.0 kg target). Caster locking and < 3 deg plinth tilt remain unmeasured on hardware. |
 
 ## 4. Pre-Power Multimeter Safety Gates
 
@@ -122,7 +122,7 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 2. Bolt plinth plates, sloped washdown basin, and 4x 100 kg lockable transport casters via FJ-D04-01 (16x M6x25 @ 8.5 N*m), confirming overall width <= 750 mm (TS-D04-06, honest Tier B tight pass).
 3. Install Rev C transverse tie-bars (X=-125, +545, Z=184 mm), front riser pedestals, and twin curved POM-C glide rails (Y=+/-96.65 mm, 193.3 mm span) via FJ-D04-02 @ 8.0 N*m.
 
-### Stage 2 (`STG-D04-02`): 6202-2RS Ø68 mm Drum Rollers, Passive Mag Brake & 44 Walking Slats
+### Stage 2 (`STG-D04-02`): 6202-2RS Ø68 mm Drum Rollers, Passive Mag Brake & 43 Walking Slats
 
 - **DXF Plates:** `d04_tpe_birch_slat_core.dxf`
 - **Fastener Torques (synced to `bench-prototype-pack.json`):** **FJ-D04-03** (`8x` M6x25 A4-70 stainless SHCS + nyloc nuts @ **`9.0 N·m`**)
@@ -130,7 +130,7 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 
 1. Slip-fit 6202-2RS sealed bearings into the unilateral H7 Ø35 mm plinth bores (0.000..+0.036 mm WC fit, TS-D04-02) and secure retainers via FJ-D04-03 @ 9.0 N*m.
 2. Mount front/rear Ø68 mm passive aluminum drum rollers with quiet bearing blocks and passive magnetic drag brake caliper (0 W belt drive).
-3. Assemble all 44 marine-sealed birch core slats (d04_tpe_birch_slat_core.dxf + TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D04-01; LK-D04-03).
+3. Assemble all 43 marine-sealed birch core slats (d04_tpe_birch_slat_core.dxf + TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D04-01; LK-D04-03).
 
 ### Stage 3 (`STG-D04-03`): Rear Self-Rinsing Grate, Rotary Odor Drum, Wall/Grate Wash Bar & 80 mm Drawer
 

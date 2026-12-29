@@ -1,4 +1,4 @@
-// D02 — Under-Deck Washdown Belt (Track 1 Automated Home / Tier A Flagship)
+// D02 — Under-Deck Washdown Belt (Track 1 Automated Home / Tier B Flagship)
 // Deployed footprint target: 1380 x 720 x 920 mm | Floor at Z = 0 | 0.00 kg overhead moving mass
 use <../lib/common.scad>;
 use <../lib/dog_envelope.scad>;

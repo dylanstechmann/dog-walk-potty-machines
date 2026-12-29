@@ -14,19 +14,19 @@
   },
   "hardware_status": "unmeasured",
   "cad_bom_totals": {
-    "part_count": 48,
+    "part_count": 82,
     "fabricated_part_count": 4,
-    "printable_part_count": 33,
+    "printable_part_count": 69,
     "cots_modeled_part_count": 4,
-    "soft_consumable_part_count": 7,
-    "total_estimated_mass_kg": 72.0,
-    "profile_estimated_mass_kg": 72.0,
-    "mass_delta_kg": 0.0
+    "soft_consumable_part_count": 5,
+    "total_estimated_mass_kg": 95.19,
+    "profile_estimated_mass_kg": 95.2,
+    "mass_delta_kg": -0.01
   },
   "groups": {
     "fabricated_structural": {
       "part_count": 4,
-      "est_mass_kg": 34.2,
+      "est_mass_kg": 40.72,
       "parts": [
         {
           "name": "enclosed_lower_sump_chassis_frame",
@@ -44,8 +44,8 @@
           "scad_part": "frame",
           "material": "stainless_304",
           "qty": 1,
-          "unit_mass_kg": 6.4,
-          "est_mass_kg": 6.4,
+          "unit_mass_kg": 12.92,
+          "est_mass_kg": 12.92,
           "moving": false,
           "cad_modeled": true,
           "description": "2 mm 304 stainless sloped under-deck washdown basin routing liquids to sealed graywater cassette"
@@ -75,19 +75,19 @@
       ]
     },
     "printable_petg_pom": {
-      "part_count": 33,
-      "est_mass_kg": 16.5,
+      "part_count": 69,
+      "est_mass_kg": 26.39,
       "parts": [
         {
           "name": "perforated_drainage_belt_slats",
           "scad_part": "belt",
           "material": "pom_c_acetal",
-          "qty": 29,
-          "unit_mass_kg": 0.3,
-          "est_mass_kg": 8.7,
+          "qty": 65,
+          "unit_mass_kg": 0.286,
+          "est_mass_kg": 18.59,
           "moving": true,
           "cad_modeled": true,
-          "description": "29 micro-perforated drainage slats (3.0 mm gap) with 3 longitudinal urine channels each"
+          "description": "Micro-perforated drainage slats (3.0 mm gap) with 3 longitudinal urine channels each. 65 close the loop"
         },
         {
           "name": "belt_drive_chain_guide_rails",
@@ -164,19 +164,30 @@
       ]
     },
     "soft_contact_and_consumables": {
-      "part_count": 7,
-      "est_mass_kg": 6.7,
+      "part_count": 5,
+      "est_mass_kg": 13.48,
       "parts": [
         {
           "name": "stepped_polycarbonate_splash_guards",
           "scad_part": "safety_guard",
           "material": "polycarbonate_6mm",
-          "qty": 5,
-          "unit_mass_kg": 0.76,
-          "est_mass_kg": 3.8,
+          "qty": 2,
+          "unit_mass_kg": 3.85,
+          "est_mass_kg": 7.7,
           "moving": false,
           "cad_modeled": true,
-          "description": "Stepped 600 mm rear / 260 mm front side splash & pinch guard panels + rear shield"
+          "description": "One-piece side splash & pinch guards, 600 mm tall at the rear and 260 mm at the front"
+        },
+        {
+          "name": "rear_splash_shield",
+          "scad_part": "safety_guard",
+          "material": "polycarbonate_6mm",
+          "qty": 1,
+          "unit_mass_kg": 2.88,
+          "est_mass_kg": 2.88,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "676 x 591 mm splash shield across the rear"
         },
         {
           "name": "activated_carbon_sump_cartridge",
@@ -508,7 +519,7 @@
   "assembly_sequence": [
     "1. Bolt the CNC 6061-T6 lower side chassis plates onto the sloped 304 stainless sump pan, leveling feet, front anti-pinch roller apron, and rear ASTM anti-tip brackets.",
     "2. Install the under-deck stainless scraper bar, slide-out dual-compartment bagger/graywater drawer, and under-deck warm-rinse + air-knife manifold below the belt return path.",
-    "3. Fit front/rear 6204-2RS drum rollers, POM-C guide rails, soft-start 24 V belt drive with spring brake, and the 29 micro-perforated drainage slats.",
+    "3. Fit front/rear 6204-2RS drum rollers, POM-C guide rails, soft-start 24 V belt drive with spring brake, and the 65 micro-perforated drainage slats.",
     "4. Bolt on the rear carbon plenum baffle, 55 CFM impeller, 1.8 kg carbon cartridge, perimeter corner stanchions, and stepped 600 mm polycarbonate splash guards."
   ],
   "serviceability_notes": "All scraping, rinsing, and air-knife drying stays strictly beneath the walking deck (0.00 kg overhead moving mass). Drawer slides out laterally for tool-free bag/graywater swap; side inspection hatches expose the rinse bar."

@@ -33,7 +33,7 @@ class TestCradleFit(unittest.TestCase):
                 self.assertIs(fit["proof_within_capacity"], True)
                 self.assertIs(fit["timer_clamp_fit"], True)
                 self.assertIs(fit["preview"]["contact_verified"], False)
-        self.assertEqual(self.fits["d03"]["preview"]["slat_span_mm"], 584.5)
+        self.assertEqual(self.fits["d03"]["preview"]["slat_span_mm"], 530.3)
         self.assertEqual(self.fits["d03"]["usable_deck_length_mm"], 1000)
 
     def test_cradle_poses_follow_slat_heights(self) -> None:
@@ -55,8 +55,23 @@ class TestCradleFit(unittest.TestCase):
                         self.assertGreater(pose["rear_gap_mm"], 0)
                         self.assertAlmostEqual(pose["base_z_mm"] - pose["rear_gap_mm"], slats[0][2])
         # D03 frontmost slat center is 6.5 pitches ahead of the belt center.
-        rise = 16 * ((6.5 * 42 - 0.05 * 680) / (0.45 * 680)) ** 2
+        rise = 16 * ((6.5 * 38.1 - 0.05 * 608) / (0.45 * 608)) ** 2
         self.assertAlmostEqual(self.fits["d03"]["preview"]["poses"]["front"]["rear_gap_mm"], rise, places=3)
+
+    def test_readme_quotes_the_current_d03_cradle_figures(self) -> None:
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        preview = self.fits["d03"]["preview"]
+        rear, front = (preview["poses"][name] for name in ("rear", "front"))
+        areas = [
+            100.0 * sum(pad[key] for pad in front["pads"].values()) / (4.0 * preview["pad_area_mm2"])
+            for key in ("at_plane_mm2", "below_mm2", "opening_mm2")
+        ]
+        for claim in (
+            f"a {preview['slat_span_mm']:.1f} mm upper slat span", f"from {rear['rear_gap_mm']:.2f} to {front['rear_gap_mm']:.2f} mm",
+            f"a {front['rear_gap_mm']:.2f} mm projected rear gap", f"sit {front['rear_gap_mm']:.2f} mm above the nearest slats",
+            f"{areas[0]:.2f}% of the area is at the cradle plane, {areas[1]:.2f}% is over lower slats and {areas[2]:.2f}% is over openings",
+        ):
+            self.assertIn(claim, readme)
 
     def test_all_thirty_assignments_match_shop_checklists_and_blank_templates(self) -> None:
         self.assertEqual(len(self.matrix), 6)

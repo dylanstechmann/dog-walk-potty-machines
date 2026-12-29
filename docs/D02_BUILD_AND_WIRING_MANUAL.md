@@ -121,7 +121,7 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 
 | Linkage ID | Net ID | From -> To | Mechanism | Preload / Clearance | Tol / Joint | Verification |
 |---|---|---|---|---|---|---|
-| `LK-D02-01` | `NET-D02-PASS` | `BELT_M -> SPR_BRK` | 8.0 N*m electromagnetic spring-applied fail-safe brake keyed onto rear Ø20 mm 304 SS drive shaft | 0.30 mm air gap energized; 8.0 N*m holding torque at 0 V (35.5 mm analytical stop from 0.45 m/s) | `TS-D02-02` / `FJ-D02-01` | Verify shaft locks solid by hand at 0 V and halts <= 50.0 mm on CTP-03 mains plug pull. |
+| `LK-D02-01` | `NET-D02-PASS` | `BELT_M -> SPR_BRK` | 8.0 N*m electromagnetic spring-applied fail-safe brake keyed onto rear Ø20 mm 304 SS drive shaft | 0.30 mm air gap energized; 8.0 N*m holding torque at 0 V (37.1 mm analytical stop from 0.45 m/s) | `TS-D02-02` / `FJ-D02-01` | Verify shaft locks solid by hand at 0 V and halts <= 50.0 mm on CTP-03 mains plug pull. |
 
 ## 4. Pre-Power Multimeter Safety Gates
 
@@ -147,14 +147,14 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 2. Bolt skirts to the 2 mm 304 SS sloped sump pan (d02_sump_drip_pan.dxf, Z=24..34 mm leaving +2.0 mm below drawer) and Rev C rail crossbars (560 mm INNER_W span at X=-420, +550 clearing belt side rails) using FJ-D02-01 M6x20 A4 hardware torqued to 6.5 N*m.
 3. Mount the 6x d02_underbelt_glide_rail_clip saddles along twin longitudinal rails (Y=+/-93.35 mm, 186.7 mm clear span) and verify overall width <= 720 mm (+9 mm hardware) clears a 760 mm doorway (TS-D02-06).
 
-### Stage 2 (`STG-D02-02`): 6204-2RS Drum Rollers, 29 Perforated Slats & Forward Suction Baffle
+### Stage 2 (`STG-D02-02`): 6204-2RS Drum Rollers, 65 Perforated Slats & Forward Suction Baffle
 
 - **DXF Plates:** `d02_perforated_slat_profile.dxf`
 - **Tolerance Checks:** **TS-D02-02** (nom `0.018 mm`, WC `[0.000, 0.036] mm`); **TS-D02-01** (nom `3.000 mm`, WC `[2.550, 3.450] mm`)
 
 1. Slip-fit 4x waterproof 6204-2RS bearings into the unilateral H7 Ø47 mm chassis bores (0.000..+0.036 mm fit, TS-D02-02) and seat external stainless circlips.
 2. Install the 4 mm stainless under-deck forward suction baffle (X=-120..+555 mm, Z=222..226 mm) so 55 CFM negative pressure focuses strictly on the 8 rear relief slats.
-3. Fit Ø20 mm 304 SS shafts, 8.0 N*m fail-safe spring brake (LK-D02-01), 24 V belt drive, and 29 POM-C drainage slats; verify every inter-slat gap <= 3.0 mm nominal (<= 3.45 mm WC, TS-D02-01).
+3. Fit Ø20 mm 304 SS shafts, 8.0 N*m fail-safe spring brake (LK-D02-01), 24 V belt drive, and 65 POM-C drainage slats, which close the loop with 7.8 mm of slack; verify every inter-slat gap <= 3.0 mm nominal (<= 3.45 mm WC, TS-D02-01).
 
 ### Stage 3 (`STG-D02-03`): Under-Deck Scraper Bar, Wash/Air-Knife Manifold & 80 mm Waste Drawer
 

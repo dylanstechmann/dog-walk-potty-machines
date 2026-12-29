@@ -10,12 +10,12 @@ module rounded_rect(w, h, r = 8) {
 
 module d01_chassis_side_rail_plate() {
     // 1484 x 196 mm, 6 mm 6061-T6 side chassis rail plate (qty 2, 13 loops)
-    // Drum bores at X = -181 & +601 (782 mm spacing, Z = 179 -> Y = +57) and rotary drum bore at X = -460 (Z = 152 -> Y = +30)
+    // Drum bores at X = -181 & +591 (772 mm spacing, Z = 179 -> Y = +57) and rotary drum bore at X = -460 (Z = 152 -> Y = +30)
     difference() {
         rounded_rect(1484, 196, 10);
-        // Twin Ø35 mm unilateral ISO 286 H7 6202-2RS slat-mill drum roller bearing bores (782 mm centers)
+        // Twin Ø35 mm unilateral ISO 286 H7 6202-2RS slat-mill drum roller bearing bores (772 mm centers)
         translate([-181, 57]) circle(d = 35);
-        translate([601, 57]) circle(d = 35);
+        translate([591, 57]) circle(d = 35);
         // Rear Ø35 mm 6202-2RS rotary odor-drum bearing bore (3D X = -460, Z = 152 mm)
         translate([-460, 30]) circle(d = 35);
         // Rear twist-bagger & urine-bottle waste drawer service cutout (310 x 84 mm, Z=32..116 matching 3D drawer Z=34..114)

@@ -23,7 +23,7 @@
   "dimensions": {
     "stowed_footprint_mm": [2100.0, 940.0, 1340.0],
     "deployed_footprint_mm": [2100.0, 940.0, 1340.0],
-    "estimated_mass_kg": 165.0,
+    "estimated_mass_kg": 197.6,
     "overhead_moving_mass_kg": 4.2
   },
   "canine_envelope": {

@@ -90,9 +90,9 @@ class TestZoneFitAndHilParity(unittest.TestCase):
     def test_roller_aprons_across_d01_to_d05_remediated_with_zero_overlap(self) -> None:
         expected_clearances = {
             # (rear_gap, rear_roller_clr, rear_corner_clr, front_gap, front_roller_clr, front_corner_clr)
-            "d01": (6.0, 13.0, 1.709, 4.979, 13.5, 2.209),
+            "d01": (6.0, 13.0, 1.706, 4.611, 13.5, 2.206),
             "d02": (5.5, 12.5, 2.075, 5.5, 12.5, 2.075),
-            "d03": (6.5, 13.104, 1.813, 4.701, 14.0, 2.709),
+            "d03": (6.493, 13.215, 2.636, 4.363, 18.0, 7.421),
             "d04": (6.0, 13.0, 1.709, 5.15, 13.5, 2.209),
             "d05": (6.0, 13.0, 1.709, 4.944, 13.5, 2.209),
         }
@@ -125,8 +125,9 @@ class TestZoneFitAndHilParity(unittest.TestCase):
         d02_front = self.fits["d02"]["roller_aprons"]["front"]
         self.assertEqual(d02_front["roller_x_mm"], [588.0, 660.0])
         self.assertEqual(d02_front["nearest_obstacle"]["x_mm"], [614.5, 690.0])
-        # D03 rear combines folding deck hood + stationary frame cowl cleanly
-        self.assertEqual(self.fits["d03"]["roller_aprons"]["rear"]["nearest_obstacle"]["part"], "frame+belt")
+        # D03's rear hood folds with the deck and hides the hinge shaft and the seam behind it
+        self.assertEqual(self.fits["d03"]["roller_aprons"]["rear"]["nearest_obstacle"]["part"], "belt")
+        self.assertEqual(self.fits["d03"]["roller_aprons"]["rear"]["max_hood_seam_gap_mm"], 0.0)
         # D05 front end now has a covered frame-mounted anti-pinch roller apron hood
         self.assertEqual(self.fits["d05"]["roller_aprons"]["front"]["nearest_obstacle"]["part"], "frame")
 
@@ -254,6 +255,21 @@ class TestZoneFitAndHilParity(unittest.TestCase):
         # Shifted box X = 664..690 gives exact +4.0 mm clearance
         clear_box = [((x0 + 10.0, z0), (x1 + 10.0, z1)) for (x0, z0), (x1, z1) in box]
         self.assertAlmostEqual(min(_point_to_seg_dist(624.0, 217.0, s) for s in clear_box) - 36.0, 4.0)
+
+    def test_only_a_part_under_a_hood_is_left_out_of_the_seam_check(self) -> None:
+        def box(x0: float, z0: float, x1: float, z1: float) -> list:
+            corners = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+            return list(zip(corners, corners[1:] + corners[:1], strict=True))
+
+        # An L-shaped rear hood: a top plate, and a skirt on its outer side
+        corners = [(-40.0, 0.0), (-37.0, 0.0), (-37.0, 47.0), (0.0, 47.0), (0.0, 50.0), (-40.0, 50.0)]
+        hood = list(zip(corners, corners[1:] + corners[:1], strict=True))
+        shaft = box(-20.0, 20.0, -8.0, 32.0)
+        self.assertEqual(zone_fit._max_open_seam([*hood, *shaft], "rear"), 0.0)
+        # The same shaft is reachable where it sits outboard of the skirt, above the plate, or under a hood facing the other way.
+        self.assertEqual(zone_fit._max_open_seam([*hood, *box(-70.0, 20.0, -55.0, 32.0)], "rear"), 15.0)
+        self.assertEqual(zone_fit._max_open_seam([*hood, *box(-20.0, 63.0, -8.0, 75.0)], "rear"), 13.0)
+        self.assertEqual(zone_fit._max_open_seam([*hood, *shaft], "front"), 15.0)
 
     def test_remediated_safety_guards_clear_frame_wash_bar_and_d05_envelope(self) -> None:
         # Verify relocated D01 and D05 splash guards sit cleanly on frame rails/cheeks with zero wash_bar overlap,

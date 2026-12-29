@@ -45,7 +45,8 @@ OCCUPANCY_TEST_KG = 5
 # 0.30 m leaves the pad for 2 * sqrt(2h / g) = 0.49 s, so 1 s allows twice that. Assumed, not measured.
 RESTART_DWELL_MS = 1000
 # How long D02's belt brake takes to grip once a relay contact cuts its supply. An 8 N·m Kendrion INTORQ BFK458
-# averages 31 ms, provided the contact is on its DC side and a varistor, not a plain diode, protects the coil.
+# with a 205 V coil averages 31 ms, provided the contact is on its DC side and a varistor, not a plain diode, protects
+# the coil. D02's coil is 24 V.
 BRAKE_GRIP_MS = 31
 # Motors that carry a dog. OCC1 opens KSAFE1 whenever a dog is on the deck, so these need KWALK1 as well.
 WALK_BELTS = {"BELT_M", "CONV_M"}
@@ -418,7 +419,7 @@ def _build_d05_passive_blueprint(profile: dict[str, Any]) -> dict[str, Any]:
         },
     ]
     components = [
-        {"id": "PAW_DRV", "label": "Dog-Paced Curved Slat Deck", "domain": "DOM-KINETIC", "safety_role": "passive_mechanical", "spec": "20 curved elastomer slats (<= 3.5 mm gap), 0 motors, instant stop when dog pauses", "hardware_status": "unmeasured"},
+        {"id": "PAW_DRV", "label": "Dog-Paced Curved Slat Deck", "domain": "DOM-KINETIC", "safety_role": "passive_mechanical", "spec": "42 curved elastomer slats (<= 3.5 mm gap), 0 motors, instant stop when dog pauses", "hardware_status": "unmeasured"},
         {"id": "EDDY1", "label": "Copper Eddy-Current Brake", "domain": "DOM-KINETIC", "safety_role": "passive_mechanical", "spec": "6 mm C110 copper flywheel + adjustable neodymium drag caliper (self-limiting speed)", "hardware_status": "unmeasured"},
         {"id": "WT_SPR", "label": "25 N Deck-Weight Springs", "domain": "DOM-MECH-INT", "safety_role": "passive_mechanical", "spec": "4x compression springs sense >= 4 kg dog weight on deck without electronics", "hardware_status": "unmeasured"},
         {"id": "CAM_LCK", "label": "POM-C Mechanical Latch Cam", "domain": "DOM-MECH-INT", "safety_role": "passive_mechanical", "spec": "10 mm CNC POM-C latch physically blocks foot-pedal rotation whenever deck is loaded", "hardware_status": "unmeasured"},
@@ -531,13 +532,13 @@ def build_safety_wiring(machine_id: str, profile: dict[str, Any]) -> dict[str, A
                 ("MIST_V", "Compact Mist-Rinse Valve", "24 V NC mist valve downstream of 40 C mechanical thermal cutoff"),
             ],
             odor_blower_spec="40 CFM vertical wall-cabinet blower drawing through 1.4 kg activated-carbon tower",
-            passive_element=("STRUT1", "Gas Struts + Floor Latch", "Hydraulic-damped gas struts prevent uncontrolled deck drop + positive mechanical floor latch"),
+            passive_element=("STRUT1", "Lift Springs + Floor Latch", "Pull-type gas springs above the deck hold it up and damp its fold + positive mechanical floor latch"),
             passive_link_from="STOW1",
             passive_link_label="Damped Fold & Latch",
             fmea_extra={
                 "scenario": "Deck unlatched or folded upward mid-rinse",
                 "affected_components": ["STOW1", "KSAFE1", "STRUT1"],
-                "hardware_mitigation": "STOW1 positive-opening NC switch drops KSAFE1 immediately; twin damped struts control fold velocity.",
+                "hardware_mitigation": "STOW1 positive-opening NC switch drops KSAFE1 immediately; the damped pull-type springs control fold velocity, and one alone still holds the folded deck up.",
             },
         )
     elif machine_id == "d04":
@@ -1061,7 +1062,8 @@ def _buying_section(boms: dict[str, dict[str, Any]]) -> list[str]:
         f"30 ms to open, and this design allows `{STO_DROP_LIMIT_MS} ms`.",
         f"- **Belt brake.** `SPR_BRK` must grip within `{BRAKE_GRIP_MS} ms` of losing power. The 8 N·m "
         "[INTORQ BFK458](https://www.kendrion.com/fileadmin/user_upload/Downloads/Datasheets_Operating_instructions/Industrial_Brakes_INTORQ/operating-instructions-spring-applied-brake-BFK458.pdf) "
-        "averages that when a contact on its DC side cuts the power, so some will be slower. The "
+        "averages that with a 205 V coil, when a contact on its DC side cuts the power. D02's coil is 24 V, so ask the maker for "
+        "that figure, and expect some brakes to be slower. The "
         "[D02 engineering pack](D02_BENCH_PROTOTYPE.md) gives the slowest brake that still stops in time. Put a varistor across the coil. "
         "With a plain diode instead, a brake can take [6 to 10 times longer](https://mayr.com.sg/wp-content/uploads/2025/03/IO_b.8.8.en_.pdf).",
         "- **Main fuse.** The harness gives `F2` a size but not a type. The PNOZ s10 allows a quick-acting fuse of up to 16 A "
@@ -1109,7 +1111,7 @@ def render_safety_and_sub_bom_markdown(
             "",
             "## 2. Flagship Contrast: `D02` Hardware-STO vs. `D05` Zero-Electronics Mechanical Interlock",
             "",
-            "### `D02` Under-Deck Washdown Belt (Automated Tier A Flagship)",
+            "### `D02` Under-Deck Washdown Belt (Automated Tier B Flagship)",
             "![D02 Safety Schematic](schematics/d02_safety_schematic.svg)",
             "",
             "### `D05` Zero-Electronics Passive Gravity-Slat Unit (0 W Track 2 Champion)",

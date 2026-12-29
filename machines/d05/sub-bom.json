@@ -14,14 +14,14 @@
   },
   "hardware_status": "unmeasured",
   "cad_bom_totals": {
-    "part_count": 38,
+    "part_count": 60,
     "fabricated_part_count": 5,
     "printable_part_count": 4,
     "cots_modeled_part_count": 4,
-    "soft_consumable_part_count": 25,
-    "total_estimated_mass_kg": 52.0,
-    "profile_estimated_mass_kg": 52.0,
-    "mass_delta_kg": 0.0
+    "soft_consumable_part_count": 47,
+    "total_estimated_mass_kg": 56.564,
+    "profile_estimated_mass_kg": 56.6,
+    "mass_delta_kg": -0.036
   },
   "groups": {
     "fabricated_structural": {
@@ -183,19 +183,19 @@
       ]
     },
     "soft_contact_and_consumables": {
-      "part_count": 25,
-      "est_mass_kg": 11.6,
+      "part_count": 47,
+      "est_mass_kg": 16.164,
       "parts": [
         {
           "name": "curved_elastomer_walking_slats",
           "scad_part": "belt",
           "material": "tpe_over_birch_slats",
-          "qty": 20,
-          "unit_mass_kg": 0.34,
-          "est_mass_kg": 6.8,
+          "qty": 42,
+          "unit_mass_kg": 0.217,
+          "est_mass_kg": 9.114,
           "moving": true,
           "cad_modeled": true,
-          "description": "20 curved dog-powered traction slats with <= 3.5 mm anti-pinch gap",
+          "description": "Curved dog-powered traction slats with <= 3.5 mm anti-pinch gap. 42 close the loop",
           "ids": [
             "PAW_DRV"
           ]
@@ -205,11 +205,11 @@
           "scad_part": "safety_guard",
           "material": "polycarbonate_6mm",
           "qty": 3,
-          "unit_mass_kg": 1.1,
-          "est_mass_kg": 3.3,
+          "unit_mass_kg": 1.85,
+          "est_mass_kg": 5.55,
           "moving": false,
           "cad_modeled": true,
-          "description": "6 mm polycarbonate side and rear splash shields around passive relief deck"
+          "description": "6 mm polycarbonate splash shields around passive relief deck: two 348 mm sides (1.47 kg each) and a 614 mm rear panel (2.61 kg)"
         },
         {
           "name": "passive_charcoal_media_pack",

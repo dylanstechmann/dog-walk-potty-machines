@@ -7,6 +7,7 @@ import json
 import unittest
 from pathlib import Path
 
+from dog_machines.cradle_fit import part_vertices
 from dog_machines.dog_envelopes import check_dog_fit, load_dog_envelopes
 from dog_machines.home_fit import (
     evaluate_home_fit,
@@ -18,6 +19,7 @@ from dog_machines.ledger import (
     validate_no_currency,
     validate_no_host_paths,
 )
+from dog_machines.scad_pipeline import REQUIRED_PART_NAMES
 from dog_machines.schemas import (
     REQUIRED_STATUS_BOUNDARY,
     SchemaValidationError,
@@ -103,10 +105,12 @@ class TestSchemasAndHomeFit(unittest.TestCase):
             insp = m["part_inspector"]
             self.assertEqual(set(insp.keys()), set(REQUIRED_PART_NAMES))
             summed_mass = round(sum(float(v["sub_bom_mass_kg"]) for v in insp.values()), 3)
+            bom = loads_strict_json(REPO_ROOT / "machines" / mid / "sub-bom.json")
+            self.assertAlmostEqual(summed_mass, bom["cad_bom_totals"]["total_estimated_mass_kg"], delta=0.001)
             self.assertAlmostEqual(
                 summed_mass,
                 float(m["estimated_mass_kg"]),
-                delta=0.001,
+                delta=0.0501,
                 msg=f"{mid}: part_inspector summed mass drifted from estimated_mass_kg",
             )
             self.assertIn("power_profile_w", m)
@@ -304,14 +308,14 @@ class TestSchemasAndHomeFit(unittest.TestCase):
         # Spot-check residential discrete step_keys and exact millisecond-accurate event milestones
         self.assertEqual(by_sid["HIL-01"]["step_keys"], ["dom_act_v", "occupied"])
         self.assertEqual(by_sid["HIL-01"]["events"], {"STO drop": 33.0})
-        self.assertEqual(by_sid["HIL-02"]["events"], {"STO drop": 33.0, "Belt stopped": 109.0})
-        self.assertEqual(by_sid["HIL-03"]["events"], {"PSU bus 0 V": 25.0, "Belt stopped": 97.0})
+        self.assertEqual(by_sid["HIL-02"]["events"], {"STO drop": 33.0, "Belt stopped": 116.0})
+        self.assertEqual(by_sid["HIL-03"]["events"], {"PSU bus 0 V": 25.0, "Belt stopped": 104.0})
         self.assertEqual(by_sid["HIL-04"]["step_keys"], ["wash_w"])
         self.assertEqual(by_sid["HIL-04"]["events"], {"Thermal cutoff": 5.809})
         self.assertEqual(by_sid["HIL-06"]["events"], {"Cross-fault latch": 21.0, "STO drop": 33.0})
         self.assertEqual([ch["key"] for ch in by_sid["HIL-06"]["trace_channels"]], ["dom_act_v", "cross_fault"])
         self.assertEqual(by_sid["HIL-08"]["events"], {"Drum sealed 0°": 0.232, "10 min spin": 600.0})
-        self.assertEqual(by_sid["HIL-10"]["events"], {"STOW1 STO drop": 0.033, "Fold halfway": 4.2, "Fold latch 88°": 5.866})
+        self.assertEqual(by_sid["HIL-10"]["events"], {"STOW1 STO drop": 0.033, "Fold halfway": 5.9, "Fold latch 88°": 8.667})
         self.assertEqual(by_sid["HIL-11"]["events"], {"Thermal cutoff": 6.739})
         self.assertEqual(by_sid["HIL-13"]["events"], {"Bus 0 V": 23.0, "Drum sealed 0°": 252.0, "Deck stopped": 286.0})
         self.assertEqual(by_sid["HIL-14"]["events"], {"Thermal cutoff": 5.405})
@@ -415,6 +419,19 @@ class TestSchemasAndHomeFit(unittest.TestCase):
         self.assertIn("deck_length_exceeded", d03_large.reasons)
         self.assertIn("dog_mass_exceeded", d03_large.reasons)
 
+    def test_stated_sizes_match_the_3d_models(self) -> None:
+        for machine_id in EXPECTED_MACHINE_IDS:
+            size = json.loads((REPO_ROOT / "machines" / machine_id / "profile.json").read_text(encoding="utf-8"))["dimensions"]
+            glb = REPO_ROOT / "godot" / "assets" / "models" / f"{machine_id}.glb"
+            points = [p for part in REQUIRED_PART_NAMES if part != "dog_proxy" for p in part_vertices(glb, part)]
+            for axis, stated in enumerate(size["deployed_footprint_mm"]):
+                values = [p[axis] for p in points]
+                with self.subTest(machine_id=machine_id, axis="XYZ"[axis]):
+                    self.assertTrue(-1.5 <= stated - (max(values) - min(values)) <= 10.5)
+            # Only D03 folds. test_fold_deck.py checks its folded size.
+            if machine_id != "d03":
+                self.assertEqual(size["stowed_footprint_mm"], size["deployed_footprint_mm"])
+
     def test_home_fit_tier_classifications_and_parity(self) -> None:
         profiles = validate_all_profiles(REPO_ROOT)
         envelopes = load_dog_envelopes(REPO_ROOT / "configs" / "dog_envelopes.json")
@@ -423,7 +440,8 @@ class TestSchemasAndHomeFit(unittest.TestCase):
 
         self.assertEqual(rows["d01"]["home_fit_tier"], "Tier A")
         self.assertEqual(rows["d01"]["track"], "track_1_automated_home")
-        self.assertEqual(rows["d02"]["home_fit_tier"], "Tier A")
+        self.assertEqual(rows["d02"]["home_fit_tier"], "Tier B")
+        self.assertEqual(rows["d02"]["tier_flags"], ["mass_gt_80kg"])
         self.assertEqual(rows["d02"]["track"], "track_1_automated_home")
         self.assertEqual(rows["d03"]["home_fit_tier"], "Tier A")
         self.assertEqual(rows["d03"]["track"], "track_1_automated_home")

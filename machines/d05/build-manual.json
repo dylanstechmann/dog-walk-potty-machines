@@ -40,7 +40,7 @@
       "d05_eddy_caliper_magnet_carrier",
       "d05_charcoal_chimney_cartridge"
     ],
-    "cad_part_count": 38,
+    "cad_part_count": 60,
     "safety_net_count": 6
   },
   "electrical_wire_count": 0,
@@ -52,7 +52,7 @@
       "net_id": "NET-D05-K1",
       "from_component": "PAW_DRV",
       "to_component": "EDDY1",
-      "mechanism": "Dog-paced curved walking slats drive front \u00d896 mm aluminum roller stepped hub (\u00d815->\u00d820 mm) bolted to \u00d8190 x 6 mm C110 copper flywheel",
+      "mechanism": "Dog-paced curved walking slats drive front \u00d868 mm aluminum roller stepped hub (\u00d815->\u00d820 mm) bolted to \u00d8190 x 6 mm C110 copper flywheel",
       "preload_or_clearance": "0.000..+0.036 mm H7 6202-2RS bearing slip fit inside flanged steel sleeves; zero belt motor",
       "tolerance_ref": "TS-D05-02",
       "fastener_ref": "FJ-D05-03",
@@ -276,7 +276,7 @@
         }
       ],
       "instructions": [
-        "Seat front/rear \u00d896 mm passive aluminum drum rollers (stepped \u00d815->\u00d820 mm front hub) and wrap the 20 curved TPE-over-birch walking slats.",
+        "Seat front/rear \u00d868 mm passive aluminum drum rollers (stepped \u00d815->\u00d820 mm front hub) and wrap the 42 curved TPE-over-birch walking slats, which close the loop with 6.4 mm of slack.",
         "Check inter-slat spacing along the entire curved deck with the stepped gauge (<= 3.5 mm nominal, <= 3.90 mm WC, TS-D05-01).",
         "Bolt the \u00d8190 x 6 mm vented C110 copper flywheel (d05_eddy_flywheel_disc.dxf) to the front roller hub flange using FJ-D05-03 M5x16 socket caps + medium threadlocker at 4.0 N*m (LK-D05-01)."
       ]

@@ -50,7 +50,7 @@
 | Check | Metric ID | Rule & Limit | Unit | Measured Value | Pass/Fail |
 |---|---|---|---|---|---|
 | `[ ]` | `stow_interlock_drop_ms` (STOW1 positive-opening NC switch drop time on deck unlatch/lift) | `max` `25.0` | `ms` | `________` | `[ ] P / [ ] F` |
-| `[ ]` | `damped_fold_rate_deg_s` (Peak hydraulic-damped gas-strut fold-lift / lowering angular velocity) | `max` `45.0` | `deg/s` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `damped_fold_rate_deg_s` (Peak speed of the deck as the lift springs fold it) | `max` `45.0` | `deg/s` | `________` | `[ ] P / [ ] F` |
 | `[ ]` | `unintended_drop_zero` (Zero uncontrolled deck drop or crush on unlatch / mains loss) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
 | `[ ]` | `rail_zero_until_reset` (DOM-ACT rail stays at 0 V after the E-stop is released and after mains power returns, until RST1 is pressed and let go) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
 
@@ -81,7 +81,7 @@
 
 ### [ ] CTP-06: Tip/Slide & Anchor Structural Load Proof
 
-- **Target Criteria:** Static 1.5x max dog load (39.0 kg) with < 3 deg tilt (wall stud french cleat rails with damped gas struts)
+- **Target Criteria:** Static 1.5x max dog load (39.0 kg) with < 3 deg tilt (wall stud french cleat rails with pull type lift springs)
 - **Verified Components:** `STRUT1`
 - **OpenSCAD Bench Rig Fixtures:** `occupancy_dummy_ballast_cradle`
 - **Calibrated Instruments:** Calibrated 39.0 kg deadweights (1.5x 26 kg cap), digital inclinometer (+/- 0.1 deg), 16 in stud finder + torque wrench

@@ -19,9 +19,9 @@
     "printable_part_count": 5,
     "cots_modeled_part_count": 5,
     "soft_consumable_part_count": 47,
-    "total_estimated_mass_kg": 68.5,
-    "profile_estimated_mass_kg": 68.5,
-    "mass_delta_kg": 0.0
+    "total_estimated_mass_kg": 72.772,
+    "profile_estimated_mass_kg": 72.8,
+    "mass_delta_kg": -0.028
   },
   "groups": {
     "fabricated_structural": {
@@ -179,29 +179,29 @@
     },
     "soft_contact_and_consumables": {
       "part_count": 47,
-      "est_mass_kg": 13.44,
+      "est_mass_kg": 17.712,
       "parts": [
         {
           "name": "elastomer_traction_walking_slats",
           "scad_part": "belt",
           "material": "tpe_over_birch_slats",
           "qty": 42,
-          "unit_mass_kg": 0.17,
-          "est_mass_kg": 7.14,
+          "unit_mass_kg": 0.226,
+          "est_mass_kg": 9.492,
           "moving": true,
           "cad_modeled": true,
-          "description": "42 continuous-loop beveled birch slats with rubber treads and a <= 3.5 mm anti-claw gap"
+          "description": "Beveled birch slats with rubber treads and a <= 3.5 mm anti-claw gap. 42 close the loop"
         },
         {
           "name": "polycarbonate_rear_splash_shields",
           "scad_part": "safety_guard",
           "material": "polycarbonate_6mm",
           "qty": 3,
-          "unit_mass_kg": 1.3,
-          "est_mass_kg": 3.9,
+          "unit_mass_kg": 1.94,
+          "est_mass_kg": 5.82,
           "moving": false,
           "cad_modeled": true,
-          "description": "Removable 600 mm side and rear leg-lift splash guards with drip curb"
+          "description": "Removable 600 mm leg-lift splash guards with drip curb: two 342 mm sides (1.47 kg each) and a 666 mm rear panel (2.88 kg)"
         },
         {
           "name": "activated_carbon_filter_cartridge",
