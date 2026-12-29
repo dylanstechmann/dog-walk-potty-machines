@@ -6,10 +6,10 @@
 
 | ID | Safety Architecture | Reconciled Mass | CAD Parts | Unmodeled Fasteners (`cad_modeled: false`) | Electrical Parts | FMEA Cases | Hardware Schematic |
 |---|---|---:|---:|---:|---:|---:|---|
-| **D01** | `dual_channel_24v_sto_rear_dock` | `72.8 kg` (Δ `-0.03`) | `61` | `5` schedules | `17` rows | `8` | [SVG](schematics/d01_safety_schematic.svg) / [`safety-wiring.json`](../machines/d01/safety-wiring.json) |
-| **D02** | `dual_channel_24v_sto_underdeck_washdown` | `95.2 kg` (Δ `-0.01`) | `82` | `4` schedules | `23` rows | `12` | [SVG](schematics/d02_safety_schematic.svg) / [`safety-wiring.json`](../machines/d02/safety-wiring.json) |
-| **D03** | `dual_channel_24v_sto_wall_foldaway` | `59.0 kg` (Δ `+0.02`) | `60` | `7` schedules | `17` rows | `8` | [SVG](schematics/d03_safety_schematic.svg) / [`safety-wiring.json`](../machines/d03/safety-wiring.json) |
-| **D04** | `dual_channel_24v_sto_enclosed_pod` | `116.3 kg` (Δ `-0.01`) | `62` | `5` schedules | `16` rows | `8` | [SVG](schematics/d04_safety_schematic.svg) / [`safety-wiring.json`](../machines/d04/safety-wiring.json) |
+| **D01** | `dual_channel_24v_sto_rear_dock` | `74.1 kg` (Δ `-0.01`) | `64` | `5` schedules | `17` rows | `9` | [SVG](schematics/d01_safety_schematic.svg) / [`safety-wiring.json`](../machines/d01/safety-wiring.json) |
+| **D02** | `dual_channel_24v_sto_underdeck_washdown` | `96.9 kg` (Δ `-0.01`) | `84` | `4` schedules | `23` rows | `13` | [SVG](schematics/d02_safety_schematic.svg) / [`safety-wiring.json`](../machines/d02/safety-wiring.json) |
+| **D03** | `dual_channel_24v_sto_wall_foldaway` | `60.5 kg` (Δ `-0.05`) | `63` | `7` schedules | `17` rows | `9` | [SVG](schematics/d03_safety_schematic.svg) / [`safety-wiring.json`](../machines/d03/safety-wiring.json) |
+| **D04** | `dual_channel_24v_sto_enclosed_pod` | `119.8 kg` (Δ `-0.05`) | `66` | `5` schedules | `16` rows | `9` | [SVG](schematics/d04_safety_schematic.svg) / [`safety-wiring.json`](../machines/d04/safety-wiring.json) |
 | **D05** | `zero_electronics_pure_mechanical_interlock` | `56.6 kg` (Δ `-0.04`) | `60` | `5` schedules | `0` rows | `5` | [SVG](schematics/d05_safety_schematic.svg) / [`safety-wiring.json`](../machines/d05/safety-wiring.json) |
 | **D06** | `industrial_240v_sto_commercial_tunnel` | `197.6 kg` (Δ `+0.00`) | `76` | `2` schedules | `16` rows | `7` | [SVG](schematics/d06_safety_schematic.svg) / [`safety-wiring.json`](../machines/d06/safety-wiring.json) |
 

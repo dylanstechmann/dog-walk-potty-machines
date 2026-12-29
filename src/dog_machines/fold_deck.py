@@ -12,7 +12,7 @@ from functools import lru_cache
 G_ACCEL = 9.80665
 HINGE_MM = (-58.0, 152.0)
 CABINET_PIN_MM = (-280.0, 550.0)
-DECK_PIN_MM = (78.0, 174.0)
+DECK_PIN_MM = (78.0, 177.0)
 FULL_FOLD_DEG = 88.0
 WALL_MM = -640.0
 FOOT_CORNER_MM = (614.0, 0.0)  # front bottom corner of the deck's feet, which sticks out furthest when folded

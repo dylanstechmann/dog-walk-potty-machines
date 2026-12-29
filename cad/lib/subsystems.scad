@@ -92,6 +92,52 @@ module potty_relief_grate(
     }
 }
 
+// One corner of a sprung deck piece whose underside is at Z = under. A spring in the block holds a plunger up against the
+// piece. Weight pushes the piece 2.5 mm down onto the block, and the plunger opens the switch in the first 1 mm. Its pointed
+// tip sits in a dimple in the piece (not drawn), so the piece cannot slide.
+// `wall` is the |Y| of the fixed face that carries the ledge. With `hang`, a web takes the ledge up to that Z.
+module deck_switch(x, y, under, wall, hang = 0, size = 22) {
+    side = sign(y);
+    reach = wall + 2 - abs(y) + size / 2;
+    translate([x, y, under - 2.5])
+        cylinder(h = 2.5, r = 5);
+    translate([x, y, under - 16.5])
+        cube([size, size, 28], center = true);
+    translate([x, side * (wall + 2 - reach / 2), under - 33])
+        cube([size, reach, 5], center = true);
+    if (hang > 0)
+        translate([x, side * (wall + 3), (hang + under - 35.5) / 2])
+            cube([size, 6, hang - under + 35.5], center = true);
+}
+
+// Tray that carries a potty grate and fills the gap around it. A 3 mm sheet lies under the grate's margins, with a window
+// below the slots and a narrow slot ahead of the grate for the spray. Ribs stiffen its sides, its rear and the grate's front.
+// `bars` more ribs, 2 mm thick, cross the window under the grate, because its own bars would bend under a paw. They stand
+// `bar_h` tall, but only 10 mm from X = low, where the wash bar lies under them.
+module dock_tray(x, half_y, top, window, window_y, spray, spray_y, rib_y, bars, bar_h, low) {
+    difference() {
+        translate([x[0], -half_y, top - 3])
+            cube([x[1] - x[0], 2 * half_y, 3]);
+        for (hole = [[window, window_y], [spray, spray_y]])
+            translate([hole[0][0], -hole[1], top - 4])
+                cube([hole[0][1] - hole[0][0], 2 * hole[1], 5]);
+    }
+    translate([window[1], -window_y - 1, top - 11])
+        cube([spray[0] - window[1], 2 * window_y + 2, 9]);
+    translate([x[0], -rib_y, top - 21])
+        cube([3, 2 * rib_y, 19]);
+    for (sy = [-1, 1])
+        translate([x[0], sy * (rib_y - 1.5) - 1.5, top - 21])
+            cube([spray[0] - x[0], 3, 19]);
+    for (n = [1 : bars])
+        translate([0, window_y * (2 * n / (bars + 1) - 1) - 1, 0]) {
+            translate([x[0] + 1, 0, top - bar_h])
+                cube([low - x[0] - 1, 2, bar_h]);
+            translate([x[0] + 1, 0, top - 10])
+                cube([window[1] - x[0], 2, 10]);
+        }
+}
+
 // Rotating cylindrical silicone-gasketed odor trapdoor drum ONLY (no stationary grate)
 module rotary_odor_drum(wid_y, z_center, drum_r = 32) {
     translate([0, 0, z_center]) {
@@ -140,7 +186,7 @@ module sealed_waste_drawer(len_x, wid_y, height_z, z_bottom) {
 }
 
 // Compact dual stainless warm-water rinse + low-noise air-knife dryer bar (66 mm X x 34 mm Z)
-module wash_and_airknife_bar(wid_y, z_center) {
+module wash_and_airknife_bar(wid_y, z_center, block_x = 66) {
     translate([0, 0, z_center]) {
         translate([-18, 0, 0]) {
             rotate([90, 0, 0])
@@ -154,7 +200,7 @@ module wash_and_airknife_bar(wid_y, z_center) {
             cube([22, wid_y, 20], center = true);
         for (sy = [-1, 1]) {
             translate([0, sy * (wid_y / 2 + 10), 0])
-                cube([66, 20, 32], center = true);
+                cube([block_x, 20, 32], center = true);
         }
     }
 }

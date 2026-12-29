@@ -1,5 +1,6 @@
 machine_id,record_type,item_id,description,material_or_spec,thickness_mm,qty,cad_modeled,source_or_torque_nm,hardware_status
-D02,cnc_dxf_plate,d02_side_chassis_plate,Rev B lower washdown chassis side plate with 1118 mm-spaced Ø47 mm H7 drum bores and 84 mm drawer bay,aluminum_6061_t6,6.0,2,true,fabrication/d02/d02_side_chassis_plate.dxf,unmeasured
+D02,cnc_dxf_plate,d02_side_chassis_plate,Lower washdown chassis side plate with an 84 mm drawer bay and holes for the angles that carry the four deck switches,aluminum_6061_t6,6.0,2,true,fabrication/d02/d02_side_chassis_plate.dxf,unmeasured
+D02,cnc_dxf_plate,d02_belt_side_plate,"Side plate of the sprung belt, with Ø47 mm H7 6204-2RS bores 1118 mm apart for the rollers. It carries the crossbars, both hoods and the scraper and rests on two deck switches",aluminum_6061_t6,6.0,2,true,fabrication/d02/d02_belt_side_plate.dxf,unmeasured
 D02,cnc_dxf_plate,d02_sump_drip_pan,Under-deck washdown sump pan blank with Ø60 mm graywater drain port,stainless_304,2.0,1,true,fabrication/d02/d02_sump_drip_pan.dxf,unmeasured
 D02,cnc_dxf_plate,d02_perforated_slat_profile,Drainage walking slat with 3 longitudinal urine channels (full 65-slat loop on 38 mm pitch),pom_c_acetal,14.0,65,true,fabrication/d02/d02_perforated_slat_profile.dxf,unmeasured
 D02,cnc_dxf_plate,d02_scraper_blade_bar,Solid-waste scraper bar with silicone wiper holes and pivot slots,stainless_304,3.0,1,true,fabrication/d02/d02_scraper_blade_bar.dxf,unmeasured
@@ -19,7 +20,7 @@ D02,electrical_part,KSAFE1,Dual-channel force-guided safety relay with a start l
 D02,electrical_part,KWALK1,Dual-channel force-guided belt relay with a start loop,"2 NO contacts; at least 7.5 A on 13-14, 1.6 A on 23-24 at 24 V DC; status output for 0.01 A, on while the contacts are closed",,1,false,sub-bom.json,unmeasured
 D02,electrical_part,WKEY1,"Walk key on a cord, and the socket it plugs into",2 NO + 2 NC contacts,,1,false,sub-bom.json,unmeasured
 D02,electrical_part,DIAL1,"Walk speed dial, a 10 kΩ linear potentiometer with a 1.2 kΩ resistor at each end",,,1,false,sub-bom.json,unmeasured
-D02,electrical_part,OCC1,"Dual-NC deck occupancy switches, one per corner",2 NC contacts,,4,false,sub-bom.json,unmeasured
+D02,electrical_part,OCC1,"Sprung deck switches, each on an aluminum angle, with a pointed plunger, two NC contacts and an adjustable spring: four under the belt",2 NC contacts; opens within 1 mm of travel at 0.9 kg (belt) more than the deck's own weight,,4,false,sub-bom.json,unmeasured
 D02,electrical_part,PAW1,"Set: one latching E-stop button and two apron switches, front and rear, each dual-NC",2 NC contacts,,1,false,sub-bom.json,unmeasured
 D02,electrical_part,TFUSE1,Bimetallic thermal cutoff that stays open after a trip,at least 8.2 A at 24 V DC; opens by 40 °C,,1,true,sub-bom.json,unmeasured
 D02,electrical_part,TEMP1,"10 kΩ NTC thermistor on the rinse heater, accurate to 0.5 °C at 36 °C",,,1,false,sub-bom.json,unmeasured
@@ -37,3 +38,4 @@ D02,joint_torque_spec,FJ-D02-02,Perimeter 28 mm vertical stanchions & upper guar
 D02,joint_torque_spec,FJ-D02-03,Stepped 6 mm polycarbonate splash guards to stanchions & drip curb,M6x20 ISO 7380 A4-70 + EPDM bonded sealing washers,,16,false,2.8,unmeasured
 D02,joint_torque_spec,FJ-D02-04,Under-deck stainless scraper bar & silicone lip clamping strip,M5x14 ISO 7380 A4-70 stainless + nyloc nuts,,8,false,3.5,unmeasured
 D02,joint_torque_spec,FJ-D02-05,ASTM-F2057 rear wall anti-tip stainless brackets to chassis & wall studs,M8x60 A4-70 structural stud/masonry anchors + M6 chassis bolts,,4,false,12.0,unmeasured
+D02,joint_torque_spec,FJ-D02-06,"Angles under the deck switches, two bolts each (sized for 2.5x the heaviest dog on one corner. The angle itself bends at 1807 N)",M5x16 ISO 7380 A4-70 stainless + serrated flanged locknuts,,8,false,4.5,unmeasured

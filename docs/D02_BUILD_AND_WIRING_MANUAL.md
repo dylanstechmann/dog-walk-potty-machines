@@ -26,7 +26,7 @@ Each part is listed once. Check the relays, the main fuse and the thermal cutoff
 | `KWALK1` | Dual-channel force-guided belt relay with a start loop | 2 NO contacts; at least 7.5 A on 13-14, 1.6 A on 23-24 at 24 V DC; status output for 0.01 A, on while the contacts are closed | 1 |
 | `WKEY1` | Walk key on a cord, and the socket it plugs into | 2 NO + 2 NC contacts | 1 |
 | `DIAL1` | Walk speed dial, a 10 kΩ linear potentiometer with a 1.2 kΩ resistor at each end | — | 1 |
-| `OCC1` | Dual-NC deck occupancy switches, one per corner | 2 NC contacts | 4 |
+| `OCC1` | Sprung deck switches, each on an aluminum angle, with a pointed plunger, two NC contacts and an adjustable spring: four under the belt | 2 NC contacts; opens within 1 mm of travel at 0.9 kg (belt) more than the deck's own weight | 4 |
 | `PAW1` | Set: one latching E-stop button and two apron switches, front and rear, each dual-NC | 2 NC contacts | 1 |
 | `TFUSE1` | Bimetallic thermal cutoff that stays open after a trip | at least 8.2 A at 24 V DC; opens by 40 °C | 1 |
 | `TEMP1` | 10 kΩ NTC thermistor on the rinse heater, accurate to 0.5 °C at 36 °C | — | 1 |
@@ -66,7 +66,7 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 | `W-D02-06` | `NET-D02-PWR` | `KSAFE1:A2` | `TB2:6` | `PSU1:0V_BUS` | `20 AWG` (`7.5 A`) | `0.20 A` / `F5 1.0 A` | Blue/Red (KSAFE1 Coil 0V) · 0.5 mm^2 insulated ferrule | Dedicated KSAFE1 coil A2 return to TB2 0 V star bus (separated from 12 A actuator return trunk). |
 | `W-D02-07` | `NET-D02-FAN` | `PSU1:+24V_BUS` | `TB2:3` | `FAN1:+24V` | `18 AWG` (`12.0 A`) | `1.20 A` / `F3 3.0 A` | Orange (Continuous Odor) · 1.0 mm^2 insulated ferrule + IP67 Deutsch DT-2 | Unswitched continuous 28 W odor rail; remains active when KSAFE1 opens on occupancy. |
 | `W-D02-08` | `NET-D02-FAN` | `FAN1:0V` | `TB2:4` | `PSU1:0V_BUS` | `18 AWG` (`12.0 A`) | `1.20 A` / `F3 3.0 A` | Blue/White · 1.0 mm^2 insulated ferrule + IP67 Deutsch DT-2 | Route along rear dry cable duct clear of washdown spray zone. |
-| `W-D02-09` | `NET-D02-OCC` | `KSAFE1:S11` | `TB3:1` | `OCC1:CH1_NC_IN` | `20 AWG` (`7.5 A`) | `0.10 A` / `F5 1.0 A` | Red/Yellow (STO Ch1 Pulse) · 0.5 mm^2 insulated ferrule + splash-sealed 4-pin M12 | KSAFE1 Ch1 test-pulse output feeding OCC1 dual-NC corner load-cell safety channel 1. |
+| `W-D02-09` | `NET-D02-OCC` | `KSAFE1:S11` | `TB3:1` | `OCC1:CH1_NC_IN` | `20 AWG` (`7.5 A`) | `0.10 A` / `F5 1.0 A` | Red/Yellow (STO Ch1 Pulse) · 0.5 mm^2 insulated ferrule + splash-sealed 4-pin M12 | KSAFE1 Ch1 test-pulse output feeding safety channel 1 of the OCC1 deck switches. |
 | `W-D02-10` | `NET-D02-OCC` | `OCC1:CH1_NC_OUT` | `TB3:2` | `KEST1:23` | `20 AWG` (`7.5 A`) | `0.10 A` / `F5 1.0 A` | Red/Yellow (STO Ch1 Series) · 0.5 mm^2 insulated ferrule | Series Ch1 link from OCC1 into a KEST1 NO contact, so KSAFE1 opens whenever KEST1 is open. |
 | `W-D02-11` | `NET-D02-WKEY1` | `WKEY1:CH1_NC_OUT` | `TB3:3` | `KSAFE1:S12` | `20 AWG` (`7.5 A`) | `0.10 A` / `F5 1.0 A` | Red/Black (STO Ch1 Return) · 0.5 mm^2 insulated ferrule | Ch1 return to KSAFE1:S12 through a WKEY1 NC contact, which opens while the walk key is in. |
 | `W-D02-12` | `NET-D02-OCC` | `KSAFE1:S21` | `TB3:4` | `OCC1:CH2_NC_IN` | `20 AWG` (`7.5 A`) | `0.10 A` / `F5 1.0 A` | Red/Violet (STO Ch2 Pulse) · 0.5 mm^2 insulated ferrule + splash-sealed 4-pin M12 | Cross-fault monitored Ch2 test-pulse output routed in separate sleeve from Ch1. |
@@ -141,32 +141,34 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 |---|---|---|---|---|
 | **PPG-D02-01** | Mains-to-SELV & Chassis Isolation Check (Power OFF) | Calibrated multimeter (Ohm / continuity mode, AC cord unplugged) | Measure resistance between TB1:1/TB1:2 (AC-L/N) and TB2:1/TB2:2 (+24 V / 0 V SELV) and aluminum chassis. | Open circuit (> 10 MOhm); zero continuity between mains AC and SELV or chassis. |
 | **PPG-D02-02** | MCU1 Can Read the Relays but Not Switch Them | Multimeter continuity at TB2, TB3 and the relay terminals | Read each MCU1 signal terminal (TB2:9-11, 18-21, 23-34) against all of TB3, then against the contacts of KEST1, KSAFE1 and KWALK1. Leave out TB2:7-8, 22, 35, which belong to the 24 V supply. | No direct connection (> 1 kOhm) anywhere. The Y32 outputs reach MCU1 at TB2:32-34 and go nowhere else. |
-| **PPG-D02-03** | Dual-Channel OCC1 and PAW1 Open-on-Trip Check | Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, and for PAW1 at TB3:9-10 and TB3:11-12 | Confirm < 1.0 Ohm at each pair unloaded. Then place 5.0 kg ballast on the deck (OCC1), and trigger the apron and the E-stop (PAW1) individually. | Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm). |
+| **PPG-D02-03** | Dual-Channel OCC1 and PAW1 Open-on-Trip Check | Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, and for PAW1 at TB3:9-10 and TB3:11-12 | Confirm < 1.0 Ohm at each pair with the deck empty. Then press each corner of the belt down on its own (OCC1, 4 corners), and trigger the apron and the E-stop (PAW1), one at a time. | Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm). |
 | **PPG-D02-04** | Series 40 C Mechanical TFUSE1 Continuity & Non-Bypass Audit | Multimeter continuity + physical trace of TB4:5 (W-D02-19) vs TB4:6 (W-D02-20) | Unplug TFUSE1 quick-disconnect and check continuity from TB4:5 (KSAFE1:34) to TB4:6 / WASH_V:+24V_HEATER_SOL. | Open circuit (> 1 MOhm) between TB4:5 and TB4:6 when TFUSE1 is lifted; confirms zero bypass of mechanical thermal cutoff. |
 | **PPG-D02-05** | Fuse Rating & Polarity Pre-Energization Audit | Visual inspection + multimeter diode/ohm check across TB2/TB4 | Verify F1=5A, F2=15A, F3=3A, F4=0.5A, F5=1A, F6=10A, F7=5A, F8=10A, F9=1A, F10=2A seated and > 100 Ohm between +24V and 0V rails. | All 10 branch fuses match schedule and zero dead-short on +24 V SELV or switched actuator buses. |
 | **PPG-D02-06** | Reset Button, Walk Key & Command-Block Contacts (Power OFF) | Multimeter continuity at TB2 and TB3 | Press RST1 and let it go while reading TB3:13-14. Insert and pull WKEY1 while reading its NC pairs (TB3:15 to 3, TB3:16 to 6) and its NO pairs (TB3:17-18, TB3:19-20). Read the KCMD1 contacts at TB3:7-8 and TB3:21-22, then its coil at TB2:10-11 against TB3. Read the belt feed at TB4:1 against the brake feed at TB4:8. Turn DIAL1 from end to end while reading its wiper against its 0 V end (TB2:28-29). | RST1 conducts only while pressed. Both NC pairs open and both NO pairs close with the key in, and the reverse with it out. The KCMD1 contacts are closed (< 1.0 Ohm) and isolated from the coil (> 1 MOhm). TB4:1 and TB4:8 are not bridged (> 1 kOhm), so BELT_M cannot hold the brake open. The dial reads from about 1.2 to 11.2 kOhm. |
 
 ## 5. Step-by-Step Assembly Sequence (8 Stages)
 
-### Stage 1 (`STG-D02-01`): Chassis Skirts, Sloped 304 SS Sump Pan & Rev C Under-Belt Rail Frame
+### Stage 1 (`STG-D02-01`): Chassis Skirts, Sloped 304 SS Sump Pan & Deck Switches
 
 - **DXF Plates:** `d02_side_chassis_plate.dxf`, `d02_sump_drip_pan.dxf`
-- **Desktop-FDM STLs:** `d02_underbelt_glide_rail_clip.stl`
-- **Fastener Torques (synced to `bench-prototype-pack.json`):** **FJ-D02-01** (`20x` M6x20 ISO 7380 A4-70 stainless + serrated flanged locknuts @ **`6.5 N·m`**)
+- **Fastener Torques (synced to `bench-prototype-pack.json`):** **FJ-D02-01** (`20x` M6x20 ISO 7380 A4-70 stainless + serrated flanged locknuts @ **`6.5 N·m`**); **FJ-D02-06** (`8x` M5x16 ISO 7380 A4-70 stainless + serrated flanged locknuts @ **`4.5 N·m`**)
 - **Tolerance Checks:** **TS-D02-06** (nom `31.000 mm`, WC `[25.000, 37.000] mm`)
 
-1. Inspect both 6 mm 6061-T6 side chassis skirts (d02_side_chassis_plate.dxf) for clean 1118.0 mm-spaced Ø47 mm H7 drum bores and Y=-64 (Z=34..118 mm) drawer cutout.
-2. Bolt skirts to the 2 mm 304 SS sloped sump pan (d02_sump_drip_pan.dxf, Z=24..34 mm leaving +2.0 mm below drawer) and Rev C rail crossbars (560 mm INNER_W span at X=-420, +550 clearing belt side rails) using FJ-D02-01 M6x20 A4 hardware torqued to 6.5 N*m.
-3. Mount the 6x d02_underbelt_glide_rail_clip saddles along twin longitudinal rails (Y=+/-93.35 mm, 186.7 mm clear span) and verify overall width <= 720 mm (+9 mm hardware) clears a 760 mm doorway (TS-D02-06).
+1. Inspect both 6 mm 6061-T6 side chassis skirts (d02_side_chassis_plate.dxf) for a clean Y=-64 (Z=34..118 mm) drawer cutout and two pairs of Ø5.5 mm holes.
+2. Bolt skirts to the 2 mm 304 SS sloped sump pan (d02_sump_drip_pan.dxf, Z=24..34 mm leaving +2.0 mm below drawer) using FJ-D02-01 M6x20 A4 hardware torqued to 6.5 N*m, and verify overall width <= 720 mm (+9 mm hardware) clears a 760 mm doorway (TS-D02-06).
+3. Bolt 4 aluminum angles, 30 x 30 x 5 mm and 22 mm long, inside the skirts at those holes, ledge on top, with two M5 bolts each (FJ-D02-06 @ 4.5 N*m). Screw a deck switch (OCC1) on each: four for the belt.
 
-### Stage 2 (`STG-D02-02`): 6204-2RS Drum Rollers, 65 Perforated Slats & Forward Suction Baffle
+### Stage 2 (`STG-D02-02`): Belt on Its Own Side Plates: 6204-2RS Drum Rollers, Drive, 65 Perforated Slats & Forward Suction Baffle
 
-- **DXF Plates:** `d02_perforated_slat_profile.dxf`
+- **DXF Plates:** `d02_belt_side_plate.dxf`, `d02_perforated_slat_profile.dxf`
+- **Desktop-FDM STLs:** `d02_underbelt_glide_rail_clip.stl`
 - **Tolerance Checks:** **TS-D02-02** (nom `0.018 mm`, WC `[0.000, 0.036] mm`); **TS-D02-01** (nom `3.000 mm`, WC `[2.550, 3.450] mm`)
 
-1. Slip-fit 4x waterproof 6204-2RS bearings into the unilateral H7 Ø47 mm chassis bores (0.000..+0.036 mm fit, TS-D02-02) and seat external stainless circlips.
-2. Install the 4 mm stainless under-deck forward suction baffle (X=-120..+555 mm, Z=222..226 mm) so 55 CFM negative pressure focuses strictly on the 8 rear relief slats.
-3. Fit Ø20 mm 304 SS shafts, 8.0 N*m fail-safe spring brake (LK-D02-01), 24 V belt drive, and 65 POM-C drainage slats, which close the loop with 7.8 mm of slack; verify every inter-slat gap <= 3.0 mm nominal (<= 3.45 mm WC, TS-D02-01).
+1. Slip-fit 4x waterproof 6204-2RS bearings into the unilateral H7 Ø47 mm bores of both belt side plates (d02_belt_side_plate.dxf, 1118.0 mm apart; 0.000..+0.036 mm fit, TS-D02-02) and seat external stainless circlips.
+2. Join the two plates with the crossbars (X=-420, +550). Mount the 6x d02_underbelt_glide_rail_clip saddles along twin longitudinal rails (Y=+/-93.35 mm, 186.7 mm clear span), then the 10 mm POM-C side tracks and both roller hoods.
+3. Hang the 4 mm stainless under-deck forward suction baffle from the crossbars (X=-120..+555 mm, Z=222..226 mm) so 55 CFM negative pressure focuses strictly on the 8 rear relief slats.
+4. Fit Ø20 mm 304 SS shafts, 8.0 N*m fail-safe spring brake (LK-D02-01), 24 V belt drive, and 65 POM-C drainage slats, which close the loop with 7.8 mm of slack; verify every inter-slat gap <= 3.0 mm nominal (<= 3.45 mm WC, TS-D02-01).
+5. Lower the belt onto its four deck switches. Mark where their plungers touch, and drill a dimple 1.5 mm deep at each mark to stop it sliding. Press each corner down by 1 mm: nothing but the switches may touch the belt.
 
 ### Stage 3 (`STG-D02-03`): Under-Deck Scraper Bar, Wash/Air-Knife Manifold & 80 mm Waste Drawer
 
@@ -175,7 +177,7 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 - **Fastener Torques (synced to `bench-prototype-pack.json`):** **FJ-D02-04** (`8x` M5x14 ISO 7380 A4-70 stainless + nyloc nuts @ **`3.5 N·m`**)
 - **Tolerance Checks:** **TS-D02-03** (nom `1.200 mm`, WC `[0.550, 1.850] mm`); **TS-D02-04** (nom `2.000 mm`, WC `[1.300, 2.700] mm`)
 
-1. Clamp the Shore-60A silicone wiper lip onto d02_scraper_blade_bar.dxf using FJ-D02-04 M5x14 A4 hardware at 3.5 N*m and adjust slotted mounts for 1.20 mm preload against return slats at Z=167 mm (TS-D02-03).
+1. Clamp the Shore-60A silicone wiper lip onto d02_scraper_blade_bar.dxf using FJ-D02-04 M5x14 A4 hardware at 3.5 N*m. Hang the scraper and SCRP_M from the belt side plates on its Ø24 mm shaft, never from the chassis, where it would push the belt up. Adjust slotted mounts for 1.20 mm preload against return slats at Z=167 mm (TS-D02-03).
 2. Install 2x d02_wash_nozzle_manifold_block assemblies beneath the belt return path with 40 C mechanical bimetallic TFUSE1 thermally bonded to the heater block.
 3. Seat the 80 mm HDPE dual-compartment waste drawer on stainless slides at Rev C datum Z=36..116 mm inside the Z=34..118 mm bay (2.00 mm top/bottom clearance, TS-D02-04).
 
@@ -195,7 +197,7 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 - **Desktop-FDM STLs:** `d02_load_cell_isolation_mount.stl`
 - **Fastener Torques (synced to `bench-prototype-pack.json`):** **FJ-D02-02** (`16x` M6x20 ISO 7380 A4-70 stainless + A4 fender washers @ **`6.0 N·m`**); **FJ-D02-03** (`16x` M6x20 ISO 7380 A4-70 + EPDM bonded sealing washers @ **`2.8 N·m`**); **FJ-D02-05** (`4x` M8x60 A4-70 structural stud/masonry anchors + M6 chassis bolts @ **`12.0 N·m`**)
 
-1. Install the 4x splash-shielded d02_load_cell_isolation_mount corner feet housing OCC1 deck load-cell safety switches.
+1. Install the 4x d02_load_cell_isolation_mount corner feet. Their recesses stay empty, because the deck switches sit under the belt.
 2. Torque perimeter 28 mm stanchions & upper guard rails to side skirts using FJ-D02-02 M6x20 A4 hardware at 6.0 N*m.
 3. Fasten both stepped 6 mm polycarbonate splash guards (d02_splash_guard_panel.dxf) with EPDM bonded washers using FJ-D02-03 at 2.8 N*m (avoid over-torquing polycarbonate).
 4. Anchor ASTM-F2057 rear wall anti-tip brackets using FJ-D02-05 M8x60 A4 structural anchors at 12.0 N*m prior to any static proof loading.
@@ -212,14 +214,17 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 
 1. Crimp color-coded UL 1015/2464 wires W-D02-01 through W-D02-70 with properly sized bootlace ferrules (high-temp PTFE ferrules on W-D02-19..21) and perform a firm 20 N tug check on every terminal.
 2. Wire the dual-channel loops of KSAFE1 (OCC1->KEST1->WKEY1 NC), KEST1 (PAW1) and KWALK1 (WKEY1 NO) through TB3:1..22, separated from 120 V AC mains (TB1) and 5 V LPS logic (TB2:7-11 and 18-35).
-3. Wire SPR_BRK from its own KSAFE1 and KWALK1 contacts at TB4:8 (W-D02-52 and W-D02-53), back through BELT_M:BRK_OUT at TB4:9 (W-D02-54). Fit the varistor across its coil, never a plain diode.
-4. Verify TB4:5 (W-D02-19 -> TFUSE1:IN) and TB4:6 (TFUSE1:OUT -> W-D02-20 -> WASH_V) have ZERO bridge jumper, and confirm MCU1 connects exclusively via TB2:7-11 and 18-35. It has no wire to TB3, and only the Y32 outputs reach it from the relays.
+3. Wire the four deck switches in series: one contact of each between TB3:1 and TB3:2, the other between TB3:4 and TB3:5. Leave a loose loop in every cable to BELT_M, SPR_BRK and SCRP_M, so that none of them holds the belt up.
+4. Shim the deck switches until nothing rocks. With the deck clean and dry, stand 0.9 kg on each corner of the belt, one corner at a time. Turn that corner's spring until its switch just opens, after 1 mm of travel at most. It must close again when the weight comes off.
+5. Wire SPR_BRK from its own KSAFE1 and KWALK1 contacts at TB4:8 (W-D02-52 and W-D02-53), back through BELT_M:BRK_OUT at TB4:9 (W-D02-54). Fit the varistor across its coil, never a plain diode.
+6. Verify TB4:5 (W-D02-19 -> TFUSE1:IN) and TB4:6 (TFUSE1:OUT -> W-D02-20 -> WASH_V) have ZERO bridge jumper, and confirm MCU1 connects exclusively via TB2:7-11 and 18-35. It has no wire to TB3, and only the Y32 outputs reach it from the relays.
 
 ### Stage 8 (`STG-D02-08`): Pre-Power Multimeter Gates (PPG-D02-01..06) & Unmanned CTP-01..CTP-06 Qualification
 
 1. With AC cord unplugged, pass all 6 Pre-Power Multimeter Safety Gates (PPG-D02-01 through PPG-D02-06) and record readings.
 2. Energize via residential GFCI outlet only after qualified owner inspection; verify 24.0 V DC on TB2:1 and 0.0 V on TB4 until RST1 is pressed and let go, then 0.0 V on TB4 while 5.0 kg dummy ballast rests on deck with the walk key out.
-3. Execute unmanned CTP-01 through CTP-06 using docs/D02_SHOP_CHECKLIST.md and grade via python3 -m dog_machines.bench_intake --grade (zero live dogs).
+3. Before every test, press each corner of the deck down on its own: KSAFE1 has to drop each time. Nothing else finds a deck switch that sticks closed.
+4. Execute unmanned CTP-01 through CTP-06 using docs/D02_SHOP_CHECKLIST.md and grade via python3 -m dog_machines.bench_intake --grade (zero live dogs).
 
 ## 6. What the MCU1 Software Must Do
 

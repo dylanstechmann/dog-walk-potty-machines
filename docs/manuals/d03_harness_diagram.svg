@@ -85,9 +85,9 @@
 <text x="428.0" y="450.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">Opens Immediately on Deck Lift</text>
 <rect data-role="node-box" data-id="OCC1" x="312.0" y="498.0" width="232.0" height="88.0" rx="8" fill="#2c161b" stroke="#ef4444" stroke-width="2.0"/>
 <text x="428.0" y="520.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="11" font-weight="700">OCC1</text>
-<text x="428.0" y="540.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">Dual-NC Occupancy Switches</text>
+<text x="428.0" y="540.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">8x Dual-NC Deck Switches</text>
 <text x="428.0" y="558.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">Ch1 W-D03-09/10 | Ch2 W-D03-12/13</text>
-<text x="428.0" y="574.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">Opens on &gt;= 5 kg Dog (&lt;= 26 kg)</text>
+<text x="428.0" y="574.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">One Opens at Any Load Over 4 kg</text>
 <rect data-role="node-box" data-id="MCU1" x="312.0" y="622.0" width="232.0" height="88.0" rx="8" fill="#1e2430" stroke="#94a3b8" stroke-width="2.0" stroke-dasharray="6 4"/>
 <text x="428.0" y="644.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11" font-weight="700">MCU1</text>
 <text x="428.0" y="664.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">Non-Safety 5 V LPS Cycle MCU</text>
@@ -132,7 +132,7 @@
 <text x="1380.0" y="396.0" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="11" font-weight="700">CLEAT1</text>
 <text x="1380.0" y="416.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">Twin 16 in Stud French Cleats</text>
 <text x="1380.0" y="434.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">LK-D03-04 | 8x M8x75 @ 14 Nm</text>
-<text x="1380.0" y="450.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">7.5x Pullout SF (No Drywall)</text>
+<text x="1380.0" y="450.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">7.4x Pullout SF (No Drywall)</text>
 <rect data-role="node-box" data-id="MIST_V" x="1264.0" y="622.0" width="232.0" height="88.0" rx="8" fill="#132638" stroke="#38bdf8" stroke-width="2.0"/>
 <text x="1380.0" y="644.0" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="11" font-weight="700">MIST_V</text>
 <text x="1380.0" y="664.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">Compact Mist-Rinse &amp; Heater</text>

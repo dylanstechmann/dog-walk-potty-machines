@@ -13,7 +13,7 @@
 
 ### [ ] CTP-01: Occupancy Interlock Zero-Motion Proof
 
-- **Target Criteria:** Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms
+- **Target Criteria:** Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the deck has been clear for >= 1000 ms; the loads that just open each deck switch add up to <= 4.5 kg
 - **Verified Components:** `OCC1`, `KSAFE1`
 - **OpenSCAD Bench Rig Fixtures:** `occupancy_dummy_ballast_cradle`, `sto_drop_timer_mount`
 - **Calibrated Instruments:** 2-channel digital storage oscilloscope or optical drop timer (<= 1 ms res), True-RMS multimeter, calibrated 5.0 kg deadweight
@@ -22,9 +22,12 @@
 |---|---|---|---|---|---|
 | `[ ]` | `sto_drop_time_ms` (Hardware STO relay drop time (OCC1 -> KSAFE1)) | `max` `25.0` | `ms` | `________` | `[ ] P / [ ] F` |
 | `[ ]` | `dom_act_residual_v` (Residual DOM-ACT rail voltage under forced MCU wash/gate command) | `max` `0.5` | `V` | `________` | `[ ] P / [ ] F` |
-| `[ ]` | `ballast_mass_kg` (4-paw dummy occupancy trip ballast applied to booth slat deck) | `range` `[5.0, 6.0]` | `kg` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `ballast_mass_kg` (4-paw dummy occupancy trip ballast, once in the middle of the belt and once with half of it on the potty dock) | `range` `[5.0, 6.0]` | `kg` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `corner_trip_sum_kg` (Smallest weight that opens each deck switch from right above it, all 8 added up) | `max` `4.5` | `kg` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `corner_trip_travel_mm` (Furthest that a corner of the deck sinks before its switch opens) | `max` `1.0` | `mm` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `every_corner_both_channels` (Each of the 8 corners, pressed on its own, opens both STO channels and closes them again) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
 | `[ ]` | `restart_dwell_ms` (DOM-ACT rail off-time after the ballast lifts clear, every MCU command off) | `min` `1000.0` | `ms` | `________` | `[ ] P / [ ] F` |
-| `[ ]` | `rocking_ballast_rail_zero` (DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad, every MCU command off) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `rocking_ballast_rail_zero` (DOM-ACT rail stays at 0 V while the ballast is rocked on and off the deck, every MCU command off) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
 | `[ ]` | `stuck_command_rail_zero` (DOM-ACT rail stays at 0 V for 10 s after the ballast lifts clear, MCU wash command held on) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
 
 ### [ ] CTP-02: Paw/Tail Pinch & Slat-Gap Gauge Proof

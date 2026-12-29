@@ -14,19 +14,19 @@
   },
   "hardware_status": "unmeasured",
   "cad_bom_totals": {
-    "part_count": 62,
-    "fabricated_part_count": 4,
+    "part_count": 66,
+    "fabricated_part_count": 8,
     "printable_part_count": 5,
     "cots_modeled_part_count": 4,
     "soft_consumable_part_count": 49,
-    "total_estimated_mass_kg": 116.292,
-    "profile_estimated_mass_kg": 116.3,
-    "mass_delta_kg": -0.008
+    "total_estimated_mass_kg": 119.752,
+    "profile_estimated_mass_kg": 119.8,
+    "mass_delta_kg": -0.048
   },
   "groups": {
     "fabricated_structural": {
-      "part_count": 4,
-      "est_mass_kg": 66.47,
+      "part_count": 8,
+      "est_mass_kg": 71.61,
       "parts": [
         {
           "name": "acoustic_walkthrough_pod_shell",
@@ -66,17 +66,50 @@
           "scad_part": "frame",
           "material": "stainless_304",
           "qty": 1,
-          "unit_mass_kg": 4.2,
-          "est_mass_kg": 4.2,
+          "unit_mass_kg": 2.62,
+          "est_mass_kg": 2.62,
           "moving": false,
           "cad_modeled": true,
           "description": "Self-rinsing 304 stainless rear relief grate"
+        },
+        {
+          "name": "potty_dock_tray",
+          "scad_part": "frame",
+          "material": "stainless_304",
+          "qty": 1,
+          "unit_mass_kg": 4.61,
+          "est_mass_kg": 4.61,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "3 mm tray that carries the relief grate on four deck switches and fills the plinth from the rear wall to the belt, with 19 mm ribs under its sides and rear and seven more under the grate"
+        },
+        {
+          "name": "belt_side_plates",
+          "scad_part": "belt",
+          "material": "aluminum_6061_t6",
+          "qty": 2,
+          "unit_mass_kg": 0.94,
+          "est_mass_kg": 1.88,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "6 mm plates that carry the rollers, tie-bars and hoods, so the whole belt rests on four deck switches"
+        },
+        {
+          "name": "doorway_trench_cover",
+          "scad_part": "frame",
+          "material": "aluminum_5052",
+          "qty": 1,
+          "unit_mass_kg": 0.23,
+          "est_mass_kg": 0.23,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "3 mm sheet that slopes from the front hood to the doorway sill, over a trench 47 mm wide"
         }
       ]
     },
     "printable_petg_pom": {
       "part_count": 5,
-      "est_mass_kg": 10.65,
+      "est_mass_kg": 8.97,
       "parts": [
         {
           "name": "booth_rotary_odor_drum",
@@ -119,11 +152,11 @@
           "scad_part": "belt",
           "material": "pom_c_acetal",
           "qty": 2,
-          "unit_mass_kg": 1.5,
-          "est_mass_kg": 3.0,
+          "unit_mass_kg": 0.66,
+          "est_mass_kg": 1.32,
           "moving": false,
           "cad_modeled": true,
-          "description": "Anti-pinch POM-C belt side tracks"
+          "description": "8 mm anti-pinch POM-C tracks on the belt side plates"
         }
       ]
     },
@@ -373,10 +406,14 @@
       "ids": [
         "OCC1"
       ],
-      "item": "Set: four dual-NC deck occupancy switches, one per corner, and one portal light beam with two safety outputs",
+      "item": "Set: sprung deck switches, each on an aluminum angle, with a pointed plunger, two NC contacts and an adjustable spring: four under the potty dock and four under the belt, and one portal light beam with two safety outputs",
       "qty_est": 1,
       "rating": {
-        "nc": 2
+        "nc": 2,
+        "opens_kg": {
+          "potty dock": 0.4,
+          "belt": 0.6
+        }
       },
       "counted_in": null
     },
@@ -470,9 +507,9 @@
   ],
   "assembly_sequence": [
     "1. Level weighted base plinth on 4 lockable casters and mount the sloped washdown basin, rotary trapdoor, waste drawer, and wash bar.",
-    "2. Install slat-mill rollers, POM-C anti-pinch side tracks, and 43 continuous-loop quiet elastomer slats flush with the rear relief grate.",
+    "2. Build the belt as one piece on its two side plates: the rollers, tie-bars, POM-C anti-pinch tracks, hoods and 43 continuous-loop quiet elastomer slats. Lower it, and the relief grate in its tray, onto four deck switches each.",
     "3. Bolt the semi-enclosed acoustic arch shell over the base, sealing panoramic side windows and 760 mm interior splash liners.",
     "4. Seat the rooftop HEPA + 2.5 kg carbon turret housing, 80 CFM impeller, fail-open exhaust louver, and isolated 24 V STO controller."
   ],
-  "serviceability_notes": "Retains Tier B Conditional Home status honestly due to 116.3 kg total mass (> 80 kg) and 1.15 kg overhead impeller/louver mass (> 0.75 kg). Top filter turret lifts open without tools."
+  "serviceability_notes": "Retains Tier B Conditional Home status honestly due to 119.8 kg total mass (> 80 kg) and 1.15 kg overhead impeller/louver mass (> 0.75 kg). Top filter turret lifts open without tools."
 }

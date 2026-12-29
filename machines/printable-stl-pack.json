@@ -268,7 +268,7 @@
       "part_name": "d02_load_cell_isolation_mount",
       "machine_id": "d02",
       "scad_source": "cad/printables/d02_d05_printables.scad",
-      "title": "D02 OCC1 Deck Load-Cell Isolation Mount",
+      "title": "D02 Corner Foot Mount",
       "material": "petg_cf",
       "qty_per_unit": 4,
       "stl_path": "fabrication/printables/d02_load_cell_isolation_mount.stl",
@@ -295,7 +295,7 @@
         "infill_pct": 50,
         "supports_required": false
       },
-      "purpose": "Splash-shielded corner mount isolating OCC1 occupancy sensors from sump moisture.",
+      "purpose": "Mount for a corner foot. Its recess held a load cell and stays empty now that the deck switches sit under the belt.",
       "hardware_status": "unmeasured"
     },
     {

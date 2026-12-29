@@ -16,8 +16,8 @@
   "hardware_status": "unmeasured",
   "bench_measurements": [],
   "total_sheet_count": 5,
-  "total_part_instances": 10,
-  "overall_bbox_utilization_pct": 30.48,
+  "total_part_instances": 13,
+  "overall_bbox_utilization_pct": 34.25,
   "sheets": [
     {
       "sheet_id": "NEST-D03-G01-S01",
@@ -64,8 +64,8 @@
       "sheet_height_mm": 610.0,
       "edge_margin_mm": 12.0,
       "kerf_mm": 2.0,
-      "part_count": 4,
-      "bbox_utilization_pct": 25.71,
+      "part_count": 6,
+      "bbox_utilization_pct": 39.08,
       "placements": [
         {
           "plate_id": "d03_fold_deck_side_rail",
@@ -88,11 +88,31 @@
           "rotated_90": false
         },
         {
+          "plate_id": "d03_belt_side_plate",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d03/d03_belt_side_plate.dxf",
+          "x_mm": 12.0,
+          "y_mm": 160.0,
+          "placed_width_mm": 592.0,
+          "placed_height_mm": 84.0,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d03_belt_side_plate",
+          "instance_num": 2,
+          "dxf_path": "fabrication/d03/d03_belt_side_plate.dxf",
+          "x_mm": 606.0,
+          "y_mm": 160.0,
+          "placed_width_mm": 592.0,
+          "placed_height_mm": 84.0,
+          "rotated_90": false
+        },
+        {
           "plate_id": "d03_french_cleat_wall_bar",
           "instance_num": 1,
           "dxf_path": "fabrication/d03/d03_french_cleat_wall_bar.dxf",
           "x_mm": 12.0,
-          "y_mm": 160.0,
+          "y_mm": 246.0,
           "placed_width_mm": 620.0,
           "placed_height_mm": 70.0,
           "rotated_90": false
@@ -102,7 +122,7 @@
           "instance_num": 2,
           "dxf_path": "fabrication/d03/d03_french_cleat_wall_bar.dxf",
           "x_mm": 12.0,
-          "y_mm": 232.0,
+          "y_mm": 318.0,
           "placed_width_mm": 620.0,
           "placed_height_mm": 70.0,
           "rotated_90": false
@@ -119,14 +139,24 @@
       "sheet_height_mm": 610.0,
       "edge_margin_mm": 12.0,
       "kerf_mm": 2.0,
-      "part_count": 1,
-      "bbox_utilization_pct": 12.47,
+      "part_count": 2,
+      "bbox_utilization_pct": 29.68,
       "placements": [
+        {
+          "plate_id": "d03_dock_tray",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d03/d03_dock_tray.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 232.0,
+          "placed_height_mm": 552.0,
+          "rotated_90": true
+        },
         {
           "plate_id": "d03_relief_grate_compact",
           "instance_num": 1,
           "dxf_path": "fabrication/d03/d03_relief_grate_compact.dxf",
-          "x_mm": 12.0,
+          "x_mm": 246.0,
           "y_mm": 12.0,
           "placed_width_mm": 200.0,
           "placed_height_mm": 464.0,

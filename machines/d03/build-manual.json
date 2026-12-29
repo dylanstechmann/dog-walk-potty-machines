@@ -30,6 +30,8 @@
       "d03_wall_cabinet_side_panel",
       "d03_french_cleat_wall_bar",
       "d03_fold_deck_side_rail",
+      "d03_belt_side_plate",
+      "d03_dock_tray",
       "d03_relief_grate_compact",
       "d03_carbon_tower_baffle",
       "d03_splash_pane_and_wing"
@@ -40,7 +42,7 @@
       "d03_compact_mist_nozzle_block",
       "d03_fold_latch_detent_housing"
     ],
-    "cad_part_count": 60,
+    "cad_part_count": 63,
     "safety_net_count": 19
   },
   "electrical_wire_count": 45,
@@ -1170,11 +1172,11 @@
       "net_id": "NET-D03-PASS",
       "from_component": "STOW1",
       "to_component": "STRUT1",
-      "mechanism": "Twin 300 N pull-type gas springs above the deck, on outboard M8 ball studs (Y=+/-320 mm, clear of splash wings; cabinet stud at X=-280, Z=550 mm and deck stud at X=78, Z=174 mm). They turn the deck about its \u00d812 mm hardened shaft at X=-58, Z=152 mm (28 mm from rail rear edge matching DXF)",
-      "preload_or_clearance": "0.015..0.065 mm bronze bushing running fit; 2 mm between the deck rails' R36 ends and the fixed rails. The springs lift with 84.8 N*m against the deck's 73.1 N*m, at <= 45 deg/s (34.6 deg/s simulated peak)",
+      "mechanism": "Twin 300 N pull-type gas springs above the deck, on outboard M8 ball studs (Y=+/-320 mm, clear of splash wings; cabinet stud at X=-280, Z=550 mm and deck stud at X=78, Z=177 mm). They turn the deck about its \u00d812 mm hardened shaft at X=-58, Z=152 mm (28 mm from rail rear edge matching DXF)",
+      "preload_or_clearance": "0.015..0.065 mm bronze bushing running fit; 2 mm between the deck rails' R36 ends and the fixed rails. The springs lift with 86.0 N*m against the deck's 75.2 N*m, at <= 45 deg/s (35.3 deg/s simulated peak)",
       "tolerance_ref": "TS-D03-02",
       "fastener_ref": "FJ-D03-03",
-      "verification_note": "Swing both splash wings in, unlatch the deck, stand clear and let it fold itself through 88 deg: <= 45 deg/s. It is fastest as it lands on the two rubber buffers, which should give about 2.3 mm. Then push it down at the front edge, which should take about 65 N at most."
+      "verification_note": "Swing both splash wings in, unlatch the deck, stand clear and let it fold itself through 88 deg: <= 45 deg/s. It is fastest as it lands on the two rubber buffers, which should give about 2.3 mm. Then push it down at the front edge, which should take about 62 N at most."
     },
     {
       "linkage_id": "LK-D03-02",
@@ -1204,7 +1206,7 @@
       "from_component": "STRUT1",
       "to_component": "STRUT1",
       "mechanism": "Twin 6 mm 6061-T6 interlocking French-cleat wall bars (d03_french_cleat_wall_bar) bolted into two 16 in (406.4 mm) structural wood studs",
-      "preload_or_clearance": "24x9 mm horizontal M8 slots absorb +/-3.5 mm framing wander (3.5..11.5 mm WC); 8x M8x75 lag bolts (7.5x pullout SF)",
+      "preload_or_clearance": "24x9 mm horizontal M8 slots absorb +/-3.5 mm framing wander (3.5..11.5 mm WC); 8x M8x75 lag bolts (7.4x pullout SF)",
       "tolerance_ref": "TS-D03-04",
       "fastener_ref": "FJ-D03-01",
       "verification_note": "Verify solid wood-stud embedment (never drywall toggles) and torque FJ-D03-01 to 14.0 N*m before hanging cabinet."
@@ -1240,7 +1242,7 @@
       "gate_id": "PPG-D03-03",
       "title": "Dual-Channel OCC1, PAW1 and STOW1 Open-on-Trip Check",
       "instrument": "Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, for PAW1 at TB3:9-10 and TB3:11-12, and for STOW1 at TB3:15 to 3, TB3:16 to 6 and TB2:15 to 21",
-      "check_procedure": "Confirm < 1.0 Ohm at each pair with the deck unloaded and floor-latched. Then place 5.0 kg ballast on the deck (OCC1), trigger the apron and the E-stop (PAW1), and lift the deck 10 mm (STOW1), one at a time.",
+      "check_procedure": "Confirm < 1.0 Ohm at each pair with the deck empty and floor-latched. Then press each corner of the potty dock and the belt down on its own (OCC1, 8 corners), trigger the apron and the E-stop (PAW1), and lift the deck 10 mm (STOW1), one at a time.",
       "pass_criterion": "Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm). STOW1 also opens its third contact, which tells MCU1 the deck is down."
     },
     {
@@ -1322,9 +1324,10 @@
     {
       "stage_num": 2,
       "stage_id": "STG-D03-02",
-      "title": "Hinged 726 mm Fold-Deck Rails, \u00d812 mm Pivot Shaft, Lift Springs & 34 Slats",
+      "title": "Hinged 726 mm Fold-Deck Rails, Belt on Its Own Side Plates, \u00d812 mm Pivot Shaft & Lift Springs",
       "dxf_plates": [
-        "d03_fold_deck_side_rail"
+        "d03_fold_deck_side_rail",
+        "d03_belt_side_plate"
       ],
       "printable_parts": [
         "d03_fold_latch_detent_housing"
@@ -1343,6 +1346,13 @@
           "qty": 4,
           "recommended_torque_nm": 10.0,
           "location": "Twin 300 N pull-type gas spring ball-stud mounts"
+        },
+        {
+          "joint_id": "FJ-D03-07",
+          "fastener_callout": "M5x16 ISO 7380 A4-70 stainless + serrated flanged locknuts",
+          "qty": 16,
+          "recommended_torque_nm": 4.5,
+          "location": "Angles under the deck switches, two bolts each (sized for 2.5x the heaviest dog on one corner. The angle itself bends at 3162 N)"
         }
       ],
       "tolerance_checks": [
@@ -1374,9 +1384,13 @@
         }
       ],
       "instructions": [
-        "Press flanged SAE 841 bronze bushings into both 6 mm 6061-T6 d03_fold_deck_side_rail.dxf hinge bores at X=-58, Z=152 mm (28 mm from rear rail edge) and fit the \u00d812 mm hardened pivot shaft (0.015..0.065 mm WC fit, TS-D03-02) through both deck rails and both fixed hinge brackets, secured via FJ-D03-02 at 12.0 N*m.",
-        "Mount twin 300 N pull-type gas springs (STRUT1) on outboard Y=+/-320 mm M8 ball studs, rod end at the deck, using FJ-D03-03 at 10.0 N*m (LK-D03-01). Ordinary push-type struts would hold the deck down. Then bolt both d03_fold_latch_detent_housing guides (LK-D03-03).",
-        "Seat 6202-2RS rollers on \u00d815 mm shafts with POM-C edge tracks + center support rib (220 mm clear span, SF=4.45x) and wrap 34 beveled TPE-birch slats, which close the loop with 1.8 mm of slack (<= 3.10 mm nom / <= 3.55 mm WC gap, TS-D03-01)."
+        "Press flanged SAE 841 bronze bushings into both 6 mm 6061-T6 d03_fold_deck_side_rail.dxf hinge bores at X=-58, Z=152 mm (28 mm from rear rail edge) and join the rails with the front bumper.",
+        "Bolt 4 aluminum angles, 25 x 25 x 5 mm and 20 mm long, inside the deck rails at their pairs of \u00d85.5 mm holes, ledge on top, with two M5 bolts each (FJ-D03-07 @ 4.5 N*m). Screw a deck switch (OCC1) on each: four for the belt.",
+        "Build the belt on its two side plates (d03_belt_side_plate.dxf): 6202-2RS rollers on \u00d815 mm shafts, POM-C edge tracks, center support rib (220 mm clear span, SF=4.45x), both roller hoods, a 12 mm block over each deck switch, a 549 x 20 x 3 mm aluminum strip on the blocks along each side to cover the slot beside the belt, and 34 beveled TPE-birch slats, which close the loop with 1.8 mm of slack (<= 3.10 mm nom / <= 3.55 mm WC gap, TS-D03-01).",
+        "Lower the belt onto its four deck switches. Mark where their plungers touch, and drill a dimple 1.5 mm deep at each mark to stop it sliding. Press each corner down by 1 mm: nothing but the switches may touch the belt.",
+        "Screw the two 1.5 mm stainless clips to the bumper, 2.9 mm above the front ends of the belt side plates. They keep the belt in its seat while the deck folds.",
+        "Fit the \u00d812 mm hardened pivot shaft (0.015..0.065 mm WC fit, TS-D03-02) through both deck rails, the rear hood's two cheeks and both fixed hinge brackets, secured via FJ-D03-02 at 12.0 N*m. With the deck down, it must not touch the cheeks.",
+        "Mount twin 300 N pull-type gas springs (STRUT1) on outboard Y=+/-320 mm M8 ball studs, rod end at the deck, using FJ-D03-03 at 10.0 N*m (LK-D03-01). Ordinary push-type struts would hold the deck down. Then bolt both d03_fold_latch_detent_housing guides (LK-D03-03)."
       ]
     },
     {
@@ -1384,6 +1398,7 @@
       "stage_id": "STG-D03-03",
       "title": "Rear Potty Dock Relief Grate, Rotary Drum & Compact Mist-Rinse Manifold",
       "dxf_plates": [
+        "d03_dock_tray",
         "d03_relief_grate_compact"
       ],
       "printable_parts": [
@@ -1392,9 +1407,12 @@
       "fastener_joints": [],
       "tolerance_checks": [],
       "instructions": [
-        "Install the 3 mm 304 SS slotted rear relief grate (d03_relief_grate_compact.dxf) flush inside the stationary rear potty dock (X=-340..-100 mm) ahead of the wall cabinet.",
+        "Bolt 4 aluminum angles, 25 x 25 x 5 mm and 22 mm long, inside the fixed rails, centred at X=-335 and X=-145 mm with the ledge 30.5 mm below the tray, ledge on top, with two M5 bolts each (FJ-D03-07 @ 4.5 N*m). Screw a deck switch (OCC1) on each: four for the potty dock.",
         "Seat the 24 V rotary odor-drum gearmotor (GATE_M) and sealed slide-out waste/urine cassette beneath the grate.",
-        "Mount d03_compact_mist_nozzle_block (5-port teardrop gallery, zero supports) with 40 C mechanical bimetallic TFUSE1 thermally bonded to the compact mist heater block."
+        "Mount d03_compact_mist_nozzle_block (5-port teardrop gallery, zero supports) with 40 C mechanical bimetallic TFUSE1 thermally bonded to the compact mist heater block.",
+        "Weld the 304 SS stiffeners under the tray (d03_dock_tray.dxf): 3 mm strips 19 mm deep along both sides and the rear, a 14 x 9 mm bar between its window and the spray slot, and 6 strips, 2 mm thick and 12 mm deep, across the window from front to back, 61 mm apart and level with the tray's top. The 6 strips hold up the grate's bars. The front 28 mm of each is only 10 mm deep, to clear the wash bar.",
+        "Lay the 3 mm 304 SS relief grate (d03_relief_grate_compact.dxf) on four dowels in the tray and screw the cowl to the tray's front edge. Together they are the potty dock.",
+        "Lower the potty dock onto its four deck switches. Mark where their plungers touch, and drill a dimple 1.5 mm deep at each mark to stop it sliding. Press each corner down by 1 mm: nothing but the switches may touch the potty dock."
       ]
     },
     {
@@ -1501,7 +1519,7 @@
         "Lower each splash-pane frame's post 70 mm into its slot in the fixed rail, cross-bolt it with FJ-D03-06 at 12.0 N*m and screw its top rail to the cabinet face. Fold the deck by hand to 88 deg: both rails must meet their rubber buffers together, and the deck must clear the fixed rails, the cowl, the hinge cables and the lift springs.",
         "Cut each 740 x 500 mm polycarbonate sheet (d03_splash_pane_and_wing.dxf) along its 3 mm slot. Fix the rear pane to its frame on 1 mm EPDM tape, 2.5 mm from the cabinet. Screw the edge tubes along the outside of the wing's bottom and front edges.",
         "Join pane and wing with the 450 mm piano hinge on the inside, using FJ-D03-05 at 1.5 N*m, with the 20 x 3 mm backing strip behind the wing's leaf. The wing's bottom edge must clear the fixed rail by 3.0 to 4.0 mm (TS-D03-07).",
-        "Screw the hinge flap to the fixed cowl, level with the relief grate. It has to rest on the deck's rounded nose, carry a paw across the groove, bend up as the deck folds and drop flat again by itself.",
+        "Screw the hinge flap to the potty dock's cowl, level with the relief grate. It has to rest on the deck's rounded nose, carry a paw across the groove, bend up as the deck folds and drop flat again by itself.",
         "Bolt the wing stops and glue the soft edge strips to the deck rails. Then check both wings and the fold (LK-D03-05, TS-D03-06)."
       ]
     },
@@ -1516,8 +1534,10 @@
       "instructions": [
         "Mount IP54 electrical sub-bay in upper wall cabinet above the mist-rinse splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), 192 W IEC Class II PSU, KEST1, KSAFE1 and KCMD1.",
         "Mount the PAW1 E-stop button on the outside of a cabinet side panel, clear of the folded deck, and RST1 where the whole deck is in view.",
+        "Wire the eight deck switches in series: one contact of each between TB3:1 and TB3:2, the other between TB3:4 and TB3:5.",
+        "Shim the deck switches until nothing rocks. With the deck clean and dry, stand 0.4 kg on each corner of the potty dock and 0.6 kg on each corner of the belt, one corner at a time. Turn that corner's spring until its switch just opens, after 1 mm of travel at most. It must close again when the weight comes off.",
         "Terminate all 45 UL 1015/2464 wires (W-D03-01..W-D03-45) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7-11 and 16-22) and TFUSE1 isolated across TB4:3/4.",
-        "Route the six STOW1 hinge wires (W-D03-11, 14, 36, 37, 38 and 44) with generous bend radius (> 8x cable OD) clear of the \u00d812 mm pivot shaft pinch zone."
+        "Route the six STOW1 hinge wires (W-D03-11, 14, 36, 37, 38 and 44) and the cable from the belt's four deck switches with generous bend radius (> 8x cable OD) clear of the \u00d812 mm pivot shaft pinch zone."
       ]
     },
     {
@@ -1531,6 +1551,7 @@
       "instructions": [
         "With AC cord unplugged, pass all 7 Pre-Power Safety Gates (PPG-D03-01 through PPG-D03-07) including 16 in wall-stud anchor verification.",
         "Energize via GFCI outlet only after qualified owner review; verify 24.0 V on TB2:1 and 0.0 V on TB4 until RST1 is pressed and let go, then 0.0 V on TB4 whenever 5.0 kg ballast sits on deck, PAW1/E-stop trips OR the deck unlatches.",
+        "Before every test, press each corner of the deck down on its own: KSAFE1 has to drop each time. Nothing else finds a deck switch that sticks closed.",
         "Execute unmanned CTP-01 through CTP-06 using docs/D03_SHOP_CHECKLIST.md (strictly <= 26 kg small/medium envelope, 39.0 kg proof load, zero live dogs)."
       ]
     }
@@ -1539,7 +1560,7 @@
     {
       "test_id": "CTP-01",
       "title": "Occupancy Interlock Zero-Motion Proof",
-      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
+      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the deck has been clear for >= 1000 ms; the loads that just open each deck switch add up to <= 4.5 kg",
       "verified_components": [
         "OCC1",
         "KSAFE1"
@@ -1566,13 +1587,34 @@
         },
         {
           "metric_id": "ballast_mass_kg",
-          "label": "4-paw dummy occupancy trip ballast applied to compact deck",
+          "label": "4-paw dummy occupancy trip ballast, once in the middle of the belt and once with half of it on the potty dock",
           "kind": "range",
           "unit": "kg",
           "limit": [
             5.0,
             6.0
           ]
+        },
+        {
+          "metric_id": "corner_trip_sum_kg",
+          "label": "Smallest weight that opens each deck switch from right above it, all 8 added up",
+          "kind": "max",
+          "unit": "kg",
+          "limit": 4.5
+        },
+        {
+          "metric_id": "corner_trip_travel_mm",
+          "label": "Furthest that a corner of the deck sinks before its switch opens",
+          "kind": "max",
+          "unit": "mm",
+          "limit": 1.0
+        },
+        {
+          "metric_id": "every_corner_both_channels",
+          "label": "Each of the 8 corners, pressed on its own, opens both STO channels and closes them again",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true
         },
         {
           "metric_id": "restart_dwell_ms",
@@ -1583,7 +1625,7 @@
         },
         {
           "metric_id": "rocking_ballast_rail_zero",
-          "label": "DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad, every MCU command off",
+          "label": "DOM-ACT rail stays at 0 V while the ballast is rocked on and off the deck, every MCU command off",
           "kind": "bool_true",
           "unit": "bool",
           "limit": true

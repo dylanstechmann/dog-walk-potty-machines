@@ -18,16 +18,16 @@
   "hardware_status": "unmeasured",
   "bench_measurements": [],
   "reconciled_summary": {
-    "estimated_mass_kg": 95.2,
+    "estimated_mass_kg": 96.9,
     "overhead_moving_mass_kg": 0.0,
     "deployed_footprint_mm": [
       1380.0,
       720.0,
       920.0
     ],
-    "cad_part_count": 82,
-    "dxf_plate_count": 6,
-    "fmea_scenario_count": 12,
+    "cad_part_count": 84,
+    "dxf_plate_count": 7,
+    "fmea_scenario_count": 13,
     "ctp_protocol_count": 6
   },
   "tolerance_stackups": [
@@ -78,7 +78,7 @@
     },
     {
       "stack_id": "TS-D02-02",
-      "title": "6204-2RS Bearing OD in 6 mm 6061-T6 Side Chassis Unilateral ISO 286 H7 Bore",
+      "title": "6204-2RS Bearing OD in 6 mm 6061-T6 Belt Side Plate Unilateral ISO 286 H7 Bore",
       "nominal_mm": 0.018,
       "wc_half_band_mm": 0.018,
       "rss_half_band_mm": 0.0137,
@@ -97,7 +97,7 @@
       "status": "pass",
       "contributors": [
         {
-          "name": "chassis_bore_h7",
+          "name": "side_plate_bore_h7",
           "sign": 1,
           "nominal_mm": 47.0125,
           "tol_mm": 0.0125,
@@ -346,10 +346,10 @@
     "tip_stability": {
       "stance_width_mm": 636.0,
       "push_height_mm": 840.0,
-      "restoring_moment_nm": 437.22,
-      "freestanding_tip_threshold_n": 520.49,
+      "restoring_moment_nm": 442.52,
+      "freestanding_tip_threshold_n": 526.81,
       "design_lateral_lean_n": 132.39,
-      "lateral_tip_sf": 3.93,
+      "lateral_tip_sf": 3.98,
       "ctp06_static_proof_mass_kg": 67.5,
       "anchoring_method": "antislip_leveling_feet_and_rear_wall_antitip_brackets",
       "hardware_status": "unmeasured"
@@ -490,12 +490,24 @@
       "analytical_proof_sf": 15.7,
       "recommended_torque_nm": 12.0,
       "hardware_status": "unmeasured"
+    },
+    {
+      "joint_id": "FJ-D02-06",
+      "location": "Angles under the deck switches, two bolts each (sized for 2.5x the heaviest dog on one corner. The angle itself bends at 1807 N)",
+      "fastener_callout": "M5x16 ISO 7380 A4-70 stainless + serrated flanged locknuts",
+      "qty": 8,
+      "governing_load_n": 4413.0,
+      "per_bolt_load_n": 551.6,
+      "per_bolt_limiting_capacity_n": 3500.0,
+      "analytical_proof_sf": 6.3,
+      "recommended_torque_nm": 4.5,
+      "hardware_status": "unmeasured"
     }
   ],
   "cad_to_prototype_redlines": [
     "[CLOSED in Rev B] Twin longitudinal 304 SS / UHMW under-belt slide rails (186.7 mm clear span) modeled in d02_underdeck_washdown.scad (unsupported 560 mm slats remain REJECTED at SF=0.90x).",
     "[CLOSED in Rev B] Under-deck stainless suction baffle masking forward walking slats (X > -120 mm) modeled in d02_underdeck_washdown.scad for >= 0.46 m/s draw on the 8 rear relief slats.",
-    "[CLOSED in Rev B] Reconciled drum bore spacing in d02_side_chassis_plate.dxf to exact 1118.0 mm (X=-494, +624) matching 3D d02_underdeck_washdown.scad and shrunk HDPE drawer height to 80 mm (TS-D02-04)."
+    "[CLOSED in Rev B] Reconciled drum bore spacing to exact 1118.0 mm (X=-494, +624) matching 3D d02_underdeck_washdown.scad (the bores are in d02_belt_side_plate.dxf since the belt became one sprung piece) and shrunk HDPE drawer height to 80 mm (TS-D02-04)."
   ],
   "rev_b_redline_closures": [
     {
@@ -513,7 +525,7 @@
     {
       "redline_id": "RL-D02-03",
       "status": "closed_in_rev_b_cad_and_dxf",
-      "summary": "d02_side_chassis_plate.dxf \u00d847 mm drum bores reconciled to exact 1118.0 mm spacing (X=-494, +624; Y=+77) and d02_waste_drawer shrunk to 80 mm height.",
+      "summary": "\u00d847 mm drum bores reconciled to exact 1118.0 mm spacing (X=-494, +624; Z=217), now in d02_belt_side_plate.dxf, and d02_waste_drawer shrunk to 80 mm height.",
       "artifact_ref": "cad/dxf/d02_plates.scad"
     }
   ]

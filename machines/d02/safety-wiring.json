@@ -64,10 +64,10 @@
     },
     {
       "id": "OCC1",
-      "label": "Dual-NC Occupancy Pad",
+      "label": "Dual-NC Deck Switches",
       "domain": "DOM-STO",
       "safety_role": "hardware_cutoff",
-      "spec": "4x NC corner load-cell safety relays locking out belt wash & scraper whenever dog is present",
+      "spec": "4x sprung dual-NC switches, one under each corner of the belt, all in series in both STO channels. They hold up the whole deck, so a load above 3.6 kg always opens one, wherever it stands on the deck",
       "hardware_status": "unmeasured"
     },
     {
@@ -593,13 +593,25 @@
       "hardware_mitigation": "Software only. MCU1 starts BELT_M only after DIAL1 has been at zero with KWALK1 closed, and a broken DIAL1 wire reads zero. Pulling the walk key or pressing the E-stop still stops BELT_M.",
       "residual_risk": "medium_software_only",
       "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D02-13",
+      "scenario": "A deck switch sticks closed, or hair, dirt or a stiff cable keeps a corner of the deck from sinking",
+      "affected_components": [
+        "OCC1",
+        "KSAFE1",
+        "MCU1"
+      ],
+      "hardware_mitigation": "Nothing detects this. A dog that opens no switch starts no wash, but one that is seen first and then stands over the fault for 11 s can be caught by one. Pressing each corner on its own before use finds it: KSAFE1 has to drop every time.",
+      "residual_risk": "medium_needs_manual_check",
+      "hardware_status": "unmeasured"
     }
   ],
   "ctp_traceability": [
     {
       "test_id": "CTP-01",
       "title": "Occupancy Interlock Zero-Motion Proof",
-      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
+      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the deck has been clear for >= 1000 ms; the loads that just open each deck switch add up to <= 4.5 kg",
       "verified_components": [
         "OCC1",
         "KSAFE1"

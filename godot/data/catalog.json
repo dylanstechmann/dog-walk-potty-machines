@@ -80,7 +80,7 @@
         960.0
       ],
       "deployed_area_m2": 1.064,
-      "estimated_mass_kg": 72.8,
+      "estimated_mass_kg": 74.1,
       "overhead_moving_mass_kg": 0.0,
       "estimated_noise_dba": 51.0,
       "electronics_required": true,
@@ -218,7 +218,7 @@
         "frame": {
           "part_name": "frame",
           "display_name": "Structural Chassis & Frame",
-          "sub_bom_mass_kg": 30.46,
+          "sub_bom_mass_kg": 31.84,
           "sub_bom_parts": [
             {
               "name": "chassis_aluminum_extrusion_frame",
@@ -231,7 +231,14 @@
               "name": "rear_slotted_potty_relief_grate",
               "material": "stainless_304",
               "qty": 1,
-              "est_mass_kg": 4.4,
+              "est_mass_kg": 2.54,
+              "moving": false
+            },
+            {
+              "name": "potty_dock_tray",
+              "material": "stainless_304",
+              "qty": 1,
+              "est_mass_kg": 3.24,
               "moving": false
             },
             {
@@ -265,13 +272,20 @@
         "belt": {
           "part_name": "belt",
           "display_name": "Walking Deck / Slat-Belt Drive",
-          "sub_bom_mass_kg": 19.092,
+          "sub_bom_mass_kg": 19.032,
           "sub_bom_parts": [
+            {
+              "name": "belt_side_plates",
+              "material": "aluminum_6061_t6",
+              "qty": 2,
+              "est_mass_kg": 1.84,
+              "moving": false
+            },
             {
               "name": "slat_belt_edge_shroud_tracks",
               "material": "pom_c_acetal",
               "qty": 2,
-              "est_mass_kg": 3.2,
+              "est_mass_kg": 1.3,
               "moving": false
             },
             {
@@ -482,7 +496,7 @@
             "gate_id": "PPG-D01-03",
             "title": "Dual-Channel OCC1 and PAW1 Open-on-Trip Check",
             "instrument": "Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, and for PAW1 at TB3:9-10 and TB3:11-12",
-            "check_procedure": "Confirm < 1.0 Ohm at each pair unloaded. Then place 5.0 kg ballast on the deck (OCC1), and trigger the apron and the E-stop (PAW1) individually.",
+            "check_procedure": "Confirm < 1.0 Ohm at each pair with the deck empty. Then press each corner of the potty dock and the belt down on its own (OCC1, 8 corners), and trigger the apron and the E-stop (PAW1), one at a time.",
             "pass_criterion": "Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm)."
           },
           {
@@ -511,7 +525,7 @@
           {
             "stage_num": 1,
             "stage_id": "STG-D01-01",
-            "title": "3030 Base Frame, Side Chassis Rail Plates & Rev C Under-Slat Glide Rails",
+            "title": "3030 Base Frame, Side Chassis Rail Plates & Deck Switches",
             "active_parts": [
               "frame"
             ],
@@ -519,9 +533,7 @@
             "dxf_plates": [
               "d01_chassis_side_rail_plate"
             ],
-            "printable_parts": [
-              "d01_slat_end_shroud_clip"
-            ],
+            "printable_parts": [],
             "fastener_joints": [
               {
                 "joint_id": "FJ-D01-01",
@@ -531,11 +543,11 @@
                 "location": "6 mm 6061-T6 side chassis rail plates to 3030 aluminum base frame & stanchions"
               },
               {
-                "joint_id": "FJ-D01-02",
-                "fastener_callout": "M6x20 A4-70 stainless SHCS + threadlocker",
-                "qty": 8,
-                "recommended_torque_nm": 8.0,
-                "location": "Rev C under-slat POM-C glide-rail transverse tie-bars & riser pedestals"
+                "joint_id": "FJ-D01-06",
+                "fastener_callout": "M5x16 ISO 7380 A4-70 stainless + serrated flanged locknuts",
+                "qty": 16,
+                "recommended_torque_nm": 4.5,
+                "location": "Angles under the deck switches, two bolts each (sized for 2.5x the heaviest dog on one corner. The angle itself bends at 2300 N)"
               }
             ],
             "tolerance_checks": [
@@ -554,15 +566,15 @@
               }
             ],
             "instructions": [
-              "Inspect both 6 mm 6061-T6 side chassis plates (d01_chassis_side_rail_plate.dxf) for 772.0 mm-spaced \u00d835 mm H7 drum bores and rear drawer cutout.",
+              "Inspect both 6 mm 6061-T6 side chassis plates (d01_chassis_side_rail_plate.dxf) for the \u00d835 mm H7 rotary-drum bore, the rear drawer cutout and four pairs of \u00d85.5 mm holes.",
               "Bolt side rails to 3030 base extrusions, front ramp, and stationary tether arch via FJ-D01-01 (16x M6x16 @ 8.0 N*m) verifying overall width <= 700 mm (50 mm doorway margin, TS-D01-06).",
-              "Fasten Rev C transverse tie-bars (X=-125, +545, Z=184 mm), front riser pedestals, twin curved POM-C glide rails (Y=+/-93.35 mm, 186.7 mm span), and 6x d01_slat_end_shroud_clip units via FJ-D01-02 @ 8.0 N*m."
+              "Bolt 8 aluminum angles, 30 x 30 x 5 mm and 22 mm long, inside the side chassis plates at those holes, ledge on top, with two M5 bolts each (FJ-D01-06 @ 4.5 N*m). Screw a deck switch (OCC1) on each: four for the potty dock and four for the belt."
             ]
           },
           {
             "stage_num": 2,
             "stage_id": "STG-D01-02",
-            "title": "6202-2RS Drum Rollers, Passive Magnetic Drag Brake & 42 Walking Slats",
+            "title": "Belt on Its Own Side Plates: 6202-2RS Drum Rollers, Glide Rails, Magnetic Drag Brake & 42 Walking Slats",
             "active_parts": [
               "belt"
             ],
@@ -570,22 +582,32 @@
               "frame"
             ],
             "dxf_plates": [
+              "d01_belt_side_plate",
               "d01_tpe_birch_slat_core"
             ],
-            "printable_parts": [],
+            "printable_parts": [
+              "d01_slat_end_shroud_clip"
+            ],
             "fastener_joints": [
+              {
+                "joint_id": "FJ-D01-02",
+                "fastener_callout": "M6x20 A4-70 stainless SHCS + threadlocker",
+                "qty": 8,
+                "recommended_torque_nm": 8.0,
+                "location": "Rev C under-slat POM-C glide-rail transverse tie-bars & riser pedestals"
+              },
               {
                 "joint_id": "FJ-D01-03",
                 "fastener_callout": "M6x25 A4-70 stainless SHCS + nyloc nuts",
                 "qty": 8,
                 "recommended_torque_nm": 9.0,
-                "location": "6202-2RS slat-mill drum & rotary-gate bearing retainers on side chassis plates"
+                "location": "6202-2RS slat-mill drum & rotary-gate bearing retainers on belt side plates and side chassis plates"
               }
             ],
             "tolerance_checks": [
               {
                 "stack_id": "TS-D01-02",
-                "title": "6202-2RS Bearing OD in 6 mm 6061-T6 Side Chassis Unilateral ISO 286 H7 Bore",
+                "title": "6202-2RS Bearing OD in 6 mm 6061-T6 Belt Side Plate Unilateral ISO 286 H7 Bore",
                 "nominal_mm": 0.018,
                 "wc_range_mm": [
                   0.0,
@@ -611,9 +633,11 @@
               }
             ],
             "instructions": [
-              "Slip-fit 6202-2RS sealed bearings into the unilateral H7 \u00d835 mm side-chassis bores (0.000..+0.036 mm WC fit, TS-D01-02) and secure retainers via FJ-D01-03 @ 9.0 N*m.",
+              "Slip-fit 6202-2RS sealed bearings into the unilateral H7 \u00d835 mm bores of both belt side plates (d01_belt_side_plate.dxf, 772.0 mm apart; 0.000..+0.036 mm WC fit, TS-D01-02) and secure retainers via FJ-D01-03 @ 9.0 N*m.",
+              "Join the two plates with the transverse tie-bars (X=-125, +535, Z=184 mm). Fit the front riser pedestals, twin curved POM-C glide rails (Y=+/-93.35 mm, 186.7 mm span), 8 mm POM-C side tracks, both roller hoods and 6x d01_slat_end_shroud_clip units. The tie-bars, pedestals and rails use FJ-D01-02 @ 8.0 N*m.",
               "Mount front/rear \u00d868 mm passive aluminum drum rollers with the passive magnetic drag brake caliper on the front roller (LK-D01-02; zero belt drive motor).",
-              "Assemble 42 marine-sealed birch core slats (d01_tpe_birch_slat_core.dxf + 2 mm vulcanized TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D01-01; LK-D01-03)."
+              "Assemble 42 marine-sealed birch core slats (d01_tpe_birch_slat_core.dxf + 2 mm vulcanized TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D01-01; LK-D01-03).",
+              "Lower the belt onto its four deck switches. Mark where their plungers touch, and drill a dimple 1.5 mm deep at each mark to stop it sliding. Press each corner down by 1 mm: nothing but the switches may touch the belt."
             ]
           },
           {
@@ -631,6 +655,7 @@
             ],
             "dxf_plates": [
               "d01_rear_sump_funnel_blank",
+              "d01_dock_tray",
               "d01_rear_potty_relief_grate"
             ],
             "printable_parts": [
@@ -676,7 +701,10 @@
             "instructions": [
               "Seat the 2 mm 304 SS rear sump funnel (d01_rear_sump_funnel_blank.dxf) and bolt d01_twist_bagger_funnel_collar beneath the rotary drum drop chute.",
               "Mount GATE_M 24 V planetary gearmotor and dual torsion return springs (SPR_BRK) via FJ-D01-04 @ 4.8 N*m, adjusting the 6 mm EPDM perimeter seal to 2.20 mm compression (TS-D01-03; LK-D01-01).",
-              "Install the 80 mm slide-out twist-bagger + urine bottle drawer in the 84 mm chassis bay (4.0 mm nominal clearance, TS-D01-05), under-dock rinse bar with thermally bonded 40 C TFUSE1, and 3 mm 304 SS relief grate (d01_rear_potty_relief_grate.dxf)."
+              "Install the 80 mm slide-out twist-bagger + urine bottle drawer in the 84 mm chassis bay (4.0 mm nominal clearance, TS-D01-05) and the under-dock rinse bar with thermally bonded 40 C TFUSE1.",
+              "Weld the 304 SS stiffeners under the tray (d01_dock_tray.dxf): 3 mm strips 19 mm deep along both sides and the rear, a 14 x 9 mm bar between its window and the spray slot, and 6 strips, 2 mm thick and 21 mm deep, across the window from front to back, 71 mm apart and level with the tray's top. The 6 strips hold up the grate's bars.",
+              "Lay the 3 mm 304 SS relief grate (d01_rear_potty_relief_grate.dxf) on four dowels in the tray. Together they are the potty dock.",
+              "Lower the potty dock onto its four deck switches. Mark where their plungers touch, and drill a dimple 1.5 mm deep at each mark to stop it sliding. Press each corner down by 1 mm: nothing but the switches may touch the potty dock."
             ]
           },
           {
@@ -783,6 +811,8 @@
             "tolerance_checks": [],
             "instructions": [
               "Mount rear IP54 electrical enclosure above the rear dock splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), IEC Class II 24 V 10 A PSU, KEST1, KSAFE1 and KCMD1. Mount RST1 where the whole deck is in view, with LED1 beside it.",
+              "Wire the eight deck switches in series: one contact of each between TB3:1 and TB3:2, the other between TB3:4 and TB3:5.",
+              "Shim the deck switches until nothing rocks. With the deck clean and dry, stand 0.4 kg on each corner of the potty dock and 0.6 kg on each corner of the belt, one corner at a time. Turn that corner's spring until its switch just opens, after 1 mm of travel at most. It must close again when the weight comes off.",
               "Terminate all 45 UL 1015/2464 wires (W-D01-01..W-D01-45) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7-11 and 15-24) and TFUSE1 isolated across TB4:3/4.",
               "Verify zero jumper bridge between TB4:3 (pre-TFUSE1) and TB4:4 (post-TFUSE1 -> WASH_V)."
             ]
@@ -816,6 +846,7 @@
             "instructions": [
               "With AC cord unplugged, pass all 6 Pre-Power Multimeter Safety Gates (PPG-D01-01 through PPG-D01-06).",
               "Energize via GFCI outlet only after qualified owner review; confirm 24.0 V on TB2:1 and 0.0 V on TB4 until RST1 is pressed and let go, then 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR PAW1/E-stop trips.",
+              "Before every test, press each corner of the deck down on its own: KSAFE1 has to drop each time. Nothing else finds a deck switch that sticks closed.",
               "Execute unmanned CTP-01 through CTP-06 using docs/D01_SHOP_CHECKLIST.md and grade via python3 -m dog_machines.bench_intake --grade (zero live dogs)."
             ]
           }
@@ -843,7 +874,7 @@
         920.0
       ],
       "deployed_area_m2": 0.994,
-      "estimated_mass_kg": 95.2,
+      "estimated_mass_kg": 96.9,
       "overhead_moving_mass_kg": 0.0,
       "estimated_noise_dba": 53.0,
       "electronics_required": true,
@@ -1022,8 +1053,15 @@
         "belt": {
           "part_name": "belt",
           "display_name": "Walking Deck / Slat-Belt Drive",
-          "sub_bom_mass_kg": 29.39,
+          "sub_bom_mass_kg": 31.09,
           "sub_bom_parts": [
+            {
+              "name": "belt_side_plates",
+              "material": "aluminum_6061_t6",
+              "qty": 2,
+              "est_mass_kg": 2.64,
+              "moving": false
+            },
             {
               "name": "perforated_drainage_belt_slats",
               "material": "pom_c_acetal",
@@ -1035,7 +1073,7 @@
               "name": "belt_drive_chain_guide_rails",
               "material": "pom_c_acetal",
               "qty": 2,
-              "est_mass_kg": 3.2,
+              "est_mass_kg": 2.26,
               "moving": false
             },
             {
@@ -1240,7 +1278,7 @@
             "gate_id": "PPG-D02-03",
             "title": "Dual-Channel OCC1 and PAW1 Open-on-Trip Check",
             "instrument": "Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, and for PAW1 at TB3:9-10 and TB3:11-12",
-            "check_procedure": "Confirm < 1.0 Ohm at each pair unloaded. Then place 5.0 kg ballast on the deck (OCC1), and trigger the apron and the E-stop (PAW1) individually.",
+            "check_procedure": "Confirm < 1.0 Ohm at each pair with the deck empty. Then press each corner of the belt down on its own (OCC1, 4 corners), and trigger the apron and the E-stop (PAW1), one at a time.",
             "pass_criterion": "Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm)."
           },
           {
@@ -1269,7 +1307,7 @@
           {
             "stage_num": 1,
             "stage_id": "STG-D02-01",
-            "title": "Chassis Skirts, Sloped 304 SS Sump Pan & Rev C Under-Belt Rail Frame",
+            "title": "Chassis Skirts, Sloped 304 SS Sump Pan & Deck Switches",
             "active_parts": [
               "frame"
             ],
@@ -1278,9 +1316,7 @@
               "d02_side_chassis_plate",
               "d02_sump_drip_pan"
             ],
-            "printable_parts": [
-              "d02_underbelt_glide_rail_clip"
-            ],
+            "printable_parts": [],
             "fastener_joints": [
               {
                 "joint_id": "FJ-D02-01",
@@ -1288,6 +1324,13 @@
                 "qty": 20,
                 "recommended_torque_nm": 6.5,
                 "location": "6 mm 6061-T6 side chassis skirts to sloped 304 SS sump pan & cross-ties"
+              },
+              {
+                "joint_id": "FJ-D02-06",
+                "fastener_callout": "M5x16 ISO 7380 A4-70 stainless + serrated flanged locknuts",
+                "qty": 8,
+                "recommended_torque_nm": 4.5,
+                "location": "Angles under the deck switches, two bolts each (sized for 2.5x the heaviest dog on one corner. The angle itself bends at 1807 N)"
               }
             ],
             "tolerance_checks": [
@@ -1306,15 +1349,15 @@
               }
             ],
             "instructions": [
-              "Inspect both 6 mm 6061-T6 side chassis skirts (d02_side_chassis_plate.dxf) for clean 1118.0 mm-spaced \u00d847 mm H7 drum bores and Y=-64 (Z=34..118 mm) drawer cutout.",
-              "Bolt skirts to the 2 mm 304 SS sloped sump pan (d02_sump_drip_pan.dxf, Z=24..34 mm leaving +2.0 mm below drawer) and Rev C rail crossbars (560 mm INNER_W span at X=-420, +550 clearing belt side rails) using FJ-D02-01 M6x20 A4 hardware torqued to 6.5 N*m.",
-              "Mount the 6x d02_underbelt_glide_rail_clip saddles along twin longitudinal rails (Y=+/-93.35 mm, 186.7 mm clear span) and verify overall width <= 720 mm (+9 mm hardware) clears a 760 mm doorway (TS-D02-06)."
+              "Inspect both 6 mm 6061-T6 side chassis skirts (d02_side_chassis_plate.dxf) for a clean Y=-64 (Z=34..118 mm) drawer cutout and two pairs of \u00d85.5 mm holes.",
+              "Bolt skirts to the 2 mm 304 SS sloped sump pan (d02_sump_drip_pan.dxf, Z=24..34 mm leaving +2.0 mm below drawer) using FJ-D02-01 M6x20 A4 hardware torqued to 6.5 N*m, and verify overall width <= 720 mm (+9 mm hardware) clears a 760 mm doorway (TS-D02-06).",
+              "Bolt 4 aluminum angles, 30 x 30 x 5 mm and 22 mm long, inside the skirts at those holes, ledge on top, with two M5 bolts each (FJ-D02-06 @ 4.5 N*m). Screw a deck switch (OCC1) on each: four for the belt."
             ]
           },
           {
             "stage_num": 2,
             "stage_id": "STG-D02-02",
-            "title": "6204-2RS Drum Rollers, 65 Perforated Slats & Forward Suction Baffle",
+            "title": "Belt on Its Own Side Plates: 6204-2RS Drum Rollers, Drive, 65 Perforated Slats & Forward Suction Baffle",
             "active_parts": [
               "belt"
             ],
@@ -1322,14 +1365,17 @@
               "frame"
             ],
             "dxf_plates": [
+              "d02_belt_side_plate",
               "d02_perforated_slat_profile"
             ],
-            "printable_parts": [],
+            "printable_parts": [
+              "d02_underbelt_glide_rail_clip"
+            ],
             "fastener_joints": [],
             "tolerance_checks": [
               {
                 "stack_id": "TS-D02-02",
-                "title": "6204-2RS Bearing OD in 6 mm 6061-T6 Side Chassis Unilateral ISO 286 H7 Bore",
+                "title": "6204-2RS Bearing OD in 6 mm 6061-T6 Belt Side Plate Unilateral ISO 286 H7 Bore",
                 "nominal_mm": 0.018,
                 "wc_range_mm": [
                   0.0,
@@ -1355,9 +1401,11 @@
               }
             ],
             "instructions": [
-              "Slip-fit 4x waterproof 6204-2RS bearings into the unilateral H7 \u00d847 mm chassis bores (0.000..+0.036 mm fit, TS-D02-02) and seat external stainless circlips.",
-              "Install the 4 mm stainless under-deck forward suction baffle (X=-120..+555 mm, Z=222..226 mm) so 55 CFM negative pressure focuses strictly on the 8 rear relief slats.",
-              "Fit \u00d820 mm 304 SS shafts, 8.0 N*m fail-safe spring brake (LK-D02-01), 24 V belt drive, and 65 POM-C drainage slats, which close the loop with 7.8 mm of slack; verify every inter-slat gap <= 3.0 mm nominal (<= 3.45 mm WC, TS-D02-01)."
+              "Slip-fit 4x waterproof 6204-2RS bearings into the unilateral H7 \u00d847 mm bores of both belt side plates (d02_belt_side_plate.dxf, 1118.0 mm apart; 0.000..+0.036 mm fit, TS-D02-02) and seat external stainless circlips.",
+              "Join the two plates with the crossbars (X=-420, +550). Mount the 6x d02_underbelt_glide_rail_clip saddles along twin longitudinal rails (Y=+/-93.35 mm, 186.7 mm clear span), then the 10 mm POM-C side tracks and both roller hoods.",
+              "Hang the 4 mm stainless under-deck forward suction baffle from the crossbars (X=-120..+555 mm, Z=222..226 mm) so 55 CFM negative pressure focuses strictly on the 8 rear relief slats.",
+              "Fit \u00d820 mm 304 SS shafts, 8.0 N*m fail-safe spring brake (LK-D02-01), 24 V belt drive, and 65 POM-C drainage slats, which close the loop with 7.8 mm of slack; verify every inter-slat gap <= 3.0 mm nominal (<= 3.45 mm WC, TS-D02-01).",
+              "Lower the belt onto its four deck switches. Mark where their plungers touch, and drill a dimple 1.5 mm deep at each mark to stop it sliding. Press each corner down by 1 mm: nothing but the switches may touch the belt."
             ]
           },
           {
@@ -1417,7 +1465,7 @@
               }
             ],
             "instructions": [
-              "Clamp the Shore-60A silicone wiper lip onto d02_scraper_blade_bar.dxf using FJ-D02-04 M5x14 A4 hardware at 3.5 N*m and adjust slotted mounts for 1.20 mm preload against return slats at Z=167 mm (TS-D02-03).",
+              "Clamp the Shore-60A silicone wiper lip onto d02_scraper_blade_bar.dxf using FJ-D02-04 M5x14 A4 hardware at 3.5 N*m. Hang the scraper and SCRP_M from the belt side plates on its \u00d824 mm shaft, never from the chassis, where it would push the belt up. Adjust slotted mounts for 1.20 mm preload against return slats at Z=167 mm (TS-D02-03).",
               "Install 2x d02_wash_nozzle_manifold_block assemblies beneath the belt return path with 40 C mechanical bimetallic TFUSE1 thermally bonded to the heater block.",
               "Seat the 80 mm HDPE dual-compartment waste drawer on stainless slides at Rev C datum Z=36..116 mm inside the Z=34..118 mm bay (2.00 mm top/bottom clearance, TS-D02-04)."
             ]
@@ -1510,7 +1558,7 @@
             ],
             "tolerance_checks": [],
             "instructions": [
-              "Install the 4x splash-shielded d02_load_cell_isolation_mount corner feet housing OCC1 deck load-cell safety switches.",
+              "Install the 4x d02_load_cell_isolation_mount corner feet. Their recesses stay empty, because the deck switches sit under the belt.",
               "Torque perimeter 28 mm stanchions & upper guard rails to side skirts using FJ-D02-02 M6x20 A4 hardware at 6.0 N*m.",
               "Fasten both stepped 6 mm polycarbonate splash guards (d02_splash_guard_panel.dxf) with EPDM bonded washers using FJ-D02-03 at 2.8 N*m (avoid over-torquing polycarbonate).",
               "Anchor ASTM-F2057 rear wall anti-tip brackets using FJ-D02-05 M8x60 A4 structural anchors at 12.0 N*m prior to any static proof loading."
@@ -1570,6 +1618,8 @@
             "instructions": [
               "Crimp color-coded UL 1015/2464 wires W-D02-01 through W-D02-70 with properly sized bootlace ferrules (high-temp PTFE ferrules on W-D02-19..21) and perform a firm 20 N tug check on every terminal.",
               "Wire the dual-channel loops of KSAFE1 (OCC1->KEST1->WKEY1 NC), KEST1 (PAW1) and KWALK1 (WKEY1 NO) through TB3:1..22, separated from 120 V AC mains (TB1) and 5 V LPS logic (TB2:7-11 and 18-35).",
+              "Wire the four deck switches in series: one contact of each between TB3:1 and TB3:2, the other between TB3:4 and TB3:5. Leave a loose loop in every cable to BELT_M, SPR_BRK and SCRP_M, so that none of them holds the belt up.",
+              "Shim the deck switches until nothing rocks. With the deck clean and dry, stand 0.9 kg on each corner of the belt, one corner at a time. Turn that corner's spring until its switch just opens, after 1 mm of travel at most. It must close again when the weight comes off.",
               "Wire SPR_BRK from its own KSAFE1 and KWALK1 contacts at TB4:8 (W-D02-52 and W-D02-53), back through BELT_M:BRK_OUT at TB4:9 (W-D02-54). Fit the varistor across its coil, never a plain diode.",
               "Verify TB4:5 (W-D02-19 -> TFUSE1:IN) and TB4:6 (TFUSE1:OUT -> W-D02-20 -> WASH_V) have ZERO bridge jumper, and confirm MCU1 connects exclusively via TB2:7-11 and 18-35. It has no wire to TB3, and only the Y32 outputs reach it from the relays."
             ]
@@ -1603,6 +1653,7 @@
             "instructions": [
               "With AC cord unplugged, pass all 6 Pre-Power Multimeter Safety Gates (PPG-D02-01 through PPG-D02-06) and record readings.",
               "Energize via residential GFCI outlet only after qualified owner inspection; verify 24.0 V DC on TB2:1 and 0.0 V on TB4 until RST1 is pressed and let go, then 0.0 V on TB4 while 5.0 kg dummy ballast rests on deck with the walk key out.",
+              "Before every test, press each corner of the deck down on its own: KSAFE1 has to drop each time. Nothing else finds a deck switch that sticks closed.",
               "Execute unmanned CTP-01 through CTP-06 using docs/D02_SHOP_CHECKLIST.md and grade via python3 -m dog_machines.bench_intake --grade (zero live dogs)."
             ]
           }
@@ -1628,7 +1679,7 @@
         1280.0
       ],
       "deployed_area_m2": 0.845,
-      "estimated_mass_kg": 59.0,
+      "estimated_mass_kg": 60.5,
       "overhead_moving_mass_kg": 0.0,
       "estimated_noise_dba": 49.0,
       "electronics_required": true,
@@ -1769,7 +1820,7 @@
         "frame": {
           "part_name": "frame",
           "display_name": "Structural Chassis & Frame",
-          "sub_bom_mass_kg": 21.4,
+          "sub_bom_mass_kg": 22.25,
           "sub_bom_parts": [
             {
               "name": "wall_mount_french_cleat_cabinet",
@@ -1782,7 +1833,14 @@
               "name": "rear_slotted_potty_grate_compact",
               "material": "stainless_304",
               "qty": 1,
-              "est_mass_kg": 2.6,
+              "est_mass_kg": 1.28,
+              "moving": false
+            },
+            {
+              "name": "potty_dock_tray",
+              "material": "stainless_304",
+              "qty": 1,
+              "est_mass_kg": 2.17,
               "moving": false
             },
             {
@@ -1829,13 +1887,20 @@
         "belt": {
           "part_name": "belt",
           "display_name": "Walking Deck / Slat-Belt Drive",
-          "sub_bom_mass_kg": 19.604,
+          "sub_bom_mass_kg": 20.184,
           "sub_bom_parts": [
             {
               "name": "fold_down_deck_side_rails_and_legs",
               "material": "aluminum_6061_t6",
               "qty": 1,
               "est_mass_kg": 7.6,
+              "moving": true
+            },
+            {
+              "name": "belt_side_plates",
+              "material": "aluminum_6061_t6",
+              "qty": 2,
+              "est_mass_kg": 1.46,
               "moving": true
             },
             {
@@ -1849,7 +1914,7 @@
               "name": "pom_deck_edge_guides",
               "material": "pom_c_acetal",
               "qty": 2,
-              "est_mass_kg": 1.8,
+              "est_mass_kg": 0.92,
               "moving": false
             },
             {
@@ -2062,7 +2127,7 @@
             "gate_id": "PPG-D03-03",
             "title": "Dual-Channel OCC1, PAW1 and STOW1 Open-on-Trip Check",
             "instrument": "Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, for PAW1 at TB3:9-10 and TB3:11-12, and for STOW1 at TB3:15 to 3, TB3:16 to 6 and TB2:15 to 21",
-            "check_procedure": "Confirm < 1.0 Ohm at each pair with the deck unloaded and floor-latched. Then place 5.0 kg ballast on the deck (OCC1), trigger the apron and the E-stop (PAW1), and lift the deck 10 mm (STOW1), one at a time.",
+            "check_procedure": "Confirm < 1.0 Ohm at each pair with the deck empty and floor-latched. Then press each corner of the potty dock and the belt down on its own (OCC1, 8 corners), trigger the apron and the E-stop (PAW1), and lift the deck 10 mm (STOW1), one at a time.",
             "pass_criterion": "Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm). STOW1 also opens its third contact, which tells MCU1 the deck is down."
           },
           {
@@ -2148,7 +2213,7 @@
           {
             "stage_num": 2,
             "stage_id": "STG-D03-02",
-            "title": "Hinged 726 mm Fold-Deck Rails, \u00d812 mm Pivot Shaft, Lift Springs & 34 Slats",
+            "title": "Hinged 726 mm Fold-Deck Rails, Belt on Its Own Side Plates, \u00d812 mm Pivot Shaft & Lift Springs",
             "active_parts": [
               "belt"
             ],
@@ -2156,7 +2221,8 @@
               "frame"
             ],
             "dxf_plates": [
-              "d03_fold_deck_side_rail"
+              "d03_fold_deck_side_rail",
+              "d03_belt_side_plate"
             ],
             "printable_parts": [
               "d03_fold_latch_detent_housing"
@@ -2175,6 +2241,13 @@
                 "qty": 4,
                 "recommended_torque_nm": 10.0,
                 "location": "Twin 300 N pull-type gas spring ball-stud mounts"
+              },
+              {
+                "joint_id": "FJ-D03-07",
+                "fastener_callout": "M5x16 ISO 7380 A4-70 stainless + serrated flanged locknuts",
+                "qty": 16,
+                "recommended_torque_nm": 4.5,
+                "location": "Angles under the deck switches, two bolts each (sized for 2.5x the heaviest dog on one corner. The angle itself bends at 3162 N)"
               }
             ],
             "tolerance_checks": [
@@ -2206,9 +2279,13 @@
               }
             ],
             "instructions": [
-              "Press flanged SAE 841 bronze bushings into both 6 mm 6061-T6 d03_fold_deck_side_rail.dxf hinge bores at X=-58, Z=152 mm (28 mm from rear rail edge) and fit the \u00d812 mm hardened pivot shaft (0.015..0.065 mm WC fit, TS-D03-02) through both deck rails and both fixed hinge brackets, secured via FJ-D03-02 at 12.0 N*m.",
-              "Mount twin 300 N pull-type gas springs (STRUT1) on outboard Y=+/-320 mm M8 ball studs, rod end at the deck, using FJ-D03-03 at 10.0 N*m (LK-D03-01). Ordinary push-type struts would hold the deck down. Then bolt both d03_fold_latch_detent_housing guides (LK-D03-03).",
-              "Seat 6202-2RS rollers on \u00d815 mm shafts with POM-C edge tracks + center support rib (220 mm clear span, SF=4.45x) and wrap 34 beveled TPE-birch slats, which close the loop with 1.8 mm of slack (<= 3.10 mm nom / <= 3.55 mm WC gap, TS-D03-01)."
+              "Press flanged SAE 841 bronze bushings into both 6 mm 6061-T6 d03_fold_deck_side_rail.dxf hinge bores at X=-58, Z=152 mm (28 mm from rear rail edge) and join the rails with the front bumper.",
+              "Bolt 4 aluminum angles, 25 x 25 x 5 mm and 20 mm long, inside the deck rails at their pairs of \u00d85.5 mm holes, ledge on top, with two M5 bolts each (FJ-D03-07 @ 4.5 N*m). Screw a deck switch (OCC1) on each: four for the belt.",
+              "Build the belt on its two side plates (d03_belt_side_plate.dxf): 6202-2RS rollers on \u00d815 mm shafts, POM-C edge tracks, center support rib (220 mm clear span, SF=4.45x), both roller hoods, a 12 mm block over each deck switch, a 549 x 20 x 3 mm aluminum strip on the blocks along each side to cover the slot beside the belt, and 34 beveled TPE-birch slats, which close the loop with 1.8 mm of slack (<= 3.10 mm nom / <= 3.55 mm WC gap, TS-D03-01).",
+              "Lower the belt onto its four deck switches. Mark where their plungers touch, and drill a dimple 1.5 mm deep at each mark to stop it sliding. Press each corner down by 1 mm: nothing but the switches may touch the belt.",
+              "Screw the two 1.5 mm stainless clips to the bumper, 2.9 mm above the front ends of the belt side plates. They keep the belt in its seat while the deck folds.",
+              "Fit the \u00d812 mm hardened pivot shaft (0.015..0.065 mm WC fit, TS-D03-02) through both deck rails, the rear hood's two cheeks and both fixed hinge brackets, secured via FJ-D03-02 at 12.0 N*m. With the deck down, it must not touch the cheeks.",
+              "Mount twin 300 N pull-type gas springs (STRUT1) on outboard Y=+/-320 mm M8 ball studs, rod end at the deck, using FJ-D03-03 at 10.0 N*m (LK-D03-01). Ordinary push-type struts would hold the deck down. Then bolt both d03_fold_latch_detent_housing guides (LK-D03-03)."
             ]
           },
           {
@@ -2225,6 +2302,7 @@
               "belt"
             ],
             "dxf_plates": [
+              "d03_dock_tray",
               "d03_relief_grate_compact"
             ],
             "printable_parts": [
@@ -2233,9 +2311,12 @@
             "fastener_joints": [],
             "tolerance_checks": [],
             "instructions": [
-              "Install the 3 mm 304 SS slotted rear relief grate (d03_relief_grate_compact.dxf) flush inside the stationary rear potty dock (X=-340..-100 mm) ahead of the wall cabinet.",
+              "Bolt 4 aluminum angles, 25 x 25 x 5 mm and 22 mm long, inside the fixed rails, centred at X=-335 and X=-145 mm with the ledge 30.5 mm below the tray, ledge on top, with two M5 bolts each (FJ-D03-07 @ 4.5 N*m). Screw a deck switch (OCC1) on each: four for the potty dock.",
               "Seat the 24 V rotary odor-drum gearmotor (GATE_M) and sealed slide-out waste/urine cassette beneath the grate.",
-              "Mount d03_compact_mist_nozzle_block (5-port teardrop gallery, zero supports) with 40 C mechanical bimetallic TFUSE1 thermally bonded to the compact mist heater block."
+              "Mount d03_compact_mist_nozzle_block (5-port teardrop gallery, zero supports) with 40 C mechanical bimetallic TFUSE1 thermally bonded to the compact mist heater block.",
+              "Weld the 304 SS stiffeners under the tray (d03_dock_tray.dxf): 3 mm strips 19 mm deep along both sides and the rear, a 14 x 9 mm bar between its window and the spray slot, and 6 strips, 2 mm thick and 12 mm deep, across the window from front to back, 61 mm apart and level with the tray's top. The 6 strips hold up the grate's bars. The front 28 mm of each is only 10 mm deep, to clear the wash bar.",
+              "Lay the 3 mm 304 SS relief grate (d03_relief_grate_compact.dxf) on four dowels in the tray and screw the cowl to the tray's front edge. Together they are the potty dock.",
+              "Lower the potty dock onto its four deck switches. Mark where their plungers touch, and drill a dimple 1.5 mm deep at each mark to stop it sliding. Press each corner down by 1 mm: nothing but the switches may touch the potty dock."
             ]
           },
           {
@@ -2363,7 +2444,7 @@
               "Lower each splash-pane frame's post 70 mm into its slot in the fixed rail, cross-bolt it with FJ-D03-06 at 12.0 N*m and screw its top rail to the cabinet face. Fold the deck by hand to 88 deg: both rails must meet their rubber buffers together, and the deck must clear the fixed rails, the cowl, the hinge cables and the lift springs.",
               "Cut each 740 x 500 mm polycarbonate sheet (d03_splash_pane_and_wing.dxf) along its 3 mm slot. Fix the rear pane to its frame on 1 mm EPDM tape, 2.5 mm from the cabinet. Screw the edge tubes along the outside of the wing's bottom and front edges.",
               "Join pane and wing with the 450 mm piano hinge on the inside, using FJ-D03-05 at 1.5 N*m, with the 20 x 3 mm backing strip behind the wing's leaf. The wing's bottom edge must clear the fixed rail by 3.0 to 4.0 mm (TS-D03-07).",
-              "Screw the hinge flap to the fixed cowl, level with the relief grate. It has to rest on the deck's rounded nose, carry a paw across the groove, bend up as the deck folds and drop flat again by itself.",
+              "Screw the hinge flap to the potty dock's cowl, level with the relief grate. It has to rest on the deck's rounded nose, carry a paw across the groove, bend up as the deck folds and drop flat again by itself.",
               "Bolt the wing stops and glue the soft edge strips to the deck rails. Then check both wings and the fold (LK-D03-05, TS-D03-06)."
             ]
           },
@@ -2393,8 +2474,10 @@
             "instructions": [
               "Mount IP54 electrical sub-bay in upper wall cabinet above the mist-rinse splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), 192 W IEC Class II PSU, KEST1, KSAFE1 and KCMD1.",
               "Mount the PAW1 E-stop button on the outside of a cabinet side panel, clear of the folded deck, and RST1 where the whole deck is in view.",
+              "Wire the eight deck switches in series: one contact of each between TB3:1 and TB3:2, the other between TB3:4 and TB3:5.",
+              "Shim the deck switches until nothing rocks. With the deck clean and dry, stand 0.4 kg on each corner of the potty dock and 0.6 kg on each corner of the belt, one corner at a time. Turn that corner's spring until its switch just opens, after 1 mm of travel at most. It must close again when the weight comes off.",
               "Terminate all 45 UL 1015/2464 wires (W-D03-01..W-D03-45) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7-11 and 16-22) and TFUSE1 isolated across TB4:3/4.",
-              "Route the six STOW1 hinge wires (W-D03-11, 14, 36, 37, 38 and 44) with generous bend radius (> 8x cable OD) clear of the \u00d812 mm pivot shaft pinch zone."
+              "Route the six STOW1 hinge wires (W-D03-11, 14, 36, 37, 38 and 44) and the cable from the belt's four deck switches with generous bend radius (> 8x cable OD) clear of the \u00d812 mm pivot shaft pinch zone."
             ]
           },
           {
@@ -2426,6 +2509,7 @@
             "instructions": [
               "With AC cord unplugged, pass all 7 Pre-Power Safety Gates (PPG-D03-01 through PPG-D03-07) including 16 in wall-stud anchor verification.",
               "Energize via GFCI outlet only after qualified owner review; verify 24.0 V on TB2:1 and 0.0 V on TB4 until RST1 is pressed and let go, then 0.0 V on TB4 whenever 5.0 kg ballast sits on deck, PAW1/E-stop trips OR the deck unlatches.",
+              "Before every test, press each corner of the deck down on its own: KSAFE1 has to drop each time. Nothing else finds a deck switch that sticks closed.",
               "Execute unmanned CTP-01 through CTP-06 using docs/D03_SHOP_CHECKLIST.md (strictly <= 26 kg small/medium envelope, 39.0 kg proof load, zero live dogs)."
             ]
           }
@@ -2454,7 +2538,7 @@
         1280.0
       ],
       "deployed_area_m2": 1.17,
-      "estimated_mass_kg": 116.3,
+      "estimated_mass_kg": 119.8,
       "overhead_moving_mass_kg": 1.15,
       "estimated_noise_dba": 46.0,
       "electronics_required": true,
@@ -2591,7 +2675,7 @@
         "frame": {
           "part_name": "frame",
           "display_name": "Structural Chassis & Frame",
-          "sub_bom_mass_kg": 66.47,
+          "sub_bom_mass_kg": 69.73,
           "sub_bom_parts": [
             {
               "name": "acoustic_walkthrough_pod_shell",
@@ -2618,7 +2702,21 @@
               "name": "booth_slotted_relief_grate",
               "material": "stainless_304",
               "qty": 1,
-              "est_mass_kg": 4.2,
+              "est_mass_kg": 2.62,
+              "moving": false
+            },
+            {
+              "name": "potty_dock_tray",
+              "material": "stainless_304",
+              "qty": 1,
+              "est_mass_kg": 4.61,
+              "moving": false
+            },
+            {
+              "name": "doorway_trench_cover",
+              "material": "aluminum_5052",
+              "qty": 1,
+              "est_mass_kg": 0.23,
               "moving": false
             }
           ],
@@ -2638,13 +2736,20 @@
         "belt": {
           "part_name": "belt",
           "display_name": "Walking Deck / Slat-Belt Drive",
-          "sub_bom_mass_kg": 19.862,
+          "sub_bom_mass_kg": 20.062,
           "sub_bom_parts": [
+            {
+              "name": "belt_side_plates",
+              "material": "aluminum_6061_t6",
+              "qty": 2,
+              "est_mass_kg": 1.88,
+              "moving": false
+            },
             {
               "name": "booth_belt_edge_shrouds",
               "material": "pom_c_acetal",
               "qty": 2,
-              "est_mass_kg": 3.0,
+              "est_mass_kg": 1.32,
               "moving": false
             },
             {
@@ -2855,7 +2960,7 @@
             "gate_id": "PPG-D04-03",
             "title": "Dual-Channel OCC1 and PORT1 Open-on-Trip Check",
             "instrument": "Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, and for PORT1 at TB3:9-10 and TB3:11-12",
-            "check_procedure": "Confirm < 1.0 Ohm at each pair unloaded. Then place 5.0 kg ballast on the deck and obstruct the portal breakbeam (OCC1), and trigger the PORT1 E-stop, one at a time.",
+            "check_procedure": "Confirm < 1.0 Ohm at each pair with the deck empty. Then press each corner of the potty dock and the belt down on its own (OCC1, 8 corners), obstruct the portal breakbeam (OCC1 too), and trigger the PORT1 E-stop, one at a time.",
             "pass_criterion": "Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm)."
           },
           {
@@ -2884,7 +2989,7 @@
           {
             "stage_num": 1,
             "stage_id": "STG-D04-01",
-            "title": "Weighted Base Plinth, Lockable Casters & Rev C Under-Slat Glide Rails",
+            "title": "Weighted Base Plinth, Lockable Casters & Deck Switches",
             "active_parts": [
               "frame"
             ],
@@ -2902,11 +3007,11 @@
                 "location": "6 mm 6061-T6 base plinth side plates & 4x 100 kg lockable transport caster subframes"
               },
               {
-                "joint_id": "FJ-D04-02",
-                "fastener_callout": "M6x20 A4-70 stainless SHCS + threadlocker",
-                "qty": 8,
-                "recommended_torque_nm": 8.0,
-                "location": "Rev C under-slat POM-C glide-rail transverse tie-bars & front riser pedestals"
+                "joint_id": "FJ-D04-06",
+                "fastener_callout": "M5x16 ISO 7380 A4-70 stainless + serrated flanged locknuts",
+                "qty": 16,
+                "recommended_torque_nm": 4.5,
+                "location": "Angles under the deck switches, two bolts each (sized for 2.5x the heaviest dog on one corner. The angle itself bends at 2108 N)"
               }
             ],
             "tolerance_checks": [
@@ -2925,15 +3030,15 @@
               }
             ],
             "instructions": [
-              "Inspect both 6 mm 6061-T6 base plinth plates (d04_base_plinth_side_plate.dxf) for 792.0 mm-spaced \u00d835 mm H7 drum bores and 310x84 mm rear drawer bay.",
+              "Inspect both 6 mm 6061-T6 base plinth plates (d04_base_plinth_side_plate.dxf) for the \u00d835 mm H7 rotary-drum bore, the 310x84 mm rear drawer bay and four pairs of \u00d85.5 mm holes.",
               "Bolt plinth plates, sloped washdown basin, and 4x 100 kg lockable transport casters via FJ-D04-01 (16x M6x25 @ 8.5 N*m), confirming overall width <= 750 mm (TS-D04-06, honest Tier B tight pass).",
-              "Install Rev C transverse tie-bars (X=-125, +545, Z=184 mm), front riser pedestals, and twin curved POM-C glide rails (Y=+/-96.65 mm, 193.3 mm span) via FJ-D04-02 @ 8.0 N*m."
+              "Bolt 8 aluminum angles, 30 x 30 x 5 mm and 22 mm long, inside the plinth plates at those holes, ledge on top, with two M5 bolts each (FJ-D04-06 @ 4.5 N*m). Screw a deck switch (OCC1) on each: four for the potty dock and four for the belt."
             ]
           },
           {
             "stage_num": 2,
             "stage_id": "STG-D04-02",
-            "title": "6202-2RS \u00d868 mm Drum Rollers, Passive Mag Brake & 43 Walking Slats",
+            "title": "Belt on Its Own Side Plates: 6202-2RS \u00d868 mm Drum Rollers, Glide Rails, Passive Mag Brake & 43 Walking Slats",
             "active_parts": [
               "belt"
             ],
@@ -2941,22 +3046,30 @@
               "frame"
             ],
             "dxf_plates": [
+              "d04_belt_side_plate",
               "d04_tpe_birch_slat_core"
             ],
             "printable_parts": [],
             "fastener_joints": [
               {
+                "joint_id": "FJ-D04-02",
+                "fastener_callout": "M6x20 A4-70 stainless SHCS + threadlocker",
+                "qty": 8,
+                "recommended_torque_nm": 8.0,
+                "location": "Rev C under-slat POM-C glide-rail transverse tie-bars & front riser pedestals"
+              },
+              {
                 "joint_id": "FJ-D04-03",
                 "fastener_callout": "M6x25 A4-70 stainless SHCS + nyloc nuts",
                 "qty": 8,
                 "recommended_torque_nm": 9.0,
-                "location": "6202-2RS slat-mill drum & rotary-gate bearing retainers on plinth plates"
+                "location": "6202-2RS slat-mill drum & rotary-gate bearing retainers on belt side plates and plinth plates"
               }
             ],
             "tolerance_checks": [
               {
                 "stack_id": "TS-D04-02",
-                "title": "6202-2RS Bearing OD in 6 mm 6061-T6 Base Plinth Unilateral ISO 286 H7 Bore",
+                "title": "6202-2RS Bearing OD in 6 mm 6061-T6 Belt Side Plate Unilateral ISO 286 H7 Bore",
                 "nominal_mm": 0.018,
                 "wc_range_mm": [
                   0.0,
@@ -2982,9 +3095,11 @@
               }
             ],
             "instructions": [
-              "Slip-fit 6202-2RS sealed bearings into the unilateral H7 \u00d835 mm plinth bores (0.000..+0.036 mm WC fit, TS-D04-02) and secure retainers via FJ-D04-03 @ 9.0 N*m.",
+              "Slip-fit 6202-2RS sealed bearings into the unilateral H7 \u00d835 mm bores of both belt side plates (d04_belt_side_plate.dxf, 792.0 mm apart; 0.000..+0.036 mm WC fit, TS-D04-02) and secure retainers via FJ-D04-03 @ 9.0 N*m.",
+              "Join the two plates with the transverse tie-bars (X=-125, +545, Z=184 mm). Fit the front riser pedestals, twin curved POM-C glide rails (Y=+/-96.65 mm, 193.3 mm span), 8 mm POM-C side tracks and both roller hoods. The front hood's cover slopes down over the trench at the doorway. The tie-bars, pedestals and rails use FJ-D04-02 @ 8.0 N*m.",
               "Mount front/rear \u00d868 mm passive aluminum drum rollers with quiet bearing blocks and passive magnetic drag brake caliper (0 W belt drive).",
-              "Assemble all 43 marine-sealed birch core slats (d04_tpe_birch_slat_core.dxf + TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D04-01; LK-D04-03)."
+              "Assemble all 43 marine-sealed birch core slats (d04_tpe_birch_slat_core.dxf + TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D04-01; LK-D04-03).",
+              "Lower the belt onto its four deck switches. Mark where their plungers touch, and drill a dimple 1.5 mm deep at each mark to stop it sliding. Press each corner down by 1 mm: nothing but the switches may touch the belt."
             ]
           },
           {
@@ -3001,6 +3116,7 @@
               "belt"
             ],
             "dxf_plates": [
+              "d04_dock_tray",
               "d04_booth_relief_grate"
             ],
             "printable_parts": [],
@@ -3036,7 +3152,10 @@
             "instructions": [
               "Mount GATE_M 24 V rotary odor drum and dual torsion return springs at X=-430, Z=152 mm, adjusting the 6 mm EPDM perimeter seal to 2.20 mm compression (TS-D04-03; LK-D04-02).",
               "Seat the 80 mm sealed waste cassette + graywater tank drawer inside the 84 mm plinth bay (Z=34..114 inside Z=32..116, 4.0 mm nominal clearance, TS-D04-05).",
-              "Mount the wall/grate wash & warm-breeze bar with thermally bonded 40 C mechanical TFUSE1, then drop in the 6-slot 304 SS booth relief grate (d04_booth_relief_grate.dxf)."
+              "Mount the wall/grate wash & warm-breeze bar with thermally bonded 40 C mechanical TFUSE1.",
+              "Weld the 304 SS stiffeners under the tray (d04_dock_tray.dxf): 3 mm strips 19 mm deep along both sides and the rear, a 14 x 9 mm bar between its window and the spray slot, and 7 strips, 2 mm thick and 21 mm deep, across the window from front to back, 65 mm apart and level with the tray's top. The 7 strips hold up the grate's bars. The front 17 mm of each is only 10 mm deep, to clear the wash bar.",
+              "Lay the 6-slot 304 SS relief grate (d04_booth_relief_grate.dxf) on four dowels in the tray. Together they are the potty dock.",
+              "Lower the potty dock onto its four deck switches. Mark where their plungers touch, and drill a dimple 1.5 mm deep at each mark to stop it sliding. Press each corner down by 1 mm: nothing but the switches may touch the potty dock."
             ]
           },
           {
@@ -3154,6 +3273,8 @@
             "tolerance_checks": [],
             "instructions": [
               "Mount rear IP54 plinth enclosure above the splash drain line with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), IEC Class II 24 V 12 A (288 W) PSU, KEST1, KSAFE1 and KCMD1. Mount RST1 where the whole deck is in view.",
+              "Wire the eight deck switches in series with the light beam's two outputs: one contact of each switch and one output between TB3:1 and TB3:2, the others between TB3:4 and TB3:5.",
+              "Shim the deck switches until nothing rocks. With the deck clean and dry, stand 0.4 kg on each corner of the potty dock and 0.6 kg on each corner of the belt, one corner at a time. Turn that corner's spring until its switch just opens, after 1 mm of travel at most. It must close again when the weight comes off.",
               "Terminate all 41 UL 1015/2464 wires (W-D04-01..W-D04-41) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7-11 and 15-20) and TFUSE1 isolated across TB4:3/4.",
               "Verify zero jumper bridge between TB4:3 (pre-TFUSE1) and TB4:4 (post-TFUSE1 -> WASH_V)."
             ]
@@ -3187,6 +3308,7 @@
             "instructions": [
               "With AC cord unplugged, pass all 6 Pre-Power Safety Gates (PPG-D04-01 through PPG-D04-06) including manual LOUV1 spring fail-open release check.",
               "Energize via GFCI outlet only after qualified owner review; confirm 24.0 V on TB2:1, 0.0 V on TB4 until RST1 is pressed and let go, 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR portal breakbeam/PORT1 E-stop trips, and LOUV1 snaps to 85 deg open on AC plug pull.",
+              "Before every test, press each corner of the deck down on its own: KSAFE1 has to drop each time. Nothing else finds a deck switch that sticks closed.",
               "Review docs/D04_SHOP_CHECKLIST.md and record unmanned CTP-01..CTP-06 measurements using the upgraded 75.0 kg kit ballast cradle (+3.0 kg margin on the 72.0 kg D04 target; hardware_status=unmeasured)."
             ]
           }
@@ -5768,7 +5890,7 @@
                 [
                   614.5,
                   265.5,
-                  672.5,
+                  690.0,
                   265.5
                 ],
                 [
@@ -5781,11 +5903,23 @@
                   672.5,
                   146.0,
                   672.5,
-                  265.5
+                  262.0
+                ],
+                [
+                  672.5,
+                  262.0,
+                  690.0,
+                  262.0
                 ],
                 [
                   690.0,
-                  152.5,
+                  149.0,
+                  690.0,
+                  262.0
+                ],
+                [
+                  690.0,
+                  265.5,
                   690.0,
                   269.0
                 ]
@@ -5796,7 +5930,7 @@
             "roller_to_obstacle_gap_mm": 12.5,
             "slat_outer_clearance_mm": 5.5,
             "slat_corner_clearance_mm": 2.075,
-            "max_hood_seam_gap_mm": 0.0,
+            "max_hood_seam_gap_mm": 3.5,
             "outer_end_closed": true,
             "wash_bar_to_roller_gap_mm": null,
             "solid_overlap_mm": 0.0,
@@ -7384,7 +7518,7 @@
                   614.0,
                   116.0,
                   614.0,
-                  196.0
+                  188.0
                 ],
                 [
                   614.0,
@@ -7393,19 +7527,43 @@
                   116.0
                 ],
                 [
+                  614.0,
+                  188.0,
+                  640.0,
+                  188.0
+                ],
+                [
+                  614.0,
+                  191.5,
+                  614.0,
+                  196.0
+                ],
+                [
+                  614.0,
+                  191.5,
+                  640.0,
+                  191.5
+                ],
+                [
                   640.0,
                   116.0,
+                  640.0,
+                  188.0
+                ],
+                [
+                  640.0,
+                  191.5,
                   640.0,
                   199.0
                 ]
               ]
             },
-            "slat_to_obstacle_gap_mm": 4.363,
-            "top_opening_2d_mm": 4.363,
+            "slat_to_obstacle_gap_mm": 4.364,
+            "top_opening_2d_mm": 4.364,
             "roller_to_obstacle_gap_mm": 18.0,
             "slat_outer_clearance_mm": 11.0,
             "slat_corner_clearance_mm": 7.421,
-            "max_hood_seam_gap_mm": 0.0,
+            "max_hood_seam_gap_mm": 3.5,
             "outer_end_closed": true,
             "wash_bar_to_roller_gap_mm": null,
             "solid_overlap_mm": 0.0,
@@ -8117,7 +8275,7 @@
               "label": "Front above-slat anti-pinch roller apron hood",
               "x_mm": [
                 586.25,
-                668.0
+                689.75
               ],
               "z_mm": [
                 150.0,
@@ -8158,7 +8316,19 @@
                   668.0,
                   150.0,
                   668.0,
-                  240.0
+                  236.584
+                ],
+                [
+                  668.0,
+                  236.584,
+                  689.75,
+                  227.542
+                ],
+                [
+                  668.0,
+                  240.0,
+                  689.75,
+                  230.75
                 ]
               ]
             },
@@ -9360,6 +9530,24 @@
                 "unit": "kg"
               },
               {
+                "metric_id": "corner_trip_sum_kg",
+                "kind": "max",
+                "limit": 4.5,
+                "unit": "kg"
+              },
+              {
+                "metric_id": "corner_trip_travel_mm",
+                "kind": "max",
+                "limit": 1.0,
+                "unit": "mm"
+              },
+              {
+                "metric_id": "every_corner_both_channels",
+                "kind": "bool_true",
+                "limit": true,
+                "unit": "bool"
+              },
+              {
                 "metric_id": "restart_dwell_ms",
                 "kind": "min",
                 "limit": 1000.0,
@@ -9405,6 +9593,24 @@
                   6.0
                 ],
                 "unit": "kg"
+              },
+              {
+                "metric_id": "corner_trip_sum_kg",
+                "kind": "max",
+                "limit": 4.5,
+                "unit": "kg"
+              },
+              {
+                "metric_id": "corner_trip_travel_mm",
+                "kind": "max",
+                "limit": 1.0,
+                "unit": "mm"
+              },
+              {
+                "metric_id": "every_corner_both_channels",
+                "kind": "bool_true",
+                "limit": true,
+                "unit": "bool"
               },
               {
                 "metric_id": "restart_dwell_ms",
@@ -9454,6 +9660,24 @@
                 "unit": "kg"
               },
               {
+                "metric_id": "corner_trip_sum_kg",
+                "kind": "max",
+                "limit": 4.5,
+                "unit": "kg"
+              },
+              {
+                "metric_id": "corner_trip_travel_mm",
+                "kind": "max",
+                "limit": 1.0,
+                "unit": "mm"
+              },
+              {
+                "metric_id": "every_corner_both_channels",
+                "kind": "bool_true",
+                "limit": true,
+                "unit": "bool"
+              },
+              {
                 "metric_id": "restart_dwell_ms",
                 "kind": "min",
                 "limit": 1000.0,
@@ -9499,6 +9723,24 @@
                   6.0
                 ],
                 "unit": "kg"
+              },
+              {
+                "metric_id": "corner_trip_sum_kg",
+                "kind": "max",
+                "limit": 4.5,
+                "unit": "kg"
+              },
+              {
+                "metric_id": "corner_trip_travel_mm",
+                "kind": "max",
+                "limit": 1.0,
+                "unit": "mm"
+              },
+              {
+                "metric_id": "every_corner_both_channels",
+                "kind": "bool_true",
+                "limit": true,
+                "unit": "bool"
               },
               {
                 "metric_id": "restart_dwell_ms",
@@ -9550,10 +9792,10 @@
             ]
           }
         },
-        "d01_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
-        "d02_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
-        "d03_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
-        "d04_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
+        "d01_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the deck has been clear for >= 1000 ms; the loads that just open each deck switch add up to <= 4.5 kg",
+        "d02_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the deck has been clear for >= 1000 ms; the loads that just open each deck switch add up to <= 4.5 kg",
+        "d03_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the deck has been clear for >= 1000 ms; the loads that just open each deck switch add up to <= 4.5 kg",
+        "d04_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the deck has been clear for >= 1000 ms; the loads that just open each deck switch add up to <= 4.5 kg",
         "d05_criteria": "Pedal resists 150 N foot force without rotating drum under 5 kg dummy deck load"
       },
       {
@@ -10494,7 +10736,7 @@
       {
         "part_name": "d02_load_cell_isolation_mount",
         "machine_id": "d02",
-        "title": "D02 OCC1 Deck Load-Cell Isolation Mount",
+        "title": "D02 Corner Foot Mount",
         "material": "petg_cf",
         "qty_per_unit": 4,
         "stl_path": "fabrication/printables/d02_load_cell_isolation_mount.stl",
@@ -10520,7 +10762,7 @@
           "infill_pct": 50,
           "supports_required": false
         },
-        "purpose": "Splash-shielded corner mount isolating OCC1 occupancy sensors from sump moisture.",
+        "purpose": "Mount for a corner foot. Its recess held a load cell and stays empty now that the deck switches sit under the belt.",
         "hardware_status": "unmeasured"
       },
       {
@@ -13370,7 +13612,7 @@
           "dom_act_residual_v": 0.0,
           "post_drop_mist_power_w": 0.0,
           "final_fold_angle_deg": 88.0,
-          "peak_fold_rate_deg_s": 34.64
+          "peak_fold_rate_deg_s": 35.27
         },
         "passed": true,
         "hardware_status": "unmeasured",
@@ -13415,599 +13657,641 @@
           {
             "t_s": 0.02,
             "fold_angle_deg": 0.0,
-            "fold_rate_deg_s": 0.18,
+            "fold_rate_deg_s": 0.16,
             "dom_act_v": 24.0
           },
           {
             "t_s": 0.032,
             "fold_angle_deg": 0.01,
-            "fold_rate_deg_s": 1.86,
+            "fold_rate_deg_s": 1.65,
             "dom_act_v": 24.0
           },
           {
             "t_s": 0.033,
-            "fold_angle_deg": 0.02,
-            "fold_rate_deg_s": 1.97,
+            "fold_angle_deg": 0.01,
+            "fold_rate_deg_s": 1.74,
             "dom_act_v": 0.0
           },
           {
             "t_s": 0.1,
-            "fold_angle_deg": 0.26,
-            "fold_rate_deg_s": 4.25,
+            "fold_angle_deg": 0.23,
+            "fold_rate_deg_s": 3.76,
             "dom_act_v": 0.0
           },
           {
             "t_s": 0.2,
-            "fold_angle_deg": 0.7,
-            "fold_rate_deg_s": 4.45,
+            "fold_angle_deg": 0.62,
+            "fold_rate_deg_s": 3.94,
             "dom_act_v": 0.0
           },
           {
             "t_s": 0.3,
-            "fold_angle_deg": 1.14,
-            "fold_rate_deg_s": 4.53,
+            "fold_angle_deg": 1.01,
+            "fold_rate_deg_s": 4.0,
             "dom_act_v": 0.0
           },
           {
             "t_s": 0.4,
-            "fold_angle_deg": 1.6,
-            "fold_rate_deg_s": 4.6,
+            "fold_angle_deg": 1.42,
+            "fold_rate_deg_s": 4.07,
             "dom_act_v": 0.0
           },
           {
             "t_s": 0.5,
-            "fold_angle_deg": 2.06,
-            "fold_rate_deg_s": 4.67,
+            "fold_angle_deg": 1.83,
+            "fold_rate_deg_s": 4.13,
             "dom_act_v": 0.0
           },
           {
             "t_s": 0.6,
-            "fold_angle_deg": 2.54,
-            "fold_rate_deg_s": 4.75,
+            "fold_angle_deg": 2.24,
+            "fold_rate_deg_s": 4.19,
             "dom_act_v": 0.0
           },
           {
             "t_s": 0.7,
-            "fold_angle_deg": 3.01,
-            "fold_rate_deg_s": 4.82,
+            "fold_angle_deg": 2.66,
+            "fold_rate_deg_s": 4.26,
             "dom_act_v": 0.0
           },
           {
             "t_s": 0.8,
-            "fold_angle_deg": 3.5,
-            "fold_rate_deg_s": 4.89,
+            "fold_angle_deg": 3.09,
+            "fold_rate_deg_s": 4.32,
             "dom_act_v": 0.0
           },
           {
             "t_s": 0.9,
-            "fold_angle_deg": 3.99,
-            "fold_rate_deg_s": 4.97,
+            "fold_angle_deg": 3.53,
+            "fold_rate_deg_s": 4.39,
             "dom_act_v": 0.0
           },
           {
             "t_s": 1.0,
-            "fold_angle_deg": 4.49,
-            "fold_rate_deg_s": 5.04,
+            "fold_angle_deg": 3.97,
+            "fold_rate_deg_s": 4.45,
             "dom_act_v": 0.0
           },
           {
             "t_s": 1.1,
-            "fold_angle_deg": 5.0,
-            "fold_rate_deg_s": 5.11,
+            "fold_angle_deg": 4.42,
+            "fold_rate_deg_s": 4.52,
             "dom_act_v": 0.0
           },
           {
             "t_s": 1.2,
-            "fold_angle_deg": 5.52,
-            "fold_rate_deg_s": 5.19,
+            "fold_angle_deg": 4.88,
+            "fold_rate_deg_s": 4.58,
             "dom_act_v": 0.0
           },
           {
             "t_s": 1.3,
-            "fold_angle_deg": 6.04,
-            "fold_rate_deg_s": 5.26,
+            "fold_angle_deg": 5.34,
+            "fold_rate_deg_s": 4.65,
             "dom_act_v": 0.0
           },
           {
             "t_s": 1.4,
-            "fold_angle_deg": 6.57,
-            "fold_rate_deg_s": 5.34,
+            "fold_angle_deg": 5.81,
+            "fold_rate_deg_s": 4.72,
             "dom_act_v": 0.0
           },
           {
             "t_s": 1.5,
-            "fold_angle_deg": 7.11,
-            "fold_rate_deg_s": 5.41,
+            "fold_angle_deg": 6.28,
+            "fold_rate_deg_s": 4.78,
             "dom_act_v": 0.0
           },
           {
             "t_s": 1.6,
-            "fold_angle_deg": 7.65,
-            "fold_rate_deg_s": 5.48,
+            "fold_angle_deg": 6.76,
+            "fold_rate_deg_s": 4.85,
             "dom_act_v": 0.0
           },
           {
             "t_s": 1.7,
-            "fold_angle_deg": 8.2,
-            "fold_rate_deg_s": 5.56,
+            "fold_angle_deg": 7.25,
+            "fold_rate_deg_s": 4.91,
             "dom_act_v": 0.0
           },
           {
             "t_s": 1.8,
-            "fold_angle_deg": 8.76,
-            "fold_rate_deg_s": 5.63,
+            "fold_angle_deg": 7.74,
+            "fold_rate_deg_s": 4.98,
             "dom_act_v": 0.0
           },
           {
             "t_s": 1.9,
-            "fold_angle_deg": 9.33,
-            "fold_rate_deg_s": 5.71,
+            "fold_angle_deg": 8.25,
+            "fold_rate_deg_s": 5.05,
             "dom_act_v": 0.0
           },
           {
             "t_s": 2.0,
-            "fold_angle_deg": 9.9,
-            "fold_rate_deg_s": 5.78,
+            "fold_angle_deg": 8.75,
+            "fold_rate_deg_s": 5.12,
             "dom_act_v": 0.0
           },
           {
             "t_s": 2.1,
-            "fold_angle_deg": 10.49,
-            "fold_rate_deg_s": 5.86,
+            "fold_angle_deg": 9.27,
+            "fold_rate_deg_s": 5.18,
             "dom_act_v": 0.0
           },
           {
             "t_s": 2.2,
-            "fold_angle_deg": 11.07,
-            "fold_rate_deg_s": 5.93,
+            "fold_angle_deg": 9.79,
+            "fold_rate_deg_s": 5.25,
             "dom_act_v": 0.0
           },
           {
             "t_s": 2.3,
-            "fold_angle_deg": 11.67,
-            "fold_rate_deg_s": 6.01,
+            "fold_angle_deg": 10.32,
+            "fold_rate_deg_s": 5.32,
             "dom_act_v": 0.0
           },
           {
             "t_s": 2.4,
-            "fold_angle_deg": 12.28,
-            "fold_rate_deg_s": 6.08,
+            "fold_angle_deg": 10.85,
+            "fold_rate_deg_s": 5.39,
             "dom_act_v": 0.0
           },
           {
             "t_s": 2.5,
-            "fold_angle_deg": 12.89,
-            "fold_rate_deg_s": 6.16,
+            "fold_angle_deg": 11.4,
+            "fold_rate_deg_s": 5.45,
             "dom_act_v": 0.0
           },
           {
             "t_s": 2.6,
-            "fold_angle_deg": 13.51,
-            "fold_rate_deg_s": 6.23,
+            "fold_angle_deg": 11.95,
+            "fold_rate_deg_s": 5.52,
             "dom_act_v": 0.0
           },
           {
             "t_s": 2.7,
-            "fold_angle_deg": 14.13,
-            "fold_rate_deg_s": 6.31,
+            "fold_angle_deg": 12.5,
+            "fold_rate_deg_s": 5.59,
             "dom_act_v": 0.0
           },
           {
             "t_s": 2.8,
-            "fold_angle_deg": 14.77,
-            "fold_rate_deg_s": 6.38,
+            "fold_angle_deg": 13.06,
+            "fold_rate_deg_s": 5.66,
             "dom_act_v": 0.0
           },
           {
             "t_s": 2.9,
-            "fold_angle_deg": 15.41,
-            "fold_rate_deg_s": 6.46,
+            "fold_angle_deg": 13.63,
+            "fold_rate_deg_s": 5.73,
             "dom_act_v": 0.0
           },
           {
             "t_s": 3.0,
-            "fold_angle_deg": 16.06,
-            "fold_rate_deg_s": 6.54,
+            "fold_angle_deg": 14.21,
+            "fold_rate_deg_s": 5.8,
             "dom_act_v": 0.0
           },
           {
             "t_s": 3.1,
-            "fold_angle_deg": 16.72,
-            "fold_rate_deg_s": 6.61,
+            "fold_angle_deg": 14.79,
+            "fold_rate_deg_s": 5.87,
             "dom_act_v": 0.0
           },
           {
             "t_s": 3.2,
-            "fold_angle_deg": 17.38,
-            "fold_rate_deg_s": 6.69,
+            "fold_angle_deg": 15.38,
+            "fold_rate_deg_s": 5.94,
             "dom_act_v": 0.0
           },
           {
             "t_s": 3.3,
-            "fold_angle_deg": 18.06,
-            "fold_rate_deg_s": 6.77,
+            "fold_angle_deg": 15.98,
+            "fold_rate_deg_s": 6.01,
             "dom_act_v": 0.0
           },
           {
             "t_s": 3.4,
-            "fold_angle_deg": 18.74,
-            "fold_rate_deg_s": 6.85,
+            "fold_angle_deg": 16.59,
+            "fold_rate_deg_s": 6.08,
             "dom_act_v": 0.0
           },
           {
             "t_s": 3.5,
-            "fold_angle_deg": 19.43,
-            "fold_rate_deg_s": 6.93,
+            "fold_angle_deg": 17.2,
+            "fold_rate_deg_s": 6.15,
             "dom_act_v": 0.0
           },
           {
             "t_s": 3.6,
-            "fold_angle_deg": 20.12,
-            "fold_rate_deg_s": 7.01,
+            "fold_angle_deg": 17.82,
+            "fold_rate_deg_s": 6.23,
             "dom_act_v": 0.0
           },
           {
             "t_s": 3.7,
-            "fold_angle_deg": 20.83,
-            "fold_rate_deg_s": 7.09,
+            "fold_angle_deg": 18.44,
+            "fold_rate_deg_s": 6.3,
             "dom_act_v": 0.0
           },
           {
             "t_s": 3.8,
-            "fold_angle_deg": 21.54,
-            "fold_rate_deg_s": 7.17,
+            "fold_angle_deg": 19.08,
+            "fold_rate_deg_s": 6.37,
             "dom_act_v": 0.0
           },
           {
             "t_s": 3.9,
-            "fold_angle_deg": 22.26,
-            "fold_rate_deg_s": 7.25,
+            "fold_angle_deg": 19.72,
+            "fold_rate_deg_s": 6.45,
             "dom_act_v": 0.0
           },
           {
             "t_s": 4.0,
-            "fold_angle_deg": 22.99,
-            "fold_rate_deg_s": 7.33,
+            "fold_angle_deg": 20.37,
+            "fold_rate_deg_s": 6.52,
             "dom_act_v": 0.0
           },
           {
             "t_s": 4.1,
-            "fold_angle_deg": 23.73,
-            "fold_rate_deg_s": 7.42,
+            "fold_angle_deg": 21.02,
+            "fold_rate_deg_s": 6.6,
             "dom_act_v": 0.0
           },
           {
             "t_s": 4.2,
-            "fold_angle_deg": 24.47,
-            "fold_rate_deg_s": 7.5,
+            "fold_angle_deg": 21.69,
+            "fold_rate_deg_s": 6.67,
             "dom_act_v": 0.0
           },
           {
             "t_s": 4.3,
-            "fold_angle_deg": 25.23,
-            "fold_rate_deg_s": 7.59,
+            "fold_angle_deg": 22.36,
+            "fold_rate_deg_s": 6.75,
             "dom_act_v": 0.0
           },
           {
             "t_s": 4.4,
-            "fold_angle_deg": 25.99,
-            "fold_rate_deg_s": 7.67,
+            "fold_angle_deg": 23.04,
+            "fold_rate_deg_s": 6.83,
             "dom_act_v": 0.0
           },
           {
             "t_s": 4.5,
-            "fold_angle_deg": 26.76,
-            "fold_rate_deg_s": 7.76,
+            "fold_angle_deg": 23.72,
+            "fold_rate_deg_s": 6.91,
             "dom_act_v": 0.0
           },
           {
             "t_s": 4.6,
-            "fold_angle_deg": 27.54,
-            "fold_rate_deg_s": 7.85,
+            "fold_angle_deg": 24.42,
+            "fold_rate_deg_s": 6.99,
             "dom_act_v": 0.0
           },
           {
             "t_s": 4.7,
-            "fold_angle_deg": 28.33,
-            "fold_rate_deg_s": 7.94,
+            "fold_angle_deg": 25.12,
+            "fold_rate_deg_s": 7.07,
             "dom_act_v": 0.0
           },
           {
             "t_s": 4.8,
-            "fold_angle_deg": 29.13,
-            "fold_rate_deg_s": 8.04,
+            "fold_angle_deg": 25.83,
+            "fold_rate_deg_s": 7.15,
             "dom_act_v": 0.0
           },
           {
             "t_s": 4.9,
-            "fold_angle_deg": 29.94,
-            "fold_rate_deg_s": 8.13,
+            "fold_angle_deg": 26.55,
+            "fold_rate_deg_s": 7.23,
             "dom_act_v": 0.0
           },
           {
             "t_s": 5.0,
-            "fold_angle_deg": 30.76,
-            "fold_rate_deg_s": 8.23,
+            "fold_angle_deg": 27.28,
+            "fold_rate_deg_s": 7.32,
             "dom_act_v": 0.0
           },
           {
             "t_s": 5.1,
-            "fold_angle_deg": 31.59,
-            "fold_rate_deg_s": 8.33,
+            "fold_angle_deg": 28.01,
+            "fold_rate_deg_s": 7.4,
             "dom_act_v": 0.0
           },
           {
             "t_s": 5.2,
-            "fold_angle_deg": 32.42,
-            "fold_rate_deg_s": 8.43,
+            "fold_angle_deg": 28.76,
+            "fold_rate_deg_s": 7.49,
             "dom_act_v": 0.0
           },
           {
             "t_s": 5.3,
-            "fold_angle_deg": 33.27,
-            "fold_rate_deg_s": 8.53,
+            "fold_angle_deg": 29.51,
+            "fold_rate_deg_s": 7.58,
             "dom_act_v": 0.0
           },
           {
             "t_s": 5.4,
-            "fold_angle_deg": 34.13,
-            "fold_rate_deg_s": 8.64,
+            "fold_angle_deg": 30.27,
+            "fold_rate_deg_s": 7.67,
             "dom_act_v": 0.0
           },
           {
             "t_s": 5.5,
-            "fold_angle_deg": 35.0,
-            "fold_rate_deg_s": 8.75,
+            "fold_angle_deg": 31.05,
+            "fold_rate_deg_s": 7.76,
             "dom_act_v": 0.0
           },
           {
             "t_s": 5.6,
-            "fold_angle_deg": 35.88,
-            "fold_rate_deg_s": 8.86,
+            "fold_angle_deg": 31.83,
+            "fold_rate_deg_s": 7.86,
             "dom_act_v": 0.0
           },
           {
             "t_s": 5.7,
-            "fold_angle_deg": 36.77,
-            "fold_rate_deg_s": 8.97,
+            "fold_angle_deg": 32.62,
+            "fold_rate_deg_s": 7.96,
             "dom_act_v": 0.0
           },
           {
             "t_s": 5.8,
-            "fold_angle_deg": 37.67,
-            "fold_rate_deg_s": 9.09,
+            "fold_angle_deg": 33.42,
+            "fold_rate_deg_s": 8.06,
             "dom_act_v": 0.0
           },
           {
             "t_s": 5.9,
-            "fold_angle_deg": 38.59,
-            "fold_rate_deg_s": 9.21,
+            "fold_angle_deg": 34.23,
+            "fold_rate_deg_s": 8.16,
             "dom_act_v": 0.0
           },
           {
             "t_s": 6.0,
-            "fold_angle_deg": 39.52,
-            "fold_rate_deg_s": 9.34,
+            "fold_angle_deg": 35.05,
+            "fold_rate_deg_s": 8.26,
             "dom_act_v": 0.0
           },
           {
             "t_s": 6.1,
-            "fold_angle_deg": 40.46,
-            "fold_rate_deg_s": 9.47,
+            "fold_angle_deg": 35.88,
+            "fold_rate_deg_s": 8.37,
             "dom_act_v": 0.0
           },
           {
             "t_s": 6.2,
-            "fold_angle_deg": 41.41,
-            "fold_rate_deg_s": 9.61,
+            "fold_angle_deg": 36.72,
+            "fold_rate_deg_s": 8.48,
             "dom_act_v": 0.0
           },
           {
             "t_s": 6.3,
-            "fold_angle_deg": 42.38,
-            "fold_rate_deg_s": 9.75,
+            "fold_angle_deg": 37.58,
+            "fold_rate_deg_s": 8.59,
             "dom_act_v": 0.0
           },
           {
             "t_s": 6.4,
-            "fold_angle_deg": 43.36,
-            "fold_rate_deg_s": 9.9,
+            "fold_angle_deg": 38.44,
+            "fold_rate_deg_s": 8.71,
             "dom_act_v": 0.0
           },
           {
             "t_s": 6.5,
-            "fold_angle_deg": 44.36,
-            "fold_rate_deg_s": 10.05,
+            "fold_angle_deg": 39.32,
+            "fold_rate_deg_s": 8.83,
             "dom_act_v": 0.0
           },
           {
             "t_s": 6.6,
-            "fold_angle_deg": 45.37,
-            "fold_rate_deg_s": 10.21,
+            "fold_angle_deg": 40.21,
+            "fold_rate_deg_s": 8.96,
             "dom_act_v": 0.0
           },
           {
             "t_s": 6.7,
-            "fold_angle_deg": 46.4,
-            "fold_rate_deg_s": 10.38,
+            "fold_angle_deg": 41.11,
+            "fold_rate_deg_s": 9.09,
             "dom_act_v": 0.0
           },
           {
             "t_s": 6.8,
-            "fold_angle_deg": 47.45,
-            "fold_rate_deg_s": 10.56,
+            "fold_angle_deg": 42.03,
+            "fold_rate_deg_s": 9.22,
             "dom_act_v": 0.0
           },
           {
             "t_s": 6.9,
-            "fold_angle_deg": 48.51,
-            "fold_rate_deg_s": 10.75,
+            "fold_angle_deg": 42.96,
+            "fold_rate_deg_s": 9.36,
             "dom_act_v": 0.0
           },
           {
             "t_s": 7.0,
-            "fold_angle_deg": 49.6,
-            "fold_rate_deg_s": 10.94,
+            "fold_angle_deg": 43.9,
+            "fold_rate_deg_s": 9.51,
             "dom_act_v": 0.0
           },
           {
             "t_s": 7.1,
-            "fold_angle_deg": 50.7,
-            "fold_rate_deg_s": 11.15,
+            "fold_angle_deg": 44.86,
+            "fold_rate_deg_s": 9.66,
             "dom_act_v": 0.0
           },
           {
             "t_s": 7.2,
-            "fold_angle_deg": 51.83,
-            "fold_rate_deg_s": 11.37,
+            "fold_angle_deg": 45.83,
+            "fold_rate_deg_s": 9.82,
             "dom_act_v": 0.0
           },
           {
             "t_s": 7.3,
-            "fold_angle_deg": 52.98,
-            "fold_rate_deg_s": 11.61,
+            "fold_angle_deg": 46.82,
+            "fold_rate_deg_s": 9.99,
             "dom_act_v": 0.0
           },
           {
             "t_s": 7.4,
-            "fold_angle_deg": 54.15,
-            "fold_rate_deg_s": 11.86,
+            "fold_angle_deg": 47.83,
+            "fold_rate_deg_s": 10.17,
             "dom_act_v": 0.0
           },
           {
             "t_s": 7.5,
-            "fold_angle_deg": 55.35,
-            "fold_rate_deg_s": 12.13,
+            "fold_angle_deg": 48.86,
+            "fold_rate_deg_s": 10.35,
             "dom_act_v": 0.0
           },
           {
             "t_s": 7.6,
-            "fold_angle_deg": 56.58,
-            "fold_rate_deg_s": 12.42,
+            "fold_angle_deg": 49.9,
+            "fold_rate_deg_s": 10.55,
             "dom_act_v": 0.0
           },
           {
             "t_s": 7.7,
-            "fold_angle_deg": 57.84,
-            "fold_rate_deg_s": 12.74,
+            "fold_angle_deg": 50.97,
+            "fold_rate_deg_s": 10.75,
             "dom_act_v": 0.0
           },
           {
             "t_s": 7.8,
-            "fold_angle_deg": 59.13,
-            "fold_rate_deg_s": 13.08,
+            "fold_angle_deg": 52.05,
+            "fold_rate_deg_s": 10.98,
             "dom_act_v": 0.0
           },
           {
             "t_s": 7.9,
-            "fold_angle_deg": 60.46,
-            "fold_rate_deg_s": 13.46,
+            "fold_angle_deg": 53.16,
+            "fold_rate_deg_s": 11.21,
             "dom_act_v": 0.0
           },
           {
             "t_s": 8.0,
-            "fold_angle_deg": 61.82,
-            "fold_rate_deg_s": 13.87,
+            "fold_angle_deg": 54.3,
+            "fold_rate_deg_s": 11.46,
             "dom_act_v": 0.0
           },
           {
             "t_s": 8.1,
-            "fold_angle_deg": 63.23,
-            "fold_rate_deg_s": 14.33,
+            "fold_angle_deg": 55.46,
+            "fold_rate_deg_s": 11.73,
             "dom_act_v": 0.0
           },
           {
             "t_s": 8.2,
-            "fold_angle_deg": 64.69,
-            "fold_rate_deg_s": 14.83,
+            "fold_angle_deg": 56.64,
+            "fold_rate_deg_s": 12.02,
             "dom_act_v": 0.0
           },
           {
             "t_s": 8.3,
-            "fold_angle_deg": 66.2,
-            "fold_rate_deg_s": 15.4,
+            "fold_angle_deg": 57.86,
+            "fold_rate_deg_s": 12.33,
             "dom_act_v": 0.0
           },
           {
             "t_s": 8.4,
-            "fold_angle_deg": 67.77,
-            "fold_rate_deg_s": 16.05,
+            "fold_angle_deg": 59.11,
+            "fold_rate_deg_s": 12.67,
             "dom_act_v": 0.0
           },
           {
             "t_s": 8.5,
-            "fold_angle_deg": 69.42,
-            "fold_rate_deg_s": 16.79,
+            "fold_angle_deg": 60.4,
+            "fold_rate_deg_s": 13.04,
             "dom_act_v": 0.0
           },
           {
             "t_s": 8.6,
-            "fold_angle_deg": 71.14,
-            "fold_rate_deg_s": 17.65,
+            "fold_angle_deg": 61.72,
+            "fold_rate_deg_s": 13.45,
             "dom_act_v": 0.0
           },
           {
             "t_s": 8.7,
-            "fold_angle_deg": 72.95,
-            "fold_rate_deg_s": 18.66,
+            "fold_angle_deg": 63.09,
+            "fold_rate_deg_s": 13.9,
             "dom_act_v": 0.0
           },
           {
             "t_s": 8.8,
-            "fold_angle_deg": 74.88,
-            "fold_rate_deg_s": 19.87,
+            "fold_angle_deg": 64.5,
+            "fold_rate_deg_s": 14.41,
             "dom_act_v": 0.0
           },
           {
             "t_s": 8.9,
-            "fold_angle_deg": 76.94,
-            "fold_rate_deg_s": 21.36,
+            "fold_angle_deg": 65.97,
+            "fold_rate_deg_s": 14.97,
             "dom_act_v": 0.0
           },
           {
             "t_s": 9.0,
-            "fold_angle_deg": 79.16,
-            "fold_rate_deg_s": 23.22,
+            "fold_angle_deg": 67.5,
+            "fold_rate_deg_s": 15.61,
             "dom_act_v": 0.0
           },
           {
             "t_s": 9.1,
-            "fold_angle_deg": 81.6,
-            "fold_rate_deg_s": 25.65,
+            "fold_angle_deg": 69.1,
+            "fold_rate_deg_s": 16.34,
             "dom_act_v": 0.0
           },
           {
             "t_s": 9.2,
-            "fold_angle_deg": 84.32,
-            "fold_rate_deg_s": 28.95,
+            "fold_angle_deg": 70.78,
+            "fold_rate_deg_s": 17.19,
             "dom_act_v": 0.0
           },
           {
             "t_s": 9.3,
-            "fold_angle_deg": 87.44,
-            "fold_rate_deg_s": 33.68,
-            "dom_act_v": 0.0
-          },
-          {
-            "t_s": 9.317,
-            "fold_angle_deg": 88.0,
-            "fold_rate_deg_s": 0.0,
+            "fold_angle_deg": 72.54,
+            "fold_rate_deg_s": 18.2,
             "dom_act_v": 0.0
           },
           {
             "t_s": 9.4,
-            "fold_angle_deg": 88.0,
-            "fold_rate_deg_s": 0.0,
+            "fold_angle_deg": 74.42,
+            "fold_rate_deg_s": 19.39,
             "dom_act_v": 0.0
           },
           {
             "t_s": 9.5,
+            "fold_angle_deg": 76.43,
+            "fold_rate_deg_s": 20.86,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 9.6,
+            "fold_angle_deg": 78.61,
+            "fold_rate_deg_s": 22.7,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 9.7,
+            "fold_angle_deg": 80.99,
+            "fold_rate_deg_s": 25.1,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 9.8,
+            "fold_angle_deg": 83.66,
+            "fold_rate_deg_s": 28.34,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 9.9,
+            "fold_angle_deg": 86.71,
+            "fold_rate_deg_s": 33.0,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 9.938,
             "fold_angle_deg": 88.0,
             "fold_rate_deg_s": 0.0,
             "dom_act_v": 0.0
           },
           {
-            "t_s": 9.6,
+            "t_s": 10.0,
+            "fold_angle_deg": 88.0,
+            "fold_rate_deg_s": 0.0,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 10.1,
+            "fold_angle_deg": 88.0,
+            "fold_rate_deg_s": 0.0,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 10.2,
+            "fold_angle_deg": 88.0,
+            "fold_rate_deg_s": 0.0,
+            "dom_act_v": 0.0
+          },
+          {
+            "t_s": 10.3,
             "fold_angle_deg": 88.0,
             "fold_rate_deg_s": 0.0,
             "dom_act_v": 0.0
@@ -14018,8 +14302,8 @@
         ],
         "events": {
           "STOW1 STO drop": 0.033,
-          "Fold halfway": 6.5,
-          "Fold latch 88\u00b0": 9.317
+          "Fold halfway": 7.0,
+          "Fold latch 88\u00b0": 9.938
         }
       },
       {

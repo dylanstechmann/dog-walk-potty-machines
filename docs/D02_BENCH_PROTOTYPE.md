@@ -9,15 +9,15 @@ Generated from [`machines/d02/bench-prototype-pack.json`](../machines/d02/bench-
 ## 1. Architecture & Reconciled Summary
 
 - **Track Role:** Track 1 Automated Home Flagship (Tier B)
-- **Reconciled Mass & Envelope:** **`95.2 kg`** (`0.00 kg` overhead moving mass), deployed footprint `1380 × 720 × 920 mm`
-- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d02/sub-bom.json) (`82` CAD parts), [`dxf-pack.json`](../machines/d02/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d02/safety-wiring.json) (`12` FMEAs, `6` CTPs), [`d02_cut_and_fastener_schedule.csv`](../fabrication/d02/d02_cut_and_fastener_schedule.csv)
+- **Reconciled Mass & Envelope:** **`96.9 kg`** (`0.00 kg` overhead moving mass), deployed footprint `1380 × 720 × 920 mm`
+- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d02/sub-bom.json) (`84` CAD parts), [`dxf-pack.json`](../machines/d02/dxf-pack.json) (`7` CNC/laser plates), [`safety-wiring.json`](../machines/d02/safety-wiring.json) (`13` FMEAs, `6` CTPs), [`d02_cut_and_fastener_schedule.csv`](../fabrication/d02/d02_cut_and_fastener_schedule.csv)
 
 ## 2. Critical 1D Tolerance Stack-Up Analysis (Worst-Case & 3-Sigma RSS)
 
 | ID | Critical Fit / Clearance Loop | Nominal (mm) | WC Range (mm) | 3-Sigma RSS (mm) | Allowed (mm) | Status | Mitigation |
 |---|---|---:|---:|---:|---|---|---|
 | **TS-D02-01** | Perforated Walking Slat Paw-Pinch Gap (vs 4.0 mm Max Claw Limit) | 3.000 | `[2.550, 3.450]` | `[2.740, 3.260]` | `[1.50, 4.00]` | **`pass`** | WC max 3.45 mm stays 0.55 mm below the 4.0 mm canine toe/claw pinch limit while maintaining urine drainage. |
-| **TS-D02-02** | 6204-2RS Bearing OD in 6 mm 6061-T6 Side Chassis Unilateral ISO 286 H7 Bore | 0.018 | `[0.000, 0.036]` | `[0.004, 0.032]` | `[0.000, 0.050]` | **`pass`** | True unilateral H7 slip fit (0.000..+0.036 mm WC, zero unintended press-interference) retained axially by external stainless circlips. |
+| **TS-D02-02** | 6204-2RS Bearing OD in 6 mm 6061-T6 Belt Side Plate Unilateral ISO 286 H7 Bore | 0.018 | `[0.000, 0.036]` | `[0.004, 0.032]` | `[0.000, 0.050]` | **`pass`** | True unilateral H7 slip fit (0.000..+0.036 mm WC, zero unintended press-interference) retained axially by external stainless circlips. |
 | **TS-D02-03** | Under-Deck Silicone Scraper Lip Preload Against Belt Return Slats (Z = 167 mm) | 1.200 | `[0.550, 1.850]` | `[0.797, 1.603]` | `[0.30, 2.50]` | **`pass`** | 1.20 mm nominal wiper interference (0.55..1.85 mm WC) wipes solid waste cleanly into hopper without stalling 24 V drive. |
 | **TS-D02-04** | Slide-Out Waste Drawer (80 mm Production Body) Clearance in 84 mm Side Chassis Bay | 2.000 | `[1.300, 2.700]` | `[1.558, 2.442]` | `[0.80, 4.00]` | **`pass`** | 2.00 mm nominal top/bottom clearance (1.30..2.70 mm WC) prevents binding while perimeter EPDM lip gasket seals sump negative pressure. |
 | **TS-D02-05** | Rear Carbon Baffle Ø188 mm Port to Ø176 mm Radial Impeller Tip Clearance | 6.000 | `[5.100, 6.900]` | `[5.476, 6.524]` | `[3.00, 9.00]` | **`pass`** | 6.00 mm nominal radial clearance (5.10..6.90 mm WC) eliminates impeller rub while preserving 55 CFM shroud efficiency. |
@@ -38,7 +38,7 @@ Governing canine envelope: **`45.0 kg`** max dog (`441.3 N` static, **`882.6 N`*
 
 - **Drum Shaft (`304 stainless steel`, `Ø20.0 mm`, `55.0 mm` overhang):** per-bearing radial load `380.6 N`, peak bending stress `26.66 MPa` (**`8.07x`** yield SF).
 - **Drum Bearings (`6204-2RS waterproof stainless`, $C = 12800\text{ N}$):** on `Ø72 mm` drum at `477.5 RPM` with `1.5×` canine trot shock factor (`P = 571.0 N`), analytical ISO 281 life **$L_{10h} = 393,267\text{ hr}$** (`hardware_status: unmeasured`; washdown sealing/corrosion dominates service intervals).
-- **Lateral Tip Stability (`CTP-06`):** `636 mm` foot stance gives `437.2 N·m` restoring moment and **`520.5 N`** freestanding tip threshold at `840 mm` shoulder height (**`3.93x`** vs `132.4 N` lateral dog lean; anchoring: `antislip_leveling_feet_and_rear_wall_antitip_brackets`).
+- **Lateral Tip Stability (`CTP-06`):** `636 mm` foot stance gives `442.5 N·m` restoring moment and **`526.8 N`** freestanding tip threshold at `840 mm` shoulder height (**`3.98x`** vs `132.4 N` lateral dog lean; anchoring: `antislip_leveling_feet_and_rear_wall_antitip_brackets`).
 
 ## 4. Drive, Safety Cutoff / Thermal & Odor Containment Screening
 
@@ -67,6 +67,7 @@ Governing canine envelope: **`45.0 kg`** max dog (`441.3 N` static, **`882.6 N`*
 | **FJ-D02-03** | Stepped 6 mm polycarbonate splash guards to stanchions & drip curb | M6x20 ISO 7380 A4-70 + EPDM bonded sealing washers | 16 | 350.0 | 21.9 | **`64.0x`** | 2.8 | `unmeasured` |
 | **FJ-D02-04** | Under-deck stainless scraper bar & silicone lip clamping strip | M5x14 ISO 7380 A4-70 stainless + nyloc nuts | 8 | 280.0 | 35.0 | **`88.6x`** | 3.5 | `unmeasured` |
 | **FJ-D02-05** | ASTM-F2057 rear wall anti-tip stainless brackets to chassis & wall studs | M8x60 A4-70 structural stud/masonry anchors + M6 chassis bolts | 4 | 662.0 | 165.5 | **`15.7x`** | 12.0 | `unmeasured` |
+| **FJ-D02-06** | Angles under the deck switches, two bolts each (sized for 2.5x the heaviest dog on one corner. The angle itself bends at 1807 N) | M5x16 ISO 7380 A4-70 stainless + serrated flanged locknuts | 8 | 4413.0 | 551.6 | **`6.3x`** | 4.5 | `unmeasured` |
 
 ## 6. Rev C CAD & DXF Redline Closures (Still `manufacturing_release: false` / `unmeasured`)
 
@@ -74,7 +75,7 @@ Governing canine envelope: **`45.0 kg`** max dog (`441.3 N` static, **`882.6 N`*
 |---|---|---|---|
 | **RL-D02-01** | `closed_in_rev_b_cad_and_dxf` | Twin 304 SS / UHMW under-belt glide rails (186.7 mm clear span at Y=+/-93.35 mm, Z=226..245 mm) added to d02_frame(). | `cad/machines/d02_underdeck_washdown.scad` |
 | **RL-D02-02** | `closed_in_rev_b_cad_and_dxf` | Under-deck 4 mm stainless forward suction baffle (X=-120..+555 mm, Z=222..226 mm) added to d02_frame(). | `cad/machines/d02_underdeck_washdown.scad` |
-| **RL-D02-03** | `closed_in_rev_b_cad_and_dxf` | d02_side_chassis_plate.dxf Ø47 mm drum bores reconciled to exact 1118.0 mm spacing (X=-494, +624; Y=+77) and d02_waste_drawer shrunk to 80 mm height. | `cad/dxf/d02_plates.scad` |
+| **RL-D02-03** | `closed_in_rev_b_cad_and_dxf` | Ø47 mm drum bores reconciled to exact 1118.0 mm spacing (X=-494, +624; Z=217), now in d02_belt_side_plate.dxf, and d02_waste_drawer shrunk to 80 mm height. | `cad/dxf/d02_plates.scad` |
 
 ## 7. Linked Hardware Safety Chain (`D02`, Zero-Software Cutoff)
 
@@ -83,7 +84,7 @@ Vector schematic: [`docs/schematics/d02_safety_schematic.svg`](schematics/d02_sa
 ```mermaid
 flowchart LR
     PSU1["PSU1: GFCI + IEC Class II PSU"]
-    OCC1["OCC1: Dual-NC Occupancy Pad"]
+    OCC1["OCC1: Dual-NC Deck Switches"]
     PAW1["PAW1: Paw/Tail Apron & E-Stop"]
     KSAFE1["KSAFE1: Force-Guided STO Relay"]
     KEST1["KEST1: E-Stop Relay, Manual Start"]

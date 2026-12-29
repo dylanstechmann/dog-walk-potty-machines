@@ -16,8 +16,8 @@
   "hardware_status": "unmeasured",
   "bench_measurements": [],
   "total_sheet_count": 7,
-  "total_part_instances": 51,
-  "overall_bbox_utilization_pct": 38.66,
+  "total_part_instances": 54,
+  "overall_bbox_utilization_pct": 41.44,
   "sheets": [
     {
       "sheet_id": "NEST-D04-G01-S01",
@@ -29,8 +29,8 @@
       "sheet_height_mm": 1220.0,
       "edge_margin_mm": 12.0,
       "kerf_mm": 2.0,
-      "part_count": 2,
-      "bbox_utilization_pct": 20.12,
+      "part_count": 4,
+      "bbox_utilization_pct": 24.2,
       "placements": [
         {
           "plate_id": "d04_base_plinth_side_plate",
@@ -51,11 +51,66 @@
           "placed_width_mm": 1560.0,
           "placed_height_mm": 192.0,
           "rotated_90": false
+        },
+        {
+          "plate_id": "d04_belt_side_plate",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d04/d04_belt_side_plate.dxf",
+          "x_mm": 12.0,
+          "y_mm": 400.0,
+          "placed_width_mm": 892.0,
+          "placed_height_mm": 68.0,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d04_belt_side_plate",
+          "instance_num": 2,
+          "dxf_path": "fabrication/d04/d04_belt_side_plate.dxf",
+          "x_mm": 906.0,
+          "y_mm": 400.0,
+          "placed_width_mm": 892.0,
+          "placed_height_mm": 68.0,
+          "rotated_90": false
         }
       ]
     },
     {
       "sheet_id": "NEST-D04-G02-S01",
+      "stock_label": "2x4 ft 304 SS Sheet (1220 x 610 x 3 mm)",
+      "material": "stainless_304",
+      "thickness_mm": 3.0,
+      "process": "fiber_laser",
+      "sheet_width_mm": 1220.0,
+      "sheet_height_mm": 610.0,
+      "edge_margin_mm": 12.0,
+      "kerf_mm": 2.0,
+      "part_count": 2,
+      "bbox_utilization_pct": 61.26,
+      "placements": [
+        {
+          "plate_id": "d04_dock_tray",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d04/d04_dock_tray.dxf",
+          "x_mm": 12.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 612.0,
+          "placed_height_mm": 449.0,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d04_booth_relief_grate",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d04/d04_booth_relief_grate.dxf",
+          "x_mm": 626.0,
+          "y_mm": 12.0,
+          "placed_width_mm": 566.0,
+          "placed_height_mm": 320.0,
+          "rotated_90": false
+        }
+      ]
+    },
+    {
+      "sheet_id": "NEST-D04-G03-S01",
       "stock_label": "4x8 ft 5052-H32 Sheet (2440 x 1220 x 6 mm)",
       "material": "aluminum_5052",
       "thickness_mm": 6.0,
@@ -80,7 +135,7 @@
       ]
     },
     {
-      "sheet_id": "NEST-D04-G02-S02",
+      "sheet_id": "NEST-D04-G03-S02",
       "stock_label": "4x8 ft 5052-H32 Sheet (2440 x 1220 x 6 mm)",
       "material": "aluminum_5052",
       "thickness_mm": 6.0,
@@ -101,31 +156,6 @@
           "placed_width_mm": 1540.0,
           "placed_height_mm": 960.0,
           "rotated_90": false
-        }
-      ]
-    },
-    {
-      "sheet_id": "NEST-D04-G03-S01",
-      "stock_label": "2x4 ft 304 SS Sheet (1220 x 610 x 3 mm)",
-      "material": "stainless_304",
-      "thickness_mm": 3.0,
-      "process": "fiber_laser",
-      "sheet_width_mm": 1220.0,
-      "sheet_height_mm": 610.0,
-      "edge_margin_mm": 12.0,
-      "kerf_mm": 2.0,
-      "part_count": 1,
-      "bbox_utilization_pct": 24.34,
-      "placements": [
-        {
-          "plate_id": "d04_booth_relief_grate",
-          "instance_num": 1,
-          "dxf_path": "fabrication/d04/d04_booth_relief_grate.dxf",
-          "x_mm": 12.0,
-          "y_mm": 12.0,
-          "placed_width_mm": 320.0,
-          "placed_height_mm": 566.0,
-          "rotated_90": true
         }
       ]
     },

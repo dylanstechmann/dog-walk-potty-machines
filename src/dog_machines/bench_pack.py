@@ -24,9 +24,9 @@ import math
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
-from dog_machines import fold_deck, splash_wing
+from dog_machines import deck_switches, fold_deck, splash_wing
 from dog_machines.belts import BELTS, D02_BRAKE_MPS2
 from dog_machines.dxf_packs import validate_all_dxf_packs
 from dog_machines.ledger import (
@@ -159,6 +159,76 @@ def _slat_bending_option(
     }
 
 
+class Grate(NamedTuple):
+    """A potty grate in the cutting files, and the tray under it."""
+
+    bar_mm: float  # the width of the grate's 3 mm bars
+    slot_mm: float  # their length between the ends of the slots
+    window_mm: tuple[float, float]  # the opening under them in the tray, from side to side and from front to back
+    ribs: int  # 2 mm strips welded across that opening from front to back, which split it evenly
+    rib_mm: float  # how deep they are
+    low_mm: float  # and how much of their front end is only 10 mm deep, to clear the wash bar
+
+
+GRATES = {
+    "d01": Grate(18.0, 484.0, (500.0, 292.0), 6, 21.0, 0.0),
+    "d03": Grate(10.0, 412.0, (428.0, 172.0), 6, 12.0, 28.0),
+    "d04": Grate(18.0, 502.0, (518.0, 292.0), 7, 21.0, 17.0),
+}
+
+
+def _grate_screening(machine_id: str, dog_2g_n: float) -> list[dict[str, Any]]:
+    """One paw on one bar or one rib, with 0.6 of the dog's weight. That is about the peak under a front leg at a walk."""
+    grate = GRATES[machine_id]
+    paw: dict[str, Any] = {"load_n": 0.3 * dog_2g_n, "yield_mpa": 215.0, "modulus_mpa": 193000.0}
+    bar = {**paw, "eff_width_mm": grate.bar_mm, "thickness_mm": 3.0}
+    return [
+        _slat_bending_option(
+            option_id="bare_grate_bars",
+            label=f"Bare {grate.bar_mm:g} x 3 mm bars of the 304 SS relief grate",
+            span_mm=grate.slot_mm,
+            verdict="REJECTED",
+            rationale="One paw would bend a bar for good.",
+            **bar,
+        ),
+        _slat_bending_option(
+            option_id=f"grate_bars_on_{grate.ribs}_tray_ribs",
+            label=f"The same bars on {grate.ribs} ribs of the tray",
+            span_mm=grate.window_mm[0] / (grate.ribs + 1),
+            verdict="RECOMMENDED",
+            rationale=f"{grate.ribs} ribs across the tray's window hold every bar up. The sum treats each length as cut at the ribs, which overstates the stress.",
+            **bar,
+        ),
+        _slat_bending_option(
+            option_id="tray_rib",
+            label=f"One of those ribs, 2 x {grate.rib_mm:g} mm",
+            span_mm=grate.window_mm[1],
+            verdict="RECOMMENDED",
+            rationale="A rib carries the whole paw when it stands right on it.",
+            eff_width_mm=2.0, thickness_mm=grate.rib_mm, **paw,
+        ),
+    ]
+
+
+def _switch_angle_joint(machine_id: str, joint_id: str, proof_n: float) -> dict[str, Any]:
+    """The angles under the deck switches carry everything that stands on the deck."""
+    corners = deck_switches.switch_count(machine_id)
+    return _fastener_joint(
+        joint_id=joint_id,
+        location=(
+            "Angles under the deck switches, two bolts each (sized for 2.5x the heaviest dog on one corner. "
+            f"The angle itself bends at {deck_switches.angle_limit_n(machine_id):.0f} N)"
+        ),
+        fastener_callout="M5x16 ISO 7380 A4-70 stainless + serrated flanged locknuts",
+        qty=2 * corners,
+        bolt_tensile_area_mm2=14.2,
+        bolt_proof_mpa=450.0,
+        substrate_limit_n_per_bolt=3500.0,
+        governing_load_n=corners * proof_n,
+        recommended_torque_nm=4.5,
+    )
+
+
 def _shaft_and_bearing_calc(
     *,
     shaft_material: str,
@@ -286,9 +356,9 @@ def _build_d02_pack(
         ),
         compute_tolerance_stackup(
             stack_id="TS-D02-02",
-            title="6204-2RS Bearing OD in 6 mm 6061-T6 Side Chassis Unilateral ISO 286 H7 Bore",
+            title="6204-2RS Bearing OD in 6 mm 6061-T6 Belt Side Plate Unilateral ISO 286 H7 Bore",
             contributors=[
-                StackContributor("chassis_bore_h7", +1, 47.0125, 0.0125, "ISO 286 H7 ream (47.000 +0.025/-0.000)"),
+                StackContributor("side_plate_bore_h7", +1, 47.0125, 0.0125, "ISO 286 H7 ream (47.000 +0.025/-0.000)"),
                 StackContributor("bearing_6204_od", -1, 46.9945, 0.0055, "ISO 492 6204-2RS OD (47.000 +0/-0.011)"),
             ],
             allowed_min_mm=0.000,
@@ -561,12 +631,13 @@ def _build_d02_pack(
             governing_load_n=662.0,
             recommended_torque_nm=12.0,
         ),
+        _switch_angle_joint("d02", "FJ-D02-06", proof_25_n),
     ]
 
     redlines = [
         "[CLOSED in Rev B] Twin longitudinal 304 SS / UHMW under-belt slide rails (186.7 mm clear span) modeled in d02_underdeck_washdown.scad (unsupported 560 mm slats remain REJECTED at SF=0.90x).",
         "[CLOSED in Rev B] Under-deck stainless suction baffle masking forward walking slats (X > -120 mm) modeled in d02_underdeck_washdown.scad for >= 0.46 m/s draw on the 8 rear relief slats.",
-        "[CLOSED in Rev B] Reconciled drum bore spacing in d02_side_chassis_plate.dxf to exact 1118.0 mm (X=-494, +624) matching 3D d02_underdeck_washdown.scad and shrunk HDPE drawer height to 80 mm (TS-D02-04).",
+        "[CLOSED in Rev B] Reconciled drum bore spacing to exact 1118.0 mm (X=-494, +624) matching 3D d02_underdeck_washdown.scad (the bores are in d02_belt_side_plate.dxf since the belt became one sprung piece) and shrunk HDPE drawer height to 80 mm (TS-D02-04).",
     ]
     rev_b_closures = [
         {
@@ -584,7 +655,7 @@ def _build_d02_pack(
         {
             "redline_id": "RL-D02-03",
             "status": "closed_in_rev_b_cad_and_dxf",
-            "summary": "d02_side_chassis_plate.dxf Ø47 mm drum bores reconciled to exact 1118.0 mm spacing (X=-494, +624; Y=+77) and d02_waste_drawer shrunk to 80 mm height.",
+            "summary": "Ø47 mm drum bores reconciled to exact 1118.0 mm spacing (X=-494, +624; Z=217), now in d02_belt_side_plate.dxf, and d02_waste_drawer shrunk to 80 mm height.",
             "artifact_ref": "cad/dxf/d02_plates.scad",
         },
     ]
@@ -1284,6 +1355,7 @@ def _build_d03_pack(
             governing_load_n=4 * splash_wing.post_bolt_n(),
             recommended_torque_nm=12.0,
         ),
+        _switch_angle_joint("d03", "FJ-D03-07", proof_25_n),
     ]
 
     redlines = [
@@ -1301,7 +1373,7 @@ def _build_d03_pack(
         {
             "redline_id": "RL-D03-02",
             "status": "closed_in_rev_c_cad_and_dxf",
-            "summary": "Hinged 726 mm fold-deck side rail (Ø12 mm hinge bore 28 mm from rear edge -> X=-58, Z=152 mm) aligned 1:1 with 3D fold pivot and outboard Y=+/-320 mm lift-spring pins. Rear end rounded to R36 so it turns past the fixed rails, and roller bores at X=22 and X=562 mm match the 3D model.",
+            "summary": "Hinged 726 mm fold-deck side rail (Ø12 mm hinge bore 28 mm from rear edge -> X=-58, Z=152 mm) aligned 1:1 with 3D fold pivot and outboard Y=+/-320 mm lift-spring pins. Rear end rounded to R36 so it turns past the fixed rails. The roller bores at X=22 and X=562 mm are in d03_belt_side_plate.dxf and match the 3D model.",
             "artifact_ref": "cad/machines/d03_wallmount_foldaway.scad",
         },
         {
@@ -1341,6 +1413,7 @@ def _build_d03_pack(
             "dynamic_2g_trot_load_n": round(dyn_n, 2),
             "proof_2_5x_load_n": round(proof_25_n, 2),
             "slat_bending_screening": slat_screening,
+            "grate_bending_screening": _grate_screening("d03", dyn_n),
             "shaft_and_bearing": shaft_bearing,
             "tip_stability": tip_stab,
         },
@@ -1378,14 +1451,14 @@ def _build_d01_pack(
         ),
         compute_tolerance_stackup(
             stack_id="TS-D01-02",
-            title="6202-2RS Bearing OD in 6 mm 6061-T6 Side Chassis Unilateral ISO 286 H7 Bore",
+            title="6202-2RS Bearing OD in 6 mm 6061-T6 Belt Side Plate Unilateral ISO 286 H7 Bore",
             contributors=[
-                StackContributor("chassis_bore_h7", +1, 35.0125, 0.0125, "ISO 286 H7 ream (35.000 +0.025/-0.000)"),
+                StackContributor("side_plate_bore_h7", +1, 35.0125, 0.0125, "ISO 286 H7 ream (35.000 +0.025/-0.000)"),
                 StackContributor("bearing_6202_od", -1, 34.9945, 0.0055, "ISO 492 6202-2RS OD (35.000 +0/-0.011)"),
             ],
             allowed_min_mm=0.000,
             allowed_max_mm=0.050,
-            mitigation="True unilateral H7 slip fit (0.000..+0.036 mm WC, zero unintended interference) across both 772 mm drum bores and rear rotary drum bore.",
+            mitigation="True unilateral H7 slip fit (0.000..+0.036 mm WC, zero unintended interference) in the belt side plates' drum bores, 772 mm apart, and the chassis plates' rear rotary drum bore.",
         ),
         compute_tolerance_stackup(
             stack_id="TS-D01-03",
@@ -1572,7 +1645,7 @@ def _build_d01_pack(
         ),
         _fastener_joint(
             joint_id="FJ-D01-03",
-            location="6202-2RS slat-mill drum & rotary-gate bearing retainers on side chassis plates",
+            location="6202-2RS slat-mill drum & rotary-gate bearing retainers on belt side plates and side chassis plates",
             fastener_callout="M6x25 A4-70 stainless SHCS + nyloc nuts",
             qty=8,
             bolt_tensile_area_mm2=20.1,
@@ -1603,11 +1676,12 @@ def _build_d01_pack(
             governing_load_n=360.0,
             recommended_torque_nm=6.0,
         ),
+        _switch_angle_joint("d01", "FJ-D01-06", proof_25_n),
     ]
 
     redlines = [
         "[CLOSED in Rev C] Twin curved under-slat POM-C glide rails (Y=+/-93.35 mm, 186.7 mm clear span) modeled in d01_rear_dock_mill.scad (unsupported 560 mm birch slats REJECTED at SF=0.82x).",
-        "[CLOSED in Rev C] 6 parametric 2D CNC/laser plates compiled in cad/dxf/d01_plates.scad with 772 mm Ø35 mm H7 6202-2RS bores, Ø180 mm carbon intake port, and 6-slot 0.0695 m^2 stainless relief grate.",
+        "[CLOSED in Rev C] 8 parametric 2D CNC/laser plates compiled in cad/dxf/d01_plates.scad with 772 mm Ø35 mm H7 6202-2RS bores, Ø180 mm carbon intake port, and 6-slot 0.0695 m^2 stainless relief grate.",
         "[CLOSED in Rev C] 4 single-body Z=0 desktop-FDM prototype parts (Ø168 mm 45 CFM impeller, 15 N magnetic breakaway clip, slat-end shroud clip, twist-bagger funnel collar) verified with 0 degenerate tris.",
     ]
     rev_b_closures = [
@@ -1620,7 +1694,7 @@ def _build_d01_pack(
         {
             "redline_id": "RL-D01-02",
             "status": "closed_in_rev_c_cad_and_dxf",
-            "summary": "6 CNC/laser DXF plates compiled in d01_plates.scad matching 772 mm 6202-2RS drum spacing, Ø180 mm plenum intake, and 6-slot stainless relief grate.",
+            "summary": "8 CNC/laser DXF plates compiled in d01_plates.scad matching 772 mm 6202-2RS drum spacing, Ø180 mm plenum intake, and 6-slot stainless relief grate.",
             "artifact_ref": "cad/dxf/d01_plates.scad",
         },
         {
@@ -1660,6 +1734,7 @@ def _build_d01_pack(
             "dynamic_2g_trot_load_n": round(dyn_n, 2),
             "proof_2_5x_load_n": round(proof_25_n, 2),
             "slat_bending_screening": slat_screening,
+            "grate_bending_screening": _grate_screening("d01", dyn_n),
             "shaft_and_bearing": shaft_bearing,
             "tip_stability": tip_stab,
         },
@@ -1763,14 +1838,14 @@ def _build_d04_pack(
         ),
         compute_tolerance_stackup(
             stack_id="TS-D04-02",
-            title="6202-2RS Bearing OD in 6 mm 6061-T6 Base Plinth Unilateral ISO 286 H7 Bore",
+            title="6202-2RS Bearing OD in 6 mm 6061-T6 Belt Side Plate Unilateral ISO 286 H7 Bore",
             contributors=[
-                StackContributor("plinth_bore_h7", +1, 35.0125, 0.0125, "ISO 286 H7 ream (35.000 +0.025/-0.000)"),
+                StackContributor("side_plate_bore_h7", +1, 35.0125, 0.0125, "ISO 286 H7 ream (35.000 +0.025/-0.000)"),
                 StackContributor("bearing_6202_od", -1, 34.9945, 0.0055, "ISO 492 6202-2RS OD (35.000 +0/-0.011)"),
             ],
             allowed_min_mm=0.000,
             allowed_max_mm=0.050,
-            mitigation="True unilateral H7 slip fit (0.000..+0.036 mm WC) across both 792 mm drum bores and rear rotary drum bore.",
+            mitigation="True unilateral H7 slip fit (0.000..+0.036 mm WC) in the belt side plates' drum bores, 792 mm apart, and the plinth plates' rear rotary drum bore.",
         ),
         compute_tolerance_stackup(
             stack_id="TS-D04-03",
@@ -1817,7 +1892,7 @@ def _build_d04_pack(
             ],
             allowed_min_mm=4.00,
             allowed_max_mm=None,
-            mitigation="10.0 mm nominal (5.5 mm WC min) doorway clearance passes 30 in doors carefully; combined with 116 kg mass & 1.15 kg overhead louver keeps D04 honestly Tier B.",
+            mitigation=f"10.0 mm nominal (5.5 mm WC min) doorway clearance passes 30 in doors carefully; combined with {float(profile['dimensions']['estimated_mass_kg']):.0f} kg mass & 1.15 kg overhead louver keeps D04 honestly Tier B.",
         ),
     ]
 
@@ -1984,7 +2059,7 @@ def _build_d04_pack(
         ),
         _fastener_joint(
             joint_id="FJ-D04-03",
-            location="6202-2RS slat-mill drum & rotary-gate bearing retainers on plinth plates",
+            location="6202-2RS slat-mill drum & rotary-gate bearing retainers on belt side plates and plinth plates",
             fastener_callout="M6x25 A4-70 stainless SHCS + nyloc nuts",
             qty=8,
             bolt_tensile_area_mm2=20.1,
@@ -2015,11 +2090,12 @@ def _build_d04_pack(
             governing_load_n=320.0,
             recommended_torque_nm=4.8,
         ),
+        _switch_angle_joint("d04", "FJ-D04-06", proof_25_n),
     ]
 
     redlines = [
         "[CLOSED in Rev C] Twin curved under-slat POM-C glide rails (Y=+/-96.65 mm, 193.3 mm clear span), widened 620 mm plinth trough, and Z=34..114 mm drawer datum modeled in d04_carbon_pod_booth.scad.",
-        "[CLOSED in Rev C] 6 parametric 2D CNC/laser plates compiled in cad/dxf/d04_plates.scad matching 792 mm Ø35 mm H7 drum bores, Ø224 mm turret port, 43 continuous slats, and 440x760 mm splash liners.",
+        "[CLOSED in Rev C] 8 parametric 2D CNC/laser plates compiled in cad/dxf/d04_plates.scad matching 792 mm Ø35 mm H7 drum bores, Ø224 mm turret port, 43 continuous slats, and 440x760 mm splash liners.",
         "[CLOSED in Rev C] 4 single-body Z=0 desktop-FDM prototype parts (Ø204 mm 80 CFM turret impeller, LOUV1 fail-open hinge bracket, HEPA/carbon latch, OCC1 open-portal breakbeam hood) verified with 0 degenerate tris.",
     ]
     rev_b_closures = [
@@ -2032,7 +2108,7 @@ def _build_d04_pack(
         {
             "redline_id": "RL-D04-02",
             "status": "closed_in_rev_c_cad_and_dxf",
-            "summary": "6 CNC/laser DXF plates compiled in d04_plates.scad matching 792 mm 6202-2RS bores, Ø224 mm rooftop turret port, 43 continuous slats, and 440x760 mm interior splash liners.",
+            "summary": "8 CNC/laser DXF plates compiled in d04_plates.scad matching 792 mm 6202-2RS bores, Ø224 mm rooftop turret port, 43 continuous slats, and 440x760 mm interior splash liners.",
             "artifact_ref": "cad/dxf/d04_plates.scad",
         },
         {
@@ -2072,6 +2148,7 @@ def _build_d04_pack(
             "dynamic_2g_trot_load_n": round(dyn_n, 2),
             "proof_2_5x_load_n": round(proof_25_n, 2),
             "slat_bending_screening": slat_screening,
+            "grate_bending_screening": _grate_screening("d04", dyn_n),
             "shaft_and_bearing": shaft_bearing,
             "tip_stability": tip_stab,
         },
@@ -2177,6 +2254,11 @@ def validate_bench_pack(
         o.get("verdict") == "RECOMMENDED" for o in slats
     ):
         raise SchemaValidationError(f"{src}: slat_bending_screening must include REJECTED and RECOMMENDED options")
+    if expected_machine_id in GRATES:
+        grates = struct_sec.get("grate_bending_screening", [])
+        margins = [require_finite_num(o.get("analytical_sf"), f"{src}.grate_bending_screening") for o in grates if o.get("verdict") == "RECOMMENDED"]
+        if len(margins) != 2 or min(margins) < 1.2:
+            raise SchemaValidationError(f"{src}: a paw may bend the relief grate or the ribs under it")
     sb = struct_sec.get("shaft_and_bearing", {})
     if require_finite_num(sb.get("shaft_bending_sf"), f"{src}.shaft_bending_sf") < 3.0:
         raise SchemaValidationError(f"{src}: shaft_bending_sf < 3.0")
@@ -2388,13 +2470,13 @@ def render_bench_pack_markdown(
             "",
             f"Governing canine envelope: **`{st['max_dog_mass_kg']:.1f} kg`** max dog (`{st['static_dog_load_n']:.1f} N` static, **`{st['dynamic_2g_trot_load_n']:.1f} N`** `2g` trot impact, **`{st['proof_2_5x_load_n']:.1f} N`** `2.5×` structural proof, **`{ts['ctp06_static_proof_mass_kg']:.1f} kg`** `CTP-06` static tip load).",
             "",
-            "### 3a. Walking Slat Bending Support Screening (`hardware_status: unmeasured`)",
+            f"### 3a. Walking Slat{' & Relief-Grate' if 'grate_bending_screening' in st else ''} Bending Support Screening (`hardware_status: unmeasured`)",
             "",
             "| Option | Clear Span (mm) | Governing Load (N) | Bending Stress (MPa) | Yield (MPa) | Analytical SF | Midspan Sag (mm) | Verdict | Rationale |",
             "|---|---:|---:|---:|---:|---:|---:|---|---|",
         ]
     )
-    for o in st["slat_bending_screening"]:
+    for o in st["slat_bending_screening"] + st.get("grate_bending_screening", []):
         lines.append(
             f"| `{o['option_id']}` | {o['clear_span_mm']:.1f} | {o['governing_load_n']:.1f} | "
             f"{o['bending_stress_mpa']:.2f} | {o['material_yield_mpa']:.1f} | "
@@ -2466,7 +2548,7 @@ def render_bench_pack_markdown(
     elif mid == "d03":
         lines.extend(
             [
-                f"- **Wall-Stud French-Cleat Anchoring (`{drv['wall_stud_spacing_mm']:.1f} mm` / `16 in` OC) & Damped Fold Kinematics (`STRUT1`):** `8× M8×75` structural lag bolts across two `16 in` wood studs carry `{drv['wall_total_proof_shear_n']:.1f} N` vertical proof shear and `{drv['upper_cleat_pullout_load_n']:.1f} N` upper-cleat overturning tension (**`{drv['wall_stud_pullout_sf']:.1f}x`** analytical pullout SF). Twin `300 N` pull-type gas springs above the deck lift with `{drv['twin_gas_strut_assist_torque_nm']:.1f} N·m` against the deck's `{drv['hinged_deck_gravity_torque_nm']:.1f} N·m`, so an unlatched deck folds itself in about `{drv['free_fold_time_s']:.0f} s`. It is fastest, at **`{drv['damped_fold_angular_rate_deg_s']:.1f} deg/s`** (`<= {drv['max_allowed_fold_rate_deg_s']:.0f} deg/s`), just as it reaches the upright latch, and nothing cushions that stop. Lowering it takes up to `{drv['max_push_to_lower_deck_n']:.0f} N` at the front edge. One spring alone still holds it up from `{drv['one_spring_holds_deck_from_deg']} deg`. The `50 mm/s` rod speed and the deck's centre of mass are assumptions to check on the bench.",
+                f"- **Wall-Stud French-Cleat Anchoring (`{drv['wall_stud_spacing_mm']:.1f} mm` / `16 in` OC) & Damped Fold Kinematics (`STRUT1`):** `8× M8×75` structural lag bolts across two `16 in` wood studs carry `{drv['wall_total_proof_shear_n']:.1f} N` vertical proof shear and `{drv['upper_cleat_pullout_load_n']:.1f} N` upper-cleat overturning tension (**`{drv['wall_stud_pullout_sf']:.1f}x`** analytical pullout SF). Twin `300 N` pull-type gas springs above the deck lift with `{drv['twin_gas_strut_assist_torque_nm']:.1f} N·m` against the deck's `{drv['hinged_deck_gravity_torque_nm']:.1f} N·m`, so an unlatched deck folds itself in about `{drv['free_fold_time_s']:.0f} s`. It is fastest, at **`{drv['damped_fold_angular_rate_deg_s']:.1f} deg/s`** (`<= {drv['max_allowed_fold_rate_deg_s']:.0f} deg/s`), just before two rubber buffers stop it upright. Lowering it takes up to `{drv['max_push_to_lower_deck_n']:.0f} N` at the front edge. One spring alone still holds it up from `{drv['one_spring_holds_deck_from_deg']} deg`. The `50 mm/s` rod speed and the deck's centre of mass are assumptions to check on the bench.",
                 f"- **24 V 8 A SELV Power Budget & Hardware STO:** {drv['power_budget_note']} Dual-channel `OCC1` + `STOW1` drop `KSAFE1`, and `PAW1` drops `KEST1` ahead of it, each in `<= {drv['sto_relay_drop_target_ms']:.0f} ms`; series mechanical `TFUSE1` trips at **`{drv['thermal_cutoff_c']:.0f} °C`**.",
                 "- **Anchoring & Supply Architecture Screening:**",
             ]

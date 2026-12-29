@@ -19,6 +19,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
+from dog_machines import deck_switches
 from dog_machines.ledger import (
     EXPECTED_MACHINE_IDS,
     loads_strict_json,
@@ -34,7 +35,7 @@ from dog_machines.schemas import (
     validate_status_boundary,
 )
 from dog_machines.sub_bom import validate_all_sub_boms
-from dog_machines.wash_controller import RULES, VISIT_MS
+from dog_machines.wash_controller import CLEAR_MS, RULES, VISIT_MS
 
 SAFETY_WIRING_SCHEMA = "dog-walk-potty-machines/safety-wiring-netlist/1"
 
@@ -134,7 +135,10 @@ def _powered_blueprint(
     else:
         sto_targets = f"<= {STO_DROP_LIMIT_MS} ms drop and >= {RESTART_DWELL_MS} ms restart dwell targets, unmeasured"
         relay_restart = f"; start delay holds it open until every input has stayed healthy for {RESTART_DWELL_MS} ms and every command is off"
-        ctp01_restart = f", and stays at 0 V until every command is off and the pad has been clear for >= {RESTART_DWELL_MS} ms"
+        ctp01_restart = (
+            f", and stays at 0 V until every command is off and the deck has been clear for >= {RESTART_DWELL_MS} ms; "
+            f"the loads that just open each deck switch add up to <= {deck_switches.TRIP_SUM_LIMIT_KG:g} kg"
+        )
     supply_domain_name = (
         "Commercial 240 V AC GFCI & Isolated Safety PSU"
         if is_commercial
@@ -188,7 +192,7 @@ def _powered_blueprint(
     second_press = " A second press with the tunnel clear closes KSAFE1." if is_commercial else ""
     components: list[dict[str, Any]] = [
         {"id": "PSU1", "label": psu_label, "domain": "DOM-SUPPLY", "safety_role": "power_source", "spec": supply_spec, "hardware_status": "unmeasured"},
-        {"id": "OCC1", "label": "Dual-NC Occupancy Pad", "domain": "DOM-STO", "safety_role": "hardware_cutoff", "spec": occupancy_spec, "hardware_status": "unmeasured"},
+        {"id": "OCC1", "label": "Dual-NC Occupancy Pad" if is_commercial else "Dual-NC Deck Switches", "domain": "DOM-STO", "safety_role": "hardware_cutoff", "spec": occupancy_spec, "hardware_status": "unmeasured"},
         {"id": guard_id, "label": guard_label, "domain": "DOM-ESTOP", "safety_role": "hardware_cutoff", "spec": guard_spec, "hardware_status": "unmeasured"},
         {"id": "KSAFE1", "label": "Force-Guided STO Relay", "domain": "DOM-STO", "safety_role": "hardware_cutoff", "spec": f"Dual-channel redundant NO contactors cutting actuator bus independently of MCU{relay_restart}", "hardware_status": "unmeasured"},
         {"id": "KEST1", "label": "E-Stop Relay, Manual Start", "domain": "DOM-ESTOP", "safety_role": "hardware_cutoff", "spec": f"Dual-channel force-guided relay. Its contacts carry the feed to {load_relays}, so the E-stop cuts every actuator. It re-closes only when RST1 is pressed and let go with both channels healthy", "hardware_status": "unmeasured"},
@@ -378,7 +382,21 @@ def _powered_blueprint(
                 f"Pulling the walk key or pressing the E-stop still stops {belt_id}.",
             )
         )
-    for faults, residual_risk in ((more_faults, "low_pending_bench_proof"), (rule_faults, "medium_software_only")):
+    # No relay or rule notices this one, so the owner has to look for it.
+    hidden_faults: list[tuple[str, list[str], str]] = []
+    if not is_commercial:
+        hidden_faults.append(
+            (
+                "A deck switch sticks closed, or hair, dirt or a stiff cable keeps a corner of the deck from sinking",
+                ["OCC1", "KSAFE1", "MCU1"],
+                "Nothing detects this. A dog that opens no switch starts no wash, but one that is seen first and then stands over the "
+                f"fault for {(CLEAR_MS + RESTART_DWELL_MS) // 1000} s can be caught by one. Pressing each corner on its own before use "
+                "finds it: KSAFE1 has to drop every time.",
+            )
+        )
+    for faults, residual_risk in (
+        (more_faults, "low_pending_bench_proof"), (rule_faults, "medium_software_only"), (hidden_faults, "medium_needs_manual_check"),
+    ):
         for scenario, affected, mitigation in faults:
             fmea.append(
                 {
@@ -507,7 +525,7 @@ def build_safety_wiring(machine_id: str, profile: dict[str, Any]) -> dict[str, A
             profile,
             arch_class="dual_channel_24v_sto_rear_dock",
             supply_spec="120 V AC GFCI outlet -> 5 A fuse -> IEC Class II 24 V DC 10 A SELV PSU (UL 62368-1 ES1)",
-            occupancy_spec="4x NC deck load-cell/reed switches wired in dual series STO channels",
+            occupancy_spec=deck_switches.describe("d01"),
             extra_interlock=("PAW1", "Roller Apron & E-Stop", "Dual-NC covered apron reed + latching E-stop button"),
             actuators=[
                 ("GATE_M", "Rotary Drum Gearmotor", "24 V DC planetary drive cycling silicone-gasketed rear waste drum"),
@@ -530,7 +548,7 @@ def build_safety_wiring(machine_id: str, profile: dict[str, Any]) -> dict[str, A
             profile,
             arch_class="dual_channel_24v_sto_underdeck_washdown",
             supply_spec="120 V AC GFCI outlet -> 5 A fuse -> IEC Class II 24 V DC 12 A SELV PSU (UL 62368-1 ES1)",
-            occupancy_spec="4x NC corner load-cell safety relays locking out belt wash & scraper whenever dog is present",
+            occupancy_spec=deck_switches.describe("d02"),
             extra_interlock=("PAW1", "Paw/Tail Apron & E-Stop", "Front/rear roller apron NC switches + latching E-stop mushroom"),
             actuators=[
                 ("BELT_M", "Soft-Start Belt Motor", "Torque-limited 24 V brushless belt drive (<= 1.8 m/s) with spring-applied brake"),
@@ -555,7 +573,7 @@ def build_safety_wiring(machine_id: str, profile: dict[str, Any]) -> dict[str, A
             profile,
             arch_class="dual_channel_24v_sto_wall_foldaway",
             supply_spec="120 V AC GFCI outlet -> 5 A fuse -> IEC Class II 24 V DC 8 A SELV wall-cabinet PSU (UL 62368-1 ES1)",
-            occupancy_spec="Dual-NC deck occupancy switches (< 26 kg cap) wired upstream of STO relay",
+            occupancy_spec=deck_switches.describe("d03"),
             extra_interlock=("PAW1", "Roller Apron & E-Stop", "Dual-NC covered apron reed + latching E-stop button on the cabinet side, in reach with the deck up or down"),
             fold_switch=("STOW1", "Deck Fold-Stow NC Switch", "Positive-opening NC switch cuts rotary gate & rinse whenever deck lifts from floor latch. Its third contact tells MCU1 that the deck is down"),
             actuators=[
@@ -578,7 +596,7 @@ def build_safety_wiring(machine_id: str, profile: dict[str, Any]) -> dict[str, A
             profile,
             arch_class="dual_channel_24v_sto_enclosed_pod",
             supply_spec="120 V AC GFCI outlet -> 6 A fuse -> IEC Class II 24 V DC 12 A SELV PSU (UL 62368-1 ES1)",
-            occupancy_spec="Dual-NC booth deck load-cells + open-portal optical breakbeam wired to KSAFE1",
+            occupancy_spec=f"{deck_switches.describe('d04')}. A light beam across the open portal opens KSAFE1 too",
             extra_interlock=("PORT1", "Open-Portal Guard & E-Stop", "Permanently open walk-in portal (no locking door) + side latching E-stop"),
             actuators=[
                 ("GATE_M", "Booth Rotary Seal Drive", "24 V DC rotary drum below self-rinsing grate"),

@@ -47,17 +47,19 @@ from dog_machines.stl_to_glb import (
 from dog_machines.test_rig import count_mesh_connected_components
 
 FDM_BUILD_VOLUME_MM: tuple[float, float, float] = (250.0, 210.0, 210.0)
-D01_PRINTABLES_SCAD_REL = "cad/printables/d01_printables.scad"
-PRINTABLES_SCAD_REL = "cad/printables/d02_d05_printables.scad"
-D03_PRINTABLES_SCAD_REL = "cad/printables/d03_printables.scad"
-D04_PRINTABLES_SCAD_REL = "cad/printables/d04_printables.scad"
+PRINTABLES_DIR_REL = "cad/printables"
+D01_PRINTABLES_SCAD_REL = f"{PRINTABLES_DIR_REL}/d01_printables.scad"
+PRINTABLES_SCAD_REL = f"{PRINTABLES_DIR_REL}/d02_d05_printables.scad"
+D03_PRINTABLES_SCAD_REL = f"{PRINTABLES_DIR_REL}/d03_printables.scad"
+D04_PRINTABLES_SCAD_REL = f"{PRINTABLES_DIR_REL}/d04_printables.scad"
 PRINTABLES_SCAD_SOURCES: tuple[str, ...] = (
     D01_PRINTABLES_SCAD_REL,
     PRINTABLES_SCAD_REL,
     D03_PRINTABLES_SCAD_REL,
     D04_PRINTABLES_SCAD_REL,
 )
-PRINTABLE_KIT_GLB_REL = "godot/assets/models/printable_stls_kit.glb"
+MODELS_DIR_REL = "godot/assets/models"
+PRINTABLE_KIT_GLB_REL = f"{MODELS_DIR_REL}/printable_stls_kit.glb"
 
 
 @dataclass(frozen=True)
@@ -187,14 +189,14 @@ PRINTABLE_PART_SPECS: tuple[PrintablePartSpec, ...] = (
         part_name="d02_load_cell_isolation_mount",
         machine_id="d02",
         scad_source=PRINTABLES_SCAD_REL,
-        title="D02 OCC1 Deck Load-Cell Isolation Mount",
+        title="D02 Corner Foot Mount",
         material="petg_cf",
         qty_per_unit=4,
         layer_height_mm=0.20,
         perimeters=4,
         infill_pct=50,
         supports_required=False,
-        purpose="Splash-shielded corner mount isolating OCC1 occupancy sensors from sump moisture.",
+        purpose="Mount for a corner foot. Its recess held a load cell and stays empty now that the deck switches sit under the belt.",
         platter_offset_mm=(337.5, -225.0, 0.0),
         rgba=(0.36, 0.44, 0.54, 1.0),
     ),

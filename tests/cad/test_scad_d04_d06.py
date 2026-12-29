@@ -142,7 +142,8 @@ class TestOpenScadD04ToD06(unittest.TestCase):
                             tx0, tx1 = min(v0[0], v1[0], v2[0]), max(v0[0], v1[0], v2[0])
                             ty0, ty1 = min(v0[1], v1[1], v2[1]), max(v0[1], v1[1], v2[1])
                             tz0, tz1 = min(v0[2], v1[2], v2[2]), max(v0[2], v1[2], v2[2])
-                            if tx1 > -195.0 and tx0 < 615.0 and tz1 > 144.0 and tz0 < 204.0:
+                            # The shrouds start at Z = 146. The deck switches' plungers end there.
+                            if tx1 > -195.0 and tx0 < 615.0 and tz1 > 146.1 and tz0 < 204.0:
                                 if (ty1 > 293.5 and ty0 < 306.5) or (ty1 > -306.5 and ty0 < -293.5):
                                     self.fail(
                                         f"D04 Rev C tie-bar pierces d04_belt shroud: tri X=[{tx0:.1f},{tx1:.1f}] Y=[{ty0:.1f},{ty1:.1f}] Z=[{tz0:.1f},{tz1:.1f}]"

@@ -2,7 +2,7 @@
 
 Compiles parametric OpenSCAD 2D plate profiles into DXF files, parses DXF entities
 to verify exact bounding extents, closed manifold contours (zero open endpoints and
-zero retracing/duplicate slits), renders 2x3 blueprint SVG cut-sheet previews, and
+zero retracing/duplicate slits), renders blueprint SVG cut-sheet previews, and
 generates tracked manifests + engineering dossier (`docs/D02_D05_ENGINEERING_PACKS.md`).
 """
 
@@ -44,7 +44,9 @@ DXF_PLATE_CATALOG: dict[str, dict[str, Any]] = {
     "d01": {
         "scad_source": "cad/dxf/d01_plates.scad",
         "plates": [
-            {"plate_id": "d01_chassis_side_rail_plate", "title": "Side Chassis Rail Plate", "material": "aluminum_6061_t6", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 1484.0, "nominal_height_mm": 196.0, "expected_loop_count": 13, "description": "Rev C lower slat-mill chassis side rail with 772 mm-spaced Ø35 mm H7 6202-2RS drum bores and rear drawer bay"},
+            {"plate_id": "d01_chassis_side_rail_plate", "title": "Side Chassis Rail Plate", "material": "aluminum_6061_t6", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 1484.0, "nominal_height_mm": 196.0, "expected_loop_count": 19, "description": "Lower chassis side rail with the rotary drum's Ø35 mm H7 6202-2RS bore, rear drawer bay and holes for the angles that carry the eight deck switches"},
+            {"plate_id": "d01_belt_side_plate", "title": "Belt Side Plate", "material": "aluminum_6061_t6", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 870.0, "nominal_height_mm": 68.0, "expected_loop_count": 13, "description": "Side plate of the sprung belt, with Ø35 mm H7 6202-2RS bores 772 mm apart for the rollers. It carries the tie-bars and both hoods and rests on two deck switches"},
+            {"plate_id": "d01_dock_tray", "title": "Potty Dock Tray", "material": "stainless_304", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 604.0, "nominal_height_mm": 376.0, "expected_loop_count": 7, "description": "Tray that carries the relief grate and fills the space around it. It rests on four deck switches"},
             {"plate_id": "d01_rear_sump_funnel_blank", "title": "Rear Sump Funnel Blank", "material": "stainless_304", "thickness_mm": 2.0, "qty": 1, "nominal_width_mm": 560.0, "nominal_height_mm": 360.0, "expected_loop_count": 10, "description": "Sloped rear under-dock 304 stainless funnel blank with Ø48 mm sealed urine-bottle quick-disconnect port"},
             {"plate_id": "d01_rear_potty_relief_grate", "title": "Rear Potty Relief Grate", "material": "stainless_304", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 548.0, "nominal_height_mm": 320.0, "expected_loop_count": 11, "description": "6-slot 304 stainless stationary rear relief grate (0.0695 m^2 open area for 0.306 m/s inward capture draw at 45 CFM)"},
             {"plate_id": "d01_carbon_plenum_baffle", "title": "Carbon Plenum Baffle", "material": "aluminum_5052", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 320.0, "nominal_height_mm": 260.0, "expected_loop_count": 10, "description": "Rear carbon filter bulkhead baffle with Ø180 mm 45 CFM radial impeller intake port"},
@@ -55,7 +57,8 @@ DXF_PLATE_CATALOG: dict[str, dict[str, Any]] = {
     "d02": {
         "scad_source": "cad/dxf/d02_plates.scad",
         "plates": [
-            {"plate_id": "d02_side_chassis_plate", "title": "Side Chassis Skirt", "material": "aluminum_6061_t6", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 1350.0, "nominal_height_mm": 232.0, "expected_loop_count": 15, "description": "Rev B lower washdown chassis side plate with 1118 mm-spaced Ø47 mm H7 drum bores and 84 mm drawer bay"},
+            {"plate_id": "d02_side_chassis_plate", "title": "Side Chassis Skirt", "material": "aluminum_6061_t6", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 1350.0, "nominal_height_mm": 232.0, "expected_loop_count": 17, "description": "Lower washdown chassis side plate with an 84 mm drawer bay and holes for the angles that carry the four deck switches"},
+            {"plate_id": "d02_belt_side_plate", "title": "Belt Side Plate", "material": "aluminum_6061_t6", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 1182.0, "nominal_height_mm": 143.5, "expected_loop_count": 12, "description": "Side plate of the sprung belt, with Ø47 mm H7 6204-2RS bores 1118 mm apart for the rollers. It carries the crossbars, both hoods and the scraper and rests on two deck switches"},
             {"plate_id": "d02_sump_drip_pan", "title": "Sloped Sump Drip Pan", "material": "stainless_304", "thickness_mm": 2.0, "qty": 1, "nominal_width_mm": 1260.0, "nominal_height_mm": 648.0, "expected_loop_count": 11, "description": "Under-deck washdown sump pan blank with Ø60 mm graywater drain port"},
             {"plate_id": "d02_perforated_slat_profile", "title": "Perforated Drain Slat", "material": "pom_c_acetal", "thickness_mm": 14.0, "qty": BELTS["d02"].slats, "nominal_width_mm": 560.0, "nominal_height_mm": 35.0, "expected_loop_count": 6, "description": "Drainage walking slat with 3 longitudinal urine channels (full 65-slat loop on 38 mm pitch)"},
             {"plate_id": "d02_scraper_blade_bar", "title": "Under-Deck Scraper Bar", "material": "stainless_304", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 536.0, "nominal_height_mm": 120.0, "expected_loop_count": 9, "description": "Solid-waste scraper bar with silicone wiper holes and pivot slots"},
@@ -68,7 +71,9 @@ DXF_PLATE_CATALOG: dict[str, dict[str, Any]] = {
         "plates": [
             {"plate_id": "d03_wall_cabinet_side_panel", "title": "Wall Cabinet Side Panel", "material": "baltic_birch_18mm_sealed", "thickness_mm": 18.0, "qty": 2, "nominal_width_mm": 1280.0, "nominal_height_mm": 280.0, "expected_loop_count": 11, "description": "280 mm deep wall cabinet side panel with upper carbon scrubber bay and hinge gusset bores"},
             {"plate_id": "d03_french_cleat_wall_bar", "title": "French-Cleat Wall Bar", "material": "aluminum_6061_t6", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 620.0, "nominal_height_mm": 70.0, "expected_loop_count": 9, "description": "Wall-stud French-cleat rail with 406.4 mm (16 in) stud-center M8 lag-bolt slots"},
-            {"plate_id": "d03_fold_deck_side_rail", "title": "Hinged Fold-Deck Rail", "material": "aluminum_6061_t6", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 726.0, "nominal_height_mm": 72.0, "expected_loop_count": 9, "description": "726 mm fold-away deck side rail with a rounded hinge end, Ø12 mm hinge pivot bore, lift-spring pin bore, and roller bores 540 mm apart"},
+            {"plate_id": "d03_fold_deck_side_rail", "title": "Hinged Fold-Deck Rail", "material": "aluminum_6061_t6", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 726.0, "nominal_height_mm": 72.0, "expected_loop_count": 11, "description": "726 mm fold-away deck side rail with a rounded hinge end, Ø12 mm hinge pivot bore, lift-spring pin bore, and holes for the angles that carry two deck switches"},
+            {"plate_id": "d03_belt_side_plate", "title": "Belt Side Plate", "material": "aluminum_6061_t6", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 592.0, "nominal_height_mm": 84.0, "expected_loop_count": 13, "description": "Side plate of the sprung belt, with Ø35 mm H7 6202-2RS bores 540 mm apart for the rollers. It carries both hoods and rests on two deck switches in the folding deck"},
+            {"plate_id": "d03_dock_tray", "title": "Potty Dock Tray", "material": "stainless_304", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 552.0, "nominal_height_mm": 232.0, "expected_loop_count": 7, "description": "Tray that carries the relief grate and fills the space around it. It rests on four deck switches"},
             {"plate_id": "d03_relief_grate_compact", "title": "Compact Relief Grate", "material": "stainless_304", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 464.0, "nominal_height_mm": 200.0, "expected_loop_count": 11, "description": "6-slot 304 stainless compact rear relief grate with corner alignment dowel bores"},
             {"plate_id": "d03_carbon_tower_baffle", "title": "Carbon Tower Baffle", "material": "aluminum_5052", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 330.0, "nominal_height_mm": 310.0, "expected_loop_count": 10, "description": "Upper wall-cabinet carbon baffle with Ø204 mm 40 CFM impeller intake port"},
             {"plate_id": "d03_splash_pane_and_wing", "title": "Splash Pane & Swing-In Wing", "material": "polycarbonate_6mm", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 740.0, "nominal_height_mm": 500.0, "expected_loop_count": 29, "description": "Clear polycarbonate side splash panel. A 3 mm slot parts it into a fixed 221 mm rear pane and a 516 mm wing that swings in behind the folding deck"},
@@ -77,7 +82,9 @@ DXF_PLATE_CATALOG: dict[str, dict[str, Any]] = {
     "d04": {
         "scad_source": "cad/dxf/d04_plates.scad",
         "plates": [
-            {"plate_id": "d04_base_plinth_side_plate", "title": "Base Plinth Side Plate", "material": "aluminum_6061_t6", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 1560.0, "nominal_height_mm": 192.0, "expected_loop_count": 13, "description": "Rev C lower booth plinth side plate with 792 mm-spaced Ø35 mm H7 drum bores and 310x84 mm rear waste drawer bay"},
+            {"plate_id": "d04_base_plinth_side_plate", "title": "Base Plinth Side Plate", "material": "aluminum_6061_t6", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 1560.0, "nominal_height_mm": 192.0, "expected_loop_count": 19, "description": "Lower booth plinth side plate with the rotary drum's Ø35 mm H7 bore, 310x84 mm rear waste drawer bay and holes for the angles that carry the eight deck switches"},
+            {"plate_id": "d04_belt_side_plate", "title": "Belt Side Plate", "material": "aluminum_6061_t6", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 892.0, "nominal_height_mm": 68.0, "expected_loop_count": 13, "description": "Side plate of the sprung belt, with Ø35 mm H7 6202-2RS bores 792 mm apart for the rollers. It carries the tie-bars and both hoods and rests on two deck switches"},
+            {"plate_id": "d04_dock_tray", "title": "Potty Dock Tray", "material": "stainless_304", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 612.0, "nominal_height_mm": 449.0, "expected_loop_count": 7, "description": "Tray that carries the relief grate and fills the plinth from the rear wall to the belt. It rests on four deck switches"},
             {"plate_id": "d04_acoustic_arch_side_frame", "title": "Acoustic Arch Side Frame", "material": "aluminum_5052", "thickness_mm": 6.0, "qty": 2, "nominal_width_mm": 1540.0, "nominal_height_mm": 960.0, "expected_loop_count": 10, "description": "Semi-enclosed 5052-H32 acoustic booth arch side frame with 820x580 mm panoramic side viewing cutout"},
             {"plate_id": "d04_booth_relief_grate", "title": "Booth Relief Grate", "material": "stainless_304", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 566.0, "nominal_height_mm": 320.0, "expected_loop_count": 11, "description": "6-slot 304 stainless self-rinsing booth relief grate (0.0721 m^2 open area for 0.524 m/s inward draw at 80 CFM)"},
             {"plate_id": "d04_rooftop_turret_baffle", "title": "Rooftop Turret Baffle", "material": "aluminum_5052", "thickness_mm": 3.0, "qty": 1, "nominal_width_mm": 400.0, "nominal_height_mm": 340.0, "expected_loop_count": 10, "description": "Rooftop dual-stage HEPA + 2.5 kg carbon turret bulkhead baffle with Ø224 mm 80 CFM radial impeller intake port"},
@@ -379,18 +386,17 @@ def render_dxf_sheet_svg(
     profile: dict[str, Any],
     plate_records: list[tuple[dict[str, Any], DxfGeometryStats]],
 ) -> str:
-    """Render a crisp 2x3 blueprint SVG cut-sheet preview directly from parsed DXF geometry."""
-    width, height = 1160, 740
-    cols, rows = 3, 2
-    margin_x, top_y = 20, 82
+    """Render a crisp blueprint SVG cut-sheet preview, three plates to a row, directly from parsed DXF geometry."""
+    cols, rows = 3, math.ceil(len(plate_records) / 3)
+    margin_x, top_y, cell_h = 20, 82, 299
+    width, height = 1160, top_y + 46 + rows * cell_h + (rows - 1) * 14
     cell_w = (width - 2 * margin_x - (cols - 1) * 14) / cols
-    cell_h = (height - top_y - 46 - (rows - 1) * 14) / rows
 
     svg: list[str] = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}">',
         f'<rect width="{width}" height="{height}" fill="#0a1019"/>',
         f'<rect x="16" y="14" width="{width - 32}" height="56" rx="8" fill="#121c2c" stroke="#334155" stroke-width="1.4"/>',
-        f'<text x="30" y="39" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="18" font-weight="700">{html.escape(profile["display_name"])} — 2D CNC / Laser DXF Cut Sheet (6 Plates)</text>',
+        f'<text x="30" y="39" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="18" font-weight="700">{html.escape(profile["display_name"])} — 2D CNC / Laser DXF Cut Sheet ({len(plate_records)} Plates)</text>',
         f'<text x="30" y="59" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">OpenSCAD Source: {html.escape(DXF_PLATE_CATALOG[machine_id]["scad_source"])}  |  Units: mm  |  Concept Study (manufacturing_release: false)</text>',
     ]
 
@@ -556,7 +562,7 @@ def compile_dxf_pack(
     repo_root: Path | None = None,
     output_dir: Path | None = None,
 ) -> dict[str, Any]:
-    """Compile all 6 OpenSCAD 2D plates for D02 or D05, validate topology/bounds, and emit cut-sheet SVG."""
+    """Compile a machine's OpenSCAD 2D plates, validate topology/bounds, and emit cut-sheet SVG."""
     root = repo_root or repo_root_from_module()
     if machine_id not in DXF_PLATE_CATALOG:
         raise ValueError(f"Unsupported DXF pack machine_id: {machine_id!r}")

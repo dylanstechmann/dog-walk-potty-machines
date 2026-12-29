@@ -18,16 +18,16 @@
   "cut_fastener_csv_path": "fabrication/d03/d03_cut_and_fastener_schedule.csv",
   "markdown_doc_path": "docs/D03_BENCH_PROTOTYPE.md",
   "reconciled_summary": {
-    "estimated_mass_kg": 59.0,
+    "estimated_mass_kg": 60.5,
     "overhead_moving_mass_kg": 0.0,
     "deployed_footprint_mm": [
       1280.0,
       660.0,
       1280.0
     ],
-    "cad_part_count": 60,
-    "dxf_plate_count": 6,
-    "fmea_scenario_count": 8,
+    "cad_part_count": 63,
+    "dxf_plate_count": 8,
+    "fmea_scenario_count": 9,
     "ctp_protocol_count": 6
   },
   "tolerance_stackups": [
@@ -373,6 +373,47 @@
         "hardware_status": "unmeasured"
       }
     ],
+    "grate_bending_screening": [
+      {
+        "option_id": "bare_grate_bars",
+        "label": "Bare 10 x 3 mm bars of the 304 SS relief grate",
+        "clear_span_mm": 412.0,
+        "governing_load_n": 152.98,
+        "bending_stress_mpa": 1050.49,
+        "material_yield_mpa": 215.0,
+        "analytical_sf": 0.2,
+        "midspan_deflection_mm": 51.328,
+        "verdict": "REJECTED",
+        "rationale": "One paw would bend a bar for good.",
+        "hardware_status": "unmeasured"
+      },
+      {
+        "option_id": "grate_bars_on_6_tray_ribs",
+        "label": "The same bars on 6 ribs of the tray",
+        "clear_span_mm": 61.1,
+        "governing_load_n": 152.98,
+        "bending_stress_mpa": 155.9,
+        "material_yield_mpa": 215.0,
+        "analytical_sf": 1.38,
+        "midspan_deflection_mm": 0.168,
+        "verdict": "RECOMMENDED",
+        "rationale": "6 ribs across the tray's window hold every bar up. The sum treats each length as cut at the ribs, which overstates the stress.",
+        "hardware_status": "unmeasured"
+      },
+      {
+        "option_id": "tray_rib",
+        "label": "One of those ribs, 2 x 12 mm",
+        "clear_span_mm": 172.0,
+        "governing_load_n": 152.98,
+        "bending_stress_mpa": 137.05,
+        "material_yield_mpa": 215.0,
+        "analytical_sf": 1.57,
+        "midspan_deflection_mm": 0.292,
+        "verdict": "RECOMMENDED",
+        "rationale": "A rib carries the whole paw when it stands right on it.",
+        "hardware_status": "unmeasured"
+      }
+    ],
     "shaft_and_bearing": {
       "shaft_material": "304 Stainless Steel (\u00d815 mm passive drum shaft)",
       "shaft_diameter_mm": 15.0,
@@ -391,10 +432,10 @@
     "tip_stability": {
       "stance_width_mm": 580.0,
       "push_height_mm": 710.0,
-      "restoring_moment_nm": 241.73,
-      "freestanding_tip_threshold_n": 340.47,
+      "restoring_moment_nm": 246.0,
+      "freestanding_tip_threshold_n": 346.48,
       "design_lateral_lean_n": 76.49,
-      "lateral_tip_sf": 4.45,
+      "lateral_tip_sf": 4.53,
       "ctp06_static_proof_mass_kg": 39.0,
       "anchoring_method": "wall_stud_french_cleat_rails_with_pull_type_lift_springs",
       "hardware_status": "unmeasured"
@@ -410,30 +451,30 @@
     "thermal_cutoff_c": 40.0,
     "wall_stud_spacing_mm": 406.4,
     "wall_cleat_vertical_span_mm": 660.0,
-    "wall_total_proof_shear_n": 961.1,
-    "upper_cleat_pullout_load_n": 984.2,
-    "wall_stud_pullout_sf": 7.5,
-    "hinged_deck_gravity_torque_nm": 73.05,
-    "twin_gas_strut_assist_torque_nm": 84.84,
-    "damped_fold_angular_rate_deg_s": 34.6,
-    "free_fold_time_s": 9.3,
-    "one_spring_holds_deck_from_deg": 54,
-    "max_push_to_lower_deck_n": 65.0,
+    "wall_total_proof_shear_n": 975.8,
+    "upper_cleat_pullout_load_n": 996.3,
+    "wall_stud_pullout_sf": 7.4,
+    "hinged_deck_gravity_torque_nm": 75.22,
+    "twin_gas_strut_assist_torque_nm": 85.97,
+    "damped_fold_angular_rate_deg_s": 35.3,
+    "free_fold_time_s": 9.9,
+    "one_spring_holds_deck_from_deg": 57,
+    "max_push_to_lower_deck_n": 62.0,
     "max_allowed_fold_rate_deg_s": 45.0,
     "upper_cabinet_depth_mm": 280.0,
     "folded_deck_face_projection_mm": 642.0,
     "folded_rigid_legs_projection_mm": 757.0,
-    "cantilever_envelope_note": "Wall-cleat overturning check conservatively assumes zero floor-leg reaction (proof load 0.93 m and deck 0.96 m from the wall) and sizes critical 4 upper bolts for 1095.2 N combined pullout+shear (6.8x SF; 7.5x pure pullout).",
+    "cantilever_envelope_note": "Wall-cleat overturning check conservatively assumes zero floor-leg reaction (proof load 0.93 m and deck 0.96 m from the wall) and sizes critical 4 upper bolts for 1109.4 N combined pullout+shear (6.7x SF; 7.4x pure pullout).",
     "psu_screening": [
       {
         "option_id": "drywall_toggle_anchors_only",
         "verdict": "REJECTED",
-        "rationale": "Hollow-wall drywall anchors cannot safely carry 984 N upper-cleat overturning tension during 39 kg proof loading; wood-stud French-cleat lag mounting is mandatory."
+        "rationale": "Hollow-wall drywall anchors cannot safely carry 996 N upper-cleat overturning tension during 39 kg proof loading; wood-stud French-cleat lag mounting is mandatory."
       },
       {
         "option_id": "dual_16in_stud_french_cleats_plus_192w_selv",
         "verdict": "RECOMMENDED",
-        "rationale": "8x M8x75 lag bolts across two 406.4 mm (16 in) wood studs (critical 4 upper bolts: 7.5x pullout SF, 6.8x combined SF under zero-floor-leg cantilever check) + twin 300 N pull-type gas springs (34.6 deg/s full-stroke peak <= 45 deg/s) + 24 V 8 A IEC Class II SELV PSU with OCC1/STOW1 Hardware-STO and a KEST1 E-stop relay with manual reset."
+        "rationale": "8x M8x75 lag bolts across two 406.4 mm (16 in) wood studs (critical 4 upper bolts: 7.4x pullout SF, 6.7x combined SF under zero-floor-leg cantilever check) + twin 300 N pull-type gas springs (35.3 deg/s full-stroke peak <= 45 deg/s) + 24 V 8 A IEC Class II SELV PSU with OCC1/STOW1 Hardware-STO and a KEST1 E-stop relay with manual reset."
       }
     ],
     "hardware_status": "unmeasured"
@@ -475,10 +516,10 @@
       "location": "Twin 6 mm 6061-T6 French cleats to 16 in (406.4 mm) wall studs (8x total; critical 4 upper bolts evaluated)",
       "fastener_callout": "M8x75 structural wood-stud lag bolts + fender washers",
       "qty": 8,
-      "governing_load_n": 2190.5,
-      "per_bolt_load_n": 273.8,
+      "governing_load_n": 2218.7,
+      "per_bolt_load_n": 277.3,
       "per_bolt_limiting_capacity_n": 1850.0,
-      "analytical_proof_sf": 6.8,
+      "analytical_proof_sf": 6.7,
       "recommended_torque_nm": 14.0,
       "hardware_status": "unmeasured"
     },
@@ -499,8 +540,8 @@
       "location": "Twin 300 N pull-type gas spring ball-stud mounts",
       "fastener_callout": "M8 hardened 13 mm ball studs + A4 flanged locknuts",
       "qty": 4,
-      "governing_load_n": 1492.8,
-      "per_bolt_load_n": 373.2,
+      "governing_load_n": 1489.5,
+      "per_bolt_load_n": 372.4,
       "per_bolt_limiting_capacity_n": 3800.0,
       "analytical_proof_sf": 10.2,
       "recommended_torque_nm": 10.0,
@@ -541,6 +582,18 @@
       "analytical_proof_sf": 5.5,
       "recommended_torque_nm": 12.0,
       "hardware_status": "unmeasured"
+    },
+    {
+      "joint_id": "FJ-D03-07",
+      "location": "Angles under the deck switches, two bolts each (sized for 2.5x the heaviest dog on one corner. The angle itself bends at 3162 N)",
+      "fastener_callout": "M5x16 ISO 7380 A4-70 stainless + serrated flanged locknuts",
+      "qty": 16,
+      "governing_load_n": 5099.5,
+      "per_bolt_load_n": 318.7,
+      "per_bolt_limiting_capacity_n": 3500.0,
+      "analytical_proof_sf": 11.0,
+      "recommended_torque_nm": 4.5,
+      "hardware_status": "unmeasured"
     }
   ],
   "cad_to_prototype_redlines": [
@@ -558,7 +611,7 @@
     {
       "redline_id": "RL-D03-02",
       "status": "closed_in_rev_c_cad_and_dxf",
-      "summary": "Hinged 726 mm fold-deck side rail (\u00d812 mm hinge bore 28 mm from rear edge -> X=-58, Z=152 mm) aligned 1:1 with 3D fold pivot and outboard Y=+/-320 mm lift-spring pins. Rear end rounded to R36 so it turns past the fixed rails, and roller bores at X=22 and X=562 mm match the 3D model.",
+      "summary": "Hinged 726 mm fold-deck side rail (\u00d812 mm hinge bore 28 mm from rear edge -> X=-58, Z=152 mm) aligned 1:1 with 3D fold pivot and outboard Y=+/-320 mm lift-spring pins. Rear end rounded to R36 so it turns past the fixed rails. The roller bores at X=22 and X=562 mm are in d03_belt_side_plate.dxf and match the 3D model.",
       "artifact_ref": "cad/machines/d03_wallmount_foldaway.scad"
     },
     {

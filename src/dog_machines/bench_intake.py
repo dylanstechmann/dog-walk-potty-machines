@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from dog_machines import deck_switches
 from dog_machines.bench_pack import validate_all_bench_packs
 from dog_machines.ledger import (
     loads_strict_json,
@@ -60,8 +61,18 @@ def _restart_metrics() -> list[dict[str, Any]]:
     """Recovery checks for the D01-D04 relay. A command left on blocks the relay, which would hide a missing hold."""
     return [
         _metric("restart_dwell_ms", "DOM-ACT rail off-time after the ballast lifts clear, every MCU command off", "min", "ms", float(RESTART_DWELL_MS)),
-        _metric("rocking_ballast_rail_zero", "DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad, every MCU command off", "bool_true", "bool", True),
+        _metric("rocking_ballast_rail_zero", "DOM-ACT rail stays at 0 V while the ballast is rocked on and off the deck, every MCU command off", "bool_true", "bool", True),
         _metric("stuck_command_rail_zero", "DOM-ACT rail stays at 0 V for 10 s after the ballast lifts clear, MCU wash command held on", "bool_true", "bool", True),
+    ]
+
+
+def _switch_metrics(machine_id: str) -> list[dict[str, Any]]:
+    """The deck has to notice the lightest dog wherever it stands, so no corner may be too stiff or left out."""
+    corners = deck_switches.switch_count(machine_id)
+    return [
+        _metric("corner_trip_sum_kg", f"Smallest weight that opens each deck switch from right above it, all {corners} added up", "max", "kg", deck_switches.TRIP_SUM_LIMIT_KG),
+        _metric("corner_trip_travel_mm", "Furthest that a corner of the deck sinks before its switch opens", "max", "mm", deck_switches.OPENS_MM),
+        _metric("every_corner_both_channels", f"Each of the {corners} corners, pressed on its own, opens both STO channels and closes them again", "bool_true", "bool", True),
     ]
 
 
@@ -86,7 +97,8 @@ def _protocol_metric_specs(
             "CTP-01": [
                 _metric("sto_drop_time_ms", "Hardware STO relay drop time (OCC1 -> KSAFE1)", "max", "ms", 25.0),
                 _metric("dom_act_residual_v", "Residual DOM-ACT rail voltage under forced MCU gate/wash command", "max", "V", 0.5),
-                _metric("ballast_mass_kg", "4-paw dummy occupancy trip ballast applied to slat deck", "range", "kg", [5.0, 6.0]),
+                _metric("ballast_mass_kg", "4-paw dummy occupancy trip ballast, once in the middle of the belt and once with half of it on the potty dock", "range", "kg", [5.0, 6.0]),
+                *_switch_metrics("d01"),
                 *_restart_metrics(),
             ],
             "CTP-02": [
@@ -122,7 +134,8 @@ def _protocol_metric_specs(
             "CTP-01": [
                 _metric("sto_drop_time_ms", "Hardware STO relay drop time (OCC1 -> KSAFE1)", "max", "ms", 25.0),
                 _metric("dom_act_residual_v", "Residual DOM-ACT rail voltage under forced MCU wash command", "max", "V", 0.5),
-                _metric("ballast_mass_kg", "4-paw dummy occupancy trip ballast applied", "range", "kg", [5.0, 6.0]),
+                _metric("ballast_mass_kg", "4-paw dummy occupancy trip ballast in the middle of the belt", "range", "kg", [5.0, 6.0]),
+                *_switch_metrics("d02"),
                 *_restart_metrics(),
             ],
             "CTP-02": [
@@ -160,7 +173,8 @@ def _protocol_metric_specs(
             "CTP-01": [
                 _metric("sto_drop_time_ms", "Hardware STO relay drop time (OCC1 -> KSAFE1)", "max", "ms", 25.0),
                 _metric("dom_act_residual_v", "Residual DOM-ACT rail voltage under forced MCU wash/gate command", "max", "V", 0.5),
-                _metric("ballast_mass_kg", "4-paw dummy occupancy trip ballast applied to compact deck", "range", "kg", [5.0, 6.0]),
+                _metric("ballast_mass_kg", "4-paw dummy occupancy trip ballast, once in the middle of the belt and once with half of it on the potty dock", "range", "kg", [5.0, 6.0]),
+                *_switch_metrics("d03"),
                 *_restart_metrics(),
             ],
             "CTP-02": [
@@ -196,7 +210,8 @@ def _protocol_metric_specs(
             "CTP-01": [
                 _metric("sto_drop_time_ms", "Hardware STO relay drop time (OCC1 -> KSAFE1)", "max", "ms", 25.0),
                 _metric("dom_act_residual_v", "Residual DOM-ACT rail voltage under forced MCU wash/gate command", "max", "V", 0.5),
-                _metric("ballast_mass_kg", "4-paw dummy occupancy trip ballast applied to booth slat deck", "range", "kg", [5.0, 6.0]),
+                _metric("ballast_mass_kg", "4-paw dummy occupancy trip ballast, once in the middle of the belt and once with half of it on the potty dock", "range", "kg", [5.0, 6.0]),
+                *_switch_metrics("d04"),
                 *_restart_metrics(),
             ],
             "CTP-02": [

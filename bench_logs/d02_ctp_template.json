@@ -23,7 +23,7 @@
     {
       "test_id": "CTP-01",
       "title": "Occupancy Interlock Zero-Motion Proof",
-      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
+      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the deck has been clear for >= 1000 ms; the loads that just open each deck switch add up to <= 4.5 kg",
       "verified_components": [
         "OCC1",
         "KSAFE1"
@@ -47,13 +47,37 @@
         },
         {
           "metric_id": "ballast_mass_kg",
-          "label": "4-paw dummy occupancy trip ballast applied",
+          "label": "4-paw dummy occupancy trip ballast in the middle of the belt",
           "kind": "range",
           "unit": "kg",
           "limit": [
             5.0,
             6.0
           ],
+          "measured_value": null
+        },
+        {
+          "metric_id": "corner_trip_sum_kg",
+          "label": "Smallest weight that opens each deck switch from right above it, all 4 added up",
+          "kind": "max",
+          "unit": "kg",
+          "limit": 4.5,
+          "measured_value": null
+        },
+        {
+          "metric_id": "corner_trip_travel_mm",
+          "label": "Furthest that a corner of the deck sinks before its switch opens",
+          "kind": "max",
+          "unit": "mm",
+          "limit": 1.0,
+          "measured_value": null
+        },
+        {
+          "metric_id": "every_corner_both_channels",
+          "label": "Each of the 4 corners, pressed on its own, opens both STO channels and closes them again",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true,
           "measured_value": null
         },
         {
@@ -66,7 +90,7 @@
         },
         {
           "metric_id": "rocking_ballast_rail_zero",
-          "label": "DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad, every MCU command off",
+          "label": "DOM-ACT rail stays at 0 V while the ballast is rocked on and off the deck, every MCU command off",
           "kind": "bool_true",
           "unit": "bool",
           "limit": true,

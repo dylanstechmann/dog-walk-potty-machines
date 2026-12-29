@@ -20,7 +20,7 @@ HINGE = [-58, 152];
 NOSE_R = 37.8;
 // Pull-type lift springs (|Y| = 320 mm): cabinet pin and deck pin.
 SPRING_CABINET = [-280, 550];
-SPRING_DECK = [78, 174];
+SPRING_DECK = [78, 177];
 
 // Splash panels. Each side is one 740 x 500 x 6 mm sheet with a 3 mm slot at the hinge pin. The rear pane stays put.
 // The front wing swings in between the cabinet and the deck, so the deck can fold.
@@ -38,6 +38,11 @@ function about_hinge(r, a0, a1, n = 22) =
     [for (i = [0 : n]) let (a = a0 + (a1 - a0) * i / n) HINGE + r * [cos(a), sin(a)]];
 
 module d03_frame(flap = true) {
+    d03_fixed_frame();
+    d03_sprung_dock(flap);
+}
+
+module d03_fixed_frame() {
     // Stationary rear wall-mount French-cleat cabinet (X = -640..-360, 280 mm deep)
     translate([-500, 0, H / 2])
         difference() {
@@ -100,24 +105,28 @@ module d03_frame(flap = true) {
                 cylinder(h = 26, d1 = 32, d2 = 21);
     }
 
-    // Stationary rear slotted relief grate clearly forward of cabinet face (X = -340..-140)
+    // Four switches under the potty dock
+    for (px = [-335, -145], sy = [-1, 1])
+        deck_switch(px, sy * 267, DECK_Z - 6, wall = 280);
+}
+
+// Potty dock: the grate in its tray, the cowl and the flap. It rests on the four switches above and nothing else.
+module d03_sprung_dock(flap = true) {
+    // Slotted relief grate clearly forward of cabinet face (X = -340..-140)
     // Wave 19: 1:1 with d03_relief_grate_compact.dxf (6x 16x412x3 mm slots on 26 mm pitch)
     translate([-240, 0, 0])
         potty_relief_grate(
             len_x = 200, wid_y = INNER_W - 16, z_center = DECK_Z - 1.5,
             slot_count = 6, slot_w = 16, slot_span = 412, slot_pitch = 26, thick = 3
         );
-    // Fixed cowl behind the deck's rounded nose: 2.7 mm from it at every fold angle, and 1.0 mm clear of the wash bar
-    // (X_max = -117). Side tabs (|Y| = 269..285) tie it into the fixed rails.
+    // The tray ends 4 mm from the cabinet and the side rails, and leaves 12 mm open in front of the grate for the spray.
+    dock_tray(x = [-356, -124], half_y = 276, top = DECK_Z - 3, window = [-326, -154], window_y = 214,
+              spray = [-140, -128], spray_y = 244, rib_y = 254, bars = 6, bar_h = 12, low = -182);
+    // Cowl behind the deck's rounded nose: 2.7 mm from it at every fold angle. Its top runs back over the wash bar to the tray.
     translate([-99.75, 0, 151.5])
-        cube([2.5, 544, 71], center = true);
-    // Its top runs back over the wash bar, and leaves 12 mm open in front of the grate for the spray.
+        cube([2.5, 552, 71], center = true);
     translate([-113.25, 0, 185.75])
-        cube([29.5, 544, 2.5], center = true);
-    for (sy = [-1, 1]) {
-        translate([-99.75, sy * 277.0, 151.5])
-            cube([2.5, 16.0, 71.0], center = true);
-    }
+        cube([29.5, 552, 2.5], center = true);
     // Flap over the 40 mm groove between the cowl and the deck's rounded nose, level with the dock: 2 mm rubber with a 1 mm
     // stainless strip under it to carry a paw. Its tip rests on the nose. It bends up as the deck folds, but is drawn flat.
     if (flap)
@@ -132,6 +141,11 @@ module d03_frame(flap = true) {
 }
 
 module d03_belt() {
+    d03_fold_deck();
+    d03_sprung_belt();
+}
+
+module d03_fold_deck() {
     // Hinged 726 mm fold-away walking deck (X = -86..+640), turning about X = -58, Z = 152 mm (28 mm from the rail's rear
     // edge, as in d03_fold_deck_side_rail.dxf) from 0 to 88 deg.
     for (sy = [-1, 1]) {
@@ -181,40 +195,74 @@ module d03_belt() {
     // Front deck crossbar bumper recessed to X = 614..640 (+7.4 mm clear of the front slats' corners at X = 606.6)
     translate([627, 0, DECK_Z - 38])
         cube([26, W - 16, 72], center = true);
-    // Roller hoods that ride with the deck. Their faces all slope, because belt_preview reads any flat face at or above
+    // Four switches under the blocks on the belt's side plates
+    for (px = [60, 520], sy = [-1, 1])
+        deck_switch(px, sy * 269, 172, wall = 280, size = 20);
+    // Clips on the bumper, 2.9 mm above the front ends of the side plates and 3.1 mm below the front hood, keep the belt in
+    // while the deck folds
+    for (sy = [-1, 1])
+        translate([601, sy * 254, 187.65])
+            cube([34, 16, 1.5], center = true);
+}
+
+// The belt and its hoods, bolted together. They rest on the four switches in the folding deck and nothing else.
+module d03_sprung_belt() {
+    // The outer 6 mm of the shrouds (|Y| = 251..257) are the belt's side plates (d03_belt_side_plate.dxf), which carry the
+    // rollers and end 4 mm beyond the shrouds. Blocks bolted to them rest on the switches.
+    for (sy = [-1, 1]) {
+        for (px = [-2, 586])
+            translate([px, sy * 254, 150])
+                cube([4, 6, 68], center = true);
+        for (px = [60, 520])
+            translate([px, sy * 267, 178])
+                cube([22, 22, 12], center = true);
+        // A 20 x 3 mm strip on the blocks covers the slot beside the belt, up to 4 mm from the deck rail
+        translate([300.5, sy * 266.5, 185.5])
+            cube([549, 19.5, 3], center = true);
+    }
+    // Roller hoods. Their faces all slope, because belt_preview reads any flat face at or above
     // DECK_Z as a slat. They clear the moving slats' corners (R = 44.6 mm about the roller) by >= 1.8 mm.
     // Rear hood: 3 mm sheet with a nose rolled about the hinge, so its gap to the fixed cowl never changes. It runs forward
     // under DECK_Z, then rises over the roller to a lip 6.5 mm above the rear slat's edge.
     rotate([90, 0, 0])
-        linear_extrude(height = 560, center = true)
+        linear_extrude(height = 552, center = true)
             polygon(points = concat(
                 about_hinge(NOSE_R, 205, 92),
                 [[-12.7, 189.2], [7.26, 198.57], [26.85, 199.5], [26.85, 196.5], [8, 195.6], [-12, 186.2]],
                 about_hinge(NOSE_R - 3, 90, 205)
             ));
-    // Cheek plates (|Y| = 274..280) close the hood's ends. Bosses (|Y| = 272.5..288) weld them to the deck rails.
+    // Cheek plates (|Y| = 270..276) close the hood's ends, 4 mm inside the deck rails. The hinge shaft passes through them.
+    // They can sink 3 mm before they touch it, but rise only 1.5 mm, which holds the belt in while the deck folds.
+    // Blocks tie them to the belt's side plates, above the rear roller's bearings.
     for (sy = [-1, 1]) {
-        translate([0, sy * 277.0, 0])
+        translate([0, sy * 273.0, 0])
             rotate([90, 0, 0])
                 linear_extrude(height = 6.0, center = true)
-                    polygon(points = concat(
-                        about_hinge(NOSE_R, 205, 92),
-                        [[-12.7, 189.2], [7.26, 198.57], [26.85, 199.5], [26.85, 144]]
-                    ));
-        translate([-54.0, sy * 280.25, 152.0])
-            cube([24.0, 15.5, 16.0], center = true);
+                    difference() {
+                        polygon(points = concat(
+                            about_hinge(NOSE_R, 205, 92),
+                            [[-12.7, 189.2], [7.26, 198.57], [26.85, 199.5], [26.85, 144]]
+                        ));
+                        translate(HINGE + [0, 0.75]) circle(d = 16.5);
+                    }
+        translate([14, sy * 265.5, 176])
+            cube([22, 21, 16], center = true);
     }
-    // Front hood: lip 4.4 mm above the front slat (Z = 200.09), joined to the bumper at X = 614..640
+    // Front hood: lip 4.4 mm above the front slat (Z = 200.09) and 3.5 mm above the bumper at X = 614..640. Tabs of the
+    // side plates (|Y| = 251..257) hold it and end inside its 3 mm sheet.
     rotate([90, 0, 0])
-        linear_extrude(height = 560, center = true)
+        linear_extrude(height = 552, center = true)
             polygon(points = [
                 [557.15, 204.5],
                 [557.15, 207.5],
                 [640.0, 199.0],
-                [640.0, 188.0],
-                [614.0, 188.0],
+                [640.0, 191.5],
+                [614.0, 191.5],
                 [614.0, 196.0]
             ]);
+    for (sy = [-1, 1])
+        translate([574, sy * 254, 192])
+            cube([16, 6, 24], center = true);
     // Compact dog-paced slat-mill deck. Rollers at X = 22 and 562, as in d03_fold_deck_side_rail.dxf, so 34 slats on a
     // 38.1 mm pitch close the loop with 1.8 mm of slack.
     translate([292, 0, 0])
@@ -233,9 +281,10 @@ module d03_waste_drawer() {
 }
 
 module d03_wash_bar() {
-    // Recessed 30 mm rearward (X = -183..-117) so hinged belt clears wash_bar by >= 13 mm across 0..88 deg sweep
+    // Recessed 30 mm rearward (X = -183..-117) so hinged belt clears wash_bar by >= 13 mm across 0..88 deg sweep, and 4 mm
+    // below the dock, which sinks 2.5 mm under a dog
     translate([-150, 0, 0])
-        wash_and_airknife_bar(wid_y = INNER_W - 24, z_center = 168);
+        wash_and_airknife_bar(wid_y = INNER_W - 24, z_center = 164);
 }
 
 module d03_odor_fan() {
@@ -291,6 +340,10 @@ module d03_dog_proxy() {
 }
 
 if (part == "frame") d03_frame();
+else if (part == "sprung") { d03_sprung_dock(); d03_sprung_belt(); }
+else if (part == "fixed") {
+    d03_fixed_frame(); d03_fold_deck(); d03_potty_gate(); d03_waste_drawer(); d03_wash_bar(); d03_safety_guard();
+}
 else if (part == "frame_without_flap") d03_frame(flap = false);  // for the fold check: the flap bends out of the way
 else if (part == "belt") d03_belt();
 else if (part == "potty_gate") d03_potty_gate();

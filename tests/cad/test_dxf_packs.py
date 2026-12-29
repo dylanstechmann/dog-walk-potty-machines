@@ -8,6 +8,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from dog_machines.belts import BELTS
+from dog_machines.bench_pack import GRATES
+from dog_machines.deck_switches import PIECES
 from dog_machines.dxf_packs import (
     DXF_PACK_MACHINES,
     DXF_PACK_SCHEMA,
@@ -32,7 +34,7 @@ class TestDxfPacks(unittest.TestCase):
                         output_dir=out_dir / mid,
                     )
                     self.assertEqual(manifest["schema"], DXF_PACK_SCHEMA)
-                    self.assertEqual(manifest["plate_count"], 6)
+                    self.assertEqual(manifest["plate_count"], {"d01": 8, "d02": 7, "d03": 8, "d04": 8, "d05": 6}[mid])
                     for plate in manifest["plates"]:
                         dxf_file = out_dir / mid / f"{plate['plate_id']}.dxf"
                         self.assertTrue(dxf_file.exists(), f"Missing {dxf_file}")
@@ -183,16 +185,49 @@ class TestDxfPacks(unittest.TestCase):
                 boxes.append((min(xs), min(ys), max(xs), max(ys)))
             return boxes
 
-        # D02 side chassis Ø47 mm drum bores must sit as far apart as the belt's rollers
+        # Each belt runs between its own side plates, whose bearing bores sit exactly where its rollers are. The frame around
+        # it has no bores for them, or the belt could not sink onto its switches.
+        def _round_holes(boxes: list[tuple[float, float, float, float]], dia_mm: float) -> list[tuple[float, float]]:
+            return sorted(
+                ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0) for b in boxes
+                if all(abs(size - dia_mm) <= 0.6 for size in (b[2] - b[0], b[3] - b[1]))
+            )
+
+        for mid, bore_mm, drawn_about, frame, rotary_x in (
+            ("d01", 35.0, (205.0, 180.0), "d01_chassis_side_rail_plate", [-460.0]),
+            ("d02", 47.0, (65.0, 218.0), "d02_side_chassis_plate", []),
+            ("d03", 35.0, (292.0, 150.0), "d03_fold_deck_side_rail", []),
+            ("d04", 35.0, (210.0, 180.0), "d04_base_plinth_side_plate", [-430.0]),
+        ):
+            belt, folder = BELTS[mid], REPO_ROOT / "fabrication" / mid
+            with self.subTest(machine=mid):
+                bores = _round_holes(_loop_boxes(folder / f"{mid}_belt_side_plate.dxf"), bore_mm)
+                self.assertEqual(len(bores), 2)
+                for (x, z), roller_x in zip(bores, (belt.rear_x_mm, belt.front_x_mm), strict=True):
+                    self.assertAlmostEqual(x + drawn_about[0], roller_x, delta=0.05)
+                    self.assertAlmostEqual(z + drawn_about[1], belt.axis_z_mm, delta=0.05)
+                self.assertEqual([round(x, 1) for x, _ in _round_holes(_loop_boxes(folder / f"{frame}.dxf"), bore_mm)], rotary_x)
+
+        # The angles that carry the deck switches bolt to the frame right under them, 45 mm below the deck's underside there.
+        # D03's potty dock has its angles on the fixed rails, which have no cutting file.
+        for mid, frame, (mid_x, mid_z), undersides in (
+            ("d01", "d01_chassis_side_rail_plate", (0.0, 122.0), (214.0, 146.0)),
+            ("d02", "d02_side_chassis_plate", (0.0, 140.0), (184.0,)),
+            ("d03", "d03_fold_deck_side_rail", (277.0, 152.0), (172.0,)),
+            ("d04", "d04_base_plinth_side_plate", (0.0, 122.0), (214.0, 146.0)),
+        ):
+            with self.subTest(machine=mid):
+                holes = [(round(x + mid_x, 1), round(z + mid_z, 1)) for x, z in _round_holes(_loop_boxes(REPO_ROOT / "fabrication" / mid / f"{frame}.dxf"), 5.5)]
+                pieces = PIECES[mid][-len(undersides):]
+                self.assertEqual(holes, sorted((x + side, under - 45.0) for piece, under in zip(pieces, undersides) for x in piece.x_mm for side in (-6.0, 6.0)))
+
+        # The window in each potty tray is the one that the ribs under the grate are worked out for.
+        for mid, grate in GRATES.items():
+            with self.subTest(machine=mid):
+                sizes = sorted(((b[2] - b[0], b[3] - b[1]) for b in _loop_boxes(REPO_ROOT / "fabrication" / mid / f"{mid}_dock_tray.dxf")), key=lambda size: size[0] * size[1])
+                self.assertEqual(tuple(round(side, 1) for side in sizes[-2]), grate.window_mm)
+
         d02_boxes = _loop_boxes(REPO_ROOT / "fabrication" / "d02" / "d02_side_chassis_plate.dxf")
-        d02_47 = [
-            ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
-            for b in d02_boxes
-            if 45.5 <= (b[2] - b[0]) <= 48.5 and 45.5 <= (b[3] - b[1]) <= 48.5
-        ]
-        self.assertEqual(len(d02_47), 2, f"Expected 2 Ø47 mm drum bores on D02 side plate, got {d02_47}")
-        d02_spacing = abs(d02_47[0][0] - d02_47[1][0])
-        self.assertAlmostEqual(d02_spacing, BELTS["d02"].spacing_mm, delta=0.05)
         # Rev C: D02 drawer bay cutout (310x84) centered at Y=-64 mm -> Z=34..118 matching 3D drawer Z=36..116
         d02_bay = [
             ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
@@ -222,21 +257,11 @@ class TestDxfPacks(unittest.TestCase):
         self.assertEqual(len(d05_28), 1)
         self.assertAlmostEqual(d05_28[0][1], 32.0, delta=1.0)
 
-        # Wave 10A: all 5 residential concepts (D01-D05) have tracked 2D DXF packs (30 plates total)
+        # Wave 10A: all 5 residential concepts (D01-D05) have tracked 2D DXF packs
         self.assertEqual(DXF_PACK_MACHINES, ("d01", "d02", "d03", "d04", "d05"))
 
-        # Wave 9A: D01 side chassis has 2x Ø35 mm drum bores at the belt's roller spacing + 1x Ø35 mm rotary drum bore,
-        # and carbon plenum baffle has central Ø180 mm 45 CFM intake port
+        # Wave 9A: D01 carbon plenum baffle has central Ø180 mm 45 CFM intake port
         d01_side_boxes = _loop_boxes(REPO_ROOT / "fabrication" / "d01" / "d01_chassis_side_rail_plate.dxf")
-        d01_35 = [
-            ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
-            for b in d01_side_boxes
-            if 33.8 <= (b[2] - b[0]) <= 36.2 and 33.8 <= (b[3] - b[1]) <= 36.2
-        ]
-        self.assertEqual(len(d01_35), 3, f"Expected 3x Ø35 mm 6202-2RS bores on D01 side rail, got {d01_35}")
-        d01_35_xs = sorted(x for x, _ in d01_35)
-        self.assertAlmostEqual(d01_35_xs[2] - d01_35_xs[1], BELTS["d01"].spacing_mm, delta=0.05)
-
         d01_baffle_boxes = _loop_boxes(REPO_ROOT / "fabrication" / "d01" / "d01_carbon_plenum_baffle.dxf")
         d01_180 = [
             b for b in d01_baffle_boxes
@@ -291,17 +316,9 @@ class TestDxfPacks(unittest.TestCase):
         ]
         self.assertGreaterEqual(len([x for x in d01_m6_xs if abs(abs(x) - 720.0) <= 1.0]), 4)
 
-        # Wave 10A (Review Focus #1): D04 base plinth (792 mm Ø35 drum bores, 310x84 drawer bay at Y=-48),
-        # Ø224 mm turret baffle port, and 440x760 mm interior splash liner (non-transposed)
+        # Wave 10A (Review Focus #1): D04 base plinth (310x84 drawer bay at Y=-48), Ø224 mm turret baffle port, and
+        # 440x760 mm interior splash liner (non-transposed)
         d04_side_boxes = _loop_boxes(REPO_ROOT / "fabrication" / "d04" / "d04_base_plinth_side_plate.dxf")
-        d04_35 = [
-            ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
-            for b in d04_side_boxes
-            if 33.8 <= (b[2] - b[0]) <= 36.2 and 33.8 <= (b[3] - b[1]) <= 36.2
-        ]
-        self.assertEqual(len(d04_35), 3, f"Expected 3x Ø35 mm 6202-2RS bores on D04 base plinth, got {d04_35}")
-        d04_35_xs = sorted(x for x, _ in d04_35)
-        self.assertAlmostEqual(d04_35_xs[2] - d04_35_xs[1], BELTS["d04"].spacing_mm, delta=0.05)
         d04_bay = [
             ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)
             for b in d04_side_boxes
@@ -344,13 +361,7 @@ class TestDxfPacks(unittest.TestCase):
 
         d03_rail_boxes = _loop_boxes(REPO_ROOT / "fabrication" / "d03" / "d03_fold_deck_side_rail.dxf")
         d03_12 = [b for b in d03_rail_boxes if 11.2 <= (b[2] - b[0]) <= 12.8 and 11.2 <= (b[3] - b[1]) <= 12.8]
-        d03_35 = [b for b in d03_rail_boxes if 33.8 <= (b[2] - b[0]) <= 36.2 and 33.8 <= (b[3] - b[1]) <= 36.2]
         self.assertGreaterEqual(len(d03_12), 1, f"Missing Ø12 mm hinge pivot bore on D03 fold rail: {d03_rail_boxes}")
-        self.assertEqual(len(d03_35), 2, f"Expected 2x Ø35 mm roller bores on D03 fold rail, got {len(d03_35)}")
-        # The plate is drawn about X = 277, Z = 152 mm on the machine. Its bores follow the belt's rollers.
-        for box, x in zip(sorted(d03_35), (BELTS["d03"].rear_x_mm, BELTS["d03"].front_x_mm), strict=True):
-            self.assertAlmostEqual((box[0] + box[2]) / 2.0 + 277.0, x, delta=0.05)
-            self.assertAlmostEqual((box[1] + box[3]) / 2.0 + 152.0, BELTS["d03"].axis_z_mm, delta=0.05)
 
 
 if __name__ == "__main__":

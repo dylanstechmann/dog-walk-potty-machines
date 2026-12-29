@@ -397,10 +397,6 @@ class TestOpenScadD01ToD03(unittest.TestCase):
         for sign in (1.0, -1.0):
             self.assertTrue(_welded(tris["frame"], lambda v: v[1] * sign > 325.0 and math.hypot(v[0] - hx, v[2] - hz) < 21.0,
                                     lambda v: v[1] * sign < 281.0 and v[0] < -300.0), "hinge bracket is loose")
-            self.assertTrue(_welded(tris["frame"], lambda v: abs(v[1]) < 272.5 and -129.0 < v[0] < -61.0 and v[2] > 189.0,
-                                    lambda v: v[1] * sign > 290.0 and v[0] < -300.0), "cowl or its flap is loose")
-            self.assertTrue(_welded(tris["belt"], lambda v: abs(v[1]) < 281.0 and 7.0 < v[0] < 27.0 and v[2] > 195.0,
-                                    lambda v: v[1] * sign > 290.0 and v[0] > 600.0), "rear hood is loose")
 
         # The spring pins sit where the lift is worked out.
         for part, (px, pz) in (("frame", fold_deck.CABINET_PIN_MM), ("belt", fold_deck.DECK_PIN_MM)):

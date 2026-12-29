@@ -28,6 +28,7 @@ def _make_passing_d01_record() -> dict:
     }
     vals = {
         "CTP-01": {"sto_drop_time_ms": 14.0, "dom_act_residual_v": 0.0, "ballast_mass_kg": 5.0,
+                   "corner_trip_sum_kg": 4.1, "corner_trip_travel_mm": 0.8, "every_corner_both_channels": True,
                    "restart_dwell_ms": 1004.0, "rocking_ballast_rail_zero": True, "stuck_command_rail_zero": True},
         "CTP-02": {"max_slat_gap_mm": 3.4, "nogo_4mm_probe_blocked": True, "roller_apron_probe_blocked": True},
         "CTP-03": {"drum_return_time_s": 0.34, "mag_brake_coast_stop_s": 0.28, "unintended_coast_zero": True,
@@ -53,6 +54,7 @@ def _make_passing_d02_record() -> dict:
     }
     vals = {
         "CTP-01": {"sto_drop_time_ms": 18.4, "dom_act_residual_v": 0.0, "ballast_mass_kg": 5.0,
+                   "corner_trip_sum_kg": 4.1, "corner_trip_travel_mm": 0.8, "every_corner_both_channels": True,
                    "restart_dwell_ms": 1004.0, "rocking_ballast_rail_zero": True, "stuck_command_rail_zero": True},
         "CTP-02": {"max_slat_gap_mm": 2.9, "nogo_4mm_probe_blocked": True, "roller_apron_probe_blocked": True},
         "CTP-03": {"sto_stopping_distance_mm": 22.0, "unintended_coast_zero": True, "rail_zero_until_reset": True,
@@ -78,6 +80,7 @@ def _make_passing_d03_record() -> dict:
     }
     vals = {
         "CTP-01": {"sto_drop_time_ms": 14.0, "dom_act_residual_v": 0.0, "ballast_mass_kg": 5.0,
+                   "corner_trip_sum_kg": 4.1, "corner_trip_travel_mm": 0.8, "every_corner_both_channels": True,
                    "restart_dwell_ms": 1004.0, "rocking_ballast_rail_zero": True, "stuck_command_rail_zero": True},
         "CTP-02": {"max_slat_gap_mm": 3.4, "nogo_4mm_probe_blocked": True, "roller_apron_probe_blocked": True},
         "CTP-03": {"stow_interlock_drop_ms": 14.0, "damped_fold_rate_deg_s": 28.0, "unintended_drop_zero": True,
@@ -103,6 +106,7 @@ def _make_passing_d04_record() -> dict:
     }
     vals = {
         "CTP-01": {"sto_drop_time_ms": 14.0, "dom_act_residual_v": 0.0, "ballast_mass_kg": 5.0,
+                   "corner_trip_sum_kg": 4.1, "corner_trip_travel_mm": 0.8, "every_corner_both_channels": True,
                    "restart_dwell_ms": 1004.0, "rocking_ballast_rail_zero": True, "stuck_command_rail_zero": True},
         "CTP-02": {"max_slat_gap_mm": 3.4, "nogo_4mm_probe_blocked": True, "roller_apron_probe_blocked": True},
         "CTP-03": {"louver_fail_open_s": 0.34, "drum_return_time_s": 0.35, "unintended_coast_zero": True,
@@ -222,10 +226,10 @@ class TestBenchIntake(unittest.TestCase):
         self.assertEqual(rep3["overall_verdict"], "FAIL")
         self.assertEqual(rep3["failed_protocols"], ["CTP-06"])
 
-    def test_unwanted_restart_readings_grade_fail(self) -> None:
-        """An early, stuck-command or unreset restart fails its protocol."""
-        clear_deck = ("CTP-01", (("restart_dwell_ms", 999.0), ("rocking_ballast_rail_zero", False),
-                                 ("stuck_command_rail_zero", False)))
+    def test_stiff_corners_and_unwanted_restarts_grade_fail(self) -> None:
+        """A deck corner that opens late, and an early, stuck-command or unreset restart, fail their protocols."""
+        clear_deck = ("CTP-01", (("corner_trip_sum_kg", 4.6), ("corner_trip_travel_mm", 1.1), ("every_corner_both_channels", False),
+                                 ("restart_dwell_ms", 999.0), ("rocking_ballast_rail_zero", False), ("stuck_command_rail_zero", False)))
         after_estop = ("CTP-03", (("rail_zero_until_reset", False),))
         walk_key = ("CTP-03", (("walk_key_stopping_distance_mm", 307.3), ("walk_key_wash_rail_zero", False)))
         for make_record, checks in (
@@ -238,8 +242,8 @@ class TestBenchIntake(unittest.TestCase):
             template = build_blank_intake_template(record["machine_id"], REPO_ROOT)
             metrics = {(entry["test_id"], m["metric_id"]): m for entry in record["protocols"] for m in entry["metrics"]}
             expected = {(test_id, metric_id) for test_id, bad_values in checks for metric_id, _ in bad_values}
-            restart_words = ("restart", "rail_zero", "walk_key")
-            self.assertEqual({key for key in metrics if any(word in key[1] for word in restart_words)}, expected)
+            words = ("corner", "restart", "rail_zero", "walk_key")
+            self.assertEqual({key for key in metrics if any(word in key[1] for word in words)}, expected)
             for test_id, bad_values in checks:
                 for metric_id, bad_value in bad_values:
                     with self.subTest(machine=record["machine_id"], metric=metric_id):

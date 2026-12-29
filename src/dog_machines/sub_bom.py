@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from dog_machines.belts import BELTS, D02_ROLLERS_KG, Belt
+from dog_machines.deck_switches import OPENS_MM, PIECES, switch_count
 from dog_machines.ledger import (
     EXPECTED_MACHINE_IDS,
     loads_strict_json,
@@ -82,6 +83,16 @@ def _part(
     }
 
 
+def _deck_switches(machine_id: str, also: str = "") -> dict[str, Any]:
+    """The switches that hold up the deck. With ``also``, they come as one set with another sensor."""
+    under = " and ".join(f"four under the {piece.name}" for piece in PIECES[machine_id])
+    item = f"prung deck switches, each on an aluminum angle, with a pointed plunger, two NC contacts and an adjustable spring: {under}"
+    return _part(
+        "OCC1", f"Set: s{item}, {also}" if also else f"S{item}", 1 if also else switch_count(machine_id),
+        nc=2, opens_kg={piece.name: piece.trip_kg for piece in PIECES[machine_id]},
+    )
+
+
 def _electrical_parts(
     *,
     power_unit: str,
@@ -136,6 +147,9 @@ def describe_rating(rating: dict[str, Any]) -> str:
     text = [f"{kinds} contact{'s' if count > 1 else ''}"] if kinds else []
     if "contacts_a" in rating:
         text.append("at least " + ", ".join(f"{amps:g} A on {name}" for name, amps in rating["contacts_a"].items()) + at)
+    if "opens_kg" in rating:
+        kg = " or ".join(f"{kg:g} kg ({name})" for name, kg in rating["opens_kg"].items())
+        text.append(f"opens within {OPENS_MM:g} mm of travel at {kg} more than the deck's own weight")
     if "status_a" in rating:
         text.append(f"status output for {rating['status_a']:g} A, on while the contacts are closed")
     if "min_a" in rating:
@@ -161,12 +175,14 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         "parts": {
             "fabricated_structural": [
                 {"name": "chassis_aluminum_extrusion_frame", "scad_part": "frame", "material": "aluminum_6061_t6", "qty": 1, "unit_mass_kg": 19.06, "moving": False, "description": "3030 aluminum base rails, vertical stanchions, front entry ramp, and stationary front harness-tether arch"},
-                {"name": "rear_slotted_potty_relief_grate", "scad_part": "frame", "material": "stainless_304", "qty": 1, "unit_mass_kg": 4.4, "moving": False, "description": "Removable 304 stainless slotted relief grate above rear rotary trapdoor"},
+                {"name": "rear_slotted_potty_relief_grate", "scad_part": "frame", "material": "stainless_304", "qty": 1, "unit_mass_kg": 2.54, "moving": False, "description": "Removable 304 stainless slotted relief grate above rear rotary trapdoor"},
+                {"name": "potty_dock_tray", "scad_part": "frame", "material": "stainless_304", "qty": 1, "unit_mass_kg": 3.24, "moving": False, "description": "3 mm tray that carries the relief grate on four deck switches, with 19 mm ribs under its sides and rear and six more under the grate"},
+                {"name": "belt_side_plates", "scad_part": "belt", "material": "aluminum_6061_t6", "qty": 2, "unit_mass_kg": 0.92, "moving": False, "description": "6 mm plates that carry the rollers, tie-bars and hoods, so the whole belt rests on four deck switches"},
                 {"name": "carbon_plenum_housing_shell", "scad_part": "frame", "material": "aluminum_5052", "qty": 1, "unit_mass_kg": 3.8, "moving": False, "description": "Rear sheet-aluminum negative-pressure carbon filter bulkhead enclosure"},
                 {"name": "sloped_rear_sump_funnel_pan", "scad_part": "frame", "material": "stainless_304", "qty": 1, "unit_mass_kg": 3.2, "moving": False, "description": "Hydrophobic sloped under-dock funnel feeding urine bottle and waste chute"},
             ],
             "printable_petg_pom": [
-                {"name": "slat_belt_edge_shroud_tracks", "scad_part": "belt", "material": "pom_c_acetal", "qty": 2, "unit_mass_kg": 1.6, "moving": False, "description": "Low-friction POM-C anti-pinch side shroud tracks enclosing slat ends"},
+                {"name": "slat_belt_edge_shroud_tracks", "scad_part": "belt", "material": "pom_c_acetal", "qty": 2, "unit_mass_kg": 0.65, "moving": False, "description": "8 mm low-friction POM-C anti-pinch tracks on the belt side plates, enclosing the slat ends"},
                 {"name": "rotary_odor_drum_end_flanges", "scad_part": "potty_gate", "material": "petg_cf", "qty": 1, "unit_mass_kg": 2.9, "moving": True, "description": "Cylindrical gasketed rotary odor trapdoor drum and sealing flanges"},
                 {"name": "radial_blower_impeller_rotor", "scad_part": "odor_fan", "material": "petg_cf", "qty": 1, "unit_mass_kg": 0.6, "moving": True, "description": "Balanced 6-blade radial centrifugal impeller rotor (45 CFM target)"},
                 {"name": "sealed_waste_drawer_tub", "scad_part": "waste_drawer", "material": "hdpe_food_grade", "qty": 1, "unit_mass_kg": 3.4, "moving": True, "description": "Slide-out sealed twist-bagger tub with perimeter silicone gasket groove"},
@@ -196,7 +212,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             psu_a=10.0, fuse_a=[5.0, 12.0, 3.0, 0.5, 1.0, 5.0, 10.0], terminals=[2, 24, 14, 5],
             estop_a=10.0, safety_a=[2.3, 8.3],
             switches=[
-                _part("OCC1", "Dual-NC deck occupancy switches, one per corner", 4, nc=2),
+                _deck_switches("d01"),
                 _part("PAW1", "Set: one latching E-stop button and one covered apron reed switch, each dual-NC", nc=2),
             ],
             loads=[
@@ -208,9 +224,9 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         ),
         "assembly_sequence": [
             "1. Level the 3030 aluminum base rails on 4 rubber leveling pads and bolt crossbars, front entry ramp, and stationary front harness arch.",
-            "2. Seat front/rear slat-mill drum rollers in 6202-2RS pillow blocks, fit POM-C anti-pinch side tracks, and tension the 42 elastomer walking slats.",
+            "2. Build the belt as one piece on its two side plates: the rollers in their 6202-2RS bearings, tie-bars, POM-C anti-pinch tracks, hoods and the 42 elastomer walking slats. Lower it onto its four deck switches.",
             "3. Mount the sloped rear sump funnel, rotary odor drum + 24 V gearmotor, under-dock rinse/air-knife bar, and slide-out twist-bagger + urine bottle drawer.",
-            "4. Install the rear carbon filter housing, 45 CFM brushless impeller, replaceable 1.2 kg carbon cartridge, removable slotted grate, and 600 mm splash shields.",
+            "4. Install the rear carbon filter housing, 45 CFM brushless impeller, replaceable 1.2 kg carbon cartridge, the removable slotted grate in its tray on four deck switches, and 600 mm splash shields.",
         ],
         "serviceability_notes": "All washdown components lift out tool-free from the rear relief dock; twist-bagger drawer and sealed urine bottle slide out from the -Y side without touching the walking slats.",
     },
@@ -219,12 +235,13 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             "fabricated_structural": [
                 {"name": "enclosed_lower_sump_chassis_frame", "scad_part": "frame", "material": "aluminum_6061_t6", "qty": 1, "unit_mass_kg": 21.2, "moving": False, "description": "CNC 6 mm 6061-T6 side chassis skirts, front roller apron, rear anti-tip bracket tabs, and perimeter upper stanchions (0.00 kg overhead moving mass)"},
                 {"name": "sloped_stainless_washdown_sump_pan", "scad_part": "frame", "material": "stainless_304", "qty": 1, "unit_mass_kg": 12.92, "moving": False, "description": "2 mm 304 stainless sloped under-deck washdown basin routing liquids to sealed graywater cassette"},
+                {"name": "belt_side_plates", "scad_part": "belt", "material": "aluminum_6061_t6", "qty": 2, "unit_mass_kg": 1.32, "moving": False, "description": "6 mm plates that carry the rollers, crossbars, hoods and scraper, so the whole belt rests on four deck switches"},
                 {"name": "rear_carbon_plenum_baffle_box", "scad_part": "frame", "material": "aluminum_5052", "qty": 1, "unit_mass_kg": 4.2, "moving": False, "description": "Rear sheet-aluminum negative-pressure carbon filter plenum enclosure and mounting baffle"},
                 {"name": "stainless_solid_waste_scraper_bar", "scad_part": "potty_gate", "material": "stainless_304", "qty": 1, "unit_mass_kg": 2.4, "moving": True, "description": "Under-deck 3 mm 304 stainless scraper blade and diversion pivot shaft"},
             ],
             "printable_petg_pom": [
                 _slats("d02", "perforated_drainage_belt_slats", "pom_c_acetal", "Micro-perforated drainage slats (3.0 mm gap) with 3 longitudinal urine channels each"),
-                {"name": "belt_drive_chain_guide_rails", "scad_part": "belt", "material": "pom_c_acetal", "qty": 2, "unit_mass_kg": 1.6, "moving": False, "description": "Side POM-C belt-edge wear strips and anti-pinch side rails"},
+                {"name": "belt_drive_chain_guide_rails", "scad_part": "belt", "material": "pom_c_acetal", "qty": 2, "unit_mass_kg": 1.13, "moving": False, "description": "10 mm POM-C belt-edge wear strips and anti-pinch side rails on the belt side plates"},
                 {"name": "sealed_bagger_and_graywater_drawer", "scad_part": "waste_drawer", "material": "hdpe_food_grade", "qty": 1, "unit_mass_kg": 3.9, "moving": True, "description": "Slide-out dual-compartment sealed bagger hopper and graywater cassette"},
                 {"name": "radial_55cfm_blower_impeller", "scad_part": "odor_fan", "material": "petg_cf", "qty": 1, "unit_mass_kg": 0.7, "moving": True, "description": "Balanced 6-blade radial impeller rotor for continuous 55 CFM negative-pressure sump draw"},
             ],
@@ -254,7 +271,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
                 _part("KWALK1", no=2, contacts_a={"13-14": 7.5, "23-24": 1.6}, status_a=0.01),
                 _part("WKEY1", no=2, nc=2),
                 _part("DIAL1"),
-                _part("OCC1", "Dual-NC deck occupancy switches, one per corner", 4, nc=2),
+                _deck_switches("d02"),
                 _part("PAW1", "Set: one latching E-stop button and two apron switches, front and rear, each dual-NC", nc=2),
             ],
             loads=[
@@ -271,8 +288,8 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         ),
         "assembly_sequence": [
             "1. Bolt the CNC 6061-T6 lower side chassis plates onto the sloped 304 stainless sump pan, leveling feet, front anti-pinch roller apron, and rear ASTM anti-tip brackets.",
-            "2. Install the under-deck stainless scraper bar, slide-out dual-compartment bagger/graywater drawer, and under-deck warm-rinse + air-knife manifold below the belt return path.",
-            "3. Fit front/rear 6204-2RS drum rollers, POM-C guide rails, soft-start 24 V belt drive with spring brake, and the 65 micro-perforated drainage slats.",
+            "2. Install the slide-out dual-compartment bagger/graywater drawer and the under-deck warm-rinse + air-knife manifold below the belt return path.",
+            "3. Build the belt as one piece on its two side plates: the rollers in their 6204-2RS bearings, crossbars, POM-C guide rails, soft-start 24 V belt drive with spring brake, hoods, stainless scraper bar and the 65 micro-perforated drainage slats. Lower it onto its four deck switches.",
             "4. Bolt on the rear carbon plenum baffle, 55 CFM impeller, 1.8 kg carbon cartridge, perimeter corner stanchions, and stepped 600 mm polycarbonate splash guards.",
         ],
         "serviceability_notes": "All scraping, rinsing, and air-knife drying stays strictly beneath the walking deck (0.00 kg overhead moving mass). Drawer slides out laterally for tool-free bag/graywater swap; side inspection hatches expose the rinse bar.",
@@ -282,7 +299,9 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             "fabricated_structural": [
                 {"name": "wall_mount_french_cleat_cabinet", "scad_part": "frame", "material": "aluminum_birch_composite", "qty": 1, "unit_mass_kg": 11.7, "moving": False, "description": "280 mm deep wall-stud French-cleat vertical cabinet with upper carbon scrubber bay"},
                 {"name": "fold_down_deck_side_rails_and_legs", "scad_part": "belt", "material": "aluminum_6061_t6", "qty": 1, "unit_mass_kg": 7.6, "moving": True, "description": "Hinged fold-down slat-deck side rails and flip-down front leveling legs"},
-                {"name": "rear_slotted_potty_grate_compact", "scad_part": "frame", "material": "stainless_304", "qty": 1, "unit_mass_kg": 2.6, "moving": False, "description": "Compact 200 mm stainless relief grate positioned cleanly ahead of cabinet face"},
+                {"name": "rear_slotted_potty_grate_compact", "scad_part": "frame", "material": "stainless_304", "qty": 1, "unit_mass_kg": 1.28, "moving": False, "description": "Compact 200 mm stainless relief grate positioned cleanly ahead of cabinet face"},
+                {"name": "potty_dock_tray", "scad_part": "frame", "material": "stainless_304", "qty": 1, "unit_mass_kg": 2.17, "moving": False, "description": "3 mm tray that carries the relief grate and the cowl on four deck switches, with 19 mm ribs under its sides and rear and six 12 mm ribs under the grate"},
+                {"name": "belt_side_plates", "scad_part": "belt", "material": "aluminum_6061_t6", "qty": 2, "unit_mass_kg": 0.73, "moving": True, "description": "6 mm plates that carry the rollers and hoods, so the whole belt rests on four deck switches inside the folding deck. A 20 x 3 mm strip along each covers the slot beside the belt"},
                 {"name": "upper_cabinet_carbon_housing", "scad_part": "frame", "material": "aluminum_5052", "qty": 1, "unit_mass_kg": 2.4, "moving": False, "description": "Recessed vertical carbon scrubber housing inside upper wall cabinet"},
                 {"name": "splash_pane_frames", "scad_part": "frame", "material": "stainless_304", "qty": 2, "unit_mass_kg": 1.11, "moving": False, "description": "Welded 30 x 15 x 1.5 mm tube frames. Each holds a fixed splash pane, a wing's hinge and a 32 x 26 mm M8 rubber buffer (140 N/mm, 910 N) where the folding deck stops"},
                 {"name": "wing_stops_and_edge_strips", "scad_part": "belt", "material": "stainless_304", "qty": 2, "unit_mass_kg": 0.31, "moving": True, "description": "On each deck rail: a 230 mm upright and a foot with a 60 N magnet that hold the wing's front edge, and a soft strip that closes the gap under it"},
@@ -291,7 +310,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
                 {"name": "compact_rotary_odor_drum", "scad_part": "potty_gate", "material": "petg_cf", "qty": 1, "unit_mass_kg": 2.0, "moving": True, "description": "Compact 28 mm radius silicone-gasketed rotary waste trapdoor drum"},
                 {"name": "slide_out_gasketed_potty_drawer", "scad_part": "waste_drawer", "material": "hdpe_food_grade", "qty": 1, "unit_mass_kg": 2.5, "moving": True, "description": "Compact slide-out liner-sealed waste drawer and urine cartridge"},
                 {"name": "cabinet_40cfm_radial_impeller", "scad_part": "odor_fan", "material": "petg_cf", "qty": 1, "unit_mass_kg": 0.5, "moving": True, "description": "Flush-mounted 40 CFM carbon scrubber impeller rotor"},
-                {"name": "pom_deck_edge_guides", "scad_part": "belt", "material": "pom_c_acetal", "qty": 2, "unit_mass_kg": 0.9, "moving": False, "description": "Compact POM-C slat end tracks preventing paw pinch"},
+                {"name": "pom_deck_edge_guides", "scad_part": "belt", "material": "pom_c_acetal", "qty": 2, "unit_mass_kg": 0.46, "moving": False, "description": "8 mm POM-C slat end tracks on the belt side plates, preventing paw pinch"},
             ],
             "cots_hardware_and_drive": [
                 {"name": "twin_pull_type_lift_springs_and_hinge", "ids": ["STRUT1"], "scad_part": "frame", "material": "steel_nitride", "qty": 2, "unit_mass_kg": 1.1, "moving": True, "description": "Pull-type gas springs above the deck, oil-damped, with their brackets and half of the hinge: 300 N pulled in, 200 mm stroke, 324 mm between pins when closed, Ø19 mm body"},
@@ -302,7 +321,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             "soft_contact_and_consumables": [
                 _slats("d03", "compact_elastomer_walking_slats", "tpe_over_birch_slats", "Beveled walking slats (480 mm inner width, small/medium dogs <= 26 kg)"),
                 {"name": "swing_in_500mm_splash_wings", "scad_part": "safety_guard", "material": "polycarbonate_6mm", "qty": 2, "unit_mass_kg": 2.61, "moving": True, "description": "500 mm side splash panels, one sheet each, cut into a fixed 221 mm pane and a 516 mm wing that swings in behind the folding deck"},
-                {"name": "hinge_groove_flap", "scad_part": "frame", "material": "rubber_stainless", "qty": 1, "unit_mass_kg": 0.28, "moving": True, "description": "Level cover over the 40 mm groove where the deck hinges: 2 mm rubber with a 1 mm stainless strip under it, screwed to the fixed cowl. It bends up as the deck folds"},
+                {"name": "hinge_groove_flap", "scad_part": "frame", "material": "rubber_stainless", "qty": 1, "unit_mass_kg": 0.28, "moving": True, "description": "Level cover over the 40 mm groove where the deck hinges: 2 mm rubber with a 1 mm stainless strip under it, screwed to the dock's cowl. It bends up as the deck folds"},
                 {"name": "wing_hinges_and_edge_tubes", "scad_part": "safety_guard", "material": "stainless_304", "qty": 2, "unit_mass_kg": 0.65, "moving": True, "description": "For each wing: a 450 mm stainless piano hinge (40 mm wide open, 1.5 mm leaves, 4 mm pin), an aluminum backing strip, and 20 x 10 x 1.5 mm aluminum tubes along its bottom and front edges"},
                 {"name": "wall_tower_carbon_cartridge", "scad_part": "odor_fan", "material": "pelletized_carbon_hepa", "qty": 1, "unit_mass_kg": 1.4, "moving": False, "description": "1.4 kg vertical activated-carbon + pre-filter tower cartridge"},
                 {"name": "sealed_urine_cartridge_and_liners", "scad_part": "waste_drawer", "material": "hdpe_ldpe", "qty": 1, "unit_mass_kg": 0.9, "moving": False, "description": "Quick-swap sealed urine cartridge and gasketed waste drawer liners"},
@@ -322,7 +341,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             psu_a=8.0, fuse_a=[5.0, 10.0, 3.0, 0.5, 1.0, 5.0, 8.0], terminals=[2, 22, 16, 5],
             estop_a=10.0, safety_a=[1.9, 6.3],
             switches=[
-                _part("OCC1", "Dual-NC deck occupancy switches, one per corner", 4, nc=2),
+                _deck_switches("d03"),
                 _part("PAW1", "Set: one latching E-stop button and one covered apron reed switch, each dual-NC", nc=2),
                 _part("STOW1", "Positive-opening fold switch at the deck hinge", nc=3),
             ],
@@ -335,8 +354,8 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         "assembly_sequence": [
             "1. Anchor top and bottom French-cleat rails into verified wall studs and hang the 280 mm wall cabinet.",
             "2. Install the upper carbon filter housing, 40 CFM blower, 24 V STO controller, and 1.4 kg vertical carbon cartridge.",
-            "3. Pin the hinged fold-down slat-deck frame, twin pull-type lift springs, mechanical floor latch, and compact slat-mill rollers.",
-            "4. Seat the forward relief grate, rotary trapdoor drum, mist-rinse bar and slide-out potty drawer, then fit the splash-pane frames and hang the swing-in 500 mm splash wings.",
+            "3. Pin the hinged fold-down deck frame, twin pull-type lift springs and mechanical floor latch. Build the belt as one piece on its two side plates, set it on the four deck switches inside the frame and fit the clips that keep it there.",
+            "4. Seat the relief grate in its tray on four deck switches, then the rotary trapdoor drum, mist-rinse bar and slide-out potty drawer, then fit the splash-pane frames and hang the swing-in 500 mm splash wings.",
         ],
         "serviceability_notes": "Folds to 757 mm from the wall, once both splash wings are swung in; stow-interlock NC switch cuts wash/gate power whenever deck is lifted. Strictly sized for small/medium dogs <= 26 kg.",
     },
@@ -346,13 +365,16 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
                 {"name": "acoustic_walkthrough_pod_shell", "scad_part": "frame", "material": "aluminum_5052", "qty": 1, "unit_mass_kg": 39.37, "moving": False, "description": "Semi-enclosed acoustic walk-through booth shell with 940 mm clear headroom and open +X entry portal: two 6 mm side frames (32.25 kg) with a 3 mm aluminum-composite roof and rear wall"},
                 {"name": "heavy_gravity_base_and_basin", "scad_part": "frame", "material": "aluminum_6061_t6", "qty": 1, "unit_mass_kg": 17.5, "moving": False, "description": "Weighted base plinth with sloped washdown basin and lockable transport casters"},
                 {"name": "roof_hepa_carbon_turret_housing", "scad_part": "frame", "material": "aluminum_5052", "qty": 1, "unit_mass_kg": 5.4, "moving": False, "description": "Top-mounted stationary dual-stage HEPA + 2.5 kg activated-carbon turret enclosure"},
-                {"name": "booth_slotted_relief_grate", "scad_part": "frame", "material": "stainless_304", "qty": 1, "unit_mass_kg": 4.2, "moving": False, "description": "Self-rinsing 304 stainless rear relief grate"},
+                {"name": "booth_slotted_relief_grate", "scad_part": "frame", "material": "stainless_304", "qty": 1, "unit_mass_kg": 2.62, "moving": False, "description": "Self-rinsing 304 stainless rear relief grate"},
+                {"name": "potty_dock_tray", "scad_part": "frame", "material": "stainless_304", "qty": 1, "unit_mass_kg": 4.61, "moving": False, "description": "3 mm tray that carries the relief grate on four deck switches and fills the plinth from the rear wall to the belt, with 19 mm ribs under its sides and rear and seven more under the grate"},
+                {"name": "belt_side_plates", "scad_part": "belt", "material": "aluminum_6061_t6", "qty": 2, "unit_mass_kg": 0.94, "moving": False, "description": "6 mm plates that carry the rollers, tie-bars and hoods, so the whole belt rests on four deck switches"},
+                {"name": "doorway_trench_cover", "scad_part": "frame", "material": "aluminum_5052", "qty": 1, "unit_mass_kg": 0.23, "moving": False, "description": "3 mm sheet that slopes from the front hood to the doorway sill, over a trench 47 mm wide"},
             ],
             "printable_petg_pom": [
                 {"name": "booth_rotary_odor_drum", "scad_part": "potty_gate", "material": "petg_cf", "qty": 1, "unit_mass_kg": 2.9, "moving": True, "description": "Silicone-gasketed rotary waste seal drum below booth grate"},
                 {"name": "booth_sealed_waste_drawer", "scad_part": "waste_drawer", "material": "hdpe_food_grade", "qty": 1, "unit_mass_kg": 3.6, "moving": True, "description": "Slide-out sealed waste cassette and graywater tank drawer"},
                 {"name": "rooftop_80cfm_impeller_and_louver", "ids": ["LOUV1"], "scad_part": "odor_fan", "material": "petg_cf", "qty": 1, "unit_mass_kg": 1.15, "moving": True, "description": "Overhead 80 CFM radial impeller and fail-open exhaust louver (1.15 kg overhead moving mass -> Tier B flag)"},
-                {"name": "booth_belt_edge_shrouds", "scad_part": "belt", "material": "pom_c_acetal", "qty": 2, "unit_mass_kg": 1.5, "moving": False, "description": "Anti-pinch POM-C belt side tracks"},
+                {"name": "booth_belt_edge_shrouds", "scad_part": "belt", "material": "pom_c_acetal", "qty": 2, "unit_mass_kg": 0.66, "moving": False, "description": "8 mm anti-pinch POM-C tracks on the belt side plates"},
             ],
             "cots_hardware_and_drive": [
                 {"name": "booth_slat_mill_drum_rollers", "scad_part": "belt", "material": "aluminum_6061_t6", "qty": 2, "unit_mass_kg": 3.4, "moving": True, "description": "Front/rear dog-paced drum rollers with quiet bearing blocks"},
@@ -379,7 +401,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             psu_a=12.0, fuse_a=[6.0, 15.0, 4.0, 0.5, 1.0, 5.0, 10.0], terminals=[2, 20, 14, 5],
             estop_a=12.5, safety_a=[2.3, 9.4],
             switches=[
-                _part("OCC1", "Set: four dual-NC deck occupancy switches, one per corner, and one portal light beam with two safety outputs", nc=2),
+                _deck_switches("d04", "and one portal light beam with two safety outputs"),
                 _part("PORT1", "Latching E-stop button beside the open portal", nc=2),
             ],
             loads=[
@@ -390,11 +412,11 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         ),
         "assembly_sequence": [
             "1. Level weighted base plinth on 4 lockable casters and mount the sloped washdown basin, rotary trapdoor, waste drawer, and wash bar.",
-            "2. Install slat-mill rollers, POM-C anti-pinch side tracks, and 43 continuous-loop quiet elastomer slats flush with the rear relief grate.",
+            "2. Build the belt as one piece on its two side plates: the rollers, tie-bars, POM-C anti-pinch tracks, hoods and 43 continuous-loop quiet elastomer slats. Lower it, and the relief grate in its tray, onto four deck switches each.",
             "3. Bolt the semi-enclosed acoustic arch shell over the base, sealing panoramic side windows and 760 mm interior splash liners.",
             "4. Seat the rooftop HEPA + 2.5 kg carbon turret housing, 80 CFM impeller, fail-open exhaust louver, and isolated 24 V STO controller.",
         ],
-        "serviceability_notes": "Retains Tier B Conditional Home status honestly due to 116.3 kg total mass (> 80 kg) and 1.15 kg overhead impeller/louver mass (> 0.75 kg). Top filter turret lifts open without tools.",
+        "serviceability_notes": "Retains Tier B Conditional Home status honestly due to 119.8 kg total mass (> 80 kg) and 1.15 kg overhead impeller/louver mass (> 0.75 kg). Top filter turret lifts open without tools.",
     },
     "d05": {
         "parts": {

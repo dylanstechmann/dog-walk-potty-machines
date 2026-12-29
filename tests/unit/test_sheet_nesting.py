@@ -65,7 +65,7 @@ class TestSheetNesting(unittest.TestCase):
         d01 = nested["d01"]
         self.assertEqual(d01["schema"], SHEET_NESTING_SCHEMA)
         self.assertEqual(d01["hardware_status"], "unmeasured")
-        self.assertEqual(d01["total_part_instances"], 49)  # 2+1+1+1+42+2 (full continuous 42-slat track loop)
+        self.assertEqual(d01["total_part_instances"], 52)  # 2+2+1+1+1+1+42+2 (full continuous 42-slat track loop)
         self.assertEqual(d01["total_sheet_count"], 6)
         birch_sheet = next(s for s in d01["sheets"] if s["material"] == "baltic_birch_12mm_sealed")
         self.assertEqual(birch_sheet["sheet_width_mm"], 1525.0)
@@ -78,7 +78,7 @@ class TestSheetNesting(unittest.TestCase):
         d02 = nested["d02"]
         self.assertEqual(d02["schema"], SHEET_NESTING_SCHEMA)
         self.assertEqual(d02["hardware_status"], "unmeasured")
-        self.assertEqual(d02["total_part_instances"], 72)  # 2+1+65+1+1+2
+        self.assertEqual(d02["total_part_instances"], 74)  # 2+2+1+65+1+1+2
         self.assertGreaterEqual(d02["total_sheet_count"], 6)
 
         # Wave 7A Minor #10: rounded shelf cursor preserves exact >= 6.35 mm gap on the slat sheet
@@ -94,13 +94,13 @@ class TestSheetNesting(unittest.TestCase):
         d03 = nested["d03"]
         self.assertEqual(d03["schema"], SHEET_NESTING_SCHEMA)
         self.assertEqual(d03["hardware_status"], "unmeasured")
-        self.assertEqual(d03["total_part_instances"], 10)  # 2+2+2+1+1+2
+        self.assertEqual(d03["total_part_instances"], 13)  # 2+2+2+2+1+1+1+2
         self.assertGreaterEqual(d03["total_sheet_count"], 5)
 
         d04 = nested["d04"]
         self.assertEqual(d04["schema"], SHEET_NESTING_SCHEMA)
         self.assertEqual(d04["hardware_status"], "unmeasured")
-        self.assertEqual(d04["total_part_instances"], 51)  # 2+2+1+1+43+2 (full continuous 43-slat loop)
+        self.assertEqual(d04["total_part_instances"], 54)  # 2+2+1+2+1+1+43+2 (full continuous 43-slat loop)
         self.assertEqual(d04["total_sheet_count"], 7)
         d04_birch = next(s for s in d04["sheets"] if s["material"] == "baltic_birch_12mm_sealed")
         self.assertEqual(d04_birch["sheet_width_mm"], 1525.0)

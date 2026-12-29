@@ -15,6 +15,11 @@ DECK_Z = 220;
 INNER_W = 580;
 
 module d04_frame() {
+    d04_fixed_frame();
+    d04_sprung_frame();
+}
+
+module d04_fixed_frame() {
     for (sx = [-1, 1], sy = [-1, 1]) {
         foot_pad([sx * (L / 2 - 80), sy * (W / 2 - 55)], 30, 28);
     }
@@ -55,36 +60,62 @@ module d04_frame() {
             cylinder(h = 60, r = 110, center = true);
     }
 
-    // Stationary rear slotted relief grate (Wave 19: 1:1 with d04_booth_relief_grate.dxf: 6x 24x502x3 mm, 42 mm pitch)
-    // and stationary roof carbon filter turret housing
+    // Four switches under the potty dock and four under the belt's side shrouds, all on ledges on the plinth's inner walls
+    for (sy = [-1, 1]) {
+        for (px = [-668, -322])
+            deck_switch(px, sy * 293, DECK_Z - 6, wall = 310);
+        for (px = [-125, 545])
+            deck_switch(px, sy * 298, 146, wall = 310);
+    }
+    // Stationary roof carbon filter turret housing
+    translate([-410, 0, 1220])
+        rotate([0, 90, 0])
+            carbon_plenum_housing(box_x = 100, box_y = 400, box_z = 340, port_r = 112);
+}
+
+// Everything a dog stands on besides the slats. The potty dock is one piece. The hoods and glide rails are bolted to the
+// belt's side shrouds, so they move with the belt as the other. Nothing but the switches holds either piece up.
+module d04_sprung_frame() {
+    // Rear slotted relief grate (Wave 19: 1:1 with d04_booth_relief_grate.dxf: 6x 24x502x3 mm, 42 mm pitch) in its tray.
+    // The tray fills the plinth from the rear wall to the belt, 4 mm from each side, and leaves 12 mm open for the spray.
     translate([-430, 0, 0])
         potty_relief_grate(
             len_x = 320, wid_y = INNER_W - 14, z_center = DECK_Z - 1.5,
             slot_count = 6, slot_w = 24, slot_span = 502, slot_pitch = 42, thick = 3
         );
-    translate([-410, 0, 1220])
-        rotate([0, 90, 0])
-            carbon_plenum_housing(box_x = 100, box_y = 400, box_z = 340, port_r = 112);
+    dock_tray(x = [-688, -239], half_y = 306, top = DECK_Z - 3, window = [-576, -284], window_y = 259,
+              spray = [-270, -258], spray_y = 259, rib_y = 280, bars = 7, bar_h = 21, low = -301);
+    // Exit lip between the spray and the rear hood
+    translate([-248.5, 0, DECK_Z - 6])
+        cube([19, 580, 12], center = true);
     // Wave 19: Above-slat anti-pinch roller apron hoods clearing the full moving rigid-slat corner envelope
     // (R_outer = 41.0 mm, R_corner = 45.29 mm) by >= +1.71 mm with <= 6.0 mm vertical entry clearance above slats
-    // Rear roller apron hood (roller center X=-186, Z=179; R_corner X=-231.29, Z=224.29; wash_bar X_max=-237)
+    // Rear roller apron hood (roller center X=-186, Z=179; R_corner X=-231.29, Z=224.29; wash_bar X_max=-238)
     translate([-234.5, 0, 189.5])
-        cube([3, 624, 79], center = true);
+        cube([3, 612, 79], center = true);
     translate([-201.125, 0, 227.5])
-        cube([69.75, 624, 3], center = true);
+        cube([69.75, 612, 3], center = true);
     // Front roller apron hood (roller center X=606, Z=179; R_corner X=651.29; front slat X=586.25, Z_top=231.85)
     translate([660.75, 0, 195.0])
-        cube([14.5, 624, 90], center = true);
+        cube([14.5, 612, 90], center = true);
     translate([627.125, 0, 238.5])
-        cube([81.75, 624, 3], center = true);
+        cube([81.75, 612, 3], center = true);
+    // Its cover slopes down to the doorway sill (X = 715), over a trench 47 mm wide
+    rotate([90, 0, 0])
+        linear_extrude(height = 612, center = true)
+            polygon([[660, 237], [667, 237], [711.5, 218.5], [711.5, 221.5], [668, 240], [660, 240]]);
+    // Ends of the belt's 6 mm side plates (d04_belt_side_plate.dxf, |Y| = 301..307), bolted to the hoods. Along the
+    // shrouds the plates are their outer 6 mm, and carry the rollers.
+    for (px = [-222, 642], sy = [-1, 1])
+        translate([px, sy * 304, 190])
+            cube([28, 6, 40], center = true);
 
     // Rev C: twin curved under-slat POM-C glide rails (Y = +/-96.65 mm, 193.3 mm clear span)
-    // supported by two transverse 6061-T6 tie-bars (|Y| <= 290 mm, clearing d04_belt shrouds at |Y|=293..307
-    // and return slats at Z <= 143.6 mm) plus front riser pedestals bridging the curved nose rise.
-    for (px = [-125, 545]) {
+    // supported by two transverse 6061-T6 tie-bars, bolted to the inner faces of the d04_belt shrouds (|Y| = 293 mm)
+    // above the return slats (Z <= 143.6 mm), plus front riser pedestals bridging the curved nose rise.
+    for (px = [-125, 545])
         translate([px, 0, 184])
-            cube([20, INNER_W, 16], center = true);
-    }
+            cube([20, 586, 16], center = true);
     for (sy = [-1, 1]) {
         translate([545, sy * 96.65, 195])
             cube([20, 20, 22], center = true);
@@ -120,9 +151,10 @@ module d04_waste_drawer() {
 }
 
 module d04_wash_bar() {
-    // Recessed 10 mm rearward (X = -303..-237) to clear rear moving-slat apron skirt (X = -236..-233) by +1.0 mm
+    // Recessed 10 mm rearward (X = -302..-238) to clear rear moving-slat apron skirt (X = -236..-233) by +2.0 mm. It lies 4 mm
+    // below the dock, which sinks 2.5 mm under a dog, and its end blocks (|Y| = 255..275) fit 2 mm inside the tray's side ribs.
     translate([-270, 0, 0])
-        wash_and_airknife_bar(wid_y = INNER_W - 22, z_center = 194);
+        wash_and_airknife_bar(wid_y = INNER_W - 70, z_center = 186, block_x = 64);
 }
 
 module d04_odor_fan() {
@@ -147,6 +179,10 @@ module d04_dog_proxy() {
 }
 
 if (part == "frame") d04_frame();
+else if (part == "sprung") { d04_sprung_frame(); d04_belt(); }
+else if (part == "fixed") {
+    d04_fixed_frame(); d04_potty_gate(); d04_waste_drawer(); d04_wash_bar(); d04_safety_guard();
+}
 else if (part == "belt") d04_belt();
 else if (part == "potty_gate") d04_potty_gate();
 else if (part == "waste_drawer") d04_waste_drawer();

@@ -14,6 +14,11 @@ DECK_Z = 260;
 INNER_W = 560;
 
 module d02_frame() {
+    d02_fixed_frame();
+    d02_sprung_frame();
+}
+
+module d02_fixed_frame() {
     for (sx = [-1, 1], sy = [-1, 1]) {
         foot_pad([sx * (L / 2 - 65), sy * (W / 2 - 42)], 28, 24);
     }
@@ -24,19 +29,12 @@ module d02_frame() {
     // Rev C: bottom sump pan Z = 24..34 mm (matches 10 mm DXF sill, leaving +2.0 mm clearance below Z = 36..116 drawer)
     translate([30, 0, 29])
         cube([L - 120, W - 72, 10], center = true);
-    // Wave 19: Above-slat anti-pinch roller apron hoods clearing the full moving rigid-slat corner envelope
-    // (Ø72 mm rollers r=36, R_outer=43.0 mm, R_corner=hypot(43.0, 17.5)=46.42 mm) by +2.08 mm while leaving
-    // a 5.50 mm vertical entry clearance above DECK_Z = 260 (blocking the Ø12 mm probe rod with zero belt jamming)
-    // Front apron (front roller center X=624, Z=217; R_corner X=670.42, Z=263.42; wall X=672.5..690.0)
-    translate([681.25, 0, 152.5])
-        cube([17.5, W - 16, 233], center = true);
-    translate([652.25, 0, 267.25])
-        cube([75.5, 628, 3.5], center = true);
-    // Rear apron (rear roller center X=-494, Z=217; R_corner X=-540.42, Z=263.42; skirt X=-546.0..-542.5)
-    translate([-544.25, 0, 225.0])
-        cube([3.5, 628, 88], center = true);
-    translate([-515.25, 0, 267.25])
-        cube([61.5, 628, 3.5], center = true);
+    // Front wall (X = 672.5..690). It ends 3.5 mm below the front hood, which sinks 2.5 mm under a dog.
+    translate([681.25, 0, 149])
+        cube([17.5, W - 16, 226], center = true);
+    // Four switches under the belt's side rails
+    for (px = [-420, 550], sy = [-1, 1])
+        deck_switch(px, sy * 293, 184, wall = 312);
     // Rear bulkhead with unobstructed 382 x 262 mm carbon-plenum window + stationary negative-pressure carbon plenum
     // (X = -680..-548 -> +2.0 mm clear of rear apron skirt & rear splash guard; -X port face stays at X = -680)
     difference() {
@@ -62,15 +60,44 @@ module d02_frame() {
     }
     translate([-645, 0, 906])
         cube([28, W - 20, 28], center = true);
+}
+
+// Everything a dog stands on besides the slats. It is all bolted to the belt's side plates, so the whole deck moves as one
+// piece, and nothing but the four switches holds it up. The belt motor and the scraper hang from it too: a scraper on the
+// chassis would press up against the belt and carry part of the dog.
+module d02_sprung_frame() {
+    // Wave 19: Above-slat anti-pinch roller apron hoods clearing the full moving rigid-slat corner envelope
+    // (Ø72 mm rollers r=36, R_outer=43.0 mm, R_corner=hypot(43.0, 17.5)=46.42 mm) by +2.08 mm while leaving
+    // a 5.50 mm vertical entry clearance above DECK_Z = 260 (blocking the Ø12 mm probe rod with zero belt jamming)
+    // Front apron (front roller center X=624, Z=217; R_corner X=670.42, Z=263.42; wall X=672.5..690.0)
+    translate([652.25, 0, 267.25])
+        cube([75.5, 616, 3.5], center = true);
+    // Rear apron (rear roller center X=-494, Z=217; R_corner X=-540.42, Z=263.42; skirt X=-546.0..-542.5)
+    translate([-544.25, 0, 225.0])
+        cube([3.5, 616, 88], center = true);
+    translate([-515.25, 0, 267.25])
+        cube([61.5, 616, 3.5], center = true);
+    // The belt's 6 mm side plates (d02_belt_side_plate.dxf, |Y| = 292..298) carry the rollers. Along the side rails they are
+    // the outer 6 mm. Here are their ends, a tab up to each hood and one down to the scraper's shaft.
+    for (sy = [-1, 1]) {
+        for (px = [-521, 651])
+            translate([px, sy * 295, 218])
+                cube([10, 6, 68], center = true);
+        for (px = [-506, 636])
+            translate([px, sy * 295, 259])
+                cube([40, 6, 15], center = true);
+        translate([-340, sy * 295, 153.5])
+            cube([50, 6, 63], center = true);
+    }
     // Rev B: twin longitudinal 304 SS / UHMW under-belt glide rails (186.7 mm clear span)
     for (sy = [-1, 1]) {
         translate([65, sy * 93.35, 235.5])
             cube([990, 20, 19], center = true);
     }
     for (px = [-420, 550]) {
-        // Rev C: tie rail crossbars cleanly across INNER_W (Y = +/-280 mm), clearing d02_belt side rails (|Y| = 282..298 mm)
+        // Rev C: tie rail crossbars, bolted to the inner faces of the d02_belt side rails (|Y| = 282 mm)
         translate([px, 0, 234])
-            cube([18, INNER_W, 16], center = true);
+            cube([18, 564, 16], center = true);
     }
     // Rev B: under-deck stainless suction baffle masking forward walking slats (X > -120 mm)
     translate([217.5, 0, 224])
@@ -89,7 +116,7 @@ module d02_potty_gate() {
         rotate([0, 18, 0])
             cube([120, INNER_W - 24, 12], center = true);
         rotate([90, 0, 0])
-            cylinder(h = INNER_W + 20, r = 12, center = true);
+            cylinder(h = INNER_W + 24, r = 12, center = true);
     }
 }
 
@@ -119,9 +146,10 @@ module d02_safety_guard() {
         translate([375, sy * (W / 2 - 22), DECK_Z])
             splash_shield_panel(len_x = 430, wall_h = 260, thick = 10);
     }
-    // Rear splash guard seated cleanly atop rear apron hood (Z = 269..860) at X = -546..-536 (+2.0 mm ahead of plenum X = -680..-548)
-    translate([-541, 0, 564.5])
-        cube([10, W - 44, 591], center = true);
+    // Rear splash guard between the side panels, 3 mm above the rear apron hood (Z = 272..860) at X = -546..-536
+    // (+2.0 mm ahead of plenum X = -680..-548). The hood rises 2.9 mm when a dog pushes the opposite corner right down.
+    translate([-541, 0, 566])
+        cube([10, W - 44, 588], center = true);
 }
 
 module d02_dog_proxy() {
@@ -130,6 +158,10 @@ module d02_dog_proxy() {
 }
 
 if (part == "frame") d02_frame();
+else if (part == "sprung") { d02_sprung_frame(); d02_belt(); d02_potty_gate(); }
+else if (part == "fixed") {
+    d02_fixed_frame(); d02_waste_drawer(); d02_wash_bar(); d02_safety_guard();
+}
 else if (part == "belt") d02_belt();
 else if (part == "potty_gate") d02_potty_gate();
 else if (part == "waste_drawer") d02_waste_drawer();

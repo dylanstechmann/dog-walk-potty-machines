@@ -9,6 +9,7 @@ from pathlib import Path
 
 from dog_machines.bench_pack import (
     BENCH_PACK_MACHINES,
+    GRATES,
     StackContributor,
     build_bench_pack,
     compute_tolerance_stackup,
@@ -113,7 +114,8 @@ class TestBenchPack(unittest.TestCase):
                 (part_label(p["ids"]), p["item"], describe_rating(p["rating"]), str(p["qty_est"]), str(p["counted_in"] is not None).lower())
                 for p in boms[mid]["electrical_parts"]
             ])
-            self.assertEqual(len(plate_rows), 6)
+            cut = loads_strict_json(REPO_ROOT / "machines" / mid / "dxf-pack.json")["plates"]
+            self.assertEqual([(r["item_id"], r["qty"]) for r in plate_rows], [(plate["plate_id"], str(plate["qty"])) for plate in cut])
             self.assertGreaterEqual(len(fastener_rows), 4)
 
         # D02 active STO + negative-pressure carbon breakthrough checks
@@ -283,6 +285,21 @@ class TestBenchPack(unittest.TestCase):
             mutate(bad)
             with self.assertRaises(SchemaValidationError):
                 validate_bench_pack(bad, "d02", profiles["d02"], boms["d02"], safety["d02"], dxfs["d02"])
+
+    def test_a_grate_or_rib_that_a_paw_could_bend_is_rejected(self) -> None:
+        profiles, boms = validate_all_profiles(REPO_ROOT), validate_all_sub_boms(REPO_ROOT)
+        safety, dxfs = validate_all_safety_wiring(REPO_ROOT), validate_all_dxf_packs(REPO_ROOT)
+        for mid in GRATES:
+            base = build_bench_pack(mid, profiles[mid], boms[mid], safety[mid], dxfs[mid])
+            bare, bars, rib = base["structural_analysis"]["grate_bending_screening"]
+            self.assertEqual((bare["verdict"], bars["verdict"], rib["verdict"]), ("REJECTED", "RECOMMENDED", "RECOMMENDED"))
+            self.assertLess(bare["analytical_sf"], 0.25)
+            for row in (1, 2):
+                for change in ({"analytical_sf": 1.19}, {"verdict": "REJECTED"}):
+                    bad = copy.deepcopy(base)
+                    bad["structural_analysis"]["grate_bending_screening"][row].update(change)
+                    with self.subTest(machine=mid, row=row, change=change), self.assertRaisesRegex(SchemaValidationError, "a paw may bend"):
+                        validate_bench_pack(bad, mid, profiles[mid], boms[mid], safety[mid], dxfs[mid])
 
 
 if __name__ == "__main__":

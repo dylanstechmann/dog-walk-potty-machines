@@ -16,8 +16,8 @@
   "hardware_status": "unmeasured",
   "bench_measurements": [],
   "total_sheet_count": 8,
-  "total_part_instances": 72,
-  "overall_bbox_utilization_pct": 33.54,
+  "total_part_instances": 74,
+  "overall_bbox_utilization_pct": 36.22,
   "sheets": [
     {
       "sheet_id": "NEST-D02-G01-S01",
@@ -29,8 +29,8 @@
       "sheet_height_mm": 1220.0,
       "edge_margin_mm": 12.0,
       "kerf_mm": 2.0,
-      "part_count": 2,
-      "bbox_utilization_pct": 21.04,
+      "part_count": 4,
+      "bbox_utilization_pct": 32.44,
       "placements": [
         {
           "plate_id": "d02_side_chassis_plate",
@@ -50,6 +50,26 @@
           "y_mm": 246.0,
           "placed_width_mm": 1350.0,
           "placed_height_mm": 232.0,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d02_belt_side_plate",
+          "instance_num": 1,
+          "dxf_path": "fabrication/d02/d02_belt_side_plate.dxf",
+          "x_mm": 12.0,
+          "y_mm": 480.0,
+          "placed_width_mm": 1182.0,
+          "placed_height_mm": 143.5,
+          "rotated_90": false
+        },
+        {
+          "plate_id": "d02_belt_side_plate",
+          "instance_num": 2,
+          "dxf_path": "fabrication/d02/d02_belt_side_plate.dxf",
+          "x_mm": 1196.0,
+          "y_mm": 480.0,
+          "placed_width_mm": 1182.0,
+          "placed_height_mm": 143.5,
           "rotated_90": false
         }
       ]

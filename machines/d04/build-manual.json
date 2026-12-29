@@ -28,6 +28,8 @@
     "ctp_template": "bench_logs/d04_ctp_template.json",
     "dxf_plate_ids": [
       "d04_base_plinth_side_plate",
+      "d04_belt_side_plate",
+      "d04_dock_tray",
       "d04_acoustic_arch_side_frame",
       "d04_booth_relief_grate",
       "d04_rooftop_turret_baffle",
@@ -40,7 +42,7 @@
       "d04_hepa_carbon_filter_latch",
       "d04_open_portal_breakbeam_hood"
     ],
-    "cad_part_count": 62,
+    "cad_part_count": 66,
     "safety_net_count": 17
   },
   "electrical_wire_count": 41,
@@ -521,7 +523,7 @@
       "fuse_rating_a": 1.0,
       "insulation_color": "Red (STO Ch1)",
       "termination": "Bootlace ferrule + IP67 M8",
-      "routing_note": "Dual-channel STO Ch1 pulse out to booth load cells + open-portal breakbeam"
+      "routing_note": "Dual-channel STO Ch1 pulse out to the deck switches + open-portal breakbeam"
     },
     {
       "wire_id": "W-D04-10",
@@ -1107,7 +1109,7 @@
       "net_id": "NET-D04-PASS",
       "from_component": "LOUV1",
       "to_component": "LOUV1",
-      "mechanism": "Weighted base plinth under the 116 kg booth, with 4x 100 kg lockable polyurethane swivel transport casters & washable acoustic arch shell",
+      "mechanism": "Weighted base plinth under the 120 kg booth, with 4x 100 kg lockable polyurethane swivel transport casters & washable acoustic arch shell",
       "preload_or_clearance": "10.0 mm nominal residential 760 mm doorway margin (W=750 mm, honest Tier B tight pass); 72.0 kg CTP-06 static proof load",
       "tolerance_ref": "TS-D04-06",
       "fastener_ref": "FJ-D04-01",
@@ -1133,7 +1135,7 @@
       "gate_id": "PPG-D04-03",
       "title": "Dual-Channel OCC1 and PORT1 Open-on-Trip Check",
       "instrument": "Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, and for PORT1 at TB3:9-10 and TB3:11-12",
-      "check_procedure": "Confirm < 1.0 Ohm at each pair unloaded. Then place 5.0 kg ballast on the deck and obstruct the portal breakbeam (OCC1), and trigger the PORT1 E-stop, one at a time.",
+      "check_procedure": "Confirm < 1.0 Ohm at each pair with the deck empty. Then press each corner of the potty dock and the belt down on its own (OCC1, 8 corners), obstruct the portal breakbeam (OCC1 too), and trigger the PORT1 E-stop, one at a time.",
       "pass_criterion": "Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm)."
     },
     {
@@ -1162,7 +1164,7 @@
     {
       "stage_num": 1,
       "stage_id": "STG-D04-01",
-      "title": "Weighted Base Plinth, Lockable Casters & Rev C Under-Slat Glide Rails",
+      "title": "Weighted Base Plinth, Lockable Casters & Deck Switches",
       "dxf_plates": [
         "d04_base_plinth_side_plate"
       ],
@@ -1176,11 +1178,11 @@
           "location": "6 mm 6061-T6 base plinth side plates & 4x 100 kg lockable transport caster subframes"
         },
         {
-          "joint_id": "FJ-D04-02",
-          "fastener_callout": "M6x20 A4-70 stainless SHCS + threadlocker",
-          "qty": 8,
-          "recommended_torque_nm": 8.0,
-          "location": "Rev C under-slat POM-C glide-rail transverse tie-bars & front riser pedestals"
+          "joint_id": "FJ-D04-06",
+          "fastener_callout": "M5x16 ISO 7380 A4-70 stainless + serrated flanged locknuts",
+          "qty": 16,
+          "recommended_torque_nm": 4.5,
+          "location": "Angles under the deck switches, two bolts each (sized for 2.5x the heaviest dog on one corner. The angle itself bends at 2108 N)"
         }
       ],
       "tolerance_checks": [
@@ -1199,32 +1201,40 @@
         }
       ],
       "instructions": [
-        "Inspect both 6 mm 6061-T6 base plinth plates (d04_base_plinth_side_plate.dxf) for 792.0 mm-spaced \u00d835 mm H7 drum bores and 310x84 mm rear drawer bay.",
+        "Inspect both 6 mm 6061-T6 base plinth plates (d04_base_plinth_side_plate.dxf) for the \u00d835 mm H7 rotary-drum bore, the 310x84 mm rear drawer bay and four pairs of \u00d85.5 mm holes.",
         "Bolt plinth plates, sloped washdown basin, and 4x 100 kg lockable transport casters via FJ-D04-01 (16x M6x25 @ 8.5 N*m), confirming overall width <= 750 mm (TS-D04-06, honest Tier B tight pass).",
-        "Install Rev C transverse tie-bars (X=-125, +545, Z=184 mm), front riser pedestals, and twin curved POM-C glide rails (Y=+/-96.65 mm, 193.3 mm span) via FJ-D04-02 @ 8.0 N*m."
+        "Bolt 8 aluminum angles, 30 x 30 x 5 mm and 22 mm long, inside the plinth plates at those holes, ledge on top, with two M5 bolts each (FJ-D04-06 @ 4.5 N*m). Screw a deck switch (OCC1) on each: four for the potty dock and four for the belt."
       ]
     },
     {
       "stage_num": 2,
       "stage_id": "STG-D04-02",
-      "title": "6202-2RS \u00d868 mm Drum Rollers, Passive Mag Brake & 43 Walking Slats",
+      "title": "Belt on Its Own Side Plates: 6202-2RS \u00d868 mm Drum Rollers, Glide Rails, Passive Mag Brake & 43 Walking Slats",
       "dxf_plates": [
+        "d04_belt_side_plate",
         "d04_tpe_birch_slat_core"
       ],
       "printable_parts": [],
       "fastener_joints": [
         {
+          "joint_id": "FJ-D04-02",
+          "fastener_callout": "M6x20 A4-70 stainless SHCS + threadlocker",
+          "qty": 8,
+          "recommended_torque_nm": 8.0,
+          "location": "Rev C under-slat POM-C glide-rail transverse tie-bars & front riser pedestals"
+        },
+        {
           "joint_id": "FJ-D04-03",
           "fastener_callout": "M6x25 A4-70 stainless SHCS + nyloc nuts",
           "qty": 8,
           "recommended_torque_nm": 9.0,
-          "location": "6202-2RS slat-mill drum & rotary-gate bearing retainers on plinth plates"
+          "location": "6202-2RS slat-mill drum & rotary-gate bearing retainers on belt side plates and plinth plates"
         }
       ],
       "tolerance_checks": [
         {
           "stack_id": "TS-D04-02",
-          "title": "6202-2RS Bearing OD in 6 mm 6061-T6 Base Plinth Unilateral ISO 286 H7 Bore",
+          "title": "6202-2RS Bearing OD in 6 mm 6061-T6 Belt Side Plate Unilateral ISO 286 H7 Bore",
           "nominal_mm": 0.018,
           "wc_range_mm": [
             0.0,
@@ -1250,9 +1260,11 @@
         }
       ],
       "instructions": [
-        "Slip-fit 6202-2RS sealed bearings into the unilateral H7 \u00d835 mm plinth bores (0.000..+0.036 mm WC fit, TS-D04-02) and secure retainers via FJ-D04-03 @ 9.0 N*m.",
+        "Slip-fit 6202-2RS sealed bearings into the unilateral H7 \u00d835 mm bores of both belt side plates (d04_belt_side_plate.dxf, 792.0 mm apart; 0.000..+0.036 mm WC fit, TS-D04-02) and secure retainers via FJ-D04-03 @ 9.0 N*m.",
+        "Join the two plates with the transverse tie-bars (X=-125, +545, Z=184 mm). Fit the front riser pedestals, twin curved POM-C glide rails (Y=+/-96.65 mm, 193.3 mm span), 8 mm POM-C side tracks and both roller hoods. The front hood's cover slopes down over the trench at the doorway. The tie-bars, pedestals and rails use FJ-D04-02 @ 8.0 N*m.",
         "Mount front/rear \u00d868 mm passive aluminum drum rollers with quiet bearing blocks and passive magnetic drag brake caliper (0 W belt drive).",
-        "Assemble all 43 marine-sealed birch core slats (d04_tpe_birch_slat_core.dxf + TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D04-01; LK-D04-03)."
+        "Assemble all 43 marine-sealed birch core slats (d04_tpe_birch_slat_core.dxf + TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D04-01; LK-D04-03).",
+        "Lower the belt onto its four deck switches. Mark where their plungers touch, and drill a dimple 1.5 mm deep at each mark to stop it sliding. Press each corner down by 1 mm: nothing but the switches may touch the belt."
       ]
     },
     {
@@ -1260,6 +1272,7 @@
       "stage_id": "STG-D04-03",
       "title": "Rear Self-Rinsing Grate, Rotary Odor Drum, Wall/Grate Wash Bar & 80 mm Drawer",
       "dxf_plates": [
+        "d04_dock_tray",
         "d04_booth_relief_grate"
       ],
       "printable_parts": [],
@@ -1295,7 +1308,10 @@
       "instructions": [
         "Mount GATE_M 24 V rotary odor drum and dual torsion return springs at X=-430, Z=152 mm, adjusting the 6 mm EPDM perimeter seal to 2.20 mm compression (TS-D04-03; LK-D04-02).",
         "Seat the 80 mm sealed waste cassette + graywater tank drawer inside the 84 mm plinth bay (Z=34..114 inside Z=32..116, 4.0 mm nominal clearance, TS-D04-05).",
-        "Mount the wall/grate wash & warm-breeze bar with thermally bonded 40 C mechanical TFUSE1, then drop in the 6-slot 304 SS booth relief grate (d04_booth_relief_grate.dxf)."
+        "Mount the wall/grate wash & warm-breeze bar with thermally bonded 40 C mechanical TFUSE1.",
+        "Weld the 304 SS stiffeners under the tray (d04_dock_tray.dxf): 3 mm strips 19 mm deep along both sides and the rear, a 14 x 9 mm bar between its window and the spray slot, and 7 strips, 2 mm thick and 21 mm deep, across the window from front to back, 65 mm apart and level with the tray's top. The 7 strips hold up the grate's bars. The front 17 mm of each is only 10 mm deep, to clear the wash bar.",
+        "Lay the 6-slot 304 SS relief grate (d04_booth_relief_grate.dxf) on four dowels in the tray. Together they are the potty dock.",
+        "Lower the potty dock onto its four deck switches. Mark where their plungers touch, and drill a dimple 1.5 mm deep at each mark to stop it sliding. Press each corner down by 1 mm: nothing but the switches may touch the potty dock."
       ]
     },
     {
@@ -1377,6 +1393,8 @@
       "tolerance_checks": [],
       "instructions": [
         "Mount rear IP54 plinth enclosure above the splash drain line with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), IEC Class II 24 V 12 A (288 W) PSU, KEST1, KSAFE1 and KCMD1. Mount RST1 where the whole deck is in view.",
+        "Wire the eight deck switches in series with the light beam's two outputs: one contact of each switch and one output between TB3:1 and TB3:2, the others between TB3:4 and TB3:5.",
+        "Shim the deck switches until nothing rocks. With the deck clean and dry, stand 0.4 kg on each corner of the potty dock and 0.6 kg on each corner of the belt, one corner at a time. Turn that corner's spring until its switch just opens, after 1 mm of travel at most. It must close again when the weight comes off.",
         "Terminate all 41 UL 1015/2464 wires (W-D04-01..W-D04-41) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7-11 and 15-20) and TFUSE1 isolated across TB4:3/4.",
         "Verify zero jumper bridge between TB4:3 (pre-TFUSE1) and TB4:4 (post-TFUSE1 -> WASH_V)."
       ]
@@ -1392,6 +1410,7 @@
       "instructions": [
         "With AC cord unplugged, pass all 6 Pre-Power Safety Gates (PPG-D04-01 through PPG-D04-06) including manual LOUV1 spring fail-open release check.",
         "Energize via GFCI outlet only after qualified owner review; confirm 24.0 V on TB2:1, 0.0 V on TB4 until RST1 is pressed and let go, 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR portal breakbeam/PORT1 E-stop trips, and LOUV1 snaps to 85 deg open on AC plug pull.",
+        "Before every test, press each corner of the deck down on its own: KSAFE1 has to drop each time. Nothing else finds a deck switch that sticks closed.",
         "Review docs/D04_SHOP_CHECKLIST.md and record unmanned CTP-01..CTP-06 measurements using the upgraded 75.0 kg kit ballast cradle (+3.0 kg margin on the 72.0 kg D04 target; hardware_status=unmeasured)."
       ]
     }
@@ -1400,7 +1419,7 @@
     {
       "test_id": "CTP-01",
       "title": "Occupancy Interlock Zero-Motion Proof",
-      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
+      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the deck has been clear for >= 1000 ms; the loads that just open each deck switch add up to <= 4.5 kg",
       "verified_components": [
         "OCC1",
         "KSAFE1"
@@ -1427,13 +1446,34 @@
         },
         {
           "metric_id": "ballast_mass_kg",
-          "label": "4-paw dummy occupancy trip ballast applied to booth slat deck",
+          "label": "4-paw dummy occupancy trip ballast, once in the middle of the belt and once with half of it on the potty dock",
           "kind": "range",
           "unit": "kg",
           "limit": [
             5.0,
             6.0
           ]
+        },
+        {
+          "metric_id": "corner_trip_sum_kg",
+          "label": "Smallest weight that opens each deck switch from right above it, all 8 added up",
+          "kind": "max",
+          "unit": "kg",
+          "limit": 4.5
+        },
+        {
+          "metric_id": "corner_trip_travel_mm",
+          "label": "Furthest that a corner of the deck sinks before its switch opens",
+          "kind": "max",
+          "unit": "mm",
+          "limit": 1.0
+        },
+        {
+          "metric_id": "every_corner_both_channels",
+          "label": "Each of the 8 corners, pressed on its own, opens both STO channels and closes them again",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true
         },
         {
           "metric_id": "restart_dwell_ms",
@@ -1444,7 +1484,7 @@
         },
         {
           "metric_id": "rocking_ballast_rail_zero",
-          "label": "DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad, every MCU command off",
+          "label": "DOM-ACT rail stays at 0 V while the ballast is rocked on and off the deck, every MCU command off",
           "kind": "bool_true",
           "unit": "bool",
           "limit": true

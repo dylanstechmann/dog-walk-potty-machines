@@ -156,6 +156,8 @@ class TestFoldDeck(unittest.TestCase):
             f"about {fold_deck.push_down_n():.0f} N at most", f"({pullout} pullout SF)", f"should give about {fold_deck.landing()[0]:.1f} mm",
         ):
             self.assertIn(claim, manual)
+        bench = (REPO_ROOT / "docs" / "D03_BENCH_PROTOTYPE.md").read_text(encoding="utf-8")
+        self.assertIn("just before two rubber buffers stop it upright", bench)
         seconds, top = fold_deck.free_fold()
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
         for row in (

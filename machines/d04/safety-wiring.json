@@ -64,10 +64,10 @@
     },
     {
       "id": "OCC1",
-      "label": "Dual-NC Occupancy Pad",
+      "label": "Dual-NC Deck Switches",
       "domain": "DOM-STO",
       "safety_role": "hardware_cutoff",
-      "spec": "Dual-NC booth deck load-cells + open-portal optical breakbeam wired to KSAFE1",
+      "spec": "8x sprung dual-NC switches, one under each corner of the potty dock and belt, all in series in both STO channels. They hold up the whole deck, so a load above 4 kg always opens one, wherever it stands on the deck. A light beam across the open portal opens KSAFE1 too",
       "hardware_status": "unmeasured"
     },
     {
@@ -385,13 +385,25 @@
       "hardware_mitigation": "Software only. MCU1 starts a wash only after KSAFE1 has been open for 5 s with KEST1 closed. A reset opens KSAFE1 for about 1 s, and a broken wire reads as an open relay, which starts nothing. A dog on the deck still opens KSAFE1.",
       "residual_risk": "medium_software_only",
       "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D04-09",
+      "scenario": "A deck switch sticks closed, or hair, dirt or a stiff cable keeps a corner of the deck from sinking",
+      "affected_components": [
+        "OCC1",
+        "KSAFE1",
+        "MCU1"
+      ],
+      "hardware_mitigation": "Nothing detects this. A dog that opens no switch starts no wash, but one that is seen first and then stands over the fault for 11 s can be caught by one. Pressing each corner on its own before use finds it: KSAFE1 has to drop every time.",
+      "residual_risk": "medium_needs_manual_check",
+      "hardware_status": "unmeasured"
     }
   ],
   "ctp_traceability": [
     {
       "test_id": "CTP-01",
       "title": "Occupancy Interlock Zero-Motion Proof",
-      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
+      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the deck has been clear for >= 1000 ms; the loads that just open each deck switch add up to <= 4.5 kg",
       "verified_components": [
         "OCC1",
         "KSAFE1"

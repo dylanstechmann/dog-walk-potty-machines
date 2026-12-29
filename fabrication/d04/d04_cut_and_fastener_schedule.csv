@@ -1,5 +1,7 @@
 machine_id,record_type,item_id,description,material_or_spec,thickness_mm,qty,cad_modeled,source_or_torque_nm,hardware_status
-D04,cnc_dxf_plate,d04_base_plinth_side_plate,Rev C lower booth plinth side plate with 792 mm-spaced Ø35 mm H7 drum bores and 310x84 mm rear waste drawer bay,aluminum_6061_t6,6.0,2,true,fabrication/d04/d04_base_plinth_side_plate.dxf,unmeasured
+D04,cnc_dxf_plate,d04_base_plinth_side_plate,"Lower booth plinth side plate with the rotary drum's Ø35 mm H7 bore, 310x84 mm rear waste drawer bay and holes for the angles that carry the eight deck switches",aluminum_6061_t6,6.0,2,true,fabrication/d04/d04_base_plinth_side_plate.dxf,unmeasured
+D04,cnc_dxf_plate,d04_belt_side_plate,"Side plate of the sprung belt, with Ø35 mm H7 6202-2RS bores 792 mm apart for the rollers. It carries the tie-bars and both hoods and rests on two deck switches",aluminum_6061_t6,6.0,2,true,fabrication/d04/d04_belt_side_plate.dxf,unmeasured
+D04,cnc_dxf_plate,d04_dock_tray,Tray that carries the relief grate and fills the plinth from the rear wall to the belt. It rests on four deck switches,stainless_304,3.0,1,true,fabrication/d04/d04_dock_tray.dxf,unmeasured
 D04,cnc_dxf_plate,d04_acoustic_arch_side_frame,Semi-enclosed 5052-H32 acoustic booth arch side frame with 820x580 mm panoramic side viewing cutout,aluminum_5052,6.0,2,true,fabrication/d04/d04_acoustic_arch_side_frame.dxf,unmeasured
 D04,cnc_dxf_plate,d04_booth_relief_grate,6-slot 304 stainless self-rinsing booth relief grate (0.0721 m^2 open area for 0.524 m/s inward draw at 80 CFM),stainless_304,3.0,1,true,fabrication/d04/d04_booth_relief_grate.dxf,unmeasured
 D04,cnc_dxf_plate,d04_rooftop_turret_baffle,Rooftop dual-stage HEPA + 2.5 kg carbon turret bulkhead baffle with Ø224 mm 80 CFM radial impeller intake port,aluminum_5052,3.0,1,true,fabrication/d04/d04_rooftop_turret_baffle.dxf,unmeasured
@@ -17,7 +19,7 @@ D04,electrical_part,TB1-TB4,"DIN-rail terminals, plus a 0 V bridge bar for TB4",
 D04,electrical_part,KEST1,Dual-channel force-guided E-stop relay with a monitored manual start,"3 NO contacts; at least 12.5 A on 13-14 at 24 V DC; status output for 0.01 A, on while the contacts are closed",,1,false,sub-bom.json,unmeasured
 D04,electrical_part,RST1,Reset button that springs back when released,1 NO contact,,1,false,sub-bom.json,unmeasured
 D04,electrical_part,KSAFE1,Dual-channel force-guided safety relay with a start loop and a start delay,"2 NO contacts; at least 2.3 A on 13-14, 9.4 A on 23-24 at 24 V DC; status output for 0.01 A, on while the contacts are closed; start delay at least 1000 ms",,1,true,sub-bom.json,unmeasured
-D04,electrical_part,OCC1,"Set: four dual-NC deck occupancy switches, one per corner, and one portal light beam with two safety outputs",2 NC contacts,,1,false,sub-bom.json,unmeasured
+D04,electrical_part,OCC1,"Set: sprung deck switches, each on an aluminum angle, with a pointed plunger, two NC contacts and an adjustable spring: four under the potty dock and four under the belt, and one portal light beam with two safety outputs",2 NC contacts; opens within 1 mm of travel at 0.4 kg (potty dock) or 0.6 kg (belt) more than the deck's own weight,,1,false,sub-bom.json,unmeasured
 D04,electrical_part,PORT1,Latching E-stop button beside the open portal,2 NC contacts,,1,false,sub-bom.json,unmeasured
 D04,electrical_part,TFUSE1,Bimetallic thermal cutoff that stays open after a trip,at least 9.4 A at 24 V DC; opens by 40 °C,,1,false,sub-bom.json,unmeasured
 D04,electrical_part,TEMP1,"10 kΩ NTC thermistor on the rinse heater, accurate to 0.5 °C at 36 °C",,,1,false,sub-bom.json,unmeasured
@@ -28,6 +30,7 @@ D04,electrical_part,WASH_V,"Normally closed wash valves and the rinse and breeze
 D04,electrical_part,FAN1,80 CFM brushless blower,draws at most 2 A at 24 V DC,,1,true,sub-bom.json,unmeasured
 D04,joint_torque_spec,FJ-D04-01,6 mm 6061-T6 base plinth side plates & 4x 100 kg lockable transport caster subframes,M6x25 A4-70 stainless flange bolts + rivnuts,,16,false,8.5,unmeasured
 D04,joint_torque_spec,FJ-D04-02,Rev C under-slat POM-C glide-rail transverse tie-bars & front riser pedestals,M6x20 A4-70 stainless SHCS + threadlocker,,8,false,8.0,unmeasured
-D04,joint_torque_spec,FJ-D04-03,6202-2RS slat-mill drum & rotary-gate bearing retainers on plinth plates,M6x25 A4-70 stainless SHCS + nyloc nuts,,8,false,9.0,unmeasured
+D04,joint_torque_spec,FJ-D04-03,6202-2RS slat-mill drum & rotary-gate bearing retainers on belt side plates and plinth plates,M6x25 A4-70 stainless SHCS + nyloc nuts,,8,false,9.0,unmeasured
 D04,joint_torque_spec,FJ-D04-04,"Semi-enclosed 5052-H32 acoustic arch shell, panoramic windows & 760 mm splash liners",M6x25 A4-70 flange bolts + closed-cell EPDM acoustic isolation washers,,24,false,6.5,unmeasured
 D04,joint_torque_spec,FJ-D04-05,Rooftop dual-stage HEPA + 2.5 kg carbon turret housing & fail-open LOUV1 hinge clevis,M5x16 ISO 4762 A4-70 socket cap screws + nyloc nuts,,12,false,4.8,unmeasured
+D04,joint_torque_spec,FJ-D04-06,"Angles under the deck switches, two bolts each (sized for 2.5x the heaviest dog on one corner. The angle itself bends at 2108 N)",M5x16 ISO 7380 A4-70 stainless + serrated flanged locknuts,,16,false,4.5,unmeasured

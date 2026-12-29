@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest.mock import patch
 
+from dog_machines import fold_deck
 from dog_machines.ledger import loads_strict_json
 from dog_machines.safety_hil import (
     EXPECTED_HIL_SCENARIO_IDS,
@@ -301,8 +302,8 @@ class TestSafetyHil(unittest.TestCase):
     def test_a_timing_graph_never_cuts_off_its_run(self) -> None:
         report = copy.deepcopy(loads_strict_json(REPO_ROOT / "machines" / "safety-hil-report.json"))
         fold = next(s for s in report["scenarios"] if s["scenario_id"] == "HIL-10")
-        fold["trace_samples"][-1]["t_s"] = 10.5
-        with self.assertRaisesRegex(ValueError, "HIL-10 runs past the 10"):
+        fold["trace_samples"][-1]["t_s"] = 12.5
+        with self.assertRaisesRegex(ValueError, "HIL-10 runs past the 12"):
             render_d03_hil_timing_svg(report)
 
     def test_d02_belt_keeps_its_speed_until_the_brake_grips(self) -> None:
@@ -407,14 +408,15 @@ class TestSafetyHil(unittest.TestCase):
         fold = D03PlantSim(mcu_force_mist_cmd=True, mcu_force_gate_cmd=True)
         fold.deck_unlatched = True
         peak_rate = 0.0
-        for _ in range(1500):
+        for _ in range(12000):
             st = fold.step_1ms()
             peak_rate = max(peak_rate, float(st["fold_rate_deg_s"]))
         self.assertFalse(fold.ksafe1.closed)
         self.assertEqual(fold.dom_act_voltage_v, 0.0)
         self.assertEqual(fold.mist_power_w, 0.0)
         self.assertEqual(fold.gate_power_w, 0.0)
-        self.assertGreater(peak_rate, 5.0)
+        self.assertEqual(fold.fold_angle_deg, fold_deck.FULL_FOLD_DEG)
+        self.assertAlmostEqual(peak_rate, fold_deck.free_fold()[1], delta=0.1)
         self.assertLessEqual(peak_rate, 45.0)
 
         # A reset with the deck up closes KEST1 and nothing else. The rail returns a full hold after the deck locks down.

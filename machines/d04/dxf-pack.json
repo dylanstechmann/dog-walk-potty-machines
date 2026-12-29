@@ -14,7 +14,7 @@
     "veterinary_or_animal_tested": false
   },
   "hardware_status": "unmeasured",
-  "plate_count": 6,
+  "plate_count": 8,
   "plates": [
     {
       "plate_id": "d04_base_plinth_side_plate",
@@ -27,10 +27,42 @@
       "nominal_height_mm": 192.0,
       "compiled_width_mm": 1560.0,
       "compiled_height_mm": 192.0,
+      "expected_loop_count": 19,
+      "closed_loop_count": 19,
+      "entity_count": 464,
+      "description": "Lower booth plinth side plate with the rotary drum's \u00d835 mm H7 bore, 310x84 mm rear waste drawer bay and holes for the angles that carry the eight deck switches"
+    },
+    {
+      "plate_id": "d04_belt_side_plate",
+      "title": "Belt Side Plate",
+      "material": "aluminum_6061_t6",
+      "thickness_mm": 6.0,
+      "qty": 2,
+      "dxf_path": "fabrication/d04/d04_belt_side_plate.dxf",
+      "nominal_width_mm": 892.0,
+      "nominal_height_mm": 68.0,
+      "compiled_width_mm": 892.0,
+      "compiled_height_mm": 68.0,
       "expected_loop_count": 13,
       "closed_loop_count": 13,
-      "entity_count": 320,
-      "description": "Rev C lower booth plinth side plate with 792 mm-spaced \u00d835 mm H7 drum bores and 310x84 mm rear waste drawer bay"
+      "entity_count": 346,
+      "description": "Side plate of the sprung belt, with \u00d835 mm H7 6202-2RS bores 792 mm apart for the rollers. It carries the tie-bars and both hoods and rests on two deck switches"
+    },
+    {
+      "plate_id": "d04_dock_tray",
+      "title": "Potty Dock Tray",
+      "material": "stainless_304",
+      "thickness_mm": 3.0,
+      "qty": 1,
+      "dxf_path": "fabrication/d04/d04_dock_tray.dxf",
+      "nominal_width_mm": 612.0,
+      "nominal_height_mm": 449.0,
+      "compiled_width_mm": 612.0,
+      "compiled_height_mm": 449.0,
+      "expected_loop_count": 7,
+      "closed_loop_count": 7,
+      "entity_count": 180,
+      "description": "Tray that carries the relief grate and fills the plinth from the rear wall to the belt. It rests on four deck switches"
     },
     {
       "plate_id": "d04_acoustic_arch_side_frame",

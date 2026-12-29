@@ -18,16 +18,16 @@
   "cut_fastener_csv_path": "fabrication/d01/d01_cut_and_fastener_schedule.csv",
   "markdown_doc_path": "docs/D01_BENCH_PROTOTYPE.md",
   "reconciled_summary": {
-    "estimated_mass_kg": 72.8,
+    "estimated_mass_kg": 74.1,
     "overhead_moving_mass_kg": 0.0,
     "deployed_footprint_mm": [
       1520.0,
       700.0,
       960.0
     ],
-    "cad_part_count": 61,
-    "dxf_plate_count": 6,
-    "fmea_scenario_count": 8,
+    "cad_part_count": 64,
+    "dxf_plate_count": 8,
+    "fmea_scenario_count": 9,
     "ctp_protocol_count": 6
   },
   "tolerance_stackups": [
@@ -78,7 +78,7 @@
     },
     {
       "stack_id": "TS-D01-02",
-      "title": "6202-2RS Bearing OD in 6 mm 6061-T6 Side Chassis Unilateral ISO 286 H7 Bore",
+      "title": "6202-2RS Bearing OD in 6 mm 6061-T6 Belt Side Plate Unilateral ISO 286 H7 Bore",
       "nominal_mm": 0.018,
       "wc_half_band_mm": 0.018,
       "rss_half_band_mm": 0.0137,
@@ -97,7 +97,7 @@
       "status": "pass",
       "contributors": [
         {
-          "name": "chassis_bore_h7",
+          "name": "side_plate_bore_h7",
           "sign": 1,
           "nominal_mm": 35.0125,
           "tol_mm": 0.0125,
@@ -111,7 +111,7 @@
           "source": "ISO 492 6202-2RS OD (35.000 +0/-0.011)"
         }
       ],
-      "mitigation": "True unilateral H7 slip fit (0.000..+0.036 mm WC, zero unintended interference) across both 772 mm drum bores and rear rotary drum bore.",
+      "mitigation": "True unilateral H7 slip fit (0.000..+0.036 mm WC, zero unintended interference) in the belt side plates' drum bores, 772 mm apart, and the chassis plates' rear rotary drum bore.",
       "hardware_status": "unmeasured"
     },
     {
@@ -321,6 +321,47 @@
         "hardware_status": "unmeasured"
       }
     ],
+    "grate_bending_screening": [
+      {
+        "option_id": "bare_grate_bars",
+        "label": "Bare 18 x 3 mm bars of the 304 SS relief grate",
+        "clear_span_mm": 484.0,
+        "governing_load_n": 264.78,
+        "bending_stress_mpa": 1186.6,
+        "material_yield_mpa": 215.0,
+        "analytical_sf": 0.18,
+        "midspan_deflection_mm": 80.014,
+        "verdict": "REJECTED",
+        "rationale": "One paw would bend a bar for good.",
+        "hardware_status": "unmeasured"
+      },
+      {
+        "option_id": "grate_bars_on_6_tray_ribs",
+        "label": "The same bars on 6 ribs of the tray",
+        "clear_span_mm": 71.4,
+        "governing_load_n": 264.78,
+        "bending_stress_mpa": 175.12,
+        "material_yield_mpa": 215.0,
+        "analytical_sf": 1.23,
+        "midspan_deflection_mm": 0.257,
+        "verdict": "RECOMMENDED",
+        "rationale": "6 ribs across the tray's window hold every bar up. The sum treats each length as cut at the ribs, which overstates the stress.",
+        "hardware_status": "unmeasured"
+      },
+      {
+        "option_id": "tray_rib",
+        "label": "One of those ribs, 2 x 21 mm",
+        "clear_span_mm": 292.0,
+        "governing_load_n": 264.78,
+        "bending_stress_mpa": 131.49,
+        "material_yield_mpa": 215.0,
+        "analytical_sf": 1.64,
+        "midspan_deflection_mm": 0.461,
+        "verdict": "RECOMMENDED",
+        "rationale": "A rib carries the whole paw when it stands right on it.",
+        "hardware_status": "unmeasured"
+      }
+    ],
     "shaft_and_bearing": {
       "shaft_material": "304 stainless steel (\u00d815 mm passive drum shaft)",
       "shaft_diameter_mm": 15.0,
@@ -339,10 +380,10 @@
     "tip_stability": {
       "stance_width_mm": 616.0,
       "push_height_mm": 800.0,
-      "restoring_moment_nm": 355.81,
-      "freestanding_tip_threshold_n": 444.76,
+      "restoring_moment_nm": 359.74,
+      "freestanding_tip_threshold_n": 449.67,
       "design_lateral_lean_n": 132.39,
-      "lateral_tip_sf": 3.36,
+      "lateral_tip_sf": 3.4,
       "ctp06_static_proof_mass_kg": 67.5,
       "anchoring_method": "wide_rubber_leveling_feet_and_rear_wall_tether",
       "hardware_status": "unmeasured"
@@ -430,7 +471,7 @@
     },
     {
       "joint_id": "FJ-D01-03",
-      "location": "6202-2RS slat-mill drum & rotary-gate bearing retainers on side chassis plates",
+      "location": "6202-2RS slat-mill drum & rotary-gate bearing retainers on belt side plates and side chassis plates",
       "fastener_callout": "M6x25 A4-70 stainless SHCS + nyloc nuts",
       "qty": 8,
       "governing_load_n": 882.6,
@@ -463,11 +504,23 @@
       "analytical_proof_sf": 60.0,
       "recommended_torque_nm": 6.0,
       "hardware_status": "unmeasured"
+    },
+    {
+      "joint_id": "FJ-D01-06",
+      "location": "Angles under the deck switches, two bolts each (sized for 2.5x the heaviest dog on one corner. The angle itself bends at 2300 N)",
+      "fastener_callout": "M5x16 ISO 7380 A4-70 stainless + serrated flanged locknuts",
+      "qty": 16,
+      "governing_load_n": 8826.0,
+      "per_bolt_load_n": 551.6,
+      "per_bolt_limiting_capacity_n": 3500.0,
+      "analytical_proof_sf": 6.3,
+      "recommended_torque_nm": 4.5,
+      "hardware_status": "unmeasured"
     }
   ],
   "cad_to_prototype_redlines": [
     "[CLOSED in Rev C] Twin curved under-slat POM-C glide rails (Y=+/-93.35 mm, 186.7 mm clear span) modeled in d01_rear_dock_mill.scad (unsupported 560 mm birch slats REJECTED at SF=0.82x).",
-    "[CLOSED in Rev C] 6 parametric 2D CNC/laser plates compiled in cad/dxf/d01_plates.scad with 772 mm \u00d835 mm H7 6202-2RS bores, \u00d8180 mm carbon intake port, and 6-slot 0.0695 m^2 stainless relief grate.",
+    "[CLOSED in Rev C] 8 parametric 2D CNC/laser plates compiled in cad/dxf/d01_plates.scad with 772 mm \u00d835 mm H7 6202-2RS bores, \u00d8180 mm carbon intake port, and 6-slot 0.0695 m^2 stainless relief grate.",
     "[CLOSED in Rev C] 4 single-body Z=0 desktop-FDM prototype parts (\u00d8168 mm 45 CFM impeller, 15 N magnetic breakaway clip, slat-end shroud clip, twist-bagger funnel collar) verified with 0 degenerate tris."
   ],
   "rev_b_redline_closures": [
@@ -480,7 +533,7 @@
     {
       "redline_id": "RL-D01-02",
       "status": "closed_in_rev_c_cad_and_dxf",
-      "summary": "6 CNC/laser DXF plates compiled in d01_plates.scad matching 772 mm 6202-2RS drum spacing, \u00d8180 mm plenum intake, and 6-slot stainless relief grate.",
+      "summary": "8 CNC/laser DXF plates compiled in d01_plates.scad matching 772 mm 6202-2RS drum spacing, \u00d8180 mm plenum intake, and 6-slot stainless relief grate.",
       "artifact_ref": "cad/dxf/d01_plates.scad"
     },
     {

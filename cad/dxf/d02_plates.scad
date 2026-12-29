@@ -1,4 +1,4 @@
-// D02 Under-Deck Washdown Belt — 6 Parametric 2D CNC/Laser Fabrication Plates (mm)
+// D02 Under-Deck Washdown Belt — 7 Parametric 2D CNC/Laser Fabrication Plates (mm)
 // Status boundary: simulation_only=true, manufacturing_release=false (concept study)
 $fn = 24;
 
@@ -9,13 +9,14 @@ module rounded_rect(w, h, r = 8) {
 }
 
 module d02_side_chassis_plate() {
-    // Rev B: 1350 x 232 mm, 6 mm 6061-T6 aluminum lower side skirt (15 disjoint closed loops)
-    // Drum bores reconciled to exact 1118.0 mm spacing (X = -494, +624; Y = +77 -> Z = 217 mm)
+    // 1350 x 232 mm, 6 mm 6061-T6 aluminum lower side skirt (qty 2, 17 loops), drawn about Z = 140 mm
+    // The belt's rollers run in d02_belt_side_plate instead.
     difference() {
         rounded_rect(1350, 232, 10);
-        // Front & rear 6204-2RS drum bearing bores (Ø47 mm, unilateral ISO 286 H7 ream)
-        translate([624, 77]) circle(d = 47);
-        translate([-494, 77]) circle(d = 47);
+        // M5 pairs for the angles under the belt's deck switches (3D Z = 139)
+        for (px = [-420, 550], dx = [-6, 6]) {
+            translate([px + dx, -1]) circle(d = 5.5);
+        }
         // Under-deck washdown sump service hatch cutout (X = -40..+280, Y = -70..+42)
         translate([120, -14]) rounded_rect(320, 112, 12);
         // Rev C: Drawer bay slide-out aperture (X = -495..-185, Y = -106..-22 -> Z = 34..118 mm for Z = 36..116 drawer)
@@ -27,6 +28,32 @@ module d02_side_chassis_plate() {
         for (px = [-635, -525, -145, 340, 635]) {
             translate([px, -98]) circle(d = 6.5);
         }
+    }
+}
+
+module d02_belt_side_plate() {
+    // 1182 x 143.5 mm, 6 mm 6061-T6 side plate of the sprung belt (qty 2, 12 loops), drawn about X = 65, Z = 218 mm
+    // It carries both rollers, the crossbars under the slats, both hoods and the scraper. Its lower edge rests on two deck
+    // switches.
+    difference() {
+        union() {
+            rounded_rect(1182, 68, 4);
+            // Tabs up to the hoods, and one down to the scraper's shaft (3D X = -340)
+            for (sx = [-1, 1]) translate([sx * 571, 30.75]) square([40, 33.5], center = true);
+            translate([-405, -62]) rounded_rect(50, 68, 6);
+        }
+        for (sx = [-1, 1]) {
+            // Ø47 mm unilateral ISO 286 H7 bores for the rollers' 6204-2RS bearings, 1118 mm apart (3D X = -494 & 624, Z = 217)
+            translate([sx * 559, -1]) circle(d = 47);
+            // M6 into the ends of the crossbars (3D X = -420 & 550, Z = 234)
+            translate([sx * 485, 16]) circle(d = 6.5);
+            // M5 for the hoods
+            translate([sx * 571, 41]) circle(d = 5.5);
+        }
+        // Ø24 mm scraper shaft, sliding fit (3D Z = 146)
+        translate([-405, -72]) circle(d = 24.5);
+        // M5 for the 10 mm POM-C track on its inner face
+        for (px = [-360, -120, 120, 360]) translate([px, 24]) circle(d = 5.5);
     }
 }
 
@@ -111,6 +138,7 @@ module d02_splash_guard_panel() {
 }
 
 if (plate == "d02_side_chassis_plate") d02_side_chassis_plate();
+else if (plate == "d02_belt_side_plate") d02_belt_side_plate();
 else if (plate == "d02_sump_drip_pan") d02_sump_drip_pan();
 else if (plate == "d02_perforated_slat_profile") d02_perforated_slat_profile();
 else if (plate == "d02_scraper_blade_bar") d02_scraper_blade_bar();

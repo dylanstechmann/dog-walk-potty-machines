@@ -14,7 +14,7 @@
     "veterinary_or_animal_tested": false
   },
   "hardware_status": "unmeasured",
-  "plate_count": 6,
+  "plate_count": 7,
   "plates": [
     {
       "plate_id": "d02_side_chassis_plate",
@@ -27,10 +27,26 @@
       "nominal_height_mm": 232.0,
       "compiled_width_mm": 1350.0,
       "compiled_height_mm": 232.0,
-      "expected_loop_count": 15,
-      "closed_loop_count": 15,
-      "entity_count": 372,
-      "description": "Rev B lower washdown chassis side plate with 1118 mm-spaced \u00d847 mm H7 drum bores and 84 mm drawer bay"
+      "expected_loop_count": 17,
+      "closed_loop_count": 17,
+      "entity_count": 420,
+      "description": "Lower washdown chassis side plate with an 84 mm drawer bay and holes for the angles that carry the four deck switches"
+    },
+    {
+      "plate_id": "d02_belt_side_plate",
+      "title": "Belt Side Plate",
+      "material": "aluminum_6061_t6",
+      "thickness_mm": 6.0,
+      "qty": 2,
+      "dxf_path": "fabrication/d02/d02_belt_side_plate.dxf",
+      "nominal_width_mm": 1182.0,
+      "nominal_height_mm": 143.5,
+      "compiled_width_mm": 1182.0,
+      "compiled_height_mm": 143.5,
+      "expected_loop_count": 12,
+      "closed_loop_count": 12,
+      "entity_count": 300,
+      "description": "Side plate of the sprung belt, with \u00d847 mm H7 6204-2RS bores 1118 mm apart for the rollers. It carries the crossbars, both hoods and the scraper and rests on two deck switches"
     },
     {
       "plate_id": "d02_sump_drip_pan",

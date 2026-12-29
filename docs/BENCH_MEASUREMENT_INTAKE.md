@@ -24,9 +24,12 @@ PYTHONPATH=src python3 -m dog_machines.bench_intake --check
 |---|---|---|---|---|---|
 | **CTP-01** | `sto_drop_time_ms` | `max` | `25.0` | `ms` | Hardware STO relay drop time (OCC1 -> KSAFE1) |
 | **CTP-01** | `dom_act_residual_v` | `max` | `0.5` | `V` | Residual DOM-ACT rail voltage under forced MCU gate/wash command |
-| **CTP-01** | `ballast_mass_kg` | `range` | `[5.0, 6.0]` | `kg` | 4-paw dummy occupancy trip ballast applied to slat deck |
+| **CTP-01** | `ballast_mass_kg` | `range` | `[5.0, 6.0]` | `kg` | 4-paw dummy occupancy trip ballast, once in the middle of the belt and once with half of it on the potty dock |
+| **CTP-01** | `corner_trip_sum_kg` | `max` | `4.5` | `kg` | Smallest weight that opens each deck switch from right above it, all 8 added up |
+| **CTP-01** | `corner_trip_travel_mm` | `max` | `1.0` | `mm` | Furthest that a corner of the deck sinks before its switch opens |
+| **CTP-01** | `every_corner_both_channels` | `bool_true` | `True` | `bool` | Each of the 8 corners, pressed on its own, opens both STO channels and closes them again |
 | **CTP-01** | `restart_dwell_ms` | `min` | `1000.0` | `ms` | DOM-ACT rail off-time after the ballast lifts clear, every MCU command off |
-| **CTP-01** | `rocking_ballast_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad, every MCU command off |
+| **CTP-01** | `rocking_ballast_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V while the ballast is rocked on and off the deck, every MCU command off |
 | **CTP-01** | `stuck_command_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V for 10 s after the ballast lifts clear, MCU wash command held on |
 | **CTP-02** | `max_slat_gap_mm` | `max` | `3.5` | `mm` | Maximum measured curved slat gap along walking deck |
 | **CTP-02** | `nogo_4mm_probe_blocked` | `bool_true` | `True` | `bool` | 4.0 mm paw-pinch no-go blade rejected across all gaps |
@@ -50,9 +53,12 @@ PYTHONPATH=src python3 -m dog_machines.bench_intake --check
 |---|---|---|---|---|---|
 | **CTP-01** | `sto_drop_time_ms` | `max` | `25.0` | `ms` | Hardware STO relay drop time (OCC1 -> KSAFE1) |
 | **CTP-01** | `dom_act_residual_v` | `max` | `0.5` | `V` | Residual DOM-ACT rail voltage under forced MCU wash command |
-| **CTP-01** | `ballast_mass_kg` | `range` | `[5.0, 6.0]` | `kg` | 4-paw dummy occupancy trip ballast applied |
+| **CTP-01** | `ballast_mass_kg` | `range` | `[5.0, 6.0]` | `kg` | 4-paw dummy occupancy trip ballast in the middle of the belt |
+| **CTP-01** | `corner_trip_sum_kg` | `max` | `4.5` | `kg` | Smallest weight that opens each deck switch from right above it, all 4 added up |
+| **CTP-01** | `corner_trip_travel_mm` | `max` | `1.0` | `mm` | Furthest that a corner of the deck sinks before its switch opens |
+| **CTP-01** | `every_corner_both_channels` | `bool_true` | `True` | `bool` | Each of the 4 corners, pressed on its own, opens both STO channels and closes them again |
 | **CTP-01** | `restart_dwell_ms` | `min` | `1000.0` | `ms` | DOM-ACT rail off-time after the ballast lifts clear, every MCU command off |
-| **CTP-01** | `rocking_ballast_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad, every MCU command off |
+| **CTP-01** | `rocking_ballast_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V while the ballast is rocked on and off the deck, every MCU command off |
 | **CTP-01** | `stuck_command_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V for 10 s after the ballast lifts clear, MCU wash command held on |
 | **CTP-02** | `max_slat_gap_mm` | `max` | `3.0` | `mm` | Maximum measured drainage slat gap along belt |
 | **CTP-02** | `nogo_4mm_probe_blocked` | `bool_true` | `True` | `bool` | 4.0 mm paw-pinch no-go blade rejected across all gaps |
@@ -77,9 +83,12 @@ PYTHONPATH=src python3 -m dog_machines.bench_intake --check
 |---|---|---|---|---|---|
 | **CTP-01** | `sto_drop_time_ms` | `max` | `25.0` | `ms` | Hardware STO relay drop time (OCC1 -> KSAFE1) |
 | **CTP-01** | `dom_act_residual_v` | `max` | `0.5` | `V` | Residual DOM-ACT rail voltage under forced MCU wash/gate command |
-| **CTP-01** | `ballast_mass_kg` | `range` | `[5.0, 6.0]` | `kg` | 4-paw dummy occupancy trip ballast applied to compact deck |
+| **CTP-01** | `ballast_mass_kg` | `range` | `[5.0, 6.0]` | `kg` | 4-paw dummy occupancy trip ballast, once in the middle of the belt and once with half of it on the potty dock |
+| **CTP-01** | `corner_trip_sum_kg` | `max` | `4.5` | `kg` | Smallest weight that opens each deck switch from right above it, all 8 added up |
+| **CTP-01** | `corner_trip_travel_mm` | `max` | `1.0` | `mm` | Furthest that a corner of the deck sinks before its switch opens |
+| **CTP-01** | `every_corner_both_channels` | `bool_true` | `True` | `bool` | Each of the 8 corners, pressed on its own, opens both STO channels and closes them again |
 | **CTP-01** | `restart_dwell_ms` | `min` | `1000.0` | `ms` | DOM-ACT rail off-time after the ballast lifts clear, every MCU command off |
-| **CTP-01** | `rocking_ballast_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad, every MCU command off |
+| **CTP-01** | `rocking_ballast_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V while the ballast is rocked on and off the deck, every MCU command off |
 | **CTP-01** | `stuck_command_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V for 10 s after the ballast lifts clear, MCU wash command held on |
 | **CTP-02** | `max_slat_gap_mm` | `max` | `3.5` | `mm` | Maximum measured compact slat gap along walking deck |
 | **CTP-02** | `nogo_4mm_probe_blocked` | `bool_true` | `True` | `bool` | 4.0 mm paw-pinch no-go blade rejected across all gaps |
@@ -103,9 +112,12 @@ PYTHONPATH=src python3 -m dog_machines.bench_intake --check
 |---|---|---|---|---|---|
 | **CTP-01** | `sto_drop_time_ms` | `max` | `25.0` | `ms` | Hardware STO relay drop time (OCC1 -> KSAFE1) |
 | **CTP-01** | `dom_act_residual_v` | `max` | `0.5` | `V` | Residual DOM-ACT rail voltage under forced MCU wash/gate command |
-| **CTP-01** | `ballast_mass_kg` | `range` | `[5.0, 6.0]` | `kg` | 4-paw dummy occupancy trip ballast applied to booth slat deck |
+| **CTP-01** | `ballast_mass_kg` | `range` | `[5.0, 6.0]` | `kg` | 4-paw dummy occupancy trip ballast, once in the middle of the belt and once with half of it on the potty dock |
+| **CTP-01** | `corner_trip_sum_kg` | `max` | `4.5` | `kg` | Smallest weight that opens each deck switch from right above it, all 8 added up |
+| **CTP-01** | `corner_trip_travel_mm` | `max` | `1.0` | `mm` | Furthest that a corner of the deck sinks before its switch opens |
+| **CTP-01** | `every_corner_both_channels` | `bool_true` | `True` | `bool` | Each of the 8 corners, pressed on its own, opens both STO channels and closes them again |
 | **CTP-01** | `restart_dwell_ms` | `min` | `1000.0` | `ms` | DOM-ACT rail off-time after the ballast lifts clear, every MCU command off |
-| **CTP-01** | `rocking_ballast_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad, every MCU command off |
+| **CTP-01** | `rocking_ballast_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V while the ballast is rocked on and off the deck, every MCU command off |
 | **CTP-01** | `stuck_command_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V for 10 s after the ballast lifts clear, MCU wash command held on |
 | **CTP-02** | `max_slat_gap_mm` | `max` | `3.5` | `mm` | Maximum measured curved slat gap along booth walking deck |
 | **CTP-02** | `nogo_4mm_probe_blocked` | `bool_true` | `True` | `bool` | 4.0 mm paw-pinch no-go blade rejected across all gaps |

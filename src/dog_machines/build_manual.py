@@ -24,9 +24,9 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
-from dog_machines import fold_deck, splash_wing
+from dog_machines import deck_switches, fold_deck, splash_wing
 from dog_machines.bench_intake import build_blank_intake_template, grade_bench_record
-from dog_machines.bench_pack import validate_all_bench_packs
+from dog_machines.bench_pack import GRATES, validate_all_bench_packs
 from dog_machines.ledger import (
     humanize_criteria_text,
     loads_strict_json,
@@ -394,6 +394,59 @@ def _relay_gate(code: str) -> dict[str, Any]:
     }
 
 
+def _fit_switches(machine_id: str, joint_id: str, pieces: tuple[int, ...], inside: str, angle: str = "30 x 30 x 5 mm and 22 mm long") -> str:
+    """Bolt the switches for some of the machine's sprung pieces in place."""
+    chosen = [deck_switches.PIECES[machine_id][n] for n in pieces]
+    return (
+        f"Bolt {4 * len(chosen)} aluminum angles, {angle}, {inside}, ledge on top, with two M5 bolts each ({joint_id} @ 4.5 N*m). "
+        f"Screw a deck switch (OCC1) on each: {' and '.join(f'four for the {piece.name}' for piece in chosen)}."
+    )
+
+
+def _weld_tray(machine_id: str) -> str:
+    """What to weld under the potty dock's tray, so that the grate's thin bars do not bend under a paw."""
+    grate = GRATES[machine_id]
+    cut_back = f" The front {grate.low_mm:g} mm of each is only 10 mm deep, to clear the wash bar." if grate.low_mm else ""
+    return (
+        f"Weld the 304 SS stiffeners under the tray ({machine_id}_dock_tray.dxf): 3 mm strips 19 mm deep along both sides and the rear, "
+        f"a 14 x 9 mm bar between its window and the spray slot, and {grate.ribs} strips, 2 mm thick and {grate.rib_mm:g} mm deep, across "
+        f"the window from front to back, {grate.window_mm[0] / (grate.ribs + 1):.0f} mm apart and level with the tray's top. "
+        f"The {grate.ribs} strips hold up the grate's bars.{cut_back}"
+    )
+
+
+def _seat_piece(name: str) -> str:
+    """A sprung piece may touch its four switches and nothing else."""
+    return (
+        f"Lower the {name} onto its four deck switches. Mark where their plungers touch, and drill a dimple 1.5 mm deep at each mark "
+        f"to stop it sliding. Press each corner down by {deck_switches.OPENS_MM:g} mm: nothing but the switches may touch the {name}."
+    )
+
+
+def _set_switches(machine_id: str) -> str:
+    """How little weight each corner may take before its switch opens."""
+    weights = " and ".join(f"{piece.trip_kg:g} kg on each corner of the {piece.name}" for piece in deck_switches.PIECES[machine_id])
+    return (
+        f"Shim the deck switches until nothing rocks. With the deck clean and dry, stand {weights}, one corner at a time. Turn that "
+        f"corner's spring until its switch just opens, after {deck_switches.OPENS_MM:g} mm of travel at most. It must close again "
+        "when the weight comes off."
+    )
+
+
+PRESS_CORNERS = (
+    "Before every test, press each corner of the deck down on its own: KSAFE1 has to drop each time. "
+    "Nothing else finds a deck switch that sticks closed."
+)
+
+
+def _occupancy_check(machine_id: str, then: str) -> str:
+    pieces = " and the ".join(piece.name for piece in deck_switches.PIECES[machine_id])
+    return (
+        f"Confirm < 1.0 Ohm at each pair with the deck empty{' and floor-latched' if machine_id == 'd03' else ''}. Then press each "
+        f"corner of the {pieces} down on its own (OCC1, {deck_switches.switch_count(machine_id)} corners){then}, one at a time."
+    )
+
+
 def _linkage(
     *,
     linkage_id: str,
@@ -636,7 +689,7 @@ def _build_d01_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             net_id="NET-D01-PASS",
             from_component="GATE_M",
             to_component="SPR_BRK",
-            mechanism="Passive magnetic eddy drag caliper on front Ø68 mm aluminum slat-mill drum roller bringing unloaded coasting slats smoothly to rest",
+            mechanism="Passive magnetic eddy drag caliper, bolted to a belt side plate, on front Ø68 mm aluminum slat-mill drum roller bringing unloaded coasting slats smoothly to rest",
             preload_or_clearance="0.000..+0.036 mm H7 6202-2RS bearing slip fit; 1.6 m/s unloaded deck coasts to 0.0 m/s <= 0.50 s with zero drive motor",
             tolerance_ref="TS-D01-02",
             fastener_ref="FJ-D01-03",
@@ -679,7 +732,7 @@ def _build_d01_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "gate_id": "PPG-D01-03",
             "title": "Dual-Channel OCC1 and PAW1 Open-on-Trip Check",
             "instrument": "Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, and for PAW1 at TB3:9-10 and TB3:11-12",
-            "check_procedure": "Confirm < 1.0 Ohm at each pair unloaded. Then place 5.0 kg ballast on the deck (OCC1), and trigger the apron and the E-stop (PAW1) individually.",
+            "check_procedure": _occupancy_check("d01", ", and trigger the apron and the E-stop (PAW1)"),
             "pass_criterion": "Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm).",
         },
         {
@@ -703,43 +756,48 @@ def _build_d01_manual(ctx: dict[str, Any]) -> dict[str, Any]:
         {
             "stage_num": 1,
             "stage_id": "STG-D01-01",
-            "title": "3030 Base Frame, Side Chassis Rail Plates & Rev C Under-Slat Glide Rails",
+            "title": "3030 Base Frame, Side Chassis Rail Plates & Deck Switches",
             "dxf_plates": ["d01_chassis_side_rail_plate"],
-            "printable_parts": ["d01_slat_end_shroud_clip"],
-            "fastener_joints": [_joint_ref(joints_by_id, "FJ-D01-01"), _joint_ref(joints_by_id, "FJ-D01-02")],
+            "printable_parts": [],
+            "fastener_joints": [_joint_ref(joints_by_id, "FJ-D01-01"), _joint_ref(joints_by_id, "FJ-D01-06")],
             "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D01-06")],
             "instructions": [
-                "Inspect both 6 mm 6061-T6 side chassis plates (d01_chassis_side_rail_plate.dxf) for 772.0 mm-spaced Ø35 mm H7 drum bores and rear drawer cutout.",
+                "Inspect both 6 mm 6061-T6 side chassis plates (d01_chassis_side_rail_plate.dxf) for the Ø35 mm H7 rotary-drum bore, the rear drawer cutout and four pairs of Ø5.5 mm holes.",
                 "Bolt side rails to 3030 base extrusions, front ramp, and stationary tether arch via FJ-D01-01 (16x M6x16 @ 8.0 N*m) verifying overall width <= 700 mm (50 mm doorway margin, TS-D01-06).",
-                "Fasten Rev C transverse tie-bars (X=-125, +545, Z=184 mm), front riser pedestals, twin curved POM-C glide rails (Y=+/-93.35 mm, 186.7 mm span), and 6x d01_slat_end_shroud_clip units via FJ-D01-02 @ 8.0 N*m.",
+                _fit_switches("d01", "FJ-D01-06", (0, 1), "inside the side chassis plates at those holes"),
             ],
         },
         {
             "stage_num": 2,
             "stage_id": "STG-D01-02",
-            "title": "6202-2RS Drum Rollers, Passive Magnetic Drag Brake & 42 Walking Slats",
-            "dxf_plates": ["d01_tpe_birch_slat_core"],
-            "printable_parts": [],
-            "fastener_joints": [_joint_ref(joints_by_id, "FJ-D01-03")],
+            "title": "Belt on Its Own Side Plates: 6202-2RS Drum Rollers, Glide Rails, Magnetic Drag Brake & 42 Walking Slats",
+            "dxf_plates": ["d01_belt_side_plate", "d01_tpe_birch_slat_core"],
+            "printable_parts": ["d01_slat_end_shroud_clip"],
+            "fastener_joints": [_joint_ref(joints_by_id, "FJ-D01-02"), _joint_ref(joints_by_id, "FJ-D01-03")],
             "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D01-02"), _stack_ref(stacks_by_id, "TS-D01-01")],
             "instructions": [
-                "Slip-fit 6202-2RS sealed bearings into the unilateral H7 Ø35 mm side-chassis bores (0.000..+0.036 mm WC fit, TS-D01-02) and secure retainers via FJ-D01-03 @ 9.0 N*m.",
+                "Slip-fit 6202-2RS sealed bearings into the unilateral H7 Ø35 mm bores of both belt side plates (d01_belt_side_plate.dxf, 772.0 mm apart; 0.000..+0.036 mm WC fit, TS-D01-02) and secure retainers via FJ-D01-03 @ 9.0 N*m.",
+                "Join the two plates with the transverse tie-bars (X=-125, +535, Z=184 mm). Fit the front riser pedestals, twin curved POM-C glide rails (Y=+/-93.35 mm, 186.7 mm span), 8 mm POM-C side tracks, both roller hoods and 6x d01_slat_end_shroud_clip units. The tie-bars, pedestals and rails use FJ-D01-02 @ 8.0 N*m.",
                 "Mount front/rear Ø68 mm passive aluminum drum rollers with the passive magnetic drag brake caliper on the front roller (LK-D01-02; zero belt drive motor).",
                 "Assemble 42 marine-sealed birch core slats (d01_tpe_birch_slat_core.dxf + 2 mm vulcanized TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D01-01; LK-D01-03).",
+                _seat_piece("belt"),
             ],
         },
         {
             "stage_num": 3,
             "stage_id": "STG-D01-03",
             "title": "Rear Sloped Sump Funnel, Spring-Closed Rotary Drum & Twist-Bagger Drawer",
-            "dxf_plates": ["d01_rear_sump_funnel_blank", "d01_rear_potty_relief_grate"],
+            "dxf_plates": ["d01_rear_sump_funnel_blank", "d01_dock_tray", "d01_rear_potty_relief_grate"],
             "printable_parts": ["d01_twist_bagger_funnel_collar"],
             "fastener_joints": [_joint_ref(joints_by_id, "FJ-D01-04")],
             "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D01-03"), _stack_ref(stacks_by_id, "TS-D01-05")],
             "instructions": [
                 "Seat the 2 mm 304 SS rear sump funnel (d01_rear_sump_funnel_blank.dxf) and bolt d01_twist_bagger_funnel_collar beneath the rotary drum drop chute.",
                 "Mount GATE_M 24 V planetary gearmotor and dual torsion return springs (SPR_BRK) via FJ-D01-04 @ 4.8 N*m, adjusting the 6 mm EPDM perimeter seal to 2.20 mm compression (TS-D01-03; LK-D01-01).",
-                "Install the 80 mm slide-out twist-bagger + urine bottle drawer in the 84 mm chassis bay (4.0 mm nominal clearance, TS-D01-05), under-dock rinse bar with thermally bonded 40 C TFUSE1, and 3 mm 304 SS relief grate (d01_rear_potty_relief_grate.dxf).",
+                "Install the 80 mm slide-out twist-bagger + urine bottle drawer in the 84 mm chassis bay (4.0 mm nominal clearance, TS-D01-05) and the under-dock rinse bar with thermally bonded 40 C TFUSE1.",
+                _weld_tray("d01"),
+                "Lay the 3 mm 304 SS relief grate (d01_rear_potty_relief_grate.dxf) on four dowels in the tray. Together they are the potty dock.",
+                _seat_piece("potty dock"),
             ],
         },
         {
@@ -780,6 +838,8 @@ def _build_d01_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "tolerance_checks": [],
             "instructions": [
                 "Mount rear IP54 electrical enclosure above the rear dock splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), IEC Class II 24 V 10 A PSU, KEST1, KSAFE1 and KCMD1. Mount RST1 where the whole deck is in view, with LED1 beside it.",
+                "Wire the eight deck switches in series: one contact of each between TB3:1 and TB3:2, the other between TB3:4 and TB3:5.",
+                _set_switches("d01"),
                 f"Terminate all {len(wiring_harness)} UL 1015/2464 wires (W-D01-01..{wiring_harness[-1]['wire_id']}) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:{_mcu_terminals(wiring_harness)}) and TFUSE1 isolated across TB4:3/4.",
                 "Verify zero jumper bridge between TB4:3 (pre-TFUSE1) and TB4:4 (post-TFUSE1 -> WASH_V).",
             ],
@@ -795,6 +855,7 @@ def _build_d01_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "instructions": [
                 "With AC cord unplugged, pass all 6 Pre-Power Multimeter Safety Gates (PPG-D01-01 through PPG-D01-06).",
                 "Energize via GFCI outlet only after qualified owner review; confirm 24.0 V on TB2:1 and 0.0 V on TB4 until RST1 is pressed and let go, then 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR PAW1/E-stop trips.",
+                PRESS_CORNERS,
                 "Execute unmanned CTP-01 through CTP-06 using docs/D01_SHOP_CHECKLIST.md and grade via python3 -m dog_machines.bench_intake --grade (zero live dogs).",
             ],
         },
@@ -1054,7 +1115,7 @@ def _build_d02_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             fuse_rating_a=1.0,
             insulation_color="Red/Yellow (STO Ch1 Pulse)",
             termination="0.5 mm^2 insulated ferrule + splash-sealed 4-pin M12",
-            routing_note="KSAFE1 Ch1 test-pulse output feeding OCC1 dual-NC corner load-cell safety channel 1.",
+            routing_note="KSAFE1 Ch1 test-pulse output feeding safety channel 1 of the OCC1 deck switches.",
         ),
         _wire(
             wire_id="W-D02-10",
@@ -1330,7 +1391,7 @@ def _build_d02_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "gate_id": "PPG-D02-03",
             "title": "Dual-Channel OCC1 and PAW1 Open-on-Trip Check",
             "instrument": "Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, and for PAW1 at TB3:9-10 and TB3:11-12",
-            "check_procedure": "Confirm < 1.0 Ohm at each pair unloaded. Then place 5.0 kg ballast on the deck (OCC1), and trigger the apron and the E-stop (PAW1) individually.",
+            "check_procedure": _occupancy_check("d02", ", and trigger the apron and the E-stop (PAW1)"),
             "pass_criterion": "Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm).",
         },
         {
@@ -1354,29 +1415,31 @@ def _build_d02_manual(ctx: dict[str, Any]) -> dict[str, Any]:
         {
             "stage_num": 1,
             "stage_id": "STG-D02-01",
-            "title": "Chassis Skirts, Sloped 304 SS Sump Pan & Rev C Under-Belt Rail Frame",
+            "title": "Chassis Skirts, Sloped 304 SS Sump Pan & Deck Switches",
             "dxf_plates": ["d02_side_chassis_plate", "d02_sump_drip_pan"],
-            "printable_parts": ["d02_underbelt_glide_rail_clip"],
-            "fastener_joints": [_joint_ref(joints_by_id, "FJ-D02-01")],
+            "printable_parts": [],
+            "fastener_joints": [_joint_ref(joints_by_id, "FJ-D02-01"), _joint_ref(joints_by_id, "FJ-D02-06")],
             "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D02-06")],
             "instructions": [
-                "Inspect both 6 mm 6061-T6 side chassis skirts (d02_side_chassis_plate.dxf) for clean 1118.0 mm-spaced Ø47 mm H7 drum bores and Y=-64 (Z=34..118 mm) drawer cutout.",
-                "Bolt skirts to the 2 mm 304 SS sloped sump pan (d02_sump_drip_pan.dxf, Z=24..34 mm leaving +2.0 mm below drawer) and Rev C rail crossbars (560 mm INNER_W span at X=-420, +550 clearing belt side rails) using FJ-D02-01 M6x20 A4 hardware torqued to 6.5 N*m.",
-                "Mount the 6x d02_underbelt_glide_rail_clip saddles along twin longitudinal rails (Y=+/-93.35 mm, 186.7 mm clear span) and verify overall width <= 720 mm (+9 mm hardware) clears a 760 mm doorway (TS-D02-06).",
+                "Inspect both 6 mm 6061-T6 side chassis skirts (d02_side_chassis_plate.dxf) for a clean Y=-64 (Z=34..118 mm) drawer cutout and two pairs of Ø5.5 mm holes.",
+                "Bolt skirts to the 2 mm 304 SS sloped sump pan (d02_sump_drip_pan.dxf, Z=24..34 mm leaving +2.0 mm below drawer) using FJ-D02-01 M6x20 A4 hardware torqued to 6.5 N*m, and verify overall width <= 720 mm (+9 mm hardware) clears a 760 mm doorway (TS-D02-06).",
+                _fit_switches("d02", "FJ-D02-06", (0,), "inside the skirts at those holes"),
             ],
         },
         {
             "stage_num": 2,
             "stage_id": "STG-D02-02",
-            "title": "6204-2RS Drum Rollers, 65 Perforated Slats & Forward Suction Baffle",
-            "dxf_plates": ["d02_perforated_slat_profile"],
-            "printable_parts": [],
+            "title": "Belt on Its Own Side Plates: 6204-2RS Drum Rollers, Drive, 65 Perforated Slats & Forward Suction Baffle",
+            "dxf_plates": ["d02_belt_side_plate", "d02_perforated_slat_profile"],
+            "printable_parts": ["d02_underbelt_glide_rail_clip"],
             "fastener_joints": [],
             "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D02-02"), _stack_ref(stacks_by_id, "TS-D02-01")],
             "instructions": [
-                "Slip-fit 4x waterproof 6204-2RS bearings into the unilateral H7 Ø47 mm chassis bores (0.000..+0.036 mm fit, TS-D02-02) and seat external stainless circlips.",
-                "Install the 4 mm stainless under-deck forward suction baffle (X=-120..+555 mm, Z=222..226 mm) so 55 CFM negative pressure focuses strictly on the 8 rear relief slats.",
+                "Slip-fit 4x waterproof 6204-2RS bearings into the unilateral H7 Ø47 mm bores of both belt side plates (d02_belt_side_plate.dxf, 1118.0 mm apart; 0.000..+0.036 mm fit, TS-D02-02) and seat external stainless circlips.",
+                "Join the two plates with the crossbars (X=-420, +550). Mount the 6x d02_underbelt_glide_rail_clip saddles along twin longitudinal rails (Y=+/-93.35 mm, 186.7 mm clear span), then the 10 mm POM-C side tracks and both roller hoods.",
+                "Hang the 4 mm stainless under-deck forward suction baffle from the crossbars (X=-120..+555 mm, Z=222..226 mm) so 55 CFM negative pressure focuses strictly on the 8 rear relief slats.",
                 "Fit Ø20 mm 304 SS shafts, 8.0 N*m fail-safe spring brake (LK-D02-01), 24 V belt drive, and 65 POM-C drainage slats, which close the loop with 7.8 mm of slack; verify every inter-slat gap <= 3.0 mm nominal (<= 3.45 mm WC, TS-D02-01).",
+                _seat_piece("belt"),
             ],
         },
         {
@@ -1388,7 +1451,7 @@ def _build_d02_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "fastener_joints": [_joint_ref(joints_by_id, "FJ-D02-04")],
             "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D02-03"), _stack_ref(stacks_by_id, "TS-D02-04")],
             "instructions": [
-                "Clamp the Shore-60A silicone wiper lip onto d02_scraper_blade_bar.dxf using FJ-D02-04 M5x14 A4 hardware at 3.5 N*m and adjust slotted mounts for 1.20 mm preload against return slats at Z=167 mm (TS-D02-03).",
+                "Clamp the Shore-60A silicone wiper lip onto d02_scraper_blade_bar.dxf using FJ-D02-04 M5x14 A4 hardware at 3.5 N*m. Hang the scraper and SCRP_M from the belt side plates on its Ø24 mm shaft, never from the chassis, where it would push the belt up. Adjust slotted mounts for 1.20 mm preload against return slats at Z=167 mm (TS-D02-03).",
                 "Install 2x d02_wash_nozzle_manifold_block assemblies beneath the belt return path with 40 C mechanical bimetallic TFUSE1 thermally bonded to the heater block.",
                 "Seat the 80 mm HDPE dual-compartment waste drawer on stainless slides at Rev C datum Z=36..116 mm inside the Z=34..118 mm bay (2.00 mm top/bottom clearance, TS-D02-04).",
             ],
@@ -1420,7 +1483,7 @@ def _build_d02_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             ],
             "tolerance_checks": [],
             "instructions": [
-                "Install the 4x splash-shielded d02_load_cell_isolation_mount corner feet housing OCC1 deck load-cell safety switches.",
+                "Install the 4x d02_load_cell_isolation_mount corner feet. Their recesses stay empty, because the deck switches sit under the belt.",
                 "Torque perimeter 28 mm stanchions & upper guard rails to side skirts using FJ-D02-02 M6x20 A4 hardware at 6.0 N*m.",
                 "Fasten both stepped 6 mm polycarbonate splash guards (d02_splash_guard_panel.dxf) with EPDM bonded washers using FJ-D02-03 at 2.8 N*m (avoid over-torquing polycarbonate).",
                 "Anchor ASTM-F2057 rear wall anti-tip brackets using FJ-D02-05 M8x60 A4 structural anchors at 12.0 N*m prior to any static proof loading.",
@@ -1453,6 +1516,8 @@ def _build_d02_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "instructions": [
                 f"Crimp color-coded UL 1015/2464 wires W-D02-01 through {wiring_harness[-1]['wire_id']} with properly sized bootlace ferrules (high-temp PTFE ferrules on W-D02-19..21) and perform a firm 20 N tug check on every terminal.",
                 f"Wire the dual-channel loops of KSAFE1 (OCC1->KEST1->WKEY1 NC), KEST1 (PAW1) and KWALK1 (WKEY1 NO) through TB3:1..22, separated from 120 V AC mains (TB1) and 5 V LPS logic (TB2:{_mcu_terminals(wiring_harness)}).",
+                "Wire the four deck switches in series: one contact of each between TB3:1 and TB3:2, the other between TB3:4 and TB3:5. Leave a loose loop in every cable to BELT_M, SPR_BRK and SCRP_M, so that none of them holds the belt up.",
+                _set_switches("d02"),
                 "Wire SPR_BRK from its own KSAFE1 and KWALK1 contacts at TB4:8 (W-D02-52 and W-D02-53), back through BELT_M:BRK_OUT at TB4:9 (W-D02-54). Fit the varistor across its coil, never a plain diode.",
                 f"Verify TB4:5 (W-D02-19 -> TFUSE1:IN) and TB4:6 (TFUSE1:OUT -> W-D02-20 -> WASH_V) have ZERO bridge jumper, and confirm MCU1 connects exclusively via TB2:{_mcu_terminals(wiring_harness)}. It has no wire to TB3, and only the Y32 outputs reach it from the relays.",
             ],
@@ -1468,6 +1533,7 @@ def _build_d02_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "instructions": [
                 "With AC cord unplugged, pass all 6 Pre-Power Multimeter Safety Gates (PPG-D02-01 through PPG-D02-06) and record readings.",
                 "Energize via residential GFCI outlet only after qualified owner inspection; verify 24.0 V DC on TB2:1 and 0.0 V on TB4 until RST1 is pressed and let go, then 0.0 V on TB4 while 5.0 kg dummy ballast rests on deck with the walk key out.",
+                PRESS_CORNERS,
                 "Execute unmanned CTP-01 through CTP-06 using docs/D02_SHOP_CHECKLIST.md and grade via python3 -m dog_machines.bench_intake --grade (zero live dogs).",
             ],
         },
@@ -1617,7 +1683,12 @@ def _build_d03_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             net_id="NET-D03-PASS",
             from_component="STOW1",
             to_component="STRUT1",
-            mechanism="Twin 300 N pull-type gas springs above the deck, on outboard M8 ball studs (Y=+/-320 mm, clear of splash wings; cabinet stud at X=-280, Z=550 mm and deck stud at X=78, Z=174 mm). They turn the deck about its Ø12 mm hardened shaft at X=-58, Z=152 mm (28 mm from rail rear edge matching DXF)",
+            mechanism=(
+                "Twin 300 N pull-type gas springs above the deck, on outboard M8 ball studs (Y=+/-320 mm, clear of splash wings; "
+                f"cabinet stud at X={fold_deck.CABINET_PIN_MM[0]:.0f}, Z={fold_deck.CABINET_PIN_MM[1]:.0f} mm and "
+                f"deck stud at X={fold_deck.DECK_PIN_MM[0]:.0f}, Z={fold_deck.DECK_PIN_MM[1]:.0f} mm). They turn the deck about "
+                "its Ø12 mm hardened shaft at X=-58, Z=152 mm (28 mm from rail rear edge matching DXF)"
+            ),
             preload_or_clearance=(
                 "0.015..0.065 mm bronze bushing running fit; 2 mm between the deck rails' R36 ends and the fixed rails. "
                 f"The springs lift with {fold_deck.springs_nm(0.0):.1f} N*m against the deck's {fold_deck.weight_nm(0.0):.1f} N*m, "
@@ -1710,7 +1781,7 @@ def _build_d03_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "gate_id": "PPG-D03-03",
             "title": "Dual-Channel OCC1, PAW1 and STOW1 Open-on-Trip Check",
             "instrument": "Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, for PAW1 at TB3:9-10 and TB3:11-12, and for STOW1 at TB3:15 to 3, TB3:16 to 6 and TB2:15 to 21",
-            "check_procedure": "Confirm < 1.0 Ohm at each pair with the deck unloaded and floor-latched. Then place 5.0 kg ballast on the deck (OCC1), trigger the apron and the E-stop (PAW1), and lift the deck 10 mm (STOW1), one at a time.",
+            "check_procedure": _occupancy_check("d03", ", trigger the apron and the E-stop (PAW1), and lift the deck 10 mm (STOW1)"),
             "pass_criterion": "Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm). STOW1 also opens its third contact, which tells MCU1 the deck is down.",
         },
         {
@@ -1749,29 +1820,36 @@ def _build_d03_manual(ctx: dict[str, Any]) -> dict[str, Any]:
         {
             "stage_num": 2,
             "stage_id": "STG-D03-02",
-            "title": "Hinged 726 mm Fold-Deck Rails, Ø12 mm Pivot Shaft, Lift Springs & 34 Slats",
-            "dxf_plates": ["d03_fold_deck_side_rail"],
+            "title": "Hinged 726 mm Fold-Deck Rails, Belt on Its Own Side Plates, Ø12 mm Pivot Shaft & Lift Springs",
+            "dxf_plates": ["d03_fold_deck_side_rail", "d03_belt_side_plate"],
             "printable_parts": ["d03_fold_latch_detent_housing"],
-            "fastener_joints": [_joint_ref(joints_by_id, "FJ-D03-02"), _joint_ref(joints_by_id, "FJ-D03-03")],
+            "fastener_joints": [_joint_ref(joints_by_id, j) for j in ("FJ-D03-02", "FJ-D03-03", "FJ-D03-07")],
             "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D03-02"), _stack_ref(stacks_by_id, "TS-D03-01")],
             "instructions": [
-                "Press flanged SAE 841 bronze bushings into both 6 mm 6061-T6 d03_fold_deck_side_rail.dxf hinge bores at X=-58, Z=152 mm (28 mm from rear rail edge) and fit the Ø12 mm hardened pivot shaft (0.015..0.065 mm WC fit, TS-D03-02) through both deck rails and both fixed hinge brackets, secured via FJ-D03-02 at 12.0 N*m.",
+                "Press flanged SAE 841 bronze bushings into both 6 mm 6061-T6 d03_fold_deck_side_rail.dxf hinge bores at X=-58, Z=152 mm (28 mm from rear rail edge) and join the rails with the front bumper.",
+                _fit_switches("d03", "FJ-D03-07", (1,), "inside the deck rails at their pairs of Ø5.5 mm holes", "25 x 25 x 5 mm and 20 mm long"),
+                "Build the belt on its two side plates (d03_belt_side_plate.dxf): 6202-2RS rollers on Ø15 mm shafts, POM-C edge tracks, center support rib (220 mm clear span, SF=4.45x), both roller hoods, a 12 mm block over each deck switch, a 549 x 20 x 3 mm aluminum strip on the blocks along each side to cover the slot beside the belt, and 34 beveled TPE-birch slats, which close the loop with 1.8 mm of slack (<= 3.10 mm nom / <= 3.55 mm WC gap, TS-D03-01).",
+                _seat_piece("belt"),
+                "Screw the two 1.5 mm stainless clips to the bumper, 2.9 mm above the front ends of the belt side plates. They keep the belt in its seat while the deck folds.",
+                "Fit the Ø12 mm hardened pivot shaft (0.015..0.065 mm WC fit, TS-D03-02) through both deck rails, the rear hood's two cheeks and both fixed hinge brackets, secured via FJ-D03-02 at 12.0 N*m. With the deck down, it must not touch the cheeks.",
                 "Mount twin 300 N pull-type gas springs (STRUT1) on outboard Y=+/-320 mm M8 ball studs, rod end at the deck, using FJ-D03-03 at 10.0 N*m (LK-D03-01). Ordinary push-type struts would hold the deck down. Then bolt both d03_fold_latch_detent_housing guides (LK-D03-03).",
-                "Seat 6202-2RS rollers on Ø15 mm shafts with POM-C edge tracks + center support rib (220 mm clear span, SF=4.45x) and wrap 34 beveled TPE-birch slats, which close the loop with 1.8 mm of slack (<= 3.10 mm nom / <= 3.55 mm WC gap, TS-D03-01).",
             ],
         },
         {
             "stage_num": 3,
             "stage_id": "STG-D03-03",
             "title": "Rear Potty Dock Relief Grate, Rotary Drum & Compact Mist-Rinse Manifold",
-            "dxf_plates": ["d03_relief_grate_compact"],
+            "dxf_plates": ["d03_dock_tray", "d03_relief_grate_compact"],
             "printable_parts": ["d03_compact_mist_nozzle_block"],
             "fastener_joints": [],
             "tolerance_checks": [],
             "instructions": [
-                "Install the 3 mm 304 SS slotted rear relief grate (d03_relief_grate_compact.dxf) flush inside the stationary rear potty dock (X=-340..-100 mm) ahead of the wall cabinet.",
+                _fit_switches("d03", "FJ-D03-07", (0,), "inside the fixed rails, centred at X=-335 and X=-145 mm with the ledge 30.5 mm below the tray", "25 x 25 x 5 mm and 22 mm long"),
                 "Seat the 24 V rotary odor-drum gearmotor (GATE_M) and sealed slide-out waste/urine cassette beneath the grate.",
                 "Mount d03_compact_mist_nozzle_block (5-port teardrop gallery, zero supports) with 40 C mechanical bimetallic TFUSE1 thermally bonded to the compact mist heater block.",
+                _weld_tray("d03"),
+                "Lay the 3 mm 304 SS relief grate (d03_relief_grate_compact.dxf) on four dowels in the tray and screw the cowl to the tray's front edge. Together they are the potty dock.",
+                _seat_piece("potty dock"),
             ],
         },
         {
@@ -1803,7 +1881,7 @@ def _build_d03_manual(ctx: dict[str, Any]) -> dict[str, Any]:
                 "Lower each splash-pane frame's post 70 mm into its slot in the fixed rail, cross-bolt it with FJ-D03-06 at 12.0 N*m and screw its top rail to the cabinet face. Fold the deck by hand to 88 deg: both rails must meet their rubber buffers together, and the deck must clear the fixed rails, the cowl, the hinge cables and the lift springs.",
                 "Cut each 740 x 500 mm polycarbonate sheet (d03_splash_pane_and_wing.dxf) along its 3 mm slot. Fix the rear pane to its frame on 1 mm EPDM tape, 2.5 mm from the cabinet. Screw the edge tubes along the outside of the wing's bottom and front edges.",
                 "Join pane and wing with the 450 mm piano hinge on the inside, using FJ-D03-05 at 1.5 N*m, with the 20 x 3 mm backing strip behind the wing's leaf. The wing's bottom edge must clear the fixed rail by 3.0 to 4.0 mm (TS-D03-07).",
-                "Screw the hinge flap to the fixed cowl, level with the relief grate. It has to rest on the deck's rounded nose, carry a paw across the groove, bend up as the deck folds and drop flat again by itself.",
+                "Screw the hinge flap to the potty dock's cowl, level with the relief grate. It has to rest on the deck's rounded nose, carry a paw across the groove, bend up as the deck folds and drop flat again by itself.",
                 "Bolt the wing stops and glue the soft edge strips to the deck rails. Then check both wings and the fold (LK-D03-05, TS-D03-06).",
             ],
         },
@@ -1818,8 +1896,10 @@ def _build_d03_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "instructions": [
                 "Mount IP54 electrical sub-bay in upper wall cabinet above the mist-rinse splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), 192 W IEC Class II PSU, KEST1, KSAFE1 and KCMD1.",
                 "Mount the PAW1 E-stop button on the outside of a cabinet side panel, clear of the folded deck, and RST1 where the whole deck is in view.",
+                "Wire the eight deck switches in series: one contact of each between TB3:1 and TB3:2, the other between TB3:4 and TB3:5.",
+                _set_switches("d03"),
                 f"Terminate all {len(wiring_harness)} UL 1015/2464 wires (W-D03-01..{wiring_harness[-1]['wire_id']}) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:{_mcu_terminals(wiring_harness)}) and TFUSE1 isolated across TB4:3/4.",
-                "Route the six STOW1 hinge wires (W-D03-11, 14, 36, 37, 38 and 44) with generous bend radius (> 8x cable OD) clear of the Ø12 mm pivot shaft pinch zone.",
+                "Route the six STOW1 hinge wires (W-D03-11, 14, 36, 37, 38 and 44) and the cable from the belt's four deck switches with generous bend radius (> 8x cable OD) clear of the Ø12 mm pivot shaft pinch zone.",
             ],
         },
         {
@@ -1833,6 +1913,7 @@ def _build_d03_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "instructions": [
                 "With AC cord unplugged, pass all 7 Pre-Power Safety Gates (PPG-D03-01 through PPG-D03-07) including 16 in wall-stud anchor verification.",
                 "Energize via GFCI outlet only after qualified owner review; verify 24.0 V on TB2:1 and 0.0 V on TB4 until RST1 is pressed and let go, then 0.0 V on TB4 whenever 5.0 kg ballast sits on deck, PAW1/E-stop trips OR the deck unlatches.",
+                PRESS_CORNERS,
                 "Execute unmanned CTP-01 through CTP-06 using docs/D03_SHOP_CHECKLIST.md (strictly <= 26 kg small/medium envelope, 39.0 kg proof load, zero live dogs).",
             ],
         },
@@ -2227,7 +2308,7 @@ def _build_d04_manual(ctx: dict[str, Any]) -> dict[str, Any]:
         _wire(wire_id="W-D04-06", net_id="NET-D04-PWR", from_component="KSAFE1", from_terminal="A2", via_terminal_block="TB2:4", to_component="PSU1", to_terminal="0V", awg=20, circuit_max_current_a=0.30, fuse_id="F5", fuse_rating_a=1.0, insulation_color="Blue/White (0 V Coil)", termination="Bootlace ferrule", routing_note="Dedicated KSAFE1 A2 coil return"),
         _wire(wire_id="W-D04-07", net_id="NET-D04-FAN", from_component="PSU1", from_terminal="+24V", via_terminal_block="TB2:5", to_component="FAN1", to_terminal="+24V", awg=18, circuit_max_current_a=2.00, fuse_id="F3", fuse_rating_a=4.0, insulation_color="Green (+24 V Turret Rail)", termination="Bootlace ferrule + IP65 plug", routing_note="Unswitched continuous 80 CFM rooftop HEPA+carbon turret blower feed (42 W)"),
         _wire(wire_id="W-D04-08", net_id="NET-D04-FAN", from_component="FAN1", from_terminal="0V", via_terminal_block="TB2:6", to_component="PSU1", to_terminal="0V", awg=18, circuit_max_current_a=2.00, fuse_id="F3", fuse_rating_a=4.0, insulation_color="Green/Black (0 V Turret)", termination="Bootlace ferrule + IP65 plug", routing_note="Continuous 80 CFM turret blower return"),
-        _wire(wire_id="W-D04-09", net_id="NET-D04-OCC", from_component="KSAFE1", from_terminal="S11", via_terminal_block="TB3:1", to_component="OCC1", to_terminal="CH1_NC_IN", awg=20, circuit_max_current_a=0.15, fuse_id="F5", fuse_rating_a=1.0, insulation_color="Red (STO Ch1)", termination="Bootlace ferrule + IP67 M8", routing_note="Dual-channel STO Ch1 pulse out to booth load cells + open-portal breakbeam"),
+        _wire(wire_id="W-D04-09", net_id="NET-D04-OCC", from_component="KSAFE1", from_terminal="S11", via_terminal_block="TB3:1", to_component="OCC1", to_terminal="CH1_NC_IN", awg=20, circuit_max_current_a=0.15, fuse_id="F5", fuse_rating_a=1.0, insulation_color="Red (STO Ch1)", termination="Bootlace ferrule + IP67 M8", routing_note="Dual-channel STO Ch1 pulse out to the deck switches + open-portal breakbeam"),
         _wire(wire_id="W-D04-10", net_id="NET-D04-OCC", from_component="OCC1", from_terminal="CH1_NC_OUT", via_terminal_block="TB3:2", to_component="KEST1", to_terminal="23", awg=20, circuit_max_current_a=0.15, fuse_id="F5", fuse_rating_a=1.0, insulation_color="Red/Orange (STO Ch1 Mid)", termination="Bootlace ferrule", routing_note="Series Ch1 link from OCC1 into a KEST1 NO contact, so KSAFE1 opens whenever KEST1 is open"),
         _wire(wire_id="W-D04-11", net_id="NET-D04-EFEED1", from_component="KEST1", from_terminal="24", via_terminal_block="TB3:3", to_component="KSAFE1", to_terminal="S12", awg=20, circuit_max_current_a=0.15, fuse_id="F5", fuse_rating_a=1.0, insulation_color="Red/White (STO Ch1 Ret)", termination="Bootlace ferrule", routing_note="STO Ch1 monitor return strictly to KSAFE1:S12 (zero MCU1 tap)"),
         _wire(wire_id="W-D04-12", net_id="NET-D04-OCC", from_component="KSAFE1", from_terminal="S21", via_terminal_block="TB3:4", to_component="OCC1", to_terminal="CH2_NC_IN", awg=20, circuit_max_current_a=0.15, fuse_id="F5", fuse_rating_a=1.0, insulation_color="Red/Black (STO Ch2)", termination="Bootlace ferrule + IP67 M8", routing_note="Independent STO Ch2 pulse out to redundant OCC1 Ch2 NC switch bank"),
@@ -2284,7 +2365,7 @@ def _build_d04_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             net_id="NET-D04-PASS",
             from_component="LOUV1",
             to_component="LOUV1",
-            mechanism="Weighted base plinth under the 116 kg booth, with 4x 100 kg lockable polyurethane swivel transport casters & washable acoustic arch shell",
+            mechanism=f"Weighted base plinth under the {pack['reconciled_summary']['estimated_mass_kg']:.0f} kg booth, with 4x 100 kg lockable polyurethane swivel transport casters & washable acoustic arch shell",
             preload_or_clearance="10.0 mm nominal residential 760 mm doorway margin (W=750 mm, honest Tier B tight pass); 72.0 kg CTP-06 static proof load",
             tolerance_ref="TS-D04-06",
             fastener_ref="FJ-D04-01",
@@ -2305,7 +2386,7 @@ def _build_d04_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "gate_id": "PPG-D04-03",
             "title": "Dual-Channel OCC1 and PORT1 Open-on-Trip Check",
             "instrument": "Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, and for PORT1 at TB3:9-10 and TB3:11-12",
-            "check_procedure": "Confirm < 1.0 Ohm at each pair unloaded. Then place 5.0 kg ballast on the deck and obstruct the portal breakbeam (OCC1), and trigger the PORT1 E-stop, one at a time.",
+            "check_procedure": _occupancy_check("d04", ", obstruct the portal breakbeam (OCC1 too), and trigger the PORT1 E-stop"),
             "pass_criterion": "Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm).",
         },
         {
@@ -2329,43 +2410,48 @@ def _build_d04_manual(ctx: dict[str, Any]) -> dict[str, Any]:
         {
             "stage_num": 1,
             "stage_id": "STG-D04-01",
-            "title": "Weighted Base Plinth, Lockable Casters & Rev C Under-Slat Glide Rails",
+            "title": "Weighted Base Plinth, Lockable Casters & Deck Switches",
             "dxf_plates": ["d04_base_plinth_side_plate"],
             "printable_parts": [],
-            "fastener_joints": [_joint_ref(joints_by_id, "FJ-D04-01"), _joint_ref(joints_by_id, "FJ-D04-02")],
+            "fastener_joints": [_joint_ref(joints_by_id, "FJ-D04-01"), _joint_ref(joints_by_id, "FJ-D04-06")],
             "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D04-06")],
             "instructions": [
-                "Inspect both 6 mm 6061-T6 base plinth plates (d04_base_plinth_side_plate.dxf) for 792.0 mm-spaced Ø35 mm H7 drum bores and 310x84 mm rear drawer bay.",
+                "Inspect both 6 mm 6061-T6 base plinth plates (d04_base_plinth_side_plate.dxf) for the Ø35 mm H7 rotary-drum bore, the 310x84 mm rear drawer bay and four pairs of Ø5.5 mm holes.",
                 "Bolt plinth plates, sloped washdown basin, and 4x 100 kg lockable transport casters via FJ-D04-01 (16x M6x25 @ 8.5 N*m), confirming overall width <= 750 mm (TS-D04-06, honest Tier B tight pass).",
-                "Install Rev C transverse tie-bars (X=-125, +545, Z=184 mm), front riser pedestals, and twin curved POM-C glide rails (Y=+/-96.65 mm, 193.3 mm span) via FJ-D04-02 @ 8.0 N*m.",
+                _fit_switches("d04", "FJ-D04-06", (0, 1), "inside the plinth plates at those holes"),
             ],
         },
         {
             "stage_num": 2,
             "stage_id": "STG-D04-02",
-            "title": "6202-2RS Ø68 mm Drum Rollers, Passive Mag Brake & 43 Walking Slats",
-            "dxf_plates": ["d04_tpe_birch_slat_core"],
+            "title": "Belt on Its Own Side Plates: 6202-2RS Ø68 mm Drum Rollers, Glide Rails, Passive Mag Brake & 43 Walking Slats",
+            "dxf_plates": ["d04_belt_side_plate", "d04_tpe_birch_slat_core"],
             "printable_parts": [],
-            "fastener_joints": [_joint_ref(joints_by_id, "FJ-D04-03")],
+            "fastener_joints": [_joint_ref(joints_by_id, "FJ-D04-02"), _joint_ref(joints_by_id, "FJ-D04-03")],
             "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D04-02"), _stack_ref(stacks_by_id, "TS-D04-01")],
             "instructions": [
-                "Slip-fit 6202-2RS sealed bearings into the unilateral H7 Ø35 mm plinth bores (0.000..+0.036 mm WC fit, TS-D04-02) and secure retainers via FJ-D04-03 @ 9.0 N*m.",
+                "Slip-fit 6202-2RS sealed bearings into the unilateral H7 Ø35 mm bores of both belt side plates (d04_belt_side_plate.dxf, 792.0 mm apart; 0.000..+0.036 mm WC fit, TS-D04-02) and secure retainers via FJ-D04-03 @ 9.0 N*m.",
+                "Join the two plates with the transverse tie-bars (X=-125, +545, Z=184 mm). Fit the front riser pedestals, twin curved POM-C glide rails (Y=+/-96.65 mm, 193.3 mm span), 8 mm POM-C side tracks and both roller hoods. The front hood's cover slopes down over the trench at the doorway. The tie-bars, pedestals and rails use FJ-D04-02 @ 8.0 N*m.",
                 "Mount front/rear Ø68 mm passive aluminum drum rollers with quiet bearing blocks and passive magnetic drag brake caliper (0 W belt drive).",
                 "Assemble all 43 marine-sealed birch core slats (d04_tpe_birch_slat_core.dxf + TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D04-01; LK-D04-03).",
+                _seat_piece("belt"),
             ],
         },
         {
             "stage_num": 3,
             "stage_id": "STG-D04-03",
             "title": "Rear Self-Rinsing Grate, Rotary Odor Drum, Wall/Grate Wash Bar & 80 mm Drawer",
-            "dxf_plates": ["d04_booth_relief_grate"],
+            "dxf_plates": ["d04_dock_tray", "d04_booth_relief_grate"],
             "printable_parts": [],
             "fastener_joints": [],
             "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D04-03"), _stack_ref(stacks_by_id, "TS-D04-05")],
             "instructions": [
                 "Mount GATE_M 24 V rotary odor drum and dual torsion return springs at X=-430, Z=152 mm, adjusting the 6 mm EPDM perimeter seal to 2.20 mm compression (TS-D04-03; LK-D04-02).",
                 "Seat the 80 mm sealed waste cassette + graywater tank drawer inside the 84 mm plinth bay (Z=34..114 inside Z=32..116, 4.0 mm nominal clearance, TS-D04-05).",
-                "Mount the wall/grate wash & warm-breeze bar with thermally bonded 40 C mechanical TFUSE1, then drop in the 6-slot 304 SS booth relief grate (d04_booth_relief_grate.dxf).",
+                "Mount the wall/grate wash & warm-breeze bar with thermally bonded 40 C mechanical TFUSE1.",
+                _weld_tray("d04"),
+                "Lay the 6-slot 304 SS relief grate (d04_booth_relief_grate.dxf) on four dowels in the tray. Together they are the potty dock.",
+                _seat_piece("potty dock"),
             ],
         },
         {
@@ -2406,6 +2492,8 @@ def _build_d04_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "tolerance_checks": [],
             "instructions": [
                 "Mount rear IP54 plinth enclosure above the splash drain line with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), IEC Class II 24 V 12 A (288 W) PSU, KEST1, KSAFE1 and KCMD1. Mount RST1 where the whole deck is in view.",
+                "Wire the eight deck switches in series with the light beam's two outputs: one contact of each switch and one output between TB3:1 and TB3:2, the others between TB3:4 and TB3:5.",
+                _set_switches("d04"),
                 f"Terminate all {len(wiring_harness)} UL 1015/2464 wires (W-D04-01..{wiring_harness[-1]['wire_id']}) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:{_mcu_terminals(wiring_harness)}) and TFUSE1 isolated across TB4:3/4.",
                 "Verify zero jumper bridge between TB4:3 (pre-TFUSE1) and TB4:4 (post-TFUSE1 -> WASH_V).",
             ],
@@ -2421,6 +2509,7 @@ def _build_d04_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "instructions": [
                 "With AC cord unplugged, pass all 6 Pre-Power Safety Gates (PPG-D04-01 through PPG-D04-06) including manual LOUV1 spring fail-open release check.",
                 "Energize via GFCI outlet only after qualified owner review; confirm 24.0 V on TB2:1, 0.0 V on TB4 until RST1 is pressed and let go, 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR portal breakbeam/PORT1 E-stop trips, and LOUV1 snaps to 85 deg open on AC plug pull.",
+                PRESS_CORNERS,
                 "Review docs/D04_SHOP_CHECKLIST.md and record unmanned CTP-01..CTP-06 measurements using the upgraded 75.0 kg kit ballast cradle (+3.0 kg margin on the 72.0 kg D04 target; hardware_status=unmeasured).",
             ],
         },
@@ -2650,6 +2739,7 @@ def _harness_needs(machine_id: str, manual: dict[str, Any], psu_w: float) -> dic
                 needs[part]["max_a"] = most[load]
     if "LED1" in needs:
         needs["LED1"] = {"max_a": most["LED1:+5V"], "at": "5 V DC"}
+    needs["OCC1"]["opens_kg"] = {piece.name: piece.trip_kg for piece in deck_switches.PIECES[machine_id]}
     for source in _status_links(machine_id):
         part, _, terminal = source.partition(":")
         if terminal == "Y32":
@@ -3122,7 +3212,7 @@ _HARNESS_DIAGRAMS: dict[str, dict[str, Any]] = {
             ("FAN1", 1, 4, "passive", "45 CFM Rear Carbon Blower", "W-D01-07/08 | 18 AWG (12A)", "22 W | 1.2 kg Bed (0.142 s)"),
             ("PAW1", 2, 1, "safety", "Roller Apron NC + E-Stop", "Ch1 W-D01-30/31 | Ch2 W-D01-32/33", "Dual-Ch, Opens KEST1"),
             ("RST1", 2, 2, "reset", "Press-and-Release Reset", "W-D01-34/35 | 20 AWG", "Acts When the Button Is Let Go"),
-            ("OCC1", 2, 4, "safety", "4x NC Deck Occupancy Pad", "Ch1 W-D01-09/10 | Ch2 W-D01-12/13", "Dual-Ch Open on >= 5 kg Dog"),
+            ("OCC1", 2, 4, "safety", "8x Dual-NC Deck Switches", "Ch1 W-D01-09/10 | Ch2 W-D01-12/13", "One Opens at Any Load Over 4 kg"),
             ("MCU1", 2, 5, "logic", "Non-Safety 5 V LPS Cycle MCU", "W-D01-20/21 Buck | W-D01-22/36 Opto", "Reads the Relays, Cannot Switch Them"),
             ("KEST1", 3, 1, "safety", "E-Stop Relay, Manual Start", "W-D01-03 In | W-D01-27 Out", "13/14 Feeds All, Drop <= 25 ms"),
             ("KSAFE1", 3, 4, "safety", "Force-Guided STO Relay", "A1/A2 Coil | S11-S12 & S21-S22", "13/14, 23/24 Drop <= 25 ms"),
@@ -3152,7 +3242,7 @@ _HARNESS_DIAGRAMS: dict[str, dict[str, Any]] = {
             ("PAW1", 2, 1, "safety", "Roller Apron NC + E-Stop", "Ch1 W-D02-32/33 | Ch2 W-D02-34/35", "Dual-Ch, Opens KEST1"),
             ("RST1", 2, 2, "reset", "Press-and-Release Reset", "W-D02-36/37 | 20 AWG", "Acts When the Button Is Let Go"),
             ("WKEY1", 2, 3, "safety", "Tethered Walk Key", "NC W-D02-38/39 | NO W-D02-43..46", "In: Belt Only | Out: Wash Only"),
-            ("OCC1", 2, 4, "safety", "4x NC Deck Load-Cell Relays", "Ch1 W-D02-09/10 | Ch2 W-D02-12/13", "Dual-Ch Open on >= 5 kg Dog"),
+            ("OCC1", 2, 4, "safety", "4x Dual-NC Deck Switches", "Ch1 W-D02-09/10 | Ch2 W-D02-12/13", "One Opens at Any Load Over 3.6 kg"),
             ("MCU1", 2, 5, "logic", "Non-Safety 5 V LPS Cycle MCU", "W-D02-22/23 Buck | W-D02-24/50/51 Opto", "Reads the Relays, Cannot Switch Them"),
             ("KEST1", 3, 1, "safety", "E-Stop Relay, Manual Start", "W-D02-03 In | W-D02-29/40/41 Out", "13/14 Feeds All, Drop <= 25 ms"),
             ("KSAFE1", 3, 4, "safety", "Force-Guided STO Relay", "A1/A2 Coil | S11-S12 & S21-S22", "13/14 to 43/44 Drop <= 25 ms"),
@@ -3182,7 +3272,7 @@ _HARNESS_DIAGRAMS: dict[str, dict[str, Any]] = {
             ("PAW1", 2, 1, "safety", "Roller Apron NC + E-Stop", "Ch1 W-D03-30/31 | Ch2 W-D03-32/33", "Dual-Ch, Opens KEST1"),
             ("RST1", 2, 2, "reset", "Press-and-Release Reset", "W-D03-34/35 | 20 AWG", "Acts When the Button Is Let Go"),
             ("STOW1", 2, 3, "safety", "Positive-Opening Fold Switch", "Ch1 W-D03-11/36 | Ch2 W-D03-14/37", "Opens Immediately on Deck Lift"),
-            ("OCC1", 2, 4, "safety", "Dual-NC Occupancy Switches", "Ch1 W-D03-09/10 | Ch2 W-D03-12/13", "Opens on >= 5 kg Dog (<= 26 kg)"),
+            ("OCC1", 2, 4, "safety", "8x Dual-NC Deck Switches", "Ch1 W-D03-09/10 | Ch2 W-D03-12/13", "One Opens at Any Load Over 4 kg"),
             ("MCU1", 2, 5, "logic", "Non-Safety 5 V LPS Cycle MCU", "W-D03-20/21 Buck | W-D03-22/39 Opto", "Reads the Relays, Cannot Switch Them"),
             ("KEST1", 3, 1, "safety", "E-Stop Relay, Manual Start", "W-D03-03 In | W-D03-27 Out", "13/14 Feeds All, Drop <= 25 ms"),
             ("KSAFE1", 3, 4, "safety", "Force-Guided STO Relay", "A1/A2 Coil | S11-S12 & S21-S22", "13/14, 23/24 Drop <= 25 ms"),
@@ -3210,7 +3300,7 @@ _HARNESS_DIAGRAMS: dict[str, dict[str, Any]] = {
             ("FAN1", 1, 4, "passive", "80 CFM HEPA+Carbon Turret", "W-D04-07/08 | 18 AWG (12A)", "42 W | H13 + 2.5 kg (0.213s)"),
             ("PORT1", 2, 1, "safety", "Open-Portal Guard & E-Stop", "Ch1 W-D04-30/31 | Ch2 W-D04-32/33", "Dual-Ch, Opens KEST1"),
             ("RST1", 2, 2, "reset", "Press-and-Release Reset", "W-D04-34/35 | 20 AWG", "Acts When the Button Is Let Go"),
-            ("OCC1", 2, 4, "safety", "Dual-NC Pad + Breakbeam", "Ch1 W-D04-09/10 | Ch2 W-D04-12/13", "Opens on >= 5 kg or Portal"),
+            ("OCC1", 2, 4, "safety", "8x Deck Switches + Breakbeam", "Ch1 W-D04-09/10 | Ch2 W-D04-12/13", "Opens Over 4 kg or at the Portal"),
             ("MCU1", 2, 5, "logic", "Non-Safety 5 V LPS Cycle MCU", "W-D04-20/21 Buck | W-D04-22/36 Opto", "Reads the Relays, Cannot Switch Them"),
             ("KEST1", 3, 1, "safety", "E-Stop Relay, Manual Start", "W-D04-03 In | W-D04-27 Out", "13/14 Feeds All, Drop <= 25 ms"),
             ("KSAFE1", 3, 4, "safety", "Force-Guided STO Relay", "A1/A2 Coil | S11-S12 & S21-S22", "13/14, 23/24 Drop <= 25 ms"),
@@ -3219,12 +3309,12 @@ _HARNESS_DIAGRAMS: dict[str, dict[str, Any]] = {
             ("TFUSE1", 4, 5, "safety", "40 C Mechanical Thermal Fuse", "TB4:3 W-D04-17 -> TB4:4 W-D04-18", "Isolated Terminals (No Bridge)"),
             ("GATE_M", 5, 1, "load", "Booth Rotary Odor Drum", "W-D04-15/16 | 18 AWG (12A)", "EN W-D04-22 | 1.8 A (38 W), STO-Gated"),
             ("LOUV1", 5, 2, "passive", "Fail-Open Rooftop Louver", "LK-D04-01 | 10->85 deg <= 0.4s", "Passive Stack Vent (<250 ppm)"),
-            ("ACOUST", 5, 3, "passive", "46 dBA Acoustic Shell + Rails", "LK-D04-03/04 | 193.3 mm Span", "116 kg / 1.15 kg Ovh -> Tier B"),
+            ("ACOUST", 5, 3, "passive", "46 dBA Acoustic Shell + Rails", "LK-D04-03/04 | 193.3 mm Span", "1.15 kg Overhead -> Tier B"),
             ("WASH_V", 5, 5, "load", "Wall/Grate Wash & Breeze", "W-D04-18/19 | 16 AWG PTFE", "EN W-D04-36 | 171 W, Downstream TB4:4"),
         ],
         "mechanical": [("GATE_M", "LOUV1", "LK-D04-01 Fail-Open <=0.4s"), ("LOUV1", "ACOUST", "LK-D04-03 43-Slat Deck")],
         "gauges": "14 AWG = 20.0 A (F2 15A) | 16 AWG = 16.0 A (F1 6A, F7 10A) | 18 AWG = 12.0 A (F3 4A, F6 5A) | 20 AWG = 7.5 A (F5 1A) | 22 AWG = 5.0 A (F4 0.5A)",
-        "warning": "WARNING: 120 V AC GFCI mains work upstream of IEC Class II PSU1 requires qualified human review; D04 stays Tier B (116 kg, 1.15 kg overhead louver).",
+        "warning": "WARNING: 120 V AC GFCI mains work upstream of IEC Class II PSU1 requires qualified human review; D04 stays Tier B (over 80 kg, 1.15 kg overhead louver).",
     },
 }
 

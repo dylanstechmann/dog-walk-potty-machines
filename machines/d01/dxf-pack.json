@@ -14,7 +14,7 @@
     "veterinary_or_animal_tested": false
   },
   "hardware_status": "unmeasured",
-  "plate_count": 6,
+  "plate_count": 8,
   "plates": [
     {
       "plate_id": "d01_chassis_side_rail_plate",
@@ -27,10 +27,42 @@
       "nominal_height_mm": 196.0,
       "compiled_width_mm": 1484.0,
       "compiled_height_mm": 196.0,
+      "expected_loop_count": 19,
+      "closed_loop_count": 19,
+      "entity_count": 464,
+      "description": "Lower chassis side rail with the rotary drum's \u00d835 mm H7 6202-2RS bore, rear drawer bay and holes for the angles that carry the eight deck switches"
+    },
+    {
+      "plate_id": "d01_belt_side_plate",
+      "title": "Belt Side Plate",
+      "material": "aluminum_6061_t6",
+      "thickness_mm": 6.0,
+      "qty": 2,
+      "dxf_path": "fabrication/d01/d01_belt_side_plate.dxf",
+      "nominal_width_mm": 870.0,
+      "nominal_height_mm": 68.0,
+      "compiled_width_mm": 870.0,
+      "compiled_height_mm": 68.0,
       "expected_loop_count": 13,
       "closed_loop_count": 13,
-      "entity_count": 320,
-      "description": "Rev C lower slat-mill chassis side rail with 772 mm-spaced \u00d835 mm H7 6202-2RS drum bores and rear drawer bay"
+      "entity_count": 346,
+      "description": "Side plate of the sprung belt, with \u00d835 mm H7 6202-2RS bores 772 mm apart for the rollers. It carries the tie-bars and both hoods and rests on two deck switches"
+    },
+    {
+      "plate_id": "d01_dock_tray",
+      "title": "Potty Dock Tray",
+      "material": "stainless_304",
+      "thickness_mm": 3.0,
+      "qty": 1,
+      "dxf_path": "fabrication/d01/d01_dock_tray.dxf",
+      "nominal_width_mm": 604.0,
+      "nominal_height_mm": 376.0,
+      "compiled_width_mm": 604.0,
+      "compiled_height_mm": 376.0,
+      "expected_loop_count": 7,
+      "closed_loop_count": 7,
+      "entity_count": 180,
+      "description": "Tray that carries the relief grate and fills the space around it. It rests on four deck switches"
     },
     {
       "plate_id": "d01_rear_sump_funnel_blank",

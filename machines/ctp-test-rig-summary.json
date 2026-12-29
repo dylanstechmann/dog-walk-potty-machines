@@ -1555,7 +1555,7 @@
               [
                 614.5,
                 265.5,
-                672.5,
+                690.0,
                 265.5
               ],
               [
@@ -1568,11 +1568,23 @@
                 672.5,
                 146.0,
                 672.5,
-                265.5
+                262.0
+              ],
+              [
+                672.5,
+                262.0,
+                690.0,
+                262.0
               ],
               [
                 690.0,
-                152.5,
+                149.0,
+                690.0,
+                262.0
+              ],
+              [
+                690.0,
+                265.5,
                 690.0,
                 269.0
               ]
@@ -1583,7 +1595,7 @@
           "roller_to_obstacle_gap_mm": 12.5,
           "slat_outer_clearance_mm": 5.5,
           "slat_corner_clearance_mm": 2.075,
-          "max_hood_seam_gap_mm": 0.0,
+          "max_hood_seam_gap_mm": 3.5,
           "outer_end_closed": true,
           "wash_bar_to_roller_gap_mm": null,
           "solid_overlap_mm": 0.0,
@@ -3171,7 +3183,7 @@
                 614.0,
                 116.0,
                 614.0,
-                196.0
+                188.0
               ],
               [
                 614.0,
@@ -3180,19 +3192,43 @@
                 116.0
               ],
               [
+                614.0,
+                188.0,
+                640.0,
+                188.0
+              ],
+              [
+                614.0,
+                191.5,
+                614.0,
+                196.0
+              ],
+              [
+                614.0,
+                191.5,
+                640.0,
+                191.5
+              ],
+              [
                 640.0,
                 116.0,
+                640.0,
+                188.0
+              ],
+              [
+                640.0,
+                191.5,
                 640.0,
                 199.0
               ]
             ]
           },
-          "slat_to_obstacle_gap_mm": 4.363,
-          "top_opening_2d_mm": 4.363,
+          "slat_to_obstacle_gap_mm": 4.364,
+          "top_opening_2d_mm": 4.364,
           "roller_to_obstacle_gap_mm": 18.0,
           "slat_outer_clearance_mm": 11.0,
           "slat_corner_clearance_mm": 7.421,
-          "max_hood_seam_gap_mm": 0.0,
+          "max_hood_seam_gap_mm": 3.5,
           "outer_end_closed": true,
           "wash_bar_to_roller_gap_mm": null,
           "solid_overlap_mm": 0.0,
@@ -3904,7 +3940,7 @@
             "label": "Front above-slat anti-pinch roller apron hood",
             "x_mm": [
               586.25,
-              668.0
+              689.75
             ],
             "z_mm": [
               150.0,
@@ -3945,7 +3981,19 @@
                 668.0,
                 150.0,
                 668.0,
-                240.0
+                236.584
+              ],
+              [
+                668.0,
+                236.584,
+                689.75,
+                227.542
+              ],
+              [
+                668.0,
+                240.0,
+                689.75,
+                230.75
               ]
             ]
           },
@@ -5119,6 +5167,24 @@
               "unit": "kg"
             },
             {
+              "metric_id": "corner_trip_sum_kg",
+              "kind": "max",
+              "limit": 4.5,
+              "unit": "kg"
+            },
+            {
+              "metric_id": "corner_trip_travel_mm",
+              "kind": "max",
+              "limit": 1.0,
+              "unit": "mm"
+            },
+            {
+              "metric_id": "every_corner_both_channels",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            },
+            {
               "metric_id": "restart_dwell_ms",
               "kind": "min",
               "limit": 1000.0,
@@ -5164,6 +5230,24 @@
                 6.0
               ],
               "unit": "kg"
+            },
+            {
+              "metric_id": "corner_trip_sum_kg",
+              "kind": "max",
+              "limit": 4.5,
+              "unit": "kg"
+            },
+            {
+              "metric_id": "corner_trip_travel_mm",
+              "kind": "max",
+              "limit": 1.0,
+              "unit": "mm"
+            },
+            {
+              "metric_id": "every_corner_both_channels",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
             },
             {
               "metric_id": "restart_dwell_ms",
@@ -5213,6 +5297,24 @@
               "unit": "kg"
             },
             {
+              "metric_id": "corner_trip_sum_kg",
+              "kind": "max",
+              "limit": 4.5,
+              "unit": "kg"
+            },
+            {
+              "metric_id": "corner_trip_travel_mm",
+              "kind": "max",
+              "limit": 1.0,
+              "unit": "mm"
+            },
+            {
+              "metric_id": "every_corner_both_channels",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            },
+            {
               "metric_id": "restart_dwell_ms",
               "kind": "min",
               "limit": 1000.0,
@@ -5258,6 +5360,24 @@
                 6.0
               ],
               "unit": "kg"
+            },
+            {
+              "metric_id": "corner_trip_sum_kg",
+              "kind": "max",
+              "limit": 4.5,
+              "unit": "kg"
+            },
+            {
+              "metric_id": "corner_trip_travel_mm",
+              "kind": "max",
+              "limit": 1.0,
+              "unit": "mm"
+            },
+            {
+              "metric_id": "every_corner_both_channels",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
             },
             {
               "metric_id": "restart_dwell_ms",
@@ -5309,10 +5429,10 @@
           ]
         }
       },
-      "d01_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
-      "d02_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
-      "d03_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
-      "d04_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
+      "d01_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the deck has been clear for >= 1000 ms; the loads that just open each deck switch add up to <= 4.5 kg",
+      "d02_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the deck has been clear for >= 1000 ms; the loads that just open each deck switch add up to <= 4.5 kg",
+      "d03_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the deck has been clear for >= 1000 ms; the loads that just open each deck switch add up to <= 4.5 kg",
+      "d04_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the deck has been clear for >= 1000 ms; the loads that just open each deck switch add up to <= 4.5 kg",
       "d05_criteria": "Pedal resists 150 N foot force without rotating drum under 5 kg dummy deck load"
     },
     {

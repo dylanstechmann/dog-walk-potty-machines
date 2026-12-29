@@ -11,7 +11,7 @@ Six parametric indoor dog walk, odor-controlled potty, and washdown machine conc
 | ID | Concept | Track / Tier | Doorway (`<= 760 mm`) | Footprint (`L × W × H`) | Overhead Moving Mass | Odor Control | Dog Sizes | OpenSCAD Source | Preview |
 |---|---|---|---|---|---:|---|---|---|---|
 | **D01** | Rear Potty-Dock Slat-Mill | Track 1 / **Tier A** | PASS (`700 mm`) | `1520 × 700 × 960 mm` (`1.06 m²`) | `0.00 kg` | High (`45 CFM`, rotary seal + twist bagger) | Small, Medium, Large | [`d01_rear_dock_mill.scad`](cad/machines/d01_rear_dock_mill.scad) | [PNG](renders/d01.png) |
-| **D02** | Under-Deck Washdown Belt *(Home Flagship)* | Track 1 / **Tier B** (`95.2 kg`, over the `80 kg` limit) | PASS (`720 mm`) | `1380 × 720 × 920 mm` (`0.99 m²`) | `0.00 kg` | High (`55 CFM`, under-deck scraper + carbon sump) | Small, Medium, Large | [`d02_underdeck_washdown.scad`](cad/machines/d02_underdeck_washdown.scad) | [PNG](renders/d02.png) |
+| **D02** | Under-Deck Washdown Belt *(Home Flagship)* | Track 1 / **Tier B** (`96.9 kg`, over the `80 kg` limit) | PASS (`720 mm`) | `1380 × 720 × 920 mm` (`0.99 m²`) | `0.00 kg` | High (`55 CFM`, under-deck scraper + carbon sump) | Small, Medium, Large | [`d02_underdeck_washdown.scad`](cad/machines/d02_underdeck_washdown.scad) | [PNG](renders/d02.png) |
 | **D03** | Wall-Mount Fold-Away Station | Track 1 / **Tier A** | PASS (`660 mm`) | `1280 × 660 × 1280 mm` (`0.84 m²`) | `0.00 kg` | High (`40 CFM`, wall-cabinet scrubber + drawer) | Small, Medium *(Large out of envelope)* | [`d03_wallmount_foldaway.scad`](cad/machines/d03_wallmount_foldaway.scad) | [PNG](renders/d03.png) |
 | **D04** | Enclosed Carbon-Pod Booth | Track 1 / **Tier B** | PASS (`750 mm`) | `1560 × 750 × 1280 mm` (`1.17 m²`) | `1.15 kg` | High (`80 CFM`, HEPA + `2.5 kg` carbon turret) | Small, Medium, Large | [`d04_carbon_pod_booth.scad`](cad/machines/d04_carbon_pod_booth.scad) | [PNG](renders/d04.png) |
 | **D05** | Zero-Electronics Passive Gravity-Slat Unit | Track 2 (`0 W`) / **Tier A** | PASS (`680 mm`) | `1480 × 680 × 900 mm` (`1.01 m²`) | `0.00 kg` | Medium (`0 CFM`, foot-pedal rotary trapdoor + charcoal bin) | Small, Medium, Large | [`d05_passive_gravity_slat.scad`](cad/machines/d05_passive_gravity_slat.scad) | [PNG](renders/d05.png) |
@@ -23,13 +23,13 @@ See the full published gate rules and side-by-side comparison in [`docs/HOME_FIT
 
 - **Reconciled Hardware Sub-BOMs (`D01`–`D06`):** `machines/d01..d06/sub-bom.json` reconciles all CAD-modeled part groups (`fabricated_structural`, `printable_petg_pom`, `cots_hardware_and_drive`, `soft_contact_and_consumables`) to within `0.05 kg` of the weight in `profile.json`, paired with explicit `cad_modeled: false` fastener/bearing/seal schedules and assembly sequences.
 - **Zero-Software Hardware Safety Schematics & FMEAs (`D01`–`D06`):** `machines/d01..d06/safety-wiring.json` + vector diagrams in [`docs/schematics/`](docs/schematics/d02_safety_schematic.svg) document dual-channel Hardware-STO occupancy cutoffs and `40 °C` mechanical thermal fuses (`D01`–`D04`, `D06`) contrasted against `D05`'s `0 W` deck-weight mechanical pedal latch (`CTP-01`–`CTP-06` all `unmeasured`).
-- **Parametric OpenSCAD 2D CNC/Laser DXF Packs (`D02` & `D05`):** `12` tracked 2D DXF plates compiled from [`cad/dxf/d02_plates.scad`](cad/dxf/d02_plates.scad) and [`cad/dxf/d05_plates.scad`](cad/dxf/d05_plates.scad) under `fabrication/d02/` and `fabrication/d05/`, verified for bounding-box parity and previewed in [`docs/dxf_previews/d02_plates_sheet.svg`](docs/dxf_previews/d02_plates_sheet.svg) and [`docs/dxf_previews/d05_plates_sheet.svg`](docs/dxf_previews/d05_plates_sheet.svg) (`manufacturing_release: false`).
+- **Parametric OpenSCAD 2D CNC/Laser DXF Packs (`D02` & `D05`):** `13` tracked 2D DXF plates compiled from [`cad/dxf/d02_plates.scad`](cad/dxf/d02_plates.scad) and [`cad/dxf/d05_plates.scad`](cad/dxf/d05_plates.scad) under `fabrication/d02/` and `fabrication/d05/`, verified for bounding-box parity and previewed in [`docs/dxf_previews/d02_plates_sheet.svg`](docs/dxf_previews/d02_plates_sheet.svg) and [`docs/dxf_previews/d05_plates_sheet.svg`](docs/dxf_previews/d05_plates_sheet.svg) (`manufacturing_release: false`).
 
 | `D02` Flagship Safety Schematic (24 V STO) | `D05` Zero-Electronics Schematic (`0 W`) |
 |---|---|
 | ![D02 Safety Schematic](docs/schematics/d02_safety_schematic.svg) | ![D05 Safety Schematic](docs/schematics/d05_safety_schematic.svg) |
 
-| `D02` 2D CNC/Laser DXF Cut Sheet (6 Plates) | `D05` 2D CNC/Laser DXF Cut Sheet (6 Plates) |
+| `D02` 2D CNC/Laser DXF Cut Sheet (7 Plates) | `D05` 2D CNC/Laser DXF Cut Sheet (6 Plates) |
 |---|---|
 | ![D02 DXF Sheet](docs/dxf_previews/d02_plates_sheet.svg) | ![D05 DXF Sheet](docs/dxf_previews/d05_plates_sheet.svg) |
 
@@ -61,7 +61,7 @@ See the full published gate rules and side-by-side comparison in [`docs/HOME_FIT
 
 ## Interactive Build Guide, Printable Kit, CNC Stock Nesting & Safety HIL (Wave 7)
 
-- **CNC Stock Sheet Nesting & Material Utilization (`sheet_nesting.py`):** [`docs/D02_D05_STOCK_NESTING.md`](docs/D02_D05_STOCK_NESTING.md) & `machines/{d02,d05}/sheet-nesting.json` pack all `12` verified `D02` (`72` part instances across `8` sheets, including the full loop of `65×` `14 mm` POM-C drainage slats on three `1220 × 610 mm` sheets) and `D05` (`8` instances across `6` sheets) DXF plates with explicit `2.0 mm` laser/waterjet and `6.35 mm` CNC router kerf clearances, `12.0 mm` edge margins, and real DXF-contour vector cut sheets in [`docs/nesting/`](docs/nesting/d02_stock_nesting.svg).
+- **CNC Stock Sheet Nesting & Material Utilization (`sheet_nesting.py`):** [`docs/D02_D05_STOCK_NESTING.md`](docs/D02_D05_STOCK_NESTING.md) & `machines/{d02,d05}/sheet-nesting.json` pack all `13` verified `D02` (`74` part instances across `8` sheets, including the full loop of `65×` `14 mm` POM-C drainage slats on three `1220 × 610 mm` sheets) and `D05` (`8` instances across `6` sheets) DXF plates with explicit `2.0 mm` laser/waterjet and `6.35 mm` CNC router kerf clearances, `12.0 mm` edge margins, and real DXF-contour vector cut sheets in [`docs/nesting/`](docs/nesting/d02_stock_nesting.svg).
 - **Deterministic `1 ms` Safety-State & Fault-Injection HIL Verifier (`safety_hil.py`):** [`docs/SAFETY_HIL_VERIFICATION.md`](docs/SAFETY_HIL_VERIFICATION.md) & [`machines/safety-hil-report.json`](machines/safety-hil-report.json) execute `8` deterministic `1 ms`-tick fault-injection scenarios (`HIL-01`–`HIL-08`) tracing `1:1` to `FMEA-D02-01..05`, dual-channel `KSAFE1` welded-contact cross-fault lockout (`HIL-06`), and `FMEA-D05-01..04` (`0 W` mechanical lockout & vented copper eddy-brake thermal ceiling), proving non-safety `MCU1` can never bypass `KSAFE1`/`TFUSE1` (`simulation_only: true`, `hardware_status: unmeasured`).
 - **Interactive Godot 4.7.2 Build Guide (`B`) & 8-Part Printable Kit Viewer (`P`):** All `8` desktop-FDM binary STLs are packed into a multi-node PBR platter [`godot/assets/models/printable_stls_kit.glb`](godot/assets/models/printable_stls_kit.glb), and `godot/data/catalog.json` embeds both `D02` (`8`-stage) & `D05` (`7`-stage) build manuals and printable profiles for progressive 3D assembly walkthroughs (`Prev [` / `Next ]`, auto-X-ray chassis for under-deck stages, cyan active highlights, translucent upcoming ghosts) and clickable `250 × 210 × 210 mm` FDM envelope inspection.
 
@@ -69,7 +69,7 @@ See the full published gate rules and side-by-side comparison in [`docs/HOME_FIT
 |---|---|
 | ![D02 Build Guide](renders/godot_d02_build_guide.png) | ![Desktop-FDM Printable Kit](renders/godot_printable_kit.png) |
 
-| `D02` Stock Sheet Cut Nesting (`8` Sheets, `72` Parts) | `D05` Stock Sheet Cut Nesting (`6` Sheets, `8` Parts) |
+| `D02` Stock Sheet Cut Nesting (`8` Sheets, `74` Parts) | `D05` Stock Sheet Cut Nesting (`6` Sheets, `8` Parts) |
 |---|---|
 | ![D02 Stock Nesting](docs/nesting/d02_stock_nesting.svg) | ![D05 Stock Nesting](docs/nesting/d05_stock_nesting.svg) |
 
@@ -77,7 +77,7 @@ See the full published gate rules and side-by-side comparison in [`docs/HOME_FIT
 
 ## Compact Apartment Champion `D03` Full Engineering Pack & Interactive Fold-Away Simulation (Wave 8)
 
-- **`D03` 2D CNC/Laser DXF Pack & Stock Sheet Nesting (`18` Tracked DXFs Across `D02`, `D03` & `D05`):** [`cad/dxf/d03_plates.scad`](cad/dxf/d03_plates.scad) adds `6` closed-loop CNC/laser plates (`d03_wall_cabinet_side_panel`, `16 in` / `406.4 mm` stud-slotted `d03_french_cleat_wall_bar`, `726 × 72 mm` `d03_fold_deck_side_rail`, `d03_relief_grate_compact`, `d03_carbon_tower_baffle`, and `d03_splash_pane_and_wing`), nested across `5` standard stock sheets in [`docs/nesting/d03_stock_nesting.svg`](docs/nesting/d03_stock_nesting.svg) and previewed in [`docs/dxf_previews/d03_plates_sheet.svg`](docs/dxf_previews/d03_plates_sheet.svg).
+- **`D03` 2D CNC/Laser DXF Pack & Stock Sheet Nesting (`21` Tracked DXFs Across `D02`, `D03` & `D05`):** [`cad/dxf/d03_plates.scad`](cad/dxf/d03_plates.scad) adds `8` closed-loop CNC/laser plates (`d03_wall_cabinet_side_panel`, `16 in` / `406.4 mm` stud-slotted `d03_french_cleat_wall_bar`, `726 × 72 mm` `d03_fold_deck_side_rail`, `d03_belt_side_plate`, `d03_dock_tray`, `d03_relief_grate_compact`, `d03_carbon_tower_baffle`, and `d03_splash_pane_and_wing`), nested across `5` standard stock sheets in [`docs/nesting/d03_stock_nesting.svg`](docs/nesting/d03_stock_nesting.svg) and previewed in [`docs/dxf_previews/d03_plates_sheet.svg`](docs/dxf_previews/d03_plates_sheet.svg).
 - **`D03` Closed-Form Bench Pack, `CTP` Intake Template & `12`-Part FDM Kit:** [`docs/D03_BENCH_PROTOTYPE.md`](docs/D03_BENCH_PROTOTYPE.md) & [`machines/d03/bench-prototype-pack.json`](machines/d03/bench-prototype-pack.json) (unified `cad_revision: "rev_c"` across `D02`/`D03`/`D05`) compute `7` WC/RSS tolerance stack-ups (`TS-D03-01..07`), `16 in` wood-stud French-cleat pullout margins (`8× M8×75` lag bolts, `7.5×` SF), twin `300 N` pull-type lift-spring fold kinematics (`<= 45 deg/s`), `26 kg` `2g` compact slat bending, `40 CFM` vertical carbon tower EBCT (`0.154 s`), and `192 W` SELV power budget (`139 W` peak). [`bench_logs/d03_ctp_template.json`](bench_logs/d03_ctp_template.json) adds unmanned `CTP-01`–`CTP-06` intake grading, and [`cad/printables/d03_printables.scad`](cad/printables/d03_printables.scad) adds `4` `D03` single-body `Z = 0` desktop-FDM STLs (`12` total across `D02`/`D03`/`D05`, `15,008` triangles, `0` degenerate triangles) packed into the `3 × 4` multi-node [`godot/assets/models/printable_stls_kit.glb`](godot/assets/models/printable_stls_kit.glb).
 - **`D03` 45-Wire Build & Wiring Manual + `11`-Scenario Safety HIL (`HIL-01`–`HIL-11`):** [`docs/D03_BUILD_AND_WIRING_MANUAL.md`](docs/D03_BUILD_AND_WIRING_MANUAL.md), [`docs/manuals/d03_harness_diagram.svg`](docs/manuals/d03_harness_diagram.svg), and [`docs/D03_SHOP_CHECKLIST.md`](docs/D03_SHOP_CHECKLIST.md) specify `45` point-to-point wires (`W-D03-01`–`W-D03-45`) across `4` DIN strips (`TB1`–`TB4`) enforcing dual-channel `OCC1 -> KEST1 -> STOW1 -> KSAFE1` and `PAW1 -> KEST1` loops, isolated `TB4:3/4` `40 °C` `TFUSE1 -> MIST_V`, and an `MCU1` that can read the safety relays but not switch them. [`safety_hil.py`](src/dog_machines/safety_hil.py) expands to `11/11` deterministic `1 ms` fault-injection scenarios (`ALL_11_SIMULATED_PASS`), adding `HIL-09` (`D03` `OCC1`), `HIL-10` (`STOW1` + `STRUT1` damped fold rate), `HIL-11` (`TFUSE1` on `MIST_V`), and [`docs/manuals/d03_hil_timing_diagram.svg`](docs/manuals/d03_hil_timing_diagram.svg).
 - **Godot 4.7.2 Interactive `D03` Fold-Away Deck (`Key F`), `D03` Build Guide (`B`) & `12`-Part Print Kit (`P`):** Splitting `D03`'s hinged `726 mm` walking deck cleanly at its `Ø12 mm` pivot shaft (`X = -58, Z = 152 mm`, `28 mm` from rail rear edge matching `d03_fold_deck_side_rail.dxf`) with outboard kinematic `STRUT1` lift springs (`|Y| = 320 mm`) enables live **`Fold / Stow Deck (F)`** folding (`+88°` upright, `280 mm` upper cabinet depth / `642 mm` folded deck face / `757 mm` over rigid front legs vs `1280 mm` deployed, swing-in splash wings + live `STOW1` Hardware-STO lockout cutting actuators to `0 W` while keeping `24 W` odor blower active), `D03 (7)` progressive Build Guide stepping, and `12`-part `3 × 4` Printable Kit inspection.
@@ -86,7 +86,7 @@ See the full published gate rules and side-by-side comparison in [`docs/HOME_FIT
 |---|---|
 | ![D03 Folded](renders/godot_d03_folded.png) | ![D03 Build Guide](renders/godot_d03_build_guide.png) |
 
-| `D03` 45-Wire Harness & Wall-Cleat Diagram | `D03` Stock Sheet Cut Nesting (`5` Sheets, `10` Parts) |
+| `D03` 45-Wire Harness & Wall-Cleat Diagram | `D03` Stock Sheet Cut Nesting (`5` Sheets, `13` Parts) |
 |---|---|
 | ![D03 Harness Diagram](docs/manuals/d03_harness_diagram.svg) | ![D03 Stock Nesting](docs/nesting/d03_stock_nesting.svg) |
 
@@ -94,7 +94,7 @@ See the full published gate rules and side-by-side comparison in [`docs/HOME_FIT
 
 ## Complete Tier A Lineup (`D01` Full Pack) & Interactive Safety HIL Console (Wave 9)
 
-- **All `4/4` Tier A Champions Complete (`D01`, `D02`, `D03`, `D05`; `D02` moved to Tier B in Wave 27) — `D01` Rev C CAD, `24` DXFs & Stock Sheet Nesting:** Upgraded [`d01_rear_dock_mill.scad`](cad/machines/d01_rear_dock_mill.scad) to Rev C with twin curved under-slat POM-C glide rails, transverse tie-bars, and front riser pedestals (rebuilt [`godot/assets/models/d01.glb`](godot/assets/models/d01.glb) and [`renders/d01.png`](renders/d01.png)). Added `6` closed-loop CNC/laser plates in [`cad/dxf/d01_plates.scad`](cad/dxf/d01_plates.scad) (`24` tracked DXFs across `D01`/`D02`/`D03`/`D05`), previewed in [`docs/dxf_previews/d01_plates_sheet.svg`](docs/dxf_previews/d01_plates_sheet.svg) and nested across `6` standard stock sheets (`49` part instances, including all `42×` `12 mm` Baltic birch walking slats on one `1525 × 1525 mm` sheet) in [`docs/nesting/d01_stock_nesting.svg`](docs/nesting/d01_stock_nesting.svg).
+- **All `4/4` Tier A Champions Complete (`D01`, `D02`, `D03`, `D05`; `D02` moved to Tier B in Wave 27) — `D01` Rev C CAD, `29` DXFs & Stock Sheet Nesting:** Upgraded [`d01_rear_dock_mill.scad`](cad/machines/d01_rear_dock_mill.scad) to Rev C with twin curved under-slat POM-C glide rails, transverse tie-bars, and front riser pedestals (rebuilt [`godot/assets/models/d01.glb`](godot/assets/models/d01.glb) and [`renders/d01.png`](renders/d01.png)). Added `8` closed-loop CNC/laser plates in [`cad/dxf/d01_plates.scad`](cad/dxf/d01_plates.scad) (`29` tracked DXFs across `D01`/`D02`/`D03`/`D05`), previewed in [`docs/dxf_previews/d01_plates_sheet.svg`](docs/dxf_previews/d01_plates_sheet.svg) and nested across `6` standard stock sheets (`52` part instances, including all `42×` `12 mm` Baltic birch walking slats on one `1525 × 1525 mm` sheet) in [`docs/nesting/d01_stock_nesting.svg`](docs/nesting/d01_stock_nesting.svg).
 - **`D01` Closed-Form Bench Pack, `CTP` Intake & `16`-Part `4 × 4` FDM Kit:** [`docs/D01_BENCH_PROTOTYPE.md`](docs/D01_BENCH_PROTOTYPE.md) & [`machines/d01/bench-prototype-pack.json`](machines/d01/bench-prototype-pack.json) (unified `cad_revision: "rev_c"` across all `4` Tier A packs) verify `6` WC/RSS tolerance stack-ups (`TS-D01-01..06`), `45 kg` `2g` birch slat bending (`4.11×` SF supported vs `0.82×` rejected `560 mm` span), `45 CFM` rear carbon plenum (`0.306 m/s`, `0.142 s` EBCT), torsion-spring rotary seal return (`0.35 s`), passive magnetic coast brake (`0.28 s`), and `240 W` IEC Class II SELV power budget (`183 W` peak). [`bench_logs/d01_ctp_template.json`](bench_logs/d01_ctp_template.json) adds unmanned `CTP-01`–`CTP-06` intake grading, and [`cad/printables/d01_printables.scad`](cad/printables/d01_printables.scad) adds `4` `D01` single-body `Z = 0` desktop-FDM STLs (`16` total across `D01`/`D02`/`D03`/`D05`, `20,416` triangles, `0` degenerate triangles) packed into the `4 × 4` multi-node PBR platter [`godot/assets/models/printable_stls_kit.glb`](godot/assets/models/printable_stls_kit.glb).
 - **`D01` `45`-Wire Build & Wiring Manual + `14/14` Safety HIL (`HIL-01`–`HIL-14`):** [`docs/D01_BUILD_AND_WIRING_MANUAL.md`](docs/D01_BUILD_AND_WIRING_MANUAL.md), [`docs/manuals/d01_harness_diagram.svg`](docs/manuals/d01_harness_diagram.svg), and [`docs/D01_SHOP_CHECKLIST.md`](docs/D01_SHOP_CHECKLIST.md) specify `45` point-to-point wires (`W-D01-01`–`W-D01-45`) across `4` DIN strips (`TB1`–`TB4`) enforcing dual-channel `OCC1 -> KEST1 -> KSAFE1` and `PAW1 -> KEST1` loops, isolated `TB4:3/4` `40 °C` `TFUSE1 -> WASH_V`, `6` pre-power safety gates, `7` assembly stages, and an `MCU1` that can read the safety relays but not switch them. [`safety_hil.py`](src/dog_machines/safety_hil.py) expands to `14/14` deterministic `1 ms` scenarios (`ALL_14_SIMULATED_PASS`), adding `HIL-12` (`D01` `OCC1 -> KSAFE1`), `HIL-13` (`D01` AC power loss torsion-spring rotary drum close `90° -> 0°` in `0.35 s` + passive magnetic brake), `HIL-14` (`D01` `TFUSE1` on `WASH_V`), [`docs/manuals/d01_hil_timing_diagram.svg`](docs/manuals/d01_hil_timing_diagram.svg), and downsampled live `trace_samples` across all `14` scenarios.
 - **Godot 4.7.2 Interactive Safety HIL Waveform & Fault-Injection Console (`Key H`), `4/4` Tier A Build Guides (`B`) & `16`-Part Print Kit (`P`):** New [`hil_console_panel.gd`](godot/scripts/hil_console_panel.gd) renders a live native `_draw()` multi-channel oscilloscope in the right HUD with dashed limit thresholds, crimson fault-onset line, scrubbable/playable `HIL-01`–`HIL-14` cursor (`Space`, `[` / `]`), synchronized 3D machine switching & fault-orange subsystem highlighting, and live mechanical playback (`0° -> +88°` `D03` damped fold in `HIL-10` and `90° -> 0°` spring-closed rotary drum in `HIL-13`). Build Guide now supports all `4/4` Tier A champions (`D01 (7)`, `D02 (8)`, `D03 (7)`, `D05 (7)`), Print Kit displays all `16` parts on a `4 × 4` platter (`D01` violet-indigo, `D02` sky-cyan, `D03` emerald, `D05` amber), and Exploded View locks cleanly while `D03` is folded (`Key F`).
@@ -103,7 +103,7 @@ See the full published gate rules and side-by-side comparison in [`docs/HOME_FIT
 |---|---|
 | ![Godot Safety HIL Console](renders/godot_hil_console.png) | ![D01 Build Guide](renders/godot_d01_build_guide.png) |
 
-| `D01` `45`-Wire Harness & Spring-Drum Diagram | `D01` Stock Sheet Cut Nesting (`6` Sheets, `49` Parts) |
+| `D01` `45`-Wire Harness & Spring-Drum Diagram | `D01` Stock Sheet Cut Nesting (`6` Sheets, `52` Parts) |
 |---|---|
 | ![D01 Harness Diagram](docs/manuals/d01_harness_diagram.svg) | ![D01 Stock Nesting](docs/nesting/d01_stock_nesting.svg) |
 
@@ -111,7 +111,7 @@ See the full published gate rules and side-by-side comparison in [`docs/HOME_FIT
 
 ## Complete 5/5 Residential Lineup (`D04` Acoustic/HEPA Carbon-Pod Booth) & Live `LOUV1` HIL (Wave 10)
 
-- **All `5/5` Residential Home Concepts Complete (`D01`–`D05`) — `D04` Honest `Tier B` Rev C CAD, `30` DXFs & Stock Sheet Nesting:** Upgraded [`d04_carbon_pod_booth.scad`](cad/machines/d04_carbon_pod_booth.scad) to Rev C with twin curved under-slat POM-C glide rails (`193.3 mm` span), widened `620 mm` base plinth trough clearing the belt shrouds, front riser pedestals, and aligned `80 mm` waste drawer (`Z = 34..114 mm`), preserving `D04`'s honest **`Tier B Conditional Home`** rating (`116.3 kg > 80 kg`, `1.15 kg > 0.75 kg` overhead louver/impeller). Added `6` closed-loop CNC/laser plates in [`cad/dxf/d04_plates.scad`](cad/dxf/d04_plates.scad) (`30` tracked DXFs across `D01`–`D05`, incl. `440 × 760 mm` `d04_interior_splash_liner` and `Ø224 mm` `d04_rooftop_turret_baffle`), previewed in [`docs/dxf_previews/d04_plates_sheet.svg`](docs/dxf_previews/d04_plates_sheet.svg) and nested across `7` standard stock sheets (`51` part instances, including all `43×` `12 mm` Baltic birch continuous-loop slats on one `1525 × 1525 mm` sheet) in [`docs/nesting/d04_stock_nesting.svg`](docs/nesting/d04_stock_nesting.svg).
+- **All `5/5` Residential Home Concepts Complete (`D01`–`D05`) — `D04` Honest `Tier B` Rev C CAD, `37` DXFs & Stock Sheet Nesting:** Upgraded [`d04_carbon_pod_booth.scad`](cad/machines/d04_carbon_pod_booth.scad) to Rev C with twin curved under-slat POM-C glide rails (`193.3 mm` span), widened `620 mm` base plinth trough clearing the belt shrouds, front riser pedestals, and aligned `80 mm` waste drawer (`Z = 34..114 mm`), preserving `D04`'s honest **`Tier B Conditional Home`** rating (`119.8 kg > 80 kg`, `1.15 kg > 0.75 kg` overhead louver/impeller). Added `8` closed-loop CNC/laser plates in [`cad/dxf/d04_plates.scad`](cad/dxf/d04_plates.scad) (`37` tracked DXFs across `D01`–`D05`, incl. `440 × 760 mm` `d04_interior_splash_liner` and `Ø224 mm` `d04_rooftop_turret_baffle`), previewed in [`docs/dxf_previews/d04_plates_sheet.svg`](docs/dxf_previews/d04_plates_sheet.svg) and nested across `7` standard stock sheets (`54` part instances, including all `43×` `12 mm` Baltic birch continuous-loop slats on one `1525 × 1525 mm` sheet) in [`docs/nesting/d04_stock_nesting.svg`](docs/nesting/d04_stock_nesting.svg).
 - **`D04` Acoustic/HEPA/Stack-Vent Bench Pack, `CTP` Intake & `20`-Part `4 × 5` FDM Kit:** [`docs/D04_BENCH_PROTOTYPE.md`](docs/D04_BENCH_PROTOTYPE.md) & [`machines/d04/bench-prototype-pack.json`](machines/d04/bench-prototype-pack.json) (unified `cad_revision: "rev_c"` across all `5/5` residential packs) verify `6` WC/RSS tolerance stack-ups (`TS-D04-01..06`), acoustic lining attenuation (`46 dBA` lined vs `60 dBA` rejected bare aluminum shell), `80 CFM` HEPA H13 + `2.5 kg` carbon radial static-pressure matching (`260 Pa` radial vs `65 Pa` rejected axial, `0.524 m/s` inward grate draw, `0.213 s` EBCT), fail-open `LOUV1` passive buoyancy stack ventilation (`164.5 ppm` CO₂ / `2.11 °C` steady rise via coupled `0.593 m²` open-portal + chimney flow with `7.2 W/K` insulated shell UA), `Ø68 mm` passive drum parity, `48 kg` `2g` birch slat bending (`3.72×` SF supported vs `0.74×` unsupported), and `288 W` IEC Class II SELV power budget (`219 W` peak). [`bench_logs/d04_ctp_template.json`](bench_logs/d04_ctp_template.json) adds unmanned `CTP-01`–`CTP-06` grading (`72.0 kg` proof load, `<= 0.40 s` `LOUV1` open), and [`cad/printables/d04_printables.scad`](cad/printables/d04_printables.scad) adds `4` `D04` single-body `Z = 0` desktop-FDM STLs (`20` total across `D01`–`D05`, `25,456` triangles, `0` degenerate triangles, `< 30 mm²` overhang on all support-free parts) packed onto a `225 mm`-pitch `4 × 5` PBR platter [`godot/assets/models/printable_stls_kit.glb`](godot/assets/models/printable_stls_kit.glb).
 - **`D04` `41`-Wire Build & Wiring Manual + `17/17` Safety HIL (`HIL-01`–`HIL-17`):** [`docs/D04_BUILD_AND_WIRING_MANUAL.md`](docs/D04_BUILD_AND_WIRING_MANUAL.md), [`docs/manuals/d04_harness_diagram.svg`](docs/manuals/d04_harness_diagram.svg), and [`docs/D04_SHOP_CHECKLIST.md`](docs/D04_SHOP_CHECKLIST.md) specify `41` point-to-point wires (`W-D04-01`–`W-D04-41`) across `4` DIN strips (`TB1`–`TB4`) enforcing dual-channel `OCC1 -> KEST1 -> KSAFE1` and `PORT1 -> KEST1` loops, disjoint `TB4:3`/`TB4:4` `40 °C` `TFUSE1 -> WASH_V`, `4` linkages incl. `LK-D04-01` `LOUV1` fail-open spring, `6` pre-power safety gates, `7` stages, and an `MCU1` that can read the safety relays but not switch them. [`safety_hil.py`](src/dog_machines/safety_hil.py) expands to `17/17` deterministic `1 ms` scenarios (`ALL_17_SIMULATED_PASS`), adding `HIL-15` (`D04` `OCC1 -> KSAFE1`), `HIL-16` (`D04` AC & `80 CFM` turret loss: `LOUV1` opens `10° -> 85°` in `0.201 s`, coupled open-portal + `LOUV1` stack holds `156.4 ppm` CO₂ & `2.08 °C` rise over `60 s`, rotary drum seals in `0.232 s`), `HIL-17` (`D04` `TFUSE1 <= 40.0 °C` on `WASH_V`), and [`docs/manuals/d04_hil_timing_diagram.svg`](docs/manuals/d04_hil_timing_diagram.svg).
 - **Godot 4.7.2 `5/5` Residential Build Guides (`B`), `17`-Scenario HIL Console + Live Rooftop `LOUV1` Damper (`H`) & `20`-Part `4 × 5` Print Kit (`P`):** `machine_rig.gd` mounts twin procedural rooftop `LOUV1` fail-open butterfly damper blades on `D04` that open smoothly `10° -> +85°` both during live `Power Loss` / `Odor Fan Off` fault injection AND during `HIL-16` oscilloscope playback (`hil_console_panel.gd` now draws dark pill backgrounds behind dashed limit labels). Build Guide expands to all `5/5` residential machines (`D01 (7)`, `D02 (8)`, `D03 (7)`, `D04 (7)`, `D05 (7)`), Print Kit displays all `20` parts on a `4 × 5` platter (`D04` rose-magenta), and `capture_views.gd` renders `14` `1280 × 720` showcase views.
@@ -120,7 +120,7 @@ See the full published gate rules and side-by-side comparison in [`docs/HOME_FIT
 |---|---|
 | ![D04 HIL LOUV1 Console](renders/godot_d04_hil_louver.png) | ![D04 Build Guide](renders/godot_d04_build_guide.png) |
 
-| `D04` `41`-Wire Harness & Fail-Open `LOUV1` Diagram | `D04` Stock Sheet Cut Nesting (`7` Sheets, `51` Parts) |
+| `D04` `41`-Wire Harness & Fail-Open `LOUV1` Diagram | `D04` Stock Sheet Cut Nesting (`7` Sheets, `54` Parts) |
 |---|---|
 | ![D04 Harness Diagram](docs/manuals/d04_harness_diagram.svg) | ![D04 Stock Nesting](docs/nesting/d04_stock_nesting.svg) |
 
@@ -385,9 +385,9 @@ Most parts lists held only the slats on top of the deck, about half of what a be
 | Slats before | 42 | 29 | 15 | 44 | 20 | 32 |
 | Slats now | 42 | 65 | 34 | 43 | 42 | 64 |
 | Estimated weight before | 68.5 kg | 72.0 kg | 48.0 kg | 92.0 kg | 52.0 kg | 165.0 kg |
-| Estimated weight now | 72.8 kg | 95.2 kg | 59.0 kg | 116.3 kg | 56.6 kg | 197.6 kg |
+| Estimated weight now | 74.1 kg | 96.9 kg | 60.5 kg | 119.8 kg | 56.6 kg | 197.6 kg |
 
-- **D02 is now Tier B.** It weighs 95.2 kg, over the 80 kg limit for Tier A. The longer belt adds about 10 kg. The other 13 kg was already in the drawings: the sump pan and splash guards weigh more than the parts list said.
+- **D02 is now Tier B.** This wave brought it to 95.2 kg, over the 80 kg limit for Tier A. The longer belt adds about 10 kg. The other 13 kg was already in the drawings: the sump pan and splash guards weigh more than the parts list said.
 - **D02 stops a little later.** The brake has more belt to stop, so a stop from wash speed takes 37.1 mm, up from 35.5 mm. The limit is 50 mm.
 - **D01's front roller moved 10 mm**, because its 42 slats were too short for the loop.
 
@@ -395,12 +395,12 @@ Most parts lists held only the slats on top of the deck, about half of what a be
 
 | D03, simulated or calculated | |
 |---|---:|
-| Lift from the two springs, deck flat | 84.8 N·m |
-| Weight of the deck, about its hinge | 73.1 N·m |
-| Time to fold itself once unlatched | 9.3 s |
-| Top speed while folding (limit 45°/s) | 34.6°/s |
-| Most force needed to push it down again | 65 N |
-| Wall bolts, times the calculated load | 7.5 |
+| Lift from the two springs, deck flat | 86.0 N·m |
+| Weight of the deck, about its hinge | 75.2 N·m |
+| Time to fold itself once unlatched | 9.9 s |
+| Top speed while folding (limit 45°/s) | 35.3°/s |
+| Most force needed to push it down again | 62 N |
+| Wall bolts, times the calculated load | 7.4 |
 
 Folded, D03 reaches 757 mm from the wall, not the 280 mm listed before. The 280 mm was only the cabinet. The potty dock and the upright deck stick out further.
 
@@ -419,13 +419,13 @@ Swing both wings in before you unlatch the deck, in either order, then stand cle
 | Most a wing bends when a 26 kg dog leans on it with 76 N | 7.7 mm |
 | Most that lean pulls on the wing's 60 N magnet | 40 N |
 | Squeeze of the rubber buffers as it lands (limit 6.5 mm) | 2.3 mm |
-| The same at twice the speed, on one buffer | 6.0 mm |
+| The same at twice the speed, on one buffer | 6.2 mm |
 | Gap between the folded deck and the wings, at worst | 7.4 mm |
 
 - **What holds a wing.** Its front edge rests against a stop on the deck, at two heights. With only the lower one, the same lean would bend it 70 mm. Aluminium tubes along two edges stiffen the sheet. Without them it would bend 21 mm.
 - **The deck lands on rubber.** Two [32 × 26 mm buffers](https://www.ganternorm.com/en/products/3.4-Installing-Lifting-Damping-with-Leveling-Feet-Lifting-Gear-and-Rubber-Buffers/Rubber-buffers/GN-254-Buffers-Stainless-steel-truncated-cone-shape-NBR-with-threaded-stud) stop it, on frames beside the cabinet.
 - **The step to the potty dock is level.** Behind the deck's hinge was a groove 40 mm wide and up to 38 mm deep, right where the dog walks. A rubber flap with a steel strip under it now covers the groove, and bends up as the deck folds. The opening beside it, above the wash bar, is 12 mm wide instead of 24 mm.
-- **D03 is 4.3 kg heavier.** That slows the fold from 8.6 to 9.3 s and leaves the wall bolts 7.5 times their load instead of 7.7.
+- **D03 got 4.3 kg heavier.** That slowed the fold from 8.6 to 9.3 s and left the wall bolts 7.5 times their load instead of 7.7. Wave 30 added another 1.5 kg, and raised the springs' lower pins by 3 mm to carry it. The tables here and in the section before show the numbers since then.
 
 The clash test now works out the angle of first contact for the deck and both wings. Before, it only looked every 2°. In the viewer, `F` swings the wings in and then folds the deck.
 
@@ -463,15 +463,39 @@ This wave also fixed four older mistakes:
 - **Pulsed enable signals.** D02's belt and the waste drums on D01, D03 and D04 were switched on by a pulsed signal. The relay that senses commands could miss one, so they are now steady.
 - **The viewer's wash.** D02 no longer scrapes while it rinses, and its belt runs at 0.45 m/s in both steps. The viewer cuts the wait and the wash to a few seconds.
 
+Wave 29 still left the deck switches to chance: a small dog could stand on the machine without opening one. The next section covers that.
+
+## A deck that feels the whole dog (Wave 30)
+
+D01–D04 rely on deck switches to know that a dog is there. Only D02's manual said where they go, one in each corner foot, and those feet carry the whole machine. A 5 kg dog hardly changes that load. Now the whole deck, belt and potty grate alike, rests on sprung switches and on nothing else.
+
+![Top views of D01 to D04 before and after this wave, with the floor that rests on the deck switches in green and the wide openings in red](renders/deck_switches_before_after.png)
+
+| | D01 | D02 | D03 | D04 |
+|---|---:|---:|---:|---:|
+| Deck switches | 8 | 4 | 8 | 8 |
+| Anything on the deck heavier than this opens one | 4.0 kg | 3.6 kg | 4.0 kg | 4.0 kg |
+| Weight before | 72.8 kg | 95.2 kg | 59.0 kg | 116.3 kg |
+| Weight now | 74.1 kg | 96.9 kg | 60.5 kg | 119.8 kg |
+
+- **Why no dog on the deck goes unseen.** Each switch opens at a set load on its corner, 0.4 to 0.9 kg more than the deck's own weight. All the settings on a machine add up to 4.0 kg at most, so a 5 kg dog has to open at least one, however it stands or lies.
+- **No holes for a leg.** D04 had an opening about 100 mm long behind its grate and two more of 34 and 47 mm. D03 had one of 48 mm along each side of its grate, and D01 one of 32 mm. New trays and wider hoods close them. The widest openings left are the slots: 24 mm in the grates of D01 and D04, 16 mm in D03's, and 15 mm in D02's slats.
+- **Grates that hold a paw.** Their 3 mm bars ran 412 to 502 mm with nothing under them, and one paw would have bent them for good. Ribs in the new trays now hold them up every 61 to 71 mm, enough for 1.2 to 1.4 times that load.
+- **Belts that can sink.** The cutting files and manuals held each belt's rollers in the fixed side plates. Each belt now has its own pair of plates on four switches. D02's scraper hangs from them too, because it used to push up on the belt from the frame. That makes 37 cutting files, up from 30.
+
+A [new test](tests/cad/test_sprung_decks.py) runs vertical lines through both halves of each drawing. Nothing fixed touches the floor while a corner, an end or a side of it sinks 1 mm, the most a switch may need to open. The whole floor can also sink 2.5 mm, except that D03's rubber flap meets a rail after 2 mm.
+
 These gaps remain:
 
 - **The wash rules have never run on a controller.** Their times are guesses, and nothing warns anyone before a wash starts.
 - **Shorted status wires.** A wire that shorts to +24 V can still start a wash: `KEST1`'s after a reset, and `STOW1`'s after D03's deck comes down. `KSAFE1`'s can cut the wait short.
-- **Belt tension.** No belt has a tensioner. The loops have 2 to 8 mm of slack, enough for the lower run to sag by 2 to 6 cm.
+- **Choosing the deck switches.** No switch, spring or seal is chosen yet. The springs also hold up the deck itself, about 9 kg on each corner of D02, so a setting of 0.9 kg is a fine one and can drift. Forcing a stuck contact open takes 11 to 21 N on the switches we looked at ([Crouzet](https://media.crouzet.com/catalog/_datasheet/pdf/en/SW_MS_MI_831607_EN.pdf), [Omron](https://files.omron.eu/downloads/latest/datasheet/en/d4n_safety_limit_switch_datasheet_en.pdf), [Schaltbau](https://www.schaltbau.com/media/d80_en.pdf)). A 5 kg dog may put less than that on every corner.
+- **Stuck deck switches.** Nothing finds one except pressing each corner by hand, which the manuals ask for before every test. Switches wired in series [can also hide each other's faults](https://www.leuze.com/en-us/contact-and-support/specialist-knowledge/safety-at-work/functions-and-applications-of-protective-devices/guards).
+- **Paws on the frame.** The switches feel only what rests on the deck. A small dog with paws on a side rail, on D01's ramp or on D04's doorstep can still go unseen.
+- **Belt tension.** No belt has a tensioner. The loops have 2 to 8 mm of slack, enough for the lower run to sag by 2 to 6 cm. On D02, a run that sags onto the fixed wash bar would also take weight off the deck switches.
 - **D03's springs.** Two inputs are assumptions: how fast the spring rod moves, and where the deck's centre of mass is. The springs need 300 N and most of a 200 mm stroke, the most [Bansbach](https://www.bansbach.com/en/products/gas-springs/gas-traction-springs/gas-traction-spring-with-damping/) lists for its 19 mm size. They damp the fold only with the rod end down.
 - **D03's splash wings.** The lean is an assumption: 30% of the dog's weight, 300 mm up the wing. It needs a bench test.
 - **D03's latch.** No switch shows that the deck is unlatched. While a wing is out, an unlatched deck stays down. It comes up by itself once both wings are in.
-- **Deck switches.** The safety relay and the wash rules both depend on them, but a small dog may not trip them. No drawing shows them, and only D02's manual says where they go: one in each corner foot. On D01, D02 and D04 a foot already carries 18 to 29 kg on average, and a 5 kg dog in the middle adds 1.25 kg. On D03 the wall and the lift springs hold the deck up, so its front feet carry almost nothing.
 - **Rinse water.** D01–D04 rinse with warm water, but no document says where it comes from.
 - **Weights.** The estimates leave out most of the electrical parts. Each manual says which ones are counted.
 - **D06.** It has no wire harness yet, and its conveyor has no brake. Nothing says how far the belt runs on after a stop, what starts a wash or what sets the conveyor's speed.
@@ -528,7 +552,7 @@ PYTHONPATH=src python3 -m dog_machines.wash_sweep
 # Optional standalone CTP zone/fixture-fit verifier (already checked inside test_rig --check):
 # PYTHONPATH=src python3 -m dog_machines.zone_fit --check
 
-# 3. Recompile OpenSCAD 3D models, 30 2D DXF plates, 6 CTP fixtures & 20 FDM printables and run non-mutating CAD tests
+# 3. Recompile OpenSCAD 3D models, 37 2D DXF plates, 6 CTP fixtures & 20 FDM printables and run non-mutating CAD tests
 PYTHONPATH=src python3 -m dog_machines.scad_pipeline --machine all --render-png
 PYTHONPATH=src python3 -m dog_machines.dxf_packs --build
 PYTHONPATH=src python3 -m dog_machines.test_rig --build

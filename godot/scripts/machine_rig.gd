@@ -445,7 +445,7 @@ func _update_d03_struts() -> void:
 		var sz: float = sides[i]
 		# Pins of the pull-type lift springs, as in src/dog_machines/fold_deck.py (the deck's own origin is its hinge)
 		var p_cab := Vector3(-0.280, 0.550, sz)
-		var p_deck: Vector3 = belt_node.transform * Vector3(0.136, 0.022, sz)
+		var p_deck: Vector3 = belt_node.transform * Vector3(0.136, 0.025, sz)
 		var diff := p_deck - p_cab
 		var dist := diff.length()
 		if dist > 0.01:

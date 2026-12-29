@@ -787,7 +787,7 @@ class TestBuildManual(unittest.TestCase):
                         figures[name] = "12 V DC" if name == "at" else figures[name] + 0.1
                         assert_rejected(manual, bad, f"the harness needs {part_label(row['ids'])} rated")
                         nudged += 1
-        self.assertEqual(nudged, 32 + 47 + 31 + 30)  # figures on the D01, D02, D03 and D04 lists
+        self.assertEqual(nudged, 34 + 48 + 33 + 32)  # figures on the D01, D02, D03 and D04 lists
 
         # A part nobody wired, and a harness that changes under the list.
         d02 = build_machine_manual("d02", REPO_ROOT, ctx=self.ctx)
@@ -815,8 +815,9 @@ class TestBuildManual(unittest.TestCase):
                 "The other parts here are not counted.",
             )),
             ("d03", ("| `STOW1` | Positive-opening fold switch at the deck hinge | 3 NC contacts | 1 |",)),
-            ("d04", ("| `OCC1` | Set: four dual-NC deck occupancy switches, one per corner, and one portal light beam with two safety outputs | "
-                     "2 NC contacts | 1 |",)),
+            ("d04", ("| `OCC1` | Set: sprung deck switches, each on an aluminum angle, with a pointed plunger, two NC contacts and an adjustable "
+                     "spring: four under the potty dock and four under the belt, and one portal light beam with two safety outputs | "
+                     "2 NC contacts; opens within 1 mm of travel at 0.4 kg (potty dock) or 0.6 kg (belt) more than the deck's own weight | 1 |",)),
         ):
             manual = (REPO_ROOT / "docs" / f"{machine_id.upper()}_BUILD_AND_WIRING_MANUAL.md").read_text(encoding="utf-8")
             section = manual.split("## Electrical Parts to Buy\n")[1].split("\n## ")[0].splitlines()

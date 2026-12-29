@@ -38,7 +38,7 @@ const SHORT_LABELS := {
 	"d02_radial_impeller_176mm": "D02 Impeller",
 	"d02_underbelt_glide_rail_clip": "D02 Rail Clip",
 	"d02_wash_nozzle_manifold_block": "D02 Wash Block",
-	"d02_load_cell_isolation_mount": "D02 Load Mount",
+	"d02_load_cell_isolation_mount": "D02 Foot Mount",
 	"d03_40cfm_radial_impeller_190mm": "D03 40CFM Rotor",
 	"d03_stow_interlock_cam_bracket": "D03 STOW1 Cam",
 	"d03_compact_mist_nozzle_block": "D03 Mist Block",

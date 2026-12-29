@@ -14,19 +14,19 @@
   },
   "hardware_status": "unmeasured",
   "cad_bom_totals": {
-    "part_count": 61,
-    "fabricated_part_count": 4,
+    "part_count": 64,
+    "fabricated_part_count": 7,
     "printable_part_count": 5,
     "cots_modeled_part_count": 5,
     "soft_consumable_part_count": 47,
-    "total_estimated_mass_kg": 72.772,
-    "profile_estimated_mass_kg": 72.8,
-    "mass_delta_kg": -0.028
+    "total_estimated_mass_kg": 74.092,
+    "profile_estimated_mass_kg": 74.1,
+    "mass_delta_kg": -0.008
   },
   "groups": {
     "fabricated_structural": {
-      "part_count": 4,
-      "est_mass_kg": 30.46,
+      "part_count": 7,
+      "est_mass_kg": 33.68,
       "parts": [
         {
           "name": "chassis_aluminum_extrusion_frame",
@@ -44,11 +44,33 @@
           "scad_part": "frame",
           "material": "stainless_304",
           "qty": 1,
-          "unit_mass_kg": 4.4,
-          "est_mass_kg": 4.4,
+          "unit_mass_kg": 2.54,
+          "est_mass_kg": 2.54,
           "moving": false,
           "cad_modeled": true,
           "description": "Removable 304 stainless slotted relief grate above rear rotary trapdoor"
+        },
+        {
+          "name": "potty_dock_tray",
+          "scad_part": "frame",
+          "material": "stainless_304",
+          "qty": 1,
+          "unit_mass_kg": 3.24,
+          "est_mass_kg": 3.24,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "3 mm tray that carries the relief grate on four deck switches, with 19 mm ribs under its sides and rear and six more under the grate"
+        },
+        {
+          "name": "belt_side_plates",
+          "scad_part": "belt",
+          "material": "aluminum_6061_t6",
+          "qty": 2,
+          "unit_mass_kg": 0.92,
+          "est_mass_kg": 1.84,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "6 mm plates that carry the rollers, tie-bars and hoods, so the whole belt rests on four deck switches"
         },
         {
           "name": "carbon_plenum_housing_shell",
@@ -76,18 +98,18 @@
     },
     "printable_petg_pom": {
       "part_count": 5,
-      "est_mass_kg": 10.1,
+      "est_mass_kg": 8.2,
       "parts": [
         {
           "name": "slat_belt_edge_shroud_tracks",
           "scad_part": "belt",
           "material": "pom_c_acetal",
           "qty": 2,
-          "unit_mass_kg": 1.6,
-          "est_mass_kg": 3.2,
+          "unit_mass_kg": 0.65,
+          "est_mass_kg": 1.3,
           "moving": false,
           "cad_modeled": true,
-          "description": "Low-friction POM-C anti-pinch side shroud tracks enclosing slat ends"
+          "description": "8 mm low-friction POM-C anti-pinch tracks on the belt side plates, enclosing the slat ends"
         },
         {
           "name": "rotary_odor_drum_end_flanges",
@@ -373,10 +395,14 @@
       "ids": [
         "OCC1"
       ],
-      "item": "Dual-NC deck occupancy switches, one per corner",
-      "qty_est": 4,
+      "item": "Sprung deck switches, each on an aluminum angle, with a pointed plunger, two NC contacts and an adjustable spring: four under the potty dock and four under the belt",
+      "qty_est": 8,
       "rating": {
-        "nc": 2
+        "nc": 2,
+        "opens_kg": {
+          "potty dock": 0.4,
+          "belt": 0.6
+        }
       },
       "counted_in": null
     },
@@ -482,9 +508,9 @@
   ],
   "assembly_sequence": [
     "1. Level the 3030 aluminum base rails on 4 rubber leveling pads and bolt crossbars, front entry ramp, and stationary front harness arch.",
-    "2. Seat front/rear slat-mill drum rollers in 6202-2RS pillow blocks, fit POM-C anti-pinch side tracks, and tension the 42 elastomer walking slats.",
+    "2. Build the belt as one piece on its two side plates: the rollers in their 6202-2RS bearings, tie-bars, POM-C anti-pinch tracks, hoods and the 42 elastomer walking slats. Lower it onto its four deck switches.",
     "3. Mount the sloped rear sump funnel, rotary odor drum + 24 V gearmotor, under-dock rinse/air-knife bar, and slide-out twist-bagger + urine bottle drawer.",
-    "4. Install the rear carbon filter housing, 45 CFM brushless impeller, replaceable 1.2 kg carbon cartridge, removable slotted grate, and 600 mm splash shields."
+    "4. Install the rear carbon filter housing, 45 CFM brushless impeller, replaceable 1.2 kg carbon cartridge, the removable slotted grate in its tray on four deck switches, and 600 mm splash shields."
   ],
   "serviceability_notes": "All washdown components lift out tool-free from the rear relief dock; twist-bagger drawer and sealed urine bottle slide out from the -Y side without touching the walking slats."
 }

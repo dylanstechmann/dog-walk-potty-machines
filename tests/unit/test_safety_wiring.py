@@ -176,7 +176,7 @@ class TestSafetyWiring(unittest.TestCase):
             ("BELT_M", "non_safety_cmd"), ("BELT_M", "mechanical_link"),
         })
         faults = {row["scenario"]: row for row in netlists["d02"]["single_fault_fmea"]}
-        self.assertEqual(len(faults), 12)
+        self.assertEqual(len(faults), 13)
         charge = next(row for scenario, row in faults.items() if scenario.startswith("Charge stored in the belt motor"))
         self.assertIn(f"grips about {BRAKE_GRIP_MS} ms after its contact opens", charge["hardware_mitigation"])
         stuck = next(row for scenario, row in faults.items() if "brake output sticks on" in scenario)

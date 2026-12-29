@@ -28,6 +28,8 @@
     "ctp_template": "bench_logs/d01_ctp_template.json",
     "dxf_plate_ids": [
       "d01_chassis_side_rail_plate",
+      "d01_belt_side_plate",
+      "d01_dock_tray",
       "d01_rear_sump_funnel_blank",
       "d01_rear_potty_relief_grate",
       "d01_carbon_plenum_baffle",
@@ -40,7 +42,7 @@
       "d01_slat_end_shroud_clip",
       "d01_twist_bagger_funnel_collar"
     ],
-    "cad_part_count": 61,
+    "cad_part_count": 64,
     "safety_net_count": 19
   },
   "electrical_wire_count": 45,
@@ -1181,7 +1183,7 @@
       "net_id": "NET-D01-PASS",
       "from_component": "GATE_M",
       "to_component": "SPR_BRK",
-      "mechanism": "Passive magnetic eddy drag caliper on front \u00d868 mm aluminum slat-mill drum roller bringing unloaded coasting slats smoothly to rest",
+      "mechanism": "Passive magnetic eddy drag caliper, bolted to a belt side plate, on front \u00d868 mm aluminum slat-mill drum roller bringing unloaded coasting slats smoothly to rest",
       "preload_or_clearance": "0.000..+0.036 mm H7 6202-2RS bearing slip fit; 1.6 m/s unloaded deck coasts to 0.0 m/s <= 0.50 s with zero drive motor",
       "tolerance_ref": "TS-D01-02",
       "fastener_ref": "FJ-D01-03",
@@ -1229,7 +1231,7 @@
       "gate_id": "PPG-D01-03",
       "title": "Dual-Channel OCC1 and PAW1 Open-on-Trip Check",
       "instrument": "Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, and for PAW1 at TB3:9-10 and TB3:11-12",
-      "check_procedure": "Confirm < 1.0 Ohm at each pair unloaded. Then place 5.0 kg ballast on the deck (OCC1), and trigger the apron and the E-stop (PAW1) individually.",
+      "check_procedure": "Confirm < 1.0 Ohm at each pair with the deck empty. Then press each corner of the potty dock and the belt down on its own (OCC1, 8 corners), and trigger the apron and the E-stop (PAW1), one at a time.",
       "pass_criterion": "Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm)."
     },
     {
@@ -1258,13 +1260,11 @@
     {
       "stage_num": 1,
       "stage_id": "STG-D01-01",
-      "title": "3030 Base Frame, Side Chassis Rail Plates & Rev C Under-Slat Glide Rails",
+      "title": "3030 Base Frame, Side Chassis Rail Plates & Deck Switches",
       "dxf_plates": [
         "d01_chassis_side_rail_plate"
       ],
-      "printable_parts": [
-        "d01_slat_end_shroud_clip"
-      ],
+      "printable_parts": [],
       "fastener_joints": [
         {
           "joint_id": "FJ-D01-01",
@@ -1274,11 +1274,11 @@
           "location": "6 mm 6061-T6 side chassis rail plates to 3030 aluminum base frame & stanchions"
         },
         {
-          "joint_id": "FJ-D01-02",
-          "fastener_callout": "M6x20 A4-70 stainless SHCS + threadlocker",
-          "qty": 8,
-          "recommended_torque_nm": 8.0,
-          "location": "Rev C under-slat POM-C glide-rail transverse tie-bars & riser pedestals"
+          "joint_id": "FJ-D01-06",
+          "fastener_callout": "M5x16 ISO 7380 A4-70 stainless + serrated flanged locknuts",
+          "qty": 16,
+          "recommended_torque_nm": 4.5,
+          "location": "Angles under the deck switches, two bolts each (sized for 2.5x the heaviest dog on one corner. The angle itself bends at 2300 N)"
         }
       ],
       "tolerance_checks": [
@@ -1297,32 +1297,42 @@
         }
       ],
       "instructions": [
-        "Inspect both 6 mm 6061-T6 side chassis plates (d01_chassis_side_rail_plate.dxf) for 772.0 mm-spaced \u00d835 mm H7 drum bores and rear drawer cutout.",
+        "Inspect both 6 mm 6061-T6 side chassis plates (d01_chassis_side_rail_plate.dxf) for the \u00d835 mm H7 rotary-drum bore, the rear drawer cutout and four pairs of \u00d85.5 mm holes.",
         "Bolt side rails to 3030 base extrusions, front ramp, and stationary tether arch via FJ-D01-01 (16x M6x16 @ 8.0 N*m) verifying overall width <= 700 mm (50 mm doorway margin, TS-D01-06).",
-        "Fasten Rev C transverse tie-bars (X=-125, +545, Z=184 mm), front riser pedestals, twin curved POM-C glide rails (Y=+/-93.35 mm, 186.7 mm span), and 6x d01_slat_end_shroud_clip units via FJ-D01-02 @ 8.0 N*m."
+        "Bolt 8 aluminum angles, 30 x 30 x 5 mm and 22 mm long, inside the side chassis plates at those holes, ledge on top, with two M5 bolts each (FJ-D01-06 @ 4.5 N*m). Screw a deck switch (OCC1) on each: four for the potty dock and four for the belt."
       ]
     },
     {
       "stage_num": 2,
       "stage_id": "STG-D01-02",
-      "title": "6202-2RS Drum Rollers, Passive Magnetic Drag Brake & 42 Walking Slats",
+      "title": "Belt on Its Own Side Plates: 6202-2RS Drum Rollers, Glide Rails, Magnetic Drag Brake & 42 Walking Slats",
       "dxf_plates": [
+        "d01_belt_side_plate",
         "d01_tpe_birch_slat_core"
       ],
-      "printable_parts": [],
+      "printable_parts": [
+        "d01_slat_end_shroud_clip"
+      ],
       "fastener_joints": [
+        {
+          "joint_id": "FJ-D01-02",
+          "fastener_callout": "M6x20 A4-70 stainless SHCS + threadlocker",
+          "qty": 8,
+          "recommended_torque_nm": 8.0,
+          "location": "Rev C under-slat POM-C glide-rail transverse tie-bars & riser pedestals"
+        },
         {
           "joint_id": "FJ-D01-03",
           "fastener_callout": "M6x25 A4-70 stainless SHCS + nyloc nuts",
           "qty": 8,
           "recommended_torque_nm": 9.0,
-          "location": "6202-2RS slat-mill drum & rotary-gate bearing retainers on side chassis plates"
+          "location": "6202-2RS slat-mill drum & rotary-gate bearing retainers on belt side plates and side chassis plates"
         }
       ],
       "tolerance_checks": [
         {
           "stack_id": "TS-D01-02",
-          "title": "6202-2RS Bearing OD in 6 mm 6061-T6 Side Chassis Unilateral ISO 286 H7 Bore",
+          "title": "6202-2RS Bearing OD in 6 mm 6061-T6 Belt Side Plate Unilateral ISO 286 H7 Bore",
           "nominal_mm": 0.018,
           "wc_range_mm": [
             0.0,
@@ -1348,9 +1358,11 @@
         }
       ],
       "instructions": [
-        "Slip-fit 6202-2RS sealed bearings into the unilateral H7 \u00d835 mm side-chassis bores (0.000..+0.036 mm WC fit, TS-D01-02) and secure retainers via FJ-D01-03 @ 9.0 N*m.",
+        "Slip-fit 6202-2RS sealed bearings into the unilateral H7 \u00d835 mm bores of both belt side plates (d01_belt_side_plate.dxf, 772.0 mm apart; 0.000..+0.036 mm WC fit, TS-D01-02) and secure retainers via FJ-D01-03 @ 9.0 N*m.",
+        "Join the two plates with the transverse tie-bars (X=-125, +535, Z=184 mm). Fit the front riser pedestals, twin curved POM-C glide rails (Y=+/-93.35 mm, 186.7 mm span), 8 mm POM-C side tracks, both roller hoods and 6x d01_slat_end_shroud_clip units. The tie-bars, pedestals and rails use FJ-D01-02 @ 8.0 N*m.",
         "Mount front/rear \u00d868 mm passive aluminum drum rollers with the passive magnetic drag brake caliper on the front roller (LK-D01-02; zero belt drive motor).",
-        "Assemble 42 marine-sealed birch core slats (d01_tpe_birch_slat_core.dxf + 2 mm vulcanized TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D01-01; LK-D01-03)."
+        "Assemble 42 marine-sealed birch core slats (d01_tpe_birch_slat_core.dxf + 2 mm vulcanized TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D01-01; LK-D01-03).",
+        "Lower the belt onto its four deck switches. Mark where their plungers touch, and drill a dimple 1.5 mm deep at each mark to stop it sliding. Press each corner down by 1 mm: nothing but the switches may touch the belt."
       ]
     },
     {
@@ -1359,6 +1371,7 @@
       "title": "Rear Sloped Sump Funnel, Spring-Closed Rotary Drum & Twist-Bagger Drawer",
       "dxf_plates": [
         "d01_rear_sump_funnel_blank",
+        "d01_dock_tray",
         "d01_rear_potty_relief_grate"
       ],
       "printable_parts": [
@@ -1404,7 +1417,10 @@
       "instructions": [
         "Seat the 2 mm 304 SS rear sump funnel (d01_rear_sump_funnel_blank.dxf) and bolt d01_twist_bagger_funnel_collar beneath the rotary drum drop chute.",
         "Mount GATE_M 24 V planetary gearmotor and dual torsion return springs (SPR_BRK) via FJ-D01-04 @ 4.8 N*m, adjusting the 6 mm EPDM perimeter seal to 2.20 mm compression (TS-D01-03; LK-D01-01).",
-        "Install the 80 mm slide-out twist-bagger + urine bottle drawer in the 84 mm chassis bay (4.0 mm nominal clearance, TS-D01-05), under-dock rinse bar with thermally bonded 40 C TFUSE1, and 3 mm 304 SS relief grate (d01_rear_potty_relief_grate.dxf)."
+        "Install the 80 mm slide-out twist-bagger + urine bottle drawer in the 84 mm chassis bay (4.0 mm nominal clearance, TS-D01-05) and the under-dock rinse bar with thermally bonded 40 C TFUSE1.",
+        "Weld the 304 SS stiffeners under the tray (d01_dock_tray.dxf): 3 mm strips 19 mm deep along both sides and the rear, a 14 x 9 mm bar between its window and the spray slot, and 6 strips, 2 mm thick and 21 mm deep, across the window from front to back, 71 mm apart and level with the tray's top. The 6 strips hold up the grate's bars.",
+        "Lay the 3 mm 304 SS relief grate (d01_rear_potty_relief_grate.dxf) on four dowels in the tray. Together they are the potty dock.",
+        "Lower the potty dock onto its four deck switches. Mark where their plungers touch, and drill a dimple 1.5 mm deep at each mark to stop it sliding. Press each corner down by 1 mm: nothing but the switches may touch the potty dock."
       ]
     },
     {
@@ -1475,6 +1491,8 @@
       "tolerance_checks": [],
       "instructions": [
         "Mount rear IP54 electrical enclosure above the rear dock splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), IEC Class II 24 V 10 A PSU, KEST1, KSAFE1 and KCMD1. Mount RST1 where the whole deck is in view, with LED1 beside it.",
+        "Wire the eight deck switches in series: one contact of each between TB3:1 and TB3:2, the other between TB3:4 and TB3:5.",
+        "Shim the deck switches until nothing rocks. With the deck clean and dry, stand 0.4 kg on each corner of the potty dock and 0.6 kg on each corner of the belt, one corner at a time. Turn that corner's spring until its switch just opens, after 1 mm of travel at most. It must close again when the weight comes off.",
         "Terminate all 45 UL 1015/2464 wires (W-D01-01..W-D01-45) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7-11 and 15-24) and TFUSE1 isolated across TB4:3/4.",
         "Verify zero jumper bridge between TB4:3 (pre-TFUSE1) and TB4:4 (post-TFUSE1 -> WASH_V)."
       ]
@@ -1490,6 +1508,7 @@
       "instructions": [
         "With AC cord unplugged, pass all 6 Pre-Power Multimeter Safety Gates (PPG-D01-01 through PPG-D01-06).",
         "Energize via GFCI outlet only after qualified owner review; confirm 24.0 V on TB2:1 and 0.0 V on TB4 until RST1 is pressed and let go, then 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR PAW1/E-stop trips.",
+        "Before every test, press each corner of the deck down on its own: KSAFE1 has to drop each time. Nothing else finds a deck switch that sticks closed.",
         "Execute unmanned CTP-01 through CTP-06 using docs/D01_SHOP_CHECKLIST.md and grade via python3 -m dog_machines.bench_intake --grade (zero live dogs)."
       ]
     }
@@ -1498,7 +1517,7 @@
     {
       "test_id": "CTP-01",
       "title": "Occupancy Interlock Zero-Motion Proof",
-      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the pad has been clear for >= 1000 ms",
+      "target_criteria": "Wash/gate actuator rail reads 0 V within <= 25 ms under 5 kg dummy load while MCU commands wash, and stays at 0 V until every command is off and the deck has been clear for >= 1000 ms; the loads that just open each deck switch add up to <= 4.5 kg",
       "verified_components": [
         "OCC1",
         "KSAFE1"
@@ -1525,13 +1544,34 @@
         },
         {
           "metric_id": "ballast_mass_kg",
-          "label": "4-paw dummy occupancy trip ballast applied to slat deck",
+          "label": "4-paw dummy occupancy trip ballast, once in the middle of the belt and once with half of it on the potty dock",
           "kind": "range",
           "unit": "kg",
           "limit": [
             5.0,
             6.0
           ]
+        },
+        {
+          "metric_id": "corner_trip_sum_kg",
+          "label": "Smallest weight that opens each deck switch from right above it, all 8 added up",
+          "kind": "max",
+          "unit": "kg",
+          "limit": 4.5
+        },
+        {
+          "metric_id": "corner_trip_travel_mm",
+          "label": "Furthest that a corner of the deck sinks before its switch opens",
+          "kind": "max",
+          "unit": "mm",
+          "limit": 1.0
+        },
+        {
+          "metric_id": "every_corner_both_channels",
+          "label": "Each of the 8 corners, pressed on its own, opens both STO channels and closes them again",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true
         },
         {
           "metric_id": "restart_dwell_ms",
@@ -1542,7 +1582,7 @@
         },
         {
           "metric_id": "rocking_ballast_rail_zero",
-          "label": "DOM-ACT rail stays at 0 V while the ballast is rocked on and off the pad, every MCU command off",
+          "label": "DOM-ACT rail stays at 0 V while the ballast is rocked on and off the deck, every MCU command off",
           "kind": "bool_true",
           "unit": "bool",
           "limit": true

@@ -14,19 +14,19 @@
   },
   "hardware_status": "unmeasured",
   "cad_bom_totals": {
-    "part_count": 82,
-    "fabricated_part_count": 4,
+    "part_count": 84,
+    "fabricated_part_count": 6,
     "printable_part_count": 69,
     "cots_modeled_part_count": 4,
     "soft_consumable_part_count": 5,
-    "total_estimated_mass_kg": 95.19,
-    "profile_estimated_mass_kg": 95.2,
+    "total_estimated_mass_kg": 96.89,
+    "profile_estimated_mass_kg": 96.9,
     "mass_delta_kg": -0.01
   },
   "groups": {
     "fabricated_structural": {
-      "part_count": 4,
-      "est_mass_kg": 40.72,
+      "part_count": 6,
+      "est_mass_kg": 43.36,
       "parts": [
         {
           "name": "enclosed_lower_sump_chassis_frame",
@@ -49,6 +49,17 @@
           "moving": false,
           "cad_modeled": true,
           "description": "2 mm 304 stainless sloped under-deck washdown basin routing liquids to sealed graywater cassette"
+        },
+        {
+          "name": "belt_side_plates",
+          "scad_part": "belt",
+          "material": "aluminum_6061_t6",
+          "qty": 2,
+          "unit_mass_kg": 1.32,
+          "est_mass_kg": 2.64,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "6 mm plates that carry the rollers, crossbars, hoods and scraper, so the whole belt rests on four deck switches"
         },
         {
           "name": "rear_carbon_plenum_baffle_box",
@@ -76,7 +87,7 @@
     },
     "printable_petg_pom": {
       "part_count": 69,
-      "est_mass_kg": 26.39,
+      "est_mass_kg": 25.45,
       "parts": [
         {
           "name": "perforated_drainage_belt_slats",
@@ -94,11 +105,11 @@
           "scad_part": "belt",
           "material": "pom_c_acetal",
           "qty": 2,
-          "unit_mass_kg": 1.6,
-          "est_mass_kg": 3.2,
+          "unit_mass_kg": 1.13,
+          "est_mass_kg": 2.26,
           "moving": false,
           "cad_modeled": true,
-          "description": "Side POM-C belt-edge wear strips and anti-pinch side rails"
+          "description": "10 mm POM-C belt-edge wear strips and anti-pinch side rails on the belt side plates"
         },
         {
           "name": "sealed_bagger_and_graywater_drawer",
@@ -396,10 +407,13 @@
       "ids": [
         "OCC1"
       ],
-      "item": "Dual-NC deck occupancy switches, one per corner",
+      "item": "Sprung deck switches, each on an aluminum angle, with a pointed plunger, two NC contacts and an adjustable spring: four under the belt",
       "qty_est": 4,
       "rating": {
-        "nc": 2
+        "nc": 2,
+        "opens_kg": {
+          "belt": 0.9
+        }
       },
       "counted_in": null
     },
@@ -542,8 +556,8 @@
   ],
   "assembly_sequence": [
     "1. Bolt the CNC 6061-T6 lower side chassis plates onto the sloped 304 stainless sump pan, leveling feet, front anti-pinch roller apron, and rear ASTM anti-tip brackets.",
-    "2. Install the under-deck stainless scraper bar, slide-out dual-compartment bagger/graywater drawer, and under-deck warm-rinse + air-knife manifold below the belt return path.",
-    "3. Fit front/rear 6204-2RS drum rollers, POM-C guide rails, soft-start 24 V belt drive with spring brake, and the 65 micro-perforated drainage slats.",
+    "2. Install the slide-out dual-compartment bagger/graywater drawer and the under-deck warm-rinse + air-knife manifold below the belt return path.",
+    "3. Build the belt as one piece on its two side plates: the rollers in their 6204-2RS bearings, crossbars, POM-C guide rails, soft-start 24 V belt drive with spring brake, hoods, stainless scraper bar and the 65 micro-perforated drainage slats. Lower it onto its four deck switches.",
     "4. Bolt on the rear carbon plenum baffle, 55 CFM impeller, 1.8 kg carbon cartridge, perimeter corner stanchions, and stepped 600 mm polycarbonate splash guards."
   ],
   "serviceability_notes": "All scraping, rinsing, and air-knife drying stays strictly beneath the walking deck (0.00 kg overhead moving mass). Drawer slides out laterally for tool-free bag/graywater swap; side inspection hatches expose the rinse bar."

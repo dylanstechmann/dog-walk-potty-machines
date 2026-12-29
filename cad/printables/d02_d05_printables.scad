@@ -102,7 +102,8 @@ module d02_wash_nozzle_manifold_block() {
     }
 }
 
-// 4. D02 Load-Cell & OCC1 Interlock Switch Isolation Mount (92 x 64 x 28 mm, PETG-CF)
+// 4. D02 corner foot mount (92 x 64 x 28 mm, PETG-CF). The part keeps its old name, but its recess stays empty: the deck
+// switches sit under the belt.
 module d02_load_cell_isolation_mount() {
     difference() {
         union() {
@@ -110,7 +111,7 @@ module d02_load_cell_isolation_mount() {
             translate([0, 0, 9])
                 rounded_box_z0(62, 46, 19, 4);
         }
-        // Inner waterproof sensor recess
+        // Recess, once for a load cell
         translate([0, 0, 10])
             rounded_box_z0(48, 32, 20, 3);
         // Side cable-gland exit notch
@@ -120,7 +121,7 @@ module d02_load_cell_isolation_mount() {
         for (sx = [-36, 36], sy = [-22, 22]) {
             translate([sx, sy, -1]) cylinder(h = 14, d = 5.4);
         }
-        // 2 inner M4 load-cell anchor bores
+        // 2 inner M4 bores
         for (sx = [-14, 14]) {
             translate([sx, 0, -1]) cylinder(h = 14, d = 4.3);
         }

@@ -14,19 +14,19 @@
   },
   "hardware_status": "unmeasured",
   "cad_bom_totals": {
-    "part_count": 60,
-    "fabricated_part_count": 8,
+    "part_count": 63,
+    "fabricated_part_count": 11,
     "printable_part_count": 5,
     "cots_modeled_part_count": 6,
     "soft_consumable_part_count": 41,
-    "total_estimated_mass_kg": 59.024,
-    "profile_estimated_mass_kg": 59.0,
-    "mass_delta_kg": 0.024
+    "total_estimated_mass_kg": 60.454,
+    "profile_estimated_mass_kg": 60.5,
+    "mass_delta_kg": -0.046
   },
   "groups": {
     "fabricated_structural": {
-      "part_count": 8,
-      "est_mass_kg": 27.14,
+      "part_count": 11,
+      "est_mass_kg": 29.45,
       "parts": [
         {
           "name": "wall_mount_french_cleat_cabinet",
@@ -55,11 +55,33 @@
           "scad_part": "frame",
           "material": "stainless_304",
           "qty": 1,
-          "unit_mass_kg": 2.6,
-          "est_mass_kg": 2.6,
+          "unit_mass_kg": 1.28,
+          "est_mass_kg": 1.28,
           "moving": false,
           "cad_modeled": true,
           "description": "Compact 200 mm stainless relief grate positioned cleanly ahead of cabinet face"
+        },
+        {
+          "name": "potty_dock_tray",
+          "scad_part": "frame",
+          "material": "stainless_304",
+          "qty": 1,
+          "unit_mass_kg": 2.17,
+          "est_mass_kg": 2.17,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "3 mm tray that carries the relief grate and the cowl on four deck switches, with 19 mm ribs under its sides and rear and six 12 mm ribs under the grate"
+        },
+        {
+          "name": "belt_side_plates",
+          "scad_part": "belt",
+          "material": "aluminum_6061_t6",
+          "qty": 2,
+          "unit_mass_kg": 0.73,
+          "est_mass_kg": 1.46,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "6 mm plates that carry the rollers and hoods, so the whole belt rests on four deck switches inside the folding deck. A 20 x 3 mm strip along each covers the slot beside the belt"
         },
         {
           "name": "upper_cabinet_carbon_housing",
@@ -98,7 +120,7 @@
     },
     "printable_petg_pom": {
       "part_count": 5,
-      "est_mass_kg": 6.8,
+      "est_mass_kg": 5.92,
       "parts": [
         {
           "name": "compact_rotary_odor_drum",
@@ -138,11 +160,11 @@
           "scad_part": "belt",
           "material": "pom_c_acetal",
           "qty": 2,
-          "unit_mass_kg": 0.9,
-          "est_mass_kg": 1.8,
+          "unit_mass_kg": 0.46,
+          "est_mass_kg": 0.92,
           "moving": false,
           "cad_modeled": true,
-          "description": "Compact POM-C slat end tracks preventing paw pinch"
+          "description": "8 mm POM-C slat end tracks on the belt side plates, preventing paw pinch"
         }
       ]
     },
@@ -234,7 +256,7 @@
           "est_mass_kg": 0.28,
           "moving": true,
           "cad_modeled": true,
-          "description": "Level cover over the 40 mm groove where the deck hinges: 2 mm rubber with a 1 mm stainless strip under it, screwed to the fixed cowl. It bends up as the deck folds"
+          "description": "Level cover over the 40 mm groove where the deck hinges: 2 mm rubber with a 1 mm stainless strip under it, screwed to the dock's cowl. It bends up as the deck folds"
         },
         {
           "name": "wing_hinges_and_edge_tubes",
@@ -427,10 +449,14 @@
       "ids": [
         "OCC1"
       ],
-      "item": "Dual-NC deck occupancy switches, one per corner",
-      "qty_est": 4,
+      "item": "Sprung deck switches, each on an aluminum angle, with a pointed plunger, two NC contacts and an adjustable spring: four under the potty dock and four under the belt",
+      "qty_est": 8,
       "rating": {
-        "nc": 2
+        "nc": 2,
+        "opens_kg": {
+          "potty dock": 0.4,
+          "belt": 0.6
+        }
       },
       "counted_in": null
     },
@@ -536,8 +562,8 @@
   "assembly_sequence": [
     "1. Anchor top and bottom French-cleat rails into verified wall studs and hang the 280 mm wall cabinet.",
     "2. Install the upper carbon filter housing, 40 CFM blower, 24 V STO controller, and 1.4 kg vertical carbon cartridge.",
-    "3. Pin the hinged fold-down slat-deck frame, twin pull-type lift springs, mechanical floor latch, and compact slat-mill rollers.",
-    "4. Seat the forward relief grate, rotary trapdoor drum, mist-rinse bar and slide-out potty drawer, then fit the splash-pane frames and hang the swing-in 500 mm splash wings."
+    "3. Pin the hinged fold-down deck frame, twin pull-type lift springs and mechanical floor latch. Build the belt as one piece on its two side plates, set it on the four deck switches inside the frame and fit the clips that keep it there.",
+    "4. Seat the relief grate in its tray on four deck switches, then the rotary trapdoor drum, mist-rinse bar and slide-out potty drawer, then fit the splash-pane frames and hang the swing-in 500 mm splash wings."
   ],
   "serviceability_notes": "Folds to 757 mm from the wall, once both splash wings are swung in; stow-interlock NC switch cuts wash/gate power whenever deck is lifted. Strictly sized for small/medium dogs <= 26 kg."
 }

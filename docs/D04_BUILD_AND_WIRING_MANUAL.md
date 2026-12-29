@@ -23,7 +23,7 @@ Each part is listed once. Check the relays, the main fuse and the thermal cutoff
 | `KEST1` | Dual-channel force-guided E-stop relay with a monitored manual start | 3 NO contacts; at least 12.5 A on 13-14 at 24 V DC; status output for 0.01 A, on while the contacts are closed | 1 |
 | `RST1` | Reset button that springs back when released | 1 NO contact | 1 |
 | `KSAFE1` | Dual-channel force-guided safety relay with a start loop and a start delay | 2 NO contacts; at least 2.3 A on 13-14, 9.4 A on 23-24 at 24 V DC; status output for 0.01 A, on while the contacts are closed; start delay at least 1000 ms | 1 |
-| `OCC1` | Set: four dual-NC deck occupancy switches, one per corner, and one portal light beam with two safety outputs | 2 NC contacts | 1 |
+| `OCC1` | Set: sprung deck switches, each on an aluminum angle, with a pointed plunger, two NC contacts and an adjustable spring: four under the potty dock and four under the belt, and one portal light beam with two safety outputs | 2 NC contacts; opens within 1 mm of travel at 0.4 kg (potty dock) or 0.6 kg (belt) more than the deck's own weight | 1 |
 | `PORT1` | Latching E-stop button beside the open portal | 2 NC contacts | 1 |
 | `TFUSE1` | Bimetallic thermal cutoff that stays open after a trip | at least 9.4 A at 24 V DC; opens by 40 °C | 1 |
 | `TEMP1` | 10 kΩ NTC thermistor on the rinse heater, accurate to 0.5 °C at 36 °C | — | 1 |
@@ -59,7 +59,7 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 | `W-D04-06` | `NET-D04-PWR` | `KSAFE1:A2` | `TB2:4` | `PSU1:0V` | `20 AWG` (`7.5 A`) | `0.30 A` / `F5 1.0 A` | Blue/White (0 V Coil) · Bootlace ferrule | Dedicated KSAFE1 A2 coil return |
 | `W-D04-07` | `NET-D04-FAN` | `PSU1:+24V` | `TB2:5` | `FAN1:+24V` | `18 AWG` (`12.0 A`) | `2.00 A` / `F3 4.0 A` | Green (+24 V Turret Rail) · Bootlace ferrule + IP65 plug | Unswitched continuous 80 CFM rooftop HEPA+carbon turret blower feed (42 W) |
 | `W-D04-08` | `NET-D04-FAN` | `FAN1:0V` | `TB2:6` | `PSU1:0V` | `18 AWG` (`12.0 A`) | `2.00 A` / `F3 4.0 A` | Green/Black (0 V Turret) · Bootlace ferrule + IP65 plug | Continuous 80 CFM turret blower return |
-| `W-D04-09` | `NET-D04-OCC` | `KSAFE1:S11` | `TB3:1` | `OCC1:CH1_NC_IN` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red (STO Ch1) · Bootlace ferrule + IP67 M8 | Dual-channel STO Ch1 pulse out to booth load cells + open-portal breakbeam |
+| `W-D04-09` | `NET-D04-OCC` | `KSAFE1:S11` | `TB3:1` | `OCC1:CH1_NC_IN` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red (STO Ch1) · Bootlace ferrule + IP67 M8 | Dual-channel STO Ch1 pulse out to the deck switches + open-portal breakbeam |
 | `W-D04-10` | `NET-D04-OCC` | `OCC1:CH1_NC_OUT` | `TB3:2` | `KEST1:23` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red/Orange (STO Ch1 Mid) · Bootlace ferrule | Series Ch1 link from OCC1 into a KEST1 NO contact, so KSAFE1 opens whenever KEST1 is open |
 | `W-D04-11` | `NET-D04-EFEED1` | `KEST1:24` | `TB3:3` | `KSAFE1:S12` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red/White (STO Ch1 Ret) · Bootlace ferrule | STO Ch1 monitor return strictly to KSAFE1:S12 (zero MCU1 tap) |
 | `W-D04-12` | `NET-D04-OCC` | `KSAFE1:S21` | `TB3:4` | `OCC1:CH2_NC_IN` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red/Black (STO Ch2) · Bootlace ferrule + IP67 M8 | Independent STO Ch2 pulse out to redundant OCC1 Ch2 NC switch bank |
@@ -100,7 +100,7 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 | `LK-D04-01` | `NET-D04-PASS` | `FAN1 -> LOUV1` | Rooftop torsion-spring fail-open exhaust louver (LOUV1) mounted on twin d04_louver_fail_open_hinge_bracket clevises snapping 10->85 deg open on 80 CFM fan/AC power loss | 10.0 mm radial turret impeller clearance (TS-D04-04); <= 0.40 s spring fail-open time sustaining < 250 ppm CO2 passive stack vent | `TS-D04-04` / `FJ-D04-05` | Pull AC plug with turret running at 80 CFM; verify LOUV1 opens cleanly to 85 deg <= 0.40 s and open walk-in portal stays unobstructed (CTP-03). |
 | `LK-D04-02` | `NET-D04-PASS` | `LOUV1 -> LOUV1` | Dual stainless torsion return springs on booth rotary odor drum snapping flush against 6 mm Shore-50A EPDM gasket when GATE_M de-energizes | 2.20 mm nominal EPDM compression (1.45..2.95 mm WC); <= 0.50 s fail-closed odor seal on AC loss | `TS-D04-03` / `FJ-D04-03` | Pull AC plug with rotary drum open 90 deg; verify drum snaps sealed <= 0.50 s and grips feeler uniformly (CTP-03). |
 | `LK-D04-03` | `NET-D04-PASS` | `LOUV1 -> LOUV1` | Rev C twin curved under-slat POM-C glide rails (Y=+/-96.65 mm, 193.3 mm clear span) + Ø68 mm passive magnetic-braked drum rollers | <= 3.50 mm nominal / <= 3.95 mm WC inter-slat gap across 43 continuous slats; lifts 48 kg 2g slat bending SF from 0.74x to 3.72x | `TS-D04-01` / `FJ-D04-02` | Verify 4.0 mm paw-pinch no-go blade is rejected across all 43 slats and tie-bars clear belt shrouds at Y=+/-293..307 mm (CTP-02). |
-| `LK-D04-04` | `NET-D04-PASS` | `LOUV1 -> LOUV1` | Weighted base plinth under the 116 kg booth, with 4x 100 kg lockable polyurethane swivel transport casters & washable acoustic arch shell | 10.0 mm nominal residential 760 mm doorway margin (W=750 mm, honest Tier B tight pass); 72.0 kg CTP-06 static proof load | `TS-D04-06` / `FJ-D04-01` | CTP-06 static stability proof uses the upgraded 75.0 kg kit ballast cradle (+3.0 kg margin on 72.0 kg target). Caster locking and < 3 deg plinth tilt remain unmeasured on hardware. |
+| `LK-D04-04` | `NET-D04-PASS` | `LOUV1 -> LOUV1` | Weighted base plinth under the 120 kg booth, with 4x 100 kg lockable polyurethane swivel transport casters & washable acoustic arch shell | 10.0 mm nominal residential 760 mm doorway margin (W=750 mm, honest Tier B tight pass); 72.0 kg CTP-06 static proof load | `TS-D04-06` / `FJ-D04-01` | CTP-06 static stability proof uses the upgraded 75.0 kg kit ballast cradle (+3.0 kg margin on 72.0 kg target). Caster locking and < 3 deg plinth tilt remain unmeasured on hardware. |
 
 ## 4. Pre-Power Multimeter Safety Gates
 
@@ -108,41 +108,46 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 |---|---|---|---|---|
 | **PPG-D04-01** | AC Mains Isolation & IP54 Plinth Barrier Verification (Unplugged) | True-RMS multimeter (continuity & Megaohm range) | With GFCI cord unplugged, verify clear polycarbonate barrier over TB1 and measure > 10 MOhm between TB1 AC pins and TB2/TB3/TB4 24 V SELV rails. | Open circuit (> 10 MOhm) between 120 V AC mains and all 24 V SELV booth chassis/plinth circuits. |
 | **PPG-D04-02** | MCU1 Can Read the Relays but Not Switch Them | Multimeter continuity at TB2, TB3 and the relay terminals | Read each MCU1 signal terminal (TB2:9-11, 15-19) against all of TB3, then against the contacts of KEST1 and KSAFE1. Leave out TB2:7-8, 20, which belong to the 24 V supply. | No direct connection (> 1 kOhm) anywhere. The Y32 outputs reach MCU1 at TB2:18-19 and go nowhere else. |
-| **PPG-D04-03** | Dual-Channel OCC1 and PORT1 Open-on-Trip Check | Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, and for PORT1 at TB3:9-10 and TB3:11-12 | Confirm < 1.0 Ohm at each pair unloaded. Then place 5.0 kg ballast on the deck and obstruct the portal breakbeam (OCC1), and trigger the PORT1 E-stop, one at a time. | Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm). |
+| **PPG-D04-03** | Dual-Channel OCC1 and PORT1 Open-on-Trip Check | Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, and for PORT1 at TB3:9-10 and TB3:11-12 | Confirm < 1.0 Ohm at each pair with the deck empty. Then press each corner of the potty dock and the belt down on its own (OCC1, 8 corners), obstruct the portal breakbeam (OCC1 too), and trigger the PORT1 E-stop, one at a time. | Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm). |
 | **PPG-D04-04** | Isolated TB4:3/4 40 C Mechanical TFUSE1 Series Proof | Multimeter continuity across TB4:3 (W-D04-17) vs TB4:4 (W-D04-18 -> WASH_V:+24V) | Lift TFUSE1:OUT spade terminal and verify infinite resistance (OL) between TB4:3 and TB4:4/WASH_V:+24V (zero bridge jumper). | Disconnecting TFUSE1 completely isolates WASH_V wall/grate heater and valve supply. |
 | **PPG-D04-05** | LOUV1 Spring Fail-Open Mechanical Release & Branch Fuse Audit | Visual inspection + multimeter ohm check across TB2/TB4 + manual LOUV1 swing test | Verify F1=6A, F2=15A, F3=4A, F4=0.5A, F5=1A, F6=5A, F7=10A seated, > 100 Ohm across +24 V/0 V, and rooftop LOUV1 damper springs smoothly to 85 deg open unpowered. | All 7 branch fuses match schedule, zero short-circuit, and LOUV1 opens freely without binding. |
 | **PPG-D04-06** | Reset Button & Command-Block Contacts (Power OFF) | Multimeter continuity at TB2 and TB3 | Press RST1 and let it go while reading TB3:13-14. Read the KCMD1 contacts at TB3:7-8, then its coil at TB2:10-11 against TB3. | RST1 conducts only while pressed. The KCMD1 contacts are closed (< 1.0 Ohm) and isolated from the coil (> 1 MOhm). |
 
 ## 5. Step-by-Step Assembly Sequence (7 Stages)
 
-### Stage 1 (`STG-D04-01`): Weighted Base Plinth, Lockable Casters & Rev C Under-Slat Glide Rails
+### Stage 1 (`STG-D04-01`): Weighted Base Plinth, Lockable Casters & Deck Switches
 
 - **DXF Plates:** `d04_base_plinth_side_plate.dxf`
-- **Fastener Torques (synced to `bench-prototype-pack.json`):** **FJ-D04-01** (`16x` M6x25 A4-70 stainless flange bolts + rivnuts @ **`8.5 N·m`**); **FJ-D04-02** (`8x` M6x20 A4-70 stainless SHCS + threadlocker @ **`8.0 N·m`**)
+- **Fastener Torques (synced to `bench-prototype-pack.json`):** **FJ-D04-01** (`16x` M6x25 A4-70 stainless flange bolts + rivnuts @ **`8.5 N·m`**); **FJ-D04-06** (`16x` M5x16 ISO 7380 A4-70 stainless + serrated flanged locknuts @ **`4.5 N·m`**)
 - **Tolerance Checks:** **TS-D04-06** (nom `10.000 mm`, WC `[5.500, 14.500] mm`)
 
-1. Inspect both 6 mm 6061-T6 base plinth plates (d04_base_plinth_side_plate.dxf) for 792.0 mm-spaced Ø35 mm H7 drum bores and 310x84 mm rear drawer bay.
+1. Inspect both 6 mm 6061-T6 base plinth plates (d04_base_plinth_side_plate.dxf) for the Ø35 mm H7 rotary-drum bore, the 310x84 mm rear drawer bay and four pairs of Ø5.5 mm holes.
 2. Bolt plinth plates, sloped washdown basin, and 4x 100 kg lockable transport casters via FJ-D04-01 (16x M6x25 @ 8.5 N*m), confirming overall width <= 750 mm (TS-D04-06, honest Tier B tight pass).
-3. Install Rev C transverse tie-bars (X=-125, +545, Z=184 mm), front riser pedestals, and twin curved POM-C glide rails (Y=+/-96.65 mm, 193.3 mm span) via FJ-D04-02 @ 8.0 N*m.
+3. Bolt 8 aluminum angles, 30 x 30 x 5 mm and 22 mm long, inside the plinth plates at those holes, ledge on top, with two M5 bolts each (FJ-D04-06 @ 4.5 N*m). Screw a deck switch (OCC1) on each: four for the potty dock and four for the belt.
 
-### Stage 2 (`STG-D04-02`): 6202-2RS Ø68 mm Drum Rollers, Passive Mag Brake & 43 Walking Slats
+### Stage 2 (`STG-D04-02`): Belt on Its Own Side Plates: 6202-2RS Ø68 mm Drum Rollers, Glide Rails, Passive Mag Brake & 43 Walking Slats
 
-- **DXF Plates:** `d04_tpe_birch_slat_core.dxf`
-- **Fastener Torques (synced to `bench-prototype-pack.json`):** **FJ-D04-03** (`8x` M6x25 A4-70 stainless SHCS + nyloc nuts @ **`9.0 N·m`**)
+- **DXF Plates:** `d04_belt_side_plate.dxf`, `d04_tpe_birch_slat_core.dxf`
+- **Fastener Torques (synced to `bench-prototype-pack.json`):** **FJ-D04-02** (`8x` M6x20 A4-70 stainless SHCS + threadlocker @ **`8.0 N·m`**); **FJ-D04-03** (`8x` M6x25 A4-70 stainless SHCS + nyloc nuts @ **`9.0 N·m`**)
 - **Tolerance Checks:** **TS-D04-02** (nom `0.018 mm`, WC `[0.000, 0.036] mm`); **TS-D04-01** (nom `3.500 mm`, WC `[3.050, 3.950] mm`)
 
-1. Slip-fit 6202-2RS sealed bearings into the unilateral H7 Ø35 mm plinth bores (0.000..+0.036 mm WC fit, TS-D04-02) and secure retainers via FJ-D04-03 @ 9.0 N*m.
-2. Mount front/rear Ø68 mm passive aluminum drum rollers with quiet bearing blocks and passive magnetic drag brake caliper (0 W belt drive).
-3. Assemble all 43 marine-sealed birch core slats (d04_tpe_birch_slat_core.dxf + TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D04-01; LK-D04-03).
+1. Slip-fit 6202-2RS sealed bearings into the unilateral H7 Ø35 mm bores of both belt side plates (d04_belt_side_plate.dxf, 792.0 mm apart; 0.000..+0.036 mm WC fit, TS-D04-02) and secure retainers via FJ-D04-03 @ 9.0 N*m.
+2. Join the two plates with the transverse tie-bars (X=-125, +545, Z=184 mm). Fit the front riser pedestals, twin curved POM-C glide rails (Y=+/-96.65 mm, 193.3 mm span), 8 mm POM-C side tracks and both roller hoods. The front hood's cover slopes down over the trench at the doorway. The tie-bars, pedestals and rails use FJ-D04-02 @ 8.0 N*m.
+3. Mount front/rear Ø68 mm passive aluminum drum rollers with quiet bearing blocks and passive magnetic drag brake caliper (0 W belt drive).
+4. Assemble all 43 marine-sealed birch core slats (d04_tpe_birch_slat_core.dxf + TPE tread) into the endless belt loop on 42.0 mm pitch and verify <= 3.50 mm nominal / <= 3.95 mm WC anti-claw gap (TS-D04-01; LK-D04-03).
+5. Lower the belt onto its four deck switches. Mark where their plungers touch, and drill a dimple 1.5 mm deep at each mark to stop it sliding. Press each corner down by 1 mm: nothing but the switches may touch the belt.
 
 ### Stage 3 (`STG-D04-03`): Rear Self-Rinsing Grate, Rotary Odor Drum, Wall/Grate Wash Bar & 80 mm Drawer
 
-- **DXF Plates:** `d04_booth_relief_grate.dxf`
+- **DXF Plates:** `d04_dock_tray.dxf`, `d04_booth_relief_grate.dxf`
 - **Tolerance Checks:** **TS-D04-03** (nom `2.200 mm`, WC `[1.450, 2.950] mm`); **TS-D04-05** (nom `4.000 mm`, WC `[2.900, 5.100] mm`)
 
 1. Mount GATE_M 24 V rotary odor drum and dual torsion return springs at X=-430, Z=152 mm, adjusting the 6 mm EPDM perimeter seal to 2.20 mm compression (TS-D04-03; LK-D04-02).
 2. Seat the 80 mm sealed waste cassette + graywater tank drawer inside the 84 mm plinth bay (Z=34..114 inside Z=32..116, 4.0 mm nominal clearance, TS-D04-05).
-3. Mount the wall/grate wash & warm-breeze bar with thermally bonded 40 C mechanical TFUSE1, then drop in the 6-slot 304 SS booth relief grate (d04_booth_relief_grate.dxf).
+3. Mount the wall/grate wash & warm-breeze bar with thermally bonded 40 C mechanical TFUSE1.
+4. Weld the 304 SS stiffeners under the tray (d04_dock_tray.dxf): 3 mm strips 19 mm deep along both sides and the rear, a 14 x 9 mm bar between its window and the spray slot, and 7 strips, 2 mm thick and 21 mm deep, across the window from front to back, 65 mm apart and level with the tray's top. The 7 strips hold up the grate's bars. The front 17 mm of each is only 10 mm deep, to clear the wash bar.
+5. Lay the 6-slot 304 SS relief grate (d04_booth_relief_grate.dxf) on four dowels in the tray. Together they are the potty dock.
+6. Lower the potty dock onto its four deck switches. Mark where their plungers touch, and drill a dimple 1.5 mm deep at each mark to stop it sliding. Press each corner down by 1 mm: nothing but the switches may touch the potty dock.
 
 ### Stage 4 (`STG-D04-04`): Semi-Enclosed Acoustic Arch Shell, Washable Foam Tiles & 760 mm Splash Liners
 
@@ -168,14 +173,17 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 ### Stage 6 (`STG-D04-06`): IP54 Plinth DIN Rail Enclosure (TB1-TB4), 288 W SELV PSU & 41-Wire Harness
 
 1. Mount rear IP54 plinth enclosure above the splash drain line with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), IEC Class II 24 V 12 A (288 W) PSU, KEST1, KSAFE1 and KCMD1. Mount RST1 where the whole deck is in view.
-2. Terminate all 41 UL 1015/2464 wires (W-D04-01..W-D04-41) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7-11 and 15-20) and TFUSE1 isolated across TB4:3/4.
-3. Verify zero jumper bridge between TB4:3 (pre-TFUSE1) and TB4:4 (post-TFUSE1 -> WASH_V).
+2. Wire the eight deck switches in series with the light beam's two outputs: one contact of each switch and one output between TB3:1 and TB3:2, the others between TB3:4 and TB3:5.
+3. Shim the deck switches until nothing rocks. With the deck clean and dry, stand 0.4 kg on each corner of the potty dock and 0.6 kg on each corner of the belt, one corner at a time. Turn that corner's spring until its switch just opens, after 1 mm of travel at most. It must close again when the weight comes off.
+4. Terminate all 41 UL 1015/2464 wires (W-D04-01..W-D04-41) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7-11 and 15-20) and TFUSE1 isolated across TB4:3/4.
+5. Verify zero jumper bridge between TB4:3 (pre-TFUSE1) and TB4:4 (post-TFUSE1 -> WASH_V).
 
 ### Stage 7 (`STG-D04-07`): Pre-Power Multimeter Gates (PPG-D04-01..06) & Unmanned CTP-01..CTP-06
 
 1. With AC cord unplugged, pass all 6 Pre-Power Safety Gates (PPG-D04-01 through PPG-D04-06) including manual LOUV1 spring fail-open release check.
 2. Energize via GFCI outlet only after qualified owner review; confirm 24.0 V on TB2:1, 0.0 V on TB4 until RST1 is pressed and let go, 0.0 V on TB4 whenever 5.0 kg ballast sits on deck OR portal breakbeam/PORT1 E-stop trips, and LOUV1 snaps to 85 deg open on AC plug pull.
-3. Review docs/D04_SHOP_CHECKLIST.md and record unmanned CTP-01..CTP-06 measurements using the upgraded 75.0 kg kit ballast cradle (+3.0 kg margin on the 72.0 kg D04 target; hardware_status=unmeasured).
+3. Before every test, press each corner of the deck down on its own: KSAFE1 has to drop each time. Nothing else finds a deck switch that sticks closed.
+4. Review docs/D04_SHOP_CHECKLIST.md and record unmanned CTP-01..CTP-06 measurements using the upgraded 75.0 kg kit ballast cradle (+3.0 kg margin on the 72.0 kg D04 target; hardware_status=unmeasured).
 
 ## 6. What the MCU1 Software Must Do
 

@@ -1,4 +1,4 @@
-// D03 Wall-Mount Fold-Away Apartment Station — 6 Parametric 2D CNC/Laser Plates (mm)
+// D03 Wall-Mount Fold-Away Apartment Station — 8 Parametric 2D CNC/Laser Plates (mm)
 // Status boundary: simulation_only=true, manufacturing_release=false (concept study)
 $fn = 24;
 
@@ -42,8 +42,9 @@ module d03_french_cleat_wall_bar() {
 }
 
 module d03_fold_deck_side_rail() {
-    // 726 x 72 mm, 6 mm 6061-T6 hinged fold-down slat-deck side rail (qty 2, 9 loops)
+    // 726 x 72 mm, 6 mm 6061-T6 hinged fold-down slat-deck side rail (qty 2, 11 loops)
     // Spans 3D X = -86..+640 mm ahead of stationary potty dock; hinges on Ø12 mm shaft at rear
+    // The belt's rollers run in d03_belt_side_plate, which rests on switches inside these rails.
     difference() {
         intersection() {
             rounded_rect(726, 72, 8);
@@ -55,17 +56,52 @@ module d03_fold_deck_side_rail() {
         }
         // Rear Ø12 mm hardened deck hinge pivot shaft bore (3D X = -58, Z = 152 mm)
         translate([-335, 0]) circle(d = 12);
-        // Twin Ø35 mm flanged bearing bores for compact slat-mill drum rollers (3D X = 22 & 562, Z = 149, 540 mm apart)
-        translate([-255, -3]) circle(d = 35);
-        translate([285, -3]) circle(d = 35);
-        // M8 pin bore for the pull-type lift spring (3D X = 78, Z = 174)
-        translate([-199, 22]) circle(d = 8.4);
+        // M5 pairs for the angles under the belt's deck switches (3D X = 60 & 520, Z = 127)
+        for (px = [-217, 243], dx = [-6, 6]) {
+            translate([px + dx, -25]) circle(d = 5.5);
+        }
+        // M8 pin bore for the pull-type lift spring (3D X = 78, Z = 177)
+        translate([-199, 25]) circle(d = 8.4);
         // Twin structural lightweighting pockets
         translate([-75, -4]) rounded_rect(180, 32, 8);
         translate([125, -4]) rounded_rect(180, 32, 8);
         // Front flip-down leveling-leg pivot (M8) & floor-latch detent bore (M6)
         translate([335, -12]) circle(d = 8.4);
         translate([335, 14]) circle(d = 6.5);
+    }
+}
+
+module d03_belt_side_plate() {
+    // 592 x 84 mm, 6 mm 6061-T6 side plate of the sprung belt (qty 2, 13 loops), drawn about X = 292, Z = 150 mm
+    // It carries both rollers and both hoods. Blocks on its outside rest on two deck switches in the folding deck.
+    difference() {
+        union() {
+            rounded_rect(592, 68, 4);
+            // Tab up to the front hood (3D X = 566..582)
+            translate([282, 36]) square([16, 28], center = true);
+        }
+        // Ø35 mm unilateral ISO 286 H7 bores for the rollers' 6202-2RS bearings, 540 mm apart (3D X = 22 & 562, Z = 149)
+        for (sx = [-1, 1]) translate([sx * 270, -1]) circle(d = 35);
+        // M5 pairs for the blocks over the switches (3D X = 60 & 520, Z = 177) and for the rear hood's (X = 14, Z = 176)
+        for (px = [-232, 228], dx = [-6, 6]) translate([px + dx, 27]) circle(d = 5.5);
+        for (px = [-283, -273]) translate([px, 26]) circle(d = 5.5);
+        // M5 for the front hood
+        translate([282, 43]) circle(d = 5.5);
+        // M5 for the 8 mm POM-C track on its inner face
+        for (px = [-120, 0, 120]) translate([px, -24]) circle(d = 5.5);
+    }
+}
+
+module d03_dock_tray() {
+    // 552 x 232 mm, 3 mm 304 stainless tray that carries the relief grate (qty 1, 7 loops), drawn about X = -240 mm
+    // It fills the space around the grate and rests on four deck switches.
+    difference() {
+        rounded_rect(552, 232, 6);
+        // Window under the grate's slots (3D X = -326..-154) and slot for the spray (3D X = -140..-128)
+        rounded_rect(428, 172, 10);
+        translate([0, 106]) rounded_rect(488, 12, 4);
+        // M6 for the grate's four dowels
+        for (sx = [-1, 1], sy = [-1, 1]) translate([sx * 218, sy * 86]) circle(d = 6.2);
     }
 }
 
@@ -125,6 +161,8 @@ module d03_splash_pane_and_wing() {
 if (plate == "d03_wall_cabinet_side_panel") d03_wall_cabinet_side_panel();
 else if (plate == "d03_french_cleat_wall_bar") d03_french_cleat_wall_bar();
 else if (plate == "d03_fold_deck_side_rail") d03_fold_deck_side_rail();
+else if (plate == "d03_belt_side_plate") d03_belt_side_plate();
+else if (plate == "d03_dock_tray") d03_dock_tray();
 else if (plate == "d03_relief_grate_compact") d03_relief_grate_compact();
 else if (plate == "d03_carbon_tower_baffle") d03_carbon_tower_baffle();
 else if (plate == "d03_splash_pane_and_wing") d03_splash_pane_and_wing();
