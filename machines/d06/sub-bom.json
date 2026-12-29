@@ -296,7 +296,7 @@
       "ids": [
         "MCU1"
       ],
-      "item": "Controller board with an isolated 24 V to 5 V converter, and optocouplers for each load command and the blower speed signal",
+      "item": "Controller board with an isolated 24 V to 5 V converter, and an optocoupler for every signal to or from the 24 V side",
       "qty_est": 1,
       "rating": {},
       "counted_in": null

@@ -41,9 +41,9 @@
       "d01_twist_bagger_funnel_collar"
     ],
     "cad_part_count": 61,
-    "safety_net_count": 17
+    "safety_net_count": 19
   },
-  "electrical_wire_count": 42,
+  "electrical_wire_count": 45,
   "terminal_blocks": [
     {
       "block_id": "TB1",
@@ -133,7 +133,7 @@
         },
         {
           "terminal": "TB2:9",
-          "signal": "Isolated Optocoupled MCU1 -> GATE_M EN_PWM Signal Pair (non-safety)",
+          "signal": "Isolated Optocoupled MCU1 -> GATE_M EN Signal Pair (non-safety)",
           "connected_wires": [
             "W-D01-22"
           ]
@@ -220,6 +220,27 @@
           "signal": "Fault Light 0 V",
           "connected_wires": [
             "W-D01-42"
+          ]
+        },
+        {
+          "terminal": "TB2:22",
+          "signal": "KEST1 Status",
+          "connected_wires": [
+            "W-D01-43"
+          ]
+        },
+        {
+          "terminal": "TB2:23",
+          "signal": "KSAFE1 Status",
+          "connected_wires": [
+            "W-D01-44"
+          ]
+        },
+        {
+          "terminal": "TB2:24",
+          "signal": "0 V Return of the Status Optocouplers",
+          "connected_wires": [
+            "W-D01-45"
           ]
         }
       ]
@@ -741,7 +762,7 @@
       "from_terminal": "OPTO_TX",
       "via_terminal_block": "TB2:9",
       "to_component": "GATE_M",
-      "to_terminal": "EN_PWM",
+      "to_terminal": "EN",
       "awg": 22,
       "ampacity_a": 5.0,
       "circuit_max_current_a": 0.05,
@@ -1090,6 +1111,57 @@
       "insulation_color": "White/Black (Fault Light 0 V)",
       "termination": "Shielded twisted pair + ferrule",
       "routing_note": "Fault light return"
+    },
+    {
+      "wire_id": "W-D01-43",
+      "net_id": "NET-D01-KEST",
+      "from_component": "KEST1",
+      "from_terminal": "Y32",
+      "via_terminal_block": "TB2:22",
+      "to_component": "MCU1",
+      "to_terminal": "KEST_IN",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.01,
+      "fuse_id": "F5",
+      "fuse_rating_a": 1.0,
+      "insulation_color": "Gray/Yellow (KEST1 Status)",
+      "termination": "Shielded twisted pair + ferrule",
+      "routing_note": "On while KEST1 is closed. This output is not a safety contact, and a broken wire reads as an open relay"
+    },
+    {
+      "wire_id": "W-D01-44",
+      "net_id": "NET-D01-KSAFE",
+      "from_component": "KSAFE1",
+      "from_terminal": "Y32",
+      "via_terminal_block": "TB2:23",
+      "to_component": "MCU1",
+      "to_terminal": "KSAFE_IN",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.01,
+      "fuse_id": "F5",
+      "fuse_rating_a": 1.0,
+      "insulation_color": "Gray/Pink (KSAFE1 Status)",
+      "termination": "Shielded twisted pair + ferrule",
+      "routing_note": "On while KSAFE1 is closed. This output is not a safety contact, and a broken wire reads as an open relay"
+    },
+    {
+      "wire_id": "W-D01-45",
+      "net_id": "NET-D01-KEST",
+      "from_component": "MCU1",
+      "from_terminal": "STAT_0V",
+      "via_terminal_block": "TB2:24",
+      "to_component": "PSU1",
+      "to_terminal": "0V",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.02,
+      "fuse_id": "F5",
+      "fuse_rating_a": 1.0,
+      "insulation_color": "Gray/Black (Status 0 V)",
+      "termination": "Shielded twisted pair + ferrule",
+      "routing_note": "Joins the 24 V side only. The MCU1 5 V side stays isolated from it"
     }
   ],
   "mechanical_linkages": [
@@ -1148,10 +1220,10 @@
     },
     {
       "gate_id": "PPG-D01-02",
-      "title": "MCU1 Complete Hardware Isolation from KSAFE1 & TB3",
-      "instrument": "Multimeter continuity across MCU1 pins to TB3:1..14 and the KEST1 and KSAFE1 terminals",
-      "check_procedure": "Verify MCU1 connects ONLY to TB2:7..8 (5 V LPS buck), TB2:9 and 15 (optocoupled GATE_M and WASH_V enables), TB2:10..11 (KCMD1 coil) and TB2:16..21 (TEMP1, the FAN1 speed signal and LED1) with zero continuity to TB3, KEST1 or KSAFE1.",
-      "pass_criterion": "Zero electrical path from non-safety MCU1 to a safety relay supply, input or start loop."
+      "title": "MCU1 Can Read the Relays but Not Switch Them",
+      "instrument": "Multimeter continuity at TB2, TB3 and the relay terminals",
+      "check_procedure": "Read each MCU1 signal terminal (TB2:9-11, 15-17, 19-23) against all of TB3, then against the contacts of KEST1 and KSAFE1. Leave out TB2:7-8, 18, 24, which belong to the 24 V supply.",
+      "pass_criterion": "No direct connection (> 1 kOhm) anywhere. The Y32 outputs reach MCU1 at TB2:22-23 and go nowhere else."
     },
     {
       "gate_id": "PPG-D01-03",
@@ -1396,14 +1468,14 @@
     {
       "stage_num": 6,
       "stage_id": "STG-D01-06",
-      "title": "IP54 DIN Rail Enclosure (TB1-TB4), 240 W SELV PSU & 42-Wire Harness",
+      "title": "IP54 DIN Rail Enclosure (TB1-TB4), 240 W SELV PSU & 45-Wire Harness",
       "dxf_plates": [],
       "printable_parts": [],
       "fastener_joints": [],
       "tolerance_checks": [],
       "instructions": [
-        "Mount rear IP54 electrical enclosure above the rear dock splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), IEC Class II 24 V 10 A PSU, KEST1, KSAFE1 and KCMD1. Mount RST1 where the whole deck is in view.",
-        "Terminate all 42 UL 1015/2464 wires (W-D01-01..W-D01-42) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7-11 and 15-21) and TFUSE1 isolated across TB4:3/4.",
+        "Mount rear IP54 electrical enclosure above the rear dock splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), IEC Class II 24 V 10 A PSU, KEST1, KSAFE1 and KCMD1. Mount RST1 where the whole deck is in view, with LED1 beside it.",
+        "Terminate all 45 UL 1015/2464 wires (W-D01-01..W-D01-45) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7-11 and 15-24) and TFUSE1 isolated across TB4:3/4.",
         "Verify zero jumper bridge between TB4:3 (pre-TFUSE1) and TB4:4 (post-TFUSE1 -> WASH_V)."
       ]
     },

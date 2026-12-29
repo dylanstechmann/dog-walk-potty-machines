@@ -13,20 +13,20 @@ D01,cots_fastener,COTS-D01-05,Stainless torsion return springs (close the rotary
 D01,electrical_part,AC_GFCI,120 V AC power cord with a GFCI plug,at least 5 A at 120 V AC,,1,false,sub-bom.json,unmeasured
 D01,electrical_part,PSU1,IEC Class II power supply with a 24 V DC SELV output,at least 10 A at 24 V DC,,1,true,sub-bom.json,unmeasured
 D01,electrical_part,F1-F7,"DIN-rail fuse holders with fuses. F1 is on 120 V AC, the rest on 24 V DC","F1 5 A, F2 12 A, F3 3 A, F4 0.5 A, F5 1 A, F6 5 A, F7 10 A",,7,false,sub-bom.json,unmeasured
-D01,electrical_part,TB1-TB4,"DIN-rail terminals, plus a 0 V bridge bar for TB4","TB1 2, TB2 21, TB3 14, TB4 5",,42,false,sub-bom.json,unmeasured
-D01,electrical_part,KEST1,Dual-channel force-guided E-stop relay with a monitored manual start,3 NO contacts; at least 10 A on 13-14 at 24 V DC,,1,false,sub-bom.json,unmeasured
+D01,electrical_part,TB1-TB4,"DIN-rail terminals, plus a 0 V bridge bar for TB4","TB1 2, TB2 24, TB3 14, TB4 5",,45,false,sub-bom.json,unmeasured
+D01,electrical_part,KEST1,Dual-channel force-guided E-stop relay with a monitored manual start,"3 NO contacts; at least 10 A on 13-14 at 24 V DC; status output for 0.01 A, on while the contacts are closed",,1,false,sub-bom.json,unmeasured
 D01,electrical_part,RST1,Reset button that springs back when released,1 NO contact,,1,false,sub-bom.json,unmeasured
-D01,electrical_part,KSAFE1,Dual-channel force-guided safety relay with a start loop and a start delay,"2 NO contacts; at least 2.3 A on 13-14, 8.3 A on 23-24 at 24 V DC; start delay at least 1000 ms",,1,true,sub-bom.json,unmeasured
+D01,electrical_part,KSAFE1,Dual-channel force-guided safety relay with a start loop and a start delay,"2 NO contacts; at least 2.3 A on 13-14, 8.3 A on 23-24 at 24 V DC; status output for 0.01 A, on while the contacts are closed; start delay at least 1000 ms",,1,true,sub-bom.json,unmeasured
 D01,electrical_part,OCC1,"Dual-NC deck occupancy switches, one per corner",2 NC contacts,,4,false,sub-bom.json,unmeasured
 D01,electrical_part,PAW1,"Set: one latching E-stop button and one covered apron reed switch, each dual-NC",2 NC contacts,,1,false,sub-bom.json,unmeasured
 D01,electrical_part,TFUSE1,Bimetallic thermal cutoff that stays open after a trip,at least 8.3 A at 24 V DC; opens by 40 °C,,1,false,sub-bom.json,unmeasured
 D01,electrical_part,TEMP1,"10 kΩ NTC thermistor on the rinse heater, accurate to 0.5 °C at 36 °C",,,1,false,sub-bom.json,unmeasured
-D01,electrical_part,MCU1,"Controller board with an isolated 24 V to 5 V converter, and optocouplers for each load command and the blower speed signal",draws at most 0.25 A at 24 V DC,,1,false,sub-bom.json,unmeasured
+D01,electrical_part,MCU1,"Controller board with an isolated 24 V to 5 V converter, and an optocoupler for every signal to or from the 24 V side",draws at most 0.25 A at 24 V DC,,1,false,sub-bom.json,unmeasured
 D01,electrical_part,KCMD1,Relay that senses any command and blocks a restart (not safety-rated),1 NC contact,,1,false,sub-bom.json,unmeasured
-D01,electrical_part,GATE_M,Rotary drum gearmotor with a PWM enable input,draws at most 1.8 A at 24 V DC,,1,true,sub-bom.json,unmeasured
+D01,electrical_part,GATE_M,Rotary drum gearmotor with an enable input,draws at most 1.8 A at 24 V DC,,1,true,sub-bom.json,unmeasured
 D01,electrical_part,WASH_V,"Normally closed rinse valve and its heater, switched by an enable input",draws at most 6.6 A at 24 V DC,,1,false,sub-bom.json,unmeasured
 D01,electrical_part,FAN1,45 CFM brushless blower with an open-collector speed output,draws at most 1 A at 24 V DC,,1,true,sub-bom.json,unmeasured
-D01,electrical_part,LED1,LED panel light that shows a stopped blower,draws at most 0.02 A at 5 V DC,,1,false,sub-bom.json,unmeasured
+D01,electrical_part,LED1,LED panel light for a fault in the airflow,draws at most 0.02 A at 5 V DC,,1,false,sub-bom.json,unmeasured
 D01,joint_torque_spec,FJ-D01-01,6 mm 6061-T6 side chassis rail plates to 3030 aluminum base frame & stanchions,M6x16 A4-70 stainless SHCS + 3030 T-nuts + serrated washers,,16,false,8.0,unmeasured
 D01,joint_torque_spec,FJ-D01-02,Rev C under-slat POM-C glide-rail transverse tie-bars & riser pedestals,M6x20 A4-70 stainless SHCS + threadlocker,,8,false,8.0,unmeasured
 D01,joint_torque_spec,FJ-D01-03,6202-2RS slat-mill drum & rotary-gate bearing retainers on side chassis plates,M6x25 A4-70 stainless SHCS + nyloc nuts,,8,false,9.0,unmeasured

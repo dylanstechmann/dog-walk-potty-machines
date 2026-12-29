@@ -179,7 +179,7 @@
       "label": "Command-Off Interface Relay",
       "domain": "DOM-LOGIC",
       "safety_role": "logic_non_safety",
-      "spec": "Isolated coil on every MCU1 command output, with an NC contact in each start loop. While a command is on, KSAFE1 and KWALK1 cannot close. It cannot close a relay or hold one closed",
+      "spec": "Isolated coil on every MCU1 command output, with an NC contact in each start loop. While a command is on, KSAFE1 and KWALK1 cannot close. It cannot close a relay or hold one closed. Commands are steady, since it could miss a pulsed one",
       "hardware_status": "unmeasured"
     },
     {
@@ -196,6 +196,22 @@
       "domain": "DOM-LOGIC",
       "safety_role": "logic_non_safety",
       "spec": "Tells MCU1 when the carbon filter is clogged. Its trip pressure has to be set on the bench",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "DIAL1",
+      "label": "Walk Speed Dial",
+      "domain": "DOM-LOGIC",
+      "safety_role": "logic_non_safety",
+      "spec": "Sets the walking speed. MCU1 starts the belt only after the dial has been at zero with the walk key in",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "LED1",
+      "label": "Fault Light",
+      "domain": "DOM-LOGIC",
+      "safety_role": "logic_non_safety",
+      "spec": "MCU1 lights it when it sees a fault in the airflow",
       "hardware_status": "unmeasured"
     }
   ],
@@ -369,6 +385,41 @@
       "label": "Filter Clogged"
     },
     {
+      "net_id": "NET-D02-DIAL",
+      "from_id": "DIAL1",
+      "to_id": "MCU1",
+      "signal_type": "status_signal",
+      "label": "Walk Speed"
+    },
+    {
+      "net_id": "NET-D02-FAULT",
+      "from_id": "MCU1",
+      "to_id": "LED1",
+      "signal_type": "status_signal",
+      "label": "Fault Light On"
+    },
+    {
+      "net_id": "NET-D02-KEST",
+      "from_id": "KEST1",
+      "to_id": "MCU1",
+      "signal_type": "status_signal",
+      "label": "E-Stop Is Reset"
+    },
+    {
+      "net_id": "NET-D02-KSAFE",
+      "from_id": "KSAFE1",
+      "to_id": "MCU1",
+      "signal_type": "status_signal",
+      "label": "Loads Have Power"
+    },
+    {
+      "net_id": "NET-D02-KWALK",
+      "from_id": "KWALK1",
+      "to_id": "MCU1",
+      "signal_type": "status_signal",
+      "label": "Belt Has Power"
+    },
+    {
       "net_id": "NET-D02-ACT1",
       "from_id": "KSAFE1",
       "to_id": "BELT_M",
@@ -445,9 +496,10 @@
       "affected_components": [
         "FAN1",
         "DP1",
+        "LED1",
         "SCRP_M"
       ],
-      "hardware_mitigation": "FAN1 reports its speed and DP1 a clogged filter. MCU1 starts no new wash after either, while enclosed lower sump and sealed bagger drawer slow vapor escape.",
+      "hardware_mitigation": "FAN1 reports its speed and DP1 a clogged filter. After either, MCU1 lights LED1 and starts no new wash, while enclosed lower sump and sealed bagger drawer slow vapor escape.",
       "residual_risk": "medium_odor_or_service_notice",
       "hardware_status": "unmeasured"
     },
@@ -513,6 +565,33 @@
       ],
       "hardware_mitigation": "SPR_BRK still loses power when KSAFE1 and KWALK1 open, so it grips when a dog steps on or the walk key is pulled. With the key in, the stopped belt can roll.",
       "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D02-11",
+      "scenario": "A reset, a power cut or a broken status wire looks like a dog leaving, so a wash starts",
+      "affected_components": [
+        "MCU1",
+        "KEST1",
+        "KSAFE1",
+        "KWALK1"
+      ],
+      "hardware_mitigation": "Software only. MCU1 starts a wash only after KSAFE1 has been open for 5 s with KEST1 closed. A reset opens KSAFE1 for about 1 s, and a broken wire reads as an open relay, which starts nothing. A dog on the deck still opens KSAFE1.",
+      "residual_risk": "medium_software_only",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D02-12",
+      "scenario": "The walk key goes in while DIAL1 is still turned up",
+      "affected_components": [
+        "DIAL1",
+        "WKEY1",
+        "KWALK1",
+        "MCU1",
+        "BELT_M"
+      ],
+      "hardware_mitigation": "Software only. MCU1 starts BELT_M only after DIAL1 has been at zero with KWALK1 closed, and a broken DIAL1 wire reads zero. Pulling the walk key or pressing the E-stop still stops BELT_M.",
+      "residual_risk": "medium_software_only",
       "hardware_status": "unmeasured"
     }
   ],

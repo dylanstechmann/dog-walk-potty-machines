@@ -244,13 +244,11 @@ class TestSafetyHil(unittest.TestCase):
         return peak_v
 
     def test_no_plant_restarts_on_a_live_command_or_an_unreset_estop(self) -> None:
-        for plant_type, estop, command in (
-            (D01PlantSim, "paw1_tripped", "mcu_force_gate_cmd"),
-            (D02PlantSim, "paw1_tripped", "mcu_force_belt_cmd"),
-            (D03PlantSim, "paw1_tripped", "mcu_force_gate_cmd"),
-            (D04PlantSim, "port1_tripped", "mcu_force_gate_cmd"),
-        ):
-            with self.subTest(plant=plant_type.__name__):
+        # Any one command stuck on has to hold KSAFE1 open.
+        plants = ((D01PlantSim, "gate wash"), (D02PlantSim, "belt scraper wash"), (D03PlantSim, "gate mist"), (D04PlantSim, "gate wash"))
+        for plant_type, command in ((plant_type, f"mcu_force_{load}_cmd") for plant_type, loads in plants for load in loads.split()):
+            estop = "port1_tripped" if plant_type is D04PlantSim else "paw1_tripped"
+            with self.subTest(plant=plant_type.__name__, command=command):
                 plant = plant_type(**{command: True})
                 self.assertEqual(self.run_plant(plant, 5), 24.0)
                 self.run_plant(plant, 20, dog_mass_kg=5.0)
@@ -329,7 +327,7 @@ class TestSafetyHil(unittest.TestCase):
         self.assertEqual(plant.belt_speed_mps, 0.0)
 
     def test_d02_walk_key_picks_the_belt_or_the_wash(self) -> None:
-        plant = D02PlantSim.walking(mcu_force_wash_cmd=True)
+        plant = D02PlantSim.walking(mcu_force_wash_cmd=True, mcu_force_scraper_cmd=True)
         self.run_plant(plant, 100)
         # A trotting dog: the belt has power, while a stuck wash command reaches nothing.
         self.assertEqual((plant.belt_voltage_v, plant.dom_act_voltage_v), (24.0, 0.0))
@@ -349,7 +347,7 @@ class TestSafetyHil(unittest.TestCase):
         self.assertEqual(plant.belt_speed_mps, 0.0)
 
         # With the commands off, the relay that matches the key closes and the other stays open.
-        self.run_plant(plant, 1, mcu_force_belt_cmd=False, mcu_force_wash_cmd=False)
+        self.run_plant(plant, 1, mcu_force_belt_cmd=False, mcu_force_wash_cmd=False, mcu_force_scraper_cmd=False)
         self.assertEqual((plant.kwalk1.closed, plant.ksafe1.closed), (True, False))
         self.run_plant(plant, 14 + RESTART_DWELL_MS, walk_key_in=False)
         self.assertEqual((plant.kwalk1.closed, plant.ksafe1.closed), (False, True))
@@ -446,8 +444,7 @@ class TestSafetyHil(unittest.TestCase):
         # Prove MCU1 can NEVER energize DOM-ACT when OCC1 or PAW1 is open
         plant = D02PlantSim()
         plant.dog_mass_kg = 5.0
-        plant.mcu_force_wash_cmd = True
-        plant.mcu_force_belt_cmd = True
+        plant.mcu_force_wash_cmd = plant.mcu_force_scraper_cmd = plant.mcu_force_belt_cmd = True
         for _ in range(40):
             plant.step_1ms()
         self.assertFalse(plant.ksafe1.closed)

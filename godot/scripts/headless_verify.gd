@@ -244,10 +244,16 @@ func _init() -> void:
 	ctrl.request_phase("WASH_AND_DRY")
 	for _i in range(6):
 		ctrl.step(0.25)
-	_assert_true(
-		ctrl.power_draw_w >= 200.0 and ctrl.power_draw_w <= 288.0,
-		"D02 WASH_AND_DRY power_draw_w should be 200..288 W, got %.1f" % ctrl.power_draw_w
-	)
+	_assert_true(is_equal_approx(ctrl.power_draw_w, 255.0), "D02 must rinse on 255 W of its 288 W, got %.1f" % ctrl.power_draw_w)
+	_assert_true(ctrl.wash_active and not ctrl.scraper_active, "D02 must not scrape while it rinses")
+	_assert_true(is_equal_approx(ctrl.belt_speed_mps, 0.45), "D02 must rinse its belt at 0.45 m/s, got %.2f" % ctrl.belt_speed_mps)
+	ctrl.request_phase("WASTE_CAPTURE")
+	ctrl.step(1.0)
+	_assert_true(is_equal_approx(ctrl.power_draw_w, 161.0), "D02 must scrape on 161 W, got %.1f" % ctrl.power_draw_w)
+	_assert_true(ctrl.scraper_active and not ctrl.wash_active, "D02 must not rinse while it scrapes")
+	_assert_true(is_equal_approx(ctrl.belt_speed_mps, 0.45), "D02 must scrape its belt at 0.45 m/s, got %.2f" % ctrl.belt_speed_mps)
+	ctrl.request_phase("WASH_AND_DRY")
+	ctrl.step(1.0)
 	var d02_wash_w: float = ctrl.power_draw_w
 	ctrl.set_fault("occupancy_override", true)
 	ctrl.step(0.25)
@@ -1112,22 +1118,24 @@ func _verify_restart_hold(ctrl, by_id: Dictionary) -> void:
 				var label: String = "%s %s after %s" % [mid, phase, fault]
 				ctrl.request_phase(phase)
 				ctrl.step(1.0)
-				_assert_true(ctrl.scraper_active and not ctrl.interlock_blocked, label + ": runs before the fault")
+				var washes: bool = phase == "WASH_AND_DRY"
+				_assert_true(ctrl.wash_active == washes and ctrl.scraper_active != washes and not ctrl.interlock_blocked, label + ": runs before the fault")
 				ctrl.set_fault(fault, true)
 				ctrl.step(0.1)
-				_assert_true(ctrl.interlock_blocked and not ctrl.scraper_active, label + ": stops at once")
+				_assert_true(ctrl.interlock_blocked and not _powered(ctrl), label + ": stops at once")
 				_clear_fault(ctrl, fault, phase, label)
 				ctrl.request_phase(phase)
 				ctrl.step(0.75)
-				_assert_true(ctrl.restart_held and not (ctrl.scraper_active or ctrl.gate_open or ctrl.wash_active), label + ": still held at 0.75 s")
+				_assert_true(ctrl.restart_held and not _powered(ctrl), label + ": still held at 0.75 s")
+				_assert_true("waits 10 s more" in ctrl.interlock_reason, label + ": says how long a real machine waits, got '%s'" % ctrl.interlock_reason)
 				# A second trip during the hold starts the second again.
 				ctrl.set_fault(fault, true)
 				_clear_fault(ctrl, fault, phase, label + " again")
 				ctrl.request_phase(phase)
 				ctrl.step(0.75)
-				_assert_true(ctrl.restart_held and not ctrl.scraper_active, label + ": a second trip restarts the hold")
+				_assert_true(ctrl.restart_held and not _powered(ctrl), label + ": a second trip restarts the hold")
 				ctrl.step(0.25)
-				_assert_true(ctrl.scraper_active and not ctrl.restart_held, label + ": runs after 1 s clear")
+				_assert_true(ctrl.wash_active == washes and ctrl.scraper_active != washes and not ctrl.restart_held, label + ": runs after 1 s clear")
 
 	# The dog standing on the pad opens the relay too, so an auto cycle waits before capture.
 	ctrl.configure_machine(by_id["d02"])

@@ -179,7 +179,7 @@
       "label": "Command-Off Interface Relay",
       "domain": "DOM-LOGIC",
       "safety_role": "logic_non_safety",
-      "spec": "Isolated coil on every MCU1 command output, with an NC contact in each start loop. While a command is on, KSAFE1 and KWALK1 cannot close. It cannot close a relay or hold one closed",
+      "spec": "Isolated coil on every MCU1 command output, with an NC contact in each start loop. While a command is on, KSAFE1 and KWALK1 cannot close. It cannot close a relay or hold one closed. Commands are steady, since it could miss a pulsed one",
       "hardware_status": "unmeasured"
     },
     {

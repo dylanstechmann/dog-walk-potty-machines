@@ -37,6 +37,7 @@ from dog_machines.schemas import (
     SchemaValidationError,
     validate_status_boundary,
 )
+from dog_machines.wash_controller import RULES
 
 # Published, editable residential gate constants (zero hidden weighted scores)
 DOORWAY_MIN_DIM_LIMIT_MM = 760.0       # Standard 30 in interior residential doorway
@@ -352,7 +353,8 @@ MACHINE_POWER_PROFILES_W: dict[str, dict[str, Any]] = {
         "wash_and_dry_w": 155.0,
         "hardware_status": "unmeasured",
     },
-    # D02's brake draws 30 W at any belt speed, so walking adds it to walk_max_w and wash_and_dry_w already has it.
+    # D02's brake draws 30 W at any belt speed, so walking adds it to walk_max_w. The next two already have it.
+    # Scraping: 52 scraper + 45 index + 30 brake = 127 W.
     # Wash peak: 6 standby + 28 fan + 221 wash_and_dry = 255.0 W (matches bench-prototype-pack.json
     # itemized 45 index + 30 brake + 28 blower + 140 heater + 12 solenoid; fan-off total = 227.0 W).
     "d02": {
@@ -361,7 +363,7 @@ MACHINE_POWER_PROFILES_W: dict[str, dict[str, Any]] = {
         "fan_w": 28.0,
         "walk_max_w": 139.2,
         "belt_brake_w": 30.0,
-        "waste_capture_w": 52.0,
+        "waste_capture_w": 127.0,
         "wash_and_dry_w": 221.0,
         "hardware_status": "unmeasured",
     },
@@ -727,6 +729,7 @@ def build_godot_catalog(
                 "sim_tuning": p["sim_tuning"],
                 "power_profile_w": dict(MACHINE_POWER_PROFILES_W[mid]),
                 "restart_dwell_s": hil_limits.get(f"{mid}_restart_dwell_ms", 0.0) / 1000.0,
+                "wash_wait_s": RULES[mid].clear_ms / 1000.0 if mid in RULES else 0.0,
                 # What a person must do before power comes back, read from the wiring.
                 "manual_reset": "KEST1" in reset_relays,
                 "clear_deck_reset": "KSAFE1" in reset_relays,

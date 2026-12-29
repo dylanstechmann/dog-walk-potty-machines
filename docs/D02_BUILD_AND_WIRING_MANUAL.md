@@ -5,7 +5,7 @@
 > **Safety Warning:** QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and must be reviewed and tested by a qualified person before energization. All deck/sump circuits operate strictly at <= 24 V DC SELV.
 
 - **Power Architecture:** `120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 12 A (288 W) SELV + E-Stop Relay With Manual Reset (KEST1 + RST1) + Dual-Channel Hardware STO (KSAFE1) + Walk-Mode Belt Relay (KWALK1 + WKEY1) + 40 C Mechanical TFUSE1`
-- **Electrical Wires:** **`60`** · **Mechanical Linkages:** **`1`** · **Assembly Stages:** **`8`**
+- **Electrical Wires:** **`70`** · **Mechanical Linkages:** **`1`** · **Assembly Stages:** **`8`**
 - **Printable Qualification Runbook:** [`D02_SHOP_CHECKLIST.md`](D02_SHOP_CHECKLIST.md)
 
 ![D02 Harness & Linkage Diagram](manuals/d02_harness_diagram.svg)
@@ -19,20 +19,22 @@ Each part is listed once. Check the relays, the main fuse and the thermal cutoff
 | `AC_GFCI` | 120 V AC power cord with a GFCI plug | at least 5 A at 120 V AC | 1 |
 | `PSU1` | IEC Class II power supply with a 24 V DC SELV output | at least 12 A at 24 V DC | 1 |
 | `F1-F10` | DIN-rail fuse holders with fuses. F1 is on 120 V AC, the rest on 24 V DC | F1 5 A, F2 15 A, F3 3 A, F4 0.5 A, F5 1 A, F6 10 A, F7 5 A, F8 10 A, F9 1 A, F10 2 A | 10 |
-| `TB1-TB4` | DIN-rail terminals, plus a 0 V bridge bar for TB4 | TB1 2, TB2 25, TB3 22, TB4 9 | 58 |
-| `KEST1` | Dual-channel force-guided E-stop relay with a monitored manual start | 3 NO contacts; at least 15 A on 13-14 at 24 V DC | 1 |
+| `TB1-TB4` | DIN-rail terminals, plus a 0 V bridge bar for TB4 | TB1 2, TB2 35, TB3 22, TB4 9 | 68 |
+| `KEST1` | Dual-channel force-guided E-stop relay with a monitored manual start | 3 NO contacts; at least 15 A on 13-14 at 24 V DC; status output for 0.01 A, on while the contacts are closed | 1 |
 | `RST1` | Reset button that springs back when released | 1 NO contact | 1 |
-| `KSAFE1` | Dual-channel force-guided safety relay with a start loop and a start delay | 4 NO contacts; at least 7.5 A on 13-14, 3.2 A on 23-24, 8.2 A on 33-34, 1.6 A on 43-44 at 24 V DC; start delay at least 1000 ms | 1 |
-| `KWALK1` | Dual-channel force-guided belt relay with a start loop | 2 NO contacts; at least 7.5 A on 13-14, 1.6 A on 23-24 at 24 V DC | 1 |
+| `KSAFE1` | Dual-channel force-guided safety relay with a start loop and a start delay | 4 NO contacts; at least 7.5 A on 13-14, 3.2 A on 23-24, 8.2 A on 33-34, 1.6 A on 43-44 at 24 V DC; status output for 0.01 A, on while the contacts are closed; start delay at least 1000 ms | 1 |
+| `KWALK1` | Dual-channel force-guided belt relay with a start loop | 2 NO contacts; at least 7.5 A on 13-14, 1.6 A on 23-24 at 24 V DC; status output for 0.01 A, on while the contacts are closed | 1 |
 | `WKEY1` | Walk key on a cord, and the socket it plugs into | 2 NO + 2 NC contacts | 1 |
+| `DIAL1` | Walk speed dial, a 10 kΩ linear potentiometer with a 1.2 kΩ resistor at each end | — | 1 |
 | `OCC1` | Dual-NC deck occupancy switches, one per corner | 2 NC contacts | 4 |
 | `PAW1` | Set: one latching E-stop button and two apron switches, front and rear, each dual-NC | 2 NC contacts | 1 |
 | `TFUSE1` | Bimetallic thermal cutoff that stays open after a trip | at least 8.2 A at 24 V DC; opens by 40 °C | 1 |
 | `TEMP1` | 10 kΩ NTC thermistor on the rinse heater, accurate to 0.5 °C at 36 °C | — | 1 |
-| `MCU1` | Controller board with an isolated 24 V to 5 V converter, and optocouplers for each load command and the blower speed signal | draws at most 0.25 A at 24 V DC | 1 |
+| `MCU1` | Controller board with an isolated 24 V to 5 V converter, and an optocoupler for every signal to or from the 24 V side | draws at most 0.25 A at 24 V DC | 1 |
 | `KCMD1` | Relay that senses any command and blocks a restart (not safety-rated) | 2 NC contacts | 1 |
-| `BELT_M` | Soft-start, torque-limited brushless belt gearmotor with a PWM enable input and an output that releases the brake while it runs | at least 1.6 A on BRK_OUT at 24 V DC; draws at most 6 A at 24 V DC | 1 |
+| `BELT_M` | Soft-start, torque-limited brushless belt gearmotor with an enable input, a PWM speed input and an output that releases the brake while it runs | at least 1.6 A on BRK_OUT at 24 V DC; draws at most 6 A at 24 V DC | 1 |
 | `SPR_BRK` | Spring-applied 8 N·m belt brake that needs power to release, with a varistor across its coil | draws at most 1.25 A at 24 V DC; grips within 31 ms of losing power | 1 |
+| `LED1` | LED panel light for a fault in the airflow | draws at most 0.02 A at 5 V DC | 1 |
 | `SCRP_M` | Scraper gearmotor with an enable input | draws at most 2.5 A at 24 V DC | 1 |
 | `WASH_V` | Normally closed rinse valve and its heater, switched by an enable input | draws at most 6.5 A at 24 V DC | 1 |
 | `FAN1` | 55 CFM brushless blower with an open-collector speed output | draws at most 1.2 A at 24 V DC | 1 |
@@ -46,13 +48,13 @@ Each part is listed once. Check the relays, the main fuse and the thermal cutoff
 | Block | Domain | Voltage Rating | Color Code | Terminals |
 |---|---|---|---|---|
 | **TB1** | `DOM-SUPPLY` | 120 V AC GFCI-protected upstream only -> F1 5 A DIN fuse holder -> IEC Class II PSU | Gray / Barriered AC Cover | `TB1:1` (AC-L (via F1 5 A DIN fuse holder)), `TB1:2` (AC-N (return to GFCI cord)) |
-| **TB2** | `DOM-SUPPLY` | 24 V DC SELV (UL 62368-1 ES1, 12 A max) + isolated < 100 VA UL Class 2 / LPS 5 V buck feed | Amber (+24 V) / Blue (0 V Star-Point) / Slate (5 V LPS) | `TB2:1` (+24 V Main Power Bus (via F2 15 A DIN fuse)), `TB2:2` (0 V SELV Star-Point Bus (14 AWG trunk from TB4:0V bar)), `TB2:3` (+24 V Continuous Odor Fan (via F3 3 A DIN fuse)), `TB2:4` (0 V Odor Fan Return), `TB2:5` (+24 V KSAFE1 Relay Coil Supply A1 (via F5 1 A DIN fuse)), `TB2:6` (0 V KSAFE1 Relay Coil Return A2), `TB2:7` (+24 V -> 5 V UL Class 2 / LPS Buck Supply In (via F4 0.5 A)), `TB2:8` (0 V Isolated 5 V LPS Buck Return), `TB2:9` (Isolated Optocoupled MCU1 -> BELT_M EN_PWM Signal Pair (non-safety)), `TB2:10` (KCMD1 Coil Supply, On While Any MCU1 Command Is On), `TB2:11` (KCMD1 Coil Return), `TB2:12` (+24 V Main Feed After KEST1), `TB2:13` (+24 V KEST1 Supply A1 (via F5 1 A DIN fuse)), `TB2:14` (0 V KEST1 Supply Return A2), `TB2:15` (+24 V KWALK1 Belt and Brake Feed After KEST1), `TB2:16` (+24 V KWALK1 Supply A1 After KEST1 (via F9 1 A DIN fuse)), `TB2:17` (0 V KWALK1 Supply Return A2), `TB2:18` (Isolated Optocoupled MCU1 -> SCRP_M EN Signal Pair (non-safety)), `TB2:19` (Isolated Optocoupled MCU1 -> WASH_V EN Signal Pair (non-safety)), `TB2:20` (Rinse Heater Temperature), `TB2:21` (Rinse Heater Temperature 0 V), `TB2:22` (+24 V for the Fan Speed Optocoupler (via F4 0.5 A)), `TB2:23` (Fan Speed Pulses), `TB2:24` (Filter Pressure Switch 0 V), `TB2:25` (Filter Pressure Switch) |
+| **TB2** | `DOM-SUPPLY` | 24 V DC SELV (UL 62368-1 ES1, 12 A max) + isolated < 100 VA UL Class 2 / LPS 5 V buck feed | Amber (+24 V) / Blue (0 V Star-Point) / Slate (5 V LPS) | `TB2:1` (+24 V Main Power Bus (via F2 15 A DIN fuse)), `TB2:2` (0 V SELV Star-Point Bus (14 AWG trunk from TB4:0V bar)), `TB2:3` (+24 V Continuous Odor Fan (via F3 3 A DIN fuse)), `TB2:4` (0 V Odor Fan Return), `TB2:5` (+24 V KSAFE1 Relay Coil Supply A1 (via F5 1 A DIN fuse)), `TB2:6` (0 V KSAFE1 Relay Coil Return A2), `TB2:7` (+24 V -> 5 V UL Class 2 / LPS Buck Supply In (via F4 0.5 A)), `TB2:8` (0 V Isolated 5 V LPS Buck Return), `TB2:9` (Isolated Optocoupled MCU1 -> BELT_M EN Signal Pair (non-safety)), `TB2:10` (KCMD1 Coil Supply, On While Any MCU1 Command Is On), `TB2:11` (KCMD1 Coil Return), `TB2:12` (+24 V Main Feed After KEST1), `TB2:13` (+24 V KEST1 Supply A1 (via F5 1 A DIN fuse)), `TB2:14` (0 V KEST1 Supply Return A2), `TB2:15` (+24 V KWALK1 Belt and Brake Feed After KEST1), `TB2:16` (+24 V KWALK1 Supply A1 After KEST1 (via F9 1 A DIN fuse)), `TB2:17` (0 V KWALK1 Supply Return A2), `TB2:18` (Isolated Optocoupled MCU1 -> SCRP_M EN Signal Pair (non-safety)), `TB2:19` (Isolated Optocoupled MCU1 -> WASH_V EN Signal Pair (non-safety)), `TB2:20` (Rinse Heater Temperature), `TB2:21` (Rinse Heater Temperature 0 V), `TB2:22` (+24 V for the Fan Speed Optocoupler (via F4 0.5 A)), `TB2:23` (Fan Speed Pulses), `TB2:24` (Filter Pressure Switch 0 V), `TB2:25` (Filter Pressure Switch), `TB2:26` (Isolated Optocoupled MCU1 -> BELT_M Speed Signal Pair (non-safety)), `TB2:27` (Walk Speed Dial 5 V), `TB2:28` (Walk Speed Dial Wiper), `TB2:29` (Walk Speed Dial 0 V), `TB2:30` (Fault Light +5 V), `TB2:31` (Fault Light 0 V), `TB2:32` (KEST1 Status), `TB2:33` (KSAFE1 Status), `TB2:34` (KWALK1 Status), `TB2:35` (0 V Return of the Status Optocouplers) |
 | **TB3** | `DOM-STO` | 24 V DC cross-fault monitored dual-channel NC safety loop (strictly isolated from MCU1) | Crimson / Safety Red | `TB3:1` (STO Ch1 Pulse Out (KSAFE1:S11 -> OCC1:CH1_NC_IN)), `TB3:2` (STO Ch1 Mid-Series (OCC1:CH1_NC_OUT -> KEST1:23)), `TB3:3` (STO Ch1 Monitor Return (WKEY1:CH1_NC_OUT -> KSAFE1:S12)), `TB3:4` (STO Ch2 Pulse Out (KSAFE1:S21 -> OCC1:CH2_NC_IN)), `TB3:5` (STO Ch2 Mid-Series (OCC1:CH2_NC_OUT -> KEST1:33)), `TB3:6` (STO Ch2 Monitor Return (WKEY1:CH2_NC_OUT -> KSAFE1:S22)), `TB3:7` (KSAFE1 Start Loop Out (KSAFE1:Y1 -> KCMD1:11 NC)), `TB3:8` (KSAFE1 Start Loop Return (KCMD1:12 -> KSAFE1:Y2)), `TB3:9` (E-Stop Ch1 Out (KEST1:S11 -> PAW1:CH1_NC_IN)), `TB3:10` (E-Stop Ch1 Return (PAW1:CH1_NC_OUT -> KEST1:S12)), `TB3:11` (E-Stop Ch2 Out (KEST1:S21 -> PAW1:CH2_NC_IN)), `TB3:12` (E-Stop Ch2 Return (PAW1:CH2_NC_OUT -> KEST1:S22)), `TB3:13` (Reset Loop Out (KEST1:S33 -> RST1:NO_IN)), `TB3:14` (Reset Loop Return (RST1:NO_OUT -> KEST1:S34)), `TB3:15` (STO Ch1 Walk Key Link (KEST1:24 -> WKEY1:CH1_NC_IN)), `TB3:16` (STO Ch2 Walk Key Link (KEST1:34 -> WKEY1:CH2_NC_IN)), `TB3:17` (Walk Key Ch1 Out (KWALK1:S11 -> WKEY1:CH1_NO_IN)), `TB3:18` (Walk Key Ch1 Return (WKEY1:CH1_NO_OUT -> KWALK1:S12)), `TB3:19` (Walk Key Ch2 Out (KWALK1:S21 -> WKEY1:CH2_NO_IN)), `TB3:20` (Walk Key Ch2 Return (WKEY1:CH2_NO_OUT -> KWALK1:S22)), `TB3:21` (KWALK1 Start Loop Out (KWALK1:Y1 -> KCMD1:21 NC)), `TB3:22` (KWALK1 Start Loop Return (KCMD1:22 -> KWALK1:Y2)) |
 | **TB4** | `DOM-ACT` | 24 V DC SELV switched upstream by KSAFE1 NO contacts (0 V when OCC1 or PAW1 opens, or while WKEY1 is in). TB4:1 and TB4:8 are also live while KWALK1 is closed | Sky Blue (+24 V Switched) / Crimson (TFUSE1) / Dark Blue (0 V Bridged) | `TB4:1` (Switched Belt +24 V (via F6 10 A DIN fuse)), `TB4:2` (Belt 0 V Return (bridged to TB4 0 V comb bar)), `TB4:3` (Switched Scraper +24 V (via F7 5 A DIN fuse)), `TB4:4` (Scraper 0 V Return (bridged to TB4 0 V comb bar)), `TB4:5` (Switched Wash Feed Upstream of TFUSE1 ONLY (via F8 10 A DIN fuse)), `TB4:6` (Thermal-Gated Wash Supply Strictly Downstream of TFUSE1:OUT), `TB4:7` (Wash Heater/Solenoid 0 V Return (bridged to TB4 0 V comb bar)), `TB4:8` (Switched Brake Release +24 V (via F10 2 A DIN fuse)), `TB4:9` (Brake 0 V Side, Switched by BELT_M) |
 
-## 2. Point-to-Point Wiring Harness Schedule (`W-D02-01`–`W-D02-60`)
+## 2. Point-to-Point Wiring Harness Schedule (`W-D02-01`–`W-D02-70`)
 
-Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity >=` upstream branch fuse**, zero `MCU1` contact with a safety relay or `TB3`, and `WASH_V` strictly downstream of `TFUSE1`.
+Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity >=` upstream branch fuse**, no `MCU1` wire on `TB3` or on a safety relay other than its status output, and `WASH_V` strictly downstream of `TFUSE1`.
 
 | Wire ID | Net ID | From | Via | To | AWG (Ampacity) | Max I / Fuse | Color & Termination | Routing Note |
 |---|---|---|---|---|---|---:|---|---|
@@ -79,7 +81,7 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 | `W-D02-21` | `NET-D02-ACT3` | `WASH_V:0V` | `TB4:7` | `TB4:0V_COMB_BAR` | `16 AWG` (`16.0 A`) | `6.50 A` / `F8 10.0 A` | Dark Blue (Actuator 0V) · 1.5 mm^2 high-temp PTFE ferrule | Route inside silicone sleeve above sloped sump pan rim; bridged to TB2:2 via W-D02-04. |
 | `W-D02-22` | `NET-D02-CMD` | `PSU1:+24V_LPS` | `TB2:7` | `MCU1:5V_BUCK_IN` | `22 AWG` (`5.0 A`) | `0.25 A` / `F4 0.5 A` | Violet (LPS Logic Feed) · 0.34 mm^2 insulated ferrule | Feeds isolated 24 V -> 5 V UL Class 2 / LPS buck module powering non-safety MCU1 only. |
 | `W-D02-23` | `NET-D02-CMD` | `MCU1:5V_BUCK_0V` | `TB2:8` | `PSU1:0V_BUS` | `22 AWG` (`5.0 A`) | `0.25 A` / `F4 0.5 A` | Gray/Blue (LPS 0V) · 0.34 mm^2 insulated ferrule | Dedicated 0 V return for isolated 5 V LPS buck supply. |
-| `W-D02-24` | `NET-D02-CMD` | `MCU1:OPTO_TX_PAIR` | `TB2:9` | `BELT_M:EN_PWM_IN` | `22 AWG` (`5.0 A`) | `0.05 A` / `F4 0.5 A` | Slate Gray (Shielded Twisted Pair) · 0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref) | Separate non-safety optocoupled command pair (dedicated TB2:9); zero connection to KSAFE1 or TB3. |
+| `W-D02-24` | `NET-D02-CMD` | `MCU1:OPTO_TX_PAIR` | `TB2:9` | `BELT_M:EN` | `22 AWG` (`5.0 A`) | `0.05 A` / `F4 0.5 A` | Slate Gray (Shielded Twisted Pair) · 0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref) | Separate non-safety optocoupled command pair (dedicated TB2:9); zero connection to KSAFE1 or TB3. |
 | `W-D02-25` | `NET-D02-SENSE` | `MCU1:CMD_ANY` | `TB2:10` | `KCMD1:A1` | `22 AWG` (`5.0 A`) | `0.05 A` / `F4 0.5 A` | Slate/Yellow (Command Sense) · 0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref) | Diode-OR of every MCU1 command output, taken after the drivers |
 | `W-D02-26` | `NET-D02-SENSE` | `KCMD1:A2` | `TB2:11` | `MCU1:CMD_0V` | `22 AWG` (`5.0 A`) | `0.05 A` / `F4 0.5 A` | Slate/Blue (Command Sense 0 V) · 0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref) | The KCMD1 coil stays isolated from its contacts on TB3 |
 | `W-D02-27` | `NET-D02-INH1` | `KSAFE1:Y1` | `TB3:7` | `KCMD1:11` | `20 AWG` (`7.5 A`) | `0.10 A` / `F5 1.0 A` | Pink (KSAFE1 Start Loop) · 0.5 mm^2 insulated ferrule + splash-sealed 4-pin M12 | KCMD1 opens this start loop while any command is on |
@@ -116,6 +118,16 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 | `W-D02-58` | `NET-D02-TACH` | `FAN1:TACH` | `TB2:23` | `MCU1:TACH_IN` | `22 AWG` (`5.0 A`) | `0.02 A` / `F4 0.5 A` | White/Green (Fan Speed) · 0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref) | Open-collector output. No pulses means the blower has stopped or this wire has come off |
 | `W-D02-59` | `NET-D02-CLOG` | `DP1:NC_IN` | `TB2:24` | `MCU1:DP_0V` | `22 AWG` (`5.0 A`) | `0.02 A` / `F4 0.5 A` | White/Brown (Filter Pressure 0 V) · 0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref) | Set the trip pressure on the bench, starting from a clean filter |
 | `W-D02-60` | `NET-D02-CLOG` | `DP1:NC_OUT` | `TB2:25` | `MCU1:DP_IN` | `22 AWG` (`5.0 A`) | `0.02 A` / `F4 0.5 A` | White/Gray (Filter Pressure) · 0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref) | The contact opens as the filter clogs, so a broken wire reads as a clogged filter too |
+| `W-D02-61` | `NET-D02-CMD` | `MCU1:SPEED_TX` | `TB2:26` | `BELT_M:SPEED_IN` | `22 AWG` (`5.0 A`) | `0.05 A` / `F4 0.5 A` | Slate/White (Belt Speed) · 0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref) | A pulsed signal that sets the speed alone. BELT_M runs only while its steady EN command is on too |
+| `W-D02-62` | `NET-D02-DIAL` | `DIAL1:TOP` | `TB2:27` | `MCU1:DIAL_5V` | `22 AWG` (`5.0 A`) | `0.01 A` / `F4 0.5 A` | Brown/Red (Dial 5 V) · 0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref) | Fit a 1.2 kOhm resistor in series at the dial |
+| `W-D02-63` | `NET-D02-DIAL` | `DIAL1:WIPER` | `TB2:28` | `MCU1:DIAL_IN` | `22 AWG` (`5.0 A`) | `0.01 A` / `F4 0.5 A` | Brown/White (Dial Wiper) · 0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref) | Reads about 0.5 to 4.5 V while all three wires are sound. Fit 470 kOhm from this input to 0 V, so a break reads outside that range |
+| `W-D02-64` | `NET-D02-DIAL` | `DIAL1:BOTTOM` | `TB2:29` | `MCU1:DIAL_0V` | `22 AWG` (`5.0 A`) | `0.01 A` / `F4 0.5 A` | Brown/Blue (Dial 0 V) · 0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref) | Fit a 1.2 kOhm resistor in series at the dial |
+| `W-D02-65` | `NET-D02-FAULT` | `MCU1:LED_OUT` | `TB2:30` | `LED1:+5V` | `22 AWG` (`5.0 A`) | `0.02 A` / `F4 0.5 A` | White/Violet (Fault Light) · 0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref) | Drives the light only. KCMD1 does not sense it, so a lit fault light cannot block a restart |
+| `W-D02-66` | `NET-D02-FAULT` | `LED1:0V` | `TB2:31` | `MCU1:LED_0V` | `22 AWG` (`5.0 A`) | `0.02 A` / `F4 0.5 A` | White/Black (Fault Light 0 V) · 0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref) | Fault light return |
+| `W-D02-67` | `NET-D02-KEST` | `KEST1:Y32` | `TB2:32` | `MCU1:KEST_IN` | `22 AWG` (`5.0 A`) | `0.01 A` / `F5 1.0 A` | Gray/Yellow (KEST1 Status) · 0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref) | On while KEST1 is closed. This output is not a safety contact, and a broken wire reads as an open relay |
+| `W-D02-68` | `NET-D02-KSAFE` | `KSAFE1:Y32` | `TB2:33` | `MCU1:KSAFE_IN` | `22 AWG` (`5.0 A`) | `0.01 A` / `F5 1.0 A` | Gray/Pink (KSAFE1 Status) · 0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref) | On while KSAFE1 is closed. This output is not a safety contact, and a broken wire reads as an open relay |
+| `W-D02-69` | `NET-D02-KWALK` | `KWALK1:Y32` | `TB2:34` | `MCU1:KWALK_IN` | `22 AWG` (`5.0 A`) | `0.01 A` / `F9 1.0 A` | Gray/Tan (KWALK1 Status) · 0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref) | On while KWALK1 is closed. This output is not a safety contact, and a broken wire reads as an open relay |
+| `W-D02-70` | `NET-D02-KEST` | `MCU1:STAT_0V` | `TB2:35` | `PSU1:0V_BUS` | `22 AWG` (`5.0 A`) | `0.03 A` / `F5 1.0 A` | Gray/Black (Status 0 V) · 0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref) | Joins the 24 V side only. The MCU1 5 V side stays isolated from it |
 
 ## 3. Mechanical Linkage & Preload Schedule
 
@@ -128,11 +140,11 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 | Gate ID | Gate Title | Instrument | Procedure | Pass Criterion |
 |---|---|---|---|---|
 | **PPG-D02-01** | Mains-to-SELV & Chassis Isolation Check (Power OFF) | Calibrated multimeter (Ohm / continuity mode, AC cord unplugged) | Measure resistance between TB1:1/TB1:2 (AC-L/N) and TB2:1/TB2:2 (+24 V / 0 V SELV) and aluminum chassis. | Open circuit (> 10 MOhm); zero continuity between mains AC and SELV or chassis. |
-| **PPG-D02-02** | MCU1 Isolation From Every Safety Relay | Multimeter continuity + visual wire-tag trace | Verify zero continuity between the MCU1 terminals (TB2:7-11 and 18-25) and every KEST1, KSAFE1 and KWALK1 terminal, including Y1 and Y2. | Open circuit (> 1 MOhm); MCU1 has zero electrical path to energize or bypass a safety relay. |
+| **PPG-D02-02** | MCU1 Can Read the Relays but Not Switch Them | Multimeter continuity at TB2, TB3 and the relay terminals | Read each MCU1 signal terminal (TB2:9-11, 18-21, 23-34) against all of TB3, then against the contacts of KEST1, KSAFE1 and KWALK1. Leave out TB2:7-8, 22, 35, which belong to the 24 V supply. | No direct connection (> 1 kOhm) anywhere. The Y32 outputs reach MCU1 at TB2:32-34 and go nowhere else. |
 | **PPG-D02-03** | Dual-Channel OCC1 and PAW1 Open-on-Trip Check | Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, and for PAW1 at TB3:9-10 and TB3:11-12 | Confirm < 1.0 Ohm at each pair unloaded. Then place 5.0 kg ballast on the deck (OCC1), and trigger the apron and the E-stop (PAW1) individually. | Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm). |
 | **PPG-D02-04** | Series 40 C Mechanical TFUSE1 Continuity & Non-Bypass Audit | Multimeter continuity + physical trace of TB4:5 (W-D02-19) vs TB4:6 (W-D02-20) | Unplug TFUSE1 quick-disconnect and check continuity from TB4:5 (KSAFE1:34) to TB4:6 / WASH_V:+24V_HEATER_SOL. | Open circuit (> 1 MOhm) between TB4:5 and TB4:6 when TFUSE1 is lifted; confirms zero bypass of mechanical thermal cutoff. |
 | **PPG-D02-05** | Fuse Rating & Polarity Pre-Energization Audit | Visual inspection + multimeter diode/ohm check across TB2/TB4 | Verify F1=5A, F2=15A, F3=3A, F4=0.5A, F5=1A, F6=10A, F7=5A, F8=10A, F9=1A, F10=2A seated and > 100 Ohm between +24V and 0V rails. | All 10 branch fuses match schedule and zero dead-short on +24 V SELV or switched actuator buses. |
-| **PPG-D02-06** | Reset Button, Walk Key & Command-Block Contacts (Power OFF) | Multimeter continuity at TB2 and TB3 | Press RST1 and let it go while reading TB3:13-14. Insert and pull WKEY1 while reading its NC pairs (TB3:15 to 3, TB3:16 to 6) and its NO pairs (TB3:17-18, TB3:19-20). Read the KCMD1 contacts at TB3:7-8 and TB3:21-22, then its coil at TB2:10-11 against TB3. Read the belt feed at TB4:1 against the brake feed at TB4:8. | RST1 conducts only while pressed. Both NC pairs open and both NO pairs close with the key in, and the reverse with it out. The KCMD1 contacts are closed (< 1.0 Ohm) and isolated from the coil (> 1 MOhm). TB4:1 and TB4:8 are not bridged (> 1 kOhm), so BELT_M cannot hold the brake open. |
+| **PPG-D02-06** | Reset Button, Walk Key & Command-Block Contacts (Power OFF) | Multimeter continuity at TB2 and TB3 | Press RST1 and let it go while reading TB3:13-14. Insert and pull WKEY1 while reading its NC pairs (TB3:15 to 3, TB3:16 to 6) and its NO pairs (TB3:17-18, TB3:19-20). Read the KCMD1 contacts at TB3:7-8 and TB3:21-22, then its coil at TB2:10-11 against TB3. Read the belt feed at TB4:1 against the brake feed at TB4:8. Turn DIAL1 from end to end while reading its wiper against its 0 V end (TB2:28-29). | RST1 conducts only while pressed. Both NC pairs open and both NO pairs close with the key in, and the reverse with it out. The KCMD1 contacts are closed (< 1.0 Ohm) and isolated from the coil (> 1 MOhm). TB4:1 and TB4:8 are not bridged (> 1 kOhm), so BELT_M cannot hold the brake open. The dial reads from about 1.2 to 11.2 kOhm. |
 
 ## 5. Step-by-Step Assembly Sequence (8 Stages)
 
@@ -194,19 +206,36 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 2. Snap TB1 (barriered AC mains), TB2 (24 V SELV main), TB3 (red STO safety), TB4 (sky-blue switched actuators), IEC Class II 24 V 12 A SELV PSU, the force-guided KEST1, KSAFE1 and KWALK1 relays, and KCMD1 onto 35 mm DIN rail.
 3. Install clear polycarbonate touch-safe barrier over TB1 mains terminals and affix qualified-review AC shock warning label.
 4. Mount RST1 where the whole deck is in view and WKEY1 on the front rail. Tie the walk key to a cord that clips to the dog's harness.
+5. Mount DIAL1 and LED1 beside WKEY1. Solder a 1.2 kOhm resistor in series at each end of the dial's track.
 
-### Stage 7 (`STG-D02-07`): Point-to-Point Harness Termination (W-D02-01..W-D02-60) & Ferrule Tug Test
+### Stage 7 (`STG-D02-07`): Point-to-Point Harness Termination (W-D02-01..W-D02-70) & Ferrule Tug Test
 
-1. Crimp color-coded UL 1015/2464 wires W-D02-01 through W-D02-60 with properly sized bootlace ferrules (high-temp PTFE ferrules on W-D02-19..21) and perform a firm 20 N tug check on every terminal.
-2. Wire the dual-channel loops of KSAFE1 (OCC1->KEST1->WKEY1 NC), KEST1 (PAW1) and KWALK1 (WKEY1 NO) through TB3:1..22, separated from 120 V AC mains (TB1) and 5 V LPS logic (TB2:7-11 and 18-25).
+1. Crimp color-coded UL 1015/2464 wires W-D02-01 through W-D02-70 with properly sized bootlace ferrules (high-temp PTFE ferrules on W-D02-19..21) and perform a firm 20 N tug check on every terminal.
+2. Wire the dual-channel loops of KSAFE1 (OCC1->KEST1->WKEY1 NC), KEST1 (PAW1) and KWALK1 (WKEY1 NO) through TB3:1..22, separated from 120 V AC mains (TB1) and 5 V LPS logic (TB2:7-11 and 18-35).
 3. Wire SPR_BRK from its own KSAFE1 and KWALK1 contacts at TB4:8 (W-D02-52 and W-D02-53), back through BELT_M:BRK_OUT at TB4:9 (W-D02-54). Fit the varistor across its coil, never a plain diode.
-4. Verify TB4:5 (W-D02-19 -> TFUSE1:IN) and TB4:6 (TFUSE1:OUT -> W-D02-20 -> WASH_V) have ZERO bridge jumper, and confirm MCU1 connects exclusively via TB2:7-11 and 18-25 (zero access to TB3 or a safety relay).
+4. Verify TB4:5 (W-D02-19 -> TFUSE1:IN) and TB4:6 (TFUSE1:OUT -> W-D02-20 -> WASH_V) have ZERO bridge jumper, and confirm MCU1 connects exclusively via TB2:7-11 and 18-35. It has no wire to TB3, and only the Y32 outputs reach it from the relays.
 
 ### Stage 8 (`STG-D02-08`): Pre-Power Multimeter Gates (PPG-D02-01..06) & Unmanned CTP-01..CTP-06 Qualification
 
 1. With AC cord unplugged, pass all 6 Pre-Power Multimeter Safety Gates (PPG-D02-01 through PPG-D02-06) and record readings.
 2. Energize via residential GFCI outlet only after qualified owner inspection; verify 24.0 V DC on TB2:1 and 0.0 V on TB4 until RST1 is pressed and let go, then 0.0 V on TB4 while 5.0 kg dummy ballast rests on deck with the walk key out.
 3. Execute unmanned CTP-01 through CTP-06 using docs/D02_SHOP_CHECKLIST.md and grade via python3 -m dog_machines.bench_intake --grade (zero live dogs).
+
+## 6. What the MCU1 Software Must Do
+
+[The reference code](../src/dog_machines/wash_controller.py) covers all of this but the heater and the light, and [a check](../src/dog_machines/wash_sweep.py) tries every order of events on it. It has never run on a controller. The times are guesses until a bench test sets them. The relays have to keep a dog safe without it.
+
+- **Power-up.** Run nothing until `KEST1`, `KSAFE1` and `KWALK1` have read open at the same time. One that never does has a wire jammed on. After a restart in mid-use, that means pressing the E-stop and `RST1`.
+- **Visit.** Count one when `KSAFE1` has read open for `5 s` while `KEST1` reads closed. A reset opens `KSAFE1` for only about 1 s.
+- **Wash.** After a visit, wait until `KSAFE1` has read closed for `10 s`. Then run one wash: `BELT_M` and `SCRP_M` for `12 s`, then `BELT_M` and `WASH_V` for `22 s`. Drive the belt at `0.45 m/s`. Never run the two steps together.
+- **Interruption.** If `KSAFE1` opens during a wash, switch every command off. Run the whole wash again after the next wait.
+- **No surprise washes.** Forget the visit if `KEST1` opens or the power fails.
+- **Blower and filter.** Forget the visit if `FAN1` has stopped or `DP1` shows a clogged filter before the wash starts. A wash under way finishes.
+- **Walk.** Run `BELT_M` only while `KWALK1` reads closed, and only once `DIAL1` has read zero since it closed. The dial then sets the speed, up to `1.8 m/s`.
+- **Dial.** `0.7 V` or less is zero, and `4.3 V` or more is full speed. Take a reading outside `0.25` to `4.7 V` as zero too. That is how a broken or shorted wire reads.
+- **Impossible reading.** Run nothing while `KSAFE1` and `KWALK1` both read closed. The walk key opens one as it closes the other, so a wire is jammed on.
+- **Heater.** Switch it off at `36 °C`, and whenever `TEMP1` reads open or shorted.
+- **Fault light.** Light `LED1` while `FAN1` sends no speed pulses or `DP1` shows a clogged filter. The machine is skipping washes.
 
 ## Verification Command
 

@@ -213,10 +213,10 @@ class TestSchemasAndHomeFit(unittest.TestCase):
         valid_rig_parts = set(REQUIRED_PART_NAMES) - {"dog_proxy"}
         by_id = {m["machine_id"]: m for m in cat["machines"]}
         for mid, expected_stages, expected_wires in (
-            ("d01", 7, 42),
-            ("d02", 8, 60),
-            ("d03", 7, 40),
-            ("d04", 7, 38),
+            ("d01", 7, 45),
+            ("d02", 8, 70),
+            ("d03", 7, 45),
+            ("d04", 7, 41),
             ("d05", 7, 0),
         ):
             bg = by_id[mid].get("build_guide", {})

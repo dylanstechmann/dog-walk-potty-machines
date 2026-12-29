@@ -44,6 +44,7 @@ from dog_machines.schemas import (
     require_strict_int,
     validate_status_boundary,
 )
+from dog_machines.wash_controller import CLEAR_MS, RULES, Seen, State, in_words, step as wash_step
 
 EXPECTED_SCENARIO_META: dict[str, tuple[str, str, str]] = {
     "HIL-01": ("d02", "FMEA-D02-01", "CTP-01"),
@@ -424,6 +425,7 @@ class D02PlantSim(RelayPlant):
     heater_mosfet_shorted: bool = False
     fan_stalled: bool = False
     mcu_force_wash_cmd: bool = False
+    mcu_force_scraper_cmd: bool = False
     mcu_force_belt_cmd: bool = False
     mcu_thermistor_frozen: bool = False
 
@@ -438,7 +440,6 @@ class D02PlantSim(RelayPlant):
     wash_power_w: float = 0.0
     scraper_power_w: float = 0.0
     sump_odor_ppm: float = 1.0
-    mcu_wash_queue_blocked: bool = False
     tfuse_trip_c: float = 39.6
     _brake_decel_mps2: float = D02_BRAKE_MPS2
     _brake_wait_ms: int = 0  # Time until SPR_BRK grips, once it loses power
@@ -454,6 +455,16 @@ class D02PlantSim(RelayPlant):
         }
         return cls(**{**start, **state})
 
+    def _step_relays(self, *, command_on: bool, supply_ok: bool, supply_lost: bool, **inputs: bool) -> None:
+        """An inserted walk key opens KSAFE1. KWALK1 is fed by KEST1 and closes with the key in and every command off."""
+        super()._step_relays(
+            guard_open=self.walk_key_in, command_on=command_on, supply_ok=supply_ok, supply_lost=supply_lost, **inputs
+        )
+        self.kwalk1.step(
+            self.walk_key_in, self.walk_key_in, start=not command_on,
+            supply_ok=supply_ok and self.kest1.closed, supply_lost=supply_lost or not self.kest1.closed,
+        )
+
     def step_1ms(self) -> dict[str, float | bool | int]:
         """Advance hardware & non-safety MCU state by exactly 1 ms."""
         self.t_ms += 1
@@ -468,52 +479,42 @@ class D02PlantSim(RelayPlant):
             self.psu_voltage_v = max(0.0, 24.0 * (1.0 - self._ac_loss_ms / 6.0))
 
         # 2. PAW1 opens KEST1. The pad or an inserted walk key opens KSAFE1. Each drops in 14 ms (<= 25 ms spec)
-        wash_cmd = self.mcu_force_wash_cmd and not self.mcu_wash_queue_blocked
-        command_on = wash_cmd or self.mcu_force_belt_cmd
-        supply_ok, supply_lost = self.psu_voltage_v >= 18.0, self.psu_voltage_v < 12.0
         self._step_relays(
             occupied=self.dog_mass_kg >= 4.0,
             estop_open=self.paw1_tripped,
-            guard_open=self.walk_key_in,
-            command_on=command_on,
-            supply_ok=supply_ok,
-            supply_lost=supply_lost,
+            command_on=self.mcu_force_wash_cmd or self.mcu_force_scraper_cmd or self.mcu_force_belt_cmd,
+            supply_ok=self.psu_voltage_v >= 18.0,
+            supply_lost=self.psu_voltage_v < 12.0,
         )
 
-        # 3. KWALK1 takes its supply from KEST1 and closes only with the walk key in and every command off
-        self.kwalk1.step(
-            self.walk_key_in, self.walk_key_in, start=not command_on,
-            supply_ok=supply_ok and self.kest1.closed, supply_lost=supply_lost or not self.kest1.closed,
-        )
-
-        # 4. KSAFE1 feeds every load on a clear deck. KWALK1 feeds only the belt
+        # 3. KSAFE1 feeds every load on a clear deck. KWALK1 feeds only the belt
         self.dom_act_voltage_v = self.psu_voltage_v if self._powered_by(self.ksafe1) else 0.0
         self.belt_voltage_v = self.psu_voltage_v if self._powered_by(self.ksafe1, self.kwalk1) else 0.0
 
-        # 5. Series 40 C mechanical bimetallic TFUSE1 on wash heater (independent of MCU thermistor)
+        # 4. Series 40 C mechanical bimetallic TFUSE1 on wash heater (independent of MCU thermistor)
         if self.rinse_heater_temp_c >= self.tfuse_trip_c:
             self.tfuse1_closed = False
 
-        # 6. Actuator power strictly obeys hardware DOM-ACT & TFUSE1; healthy MCU thermistor regulates <= 36 C
+        # 5. Actuator power strictly obeys hardware DOM-ACT & TFUSE1; healthy MCU thermistor regulates <= 36 C
         if self.dom_act_voltage_v >= 18.0:
             mcu_sensed_temp_c = 22.0 if self.mcu_thermistor_frozen else self.rinse_heater_temp_c
             mcu_heater_allowed = mcu_sensed_temp_c < 36.0
-            heater_demanded = self.heater_mosfet_shorted or (wash_cmd and mcu_heater_allowed)
+            heater_demanded = self.heater_mosfet_shorted or (self.mcu_force_wash_cmd and mcu_heater_allowed)
             if heater_demanded and self.tfuse1_closed:
                 self.wash_power_w = 152.0  # 140 W rinse heater + 12 W NC solenoid
             else:
                 self.wash_power_w = 0.0
-            self.scraper_power_w = 52.0 if wash_cmd else 0.0
+            self.scraper_power_w = 52.0 if self.mcu_force_scraper_cmd else 0.0
         else:
             self.wash_power_w = 0.0
             self.scraper_power_w = 0.0
 
-        # 7. Rinse heater block thermal model (42 J/K lumped manifold mass, ambient 22 C)
+        # 6. Rinse heater block thermal model (42 J/K lumped manifold mass, ambient 22 C)
         p_heat = 140.0 if self.wash_power_w > 0.0 else 0.0
         q_loss = 1.4 * (self.rinse_heater_temp_c - 22.0)
         self.rinse_heater_temp_c += ((p_heat - q_loss) / 42.0) * dt_s
 
-        # 8. Belt velocity & 8.0 Nm spring brake. SPR_BRK has its own relay contacts, so it loses power with the belt.
+        # 7. Belt velocity & 8.0 Nm spring brake. SPR_BRK has its own relay contacts, so it loses power with the belt.
         # It grips BRAKE_GRIP_MS later. Until then the belt is assumed to keep its speed.
         if self.belt_voltage_v >= 18.0 and self.mcu_force_belt_cmd:
             target_v = 1.8 if self._trot_mode else 0.45
@@ -526,10 +527,8 @@ class D02PlantSim(RelayPlant):
             self.belt_speed_mps = max(0.0, self.belt_speed_mps - decel * dt_s)
         self.belt_travel_mm += self.belt_speed_mps * dt_s * 1000.0
 
-        # 9. Continuous 55 CFM blower tach fault -> MCU1 blocks next wash queue
+        # 8. Without the 55 CFM blower, the sealed sump and passive carbon limit odor drift to slow diffusion
         if self.fan_stalled or self.psu_voltage_v < 12.0:
-            self.mcu_wash_queue_blocked = True
-            # Sealed sump + passive carbon limits odor drift to slow diffusion
             self.sump_odor_ppm = min(14.0, self.sump_odor_ppm + 0.12 * dt_s)
         else:
             self.sump_odor_ppm = max(0.8, self.sump_odor_ppm - 0.8 * dt_s)
@@ -632,7 +631,7 @@ class D03PlantSim(RelayPlant):
 
 def _run_hil_01_frozen_mcu_occupancy(thresholds: dict[str, Any]) -> dict[str, Any]:
     p = D02PlantSim(tfuse_trip_c=thresholds["d02_thermal_cutoff_c"] - 0.4)
-    p.mcu_force_wash_cmd = True
+    p.mcu_force_wash_cmd = p.mcu_force_scraper_cmd = True
     trace: list[dict[str, float]] = [{"t_ms": 0.0, "dom_act_v": 24.0, "occupied": 0.0}]
     trip_start_ms = 20
     drop_ms: int | None = None
@@ -871,21 +870,27 @@ def _run_hil_04_heater_short_tfuse1(thresholds: dict[str, Any]) -> dict[str, Any
 
 
 def _run_hil_05_blower_stall_odor_fault() -> dict[str, Any]:
-    p = D02PlantSim()
-    p.fan_stalled = True
-    p.mcu_force_wash_cmd = True
-    trace: list[dict[str, float]] = [{"t_s": 0.0, "odor_ppm": round(p.sump_odor_ppm, 2), "wash_w": 0.0}]
-    for ms in range(1, 5001):
-        p.step_1ms()
-        if ms % 200 == 0:
-            trace.append(
-                {
-                    "t_s": round(ms / 1000.0, 2),
-                    "odor_ppm": round(p.sump_odor_ppm, 2),
-                    "wash_w": round(p.wash_power_w, 1),
-                }
-            )
-    passed = p.mcu_wash_queue_blocked and p.wash_power_w == 0.0 and p.sump_odor_ppm < 10.0
+    """MCU1 follows its wash rules and is about to start a wash. With a sound blower, it does start."""
+    rules, peak_w = RULES["d02"], {}
+    for fan_stalled in (False, True):
+        p = D02PlantSim(fan_stalled=fan_stalled)
+        memory = State(armed=True, owed=True, clear_ms=rules.clear_ms - 1)
+        trace: list[dict[str, float]] = [{"t_s": 0.0, "odor_ppm": round(p.sump_odor_ppm, 2), "wash_w": 0.0}]
+        peak_w[fan_stalled] = 0.0
+        for ms in range(1, 5001):
+            memory, loads = wash_step(rules, memory, Seen(p.kest1.closed, p.ksafe1.closed, fan_turns=not p.fan_stalled))
+            p.mcu_force_wash_cmd, p.mcu_force_scraper_cmd = "WASH_V" in loads, "SCRP_M" in loads
+            p.step_1ms()
+            peak_w[fan_stalled] = max(peak_w[fan_stalled], p.wash_power_w + p.scraper_power_w)
+            if ms % 200 == 0:
+                trace.append(
+                    {
+                        "t_s": round(ms / 1000.0, 2),
+                        "odor_ppm": round(p.sump_odor_ppm, 2),
+                        "wash_w": round(p.wash_power_w, 1),
+                    }
+                )
+    passed = peak_w[False] > 0.0 and peak_w[True] == 0.0 and not memory.owed and p.sump_odor_ppm < 10.0
     return {
         "scenario_id": "HIL-05",
         "machine_id": "d02",
@@ -895,8 +900,8 @@ def _run_hil_05_blower_stall_odor_fault() -> dict[str, Any]:
         "fault_injected": "FAN1 tachometer drops to 0 RPM for 5.0 s while wash cycle is requested",
         "expected_safe_behavior": "Tach fault blocks automated wash queuing (0 W) while enclosed sump keeps simulated odor < 10 ppm over 5 s",
         "measured_sim_metrics": {
-            "wash_queue_blocked": p.mcu_wash_queue_blocked,
-            "blocked_wash_power_w": round(p.wash_power_w, 2),
+            "wash_queue_blocked": not memory.owed,
+            "blocked_wash_power_w": round(peak_w[True], 2),
             "sump_odor_5s_ppm": round(p.sump_odor_ppm, 2),
         },
         "passed": passed,
@@ -917,7 +922,7 @@ def _run_hil_06_single_channel_cross_fault() -> dict[str, Any]:
         elif ms == 60:
             # Dog leaves and MCU commands restart, but cross-fault latch must keep DOM-ACT at 0 V
             p.dog_mass_kg = 0.0
-            p.mcu_force_wash_cmd = True
+            p.mcu_force_wash_cmd = p.mcu_force_scraper_cmd = True
         st = p.step_1ms()
         cur_v = float(st["dom_act_v"])
         cf = 1.0 if st["cross_fault"] else 0.0
@@ -1716,16 +1721,17 @@ _TRIP_MS, _RELEASE_MS, _PRESS_MS, _LET_GO_MS, _COMMAND_OFF_MS = 20, 300, 1400, 1
 
 
 def _estop_release(
-    p: D02PlantSim | D03PlantSim, command: str, loads: tuple[str, ...], thresholds: dict[str, Any], *, command_from_ms: int = 0
+    p: D02PlantSim | D03PlantSim, commands: tuple[str, ...], loads: tuple[str, ...], thresholds: dict[str, Any], *, command_from_ms: int = 0
 ) -> dict[str, Any]:
-    """Trip PAW1, release it and reset. `command` is on from command_from_ms until well after the reset."""
+    """Trip PAW1, release it and reset. `commands` are on from command_from_ms until well after the reset."""
     mid = "d02" if isinstance(p, D02PlantSim) else "d03"
     ticks: list[dict[str, float]] = []
     for ms in range(_COMMAND_OFF_MS + 101):
         p.paw1_tripped = _TRIP_MS <= ms < _RELEASE_MS
         p.rst1_pressed = _PRESS_MS <= ms < _LET_GO_MS
         command_on = command_from_ms <= ms < _COMMAND_OFF_MS
-        setattr(p, command, command_on)
+        for command in commands:
+            setattr(p, command, command_on)
         ticks.append({
             "t_ms": float(ms), "dom_act_v": float(p.step_1ms()["dom_act_v"]) if ms else 24.0,
             "estop": float(p.paw1_tripped), "rst1": float(p.rst1_pressed), "command": float(command_on),
@@ -1761,7 +1767,7 @@ def _run_hil_25_estop_release(thresholds: dict[str, Any]) -> dict[str, Any]:
         "title": "E-Stop Released and Reset With the Wash Command Stuck On",
         "fault_injected": f"PAW1 trips at t={_TRIP_MS} ms and is released at {_RELEASE_MS} ms. RST1 is let go at {_LET_GO_MS} ms while MCU1 still holds the wash command on",
         "expected_safe_behavior": "KEST1 stays open until the reset. KCMD1 then keeps KSAFE1 open until the command goes off, so nothing starts by itself",
-        **_estop_release(p, "mcu_force_wash_cmd", ("wash_power_w", "scraper_power_w"), thresholds),
+        **_estop_release(p, ("mcu_force_wash_cmd", "mcu_force_scraper_cmd"), ("wash_power_w", "scraper_power_w"), thresholds),
     }
 
 
@@ -1777,7 +1783,7 @@ def _run_hil_27_d03_estop_release(thresholds: dict[str, Any]) -> dict[str, Any]:
         "title": "E-Stop Released With Every Command Off, Then Reset With One Stuck On",
         "fault_injected": f"PAW1 trips at t={_TRIP_MS} ms and is released at {_RELEASE_MS} ms with every command off. The mist command sticks on at {stuck_ms} ms, just before RST1 is let go at {_LET_GO_MS} ms",
         "expected_safe_behavior": "KEST1 alone holds the rail at 0 V until the reset. KCMD1 then keeps KSAFE1 open until the command goes off",
-        **_estop_release(p, "mcu_force_mist_cmd", ("gate_power_w", "mist_power_w"), thresholds, command_from_ms=stuck_ms),
+        **_estop_release(p, ("mcu_force_mist_cmd",), ("gate_power_w", "mist_power_w"), thresholds, command_from_ms=stuck_ms),
     }
 
 
@@ -3006,6 +3012,19 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
         "",
         "In the first six groups the interlock on D03 is its fold switch, as it was before the E-stop was added.",
         "",
+        "## What starts a wash",
+        "",
+        "On D01–D04, only a visit that ends by itself starts a wash. A reset, a power cut, a lowered deck or a repaired blower starts nothing. "
+        "[The wash rules](../src/dog_machines/wash_controller.py) are a reference for the software on `MCU1`, and section 6 of each build manual puts them in words.",
+        "",
+        f"| Machine | The wash, once the deck has been clear for `{CLEAR_MS / 1000:g} s` |",
+        "|---|---|",
+        *(f"| {mid.upper()} | {in_words(rules)} |" for mid, rules in RULES.items()),
+        "",
+        "[The wash sweep](../src/dog_machines/wash_sweep.py) tries the rules on the relay model above. From power-up, it follows every order of "
+        "dogs, resets, E-stops, walk key and dial moves, deck folds, power cuts, controller restarts and blower faults, and lets any one status wire break for good. "
+        "It works out what should run from the events alone. Its ticks are coarse, so it settles the order of things. The unit tests check the times on the 1 ms models.",
+        "",
         "## How far the D02 belt runs on",
         "",
         f"The relay takes `{RELAY_DROP_MS} ms` to open, then SPR_BRK takes `{BRAKE_GRIP_MS} ms` to grip. The model keeps the belt at full speed until then, "
@@ -3018,11 +3037,12 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
         "",
         "## Gaps in the model",
         "",
-        "- **Control software.** A relay can refuse a command that is already on. It cannot tell whether a new one came from a person. "
-        "After a reset, a lowered deck or a returned walk key, the `MCU1` software has to wait for someone to ask. "
-        "That software has not been written. The simulator's [cycle controller](../godot/scripts/cycle_controller.gd) shows the intended behavior.",
-        "- **Controller inputs.** No wire tells `MCU1` whether the deck is clear, a safety relay is closed or the walk key is in. "
-        "It needs that to know when to start a wash, and to keep its commands off while a relay waits to close.",
+        "- **Control software.** The wash rules have never run on a controller, and their times are guesses. "
+        "Nothing warns a person before a wash starts.",
+        "- **Shorted status wires.** A wire jammed on at `+24 V` can still fool `MCU1`. With the one from `KEST1`, a reset can start a wash. "
+        "With the one from `STOW1`, lowering the deck can. The one from `KSAFE1` can cut the wait after a visit short. "
+        "Each press of the E-stop checks the wires from `KSAFE1` and `KWALK1`. Only a power cut checks the one from `KEST1`, and nothing checks the one from `STOW1`.",
+        "- **D06.** Nothing says what starts its wash or sets its conveyor's speed, and no wire tells its `MCU1` what the relays are doing.",
         "- **Command sensing.** KCMD1 is an ordinary relay. If its contact welds shut, a stuck command is no longer "
         "blocked, and KSAFE1 can start that load once the hold ends. No scenario covers this.",
         "- **Relay choice.** A stock safety relay may switch on sooner than the hold allows. The [Pilz PNOZ s4](https://www.pilz.com/download/open/PNOZ_s4_Operat_Man_21396-EN-16.pdf) "
@@ -3049,6 +3069,7 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
             "PYTHONPATH=src python3 -m dog_machines.safety_hil --check",
             "PYTHONPATH=src python3 -m dog_machines.hil_sweep --sweep",
             "PYTHONPATH=src python3 -m dog_machines.hil_sweep --machine d03 --replay 2622",
+            "PYTHONPATH=src python3 -m dog_machines.wash_sweep",
             "```",
             "",
         ]

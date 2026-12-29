@@ -369,11 +369,11 @@
         "TB4"
       ],
       "item": "DIN-rail terminals, plus a 0 V bridge bar for TB4",
-      "qty_est": 40,
+      "qty_est": 45,
       "rating": {
         "terminals": {
           "TB1": 2,
-          "TB2": 17,
+          "TB2": 22,
           "TB3": 16,
           "TB4": 5
         }
@@ -390,7 +390,8 @@
         "no": 3,
         "contacts_a": {
           "13-14": 10.0
-        }
+        },
+        "status_a": 0.01
       },
       "counted_in": null
     },
@@ -417,6 +418,7 @@
           "13-14": 1.9,
           "23-24": 6.3
         },
+        "status_a": 0.01,
         "start_delay_ms": 1000
       },
       "counted_in": "wall_cabinet_psu_sto_and_blower"
@@ -450,7 +452,7 @@
       "item": "Positive-opening fold switch at the deck hinge",
       "qty_est": 1,
       "rating": {
-        "nc": 2
+        "nc": 3
       },
       "counted_in": null
     },
@@ -479,7 +481,7 @@
       "ids": [
         "MCU1"
       ],
-      "item": "Controller board with an isolated 24 V to 5 V converter, and optocouplers for each load command and the blower speed signal",
+      "item": "Controller board with an isolated 24 V to 5 V converter, and an optocoupler for every signal to or from the 24 V side",
       "qty_est": 1,
       "rating": {
         "max_a": 0.25
@@ -501,7 +503,7 @@
       "ids": [
         "GATE_M"
       ],
-      "item": "Rotary drum gearmotor with a PWM enable input",
+      "item": "Rotary drum gearmotor with an enable input",
       "qty_est": 1,
       "rating": {
         "max_a": 1.5

@@ -20,7 +20,7 @@ from dog_machines.sub_bom import (
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FASTENER_ROWS = {"d01": 5, "d02": 4, "d03": 7, "d04": 5, "d05": 5, "d06": 2}
-ELECTRICAL_ROWS = {"d01": 17, "d02": 21, "d03": 17, "d04": 16, "d05": 0, "d06": 16}
+ELECTRICAL_ROWS = {"d01": 17, "d02": 23, "d03": 17, "d04": 16, "d05": 0, "d06": 16}
 
 
 class TestSubBom(unittest.TestCase):
@@ -86,11 +86,13 @@ class TestSubBom(unittest.TestCase):
         for label, text in (
             ("AC_GFCI", "at least 5 A at 120 V AC"),
             ("F1-F10", "F1 5 A, F2 15 A, F3 3 A, F4 0.5 A, F5 1 A, F6 10 A, F7 5 A, F8 10 A, F9 1 A, F10 2 A"),
-            ("TB1-TB4", "TB1 2, TB2 25, TB3 22, TB4 9"),
+            ("TB1-TB4", "TB1 2, TB2 35, TB3 22, TB4 9"),
             ("RST1", "1 NO contact"),
             ("KSAFE1", "4 NO contacts; at least 7.5 A on 13-14, 3.2 A on 23-24, 8.2 A on 33-34, 1.6 A on 43-44 at 24 V DC; "
-                       "start delay at least 1000 ms"),
-            ("KWALK1", "2 NO contacts; at least 7.5 A on 13-14, 1.6 A on 23-24 at 24 V DC"),
+                       "status output for 0.01 A, on while the contacts are closed; start delay at least 1000 ms"),
+            ("KWALK1", "2 NO contacts; at least 7.5 A on 13-14, 1.6 A on 23-24 at 24 V DC; "
+                       "status output for 0.01 A, on while the contacts are closed"),
+            ("DIAL1", ""),
             ("WKEY1", "2 NO + 2 NC contacts"),
             ("TFUSE1", "at least 8.2 A at 24 V DC; opens by 40 °C"),
             ("BELT_M", "at least 1.6 A on BRK_OUT at 24 V DC; draws at most 6 A at 24 V DC"),

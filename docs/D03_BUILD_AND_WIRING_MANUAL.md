@@ -5,7 +5,7 @@
 > **Safety Warning:** QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and wall-stud French-cleat anchors carry structural load—both require qualified review before energization or loading. All deck/dock circuits run strictly at <= 24 V DC SELV.
 
 - **Power Architecture:** `120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 8 A (192 W) SELV + E-Stop Relay With Manual Reset (KEST1 + RST1) + Dual-Channel OCC1/STOW1 Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1`
-- **Electrical Wires:** **`40`** · **Mechanical Linkages:** **`5`** · **Assembly Stages:** **`7`**
+- **Electrical Wires:** **`45`** · **Mechanical Linkages:** **`5`** · **Assembly Stages:** **`7`**
 - **Printable Qualification Runbook:** [`D03_SHOP_CHECKLIST.md`](D03_SHOP_CHECKLIST.md)
 
 ![D03 Harness & Linkage Diagram](manuals/d03_harness_diagram.svg)
@@ -19,18 +19,18 @@ Each part is listed once. Check the relays, the main fuse and the thermal cutoff
 | `AC_GFCI` | 120 V AC power cord with a GFCI plug | at least 5 A at 120 V AC | 1 |
 | `PSU1` | IEC Class II power supply with a 24 V DC SELV output | at least 8 A at 24 V DC | 1 |
 | `F1-F7` | DIN-rail fuse holders with fuses. F1 is on 120 V AC, the rest on 24 V DC | F1 5 A, F2 10 A, F3 3 A, F4 0.5 A, F5 1 A, F6 5 A, F7 8 A | 7 |
-| `TB1-TB4` | DIN-rail terminals, plus a 0 V bridge bar for TB4 | TB1 2, TB2 17, TB3 16, TB4 5 | 40 |
-| `KEST1` | Dual-channel force-guided E-stop relay with a monitored manual start | 3 NO contacts; at least 10 A on 13-14 at 24 V DC | 1 |
+| `TB1-TB4` | DIN-rail terminals, plus a 0 V bridge bar for TB4 | TB1 2, TB2 22, TB3 16, TB4 5 | 45 |
+| `KEST1` | Dual-channel force-guided E-stop relay with a monitored manual start | 3 NO contacts; at least 10 A on 13-14 at 24 V DC; status output for 0.01 A, on while the contacts are closed | 1 |
 | `RST1` | Reset button that springs back when released | 1 NO contact | 1 |
-| `KSAFE1` | Dual-channel force-guided safety relay with a start loop and a start delay | 2 NO contacts; at least 1.9 A on 13-14, 6.3 A on 23-24 at 24 V DC; start delay at least 1000 ms | 1 |
+| `KSAFE1` | Dual-channel force-guided safety relay with a start loop and a start delay | 2 NO contacts; at least 1.9 A on 13-14, 6.3 A on 23-24 at 24 V DC; status output for 0.01 A, on while the contacts are closed; start delay at least 1000 ms | 1 |
 | `OCC1` | Dual-NC deck occupancy switches, one per corner | 2 NC contacts | 4 |
 | `PAW1` | Set: one latching E-stop button and one covered apron reed switch, each dual-NC | 2 NC contacts | 1 |
-| `STOW1` | Positive-opening fold switch at the deck hinge | 2 NC contacts | 1 |
+| `STOW1` | Positive-opening fold switch at the deck hinge | 3 NC contacts | 1 |
 | `TFUSE1` | Bimetallic thermal cutoff that stays open after a trip | at least 6.3 A at 24 V DC; opens by 40 °C | 1 |
 | `TEMP1` | 10 kΩ NTC thermistor on the rinse heater, accurate to 0.5 °C at 36 °C | — | 1 |
-| `MCU1` | Controller board with an isolated 24 V to 5 V converter, and optocouplers for each load command and the blower speed signal | draws at most 0.25 A at 24 V DC | 1 |
+| `MCU1` | Controller board with an isolated 24 V to 5 V converter, and an optocoupler for every signal to or from the 24 V side | draws at most 0.25 A at 24 V DC | 1 |
 | `KCMD1` | Relay that senses any command and blocks a restart (not safety-rated) | 1 NC contact | 1 |
-| `GATE_M` | Rotary drum gearmotor with a PWM enable input | draws at most 1.5 A at 24 V DC | 1 |
+| `GATE_M` | Rotary drum gearmotor with an enable input | draws at most 1.5 A at 24 V DC | 1 |
 | `MIST_V` | Normally closed mist valve and its heater, switched by an enable input | draws at most 5 A at 24 V DC | 1 |
 | `FAN1` | 40 CFM brushless blower | draws at most 0.9 A at 24 V DC | 1 |
 
@@ -42,13 +42,13 @@ Each part is listed once. Check the relays, the main fuse and the thermal cutoff
 | Block | Domain | Voltage Rating | Color Code | Terminals |
 |---|---|---|---|---|
 | **TB1** | `DOM-SUPPLY` | 120 V AC GFCI-protected upstream only -> F1 5 A DIN fuse holder -> IEC Class II 192 W PSU | Gray / Barriered AC Cover | `TB1:1` (AC-L (via F1 5 A DIN fuse holder)), `TB1:2` (AC-N (return to GFCI cord)) |
-| **TB2** | `DOM-SUPPLY` | 24 V DC SELV (UL 62368-1 ES1, 8 A / 192 W max) + isolated < 100 VA UL Class 2 / LPS 5 V buck | Amber (+24 V) / Blue (0 V Star-Point) / Slate (5 V LPS) | `TB2:1` (+24 V Main Power Bus (via F2 10 A DIN fuse)), `TB2:2` (0 V SELV Star-Point Bus (16 AWG trunk from TB4:0V bar)), `TB2:3` (+24 V KSAFE1 Relay Coil Supply A1 (via F5 1 A DIN fuse)), `TB2:4` (0 V KSAFE1 Relay Coil Return A2), `TB2:5` (+24 V Continuous 40 CFM Carbon Tower Blower (via F3 3 A DIN fuse)), `TB2:6` (0 V Continuous Blower Return), `TB2:7` (+24 V -> 5 V UL Class 2 / LPS Buck Supply In (via F4 0.5 A)), `TB2:8` (0 V Isolated 5 V LPS Buck Return), `TB2:9` (Isolated Optocoupled MCU1 -> GATE_M EN_PWM Signal Pair (non-safety)), `TB2:10` (KCMD1 Coil Supply, On While Any MCU1 Command Is On), `TB2:11` (KCMD1 Coil Return), `TB2:12` (+24 V Main Feed After KEST1), `TB2:13` (+24 V KEST1 Supply A1 (via F5 1 A DIN fuse)), `TB2:14` (0 V KEST1 Supply Return A2), `TB2:15` (Isolated Optocoupled MCU1 -> MIST_V EN Signal Pair (non-safety)), `TB2:16` (Rinse Heater Temperature), `TB2:17` (Rinse Heater Temperature 0 V) |
+| **TB2** | `DOM-SUPPLY` | 24 V DC SELV (UL 62368-1 ES1, 8 A / 192 W max) + isolated < 100 VA UL Class 2 / LPS 5 V buck | Amber (+24 V) / Blue (0 V Star-Point) / Slate (5 V LPS) | `TB2:1` (+24 V Main Power Bus (via F2 10 A DIN fuse)), `TB2:2` (0 V SELV Star-Point Bus (16 AWG trunk from TB4:0V bar)), `TB2:3` (+24 V KSAFE1 Relay Coil Supply A1 (via F5 1 A DIN fuse)), `TB2:4` (0 V KSAFE1 Relay Coil Return A2), `TB2:5` (+24 V Continuous 40 CFM Carbon Tower Blower (via F3 3 A DIN fuse)), `TB2:6` (0 V Continuous Blower Return), `TB2:7` (+24 V -> 5 V UL Class 2 / LPS Buck Supply In (via F4 0.5 A)), `TB2:8` (0 V Isolated 5 V LPS Buck Return), `TB2:9` (Isolated Optocoupled MCU1 -> GATE_M EN Signal Pair (non-safety)), `TB2:10` (KCMD1 Coil Supply, On While Any MCU1 Command Is On), `TB2:11` (KCMD1 Coil Return), `TB2:12` (+24 V Main Feed After KEST1), `TB2:13` (+24 V KEST1 Supply A1 (via F5 1 A DIN fuse)), `TB2:14` (0 V KEST1 Supply Return A2), `TB2:15` (+24 V for the Deck Signal (via F4 0.5 A)), `TB2:16` (Isolated Optocoupled MCU1 -> MIST_V EN Signal Pair (non-safety)), `TB2:17` (Rinse Heater Temperature), `TB2:18` (Rinse Heater Temperature 0 V), `TB2:19` (KEST1 Status), `TB2:20` (KSAFE1 Status), `TB2:21` (Deck Is Down), `TB2:22` (0 V Return of the Status Optocouplers) |
 | **TB3** | `DOM-STO` | 24 V DC cross-fault monitored dual-channel NC safety loop (strictly isolated from MCU1) | Crimson / Safety Red | `TB3:1` (STO Ch1 Pulse Out (KSAFE1:S11 -> OCC1:CH1_NC_IN)), `TB3:2` (STO Ch1 Mid-Series (OCC1:CH1_NC_OUT -> KEST1:23)), `TB3:3` (STO Ch1 Monitor Return (STOW1:CH1_NC_OUT -> KSAFE1:S12)), `TB3:4` (STO Ch2 Pulse Out (KSAFE1:S21 -> OCC1:CH2_NC_IN)), `TB3:5` (STO Ch2 Mid-Series (OCC1:CH2_NC_OUT -> KEST1:33)), `TB3:6` (STO Ch2 Monitor Return (STOW1:CH2_NC_OUT -> KSAFE1:S22)), `TB3:7` (KSAFE1 Start Loop Out (KSAFE1:Y1 -> KCMD1:11 NC)), `TB3:8` (KSAFE1 Start Loop Return (KCMD1:12 -> KSAFE1:Y2)), `TB3:9` (E-Stop Ch1 Out (KEST1:S11 -> PAW1:CH1_NC_IN)), `TB3:10` (E-Stop Ch1 Return (PAW1:CH1_NC_OUT -> KEST1:S12)), `TB3:11` (E-Stop Ch2 Out (KEST1:S21 -> PAW1:CH2_NC_IN)), `TB3:12` (E-Stop Ch2 Return (PAW1:CH2_NC_OUT -> KEST1:S22)), `TB3:13` (Reset Loop Out (KEST1:S33 -> RST1:NO_IN)), `TB3:14` (Reset Loop Return (RST1:NO_OUT -> KEST1:S34)), `TB3:15` (STO Ch1 Fold Switch Link (KEST1:24 -> STOW1:CH1_NC_IN)), `TB3:16` (STO Ch2 Fold Switch Link (KEST1:34 -> STOW1:CH2_NC_IN)) |
 | **TB4** | `DOM-ACT` | 24 V DC SELV switched upstream by KSAFE1 NO contacts (0 V when OCC1, PAW1 or STOW1 opens) | Sky Blue (+24 V Switched) / Crimson (TFUSE1) / Dark Blue (0 V Bridged) | `TB4:1` (Switched Rotary Gate +24 V (via F6 5 A DIN fuse)), `TB4:2` (Rotary Gate 0 V Return (bridged to TB4 0 V comb bar)), `TB4:3` (Switched Mist-Rinse Feed Upstream of TFUSE1 ONLY (via F7 8 A DIN fuse)), `TB4:4` (Thermal-Gated Mist-Rinse Supply Strictly Downstream of TFUSE1:OUT), `TB4:5` (Mist-Rinse Heater/Valve 0 V Return (bridged to TB4 0 V comb bar)) |
 
-## 2. Point-to-Point Wiring Harness Schedule (`W-D03-01`–`W-D03-40`)
+## 2. Point-to-Point Wiring Harness Schedule (`W-D03-01`–`W-D03-45`)
 
-Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity >=` upstream branch fuse**, zero `MCU1` contact with a safety relay or `TB3`, and `MIST_V` strictly downstream of `TFUSE1`.
+Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity >=` upstream branch fuse**, no `MCU1` wire on `TB3` or on a safety relay other than its status output, and `MIST_V` strictly downstream of `TFUSE1`.
 
 | Wire ID | Net ID | From | Via | To | AWG (Ampacity) | Max I / Fuse | Color & Termination | Routing Note |
 |---|---|---|---|---|---|---:|---|---|
@@ -73,7 +73,7 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 | `W-D03-19` | `NET-D03-ACT2` | `MIST_V:0V` | `TB4:5` | `TB4:0V_BAR` | `16 AWG` (`16.0 A`) | `5.00 A` / `F7 8.0 A` | Dark Blue (0 V Mist) · High-temp PTFE crimp ferrule | Mist-rinse 0 V return to TB4 bridged 0 V comb bar |
 | `W-D03-20` | `NET-D03-CMD` | `PSU1:+24V` | `TB2:7` | `MCU1:5V_BUCK_IN` | `22 AWG` (`5.0 A`) | `0.25 A` / `F4 0.5 A` | Gray (+24V->5V LPS Buck) · Bootlace ferrule | Isolated < 100 VA UL Class 2 / LPS buck feed powering non-safety MCU1 |
 | `W-D03-21` | `NET-D03-CMD` | `MCU1:5V_BUCK_0V` | `TB2:8` | `PSU1:0V` | `22 AWG` (`5.0 A`) | `0.25 A` / `F4 0.5 A` | Gray/Black (0 V LPS Buck) · Bootlace ferrule | Isolated 5 V LPS buck return |
-| `W-D03-22` | `NET-D03-CMD` | `MCU1:OPTO_TX` | `TB2:9` | `GATE_M:EN_PWM` | `22 AWG` (`5.0 A`) | `0.05 A` / `F4 0.5 A` | Violet/White (Opto Non-Safety) · Shielded twisted pair + ferrule | Optocoupled non-safety phase enable to GATE_M; zero KSAFE1/TB3 access |
+| `W-D03-22` | `NET-D03-CMD` | `MCU1:OPTO_TX` | `TB2:9` | `GATE_M:EN` | `22 AWG` (`5.0 A`) | `0.05 A` / `F4 0.5 A` | Violet/White (Opto Non-Safety) · Shielded twisted pair + ferrule | Optocoupled non-safety phase enable to GATE_M; zero KSAFE1/TB3 access |
 | `W-D03-23` | `NET-D03-SENSE` | `MCU1:CMD_ANY` | `TB2:10` | `KCMD1:A1` | `22 AWG` (`5.0 A`) | `0.05 A` / `F4 0.5 A` | Slate/Yellow (Command Sense) · Shielded twisted pair + ferrule | Diode-OR of every MCU1 command output, taken after the drivers |
 | `W-D03-24` | `NET-D03-SENSE` | `KCMD1:A2` | `TB2:11` | `MCU1:CMD_0V` | `22 AWG` (`5.0 A`) | `0.05 A` / `F4 0.5 A` | Slate/Blue (Command Sense 0 V) · Shielded twisted pair + ferrule | The KCMD1 coil stays isolated from its contacts on TB3 |
 | `W-D03-25` | `NET-D03-INH1` | `KSAFE1:Y1` | `TB3:7` | `KCMD1:11` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Pink (KSAFE1 Start Loop) · Bootlace ferrule + IP67 M8 | KCMD1 opens this start loop while any command is on |
@@ -89,9 +89,14 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 | `W-D03-35` | `NET-D03-RST` | `RST1:NO_OUT` | `TB3:14` | `KEST1:S34` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Pink/Blue (Reset Loop Ret) · Bootlace ferrule + IP67 M8 | Mount RST1 where the whole deck is in view |
 | `W-D03-36` | `NET-D03-EFEED1` | `KEST1:24` | `TB3:15` | `STOW1:CH1_NC_IN` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red/Brown (Fold Switch Ch1) · Bootlace ferrule + hinge flex loop | STOW1 opens this loop as the deck lifts, so KSAFE1 cannot run a wash with the deck up |
 | `W-D03-37` | `NET-D03-EFEED1` | `KEST1:34` | `TB3:16` | `STOW1:CH2_NC_IN` | `20 AWG` (`7.5 A`) | `0.15 A` / `F5 1.0 A` | Red/Gray (Fold Switch Ch2) · Bootlace ferrule + hinge flex loop | Second channel of the same fold interlock |
-| `W-D03-38` | `NET-D03-CMD2` | `MCU1:OPTO_TX2` | `TB2:15` | `MIST_V:EN` | `22 AWG` (`5.0 A`) | `0.05 A` / `F4 0.5 A` | Violet/Yellow (Opto Non-Safety 2) · Shielded twisted pair + ferrule | Optocoupled non-safety enable to MIST_V. KCMD1 senses this command too |
-| `W-D03-39` | `NET-D03-TEMP` | `TEMP1:SIG` | `TB2:16` | `MCU1:TEMP_IN` | `22 AWG` (`5.0 A`) | `0.02 A` / `F4 0.5 A` | White/Red (Heater Temperature) · Shielded twisted pair + ferrule | MCU1 must switch the heater off if this reads open or shorted |
-| `W-D03-40` | `NET-D03-TEMP` | `TEMP1:0V` | `TB2:17` | `MCU1:TEMP_0V` | `22 AWG` (`5.0 A`) | `0.02 A` / `F4 0.5 A` | White/Blue (Heater Temperature 0 V) · Shielded twisted pair + ferrule | TEMP1 and TFUSE1 share no wire, so either still works if the other fails |
+| `W-D03-38` | `NET-D03-DECK` | `PSU1:+24V` | `TB2:15` | `STOW1:AUX_NC_IN` | `22 AWG` (`5.0 A`) | `0.01 A` / `F4 0.5 A` | Gray/Red (Deck Signal +24 V) · Bootlace ferrule + hinge flex loop | Feeds the third STOW1 contact alone |
+| `W-D03-39` | `NET-D03-CMD2` | `MCU1:OPTO_TX2` | `TB2:16` | `MIST_V:EN` | `22 AWG` (`5.0 A`) | `0.05 A` / `F4 0.5 A` | Violet/Yellow (Opto Non-Safety 2) · Shielded twisted pair + ferrule | Optocoupled non-safety enable to MIST_V. KCMD1 senses this command too |
+| `W-D03-40` | `NET-D03-TEMP` | `TEMP1:SIG` | `TB2:17` | `MCU1:TEMP_IN` | `22 AWG` (`5.0 A`) | `0.02 A` / `F4 0.5 A` | White/Red (Heater Temperature) · Shielded twisted pair + ferrule | MCU1 must switch the heater off if this reads open or shorted |
+| `W-D03-41` | `NET-D03-TEMP` | `TEMP1:0V` | `TB2:18` | `MCU1:TEMP_0V` | `22 AWG` (`5.0 A`) | `0.02 A` / `F4 0.5 A` | White/Blue (Heater Temperature 0 V) · Shielded twisted pair + ferrule | TEMP1 and TFUSE1 share no wire, so either still works if the other fails |
+| `W-D03-42` | `NET-D03-KEST` | `KEST1:Y32` | `TB2:19` | `MCU1:KEST_IN` | `22 AWG` (`5.0 A`) | `0.01 A` / `F5 1.0 A` | Gray/Yellow (KEST1 Status) · Shielded twisted pair + ferrule | On while KEST1 is closed. This output is not a safety contact, and a broken wire reads as an open relay |
+| `W-D03-43` | `NET-D03-KSAFE` | `KSAFE1:Y32` | `TB2:20` | `MCU1:KSAFE_IN` | `22 AWG` (`5.0 A`) | `0.01 A` / `F5 1.0 A` | Gray/Pink (KSAFE1 Status) · Shielded twisted pair + ferrule | On while KSAFE1 is closed. This output is not a safety contact, and a broken wire reads as an open relay |
+| `W-D03-44` | `NET-D03-DECK` | `STOW1:AUX_NC_OUT` | `TB2:21` | `MCU1:STOW_IN` | `22 AWG` (`5.0 A`) | `0.01 A` / `F4 0.5 A` | Gray/Orange (Deck Signal) · Bootlace ferrule + hinge flex loop | The contact opens as the deck lifts, so a broken wire reads as a lifted deck |
+| `W-D03-45` | `NET-D03-KEST` | `MCU1:STAT_0V` | `TB2:22` | `PSU1:0V` | `22 AWG` (`5.0 A`) | `0.03 A` / `F5 1.0 A` | Gray/Black (Status 0 V) · Shielded twisted pair + ferrule | Joins the 24 V side only. The MCU1 5 V side stays isolated from it |
 
 ## 3. Mechanical Linkage & Preload Schedule
 
@@ -109,10 +114,11 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 |---|---|---|---|---|
 | **PPG-D03-01** | 16 in Structural Wall-Stud French-Cleat Anchor Verification | Electronic stud finder + calibrated torque wrench (14.0 N*m) | Confirm all 8x M8x75 lag bolts engage solid wood framing studs at 406.4 mm centers (never hollow drywall) and upper/lower cleats seat flush. | All 8 lag bolts seated at 14.0 N*m in verified structural studs with zero drywall deflection. |
 | **PPG-D03-02** | AC Mains Isolation & Upper-Cabinet Barrier Check (Unplugged) | True-RMS multimeter (continuity & Megaohm range) | With GFCI cord unplugged, verify clear polycarbonate barrier over TB1, > 10 MOhm between TB1 AC pins and TB2/TB3/TB4 24 V SELV rails. | Open circuit (> 10 MOhm) between mains AC and all 24 V SELV terminals. |
-| **PPG-D03-03** | Dual-Channel OCC1, PAW1 and STOW1 Open-on-Trip Check | Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, for PAW1 at TB3:9-10 and TB3:11-12, and for STOW1 at TB3:15 to 3 and TB3:16 to 6 | Confirm < 1.0 Ohm at each pair with the deck unloaded and floor-latched. Then place 5.0 kg ballast on the deck (OCC1), trigger the apron and the E-stop (PAW1), and lift the deck 10 mm (STOW1), one at a time. | Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm); zero wire continuity to MCU1. |
+| **PPG-D03-03** | Dual-Channel OCC1, PAW1 and STOW1 Open-on-Trip Check | Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, for PAW1 at TB3:9-10 and TB3:11-12, and for STOW1 at TB3:15 to 3, TB3:16 to 6 and TB2:15 to 21 | Confirm < 1.0 Ohm at each pair with the deck unloaded and floor-latched. Then place 5.0 kg ballast on the deck (OCC1), trigger the apron and the E-stop (PAW1), and lift the deck 10 mm (STOW1), one at a time. | Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm). STOW1 also opens its third contact, which tells MCU1 the deck is down. |
 | **PPG-D03-04** | Isolated TB4:3/4 40 C Mechanical TFUSE1 Series Proof | Multimeter continuity across TB4:3 -> TFUSE1 -> TB4:4 -> MIST_V:+24V | Disconnect TFUSE1:OUT spade and verify infinite resistance (OL) between TB4:3 and TB4:4/MIST_V:+24V (zero bypass jumper). | Removing TFUSE1 completely isolates MIST_V heater/valve supply. |
 | **PPG-D03-05** | Fuse Rating & Polarity Pre-Energization Audit | Visual inspection + multimeter ohm check across TB2/TB4 | Verify F1=5A, F2=10A, F3=3A, F4=0.5A, F5=1A, F6=5A, F7=8A seated and > 100 Ohm between +24 V and 0 V rails. | All 7 branch fuses match schedule and zero dead-short on +24 V SELV or DOM-ACT buses. |
 | **PPG-D03-06** | Reset Button & Command-Block Contacts (Power OFF) | Multimeter continuity at TB2 and TB3 | Press RST1 and let it go while reading TB3:13-14. Read the KCMD1 contacts at TB3:7-8, then its coil at TB2:10-11 against TB3. | RST1 conducts only while pressed. The KCMD1 contacts are closed (< 1.0 Ohm) and isolated from the coil (> 1 MOhm). |
+| **PPG-D03-07** | MCU1 Can Read the Relays but Not Switch Them | Multimeter continuity at TB2, TB3 and the relay terminals | Read each MCU1 signal terminal (TB2:9-11, 16-21) against all of TB3, then against the contacts of KEST1 and KSAFE1. Leave out TB2:7-8, 22, which belong to the 24 V supply. | No direct connection (> 1 kOhm) anywhere. The Y32 outputs reach MCU1 at TB2:19-20 and go nowhere else. |
 
 ## 5. Step-by-Step Assembly Sequence (7 Stages)
 
@@ -170,18 +176,29 @@ Every wire enforces **`ampacity >= 1.25×` circuit max current** AND **`ampacity
 5. Screw the hinge flap to the fixed cowl, level with the relief grate. It has to rest on the deck's rounded nose, carry a paw across the groove, bend up as the deck folds and drop flat again by itself.
 6. Bolt the wing stops and glue the soft edge strips to the deck rails. Then check both wings and the fold (LK-D03-05, TS-D03-06).
 
-### Stage 6 (`STG-D03-06`): Upper Cabinet IP54 DIN Rail (TB1-TB4), 192 W SELV PSU & 40-Wire Harness
+### Stage 6 (`STG-D03-06`): Upper Cabinet IP54 DIN Rail (TB1-TB4), 192 W SELV PSU & 45-Wire Harness
 
 1. Mount IP54 electrical sub-bay in upper wall cabinet above the mist-rinse splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), 192 W IEC Class II PSU, KEST1, KSAFE1 and KCMD1.
 2. Mount the PAW1 E-stop button on the outside of a cabinet side panel, clear of the folded deck, and RST1 where the whole deck is in view.
-3. Terminate all 40 UL 1015/2464 wires (W-D03-01..W-D03-40) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7-11 and 15-17) and TFUSE1 isolated across TB4:3/4.
-4. Route the four STOW1 hinge wires (W-D03-11, 14, 36 and 37) with generous bend radius (> 8x cable OD) clear of the Ø12 mm pivot shaft pinch zone.
+3. Terminate all 45 UL 1015/2464 wires (W-D03-01..W-D03-45) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7-11 and 16-22) and TFUSE1 isolated across TB4:3/4.
+4. Route the six STOW1 hinge wires (W-D03-11, 14, 36, 37, 38 and 44) with generous bend radius (> 8x cable OD) clear of the Ø12 mm pivot shaft pinch zone.
 
-### Stage 7 (`STG-D03-07`): Pre-Power Multimeter Gates (PPG-D03-01..06) & Unmanned CTP-01..CTP-06
+### Stage 7 (`STG-D03-07`): Pre-Power Multimeter Gates (PPG-D03-01..07) & Unmanned CTP-01..CTP-06
 
-1. With AC cord unplugged, pass all 6 Pre-Power Safety Gates (PPG-D03-01 through PPG-D03-06) including 16 in wall-stud anchor verification.
+1. With AC cord unplugged, pass all 7 Pre-Power Safety Gates (PPG-D03-01 through PPG-D03-07) including 16 in wall-stud anchor verification.
 2. Energize via GFCI outlet only after qualified owner review; verify 24.0 V on TB2:1 and 0.0 V on TB4 until RST1 is pressed and let go, then 0.0 V on TB4 whenever 5.0 kg ballast sits on deck, PAW1/E-stop trips OR the deck unlatches.
 3. Execute unmanned CTP-01 through CTP-06 using docs/D03_SHOP_CHECKLIST.md (strictly <= 26 kg small/medium envelope, 39.0 kg proof load, zero live dogs).
+
+## 6. What the MCU1 Software Must Do
+
+[The reference code](../src/dog_machines/wash_controller.py) covers all of this but the heater, and [a check](../src/dog_machines/wash_sweep.py) tries every order of events on it. It has never run on a controller. The times are guesses until a bench test sets them. The relays have to keep a dog safe without it.
+
+- **Power-up.** Run nothing until `KEST1` and `KSAFE1` have read open at the same time. One that never does has a wire jammed on. After a restart in mid-use, that means pressing the E-stop and `RST1`.
+- **Visit.** Count one when `KSAFE1` has read open for `5 s` while `KEST1` reads closed and `STOW1` shows the deck down. A reset opens `KSAFE1` for only about 1 s.
+- **Wash.** After a visit, wait until `KSAFE1` has read closed for `10 s`. Then run one wash: `GATE_M` for `5 s`, then `MIST_V` for `20 s`. Never run the two steps together.
+- **Interruption.** If `KSAFE1` opens during a wash, switch every command off. Run the whole wash again after the next wait.
+- **No surprise washes.** Forget the visit if `KEST1` opens, the deck comes up or the power fails.
+- **Heater.** Switch it off at `36 °C`, and whenever `TEMP1` reads open or shorted.
 
 ## Verification Command
 

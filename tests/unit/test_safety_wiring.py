@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import itertools
 import re
 import unittest
 import xml.etree.ElementTree as ET
@@ -130,11 +131,11 @@ class TestSafetyWiring(unittest.TestCase):
                 # D03's fold switch is a second interlock, so it needs no reset of its own.
                 feeds = {(n["from_id"], n["to_id"]) for n in nl["nets"]}
                 self.assertEqual({edge for edge in feeds if "STOW1" in edge},
-                                 {("STOW1", "KSAFE1"), ("STOW1", "STRUT1")} if mid == "d03" else set())
+                                 {("STOW1", "KSAFE1"), ("STOW1", "MCU1"), ("STOW1", "STRUT1")} if mid == "d03" else set())
 
                 # Each actuator has its own command, so KCMD1 can sense all of them.
                 actuators = {cid for cid, c in components.items() if c["domain"] == "DOM-ACT" and c["safety_role"] == "actuator"}
-                self.assertEqual({b for a, b in feeds if a == "MCU1"}, actuators | {"KCMD1"} | ({"LED1"} if mid == "d01" else set()))
+                self.assertEqual({b for a, b in feeds if a == "MCU1"}, actuators | {"KCMD1"} | ({"LED1"} if mid in ("d01", "d02") else set()))
                 self.assertEqual(len(actuators), 3 if mid in ("d02", "d06") else 2)
 
                 # Only the two walking belts have a walk key and a relay of their own.
@@ -144,6 +145,15 @@ class TestSafetyWiring(unittest.TestCase):
                     self.assertIn(("WKEY1", "KWALK1", "KCMD1", belt), rows)
                     self.assertIn("pulling the walk key stops the belt", ctp03)
 
+                # Only the wash rules stand between these faults and a load that starts by itself, and the table says so.
+                wash = {"MCU1", "KEST1", "KSAFE1"}
+                software = [row for row in nl["single_fault_fmea"] if row["residual_risk"] == "medium_software_only"]
+                self.assertEqual([set(row["affected_components"]) for row in software], {
+                    "d01": [wash], "d02": [wash | {"KWALK1"}, {"DIAL1", "WKEY1", "KWALK1", "MCU1", "BELT_M"}],
+                    "d03": [wash | {"STOW1"}], "d04": [wash], "d06": [],
+                }[mid])
+                self.assertTrue(all(row["hardware_mitigation"].startswith("Software only.") for row in software))
+
                 self.assertNotIn("open_design_gap", {row["residual_risk"] for row in nl["single_fault_fmea"]})
                 self.assertEqual(components["KCMD1"]["safety_role"], "logic_non_safety")
 
@@ -152,10 +162,12 @@ class TestSafetyWiring(unittest.TestCase):
         reports = {
             mid: {(n["from_id"], n["to_id"]) for n in nl["nets"] if n["signal_type"] == "status_signal"} for mid, nl in netlists.items()
         }
-        heater, blower = ("TEMP1", "MCU1"), ("FAN1", "MCU1")
+        heater, blower, lamp = ("TEMP1", "MCU1"), ("FAN1", "MCU1"), ("MCU1", "LED1")
+        relays = {("KEST1", "MCU1"), ("KSAFE1", "MCU1")}  # The wash rules start from these. D06 has no such rules yet
         self.assertEqual(reports, {
-            "d01": {heater, blower, ("MCU1", "LED1")}, "d02": {heater, blower, ("DP1", "MCU1")},
-            "d03": {heater}, "d04": {heater}, "d05": set(), "d06": {heater},
+            "d01": {heater, blower, lamp, *relays},
+            "d02": {heater, blower, lamp, *relays, ("DP1", "MCU1"), ("DIAL1", "MCU1"), ("KWALK1", "MCU1")},
+            "d03": {heater, *relays, ("STOW1", "MCU1")}, "d04": {heater, *relays}, "d05": set(), "d06": {heater},
         })
         # D02's brake has its own contact on both relays, and its power also runs through the motor's output.
         into_brake = {(n["from_id"], n["signal_type"]) for n in netlists["d02"]["nets"] if n["to_id"] == "SPR_BRK"}
@@ -164,7 +176,7 @@ class TestSafetyWiring(unittest.TestCase):
             ("BELT_M", "non_safety_cmd"), ("BELT_M", "mechanical_link"),
         })
         faults = {row["scenario"]: row for row in netlists["d02"]["single_fault_fmea"]}
-        self.assertEqual(len(faults), 10)
+        self.assertEqual(len(faults), 12)
         charge = next(row for scenario, row in faults.items() if scenario.startswith("Charge stored in the belt motor"))
         self.assertIn(f"grips about {BRAKE_GRIP_MS} ms after its contact opens", charge["hardware_mitigation"])
         stuck = next(row for scenario, row in faults.items() if "brake output sticks on" in scenario)
@@ -175,7 +187,7 @@ class TestSafetyWiring(unittest.TestCase):
         base = build_safety_wiring("d02", profile)
         for text, message in (
             ("TEMP2 opens the heater.", "counts on ['TEMP2'], which no diagram has"),
-            ("DUMP_V drains the tank and LED1 lights.", "counts on ['DUMP_V', 'LED1'], which no diagram has"),
+            ("DUMP_V drains the tank and LED2 lights.", "counts on ['DUMP_V', 'LED2'], which no diagram has"),
             ("The thermistor reads high.", "must name the 'thermistor' part by its ID"),
             ("Tachometer loss stops the wash.", "must name the 'Tach' part by its ID"),
             ("An owner LED lights.", "must name the 'LED' part by its ID"),
@@ -212,9 +224,10 @@ class TestSafetyWiring(unittest.TestCase):
         # The Wave 22 circuit: PAW1 in the KSAFE1 loop, so releasing the E-stop could restart a load.
         assert_rejected(
             "d01", "an E-stop needs KEST1", parts=("KEST1", "RST1"),
-            drop=(("PSU1", "KEST1", power), ("PAW1", "KEST1", sto), ("RST1", "KEST1", reset), ("KEST1", "KSAFE1", sto)),
+            drop=(("PSU1", "KEST1", power), ("PAW1", "KEST1", sto), ("RST1", "KEST1", reset), ("KEST1", "KSAFE1", sto), ("KEST1", "MCU1", status)),
             add=(("PSU1", "KSAFE1", power), ("PAW1", "KSAFE1", sto)),
         )
+        d02_reports = ["DIAL1", "DP1", "KEST1", "KSAFE1", "KWALK1", "LED1", "TEMP1"]
         d02_rules = (
             ("PSU1 may feed only KEST1 and FAN1", (), (("PSU1", "KSAFE1", power),)),
             ("PSU1 may feed only KEST1 and FAN1", (), (("PSU1", "KWALK1", power),)),
@@ -240,11 +253,13 @@ class TestSafetyWiring(unittest.TestCase):
             ("SPR_BRK needs its own contact on each of ['KSAFE1', 'KWALK1']", (("KSAFE1", "SPR_BRK", switched),), ()),
             ("SPR_BRK needs its own contact on each of ['KSAFE1', 'KWALK1']", (("KWALK1", "SPR_BRK", switched),), ()),
             # A sensor that is cut off, drives something, or has its report replaced by a command.
-            ("['DP1', 'TEMP1'] must each be wired to MCU1 for status alone", (("TEMP1", "MCU1", status),), ()),
-            ("['DP1', 'TEMP1'] must each be wired to MCU1 for status alone", (("DP1", "MCU1", status),), ()),
-            ("['DP1', 'TEMP1'] must each be wired to MCU1 for status alone", (), (("TEMP1", "SCRP_M", status),)),
-            ("['DP1', 'TEMP1'] may carry nothing but status", (), (("DP1", "SCRP_M", command),)),
-            ("MCU1 acts on a stopped blower, so FAN1 must report its speed", (("FAN1", "MCU1", status),), ()),
+            *((f"{d02_reports} must each be wired to MCU1 for status alone", ((part, "MCU1", status),), ())
+              for part in ("TEMP1", "DP1", "DIAL1", "KEST1", "KSAFE1", "KWALK1")),
+            (f"{d02_reports} must each be wired to MCU1 for status alone", (("MCU1", "LED1", status),), ()),
+            (f"{d02_reports} must each be wired to MCU1 for status alone", (), (("TEMP1", "SCRP_M", status),)),
+            ("['DIAL1', 'DP1', 'LED1', 'TEMP1'] may carry nothing but status", (), (("DP1", "SCRP_M", command),)),
+            ("['DIAL1', 'DP1', 'LED1', 'TEMP1'] may carry nothing but status", (), (("DIAL1", "BELT_M", command),)),
+            ("LED1 shows a stopped blower, so FAN1 must report its speed", (("FAN1", "MCU1", status),), ()),
             ("KWALK1 must depend on KEST1 and WKEY1 alone", (("WKEY1", "KWALK1", sto),), ()),
             ("KWALK1 must depend on KEST1 and WKEY1 alone", (), (("OCC1", "KWALK1", sto),)),
             ("an inserted walk key must open KSAFE1", (("WKEY1", "KSAFE1", sto),), ()),
@@ -255,6 +270,10 @@ class TestSafetyWiring(unittest.TestCase):
         )
         for message, drop, add in d02_rules:
             assert_rejected("d02", message, drop=drop, add=add)
+        # Without a dial nothing sets the walking speed. Without the light nobody knows why the washes stopped.
+        assert_rejected("d02", "a walking belt needs DIAL1 to set its speed", parts=("DIAL1",), drop=(("DIAL1", "MCU1", status),))
+        assert_rejected("d02", "MCU1 holds back washes when DP1 shows a clogged filter, so LED1 must say so",
+                        parts=("LED1",), drop=(("MCU1", "LED1", status),))
         # D06 shares the rules but calls its belt CONV_M and its E-stop PULL1.
         assert_rejected("d06", "KEST1 must be opened by ['PULL1'] alone", drop=(("PULL1", "KEST1", sto),))
         assert_rejected("d06", "CONV_M needs a KWALK1 feed", drop=(("KWALK1", "CONV_M", switched),))
@@ -262,14 +281,15 @@ class TestSafetyWiring(unittest.TestCase):
         for mid in ("d01", "d02", "d03", "d04", "d06"):
             assert_rejected(mid, "MCU1 needs TEMP1 to know how hot the rinse heater is",
                             parts=("TEMP1",), drop=(("TEMP1", "MCU1", status),))
-        assert_rejected("d01", "MCU1 acts on a stopped blower, so FAN1 must report its speed", drop=(("FAN1", "MCU1", status),))
-        assert_rejected("d01", "['LED1', 'TEMP1'] must each be wired to MCU1 for status alone", drop=(("MCU1", "LED1", status),))
+        assert_rejected("d01", "LED1 shows a stopped blower, so FAN1 must report its speed", drop=(("FAN1", "MCU1", status),))
+        assert_rejected("d01", "['KEST1', 'KSAFE1', 'LED1', 'TEMP1'] must each be wired to MCU1 for status alone", drop=(("MCU1", "LED1", status),))
+        assert_rejected("d04", "['KEST1', 'KSAFE1', 'TEMP1'] must each be wired to MCU1 for status alone", drop=(("KSAFE1", "MCU1", status),))
         assert_rejected("d06", "MCU1 must drive every actuator and KCMD1", drop=(("MCU1", "MAC_P", command),))
 
         # D03 as it was before Wave 24, with a fold switch and no E-stop.
         assert_rejected(
             "d03", "a powered machine needs both", parts=("PAW1", "KEST1", "RST1"),
-            drop=(("PSU1", "KEST1", power), ("PAW1", "KEST1", sto), ("RST1", "KEST1", reset), ("KEST1", "KSAFE1", sto)),
+            drop=(("PSU1", "KEST1", power), ("PAW1", "KEST1", sto), ("RST1", "KEST1", reset), ("KEST1", "KSAFE1", sto), ("KEST1", "MCU1", status)),
             add=(("PSU1", "KSAFE1", power),),
         )
         # Its fold switch must open KSAFE1. In the KEST1 loop it would ask for a reset after every fold.
@@ -281,6 +301,8 @@ class TestSafetyWiring(unittest.TestCase):
         assert_rejected("d03", "OCC1 must open KSAFE1", drop=(("OCC1", "KSAFE1", sto),))
         assert_rejected("d03", "KCMD1 must block the start of ['KSAFE1'] alone", drop=(("KCMD1", "KSAFE1", inhibit),))
         assert_rejected("d03", "MCU1 must drive every actuator and KCMD1", drop=(("MCU1", "MIST_V", command),))
+        # Without this, lowering the deck could start a wash.
+        assert_rejected("d03", "['KEST1', 'KSAFE1', 'STOW1', 'TEMP1'] must each be wired to MCU1 for status alone", drop=(("STOW1", "MCU1", status),))
 
     def test_parts_lists_match_the_diagrams(self) -> None:
         netlists = validate_all_safety_wiring(REPO_ROOT)
@@ -406,6 +428,8 @@ class TestSafetyWiring(unittest.TestCase):
                     x, y, w, h = (float(el.attrib[k]) for k in ("x", "y", "width", "height"))
                     comp_boxes.append((x, y, x + w, y + h))
             self.assertEqual(len(comp_boxes), len(nl["components"]))
+            for a, b in itertools.combinations(comp_boxes, 2):
+                self.assertFalse(a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1], f"{mid}: boxes {a} and {b} overlap")
             # Each label is centered on its own line, or just above it between two boxes. No line runs behind a box.
             for el in root.iter():
                 if el.tag.endswith("path") and "data-net" in el.attrib:

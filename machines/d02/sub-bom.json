@@ -299,11 +299,11 @@
         "TB4"
       ],
       "item": "DIN-rail terminals, plus a 0 V bridge bar for TB4",
-      "qty_est": 58,
+      "qty_est": 68,
       "rating": {
         "terminals": {
           "TB1": 2,
-          "TB2": 25,
+          "TB2": 35,
           "TB3": 22,
           "TB4": 9
         }
@@ -320,7 +320,8 @@
         "no": 3,
         "contacts_a": {
           "13-14": 15.0
-        }
+        },
+        "status_a": 0.01
       },
       "counted_in": null
     },
@@ -349,6 +350,7 @@
           "33-34": 8.2,
           "43-44": 1.6
         },
+        "status_a": 0.01,
         "start_delay_ms": 1000
       },
       "counted_in": "safety_sto_psu_and_blower_drive"
@@ -364,7 +366,8 @@
         "contacts_a": {
           "13-14": 7.5,
           "23-24": 1.6
-        }
+        },
+        "status_a": 0.01
       },
       "counted_in": null
     },
@@ -378,6 +381,15 @@
         "no": 2,
         "nc": 2
       },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "DIAL1"
+      ],
+      "item": "Walk speed dial, a 10 k\u03a9 linear potentiometer with a 1.2 k\u03a9 resistor at each end",
+      "qty_est": 1,
+      "rating": {},
       "counted_in": null
     },
     {
@@ -427,7 +439,7 @@
       "ids": [
         "MCU1"
       ],
-      "item": "Controller board with an isolated 24 V to 5 V converter, and optocouplers for each load command and the blower speed signal",
+      "item": "Controller board with an isolated 24 V to 5 V converter, and an optocoupler for every signal to or from the 24 V side",
       "qty_est": 1,
       "rating": {
         "max_a": 0.25
@@ -449,7 +461,7 @@
       "ids": [
         "BELT_M"
       ],
-      "item": "Soft-start, torque-limited brushless belt gearmotor with a PWM enable input and an output that releases the brake while it runs",
+      "item": "Soft-start, torque-limited brushless belt gearmotor with an enable input, a PWM speed input and an output that releases the brake while it runs",
       "qty_est": 1,
       "rating": {
         "max_a": 6.0,
@@ -470,6 +482,18 @@
         "grip_ms": 31
       },
       "counted_in": "soft_start_belt_rollers_and_drive"
+    },
+    {
+      "ids": [
+        "LED1"
+      ],
+      "item": "LED panel light for a fault in the airflow",
+      "qty_est": 1,
+      "rating": {
+        "max_a": 0.02,
+        "at": "5 V DC"
+      },
+      "counted_in": null
     },
     {
       "ids": [

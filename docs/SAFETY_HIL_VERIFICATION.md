@@ -51,6 +51,19 @@ The [timing sweep](../src/dog_machines/hil_sweep.py) runs `3,066` cases each on 
 
 In the first six groups the interlock on D03 is its fold switch, as it was before the E-stop was added.
 
+## What starts a wash
+
+On D01–D04, only a visit that ends by itself starts a wash. A reset, a power cut, a lowered deck or a repaired blower starts nothing. [The wash rules](../src/dog_machines/wash_controller.py) are a reference for the software on `MCU1`, and section 6 of each build manual puts them in words.
+
+| Machine | The wash, once the deck has been clear for `10 s` |
+|---|---|
+| D01 | `GATE_M` for `5 s`, then `WASH_V` for `20 s` |
+| D02 | `BELT_M` and `SCRP_M` for `12 s`, then `BELT_M` and `WASH_V` for `22 s` |
+| D03 | `GATE_M` for `5 s`, then `MIST_V` for `20 s` |
+| D04 | `GATE_M` for `5 s`, then `WASH_V` for `20 s` |
+
+[The wash sweep](../src/dog_machines/wash_sweep.py) tries the rules on the relay model above. From power-up, it follows every order of dogs, resets, E-stops, walk key and dial moves, deck folds, power cuts, controller restarts and blower faults, and lets any one status wire break for good. It works out what should run from the events alone. Its ticks are coarse, so it settles the order of things. The unit tests check the times on the 1 ms models.
+
 ## How far the D02 belt runs on
 
 The relay takes `14 ms` to open, then SPR_BRK takes `31 ms` to grip. The model keeps the belt at full speed until then, and the sweep fails any case where the belt is not slowing after that. The [engineering pack](D02_BENCH_PROTOTYPE.md) allows the relay its full `25 ms`, so its distances are longer.
@@ -59,8 +72,9 @@ The relay takes `14 ms` to open, then SPR_BRK takes `31 ms` to grip. The model k
 
 ## Gaps in the model
 
-- **Control software.** A relay can refuse a command that is already on. It cannot tell whether a new one came from a person. After a reset, a lowered deck or a returned walk key, the `MCU1` software has to wait for someone to ask. That software has not been written. The simulator's [cycle controller](../godot/scripts/cycle_controller.gd) shows the intended behavior.
-- **Controller inputs.** No wire tells `MCU1` whether the deck is clear, a safety relay is closed or the walk key is in. It needs that to know when to start a wash, and to keep its commands off while a relay waits to close.
+- **Control software.** The wash rules have never run on a controller, and their times are guesses. Nothing warns a person before a wash starts.
+- **Shorted status wires.** A wire jammed on at `+24 V` can still fool `MCU1`. With the one from `KEST1`, a reset can start a wash. With the one from `STOW1`, lowering the deck can. The one from `KSAFE1` can cut the wait after a visit short. Each press of the E-stop checks the wires from `KSAFE1` and `KWALK1`. Only a power cut checks the one from `KEST1`, and nothing checks the one from `STOW1`.
+- **D06.** Nothing says what starts its wash or sets its conveyor's speed, and no wire tells its `MCU1` what the relays are doing.
 - **Command sensing.** KCMD1 is an ordinary relay. If its contact welds shut, a stuck command is no longer blocked, and KSAFE1 can start that load once the hold ends. No scenario covers this.
 - **Relay choice.** A stock safety relay may switch on sooner than the hold allows. The [Pilz PNOZ s4](https://www.pilz.com/download/open/PNOZ_s4_Operat_Man_21396-EN-16.pdf) switches on within `300 ms` in automatic start mode, so it would need an added delay.
 - **Walk key.** Nothing checks that the key is clipped to the dog. A key left in its slot keeps the belt enabled.
@@ -103,4 +117,5 @@ The relay takes `14 ms` to open, then SPR_BRK takes `31 ms` to grip. The model k
 PYTHONPATH=src python3 -m dog_machines.safety_hil --check
 PYTHONPATH=src python3 -m dog_machines.hil_sweep --sweep
 PYTHONPATH=src python3 -m dog_machines.hil_sweep --machine d03 --replay 2622
+PYTHONPATH=src python3 -m dog_machines.wash_sweep
 ```

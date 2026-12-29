@@ -10,7 +10,7 @@ Generated from [`machines/d02/bench-prototype-pack.json`](../machines/d02/bench-
 
 - **Track Role:** Track 1 Automated Home Flagship (Tier B)
 - **Reconciled Mass & Envelope:** **`95.2 kg`** (`0.00 kg` overhead moving mass), deployed footprint `1380 × 720 × 920 mm`
-- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d02/sub-bom.json) (`82` CAD parts), [`dxf-pack.json`](../machines/d02/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d02/safety-wiring.json) (`10` FMEAs, `6` CTPs), [`d02_cut_and_fastener_schedule.csv`](../fabrication/d02/d02_cut_and_fastener_schedule.csv)
+- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d02/sub-bom.json) (`82` CAD parts), [`dxf-pack.json`](../machines/d02/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d02/safety-wiring.json) (`12` FMEAs, `6` CTPs), [`d02_cut_and_fastener_schedule.csv`](../fabrication/d02/d02_cut_and_fastener_schedule.csv)
 
 ## 2. Critical 1D Tolerance Stack-Up Analysis (Worst-Case & 3-Sigma RSS)
 
@@ -100,6 +100,8 @@ flowchart LR
     KCMD1["KCMD1: Command-Off Interface Relay"]
     TEMP1["TEMP1: Heater Thermistor"]
     DP1["DP1: Filter Pressure Switch"]
+    DIAL1["DIAL1: Walk Speed Dial"]
+    LED1["LED1: Fault Light"]
     PSU1 -->|"Isolated DC Bus"| KEST1
     OCC1 -->|"Dual-NC Occupied Cut"| KSAFE1
     PAW1 -->|"Series Hardware Trip"| KEST1
@@ -124,6 +126,11 @@ flowchart LR
     TEMP1 -->|"Heater Temperature"| MCU1
     FAN1 -->|"Fan Speed"| MCU1
     DP1 -->|"Filter Clogged"| MCU1
+    DIAL1 -->|"Walk Speed"| MCU1
+    MCU1 -->|"Fault Light On"| LED1
+    KEST1 -->|"E-Stop Is Reset"| MCU1
+    KSAFE1 -->|"Loads Have Power"| MCU1
+    KWALK1 -->|"Belt Has Power"| MCU1
     KSAFE1 -->|"STO-Gated Power"| BELT_M
     KSAFE1 -->|"STO-Gated Power"| SCRP_M
     TFUSE1 -->|"STO-Gated Power"| WASH_V

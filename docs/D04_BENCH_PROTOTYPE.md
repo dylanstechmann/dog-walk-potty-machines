@@ -10,7 +10,7 @@ Generated from [`machines/d04/bench-prototype-pack.json`](../machines/d04/bench-
 
 - **Track Role:** Track 1 Acoustic & HEPA Enclosed Carbon-Pod Booth (Tier B Conditional Home, 48 kg cap)
 - **Reconciled Mass & Envelope:** **`116.3 kg`** (`1.15 kg` overhead moving mass), deployed footprint `1560 × 750 × 1280 mm`
-- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d04/sub-bom.json) (`62` CAD parts), [`dxf-pack.json`](../machines/d04/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d04/safety-wiring.json) (`7` FMEAs, `6` CTPs), [`d04_cut_and_fastener_schedule.csv`](../fabrication/d04/d04_cut_and_fastener_schedule.csv)
+- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d04/sub-bom.json) (`62` CAD parts), [`dxf-pack.json`](../machines/d04/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d04/safety-wiring.json) (`8` FMEAs, `6` CTPs), [`d04_cut_and_fastener_schedule.csv`](../fabrication/d04/d04_cut_and_fastener_schedule.csv)
 
 ## 2. Critical 1D Tolerance Stack-Up Analysis (Worst-Case & 3-Sigma RSS)
 
@@ -113,6 +113,8 @@ flowchart LR
     RST1 -->|"Manual Reset"| KEST1
     KEST1 -->|"Feed After E-Stop"| KSAFE1
     TEMP1 -->|"Heater Temperature"| MCU1
+    KEST1 -->|"E-Stop Is Reset"| MCU1
+    KSAFE1 -->|"Loads Have Power"| MCU1
     KSAFE1 -->|"STO-Gated Power"| GATE_M
     TFUSE1 -->|"STO-Gated Power"| WASH_V
 ```

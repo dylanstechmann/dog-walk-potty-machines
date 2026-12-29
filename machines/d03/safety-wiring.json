@@ -107,7 +107,7 @@
       "label": "Deck Fold-Stow NC Switch",
       "domain": "DOM-STO",
       "safety_role": "hardware_cutoff",
-      "spec": "Positive-opening NC switch cuts rotary gate & rinse whenever deck lifts from floor latch",
+      "spec": "Positive-opening NC switch cuts rotary gate & rinse whenever deck lifts from floor latch. Its third contact tells MCU1 that the deck is down",
       "hardware_status": "unmeasured"
     },
     {
@@ -163,7 +163,7 @@
       "label": "Command-Off Interface Relay",
       "domain": "DOM-LOGIC",
       "safety_role": "logic_non_safety",
-      "spec": "Isolated coil on every MCU1 command output, with an NC contact in each start loop. While a command is on, KSAFE1 cannot close. It cannot close a relay or hold one closed",
+      "spec": "Isolated coil on every MCU1 command output, with an NC contact in each start loop. While a command is on, KSAFE1 cannot close. It cannot close a relay or hold one closed. Commands are steady, since it could miss a pulsed one",
       "hardware_status": "unmeasured"
     },
     {
@@ -275,6 +275,27 @@
       "label": "Heater Temperature"
     },
     {
+      "net_id": "NET-D03-KEST",
+      "from_id": "KEST1",
+      "to_id": "MCU1",
+      "signal_type": "status_signal",
+      "label": "E-Stop Is Reset"
+    },
+    {
+      "net_id": "NET-D03-KSAFE",
+      "from_id": "KSAFE1",
+      "to_id": "MCU1",
+      "signal_type": "status_signal",
+      "label": "Loads Have Power"
+    },
+    {
+      "net_id": "NET-D03-DECK",
+      "from_id": "STOW1",
+      "to_id": "MCU1",
+      "signal_type": "status_signal",
+      "label": "Deck Is Down"
+    },
+    {
       "net_id": "NET-D03-ACT1",
       "from_id": "KSAFE1",
       "to_id": "GATE_M",
@@ -373,6 +394,19 @@
       ],
       "hardware_mitigation": "KEST1 stays open until RST1 is pressed and let go. KCMD1 then keeps KSAFE1 open until every command is off.",
       "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D03-08",
+      "scenario": "A reset, a power cut, a lowered deck or a broken status wire looks like a dog leaving, so a wash starts",
+      "affected_components": [
+        "MCU1",
+        "KEST1",
+        "KSAFE1",
+        "STOW1"
+      ],
+      "hardware_mitigation": "Software only. MCU1 starts a wash only after KSAFE1 has been open for 5 s with KEST1 closed and STOW1 showing the deck down. A reset opens KSAFE1 for about 1 s, and a broken wire reads as an open relay, which starts nothing. A dog on the deck still opens KSAFE1.",
+      "residual_risk": "medium_software_only",
       "hardware_status": "unmeasured"
     }
   ],

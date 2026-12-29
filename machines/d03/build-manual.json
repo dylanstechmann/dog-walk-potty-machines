@@ -41,9 +41,9 @@
       "d03_fold_latch_detent_housing"
     ],
     "cad_part_count": 60,
-    "safety_net_count": 16
+    "safety_net_count": 19
   },
-  "electrical_wire_count": 40,
+  "electrical_wire_count": 45,
   "terminal_blocks": [
     {
       "block_id": "TB1",
@@ -133,7 +133,7 @@
         },
         {
           "terminal": "TB2:9",
-          "signal": "Isolated Optocoupled MCU1 -> GATE_M EN_PWM Signal Pair (non-safety)",
+          "signal": "Isolated Optocoupled MCU1 -> GATE_M EN Signal Pair (non-safety)",
           "connected_wires": [
             "W-D03-22"
           ]
@@ -175,23 +175,58 @@
         },
         {
           "terminal": "TB2:15",
-          "signal": "Isolated Optocoupled MCU1 -> MIST_V EN Signal Pair (non-safety)",
+          "signal": "+24 V for the Deck Signal (via F4 0.5 A)",
           "connected_wires": [
             "W-D03-38"
           ]
         },
         {
           "terminal": "TB2:16",
-          "signal": "Rinse Heater Temperature",
+          "signal": "Isolated Optocoupled MCU1 -> MIST_V EN Signal Pair (non-safety)",
           "connected_wires": [
             "W-D03-39"
           ]
         },
         {
           "terminal": "TB2:17",
-          "signal": "Rinse Heater Temperature 0 V",
+          "signal": "Rinse Heater Temperature",
           "connected_wires": [
             "W-D03-40"
+          ]
+        },
+        {
+          "terminal": "TB2:18",
+          "signal": "Rinse Heater Temperature 0 V",
+          "connected_wires": [
+            "W-D03-41"
+          ]
+        },
+        {
+          "terminal": "TB2:19",
+          "signal": "KEST1 Status",
+          "connected_wires": [
+            "W-D03-42"
+          ]
+        },
+        {
+          "terminal": "TB2:20",
+          "signal": "KSAFE1 Status",
+          "connected_wires": [
+            "W-D03-43"
+          ]
+        },
+        {
+          "terminal": "TB2:21",
+          "signal": "Deck Is Down",
+          "connected_wires": [
+            "W-D03-44"
+          ]
+        },
+        {
+          "terminal": "TB2:22",
+          "signal": "0 V Return of the Status Optocouplers",
+          "connected_wires": [
+            "W-D03-45"
           ]
         }
       ]
@@ -727,7 +762,7 @@
       "from_terminal": "OPTO_TX",
       "via_terminal_block": "TB2:9",
       "to_component": "GATE_M",
-      "to_terminal": "EN_PWM",
+      "to_terminal": "EN",
       "awg": 22,
       "ampacity_a": 5.0,
       "circuit_max_current_a": 0.05,
@@ -994,10 +1029,27 @@
     },
     {
       "wire_id": "W-D03-38",
+      "net_id": "NET-D03-DECK",
+      "from_component": "PSU1",
+      "from_terminal": "+24V",
+      "via_terminal_block": "TB2:15",
+      "to_component": "STOW1",
+      "to_terminal": "AUX_NC_IN",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.01,
+      "fuse_id": "F4",
+      "fuse_rating_a": 0.5,
+      "insulation_color": "Gray/Red (Deck Signal +24 V)",
+      "termination": "Bootlace ferrule + hinge flex loop",
+      "routing_note": "Feeds the third STOW1 contact alone"
+    },
+    {
+      "wire_id": "W-D03-39",
       "net_id": "NET-D03-CMD2",
       "from_component": "MCU1",
       "from_terminal": "OPTO_TX2",
-      "via_terminal_block": "TB2:15",
+      "via_terminal_block": "TB2:16",
       "to_component": "MIST_V",
       "to_terminal": "EN",
       "awg": 22,
@@ -1010,11 +1062,11 @@
       "routing_note": "Optocoupled non-safety enable to MIST_V. KCMD1 senses this command too"
     },
     {
-      "wire_id": "W-D03-39",
+      "wire_id": "W-D03-40",
       "net_id": "NET-D03-TEMP",
       "from_component": "TEMP1",
       "from_terminal": "SIG",
-      "via_terminal_block": "TB2:16",
+      "via_terminal_block": "TB2:17",
       "to_component": "MCU1",
       "to_terminal": "TEMP_IN",
       "awg": 22,
@@ -1027,11 +1079,11 @@
       "routing_note": "MCU1 must switch the heater off if this reads open or shorted"
     },
     {
-      "wire_id": "W-D03-40",
+      "wire_id": "W-D03-41",
       "net_id": "NET-D03-TEMP",
       "from_component": "TEMP1",
       "from_terminal": "0V",
-      "via_terminal_block": "TB2:17",
+      "via_terminal_block": "TB2:18",
       "to_component": "MCU1",
       "to_terminal": "TEMP_0V",
       "awg": 22,
@@ -1042,6 +1094,74 @@
       "insulation_color": "White/Blue (Heater Temperature 0 V)",
       "termination": "Shielded twisted pair + ferrule",
       "routing_note": "TEMP1 and TFUSE1 share no wire, so either still works if the other fails"
+    },
+    {
+      "wire_id": "W-D03-42",
+      "net_id": "NET-D03-KEST",
+      "from_component": "KEST1",
+      "from_terminal": "Y32",
+      "via_terminal_block": "TB2:19",
+      "to_component": "MCU1",
+      "to_terminal": "KEST_IN",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.01,
+      "fuse_id": "F5",
+      "fuse_rating_a": 1.0,
+      "insulation_color": "Gray/Yellow (KEST1 Status)",
+      "termination": "Shielded twisted pair + ferrule",
+      "routing_note": "On while KEST1 is closed. This output is not a safety contact, and a broken wire reads as an open relay"
+    },
+    {
+      "wire_id": "W-D03-43",
+      "net_id": "NET-D03-KSAFE",
+      "from_component": "KSAFE1",
+      "from_terminal": "Y32",
+      "via_terminal_block": "TB2:20",
+      "to_component": "MCU1",
+      "to_terminal": "KSAFE_IN",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.01,
+      "fuse_id": "F5",
+      "fuse_rating_a": 1.0,
+      "insulation_color": "Gray/Pink (KSAFE1 Status)",
+      "termination": "Shielded twisted pair + ferrule",
+      "routing_note": "On while KSAFE1 is closed. This output is not a safety contact, and a broken wire reads as an open relay"
+    },
+    {
+      "wire_id": "W-D03-44",
+      "net_id": "NET-D03-DECK",
+      "from_component": "STOW1",
+      "from_terminal": "AUX_NC_OUT",
+      "via_terminal_block": "TB2:21",
+      "to_component": "MCU1",
+      "to_terminal": "STOW_IN",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.01,
+      "fuse_id": "F4",
+      "fuse_rating_a": 0.5,
+      "insulation_color": "Gray/Orange (Deck Signal)",
+      "termination": "Bootlace ferrule + hinge flex loop",
+      "routing_note": "The contact opens as the deck lifts, so a broken wire reads as a lifted deck"
+    },
+    {
+      "wire_id": "W-D03-45",
+      "net_id": "NET-D03-KEST",
+      "from_component": "MCU1",
+      "from_terminal": "STAT_0V",
+      "via_terminal_block": "TB2:22",
+      "to_component": "PSU1",
+      "to_terminal": "0V",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.03,
+      "fuse_id": "F5",
+      "fuse_rating_a": 1.0,
+      "insulation_color": "Gray/Black (Status 0 V)",
+      "termination": "Shielded twisted pair + ferrule",
+      "routing_note": "Joins the 24 V side only. The MCU1 5 V side stays isolated from it"
     }
   ],
   "mechanical_linkages": [
@@ -1119,9 +1239,9 @@
     {
       "gate_id": "PPG-D03-03",
       "title": "Dual-Channel OCC1, PAW1 and STOW1 Open-on-Trip Check",
-      "instrument": "Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, for PAW1 at TB3:9-10 and TB3:11-12, and for STOW1 at TB3:15 to 3 and TB3:16 to 6",
+      "instrument": "Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, for PAW1 at TB3:9-10 and TB3:11-12, and for STOW1 at TB3:15 to 3, TB3:16 to 6 and TB2:15 to 21",
       "check_procedure": "Confirm < 1.0 Ohm at each pair with the deck unloaded and floor-latched. Then place 5.0 kg ballast on the deck (OCC1), trigger the apron and the E-stop (PAW1), and lift the deck 10 mm (STOW1), one at a time.",
-      "pass_criterion": "Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm); zero wire continuity to MCU1."
+      "pass_criterion": "Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm). STOW1 also opens its third contact, which tells MCU1 the deck is down."
     },
     {
       "gate_id": "PPG-D03-04",
@@ -1143,6 +1263,13 @@
       "instrument": "Multimeter continuity at TB2 and TB3",
       "check_procedure": "Press RST1 and let it go while reading TB3:13-14. Read the KCMD1 contacts at TB3:7-8, then its coil at TB2:10-11 against TB3.",
       "pass_criterion": "RST1 conducts only while pressed. The KCMD1 contacts are closed (< 1.0 Ohm) and isolated from the coil (> 1 MOhm)."
+    },
+    {
+      "gate_id": "PPG-D03-07",
+      "title": "MCU1 Can Read the Relays but Not Switch Them",
+      "instrument": "Multimeter continuity at TB2, TB3 and the relay terminals",
+      "check_procedure": "Read each MCU1 signal terminal (TB2:9-11, 16-21) against all of TB3, then against the contacts of KEST1 and KSAFE1. Leave out TB2:7-8, 22, which belong to the 24 V supply.",
+      "pass_criterion": "No direct connection (> 1 kOhm) anywhere. The Y32 outputs reach MCU1 at TB2:19-20 and go nowhere else."
     }
   ],
   "assembly_stages": [
@@ -1381,7 +1508,7 @@
     {
       "stage_num": 6,
       "stage_id": "STG-D03-06",
-      "title": "Upper Cabinet IP54 DIN Rail (TB1-TB4), 192 W SELV PSU & 40-Wire Harness",
+      "title": "Upper Cabinet IP54 DIN Rail (TB1-TB4), 192 W SELV PSU & 45-Wire Harness",
       "dxf_plates": [],
       "printable_parts": [],
       "fastener_joints": [],
@@ -1389,20 +1516,20 @@
       "instructions": [
         "Mount IP54 electrical sub-bay in upper wall cabinet above the mist-rinse splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), 192 W IEC Class II PSU, KEST1, KSAFE1 and KCMD1.",
         "Mount the PAW1 E-stop button on the outside of a cabinet side panel, clear of the folded deck, and RST1 where the whole deck is in view.",
-        "Terminate all 40 UL 1015/2464 wires (W-D03-01..W-D03-40) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7-11 and 15-17) and TFUSE1 isolated across TB4:3/4.",
-        "Route the four STOW1 hinge wires (W-D03-11, 14, 36 and 37) with generous bend radius (> 8x cable OD) clear of the \u00d812 mm pivot shaft pinch zone."
+        "Terminate all 45 UL 1015/2464 wires (W-D03-01..W-D03-45) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7-11 and 16-22) and TFUSE1 isolated across TB4:3/4.",
+        "Route the six STOW1 hinge wires (W-D03-11, 14, 36, 37, 38 and 44) with generous bend radius (> 8x cable OD) clear of the \u00d812 mm pivot shaft pinch zone."
       ]
     },
     {
       "stage_num": 7,
       "stage_id": "STG-D03-07",
-      "title": "Pre-Power Multimeter Gates (PPG-D03-01..06) & Unmanned CTP-01..CTP-06",
+      "title": "Pre-Power Multimeter Gates (PPG-D03-01..07) & Unmanned CTP-01..CTP-06",
       "dxf_plates": [],
       "printable_parts": [],
       "fastener_joints": [],
       "tolerance_checks": [],
       "instructions": [
-        "With AC cord unplugged, pass all 6 Pre-Power Safety Gates (PPG-D03-01 through PPG-D03-06) including 16 in wall-stud anchor verification.",
+        "With AC cord unplugged, pass all 7 Pre-Power Safety Gates (PPG-D03-01 through PPG-D03-07) including 16 in wall-stud anchor verification.",
         "Energize via GFCI outlet only after qualified owner review; verify 24.0 V on TB2:1 and 0.0 V on TB4 until RST1 is pressed and let go, then 0.0 V on TB4 whenever 5.0 kg ballast sits on deck, PAW1/E-stop trips OR the deck unlatches.",
         "Execute unmanned CTP-01 through CTP-06 using docs/D03_SHOP_CHECKLIST.md (strictly <= 26 kg small/medium envelope, 39.0 kg proof load, zero live dogs)."
       ]

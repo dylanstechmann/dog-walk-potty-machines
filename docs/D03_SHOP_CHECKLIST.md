@@ -5,7 +5,7 @@
 ## Pre-Run Sign-Off Header
 
 - [ ] **Zero live dogs present** in test area (`zero_live_dogs_confirmed: true`)
-- [ ] All Pre-Power Multimeter Safety Gates passed (`PPG-D03-01`..`PPG-D03-06`)
+- [ ] All Pre-Power Multimeter Safety Gates passed (`PPG-D03-01`..`PPG-D03-07`)
 - **Operator ID:** `____________________` · **Date (UTC):** `____-__-__` · **Build Serial:** `____________`
 - **Calibrated Instruments Used:** `____________________________________________________________`
 

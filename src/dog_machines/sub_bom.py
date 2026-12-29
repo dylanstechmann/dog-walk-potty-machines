@@ -51,11 +51,12 @@ SHARED_ITEMS: dict[str, str] = {
     "KWALK1": "Dual-channel force-guided belt relay with a start loop",
     "WKEY1": "Walk key on a cord, and the socket it plugs into",
     "TFUSE1": "Bimetallic thermal cutoff that stays open after a trip",
-    "MCU1": "Controller board with an isolated 24 V to 5 V converter, and optocouplers for each load command and the blower speed signal",
+    "MCU1": "Controller board with an isolated 24 V to 5 V converter, and an optocoupler for every signal to or from the 24 V side",
     "KCMD1": "Relay that senses any command and blocks a restart (not safety-rated)",
     "TEMP1": "10 kΩ NTC thermistor on the rinse heater, accurate to 0.5 °C at 36 °C",
     "DP1": "Adjustable pressure switch across the carbon filter, with a contact that opens as the filter clogs",
-    "LED1": "LED panel light that shows a stopped blower",
+    "DIAL1": "Walk speed dial, a 10 kΩ linear potentiometer with a 1.2 kΩ resistor at each end",
+    "LED1": "LED panel light for a fault in the airflow",
 }
 
 
@@ -109,10 +110,10 @@ def _electrical_parts(
         _part(" ".join(fuses), "DIN-rail fuse holders with fuses. F1 is on 120 V AC, the rest on 24 V DC",
               len(fuses), fuse_a=fuses),
         _part(" ".join(blocks), "DIN-rail terminals, plus a 0 V bridge bar for TB4", sum(terminals), terminals=blocks),
-        _part("KEST1", no=3, contacts_a={"13-14": estop_a}),
+        _part("KEST1", no=3, contacts_a={"13-14": estop_a}, status_a=0.01),
         _part("RST1", no=1),
         _part("KSAFE1", "Dual-channel force-guided safety relay with a start loop and a start delay", counted_in=power_unit,
-              no=len(contacts_a), contacts_a=dict(zip(("13-14", "23-24", "33-34", "43-44"), contacts_a)), start_delay_ms=1000),
+              no=len(contacts_a), contacts_a=dict(zip(("13-14", "23-24", "33-34", "43-44"), contacts_a)), status_a=0.01, start_delay_ms=1000),
         *switches,
         _part("TFUSE1", counted_in=cutoff_in, min_a=safety_a[-1], trip_c=40),
         _part("TEMP1"),
@@ -135,6 +136,8 @@ def describe_rating(rating: dict[str, Any]) -> str:
     text = [f"{kinds} contact{'s' if count > 1 else ''}"] if kinds else []
     if "contacts_a" in rating:
         text.append("at least " + ", ".join(f"{amps:g} A on {name}" for name, amps in rating["contacts_a"].items()) + at)
+    if "status_a" in rating:
+        text.append(f"status output for {rating['status_a']:g} A, on while the contacts are closed")
     if "min_a" in rating:
         text.append(f"at least {rating['min_a']:g} A{at}")
     if "max_a" in rating:
@@ -190,14 +193,14 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         ],
         "electrical_parts": _electrical_parts(
             power_unit="brushless_45cfm_blower_motor_and_psu",
-            psu_a=10.0, fuse_a=[5.0, 12.0, 3.0, 0.5, 1.0, 5.0, 10.0], terminals=[2, 21, 14, 5],
+            psu_a=10.0, fuse_a=[5.0, 12.0, 3.0, 0.5, 1.0, 5.0, 10.0], terminals=[2, 24, 14, 5],
             estop_a=10.0, safety_a=[2.3, 8.3],
             switches=[
                 _part("OCC1", "Dual-NC deck occupancy switches, one per corner", 4, nc=2),
                 _part("PAW1", "Set: one latching E-stop button and one covered apron reed switch, each dual-NC", nc=2),
             ],
             loads=[
-                _part("GATE_M", "Rotary drum gearmotor with a PWM enable input", counted_in="rotary_gate_24v_gearmotor_and_brake", max_a=1.8),
+                _part("GATE_M", "Rotary drum gearmotor with an enable input", counted_in="rotary_gate_24v_gearmotor_and_brake", max_a=1.8),
                 _part("WASH_V", "Normally closed rinse valve and its heater, switched by an enable input", max_a=6.6),
                 _part("FAN1", "45 CFM brushless blower with an open-collector speed output", counted_in="brushless_45cfm_blower_motor_and_psu", max_a=1.0),
                 _part("LED1", max_a=0.02, at="5 V DC"),
@@ -245,19 +248,21 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         ],
         "electrical_parts": _electrical_parts(
             power_unit="safety_sto_psu_and_blower_drive",
-            psu_a=12.0, fuse_a=[5.0, 15.0, 3.0, 0.5, 1.0, 10.0, 5.0, 10.0, 1.0, 2.0], terminals=[2, 25, 22, 9],
+            psu_a=12.0, fuse_a=[5.0, 15.0, 3.0, 0.5, 1.0, 10.0, 5.0, 10.0, 1.0, 2.0], terminals=[2, 35, 22, 9],
             estop_a=15.0, safety_a=[7.5, 3.2, 8.2], brake_a=1.6, start_loops=2, cutoff_in="underdeck_warm_rinse_airknife_bar",
             switches=[
-                _part("KWALK1", no=2, contacts_a={"13-14": 7.5, "23-24": 1.6}),
+                _part("KWALK1", no=2, contacts_a={"13-14": 7.5, "23-24": 1.6}, status_a=0.01),
                 _part("WKEY1", no=2, nc=2),
+                _part("DIAL1"),
                 _part("OCC1", "Dual-NC deck occupancy switches, one per corner", 4, nc=2),
                 _part("PAW1", "Set: one latching E-stop button and two apron switches, front and rear, each dual-NC", nc=2),
             ],
             loads=[
-                _part("BELT_M", "Soft-start, torque-limited brushless belt gearmotor with a PWM enable input and an output that releases the brake while it runs",
+                _part("BELT_M", "Soft-start, torque-limited brushless belt gearmotor with an enable input, a PWM speed input and an output that releases the brake while it runs",
                       counted_in="soft_start_belt_rollers_and_drive", max_a=6.0, contacts_a={"BRK_OUT": 1.6}),
                 _part("SPR_BRK", "Spring-applied 8 N·m belt brake that needs power to release, with a varistor across its coil",
                       counted_in="soft_start_belt_rollers_and_drive", max_a=1.25, grip_ms=31),
+                _part("LED1", max_a=0.02, at="5 V DC"),
                 _part("SCRP_M", "Scraper gearmotor with an enable input", max_a=2.5),
                 _part("WASH_V", "Normally closed rinse valve and its heater, switched by an enable input", max_a=6.5),
                 _part("FAN1", "55 CFM brushless blower with an open-collector speed output", counted_in="safety_sto_psu_and_blower_drive", max_a=1.2),
@@ -314,15 +319,15 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         ],
         "electrical_parts": _electrical_parts(
             power_unit="wall_cabinet_psu_sto_and_blower",
-            psu_a=8.0, fuse_a=[5.0, 10.0, 3.0, 0.5, 1.0, 5.0, 8.0], terminals=[2, 17, 16, 5],
+            psu_a=8.0, fuse_a=[5.0, 10.0, 3.0, 0.5, 1.0, 5.0, 8.0], terminals=[2, 22, 16, 5],
             estop_a=10.0, safety_a=[1.9, 6.3],
             switches=[
                 _part("OCC1", "Dual-NC deck occupancy switches, one per corner", 4, nc=2),
                 _part("PAW1", "Set: one latching E-stop button and one covered apron reed switch, each dual-NC", nc=2),
-                _part("STOW1", "Positive-opening fold switch at the deck hinge", nc=2),
+                _part("STOW1", "Positive-opening fold switch at the deck hinge", nc=3),
             ],
             loads=[
-                _part("GATE_M", "Rotary drum gearmotor with a PWM enable input", max_a=1.5),
+                _part("GATE_M", "Rotary drum gearmotor with an enable input", max_a=1.5),
                 _part("MIST_V", "Normally closed mist valve and its heater, switched by an enable input", max_a=5.0),
                 _part("FAN1", "40 CFM brushless blower", counted_in="wall_cabinet_psu_sto_and_blower", max_a=0.9),
             ],
@@ -371,14 +376,14 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         ],
         "electrical_parts": _electrical_parts(
             power_unit="high_flow_80cfm_drive_and_sto_psu",
-            psu_a=12.0, fuse_a=[6.0, 15.0, 4.0, 0.5, 1.0, 5.0, 10.0], terminals=[2, 17, 14, 5],
+            psu_a=12.0, fuse_a=[6.0, 15.0, 4.0, 0.5, 1.0, 5.0, 10.0], terminals=[2, 20, 14, 5],
             estop_a=12.5, safety_a=[2.3, 9.4],
             switches=[
                 _part("OCC1", "Set: four dual-NC deck occupancy switches, one per corner, and one portal light beam with two safety outputs", nc=2),
                 _part("PORT1", "Latching E-stop button beside the open portal", nc=2),
             ],
             loads=[
-                _part("GATE_M", "Rotary drum gearmotor with a PWM enable input", max_a=1.8),
+                _part("GATE_M", "Rotary drum gearmotor with an enable input", max_a=1.8),
                 _part("WASH_V", "Normally closed wash valves and the rinse and breeze heater, switched by an enable input", max_a=7.5),
                 _part("FAN1", "80 CFM brushless blower", counted_in="high_flow_80cfm_drive_and_sto_psu", max_a=2.0),
             ],

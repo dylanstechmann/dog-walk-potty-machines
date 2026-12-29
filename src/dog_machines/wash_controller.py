@@ -1,0 +1,107 @@
+"""A reference for the software on MCU1 (D01-D04): what starts a wash, and what starts D02's belt.
+
+One thing starts a wash: a visit that ends by itself. A reset, a power cut, a lowered deck or a repaired blower
+wipes the visit, so nothing a person does to the machine can set it off. One thing starts D02's belt for a walk:
+DIAL1 leaving zero with the walk key already in.
+
+MCU1 reads only what the harness wires to it. Every signal reads False or 0 when its wire breaks, and that always
+holds a load back. A wire that jams on can still fool it. The relays cut the loads by themselves, whatever this code
+does. It has never run on hardware.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import NamedTuple
+
+VISIT_MS = 5_000
+CLEAR_MS = 10_000
+# A resistor at each end of DIAL1 keeps a sound dial inside the first range. A broken or shorted wire reads outside it.
+# Below the second range the dial is at zero, and above it at full speed. Both allow for a 20% dial and 5% resistors.
+DIAL_SOUND_V, DIAL_TURN_V = (0.25, 4.7), (0.7, 4.3)
+NOTHING: frozenset[str] = frozenset()
+
+
+class Seen(NamedTuple):
+    """What MCU1 reads. A machine without one of the last five leaves it at its default."""
+
+    kest1: bool  # KEST1:Y32. The E-stop has been reset
+    ksafe1: bool  # KSAFE1:Y32. The deck is clear, and every load has power
+    kwalk1: bool = False  # KWALK1:Y32. The walk key is in, and the belt has power
+    dial: float = 0.0  # DIAL1, from 0 to 1
+    deck_down: bool = True  # STOW1's third contact
+    fan_turns: bool = True  # FAN1:TACH
+    filter_clear: bool = True  # DP1
+
+
+def read_dial(volts: float) -> float:
+    """DIAL1 from 0 to 1, or 0 if a wire is broken or shorted."""
+    (low, high), (zero, full) = DIAL_SOUND_V, DIAL_TURN_V
+    return min(max((volts - zero) / (full - zero), 0.0), 1.0) if low < volts < high else 0.0
+
+
+@dataclass(frozen=True)
+class Rules:
+    """The wash, step by step, and the times around it. All of them are assumptions until a bench test sets them."""
+
+    steps: tuple[tuple[int, frozenset[str]], ...]  # How long each step lasts, and the loads it runs
+    visit_ms: int = VISIT_MS  # KSAFE1 has to be open this long to count as a visit. A reset leaves it open for about 1 s
+    clear_ms: int = CLEAR_MS  # Then the deck has to stay clear this long
+
+
+def in_words(rules: Rules) -> str:
+    """The wash as the documents give it."""
+    return ", then ".join(f"{' and '.join(f'`{load}`' for load in sorted(loads))} for `{ms / 1000:g} s`" for ms, loads in rules.steps)
+
+
+class State(NamedTuple):
+    """What MCU1 remembers. A restart wipes it."""
+
+    armed: bool = False  # Every relay has read open since power-up, as each must, so none of their wires is jammed on
+    open_ms: int = 0  # How long KSAFE1 has been open, up to a visit
+    clear_ms: int = 0  # How long the deck has been clear, up to the wait
+    owed: bool = False  # Someone has been on the deck since the last wash
+    run_ms: int = 0  # How far the wash has got
+    dial_zeroed: bool = False  # DIAL1 has been at zero since KWALK1 closed
+
+
+def step(rules: Rules, was: State, seen: Seen) -> tuple[State, frozenset[str]]:
+    """One pass, made every millisecond. Returns what to remember, and the loads that get a command."""
+    if not seen.kest1:  # It feeds the other relays, so they must read open too
+        return State(armed=not (seen.ksafe1 or seen.kwalk1)), NOTHING
+    if not (was.armed and seen.deck_down):
+        return State(armed=was.armed), NOTHING
+
+    if seen.ksafe1 and seen.kwalk1:  # The walk key opens one as it closes the other. If this lasts, a wire is jammed on
+        return was._replace(dial_zeroed=False), NOTHING
+
+    if not seen.ksafe1:  # Someone is on the deck or has just left it, or the walk key is in
+        open_ms = min(was.open_ms + 1, rules.visit_ms)
+        dial_zeroed = seen.kwalk1 and (was.dial_zeroed or seen.dial == 0.0)
+        walking = dial_zeroed and seen.dial > 0.0
+        now = State(True, open_ms, owed=was.owed or open_ms == rules.visit_ms, dial_zeroed=dial_zeroed)
+        return now, frozenset({"BELT_M"}) if walking else NOTHING
+
+    clear_ms = min(was.clear_ms + 1, rules.clear_ms)
+    owed = was.owed and (was.run_ms > 0 or (seen.fan_turns and seen.filter_clear))  # A wash under way finishes
+    if owed and clear_ms == rules.clear_ms:
+        run_ms, ends_ms = was.run_ms + 1, 0
+        for length_ms, loads in rules.steps:
+            ends_ms += length_ms
+            if run_ms <= ends_ms:
+                return State(True, clear_ms=clear_ms, owed=True, run_ms=run_ms), loads
+        owed = False
+    return State(True, clear_ms=clear_ms, owed=owed), NOTHING
+
+
+def _steps(*steps: tuple[int, str]) -> tuple[tuple[int, frozenset[str]], ...]:
+    return tuple((seconds * 1000, frozenset(loads.split())) for seconds, loads in steps)
+
+
+# No machine runs its scraper or drum motor together with its rinse heater. On D02 that would overload the supply.
+RULES = {
+    "d01": Rules(_steps((5, "GATE_M"), (20, "WASH_V"))),
+    "d02": Rules(_steps((12, "BELT_M SCRP_M"), (22, "BELT_M WASH_V"))),  # Two turns of the belt, then four
+    "d03": Rules(_steps((5, "GATE_M"), (20, "MIST_V"))),
+    "d04": Rules(_steps((5, "GATE_M"), (20, "WASH_V"))),
+}

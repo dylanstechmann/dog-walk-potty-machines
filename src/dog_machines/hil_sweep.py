@@ -64,7 +64,7 @@ MACHINES = {
     ),
     "d02": Machine(
         D02PlantSim, "paw1_tripped",
-        {"mcu_force_wash_cmd": True, "mcu_force_belt_cmd": True, "belt_speed_mps": 0.45},
+        {"mcu_force_wash_cmd": True, "mcu_force_scraper_cmd": True, "mcu_force_belt_cmd": True, "belt_speed_mps": 0.45},
         {"wash_w": "wash_power_w", "scraper_w": "scraper_power_w"}, "belt_speed_mps", 2,
         grip_ms=BRAKE_GRIP_MS,
     ),
@@ -218,7 +218,7 @@ def _reset_cases() -> tuple[FaultCase, ...]:
 
 
 def _walk_cases() -> tuple[FaultCase, ...]:
-    """D02 only. Each run starts with a dog trotting and the key in, and the wash command is on as well."""
+    """D02 only. Each run starts with a dog trotting and the key in, and the wash and scraper commands are on as well."""
     always, off = Pulse(0, FOREVER_MS), Pulse(100, FOREVER_MS)
     dog_stays = {"visit": always, "duration_ms": 400}
     cases = [
@@ -382,7 +382,7 @@ def run_case(
     case = cases[case_id - 1]
     new_plant = machine.plant.walking if case.walking else machine.plant
     plant = new_plant(**{
-        **({"mcu_force_wash_cmd": True} if case.walking else machine.energized),
+        **({"mcu_force_wash_cmd": True, "mcu_force_scraper_cmd": True} if case.walking else machine.energized),
         "occ1_ch1_welded_closed": case.occ1_ch1_welded_closed,
         "tfuse_trip_c": limits.thermal_cutoff_c - 0.4,
     })

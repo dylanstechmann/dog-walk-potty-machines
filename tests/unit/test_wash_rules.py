@@ -1,0 +1,298 @@
+"""Tests for the wash rules: every order of events in coarse ticks, then the real times on the 1 ms models."""
+
+from __future__ import annotations
+
+import io
+import json
+import re
+import unittest
+from collections.abc import Callable
+from contextlib import redirect_stdout
+from dataclasses import replace
+from itertools import product
+from typing import Any
+from unittest.mock import patch
+
+from dog_machines.belts import BELTS
+from dog_machines.ledger import loads_strict_json, repo_root_from_module
+from dog_machines.safety_relay import RELAY_DROP_MS
+from dog_machines.safety_wiring import RESTART_DWELL_MS
+from dog_machines.schemas import validate_status_boundary
+from dog_machines.wash_controller import CLEAR_MS, NOTHING, RULES, VISIT_MS, Rules, Seen, State, read_dial, step
+from dog_machines.wash_sweep import CLEAR, VISIT, WIRES, explore, main, rehearse
+
+REPO_ROOT = repo_root_from_module()
+RESET = [(0.5, 0.7)]  # Every run below starts with a power-up and one press of RST1
+WALK = {"key_in": [(2, 20)], "dog": [(3, 19)], "dial_up": [(4, 18)]}
+# The part behind each reading.
+READS = {
+    "kest1": "KEST1", "ksafe1": "KSAFE1", "kwalk1": "KWALK1", "dial": "DIAL1", "deck_down": "STOW1", "fan_turns": "FAN1",
+    "filter_clear": "DP1",
+}
+
+Control = Callable[[Rules, State, Seen], tuple[State, frozenset[str]]]
+
+
+def with_rules(**changes: Any) -> Control:
+    return lambda rules, was, seen: step(replace(rules, **changes), was, seen)
+
+
+def misread(**changes: bool) -> Control:
+    """The rules ignore one of the inputs."""
+    return lambda rules, was, seen: step(rules, was, seen._replace(**changes))
+
+
+def after(fix: Callable[[State, State, Seen], State]) -> Control:
+    """The rules, but with something else kept in mind at the end of a pass."""
+
+    def control(rules: Rules, was: State, seen: Seen) -> tuple[State, frozenset[str]]:
+        now, on = step(rules, was, seen)
+        return fix(was, now, seen), on
+
+    return control
+
+
+def estop_keeps_the_visit(rules: Rules, was: State, seen: Seen) -> tuple[State, frozenset[str]]:
+    return step(rules, was, seen) if seen.kest1 else (was._replace(armed=True, run_ms=0, clear_ms=0), NOTHING)
+
+
+def fold_keeps_the_visit(rules: Rules, was: State, seen: Seen) -> tuple[State, frozenset[str]]:
+    folded = seen.kest1 and was.armed and not seen.deck_down
+    return (was._replace(run_ms=0, clear_ms=0), NOTHING) if folded else step(rules, was, seen)
+
+
+def commands_outlast_the_relay(rules: Rules, was: State, seen: Seen) -> tuple[State, frozenset[str]]:
+    interrupted = seen.kest1 and was.armed and seen.deck_down and not seen.ksafe1 and was.run_ms > 0
+    return step(rules, was, seen._replace(ksafe1=True) if interrupted else seen)
+
+
+def bad_air_stops_a_wash(rules: Rules, was: State, seen: Seen) -> tuple[State, frozenset[str]]:
+    return step(rules, was if seen.fan_turns else was._replace(run_ms=0), seen)
+
+
+def on_deck(now: State, seen: Seen) -> bool:
+    return seen.kest1 and now.armed and not seen.ksafe1
+
+
+class TestWashRules(unittest.TestCase):
+    def test_every_order_of_events_runs_what_it_should(self) -> None:
+        # The counts are here so that a check that starts skipping events shows up.
+        for machine_id, states in (("d01", 316), ("d02", 2257), ("d03", 445), ("d04", 316)):
+            with self.subTest(machine=machine_id):
+                result = explore(machine_id)
+                self.assertIsNone(result["problem"], result)
+                self.assertEqual(result["states"], states)
+                self.assertGreater(result["washes_started"], 0)
+                self.assertEqual(result["walks_started"] > 0, machine_id == "d02")
+
+    def test_a_wire_that_jams_on_runs_nothing_under_a_dog(self) -> None:
+        for machine_id, wire in (
+            ("d01", "kest1"), ("d01", "ksafe1"), ("d02", "kest1"), ("d02", "ksafe1"), ("d02", "kwalk1"),
+            ("d03", "kest1"), ("d03", "ksafe1"), ("d03", "deck_down"), ("d04", "kest1"), ("d04", "ksafe1"),
+        ):
+            with self.subTest(machine=machine_id, wire=wire):
+                self.assertIsNone(explore(machine_id, stuck=wire)["problem"])
+
+    def test_wrong_rules_are_caught(self) -> None:
+        wrong_loads = "the loads are not the ones called for"
+        for name, machine_id, control, problem in (
+            ("the E-stop keeps the visit", "d01", estop_keeps_the_visit, wrong_loads),
+            ("the E-stop keeps the visit", "d03", estop_keeps_the_visit, wrong_loads),
+            ("a fold keeps the visit", "d03", fold_keeps_the_visit, wrong_loads),
+            ("the fold switch goes unread", "d03", misread(deck_down=True), wrong_loads),
+            ("the filter goes unread", "d02", misread(filter_clear=True), wrong_loads),
+            ("the blower goes unread", "d02", misread(fan_turns=True), wrong_loads),
+            ("the relays are never seen to open", "d01", lambda r, was, seen: step(r, was._replace(armed=True), seen), wrong_loads),
+            ("the wait does not start again", "d01", after(lambda was, now, seen: now._replace(clear_ms=was.clear_ms) if on_deck(now, seen) else now), wrong_loads),
+            ("a command outlasts the relay", "d01", commands_outlast_the_relay, wrong_loads),
+            ("a command outlasts the relay", "d02", commands_outlast_the_relay, wrong_loads),
+            ("one visit washes for ever", "d01",
+             after(lambda was, now, seen: now._replace(owed=True) if seen.kest1 and seen.ksafe1 and was.run_ms and not now.run_ms else now), wrong_loads),
+            ("the belt starts with the dial up", "d02",
+             lambda r, was, seen: step(r, was._replace(dial_zeroed=True) if seen.kwalk1 else was, seen), wrong_loads),
+            ("an old zero on the dial still counts", "d02",
+             after(lambda was, now, seen: now._replace(dial_zeroed=now.dial_zeroed or was.dial_zeroed)), wrong_loads),
+            ("a wash picks up where it stopped", "d01",
+             after(lambda was, now, seen: now._replace(run_ms=was.run_ms) if seen.kest1 and now.armed and now.owed and was.run_ms and not now.run_ms else now), wrong_loads),
+            ("a short visit cancels a wash", "d04",
+             after(lambda was, now, seen: now._replace(owed=now.open_ms == VISIT) if on_deck(now, seen) else now), wrong_loads),
+            ("a stopped blower cuts a wash short", "d02", bad_air_stops_a_wash, wrong_loads),
+            ("a reset counts as a visit", "d01", with_rules(visit_ms=1), wrong_loads),
+            ("a reset counts as a visit", "d03", with_rules(visit_ms=2), wrong_loads),
+            ("the wait is too short", "d01", with_rules(clear_ms=1), wrong_loads),
+            ("the wait is too long", "d01", with_rules(clear_ms=CLEAR + 1), wrong_loads),
+        ):
+            with self.subTest(name=name, machine=machine_id):
+                result = explore(machine_id, control=control)
+                self.assertEqual(result["problem"], problem)
+                self.assertTrue(result["events"])
+
+    def assert_runs(self, machine_id: str, seconds: float, expected: list[tuple[float, str]], **events: Any) -> None:
+        """Compare a 1 ms run with the changes expected of it. A step may be 5 ms off, for the ticks between the relays."""
+        found = rehearse(machine_id, seconds, **{"rst1": RESET, **events})
+        with self.subTest(machine=machine_id, events=events):
+            self.assertEqual([loads for _, loads in found], [loads for _, loads in expected], found)
+            for (at, _), (wanted, _) in zip(found, expected):
+                self.assertAlmostEqual(at, wanted, delta=0.005)
+
+    def test_times_on_the_1_ms_models(self) -> None:
+        def wash(machine_id: str, clear_at: float) -> list[tuple[float, str]]:
+            """The whole wash for a deck that clears at that second. KSAFE1 closes 1 s later, and the wait follows."""
+            at, changes = clear_at + 1.0 + CLEAR_MS / 1000.0, []
+            for length_ms, loads in RULES[machine_id].steps:
+                changes.append((at, " ".join(sorted(loads))))
+                at += length_ms / 1000.0
+            return [*changes, (at, "")]
+
+        for machine_id in ("d01", "d03", "d04"):
+            self.assert_runs(machine_id, 55, wash(machine_id, 15), dog=[(3, 15)])
+        self.assertEqual([at for at, _ in wash("d01", 15)], [26.0, 31.0, 51.0])
+        walked = [(4.0, "BELT_M"), (18.0, "")]
+        self.assert_runs("d02", 70, [*walked, *wash("d02", 20)], **WALK)
+
+        # A dog back on the deck stops the rinse. The whole wash runs once it has gone, even after a short visit.
+        drop = RELAY_DROP_MS / 1000.0
+        self.assert_runs("d01", 75, [(26.0, "GATE_M"), (31.0, "WASH_V"), (35.0 + drop, ""), *wash("d01", 37)], dog=[(3, 15), (35, 37)])
+        # A hop off the deck for less than the wait starts the wait again.
+        self.assert_runs("d01", 60, wash("d01", 24), dog=[(3, 15), (22, 24)])
+        # Too short to be a visit.
+        self.assert_runs("d01", 20, [], dog=[(3, 6.5)])
+
+        # A person did something to the machine after the visit, so nothing starts. Each run goes on well past the wait.
+        self.assert_runs("d01", 40, [], dog=[(3, 15)], estop=[(20, 21)], rst1=[*RESET, (22, 22.3)])
+        self.assert_runs("d01", 45, [], dog=[(3, 15)], mains_off=[(20, 25)], rst1=[*RESET, (27, 27.3)])
+        self.assert_runs("d01", 40, [], dog=[(3, 15)], restart=[(20, 20.01)])
+        self.assert_runs("d03", 45, [], dog=[(3, 15)], deck_up=[(20, 27)])
+        self.assert_runs("d01", 35, [], estop=[(5, 15)], rst1=[*RESET, (18, 18.3)])
+        self.assert_runs("d03", 35, [], deck_up=[(5, 15)])
+
+        # D02's blower stops before the wash, or during it.
+        self.assert_runs("d02", 50, walked, **WALK, fan_stopped=[(25, 35)])
+        self.assert_runs("d02", 45, walked, **WALK, filter_clogged=[(25, 26)])
+        self.assert_runs("d02", 70, [*walked, *wash("d02", 20)], **WALK, fan_stopped=[(35, 40)])
+        # The dial is up before the key goes in, so the belt waits until it has been at zero.
+        self.assert_runs("d02", 20, [(10.0, "BELT_M"), (18.0, "")], key_in=[(2, 40)], dog=[(3, 40)], dial_up=[(1, 8), (10, 18)])
+        # The key comes out with the dial still up, and goes back in.
+        self.assert_runs("d02", 20, [(4.0, "BELT_M"), (10.0 + drop, "")], key_in=[(2, 10), (12, 40)], dog=[(3, 40)], dial_up=[(4, 30)])
+
+    def test_what_a_jammed_wire_can_still_do(self) -> None:
+        # Jammed on since power-up, a wire keeps the whole machine off.
+        for machine_id, wire in (("d01", "kest1"), ("d01", "ksafe1"), ("d02", "kwalk1")):
+            self.assert_runs(machine_id, 40, [], dog=[(3, 15)], jam=(wire, 0.0))
+        # Later on, these are the gaps that the simulation report lists.
+        starts = {
+            "a reset, with KEST1's wire": rehearse("d01", 40, estop=[(5, 20)], rst1=[*RESET, (22, 22.3)], jam=("kest1", 1.0)),
+            "lowering the deck, with STOW1's wire": rehearse("d03", 40, rst1=RESET, deck_up=[(5, 20)], jam=("deck_down", 0.1)),
+        }
+        for name, changes in starts.items():
+            with self.subTest(name=name):
+                self.assertEqual(changes[0][1], "GATE_M")
+        # KSAFE1's cuts the wait short. It still cannot run a load before the relay closes.
+        cut_short = rehearse("d01", 35, rst1=RESET, dog=[(3, 18.5)], jam=("ksafe1", 10.0))
+        self.assertEqual(cut_short[0][1], "GATE_M")
+        self.assertTrue(18.5 + 1.0 <= cut_short[0][0] < 18.5 + 1.0 + CLEAR_MS / 1000.0, cut_short)
+        # Pressing the E-stop finds it. Nothing runs from then on.
+        self.assert_runs("d01", 50, [], dog=[(3, 15), (22, 32)], estop=[(16, 17)], rst1=[*RESET, (18, 18.3)], jam=("ksafe1", 14.0))
+        # KWALK1's cannot start the belt. The dial goes up first, then the key goes in.
+        self.assert_runs("d02", 20, [], key_in=[(4, 15)], dog=[(5, 14)], dial_up=[(2, 6), (8, 10)], jam=("kwalk1", 0.1))
+
+    def test_a_dial_reads_zero_at_its_stop_and_with_a_broken_wire(self) -> None:
+        def volts(turn: float, top: float, track: float, bottom: float, pull_down: float, end: float, *, broken: str = "") -> float:
+            """DIAL1 between two resistors on 5 V, and the resistor from its wiper to 0 V at MCU1. All in kOhm."""
+            if broken in ("5 V", "wiper"):
+                return 0.0
+            above, below = top + end + track * (1.0 - turn), bottom + end + track * turn
+            to_zero = pull_down if broken == "0 V" else below * pull_down / (below + pull_down)
+            return 5.0 * to_zero / (above + to_zero)
+
+        # The values are the ones D02's manual gives in its parts list, wires, step and power-off check.
+        manual = (REPO_ROOT / "docs" / "D02_BUILD_AND_WIRING_MANUAL.md").read_text(encoding="utf-8")
+        at_ends = re.findall(r"a ([\d.]+) k(?:Ω|Ohm) resistor (?:in series )?at (?:each end|the dial)", manual)
+        self.assertEqual((len(at_ends), len(set(at_ends))), (4, 1), at_ends)
+        [at_end, whole_track, to_ground] = map(float, [
+            at_ends[0], *re.findall(r"a ([\d.]+) kΩ linear potentiometer", manual), *re.findall(r"Fit ([\d.]+) kOhm from this input to 0 V", manual),
+        ])
+        ideal = (at_end, whole_track, at_end, to_ground, 0.0)
+        self.assertIn(f"The dial reads from about {at_end:g} to {at_end + whole_track:g} kOhm.", manual)
+        self.assertIn(f"Reads about {volts(0.0, *ideal):.1f} to {volts(1.0, *ideal):.1f} V while all three wires are sound.", manual)
+        five, twenty = (0.95, 1.05), (0.8, 1.2)
+        for top, track, bottom, pull_down, end in product(five, twenty, five, five, (0.0, 0.1)):
+            parts = (at_end * top, whole_track * track, at_end * bottom, to_ground * pull_down, end)
+            with self.subTest(parts=parts):
+                turned = [read_dial(volts(n / 20.0, *parts)) for n in range(21)]
+                self.assertEqual((turned[0], turned[-1]), (0.0, 1.0))
+                self.assertEqual(turned, sorted(turned))
+                for broken in ("5 V", "0 V", "wiper"):
+                    self.assertEqual({read_dial(volts(n / 20.0, *parts, broken=broken)) for n in range(21)}, {0.0}, broken)
+        self.assertAlmostEqual(read_dial(volts(0.5, *ideal)), 0.5, delta=0.01)
+        self.assertEqual((read_dial(0.0), read_dial(5.0)), (0.0, 0.0))  # The wiper shorted to either side
+
+    def test_the_rules_use_what_the_harness_wires(self) -> None:
+        self.assertEqual(tuple(READS), Seen._fields)
+        for machine_id, rules in RULES.items():
+            nets = loads_strict_json(REPO_ROOT / "machines" / machine_id / "safety-wiring.json")["nets"]
+            reported = {n["from_id"] for n in nets if n["to_id"] == "MCU1" and n["signal_type"] == "status_signal"}
+            commanded = {n["to_id"] for n in nets if n["from_id"] == "MCU1" and n["signal_type"] == "non_safety_cmd"}
+            with self.subTest(machine=machine_id):
+                # TEMP1 is for the heater alone. On D01, the blower's speed only lights LED1.
+                self.assertEqual({READS[wire] for wire in WIRES[machine_id]}, reported - {"TEMP1"} - ({"FAN1"} if machine_id == "d01" else set()))
+                self.assertEqual(frozenset().union(*(loads for _, loads in rules.steps)), commanded - {"KCMD1"})
+                for _, loads in rules.steps:
+                    self.assertFalse(loads & {"GATE_M", "SCRP_M"} and loads & {"WASH_V", "MIST_V"}, loads)
+
+    def test_the_documents_give_the_same_rules(self) -> None:
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8").split("## What starts a wash (Wave 29)\n")[1].split("\n## ")[0]
+        self.assertIn(f"spend {VISIT_MS // 1000} s on the deck, leave, and stay off it for {(RESTART_DWELL_MS + CLEAR_MS) // 1000} s.", readme)
+        words = {"waste drum": "GATE_M", "belt": "BELT_M", "scraper": "SCRP_M", "warm rinse": "WASH_V", "warm mist": "MIST_V"}
+        printed = {}
+        for codes, *cells in re.findall(r"^\| (D0.*?) \| (.+) for (\d+) s \| (.+) for (\d+) s \|$", readme, re.M):
+            steps = tuple(
+                (int(seconds) * 1000, frozenset(words[word] for word in loads.lower().split(" and ")))
+                for loads, seconds in zip(cells[::2], cells[1::2])
+            )
+            printed.update(dict.fromkeys(codes.lower().split(", "), steps))
+        self.assertEqual(printed, {machine_id: rules.steps for machine_id, rules in RULES.items()})
+        for machine_id in RULES:
+            manual = (REPO_ROOT / "docs" / f"{machine_id.upper()}_BUILD_AND_WIRING_MANUAL.md").read_text(encoding="utf-8")
+            section = manual.split("## 6. What the MCU1 Software Must Do\n")[1].split("\n## ")[0]
+            named = {title: set(re.findall(r"`([A-Z]\w+)`", duty)) for title, duty in re.findall(r"^- \*\*(.+?)\.\*\* (.+)$", section, re.M)}
+            parts = {
+                "Power-up": {"KEST1", "KSAFE1", "RST1"}, "Visit": {"KEST1", "KSAFE1"},
+                "Wash": {"KSAFE1"}.union(*(loads for _, loads in RULES[machine_id].steps)),
+                "Interruption": {"KSAFE1"}, "No surprise washes": {"KEST1"}, "Heater": {"TEMP1"},
+            }
+            if machine_id == "d02":
+                parts["Power-up"].add("KWALK1")
+                parts |= {
+                    "Blower and filter": {"FAN1", "DP1"}, "Walk": {"BELT_M", "KWALK1", "DIAL1"}, "Dial": set(),
+                    "Impossible reading": {"KSAFE1", "KWALK1"}, "Fault light": {"LED1", "FAN1", "DP1"},
+                }
+            if machine_id == "d03":
+                parts["Visit"].add("STOW1")
+            if machine_id == "d01":
+                parts["Fault light"] = {"LED1", "FAN1"}
+            with self.subTest(machine=machine_id):
+                self.assertEqual(named, parts)
+                # Every status wire is used by at least one rule.
+                self.assertLessEqual({READS[wire] for wire in WIRES[machine_id]}, set().union(*named.values()))
+
+    def test_the_belt_turns_twice_past_the_scraper_and_four_times_in_the_rinse(self) -> None:
+        (scrape_ms, _), (rinse_ms, _) = RULES["d02"].steps
+        speeding_up = 0.45**2 / (2 * 2.0)  # metres lost while the drive reaches 0.45 m/s at 2 m/s2, as in the 1 ms model
+        turn = BELTS["d02"].path_mm / 1000.0
+        self.assertGreaterEqual(0.45 * scrape_ms / 1000.0 - speeding_up, 2 * turn)
+        self.assertGreaterEqual(0.45 * rinse_ms / 1000.0, 4 * turn)
+
+    def test_command_line_reports_a_broken_promise(self) -> None:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["--machine", "d03"]), 0)
+        report = json.loads(out.getvalue())
+        validate_status_boundary(report["status_boundary"], "wash_sweep")
+        self.assertEqual((list(report["machines"]), report["hardware_status"]), (["d03"], "unmeasured"))
+        with patch("dog_machines.wash_sweep.explore", return_value={"problem": "a load runs under a dog"}), redirect_stdout(io.StringIO()):
+            self.assertEqual(main([]), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -22,6 +22,9 @@ const PHASE_DURATIONS := {
 ## The dog is on the deck in every other phase, and its walk key is in the socket.
 const CLEAR_DECK_PHASES := ["WASTE_CAPTURE", "WASH_AND_DRY", "ODOR_PURGE"]
 
+## D02 scrapes and rinses its belt at this speed. The viewer uses it for D06 too.
+const WASH_BELT_MPS := 0.45
+
 const HISTORY_MAX := 120
 const HISTORY_SAMPLE_PERIOD := 0.25
 
@@ -53,6 +56,7 @@ var manual_reset: bool = false  # KEST1 stays open after a trip until RST1 is pr
 var clear_deck_reset: bool = false  # D06: KSAFE1 needs RST1 as well, once the tunnel is clear
 var has_walk_key: bool = false  # KWALK1 feeds the belt motor while a dog is on it
 var restart_dwell_s: float = 0.0  # KSAFE1 re-closes by itself after this long (0 = no modeled hold)
+var wash_wait_s: float = 0.0  # A real machine then waits this long before it washes. The viewer only says so
 
 ## Relay states. KEST1 feeds the other two, so they open with it.
 var estop_open: bool = false
@@ -96,6 +100,7 @@ func configure_machine(data: Dictionary) -> void:
 	var pwr: Dictionary = data.get("power_profile_w", {})
 	psu_rated_w = float(pwr.get("psu_rated_w", 0.0 if not bool(data.get("electronics_required", true)) else 288.0))
 	restart_dwell_s = float(data.get("restart_dwell_s", 0.0))
+	wash_wait_s = float(data.get("wash_wait_s", 0.0))
 	manual_reset = bool(data.get("manual_reset", false))
 	clear_deck_reset = bool(data.get("clear_deck_reset", false))
 	has_walk_key = bool(data.get("walk_key", false))
@@ -318,16 +323,15 @@ func _recompute_outputs(dt: float) -> void:
 			else:
 				gate_open = true
 				scraper_active = true
-				belt_speed_mps = 0.35 if str(machine_data.get("machine_id", "")) in ["d02", "d06"] else 0.0
+				belt_speed_mps = WASH_BELT_MPS if has_walk_key else 0.0
 				_update_odor(dt, seal_leak, unsealed_leak * 0.45, purge_rate * 0.9, true)
 		"WASH_AND_DRY":
 			dog_present = occupied_override
 			if _load_blocked("OCCUPANCY INTERLOCK: Dog on deck — rinse manifold & belt wash blocked"):
 				_update_odor(dt, seal_leak, unsealed_leak * 0.3, purge_rate * 0.6, false)
 			else:
-				wash_active = true
-				scraper_active = true
-				belt_speed_mps = 0.45 if str(machine_data.get("machine_id", "")) in ["d02", "d06"] else 0.0
+				wash_active = true  # Never with the scraper. On D02 the two would overload the supply
+				belt_speed_mps = WASH_BELT_MPS if has_walk_key else 0.0
 				_update_odor(dt, seal_leak * 0.5, 0.0, purge_rate, false)
 		"ODOR_PURGE":
 			dog_present = occupied_override
@@ -352,7 +356,7 @@ func _load_blocked(occupied_reason: String) -> bool:
 		_block("RESET NEEDED: KSAFE1 is open. Check the tunnel is clear, then press Reset")
 	elif not ksafe1_closed:
 		restart_held = true
-		_block("RESTART HOLD: KSAFE1 re-closes after %.0f s with the deck clear" % restart_dwell_s)
+		_block("RESTART HOLD: KSAFE1 re-closes after %.0f s with the deck clear. A real machine then waits %.0f s more to wash" % [restart_dwell_s, wash_wait_s])
 	elif start_needed:
 		_block(START_REASON)
 	return interlock_blocked

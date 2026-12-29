@@ -34,6 +34,7 @@ from dog_machines.schemas import (
     validate_status_boundary,
 )
 from dog_machines.sub_bom import validate_all_sub_boms
+from dog_machines.wash_controller import RULES, VISIT_MS
 
 SAFETY_WIRING_SCHEMA = "dog-walk-potty-machines/safety-wiring-netlist/1"
 
@@ -57,14 +58,20 @@ HARNESS_ONLY_PART = re.compile(r"AC_GFCI|F\d+|TB\d")
 STATUS_PARTS: dict[str, tuple[str, str]] = {
     "TEMP1": ("Heater Thermistor", "Tells MCU1 how hot the rinse heater is, so it can switch the heater off at 36 C. TFUSE1 works without it"),
     "DP1": ("Filter Pressure Switch", "Tells MCU1 when the carbon filter is clogged. Its trip pressure has to be set on the bench"),
-    "LED1": ("Fault Light", "MCU1 lights it when the blower stops turning"),
+    "DIAL1": ("Walk Speed Dial", "Sets the walking speed. MCU1 starts the belt only after the dial has been at zero with the walk key in"),
+    "LED1": ("Fault Light", "MCU1 lights it when it sees a fault in the airflow"),
 }
-# The net each one uses. A blower with a speed output reports too.
+# The net each one uses. A blower with a speed output reports too, and so do the relays and D03's fold switch.
 STATUS_NETS: dict[str, tuple[str, str]] = {
     "TEMP1": ("TEMP", "Heater Temperature"),
     "FAN1": ("TACH", "Fan Speed"),
     "DP1": ("CLOG", "Filter Clogged"),
+    "DIAL1": ("DIAL", "Walk Speed"),
     "LED1": ("FAULT", "Fault Light On"),
+    "KEST1": ("KEST", "E-Stop Is Reset"),
+    "KSAFE1": ("KSAFE", "Loads Have Power"),
+    "KWALK1": ("KWALK", "Belt Has Power"),
+    "STOW1": ("DECK", "Deck Is Down"),
 }
 # How the fault table names a part, and words that mean one was left unnamed. An unnamed part can be missing unnoticed.
 PART_ID = re.compile(r"\b(?:[A-Z]{2,}\d|[A-Z]{3,}_[A-Z]+)\b")
@@ -116,7 +123,9 @@ def _powered_blueprint(
     belt_id = actuators[0][0] if actuators[0][0] in WALK_BELTS else None
     load_relays = "KSAFE1 and KWALK1" if belt_id else "KSAFE1"
     walk_loads = f"{belt_id} and its brake" if belt_brake else belt_id
-    reports = ("TEMP1", *reports)
+    # The wash rules need to know what each relay is doing.
+    switches = ("KEST1", "KSAFE1", *(("KWALK1",) if belt_id else ()), *(("STOW1",) if fold_switch else ())) if mid in RULES else ()
+    reports = ("TEMP1", *reports, *switches)
     # D01-D04 restart by themselves after a hold. D06 needs a second press of RST1.
     if is_commercial:
         sto_targets = f"<= {STO_DROP_LIMIT_MS} ms target, unmeasured"
@@ -214,7 +223,7 @@ def _powered_blueprint(
             {"id": "FAN1", "label": "Carbon Plenum Blower", "domain": "DOM-PASSIVE", "safety_role": "actuator", "spec": odor_blower_spec, "hardware_status": "unmeasured"},
             {"id": passive_element[0], "label": passive_element[1], "domain": "DOM-PASSIVE", "safety_role": "passive_mechanical", "spec": passive_element[2], "hardware_status": "unmeasured"},
             {"id": "MCU1", "label": "Non-Safety Cycle MCU", "domain": "DOM-LOGIC", "safety_role": "logic_non_safety", "spec": "Phase sequencing & telemetry only; zero override authority over KSAFE1", "hardware_status": "unmeasured"},
-            {"id": "KCMD1", "label": "Command-Off Interface Relay", "domain": "DOM-LOGIC", "safety_role": "logic_non_safety", "spec": f"Isolated coil on every MCU1 command output, with an NC contact in each start loop. While a command is on, {load_relays} cannot close. It cannot close a relay or hold one closed", "hardware_status": "unmeasured"},
+            {"id": "KCMD1", "label": "Command-Off Interface Relay", "domain": "DOM-LOGIC", "safety_role": "logic_non_safety", "spec": f"Isolated coil on every MCU1 command output, with an NC contact in each start loop. While a command is on, {load_relays} cannot close. It cannot close a relay or hold one closed. Commands are steady, since it could miss a pulsed one", "hardware_status": "unmeasured"},
             *status_parts,
         ]
     )
@@ -348,17 +357,39 @@ def _powered_blueprint(
                 f"{passive_element[0]} still loses power when KSAFE1 and KWALK1 open, so it grips when a dog steps on or the walk key is pulled. With the key in, the stopped belt can roll.",
             )
         )
-    for scenario, affected, mitigation in more_faults:
-        fmea.append(
-            {
-                "fault_id": f"FMEA-{code}-{len(fmea) + 1:02d}",
-                "scenario": scenario,
-                "affected_components": affected,
-                "hardware_mitigation": mitigation,
-                "residual_risk": "low_pending_bench_proof",
-                "hardware_status": "unmeasured",
-            }
+    # Only the wash rules stand between these faults and a load that starts by itself. A relay still stops it.
+    rule_faults: list[tuple[str, list[str], str]] = []
+    if switches:
+        rule_faults.append(
+            (
+                f"A reset, a power cut{', a lowered deck' if fold_switch else ''} or a broken status wire looks like a dog leaving, so a wash starts",
+                ["MCU1", *switches],
+                f"Software only. MCU1 starts a wash only after KSAFE1 has been open for {VISIT_MS // 1000} s with KEST1 closed"
+                f"{' and STOW1 showing the deck down' if fold_switch else ''}. A reset opens KSAFE1 for about {RESTART_DWELL_MS // 1000} s, and a broken wire "
+                "reads as an open relay, which starts nothing. A dog on the deck still opens KSAFE1.",
+            )
         )
+    if "DIAL1" in reports:
+        rule_faults.append(
+            (
+                "The walk key goes in while DIAL1 is still turned up",
+                ["DIAL1", "WKEY1", "KWALK1", "MCU1", belt_id],
+                f"Software only. MCU1 starts {belt_id} only after DIAL1 has been at zero with KWALK1 closed, and a broken DIAL1 wire reads zero. "
+                f"Pulling the walk key or pressing the E-stop still stops {belt_id}.",
+            )
+        )
+    for faults, residual_risk in ((more_faults, "low_pending_bench_proof"), (rule_faults, "medium_software_only")):
+        for scenario, affected, mitigation in faults:
+            fmea.append(
+                {
+                    "fault_id": f"FMEA-{code}-{len(fmea) + 1:02d}",
+                    "scenario": scenario,
+                    "affected_components": affected,
+                    "hardware_mitigation": mitigation,
+                    "residual_risk": residual_risk,
+                    "hardware_status": "unmeasured",
+                }
+            )
 
     ctp03_criteria = (
         "Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns "
@@ -512,10 +543,10 @@ def build_safety_wiring(machine_id: str, profile: dict[str, Any]) -> dict[str, A
             passive_link_label="Zero-Power Brake",
             fmea_extra={
                 "scenario": "55 CFM sump blower stalls or carbon filter clogs",
-                "affected_components": ["FAN1", "DP1", "SCRP_M"],
-                "hardware_mitigation": "FAN1 reports its speed and DP1 a clogged filter. MCU1 starts no new wash after either, while enclosed lower sump and sealed bagger drawer slow vapor escape.",
+                "affected_components": ["FAN1", "DP1", "LED1", "SCRP_M"],
+                "hardware_mitigation": "FAN1 reports its speed and DP1 a clogged filter. After either, MCU1 lights LED1 and starts no new wash, while enclosed lower sump and sealed bagger drawer slow vapor escape.",
             },
-            reports=("FAN1", "DP1"),
+            reports=("FAN1", "DP1", "DIAL1", "LED1"),
             belt_brake=True,
         )
     elif machine_id == "d03":
@@ -526,7 +557,7 @@ def build_safety_wiring(machine_id: str, profile: dict[str, Any]) -> dict[str, A
             supply_spec="120 V AC GFCI outlet -> 5 A fuse -> IEC Class II 24 V DC 8 A SELV wall-cabinet PSU (UL 62368-1 ES1)",
             occupancy_spec="Dual-NC deck occupancy switches (< 26 kg cap) wired upstream of STO relay",
             extra_interlock=("PAW1", "Roller Apron & E-Stop", "Dual-NC covered apron reed + latching E-stop button on the cabinet side, in reach with the deck up or down"),
-            fold_switch=("STOW1", "Deck Fold-Stow NC Switch", "Positive-opening NC switch cuts rotary gate & rinse whenever deck lifts from floor latch"),
+            fold_switch=("STOW1", "Deck Fold-Stow NC Switch", "Positive-opening NC switch cuts rotary gate & rinse whenever deck lifts from floor latch. Its third contact tells MCU1 that the deck is down"),
             actuators=[
                 ("GATE_M", "Compact Drum Gearmotor", "24 V DC rotary trapdoor drive ahead of wall cabinet"),
                 ("MIST_V", "Compact Mist-Rinse Valve", "24 V NC mist valve downstream of 40 C mechanical thermal cutoff"),
@@ -593,8 +624,8 @@ def build_safety_wiring(machine_id: str, profile: dict[str, Any]) -> dict[str, A
     return validate_safety_wiring(nl, machine_id, profile)
 
 
-def _validate_relays(src: str, comp_by_id: dict[str, dict[str, Any]], nets: list[dict[str, Any]]) -> None:
-    """Check what feeds, opens, resets and inhibits each relay of a powered machine."""
+def _validate_relays(src: str, comp_by_id: dict[str, dict[str, Any]], nets: list[dict[str, Any]], *, washes: bool) -> None:
+    """Check what feeds, opens, resets and inhibits each relay of a powered machine. `washes` if it has wash rules."""
 
     def sources(target: str, signal: str) -> set[str]:
         return {n["from_id"] for n in nets if n["to_id"] == target and n["signal_type"] == signal}
@@ -631,12 +662,16 @@ def _validate_relays(src: str, comp_by_id: dict[str, dict[str, Any]], nets: list
     reporters = STATUS_PARTS.keys() & comp_by_id.keys()
     require("TEMP1" in reporters, "MCU1 needs TEMP1 to know how hot the rinse heater is")
     reported = {(n["from_id"], n["to_id"]) for n in nets if n["signal_type"] == "status_signal"}
-    wanted = {("MCU1", pid) if pid == "LED1" else (pid, "MCU1") for pid in reporters}
-    require(wanted <= reported <= wanted | {("FAN1", "MCU1")}, f"{sorted(reporters)} must each be wired to MCU1 for status alone")
+    # The wash rules start from what the relays and the fold switch are doing.
+    switches = {"KEST1", *load_relays, *({"STOW1"} & comp_by_id.keys())} if washes else set()
+    wanted = {("MCU1", pid) if pid == "LED1" else (pid, "MCU1") for pid in reporters | switches}
+    require(wanted <= reported <= wanted | {("FAN1", "MCU1")}, f"{sorted(reporters | switches)} must each be wired to MCU1 for status alone")
+    require(not washes or bool(belts) == ("DIAL1" in reporters), "a walking belt needs DIAL1 to set its speed")
     require(not any(reporters & {n["from_id"], n["to_id"]} for n in nets if n["signal_type"] != "status_signal"),
             f"{sorted(reporters)} may carry nothing but status")
-    # D01 lights LED1 when the blower stops, and D02 holds back washes.
-    require(not {"LED1", "DP1"} & reporters or ("FAN1", "MCU1") in reported, "MCU1 acts on a stopped blower, so FAN1 must report its speed")
+    # A stopped blower lights LED1. On D02 it also holds back washes, and nobody would know why without the light.
+    require("LED1" not in reporters or ("FAN1", "MCU1") in reported, "LED1 shows a stopped blower, so FAN1 must report its speed")
+    require("DP1" not in reporters or "LED1" in reporters, "MCU1 holds back washes when DP1 shows a clogged filter, so LED1 must say so")
 
     # A dog stands on a walking belt, so OCC1 cannot be in the circuit that lets it run.
     for belt in belts:
@@ -647,7 +682,8 @@ def _validate_relays(src: str, comp_by_id: dict[str, dict[str, Any]], nets: list
     for brake in brakes:
         require(sources(brake, "switched_actuator") == load_relays, f"{brake} needs its own contact on each of {sorted(load_relays)}")
     if belts:
-        require({n["to_id"] for n in nets if n["from_id"] == "KWALK1"} == belts | brakes, "KWALK1 may feed only the belt and its brake")
+        fed = {n["to_id"] for n in nets if n["from_id"] == "KWALK1" and n["signal_type"] != "status_signal"}
+        require(fed == belts | brakes, "KWALK1 may feed only the belt and its brake")
         require(sources("KWALK1", "safety_sto") == {"KEST1", "WKEY1"}, "KWALK1 must depend on KEST1 and WKEY1 alone")
         require("WKEY1" in sources("KSAFE1", "safety_sto"), "an inserted walk key must open KSAFE1")
 
@@ -749,7 +785,7 @@ def validate_safety_wiring(
                     raise SchemaValidationError(
                         f"{src}: DOM-ACT actuator {c['id']!r} lacks upstream hardware_cutoff switched_actuator feed"
                     )
-        _validate_relays(src, comp_by_id, nets)
+        _validate_relays(src, comp_by_id, nets, washes=expected_machine_id in RULES)
 
     fmea = payload.get("single_fault_fmea", [])
     if len(fmea) < 5:
@@ -832,7 +868,8 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
     # Nets that skip a row run down the right edge, 10 px apart. Widen the page when they would reach the boxes.
     row_of = {c["id"]: [d["domain_id"] for d in domains].index(c["domain"]) for c in components}
     skips = sum(abs(row_of[n["to_id"]] - row_of[n["from_id"]]) > 1 for n in nets)
-    width, height = max(1220, 1176 + 10 * skips), int(usable_h) + 220
+    board_w = 96 + 281 * max(4, *(len(row) for row in by_dom.values()))
+    width, height = max(board_w, board_w - 44 + 10 * skips), int(usable_h) + 220
     row_h = usable_h / max(1, len(domains))
     box_w, box_h = 248.0, 56.0
 
@@ -871,7 +908,7 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
         )
         dom_comps = by_dom[d["domain_id"]]
         n_c = max(1, len(dom_comps))
-        spacing = (1220 - 96.0) / n_c
+        spacing = (board_w - 96.0) / n_c
         for j, c in enumerate(dom_comps):
             cx = 48.0 + spacing * (j + 0.5)
             cy = y0 + row_h * 0.5
@@ -925,8 +962,9 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
     for n_idx, end in lane_ys:
         if end == "out":
             leaving.setdefault(nets[n_idx]["from_id"], []).append(port_xy[nets[n_idx]["from_id"], n_idx][0])
-    # Both ends of the straight run each label sits on, the spot it aims for, then its height, text, color and net.
-    net_labels: list[tuple[float, float, float, float, str, str, str]] = []
+    # The straight runs each label may sit on, best first, then its text, color and net.
+    # A run is both its ends, the spot to aim for and the label's height.
+    net_labels: list[tuple[list[tuple[float, float, float, float]], str, str, str]] = []
     for n_idx, n in enumerate(nets):
         fid, tid = n["from_id"], n["to_id"]
         col, sw, dash, marker = net_styles.get(n["signal_type"], ("#94a3b8", "1.8", "", "url(#arrow-cmd)"))
@@ -936,18 +974,21 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
             sx, ex = x1 + side * box_w / 2, x2 - side * box_w / 2
             points = [(sx, y1), (ex, y1)]
             middle = (sx + ex) / 2
-            net_labels.append((middle, middle, middle, y1 - 12.0, n["label"], col, n["net_id"]))
+            net_labels.append(([(middle, middle, middle, y1 - 12.0)], n["label"], col, n["net_id"]))
         else:
             (sx, sy), (ex, ey) = port_xy[fid, n_idx], port_xy[tid, n_idx]
             lane_y = lane_ys[n_idx, "out"]
             turn_x = gutters.get(n_idx, ex)
             points = [(sx, sy), (sx, lane_y), (turn_x, lane_y)]
-            if n_idx in gutters:
-                points += [(turn_x, lane_ys[n_idx, "in"]), (ex, lane_ys[n_idx, "in"])]
-            points.append((ex, ey))
             share = (sorted(leaving[fid]).index(sx) + 0.5) / len(leaving[fid])
             lo, hi = sorted((sx, turn_x))
-            net_labels.append((lo, hi, lo + share * (hi - lo), lane_y + 2.5, n["label"], col, n["net_id"]))
+            runs = [(lo, hi, lo + share * (hi - lo), lane_y + 2.5)]
+            if n_idx in gutters:
+                arrive_y = lane_ys[n_idx, "in"]
+                points += [(turn_x, arrive_y), (ex, arrive_y)]
+                runs.append((ex, turn_x, (ex + turn_x) / 2, arrive_y + 2.5))
+            points.append((ex, ey))
+            net_labels.append((runs, n["label"], col, n["net_id"]))
         path = " L ".join(f"{x:.1f} {y:.1f}" for x, y in points)
         svg.append(f'<path data-net="{n["net_id"]}" d="M {path}" fill="none" stroke="{col}" stroke-width="{sw}"{dash} marker-end="{marker}"/>')
     svg.extend(titles)
@@ -973,18 +1014,20 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
 
     # Top layer: one label per net, on its own line. The shortest lines have the least room, so they go first.
     placed: list[tuple[float, float, float, float]] = []
-    for lo, hi, target, y, label, col, net_id in sorted(net_labels, key=lambda item: item[1] - item[0]):
+    for runs, label, col, net_id in sorted(net_labels, key=lambda item: item[0][0][1] - item[0][0][0]):
         pw = max(68.0, len(label) * 6.0 + 12.0)
-        lo, hi = lo + pw / 2, hi - pw / 2
-        if lo > hi:  # The line is shorter than its label.
-            lo = hi = (lo + hi) / 2
-        target = min(max(target, lo), hi)
-        spots = sorted((lo + 4.0 * k for k in range(int((hi - lo) / 4.0) + 1)), key=lambda x: abs(x - target))
-        clear = [
-            x for x in spots
-            if not any(x - pw / 2 < x1 + 3 and x + pw / 2 > x0 - 3 and y - 10 < y1 + 1 and y + 5 > y0 - 1 for x0, y0, x1, y1 in placed)
-        ]
-        x = clear[0] if clear else target
+        clear: list[tuple[float, float]] = []
+        for lo, hi, target, y in runs:
+            lo, hi = lo + pw / 2, hi - pw / 2
+            if lo > hi:  # The line is shorter than its label.
+                lo = hi = (lo + hi) / 2
+            target = min(max(target, lo), hi)
+            spots = sorted((lo + 4.0 * k for k in range(int((hi - lo) / 4.0) + 1)), key=lambda x: abs(x - target))
+            clear += [
+                (x, y) for x in spots
+                if not any(x - pw / 2 < x1 + 3 and x + pw / 2 > x0 - 3 and y - 10 < y1 + 1 and y + 5 > y0 - 1 for x0, y0, x1, y1 in placed)
+            ]
+        x, y = clear[0] if clear else (runs[0][2], runs[0][3])
         placed.append((x - pw / 2, y - 10, x + pw / 2, y + 5))
         svg.append(
             f'<rect data-role="net-pill" data-net="{net_id}" x="{x - pw / 2:.1f}" y="{y - 10:.1f}" width="{pw:.1f}" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="{col}" stroke-width="0.8"/>'
@@ -1130,7 +1173,11 @@ def render_safety_and_sub_bom_markdown(
             "| `KWALK1` | D02, D06 | Only the walking belt | The walk key is pulled, or `KEST1` opens | The walk key is in and every command is off |",
             "",
             "`MCU1` has a separate command for every actuator. `KCMD1` senses them all and blocks `KSAFE1` and `KWALK1` from "
-            "closing while one is on. It cannot close either relay or hold one closed, and it is not safety-rated.",
+            "closing while one is on. It cannot close either relay or hold one closed, and it is not safety-rated. Every command "
+            "is a steady signal, because a relay like `KCMD1` could miss a pulsed one.",
+            "",
+            "On D01–D04, `MCU1` also reads the status output of each relay, which is how it knows when to wash. It cannot "
+            "switch a relay. [The simulation report](SAFETY_HIL_VERIFICATION.md#what-starts-a-wash) says what it waits for.",
             "",
             *_buying_section(boms),
             "",
