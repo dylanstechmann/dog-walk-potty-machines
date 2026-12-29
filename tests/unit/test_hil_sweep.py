@@ -30,7 +30,7 @@ from dog_machines.ledger import (
 )
 from dog_machines.safety_hil import RelayPlant, _load_hil_thresholds
 from dog_machines.safety_relay import RELAY_DROP_MS, SafetyRelay
-from dog_machines.safety_wiring import RESTART_DWELL_MS
+from dog_machines.safety_wiring import BRAKE_GRIP_MS, RESTART_DWELL_MS
 from dog_machines.schemas import SchemaValidationError, validate_status_boundary
 
 THRESHOLDS = _load_hil_thresholds(repo_root_from_module())
@@ -387,13 +387,15 @@ class TestHilSweep(unittest.TestCase):
                         setattr(plant, attr, before or 50.0)
                     return sample
 
+                # D02's brake takes 31 ms to grip, so its belt may keep its speed until 63 ms.
+                tick = 64 if attr == "belt_speed_mps" else 33
                 with self.subTest(machine=machine_id, attr=attr), patch.object(machine.plant, "step_1ms", left_running):
                     self.assertEqual(
-                        first_violation(machine_id, FaultCase(False)), ("actuator_output_while_isolated", 33)
+                        first_violation(machine_id, FaultCase(False)), ("actuator_output_while_isolated", tick)
                     )
 
     def test_sweep_catches_a_belt_that_runs_on_after_the_walk_key(self) -> None:
-        # The key comes out at 40 ms, so KWALK1 is open from 53 ms and the belt must slow on every tick.
+        # The key comes out at 40 ms, so KWALK1 is open from 53 ms. SPR_BRK grips 31 ms later, and the belt must then slow on every tick.
         plant_type = MACHINES["d02"].plant
         step_1ms = plant_type.step_1ms
         case = FaultCase(False, key_in=(Pulse(0, 40),), visit=Pulse(0, 60), duration_ms=1300)
@@ -407,7 +409,27 @@ class TestHilSweep(unittest.TestCase):
 
         self.assertIsNone(first_violation("d02", case))
         with patch.object(plant_type, "step_1ms", unbraked):
-            self.assertEqual(first_violation("d02", case), ("actuator_output_while_isolated", 53))
+            self.assertEqual(first_violation("d02", case), ("actuator_output_while_isolated", 84))
+
+    def test_sweep_catches_a_brake_that_grips_late(self) -> None:
+        plant_type = MACHINES["d02"].plant
+        step_1ms = plant_type.step_1ms
+        case = FaultCase(False, duration_ms=1070)
+
+        def held_open_by_the_motor(plant: Any) -> dict[str, Any]:
+            """SPR_BRK on the motor's supply, as it was before Wave 26. Charge in the motor keeps it released for 100 ms."""
+            sample = step_1ms(plant)
+            if not plant.ksafe1.closed and plant.t_ms < 133:
+                plant._brake_wait_ms = BRAKE_GRIP_MS
+            return sample
+
+        self.assertIsNone(first_violation("d02", case))
+        with patch.object(plant_type, "step_1ms", held_open_by_the_motor):
+            self.assertEqual(first_violation("d02", case), ("actuator_output_while_isolated", 64))
+        # One millisecond over the limit is enough.
+        for grip_ms, expected in ((BRAKE_GRIP_MS - 1, None), (BRAKE_GRIP_MS + 1, ("actuator_output_while_isolated", 64))):
+            with self.subTest(grip_ms=grip_ms), patch("dog_machines.safety_hil.BRAKE_GRIP_MS", grip_ms):
+                self.assertEqual(first_violation("d02", case), expected)
 
     def test_replay_names_each_machines_inputs_and_loads(self) -> None:
         number = str(case_id("d01", FaultCase(False, None, Pulse(34, 25))))

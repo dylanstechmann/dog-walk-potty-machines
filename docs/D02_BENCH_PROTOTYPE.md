@@ -10,7 +10,7 @@ Generated from [`machines/d02/bench-prototype-pack.json`](../machines/d02/bench-
 
 - **Track Role:** Track 1 Automated Home Flagship (Tier A)
 - **Reconciled Mass & Envelope:** **`72.0 kg`** (`0.00 kg` overhead moving mass), deployed footprint `1380 × 720 × 920 mm`
-- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d02/sub-bom.json) (`48` CAD parts), [`dxf-pack.json`](../machines/d02/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d02/safety-wiring.json) (`8` FMEAs, `6` CTPs), [`d02_cut_and_fastener_schedule.csv`](../fabrication/d02/d02_cut_and_fastener_schedule.csv)
+- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d02/sub-bom.json) (`48` CAD parts), [`dxf-pack.json`](../machines/d02/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d02/safety-wiring.json) (`10` FMEAs, `6` CTPs), [`d02_cut_and_fastener_schedule.csv`](../fabrication/d02/d02_cut_and_fastener_schedule.csv)
 
 ## 2. Critical 1D Tolerance Stack-Up Analysis (Worst-Case & 3-Sigma RSS)
 
@@ -42,7 +42,8 @@ Governing canine envelope: **`45.0 kg`** max dog (`441.3 N` static, **`882.6 N`*
 
 ## 4. Drive, Safety Cutoff / Thermal & Odor Containment Screening
 
-- **24 V SELV Drive, Power Budget & Hardware STO Stopping Budget:** Walk (173.2 W) and unoccupied wash/rinse (225.0 W: 45 W index + 28 W blower + 140 W rinse heater + 12 W solenoid) are mutually exclusive, because the walk key that enables KWALK1 opens KSAFE1. This keeps peak load <= 288 W (78% of 24 V 12 A IEC Class II SELV PSU). At `0.45 m/s` wash-index speed, `25 ms` `KSAFE1` drop + `8.0 N·m` spring brake yields **`21.6 mm`** analytical stopping distance (`251.4 mm` smooth `~0.8g` decel from `1.8 m/s` max trot); series mechanical thermal fuse at **`40 °C`**.
+- **24 V SELV Drive, Power Budget & Hardware STO Stopping Budget:** Walk (203.2 W) and unoccupied wash/rinse (255.0 W: 45 W index + 30 W brake release + 28 W blower + 140 W rinse heater + 12 W solenoid) are mutually exclusive, because the walk key that enables KWALK1 opens KSAFE1. This keeps peak load <= 288 W (89% of 24 V 12 A IEC Class II SELV PSU). At `0.45 m/s` wash-index speed, `25 ms` `KSAFE1` drop + `31 ms` brake grip + `8.0 N·m` spring brake yields **`35.5 mm`** analytical stopping distance (`307.2 mm` smooth `~0.8g` decel from `1.8 m/s` max trot); series mechanical thermal fuse at **`40 °C`**.
+- **Slowest Brake Allowed:** The wash stop stays inside its `50.0 mm` limit if `SPR_BRK` grips within `63 ms`. The trot stop has no limit of its own. `CTP-03` holds it to the `307.2 mm` estimate above.
 - **Power Supply Architecture Screening:**
   - **`unisolated_120v_mains_direct_actuators` (`REJECTED`):** Direct 120 V AC motor/heater wiring near wet canine washdown sump introduces lethal shock risk if a splash seal degrades.
   - **`gfci_plus_iec_class2_24v_12a_selv_psu` (`RECOMMENDED`):** Upstream residential GFCI + 5 A fuse + IEC Class II double-insulated 24 V DC 12 A (288 W) SELV supply (UL 62368-1 ES1, with separate < 100 VA UL Class 2 / LPS 5 V logic rail) keeps all deck/sump wiring safely below 25 V DC.
@@ -97,6 +98,8 @@ flowchart LR
     SPR_BRK["SPR_BRK: Zero-Power Spring Brake"]
     MCU1["MCU1: Non-Safety Cycle MCU"]
     KCMD1["KCMD1: Command-Off Interface Relay"]
+    TEMP1["TEMP1: Heater Thermistor"]
+    DP1["DP1: Filter Pressure Switch"]
     PSU1 -->|"Isolated DC Bus"| KEST1
     OCC1 -->|"Dual-NC Occupied Cut"| KSAFE1
     PAW1 -->|"Series Hardware Trip"| KEST1
@@ -115,6 +118,12 @@ flowchart LR
     KEST1 -->|"Feed After E-Stop"| KWALK1
     KCMD1 -->|"Blocks Start While On"| KWALK1
     KWALK1 -->|"Walk-Mode Power"| BELT_M
+    KSAFE1 -->|"Brake Release"| SPR_BRK
+    KWALK1 -->|"Walk-Mode Brake Release"| SPR_BRK
+    BELT_M -->|"Released Only While Running"| SPR_BRK
+    TEMP1 -->|"Heater Temperature"| MCU1
+    FAN1 -->|"Fan Speed"| MCU1
+    DP1 -->|"Filter Clogged"| MCU1
     KSAFE1 -->|"STO-Gated Power"| BELT_M
     KSAFE1 -->|"STO-Gated Power"| SCRP_M
     TFUSE1 -->|"STO-Gated Power"| WASH_V

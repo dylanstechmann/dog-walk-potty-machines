@@ -165,6 +165,14 @@
       "safety_role": "logic_non_safety",
       "spec": "Isolated coil on every MCU1 command output, with an NC contact in each start loop. While a command is on, KSAFE1 cannot close. It cannot close a relay or hold one closed",
       "hardware_status": "unmeasured"
+    },
+    {
+      "id": "TEMP1",
+      "label": "Heater Thermistor",
+      "domain": "DOM-LOGIC",
+      "safety_role": "logic_non_safety",
+      "spec": "Tells MCU1 how hot the rinse heater is, so it can switch the heater off at 36 C. TFUSE1 works without it",
+      "hardware_status": "unmeasured"
     }
   ],
   "nets": [
@@ -260,6 +268,13 @@
       "label": "Deck Folded Cut"
     },
     {
+      "net_id": "NET-D03-TEMP",
+      "from_id": "TEMP1",
+      "to_id": "MCU1",
+      "signal_type": "status_signal",
+      "label": "Heater Temperature"
+    },
+    {
       "net_id": "NET-D03-ACT1",
       "from_id": "KSAFE1",
       "to_id": "GATE_M",
@@ -316,9 +331,10 @@
       "scenario": "Rinse heater MOSFET shorts closed (over-temperature risk)",
       "affected_components": [
         "TFUSE1",
-        "MIST_V"
+        "MIST_V",
+        "TEMP1"
       ],
-      "hardware_mitigation": "Series 40 C mechanical bimetallic cutoff opens heater power directly independent of MCU thermistor reading.",
+      "hardware_mitigation": "TFUSE1 is a mechanical cutoff in the heater's own supply. It opens by 40 C whatever TEMP1 reads.",
       "residual_risk": "low_pending_bench_proof",
       "hardware_status": "unmeasured"
     },

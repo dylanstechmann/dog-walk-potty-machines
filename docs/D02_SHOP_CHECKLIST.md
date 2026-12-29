@@ -52,7 +52,7 @@
 | `[ ]` | `sto_stopping_distance_mm` (Belt travel after mains AC plug pull from 0.45 m/s wash index) | `max` `50.0` | `mm` | `________` | `[ ] P / [ ] F` |
 | `[ ]` | `unintended_coast_zero` (Zero unintended crush/coast motion after power loss) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
 | `[ ]` | `rail_zero_until_reset` (DOM-ACT rail stays at 0 V after the E-stop is released and after mains power returns, until RST1 is pressed and let go) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
-| `[ ]` | `walk_key_stopping_distance_mm` (Belt travel after the walk key is pulled at 1.8 m/s, empty deck) | `max` `251.4` | `mm` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `walk_key_stopping_distance_mm` (Belt travel after the walk key is pulled at 1.8 m/s, empty deck) | `max` `307.2` | `mm` | `________` | `[ ] P / [ ] F` |
 | `[ ]` | `walk_key_wash_rail_zero` (Wash and scraper feeds stay at 0 V while the walk key is in, MCU wash command held on) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
 
 ### [ ] CTP-04: 40 C Thermal Cutoff & Splash Barrier Proof

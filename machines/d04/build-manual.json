@@ -41,9 +41,9 @@
       "d04_open_portal_breakbeam_hood"
     ],
     "cad_part_count": 63,
-    "safety_net_count": 14
+    "safety_net_count": 15
   },
-  "electrical_wire_count": 36,
+  "electrical_wire_count": 38,
   "terminal_blocks": [
     {
       "block_id": "TB1",
@@ -178,6 +178,20 @@
           "signal": "Isolated Optocoupled MCU1 -> WASH_V EN Signal Pair (non-safety)",
           "connected_wires": [
             "W-D04-36"
+          ]
+        },
+        {
+          "terminal": "TB2:16",
+          "signal": "Rinse Heater Temperature",
+          "connected_wires": [
+            "W-D04-37"
+          ]
+        },
+        {
+          "terminal": "TB2:17",
+          "signal": "Rinse Heater Temperature 0 V",
+          "connected_wires": [
+            "W-D04-38"
           ]
         }
       ]
@@ -946,6 +960,40 @@
       "insulation_color": "Violet/Yellow (Opto Non-Safety 2)",
       "termination": "Shielded twisted pair + ferrule",
       "routing_note": "Optocoupled non-safety enable to WASH_V. KCMD1 senses this command too"
+    },
+    {
+      "wire_id": "W-D04-37",
+      "net_id": "NET-D04-TEMP",
+      "from_component": "TEMP1",
+      "from_terminal": "SIG",
+      "via_terminal_block": "TB2:16",
+      "to_component": "MCU1",
+      "to_terminal": "TEMP_IN",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.02,
+      "fuse_id": "F4",
+      "fuse_rating_a": 0.5,
+      "insulation_color": "White/Red (Heater Temperature)",
+      "termination": "Shielded twisted pair + ferrule",
+      "routing_note": "MCU1 must switch the heater off if this reads open or shorted"
+    },
+    {
+      "wire_id": "W-D04-38",
+      "net_id": "NET-D04-TEMP",
+      "from_component": "TEMP1",
+      "from_terminal": "0V",
+      "via_terminal_block": "TB2:17",
+      "to_component": "MCU1",
+      "to_terminal": "TEMP_0V",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.02,
+      "fuse_id": "F4",
+      "fuse_rating_a": 0.5,
+      "insulation_color": "White/Blue (Heater Temperature 0 V)",
+      "termination": "Shielded twisted pair + ferrule",
+      "routing_note": "TEMP1 and TFUSE1 share no wire, so either still works if the other fails"
     }
   ],
   "mechanical_linkages": [
@@ -1006,7 +1054,7 @@
       "gate_id": "PPG-D04-02",
       "title": "MCU1 Complete Hardware Isolation from KSAFE1 & TB3",
       "instrument": "Multimeter continuity across MCU1 pins to TB3:1..14 and the KEST1 and KSAFE1 terminals",
-      "check_procedure": "Verify MCU1 connects ONLY to TB2:7..8 (5 V LPS buck), TB2:9 and 15 (optocoupled GATE_M and WASH_V enables) and TB2:10..11 (KCMD1 coil) with zero continuity to TB3, KEST1 or KSAFE1.",
+      "check_procedure": "Verify MCU1 connects ONLY to TB2:7..8 (5 V LPS buck), TB2:9 and 15 (optocoupled GATE_M and WASH_V enables), TB2:10..11 (KCMD1 coil) and TB2:16..17 (TEMP1) with zero continuity to TB3, KEST1 or KSAFE1.",
       "pass_criterion": "Zero electrical path from non-safety MCU1 to a safety relay supply, input or start loop."
     },
     {
@@ -1250,14 +1298,14 @@
     {
       "stage_num": 6,
       "stage_id": "STG-D04-06",
-      "title": "IP54 Plinth DIN Rail Enclosure (TB1-TB4), 288 W SELV PSU & 36-Wire Harness",
+      "title": "IP54 Plinth DIN Rail Enclosure (TB1-TB4), 288 W SELV PSU & 38-Wire Harness",
       "dxf_plates": [],
       "printable_parts": [],
       "fastener_joints": [],
       "tolerance_checks": [],
       "instructions": [
         "Mount rear IP54 plinth enclosure above the splash drain line with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), IEC Class II 24 V 12 A (288 W) PSU, KEST1, KSAFE1 and KCMD1. Mount RST1 where the whole deck is in view.",
-        "Terminate all 36 UL 1015/2464 wires (W-D04-01..W-D04-36) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7..11 and 15) and TFUSE1 isolated across TB4:3/4.",
+        "Terminate all 38 UL 1015/2464 wires (W-D04-01..W-D04-38) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7-11 and 15-17) and TFUSE1 isolated across TB4:3/4.",
         "Verify zero jumper bridge between TB4:3 (pre-TFUSE1) and TB4:4 (post-TFUSE1 -> WASH_V)."
       ]
     },

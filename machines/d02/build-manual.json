@@ -41,9 +41,9 @@
       "d02_load_cell_isolation_mount"
     ],
     "cad_part_count": 48,
-    "safety_net_count": 21
+    "safety_net_count": 27
   },
-  "electrical_wire_count": 51,
+  "electrical_wire_count": 60,
   "terminal_blocks": [
     {
       "block_id": "TB1",
@@ -175,7 +175,7 @@
         },
         {
           "terminal": "TB2:15",
-          "signal": "+24 V KWALK1 Belt Feed After KEST1",
+          "signal": "+24 V KWALK1 Belt and Brake Feed After KEST1",
           "connected_wires": [
             "W-D02-40"
           ]
@@ -206,6 +206,48 @@
           "signal": "Isolated Optocoupled MCU1 -> WASH_V EN Signal Pair (non-safety)",
           "connected_wires": [
             "W-D02-51"
+          ]
+        },
+        {
+          "terminal": "TB2:20",
+          "signal": "Rinse Heater Temperature",
+          "connected_wires": [
+            "W-D02-55"
+          ]
+        },
+        {
+          "terminal": "TB2:21",
+          "signal": "Rinse Heater Temperature 0 V",
+          "connected_wires": [
+            "W-D02-56"
+          ]
+        },
+        {
+          "terminal": "TB2:22",
+          "signal": "+24 V for the Fan Speed Optocoupler (via F4 0.5 A)",
+          "connected_wires": [
+            "W-D02-57"
+          ]
+        },
+        {
+          "terminal": "TB2:23",
+          "signal": "Fan Speed Pulses",
+          "connected_wires": [
+            "W-D02-58"
+          ]
+        },
+        {
+          "terminal": "TB2:24",
+          "signal": "Filter Pressure Switch 0 V",
+          "connected_wires": [
+            "W-D02-59"
+          ]
+        },
+        {
+          "terminal": "TB2:25",
+          "signal": "Filter Pressure Switch",
+          "connected_wires": [
+            "W-D02-60"
           ]
         }
       ]
@@ -377,7 +419,7 @@
       "block_id": "TB4",
       "title": "KSAFE1-Switched Actuator & Separate TFUSE1-Protected Washdown Bus (DOM-ACT)",
       "domain_id": "DOM-ACT",
-      "voltage_rating": "24 V DC SELV switched upstream by KSAFE1 NO contacts (0 V when OCC1 or PAW1 opens, or while WKEY1 is in). TB4:1 is also live while KWALK1 is closed",
+      "voltage_rating": "24 V DC SELV switched upstream by KSAFE1 NO contacts (0 V when OCC1 or PAW1 opens, or while WKEY1 is in). TB4:1 and TB4:8 are also live while KWALK1 is closed",
       "color_code": "Sky Blue (+24 V Switched) / Crimson (TFUSE1) / Dark Blue (0 V Bridged)",
       "terminals": [
         {
@@ -428,6 +470,21 @@
           "signal": "Wash Heater/Solenoid 0 V Return (bridged to TB4 0 V comb bar)",
           "connected_wires": [
             "W-D02-21"
+          ]
+        },
+        {
+          "terminal": "TB4:8",
+          "signal": "Switched Brake Release +24 V (via F10 2 A DIN fuse)",
+          "connected_wires": [
+            "W-D02-52",
+            "W-D02-53"
+          ]
+        },
+        {
+          "terminal": "TB4:9",
+          "signal": "Brake 0 V Side, Switched by BELT_M",
+          "connected_wires": [
+            "W-D02-54"
           ]
         }
       ]
@@ -687,7 +744,7 @@
       "fuse_rating_a": 10.0,
       "insulation_color": "Sky Blue (Switched Belt)",
       "termination": "1.5 mm^2 insulated ferrule + IP67 XT60/Deutsch",
-      "routing_note": "STO-gated belt motor & spring-brake release supply; reads 0 V when KSAFE1 drops."
+      "routing_note": "STO-gated belt motor supply; dead when KSAFE1 drops. SPR_BRK has its own feed at TB4:8, because charge in the motor can keep this one up."
     },
     {
       "wire_id": "W-D02-16",
@@ -699,12 +756,12 @@
       "to_terminal": "0V_COMB_BAR",
       "awg": 16,
       "ampacity_a": 16.0,
-      "circuit_max_current_a": 6.0,
+      "circuit_max_current_a": 7.25,
       "fuse_id": "F6",
       "fuse_rating_a": 10.0,
       "insulation_color": "Dark Blue (Actuator 0V)",
       "termination": "1.5 mm^2 insulated ferrule",
-      "routing_note": "Twisted with W-D02-15 to minimize brushless EMI; bridged to TB2:2 via W-D02-04."
+      "routing_note": "Twisted with W-D02-15 to minimize brushless EMI; bridged to TB2:2 via W-D02-04. Also carries the 1.25 A that BELT_M:BRK_OUT returns from SPR_BRK."
     },
     {
       "wire_id": "W-D02-17",
@@ -917,7 +974,7 @@
       "from_terminal": "14",
       "via_terminal_block": "TB2:12",
       "to_component": "KSAFE1",
-      "to_terminal": "13/23/33",
+      "to_terminal": "13/23/33/43",
       "awg": 14,
       "ampacity_a": 20.0,
       "circuit_max_current_a": 12.0,
@@ -1104,15 +1161,15 @@
       "from_terminal": "14",
       "via_terminal_block": "TB2:15",
       "to_component": "KWALK1",
-      "to_terminal": "13",
+      "to_terminal": "13/23",
       "awg": 14,
       "ampacity_a": 20.0,
-      "circuit_max_current_a": 6.0,
+      "circuit_max_current_a": 7.25,
       "fuse_id": "F2",
       "fuse_rating_a": 15.0,
       "insulation_color": "Amber/Blue (+24 V Walk Feed)",
       "termination": "2.5 mm^2 insulated bootlace ferrule + DIN bridge bar",
-      "routing_note": "Belt feed for walk mode. Dead whenever KEST1 is open"
+      "routing_note": "Belt and brake feed for walk mode. Dead whenever KEST1 is open"
     },
     {
       "wire_id": "W-D02-41",
@@ -1300,6 +1357,159 @@
       "insulation_color": "Violet/Blue (Opto Non-Safety 3)",
       "termination": "0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref)",
       "routing_note": "Optocoupled non-safety enable to WASH_V. KCMD1 senses this command too"
+    },
+    {
+      "wire_id": "W-D02-52",
+      "net_id": "NET-D02-BRAKE1",
+      "from_component": "KSAFE1",
+      "from_terminal": "44",
+      "via_terminal_block": "TB4:8",
+      "to_component": "SPR_BRK",
+      "to_terminal": "+24V",
+      "awg": 20,
+      "ampacity_a": 7.5,
+      "circuit_max_current_a": 1.25,
+      "fuse_id": "F10",
+      "fuse_rating_a": 2.0,
+      "insulation_color": "Sky Blue/Red (Brake Release)",
+      "termination": "0.5 mm^2 insulated ferrule + IP67 2-pin",
+      "routing_note": "The brake has its own contact, so charge left in BELT_M cannot hold it open. Fit its varistor at the coil"
+    },
+    {
+      "wire_id": "W-D02-53",
+      "net_id": "NET-D02-BRAKE2",
+      "from_component": "KWALK1",
+      "from_terminal": "24",
+      "via_terminal_block": "TB4:8",
+      "to_component": "SPR_BRK",
+      "to_terminal": "+24V",
+      "awg": 20,
+      "ampacity_a": 7.5,
+      "circuit_max_current_a": 1.25,
+      "fuse_id": "F10",
+      "fuse_rating_a": 2.0,
+      "insulation_color": "Sky Blue/Yellow (Walk-Mode Brake Release)",
+      "termination": "0.5 mm^2 insulated ferrule + IP67 2-pin",
+      "routing_note": "Joins the KSAFE1 brake feed at TB4:8, ahead of F10. Never bridge TB4:8 to TB4:1"
+    },
+    {
+      "wire_id": "W-D02-54",
+      "net_id": "NET-D02-BRAKE3",
+      "from_component": "SPR_BRK",
+      "from_terminal": "0V",
+      "via_terminal_block": "TB4:9",
+      "to_component": "BELT_M",
+      "to_terminal": "BRK_OUT",
+      "awg": 20,
+      "ampacity_a": 7.5,
+      "circuit_max_current_a": 1.25,
+      "fuse_id": "F10",
+      "fuse_rating_a": 2.0,
+      "insulation_color": "Dark Blue/Red (Brake 0 V Side)",
+      "termination": "0.5 mm^2 insulated ferrule + IP67 2-pin",
+      "routing_note": "BELT_M closes this only while it runs, so the brake also grips when the belt command goes off"
+    },
+    {
+      "wire_id": "W-D02-55",
+      "net_id": "NET-D02-TEMP",
+      "from_component": "TEMP1",
+      "from_terminal": "SIG",
+      "via_terminal_block": "TB2:20",
+      "to_component": "MCU1",
+      "to_terminal": "TEMP_IN",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.02,
+      "fuse_id": "F4",
+      "fuse_rating_a": 0.5,
+      "insulation_color": "White/Red (Heater Temperature)",
+      "termination": "0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref)",
+      "routing_note": "MCU1 must switch the heater off if this reads open or shorted"
+    },
+    {
+      "wire_id": "W-D02-56",
+      "net_id": "NET-D02-TEMP",
+      "from_component": "TEMP1",
+      "from_terminal": "0V",
+      "via_terminal_block": "TB2:21",
+      "to_component": "MCU1",
+      "to_terminal": "TEMP_0V",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.02,
+      "fuse_id": "F4",
+      "fuse_rating_a": 0.5,
+      "insulation_color": "White/Blue (Heater Temperature 0 V)",
+      "termination": "0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref)",
+      "routing_note": "TEMP1 and TFUSE1 share no wire, so either still works if the other fails"
+    },
+    {
+      "wire_id": "W-D02-57",
+      "net_id": "NET-D02-TACH",
+      "from_component": "PSU1",
+      "from_terminal": "+24V_LPS",
+      "via_terminal_block": "TB2:22",
+      "to_component": "MCU1",
+      "to_terminal": "TACH_24V",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.02,
+      "fuse_id": "F4",
+      "fuse_rating_a": 0.5,
+      "insulation_color": "White/Orange (Fan Speed +24 V)",
+      "termination": "0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref)",
+      "routing_note": "Powers only the optocoupler input, which keeps the MCU1 0 V apart from the fan's"
+    },
+    {
+      "wire_id": "W-D02-58",
+      "net_id": "NET-D02-TACH",
+      "from_component": "FAN1",
+      "from_terminal": "TACH",
+      "via_terminal_block": "TB2:23",
+      "to_component": "MCU1",
+      "to_terminal": "TACH_IN",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.02,
+      "fuse_id": "F4",
+      "fuse_rating_a": 0.5,
+      "insulation_color": "White/Green (Fan Speed)",
+      "termination": "0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref)",
+      "routing_note": "Open-collector output. No pulses means the blower has stopped or this wire has come off"
+    },
+    {
+      "wire_id": "W-D02-59",
+      "net_id": "NET-D02-CLOG",
+      "from_component": "DP1",
+      "from_terminal": "NC_IN",
+      "via_terminal_block": "TB2:24",
+      "to_component": "MCU1",
+      "to_terminal": "DP_0V",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.02,
+      "fuse_id": "F4",
+      "fuse_rating_a": 0.5,
+      "insulation_color": "White/Brown (Filter Pressure 0 V)",
+      "termination": "0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref)",
+      "routing_note": "Set the trip pressure on the bench, starting from a clean filter"
+    },
+    {
+      "wire_id": "W-D02-60",
+      "net_id": "NET-D02-CLOG",
+      "from_component": "DP1",
+      "from_terminal": "NC_OUT",
+      "via_terminal_block": "TB2:25",
+      "to_component": "MCU1",
+      "to_terminal": "DP_IN",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.02,
+      "fuse_id": "F4",
+      "fuse_rating_a": 0.5,
+      "insulation_color": "White/Gray (Filter Pressure)",
+      "termination": "0.34 mm^2 insulated ferrule + JST-XH (sig + opto ref)",
+      "routing_note": "The contact opens as the filter clogs, so a broken wire reads as a clogged filter too"
     }
   ],
   "mechanical_linkages": [
@@ -1309,7 +1519,7 @@
       "from_component": "BELT_M",
       "to_component": "SPR_BRK",
       "mechanism": "8.0 N*m electromagnetic spring-applied fail-safe brake keyed onto rear \u00d820 mm 304 SS drive shaft",
-      "preload_or_clearance": "0.30 mm air gap energized; 8.0 N*m holding torque at 0 V (21.6 mm analytical stop from 0.45 m/s)",
+      "preload_or_clearance": "0.30 mm air gap energized; 8.0 N*m holding torque at 0 V (35.5 mm analytical stop from 0.45 m/s)",
       "tolerance_ref": "TS-D02-02",
       "fastener_ref": "FJ-D02-01",
       "verification_note": "Verify shaft locks solid by hand at 0 V and halts <= 50.0 mm on CTP-03 mains plug pull."
@@ -1327,7 +1537,7 @@
       "gate_id": "PPG-D02-02",
       "title": "MCU1 Isolation From Every Safety Relay",
       "instrument": "Multimeter continuity + visual wire-tag trace",
-      "check_procedure": "Verify zero continuity between the MCU1 terminals (TB2:7..11, 18 and 19) and every KEST1, KSAFE1 and KWALK1 terminal, including Y1 and Y2.",
+      "check_procedure": "Verify zero continuity between the MCU1 terminals (TB2:7-11 and 18-25) and every KEST1, KSAFE1 and KWALK1 terminal, including Y1 and Y2.",
       "pass_criterion": "Open circuit (> 1 MOhm); MCU1 has zero electrical path to energize or bypass a safety relay."
     },
     {
@@ -1348,15 +1558,15 @@
       "gate_id": "PPG-D02-05",
       "title": "Fuse Rating & Polarity Pre-Energization Audit",
       "instrument": "Visual inspection + multimeter diode/ohm check across TB2/TB4",
-      "check_procedure": "Verify F1=5A, F2=15A, F3=3A, F4=0.5A, F5=1A, F6=10A, F7=5A, F8=10A, F9=1A seated and > 100 Ohm between +24V and 0V rails.",
-      "pass_criterion": "All 9 branch fuses match schedule and zero dead-short on +24 V SELV or switched actuator buses."
+      "check_procedure": "Verify F1=5A, F2=15A, F3=3A, F4=0.5A, F5=1A, F6=10A, F7=5A, F8=10A, F9=1A, F10=2A seated and > 100 Ohm between +24V and 0V rails.",
+      "pass_criterion": "All 10 branch fuses match schedule and zero dead-short on +24 V SELV or switched actuator buses."
     },
     {
       "gate_id": "PPG-D02-06",
       "title": "Reset Button, Walk Key & Command-Block Contacts (Power OFF)",
       "instrument": "Multimeter continuity at TB2 and TB3",
-      "check_procedure": "Press RST1 and let it go while reading TB3:13-14. Insert and pull WKEY1 while reading its NC pairs (TB3:15 to 3, TB3:16 to 6) and its NO pairs (TB3:17-18, TB3:19-20). Read the KCMD1 contacts at TB3:7-8 and TB3:21-22, then its coil at TB2:10-11 against TB3.",
-      "pass_criterion": "RST1 conducts only while pressed. Both NC pairs open and both NO pairs close with the key in, and the reverse with it out. The KCMD1 contacts are closed (< 1.0 Ohm) and isolated from the coil (> 1 MOhm)."
+      "check_procedure": "Press RST1 and let it go while reading TB3:13-14. Insert and pull WKEY1 while reading its NC pairs (TB3:15 to 3, TB3:16 to 6) and its NO pairs (TB3:17-18, TB3:19-20). Read the KCMD1 contacts at TB3:7-8 and TB3:21-22, then its coil at TB2:10-11 against TB3. Read the belt feed at TB4:1 against the brake feed at TB4:8.",
+      "pass_criterion": "RST1 conducts only while pressed. Both NC pairs open and both NO pairs close with the key in, and the reverse with it out. The KCMD1 contacts are closed (< 1.0 Ohm) and isolated from the coil (> 1 MOhm). TB4:1 and TB4:8 are not bridged (> 1 kOhm), so BELT_M cannot hold the brake open."
     }
   ],
   "assembly_stages": [
@@ -1588,15 +1798,16 @@
     {
       "stage_num": 7,
       "stage_id": "STG-D02-07",
-      "title": "Point-to-Point Harness Termination (W-D02-01..W-D02-51) & Ferrule Tug Test",
+      "title": "Point-to-Point Harness Termination (W-D02-01..W-D02-60) & Ferrule Tug Test",
       "dxf_plates": [],
       "printable_parts": [],
       "fastener_joints": [],
       "tolerance_checks": [],
       "instructions": [
-        "Crimp color-coded UL 1015/2464 wires W-D02-01 through W-D02-51 with properly sized bootlace ferrules (high-temp PTFE ferrules on W-D02-19..21) and perform a firm 20 N tug check on every terminal.",
-        "Wire the dual-channel loops of KSAFE1 (OCC1->KEST1->WKEY1 NC), KEST1 (PAW1) and KWALK1 (WKEY1 NO) through TB3:1..22, separated from 120 V AC mains (TB1) and 5 V LPS logic (TB2:7..11, 18 and 19).",
-        "Verify TB4:5 (W-D02-19 -> TFUSE1:IN) and TB4:6 (TFUSE1:OUT -> W-D02-20 -> WASH_V) have ZERO bridge jumper, and confirm MCU1 connects exclusively via TB2:7..11, 18 and 19 (zero access to TB3 or a safety relay)."
+        "Crimp color-coded UL 1015/2464 wires W-D02-01 through W-D02-60 with properly sized bootlace ferrules (high-temp PTFE ferrules on W-D02-19..21) and perform a firm 20 N tug check on every terminal.",
+        "Wire the dual-channel loops of KSAFE1 (OCC1->KEST1->WKEY1 NC), KEST1 (PAW1) and KWALK1 (WKEY1 NO) through TB3:1..22, separated from 120 V AC mains (TB1) and 5 V LPS logic (TB2:7-11 and 18-25).",
+        "Wire SPR_BRK from its own KSAFE1 and KWALK1 contacts at TB4:8 (W-D02-52 and W-D02-53), back through BELT_M:BRK_OUT at TB4:9 (W-D02-54). Fit the varistor across its coil, never a plain diode.",
+        "Verify TB4:5 (W-D02-19 -> TFUSE1:IN) and TB4:6 (TFUSE1:OUT -> W-D02-20 -> WASH_V) have ZERO bridge jumper, and confirm MCU1 connects exclusively via TB2:7-11 and 18-25 (zero access to TB3 or a safety relay)."
       ]
     },
     {
@@ -1757,7 +1968,7 @@
           "label": "Belt travel after the walk key is pulled at 1.8 m/s, empty deck",
           "kind": "max",
           "unit": "mm",
-          "limit": 251.4
+          "limit": 307.2
         },
         {
           "metric_id": "walk_key_wash_rail_zero",

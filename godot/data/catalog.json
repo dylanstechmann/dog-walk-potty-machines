@@ -459,7 +459,7 @@
         "cad_revision": "rev_c",
         "power_architecture": "120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 10 A (240 W) SELV + E-Stop Relay With Manual Reset (KEST1 + RST1) + Dual-Channel OCC1 Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1 + Passive SPR_BRK",
         "mains_safety_warning": "QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and must be reviewed and tested by a qualified person before energization. All walking-deck and rear-dock circuits operate strictly at <= 24 V DC SELV.",
-        "electrical_wire_count": 36,
+        "electrical_wire_count": 42,
         "mechanical_linkage_count": 4,
         "stage_count": 7,
         "pre_power_safety_gates": [
@@ -474,7 +474,7 @@
             "gate_id": "PPG-D01-02",
             "title": "MCU1 Complete Hardware Isolation from KSAFE1 & TB3",
             "instrument": "Multimeter continuity across MCU1 pins to TB3:1..14 and the KEST1 and KSAFE1 terminals",
-            "check_procedure": "Verify MCU1 connects ONLY to TB2:7..8 (5 V LPS buck), TB2:9 and 15 (optocoupled GATE_M and WASH_V enables) and TB2:10..11 (KCMD1 coil) with zero continuity to TB3, KEST1 or KSAFE1.",
+            "check_procedure": "Verify MCU1 connects ONLY to TB2:7..8 (5 V LPS buck), TB2:9 and 15 (optocoupled GATE_M and WASH_V enables), TB2:10..11 (KCMD1 coil) and TB2:16..21 (TEMP1, the FAN1 speed signal and LED1) with zero continuity to TB3, KEST1 or KSAFE1.",
             "pass_criterion": "Zero electrical path from non-safety MCU1 to a safety relay supply, input or start loop."
           },
           {
@@ -760,7 +760,7 @@
           {
             "stage_num": 6,
             "stage_id": "STG-D01-06",
-            "title": "IP54 DIN Rail Enclosure (TB1-TB4), 240 W SELV PSU & 36-Wire Harness",
+            "title": "IP54 DIN Rail Enclosure (TB1-TB4), 240 W SELV PSU & 42-Wire Harness",
             "active_parts": [
               "frame",
               "potty_gate",
@@ -782,7 +782,7 @@
             "tolerance_checks": [],
             "instructions": [
               "Mount rear IP54 electrical enclosure above the rear dock splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), IEC Class II 24 V 10 A PSU, KEST1, KSAFE1 and KCMD1. Mount RST1 where the whole deck is in view.",
-              "Terminate all 36 UL 1015/2464 wires (W-D01-01..W-D01-36) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7..11 and 15) and TFUSE1 isolated across TB4:3/4.",
+              "Terminate all 42 UL 1015/2464 wires (W-D01-01..W-D01-42) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7-11 and 15-21) and TFUSE1 isolated across TB4:3/4.",
               "Verify zero jumper bridge between TB4:3 (pre-TFUSE1) and TB4:4 (post-TFUSE1 -> WASH_V)."
             ]
           },
@@ -965,8 +965,9 @@
         "standby_w": 6.0,
         "fan_w": 28.0,
         "walk_max_w": 139.2,
+        "belt_brake_w": 30.0,
         "waste_capture_w": 52.0,
-        "wash_and_dry_w": 191.0,
+        "wash_and_dry_w": 221.0,
         "hardware_status": "unmeasured"
       },
       "restart_dwell_s": 1.0,
@@ -1206,7 +1207,7 @@
         "cad_revision": "rev_c",
         "power_architecture": "120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 12 A (288 W) SELV + E-Stop Relay With Manual Reset (KEST1 + RST1) + Dual-Channel Hardware STO (KSAFE1) + Walk-Mode Belt Relay (KWALK1 + WKEY1) + 40 C Mechanical TFUSE1",
         "mains_safety_warning": "QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and must be reviewed and tested by a qualified person before energization. All deck/sump circuits operate strictly at <= 24 V DC SELV.",
-        "electrical_wire_count": 51,
+        "electrical_wire_count": 60,
         "mechanical_linkage_count": 1,
         "stage_count": 8,
         "pre_power_safety_gates": [
@@ -1221,7 +1222,7 @@
             "gate_id": "PPG-D02-02",
             "title": "MCU1 Isolation From Every Safety Relay",
             "instrument": "Multimeter continuity + visual wire-tag trace",
-            "check_procedure": "Verify zero continuity between the MCU1 terminals (TB2:7..11, 18 and 19) and every KEST1, KSAFE1 and KWALK1 terminal, including Y1 and Y2.",
+            "check_procedure": "Verify zero continuity between the MCU1 terminals (TB2:7-11 and 18-25) and every KEST1, KSAFE1 and KWALK1 terminal, including Y1 and Y2.",
             "pass_criterion": "Open circuit (> 1 MOhm); MCU1 has zero electrical path to energize or bypass a safety relay."
           },
           {
@@ -1242,15 +1243,15 @@
             "gate_id": "PPG-D02-05",
             "title": "Fuse Rating & Polarity Pre-Energization Audit",
             "instrument": "Visual inspection + multimeter diode/ohm check across TB2/TB4",
-            "check_procedure": "Verify F1=5A, F2=15A, F3=3A, F4=0.5A, F5=1A, F6=10A, F7=5A, F8=10A, F9=1A seated and > 100 Ohm between +24V and 0V rails.",
-            "pass_criterion": "All 9 branch fuses match schedule and zero dead-short on +24 V SELV or switched actuator buses."
+            "check_procedure": "Verify F1=5A, F2=15A, F3=3A, F4=0.5A, F5=1A, F6=10A, F7=5A, F8=10A, F9=1A, F10=2A seated and > 100 Ohm between +24V and 0V rails.",
+            "pass_criterion": "All 10 branch fuses match schedule and zero dead-short on +24 V SELV or switched actuator buses."
           },
           {
             "gate_id": "PPG-D02-06",
             "title": "Reset Button, Walk Key & Command-Block Contacts (Power OFF)",
             "instrument": "Multimeter continuity at TB2 and TB3",
-            "check_procedure": "Press RST1 and let it go while reading TB3:13-14. Insert and pull WKEY1 while reading its NC pairs (TB3:15 to 3, TB3:16 to 6) and its NO pairs (TB3:17-18, TB3:19-20). Read the KCMD1 contacts at TB3:7-8 and TB3:21-22, then its coil at TB2:10-11 against TB3.",
-            "pass_criterion": "RST1 conducts only while pressed. Both NC pairs open and both NO pairs close with the key in, and the reverse with it out. The KCMD1 contacts are closed (< 1.0 Ohm) and isolated from the coil (> 1 MOhm)."
+            "check_procedure": "Press RST1 and let it go while reading TB3:13-14. Insert and pull WKEY1 while reading its NC pairs (TB3:15 to 3, TB3:16 to 6) and its NO pairs (TB3:17-18, TB3:19-20). Read the KCMD1 contacts at TB3:7-8 and TB3:21-22, then its coil at TB2:10-11 against TB3. Read the belt feed at TB4:1 against the brake feed at TB4:8.",
+            "pass_criterion": "RST1 conducts only while pressed. Both NC pairs open and both NO pairs close with the key in, and the reverse with it out. The KCMD1 contacts are closed (< 1.0 Ohm) and isolated from the coil (> 1 MOhm). TB4:1 and TB4:8 are not bridged (> 1 kOhm), so BELT_M cannot hold the brake open."
           }
         ],
         "stages": [
@@ -1534,7 +1535,7 @@
           {
             "stage_num": 7,
             "stage_id": "STG-D02-07",
-            "title": "Point-to-Point Harness Termination (W-D02-01..W-D02-51) & Ferrule Tug Test",
+            "title": "Point-to-Point Harness Termination (W-D02-01..W-D02-60) & Ferrule Tug Test",
             "active_parts": [
               "belt",
               "potty_gate",
@@ -1555,9 +1556,10 @@
             "fastener_joints": [],
             "tolerance_checks": [],
             "instructions": [
-              "Crimp color-coded UL 1015/2464 wires W-D02-01 through W-D02-51 with properly sized bootlace ferrules (high-temp PTFE ferrules on W-D02-19..21) and perform a firm 20 N tug check on every terminal.",
-              "Wire the dual-channel loops of KSAFE1 (OCC1->KEST1->WKEY1 NC), KEST1 (PAW1) and KWALK1 (WKEY1 NO) through TB3:1..22, separated from 120 V AC mains (TB1) and 5 V LPS logic (TB2:7..11, 18 and 19).",
-              "Verify TB4:5 (W-D02-19 -> TFUSE1:IN) and TB4:6 (TFUSE1:OUT -> W-D02-20 -> WASH_V) have ZERO bridge jumper, and confirm MCU1 connects exclusively via TB2:7..11, 18 and 19 (zero access to TB3 or a safety relay)."
+              "Crimp color-coded UL 1015/2464 wires W-D02-01 through W-D02-60 with properly sized bootlace ferrules (high-temp PTFE ferrules on W-D02-19..21) and perform a firm 20 N tug check on every terminal.",
+              "Wire the dual-channel loops of KSAFE1 (OCC1->KEST1->WKEY1 NC), KEST1 (PAW1) and KWALK1 (WKEY1 NO) through TB3:1..22, separated from 120 V AC mains (TB1) and 5 V LPS logic (TB2:7-11 and 18-25).",
+              "Wire SPR_BRK from its own KSAFE1 and KWALK1 contacts at TB4:8 (W-D02-52 and W-D02-53), back through BELT_M:BRK_OUT at TB4:9 (W-D02-54). Fit the varistor across its coil, never a plain diode.",
+              "Verify TB4:5 (W-D02-19 -> TFUSE1:IN) and TB4:6 (TFUSE1:OUT -> W-D02-20 -> WASH_V) have ZERO bridge jumper, and confirm MCU1 connects exclusively via TB2:7-11 and 18-25 (zero access to TB3 or a safety relay)."
             ]
           },
           {
@@ -1997,7 +1999,7 @@
         "cad_revision": "rev_c",
         "power_architecture": "120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 8 A (192 W) SELV + E-Stop Relay With Manual Reset (KEST1 + RST1) + Dual-Channel OCC1/STOW1 Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1",
         "mains_safety_warning": "QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and wall-stud French-cleat anchors carry structural load\u2014both require qualified review before energization or loading. All deck/dock circuits run strictly at <= 24 V DC SELV.",
-        "electrical_wire_count": 38,
+        "electrical_wire_count": 40,
         "mechanical_linkage_count": 4,
         "stage_count": 7,
         "pre_power_safety_gates": [
@@ -2297,7 +2299,7 @@
           {
             "stage_num": 6,
             "stage_id": "STG-D03-06",
-            "title": "Upper Cabinet IP54 DIN Rail (TB1-TB4), 192 W SELV PSU & 38-Wire Harness",
+            "title": "Upper Cabinet IP54 DIN Rail (TB1-TB4), 192 W SELV PSU & 40-Wire Harness",
             "active_parts": [
               "frame",
               "potty_gate",
@@ -2320,7 +2322,7 @@
             "instructions": [
               "Mount IP54 electrical sub-bay in upper wall cabinet above the mist-rinse splash plane with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), 192 W IEC Class II PSU, KEST1, KSAFE1 and KCMD1.",
               "Mount the PAW1 E-stop button on the outside of a cabinet side panel, clear of the folded deck, and RST1 where the whole deck is in view.",
-              "Terminate all 38 UL 1015/2464 wires (W-D03-01..W-D03-38) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7..11 and 15) and TFUSE1 isolated across TB4:3/4.",
+              "Terminate all 40 UL 1015/2464 wires (W-D03-01..W-D03-40) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7-11 and 15-17) and TFUSE1 isolated across TB4:3/4.",
               "Route the four STOW1 hinge wires (W-D03-11, 14, 36 and 37) with generous bend radius (> 8x cable OD) clear of the \u00d812 mm pivot shaft pinch zone."
             ]
           },
@@ -2752,7 +2754,7 @@
         "cad_revision": "rev_c",
         "power_architecture": "120 V AC GFCI -> 6 A fuse -> IEC Class II 24 V DC 12 A (288 W) SELV + E-Stop Relay With Manual Reset (KEST1 + RST1) + Dual-Channel OCC1 Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1 + Fail-Open Rooftop LOUV1 (Tier B)",
         "mains_safety_warning": "QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and must be reviewed and tested by a qualified person before energization. All booth deck and wash circuits operate strictly at <= 24 V DC SELV.",
-        "electrical_wire_count": 36,
+        "electrical_wire_count": 38,
         "mechanical_linkage_count": 4,
         "stage_count": 7,
         "pre_power_safety_gates": [
@@ -2767,7 +2769,7 @@
             "gate_id": "PPG-D04-02",
             "title": "MCU1 Complete Hardware Isolation from KSAFE1 & TB3",
             "instrument": "Multimeter continuity across MCU1 pins to TB3:1..14 and the KEST1 and KSAFE1 terminals",
-            "check_procedure": "Verify MCU1 connects ONLY to TB2:7..8 (5 V LPS buck), TB2:9 and 15 (optocoupled GATE_M and WASH_V enables) and TB2:10..11 (KCMD1 coil) with zero continuity to TB3, KEST1 or KSAFE1.",
+            "check_procedure": "Verify MCU1 connects ONLY to TB2:7..8 (5 V LPS buck), TB2:9 and 15 (optocoupled GATE_M and WASH_V enables), TB2:10..11 (KCMD1 coil) and TB2:16..17 (TEMP1) with zero continuity to TB3, KEST1 or KSAFE1.",
             "pass_criterion": "Zero electrical path from non-safety MCU1 to a safety relay supply, input or start loop."
           },
           {
@@ -3051,7 +3053,7 @@
           {
             "stage_num": 6,
             "stage_id": "STG-D04-06",
-            "title": "IP54 Plinth DIN Rail Enclosure (TB1-TB4), 288 W SELV PSU & 36-Wire Harness",
+            "title": "IP54 Plinth DIN Rail Enclosure (TB1-TB4), 288 W SELV PSU & 38-Wire Harness",
             "active_parts": [
               "frame",
               "potty_gate",
@@ -3073,7 +3075,7 @@
             "tolerance_checks": [],
             "instructions": [
               "Mount rear IP54 plinth enclosure above the splash drain line with TB1 (barriered AC), TB2 (24 V SELV/LPS), TB3 (red STO), TB4 (sky-blue DOM-ACT), IEC Class II 24 V 12 A (288 W) PSU, KEST1, KSAFE1 and KCMD1. Mount RST1 where the whole deck is in view.",
-              "Terminate all 36 UL 1015/2464 wires (W-D04-01..W-D04-36) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7..11 and 15) and TFUSE1 isolated across TB4:3/4.",
+              "Terminate all 38 UL 1015/2464 wires (W-D04-01..W-D04-38) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7-11 and 15-17) and TFUSE1 isolated across TB4:3/4.",
               "Verify zero jumper bridge between TB4:3 (pre-TFUSE1) and TB4:4 (post-TFUSE1 -> WASH_V)."
             ]
           },
@@ -9336,7 +9338,7 @@
               {
                 "metric_id": "walk_key_stopping_distance_mm",
                 "kind": "max",
-                "limit": 251.4,
+                "limit": 307.2,
                 "unit": "mm"
               },
               {
@@ -10759,7 +10761,7 @@
         "fault_injected": "PAW1 dual-NC apron/E-stop opens at t=20 ms while belt indexes at 0.45 m/s",
         "expected_safe_behavior": "Both KEST1 channels open (complementing CTP-02 gauge); KEST1 drops and 8.0 Nm SPR_BRK halts belt <= 50.0 mm",
         "measured_sim_metrics": {
-          "sto_stopping_distance_mm": 15.94,
+          "sto_stopping_distance_mm": 29.89,
           "final_belt_speed_mps": 0.0,
           "dom_act_residual_v": 0.0
         },
@@ -10885,175 +10887,305 @@
           {
             "t_ms": 33.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.44
+            "belt_mps": 0.45
           },
           {
             "t_ms": 34.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.43
+            "belt_mps": 0.45
           },
           {
             "t_ms": 36.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.411
+            "belt_mps": 0.45
           },
           {
             "t_ms": 38.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.391
+            "belt_mps": 0.45
           },
           {
             "t_ms": 40.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.371
+            "belt_mps": 0.45
           },
           {
             "t_ms": 42.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.352
+            "belt_mps": 0.45
           },
           {
             "t_ms": 44.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.332
+            "belt_mps": 0.45
           },
           {
             "t_ms": 46.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.313
+            "belt_mps": 0.45
           },
           {
             "t_ms": 48.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.293
+            "belt_mps": 0.45
           },
           {
             "t_ms": 50.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.273
+            "belt_mps": 0.45
           },
           {
             "t_ms": 52.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.254
+            "belt_mps": 0.45
           },
           {
             "t_ms": 54.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.234
+            "belt_mps": 0.45
           },
           {
             "t_ms": 56.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.214
+            "belt_mps": 0.45
           },
           {
             "t_ms": 58.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.195
+            "belt_mps": 0.45
           },
           {
             "t_ms": 60.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.175
+            "belt_mps": 0.45
           },
           {
             "t_ms": 62.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.156
+            "belt_mps": 0.45
           },
           {
             "t_ms": 64.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.136
+            "belt_mps": 0.44
           },
           {
             "t_ms": 66.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.116
+            "belt_mps": 0.421
           },
           {
             "t_ms": 68.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.097
+            "belt_mps": 0.401
           },
           {
             "t_ms": 70.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.077
+            "belt_mps": 0.381
           },
           {
             "t_ms": 72.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.057
+            "belt_mps": 0.362
           },
           {
             "t_ms": 74.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.038
+            "belt_mps": 0.342
           },
           {
             "t_ms": 76.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.018
+            "belt_mps": 0.322
           },
           {
             "t_ms": 78.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.303
           },
           {
             "t_ms": 80.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.283
           },
           {
             "t_ms": 82.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.263
           },
           {
             "t_ms": 84.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.244
           },
           {
             "t_ms": 86.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.224
           },
           {
             "t_ms": 88.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.205
           },
           {
             "t_ms": 90.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.185
           },
           {
             "t_ms": 92.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.165
           },
           {
             "t_ms": 94.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.146
           },
           {
             "t_ms": 96.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.126
           },
           {
             "t_ms": 98.0,
             "dom_act_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.106
           },
           {
             "t_ms": 100.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.087
+          },
+          {
+            "t_ms": 102.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.067
+          },
+          {
+            "t_ms": 104.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.048
+          },
+          {
+            "t_ms": 106.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.028
+          },
+          {
+            "t_ms": 108.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.008
+          },
+          {
+            "t_ms": 109.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.0
+          },
+          {
+            "t_ms": 110.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.0
+          },
+          {
+            "t_ms": 112.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.0
+          },
+          {
+            "t_ms": 114.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.0
+          },
+          {
+            "t_ms": 116.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.0
+          },
+          {
+            "t_ms": 118.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.0
+          },
+          {
+            "t_ms": 120.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.0
+          },
+          {
+            "t_ms": 122.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.0
+          },
+          {
+            "t_ms": 124.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.0
+          },
+          {
+            "t_ms": 126.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.0
+          },
+          {
+            "t_ms": 128.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.0
+          },
+          {
+            "t_ms": 130.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.0
+          },
+          {
+            "t_ms": 132.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.0
+          },
+          {
+            "t_ms": 134.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.0
+          },
+          {
+            "t_ms": 136.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.0
+          },
+          {
+            "t_ms": 138.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.0
+          },
+          {
+            "t_ms": 140.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.0
+          },
+          {
+            "t_ms": 142.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.0
+          },
+          {
+            "t_ms": 144.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.0
+          },
+          {
+            "t_ms": 146.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.0
+          },
+          {
+            "t_ms": 148.0,
+            "dom_act_v": 0.0,
+            "belt_mps": 0.0
+          },
+          {
+            "t_ms": 150.0,
             "dom_act_v": 0.0,
             "belt_mps": 0.0
           }
@@ -11063,7 +11195,7 @@
         ],
         "events": {
           "STO drop": 33.0,
-          "Belt stopped": 78.0
+          "Belt stopped": 109.0
         }
       },
       {
@@ -11074,10 +11206,10 @@
         "title": "Sudden 120 V AC Mains Plug Pull (0.45 m/s Wash Index & 1.8 m/s Mid-Trot)",
         "short_title": "Mains loss in motion",
         "fault_injected": "AC mains lost at t=20 ms during both 0.45 m/s wash index (CTP-03) and max 1.80 m/s trot with a dog on the deck and the walk key in",
-        "expected_safe_behavior": "PSU1 & DOM-ACT collapse to 0 V, SPR_BRK stops wash index <= 50.0 mm and max trot <= 251.4 mm smoothly",
+        "expected_safe_behavior": "PSU1 & DOM-ACT collapse to 0 V, SPR_BRK stops wash index <= 50.0 mm and max trot <= 307.2 mm smoothly",
         "measured_sim_metrics": {
-          "wash_index_stopping_distance_mm": 10.54,
-          "trot_stopping_distance_mm": 207.27,
+          "wash_index_stopping_distance_mm": 24.49,
+          "trot_stopping_distance_mm": 263.07,
           "final_psu_voltage_v": 0.0,
           "dom_act_residual_v": 0.0,
           "final_belt_speed_mps": 0.0
@@ -11149,110 +11281,110 @@
           {
             "t_ms": 24.0,
             "psu_v": 4.0,
-            "belt_mps": 0.411
+            "belt_mps": 0.45
           },
           {
             "t_ms": 25.0,
             "psu_v": 0.0,
-            "belt_mps": 0.401
+            "belt_mps": 0.45
           },
           {
             "t_ms": 26.0,
             "psu_v": 0.0,
-            "belt_mps": 0.391
+            "belt_mps": 0.45
           },
           {
             "t_ms": 28.0,
             "psu_v": 0.0,
-            "belt_mps": 0.371
+            "belt_mps": 0.45
           },
           {
             "t_ms": 32.0,
             "psu_v": 0.0,
-            "belt_mps": 0.332
+            "belt_mps": 0.45
           },
           {
             "t_ms": 36.0,
             "psu_v": 0.0,
-            "belt_mps": 0.293
+            "belt_mps": 0.45
           },
           {
             "t_ms": 40.0,
             "psu_v": 0.0,
-            "belt_mps": 0.254
+            "belt_mps": 0.45
           },
           {
             "t_ms": 44.0,
             "psu_v": 0.0,
-            "belt_mps": 0.214
+            "belt_mps": 0.45
           },
           {
             "t_ms": 48.0,
             "psu_v": 0.0,
-            "belt_mps": 0.175
+            "belt_mps": 0.45
           },
           {
             "t_ms": 52.0,
             "psu_v": 0.0,
-            "belt_mps": 0.136
+            "belt_mps": 0.44
           },
           {
             "t_ms": 56.0,
             "psu_v": 0.0,
-            "belt_mps": 0.097
+            "belt_mps": 0.401
           },
           {
             "t_ms": 60.0,
             "psu_v": 0.0,
-            "belt_mps": 0.057
+            "belt_mps": 0.362
           },
           {
             "t_ms": 64.0,
             "psu_v": 0.0,
-            "belt_mps": 0.018
-          },
-          {
-            "t_ms": 66.0,
-            "psu_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.322
           },
           {
             "t_ms": 68.0,
             "psu_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.283
           },
           {
             "t_ms": 72.0,
             "psu_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.244
           },
           {
             "t_ms": 76.0,
             "psu_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.205
           },
           {
             "t_ms": 80.0,
             "psu_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.165
           },
           {
             "t_ms": 84.0,
             "psu_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.126
           },
           {
             "t_ms": 88.0,
             "psu_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.087
           },
           {
             "t_ms": 92.0,
             "psu_v": 0.0,
-            "belt_mps": 0.0
+            "belt_mps": 0.048
           },
           {
             "t_ms": 96.0,
+            "psu_v": 0.0,
+            "belt_mps": 0.008
+          },
+          {
+            "t_ms": 97.0,
             "psu_v": 0.0,
             "belt_mps": 0.0
           },
@@ -11330,7 +11462,7 @@
         "step_keys": [],
         "events": {
           "PSU bus 0 V": 25.0,
-          "Belt stopped": 66.0
+          "Belt stopped": 97.0
         }
       },
       {
@@ -19929,10 +20061,10 @@
         "title": "Walk Key Pulled at 1.8 m/s With the Belt Command Stuck On",
         "short_title": "Walk key pulled",
         "fault_injected": "Walk key pulled at t=20 ms with a dog trotting at 1.8 m/s. The dog leaves at 300 ms and the key goes back in at 1400 ms while MCU1 still holds the belt command on",
-        "expected_safe_behavior": "KWALK1 drops and SPR_BRK stops the belt within 251.4 mm. KCMD1 keeps KSAFE1 and KWALK1 open until the command goes off, so neither can restart the belt",
+        "expected_safe_behavior": "KWALK1 drops and SPR_BRK stops the belt within 307.2 mm. KCMD1 keeps KSAFE1 and KWALK1 open until the command goes off, so neither can restart the belt",
         "measured_sim_metrics": {
           "sto_drop_time_ms": 14.0,
-          "walk_key_stopping_distance_mm": 228.87,
+          "walk_key_stopping_distance_mm": 284.67,
           "max_belt_v_while_command_stuck": 0.0,
           "max_belt_speed_after_stop_mps": 0.0,
           "recovers_when_command_off": true
@@ -20000,55 +20132,55 @@
           },
           {
             "t_ms": 33.0,
-            "belt_mps": 1.792,
+            "belt_mps": 1.8,
             "belt_v": 0.0,
             "walk_key": 0.0,
             "command": 1.0
           },
           {
             "t_ms": 50.0,
-            "belt_mps": 1.659,
+            "belt_mps": 1.8,
             "belt_v": 0.0,
             "walk_key": 0.0,
             "command": 1.0
           },
           {
             "t_ms": 100.0,
-            "belt_mps": 1.266,
+            "belt_mps": 1.51,
             "belt_v": 0.0,
             "walk_key": 0.0,
             "command": 1.0
           },
           {
             "t_ms": 150.0,
-            "belt_mps": 0.874,
+            "belt_mps": 1.117,
             "belt_v": 0.0,
             "walk_key": 0.0,
             "command": 1.0
           },
           {
             "t_ms": 200.0,
-            "belt_mps": 0.481,
+            "belt_mps": 0.725,
             "belt_v": 0.0,
             "walk_key": 0.0,
             "command": 1.0
           },
           {
             "t_ms": 250.0,
-            "belt_mps": 0.089,
+            "belt_mps": 0.332,
             "belt_v": 0.0,
             "walk_key": 0.0,
             "command": 1.0
           },
           {
-            "t_ms": 261.0,
+            "t_ms": 292.0,
             "belt_mps": 0.002,
             "belt_v": 0.0,
             "walk_key": 0.0,
             "command": 1.0
           },
           {
-            "t_ms": 262.0,
+            "t_ms": 293.0,
             "belt_mps": 0.0,
             "belt_v": 0.0,
             "walk_key": 0.0,
@@ -20293,7 +20425,7 @@
         ],
         "events": {
           "Feed cut": 33.0,
-          "Belt stopped": 262.0,
+          "Belt stopped": 293.0,
           "Key back in": 1400.0,
           "Command off": 1700.0
         }

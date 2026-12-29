@@ -35,7 +35,7 @@ from dog_machines.ledger import (
     validate_no_host_paths,
     write_json_clean,
 )
-from dog_machines.safety_wiring import validate_all_safety_wiring
+from dog_machines.safety_wiring import BRAKE_GRIP_MS, validate_all_safety_wiring
 from dog_machines.schemas import (
     BENCH_PROTOTYPE_PACK_SCHEMA,
     REQUIRED_STATUS_BOUNDARY,
@@ -395,29 +395,32 @@ def _build_d02_pack(
     # Drive, STO stopping distance & IEC Class II SELV 288 W PSU screening (with concurrent load budget)
     wash_v = 0.45
     trot_v = float(profile["mechanics"]["max_belt_speed_mps"])
-    t_sto_s = 0.025
+    t_stop_s = 0.025 + BRAKE_GRIP_MS / 1000.0  # KSAFE1 opens, then the brake grips. The belt keeps its speed until then.
     brake_torque_nm = 8.0
     brake_force_n = brake_torque_nm / 0.05
     belt_inertia_kg = 16.3
     wash_decel = brake_force_n / belt_inertia_kg
-    sto_wash_stop_mm = (wash_v * t_sto_s + (wash_v**2) / (2.0 * wash_decel)) * 1000.0
+    sto_wash_stop_mm = (wash_v * t_stop_s + (wash_v**2) / (2.0 * wash_decel)) * 1000.0
+    # The slowest brake that still keeps the wash stop inside the 50 mm limit in CTP-03.
+    grip_limit_ms = math.floor((0.050 - wash_v**2 / (2.0 * wash_decel)) / wash_v * 1000.0 - 25.0)
     trot_decel = 7.85
-    sto_trot_stop_mm = (trot_v * t_sto_s + (trot_v**2) / (2.0 * trot_decel)) * 1000.0
+    sto_trot_stop_mm = (trot_v * t_stop_s + (trot_v**2) / (2.0 * trot_decel)) * 1000.0
     steady_walk_w = round((0.08 * static_n + 25.0) * trot_v / 0.78, 1)
     # Walk & wash phases are mutually exclusive, because the walk key opens KSAFE1:
-    # Peak walk mode: belt (139.2 W) + blower (28 W) + logic (6 W) = 173.2 W
-    # Peak wash mode: slow belt index (45 W) + blower (28 W) + 40 C rinse heater (140 W) + solenoid (12 W) = 225.0 W
-    concurrent_peak_w = 225.0
+    # Peak walk mode: belt (139.2 W) + brake (30 W) + blower (28 W) + logic (6 W) = 203.2 W
+    # Peak wash mode: slow belt index (45 W) + brake (30 W) + blower (28 W) + 40 C rinse heater (140 W) + solenoid (12 W) = 255.0 W
+    concurrent_peak_w = 255.0
 
     drive_safety = {
         "belt_drive_rating": "24 V DC 250 W torque-limited brushless gearmotor + 8.0 N·m fail-safe spring brake",
         "psu_rated_power_w": 288.0,
         "steady_walk_power_w": steady_walk_w,
         "concurrent_peak_power_w": concurrent_peak_w,
-        "power_budget_note": "Walk (173.2 W) and unoccupied wash/rinse (225.0 W: 45 W index + 28 W blower + 140 W rinse heater + 12 W solenoid) are mutually exclusive, because the walk key that enables KWALK1 opens KSAFE1. This keeps peak load <= 288 W (78% of 24 V 12 A IEC Class II SELV PSU).",
+        "power_budget_note": "Walk (203.2 W) and unoccupied wash/rinse (255.0 W: 45 W index + 30 W brake release + 28 W blower + 140 W rinse heater + 12 W solenoid) are mutually exclusive, because the walk key that enables KWALK1 opens KSAFE1. This keeps peak load <= 288 W (89% of 24 V 12 A IEC Class II SELV PSU).",
         "sto_relay_drop_target_ms": 25.0,
         "sto_stopping_distance_mm": round(sto_wash_stop_mm, 1),
-        "sto_stopping_regime": "Unoccupied belt wash-index intrusion at 0.45 m/s (25 ms KSAFE1 drop + 8.0 N·m spring brake)",
+        "brake_grip_limit_ms": grip_limit_ms,
+        "sto_stopping_regime": f"Unoccupied belt wash-index intrusion at 0.45 m/s (25 ms KSAFE1 drop + {BRAKE_GRIP_MS} ms brake grip + 8.0 N·m spring brake)",
         "sto_max_trot_stopping_distance_mm": round(sto_trot_stop_mm, 1),
         "sto_max_trot_regime": "Max trot speed 1.8 m/s with dog-safe ~0.8g controlled spring-brake deceleration",
         "thermal_cutoff_c": 40.0,
@@ -2407,7 +2410,9 @@ def render_bench_pack_markdown(
     elif mid == "d02":
         lines.extend(
             [
-                f"- **24 V SELV Drive, Power Budget & Hardware STO Stopping Budget:** {drv['power_budget_note']} At `0.45 m/s` wash-index speed, `25 ms` `KSAFE1` drop + `8.0 N·m` spring brake yields **`{drv['sto_stopping_distance_mm']:.1f} mm`** analytical stopping distance (`{drv['sto_max_trot_stopping_distance_mm']:.1f} mm` smooth `~0.8g` decel from `1.8 m/s` max trot); series mechanical thermal fuse at **`{drv['thermal_cutoff_c']:.0f} °C`**.",
+                f"- **24 V SELV Drive, Power Budget & Hardware STO Stopping Budget:** {drv['power_budget_note']} At `0.45 m/s` wash-index speed, `25 ms` `KSAFE1` drop + `{BRAKE_GRIP_MS} ms` brake grip + `8.0 N·m` spring brake yields **`{drv['sto_stopping_distance_mm']:.1f} mm`** analytical stopping distance (`{drv['sto_max_trot_stopping_distance_mm']:.1f} mm` smooth `~0.8g` decel from `1.8 m/s` max trot); series mechanical thermal fuse at **`{drv['thermal_cutoff_c']:.0f} °C`**.",
+                f"- **Slowest Brake Allowed:** The wash stop stays inside its `50.0 mm` limit if `SPR_BRK` grips within `{drv['brake_grip_limit_ms']} ms`. "
+                f"The trot stop has no limit of its own. `CTP-03` holds it to the `{drv['sto_max_trot_stopping_distance_mm']:.1f} mm` estimate above.",
                 "- **Power Supply Architecture Screening:**",
             ]
         )

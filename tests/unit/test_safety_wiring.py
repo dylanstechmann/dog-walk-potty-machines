@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from dog_machines.ledger import EXPECTED_MACHINE_IDS, validate_all_profiles
 from dog_machines.safety_wiring import (
+    BRAKE_GRIP_MS,
     RESTART_DWELL_MS,
     SAFETY_WIRING_SCHEMA,
     build_safety_wiring,
@@ -133,7 +134,7 @@ class TestSafetyWiring(unittest.TestCase):
 
                 # Each actuator has its own command, so KCMD1 can sense all of them.
                 actuators = {cid for cid, c in components.items() if c["domain"] == "DOM-ACT" and c["safety_role"] == "actuator"}
-                self.assertEqual({b for a, b in feeds if a == "MCU1"}, actuators | {"KCMD1"})
+                self.assertEqual({b for a, b in feeds if a == "MCU1"}, actuators | {"KCMD1"} | ({"LED1"} if mid == "d01" else set()))
                 self.assertEqual(len(actuators), 3 if mid in ("d02", "d06") else 2)
 
                 # Only the two walking belts have a walk key and a relay of their own.
@@ -145,6 +146,48 @@ class TestSafetyWiring(unittest.TestCase):
 
                 self.assertNotIn("open_design_gap", {row["residual_risk"] for row in nl["single_fault_fmea"]})
                 self.assertEqual(components["KCMD1"]["safety_role"], "logic_non_safety")
+
+    def test_sensors_and_brake_are_wired_where_the_fault_table_needs_them(self) -> None:
+        netlists = validate_all_safety_wiring(REPO_ROOT)
+        reports = {
+            mid: {(n["from_id"], n["to_id"]) for n in nl["nets"] if n["signal_type"] == "status_signal"} for mid, nl in netlists.items()
+        }
+        heater, blower = ("TEMP1", "MCU1"), ("FAN1", "MCU1")
+        self.assertEqual(reports, {
+            "d01": {heater, blower, ("MCU1", "LED1")}, "d02": {heater, blower, ("DP1", "MCU1")},
+            "d03": {heater}, "d04": {heater}, "d05": set(), "d06": {heater},
+        })
+        # D02's brake has its own contact on both relays, and its power also runs through the motor's output.
+        into_brake = {(n["from_id"], n["signal_type"]) for n in netlists["d02"]["nets"] if n["to_id"] == "SPR_BRK"}
+        self.assertEqual(into_brake, {
+            ("KSAFE1", "switched_actuator"), ("KWALK1", "switched_actuator"),
+            ("BELT_M", "non_safety_cmd"), ("BELT_M", "mechanical_link"),
+        })
+        faults = {row["scenario"]: row for row in netlists["d02"]["single_fault_fmea"]}
+        self.assertEqual(len(faults), 10)
+        charge = next(row for scenario, row in faults.items() if scenario.startswith("Charge stored in the belt motor"))
+        self.assertIn(f"grips about {BRAKE_GRIP_MS} ms after its contact opens", charge["hardware_mitigation"])
+        stuck = next(row for scenario, row in faults.items() if "brake output sticks on" in scenario)
+        self.assertIn("With the key in, the stopped belt can roll", stuck["hardware_mitigation"])
+
+    def test_fault_table_may_only_count_on_drawn_parts(self) -> None:
+        profile = validate_all_profiles(REPO_ROOT)["d02"]
+        base = build_safety_wiring("d02", profile)
+        for text, message in (
+            ("TEMP2 opens the heater.", "counts on ['TEMP2'], which no diagram has"),
+            ("DUMP_V drains the tank and LED1 lights.", "counts on ['DUMP_V', 'LED1'], which no diagram has"),
+            ("The thermistor reads high.", "must name the 'thermistor' part by its ID"),
+            ("Tachometer loss stops the wash.", "must name the 'Tach' part by its ID"),
+            ("An owner LED lights.", "must name the 'LED' part by its ID"),
+            ("A sensor stops the wash.", "must name the 'sensor' part by its ID"),
+            ("Differential pressure stops the wash.", "must name the 'Differential pressure' part by its ID"),
+        ):
+            for field in ("scenario", "hardware_mitigation"):
+                bad = copy.deepcopy(base)
+                bad["single_fault_fmea"][4][field] = text
+                with self.subTest(text=text, field=field):
+                    with self.assertRaisesRegex(SchemaValidationError, re.escape(f"FMEA 'FMEA-D02-05' {message}")):
+                        validate_safety_wiring(bad, "d02", profile)
 
     def test_each_relay_rule_rejects_the_wiring_it_forbids(self) -> None:
         profiles = validate_all_profiles(REPO_ROOT)
@@ -164,7 +207,7 @@ class TestSafetyWiring(unittest.TestCase):
                     validate_safety_wiring(nl, mid, profiles[mid])
 
         sto, power, inhibit, reset = "safety_sto", "power_supply", "start_inhibit", "manual_reset"
-        command, switched = "non_safety_cmd", "switched_actuator"
+        command, switched, status = "non_safety_cmd", "switched_actuator", "status_signal"
 
         # The Wave 22 circuit: PAW1 in the KSAFE1 loop, so releasing the E-stop could restart a load.
         assert_rejected(
@@ -190,7 +233,18 @@ class TestSafetyWiring(unittest.TestCase):
             ("MCU1 must drive every actuator and KCMD1, and nothing else", (("MCU1", "WASH_V", command),), ()),
             ("MCU1 must drive every actuator and KCMD1, and nothing else", (), (("MCU1", "FAN1", command),)),
             ("BELT_M needs a KWALK1 feed", (("KWALK1", "BELT_M", switched),), ()),
-            ("KWALK1 may feed only the belt", (), (("KWALK1", "SCRP_M", switched),)),
+            ("KWALK1 may feed only the belt and its brake", (), (("KWALK1", "SCRP_M", switched),)),
+            # The brake on the motor's supply alone, as it was before Wave 26, or on one relay of the two.
+            ("SPR_BRK on D02 is the one brake that needs power to release",
+             (("KSAFE1", "SPR_BRK", switched), ("KWALK1", "SPR_BRK", switched)), ()),
+            ("SPR_BRK needs its own contact on each of ['KSAFE1', 'KWALK1']", (("KSAFE1", "SPR_BRK", switched),), ()),
+            ("SPR_BRK needs its own contact on each of ['KSAFE1', 'KWALK1']", (("KWALK1", "SPR_BRK", switched),), ()),
+            # A sensor that is cut off, drives something, or has its report replaced by a command.
+            ("['DP1', 'TEMP1'] must each be wired to MCU1 for status alone", (("TEMP1", "MCU1", status),), ()),
+            ("['DP1', 'TEMP1'] must each be wired to MCU1 for status alone", (("DP1", "MCU1", status),), ()),
+            ("['DP1', 'TEMP1'] must each be wired to MCU1 for status alone", (), (("TEMP1", "SCRP_M", status),)),
+            ("['DP1', 'TEMP1'] may carry nothing but status", (), (("DP1", "SCRP_M", command),)),
+            ("MCU1 acts on a stopped blower, so FAN1 must report its speed", (("FAN1", "MCU1", status),), ()),
             ("KWALK1 must depend on KEST1 and WKEY1 alone", (("WKEY1", "KWALK1", sto),), ()),
             ("KWALK1 must depend on KEST1 and WKEY1 alone", (), (("OCC1", "KWALK1", sto),)),
             ("an inserted walk key must open KSAFE1", (("WKEY1", "KSAFE1", sto),), ()),
@@ -204,6 +258,12 @@ class TestSafetyWiring(unittest.TestCase):
         # D06 shares the rules but calls its belt CONV_M and its E-stop PULL1.
         assert_rejected("d06", "KEST1 must be opened by ['PULL1'] alone", drop=(("PULL1", "KEST1", sto),))
         assert_rejected("d06", "CONV_M needs a KWALK1 feed", drop=(("KWALK1", "CONV_M", switched),))
+        assert_rejected("d06", "SPR_BRK on D02 is the one brake", add=(("KSAFE1", "UV_SH", switched),))
+        for mid in ("d01", "d02", "d03", "d04", "d06"):
+            assert_rejected(mid, "MCU1 needs TEMP1 to know how hot the rinse heater is",
+                            parts=("TEMP1",), drop=(("TEMP1", "MCU1", status),))
+        assert_rejected("d01", "MCU1 acts on a stopped blower, so FAN1 must report its speed", drop=(("FAN1", "MCU1", status),))
+        assert_rejected("d01", "['LED1', 'TEMP1'] must each be wired to MCU1 for status alone", drop=(("MCU1", "LED1", status),))
         assert_rejected("d06", "MCU1 must drive every actuator and KCMD1", drop=(("MCU1", "MAC_P", command),))
 
         # D03 as it was before Wave 24, with a fold switch and no E-stop.
@@ -252,6 +312,8 @@ class TestSafetyWiring(unittest.TestCase):
             ("d06", "KSAFE1 needs start_delay_ms None, not 1000", lambda bom: _rating(bom, "KSAFE1").update(start_delay_ms=1000)),
             ("d03", "TFUSE1 needs trip_c 40, not 45", lambda bom: _rating(bom, "TFUSE1").update(trip_c=45)),
             ("d06", "TFUSE1 needs trip_c 40, not None", lambda bom: _rating(bom, "TFUSE1").pop("trip_c")),
+            ("d02", "SPR_BRK needs grip_ms 31, not 57", lambda bom: _rating(bom, "SPR_BRK").update(grip_ms=57)),
+            ("d02", "SPR_BRK needs grip_ms 31, not None", lambda bom: _rating(bom, "SPR_BRK").pop("grip_ms")),
         ):
             assert_rejected(mid, message, change)
 
@@ -338,7 +400,13 @@ class TestSafetyWiring(unittest.TestCase):
             }
             pills = list(by_net.values())
             self.assertEqual(len(pills), len(nl["nets"]))
-            # Each label is centered on its own line, or just above it between two boxes.
+            comp_boxes = []
+            for el in root.iter():
+                if el.attrib.get("data-role") == "comp-box":
+                    x, y, w, h = (float(el.attrib[k]) for k in ("x", "y", "width", "height"))
+                    comp_boxes.append((x, y, x + w, y + h))
+            self.assertEqual(len(comp_boxes), len(nl["components"]))
+            # Each label is centered on its own line, or just above it between two boxes. No line runs behind a box.
             for el in root.iter():
                 if el.tag.endswith("path") and "data-net" in el.attrib:
                     numbers = [float(n) for n in re.findall(r"[\d.]+", el.attrib["d"])]
@@ -350,6 +418,11 @@ class TestSafetyWiring(unittest.TestCase):
                         for (ax, ay), (bx, by) in zip(points, points[1:])
                     )
                     self.assertTrue(on_line, f"{mid}: the {el.attrib['data-net']} label is off its line")
+                    behind = any(
+                        max(ax, bx) > x0 and min(ax, bx) < x1 and max(ay, by) > y0 and min(ay, by) < y1
+                        for (ax, ay), (bx, by) in zip(points, points[1:]) for x0, y0, x1, y1 in comp_boxes
+                    )
+                    self.assertFalse(behind, f"{mid}: {el.attrib['data-net']} runs behind a box")
             for i in range(len(pills)):
                 for j in range(i + 1, len(pills)):
                     a, b = pills[i], pills[j]

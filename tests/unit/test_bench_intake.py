@@ -227,7 +227,7 @@ class TestBenchIntake(unittest.TestCase):
         clear_deck = ("CTP-01", (("restart_dwell_ms", 999.0), ("rocking_ballast_rail_zero", False),
                                  ("stuck_command_rail_zero", False)))
         after_estop = ("CTP-03", (("rail_zero_until_reset", False),))
-        walk_key = ("CTP-03", (("walk_key_stopping_distance_mm", 251.5), ("walk_key_wash_rail_zero", False)))
+        walk_key = ("CTP-03", (("walk_key_stopping_distance_mm", 307.3), ("walk_key_wash_rail_zero", False)))
         for make_record, checks in (
             (_make_passing_d01_record, (clear_deck, after_estop)),
             (_make_passing_d02_record, (clear_deck, after_estop, walk_key)),

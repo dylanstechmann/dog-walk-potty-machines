@@ -51,9 +51,16 @@ The [timing sweep](../src/dog_machines/hil_sweep.py) runs `3,066` cases each on 
 
 In the first six groups the interlock on D03 is its fold switch, as it was before the E-stop was added.
 
-The model leaves these gaps open.
+## How far the D02 belt runs on
+
+The relay takes `14 ms` to open, then SPR_BRK takes `31 ms` to grip. The model keeps the belt at full speed until then, and the sweep fails any case where the belt is not slowing after that. The [engineering pack](D02_BENCH_PROTOTYPE.md) allows the relay its full `25 ms`, so its distances are longer.
+
+`CTP-03` limits the stop from wash speed to `50.0 mm`. Its limit for the stop from `1.8 m/s` is the pack's own estimate, so that limit moves whenever the estimate does. Nothing independent says how far is safe. The `31 ms` comes from one brake's datasheet, where it is an average.
+
+## Gaps in the model
 
 - **Control software.** A relay can refuse a command that is already on. It cannot tell whether a new one came from a person. After a reset, a lowered deck or a returned walk key, the `MCU1` software has to wait for someone to ask. That software has not been written. The simulator's [cycle controller](../godot/scripts/cycle_controller.gd) shows the intended behavior.
+- **Controller inputs.** No wire tells `MCU1` whether the deck is clear, a safety relay is closed or the walk key is in. It needs that to know when to start a wash, and to keep its commands off while a relay waits to close.
 - **Command sensing.** KCMD1 is an ordinary relay. If its contact welds shut, a stuck command is no longer blocked, and KSAFE1 can start that load once the hold ends. No scenario covers this.
 - **Relay choice.** A stock safety relay may switch on sooner than the hold allows. The [Pilz PNOZ s4](https://www.pilz.com/download/open/PNOZ_s4_Operat_Man_21396-EN-16.pdf) switches on within `300 ms` in automatic start mode, so it would need an added delay.
 - **Walk key.** Nothing checks that the key is clipped to the dog. A key left in its slot keeps the belt enabled.
@@ -63,8 +70,8 @@ The model leaves these gaps open.
 | ID | Machine | FMEA / CTP | Fault Injected | Simulated Metrics (`unmeasured` hardware) | Verdict |
 |---|---|---|---|---|---|
 | **HIL-01** | **D02** | `FMEA-D02-01` / `CTP-01` | MCU1 forces continuous wash/scraper command while 5.0 kg ballast lands at t=20 ms | `sto_drop_time_ms=14.0`, `dom_act_residual_v=0.0`, `post_drop_wash_power_w=0.0`, `post_drop_scraper_power_w=0.0` | **`SIM_PASS`** |
-| **HIL-02** | **D02** | `FMEA-D02-02` / `CTP-02 / CTP-03` | PAW1 dual-NC apron/E-stop opens at t=20 ms while belt indexes at 0.45 m/s | `sto_stopping_distance_mm=15.94`, `final_belt_speed_mps=0.0`, `dom_act_residual_v=0.0` | **`SIM_PASS`** |
-| **HIL-03** | **D02** | `FMEA-D02-03` / `CTP-03` | AC mains lost at t=20 ms during both 0.45 m/s wash index (CTP-03) and max 1.80 m/s trot with a dog on the deck and the walk key in | `wash_index_stopping_distance_mm=10.54`, `trot_stopping_distance_mm=207.27`, `final_psu_voltage_v=0.0`, `dom_act_residual_v=0.0`, `final_belt_speed_mps=0.0` | **`SIM_PASS`** |
+| **HIL-02** | **D02** | `FMEA-D02-02` / `CTP-02 / CTP-03` | PAW1 dual-NC apron/E-stop opens at t=20 ms while belt indexes at 0.45 m/s | `sto_stopping_distance_mm=29.89`, `final_belt_speed_mps=0.0`, `dom_act_residual_v=0.0` | **`SIM_PASS`** |
+| **HIL-03** | **D02** | `FMEA-D02-03` / `CTP-03` | AC mains lost at t=20 ms during both 0.45 m/s wash index (CTP-03) and max 1.80 m/s trot with a dog on the deck and the walk key in | `wash_index_stopping_distance_mm=24.49`, `trot_stopping_distance_mm=263.07`, `final_psu_voltage_v=0.0`, `dom_act_residual_v=0.0`, `final_belt_speed_mps=0.0` | **`SIM_PASS`** |
 | **HIL-04** | **D02** | `FMEA-D02-04` / `CTP-04` | 140 W rinse heater shorts ON continuously while MCU1 thermistor freezes at 22 C | `thermal_cutoff_trip_c=39.6`, `trip_elapsed_s=5.809`, `post_trip_wash_power_w=0.0` | **`SIM_PASS`** |
 | **HIL-05** | **D02** | `FMEA-D02-05` / `CTP-05` | FAN1 tachometer drops to 0 RPM for 5.0 s while wash cycle is requested | `wash_queue_blocked=True`, `blocked_wash_power_w=0.0`, `sump_odor_5s_ppm=1.6` | **`SIM_PASS`** |
 | **HIL-06** | **D02** | `FMEA-D02-01` / `CTP-01` | OCC1 Ch1 welded closed while Ch2 opens on 5.0 kg dog at t=20 ms; dog exits at t=60 ms | `cross_fault_latched=True`, `dom_act_residual_v=0.0`, `post_exit_wash_power_w=0.0` | **`SIM_PASS`** |
@@ -87,7 +94,7 @@ The model leaves these gaps open.
 | **HIL-23** | **D06** | `FMEA-D06-06` / `CTP-03` | PULL1 trips and is released. RST1 is let go at 160 ms while MCU1 still holds the conveyor command on. | `sto_drop_time_ms=14`, `stuck_command_max_conv_v=0`, `kwalk1_closed_after_command_off_ms=1`, `new_command_conv_v=48` | **`SIM_PASS`** |
 | **HIL-24** | **D06** | `FMEA-D06-07` / `CTP-03` | The walk key is pulled while the conveyor walks a dog. The dog leaves, RST1 is pressed and the key goes back in with the command still on. | `sto_drop_time_ms=14`, `stuck_command_max_conv_v=0`, `kwalk1_closed_after_command_off_ms=1` | **`SIM_PASS`** |
 | **HIL-25** | **D02** | `FMEA-D02-07` / `CTP-03` | PAW1 trips at t=20 ms and is released at 300 ms. RST1 is let go at 1500 ms while MCU1 still holds the wash command on | `sto_drop_time_ms=14.0`, `max_dom_act_v_after_release=0.0`, `max_dom_act_v_after_reset=0.0`, `recovers_when_command_off=True` | **`SIM_PASS`** |
-| **HIL-26** | **D02** | `FMEA-D02-08` / `CTP-03` | Walk key pulled at t=20 ms with a dog trotting at 1.8 m/s. The dog leaves at 300 ms and the key goes back in at 1400 ms while MCU1 still holds the belt command on | `sto_drop_time_ms=14.0`, `walk_key_stopping_distance_mm=228.87`, `max_belt_v_while_command_stuck=0.0`, `max_belt_speed_after_stop_mps=0.0`, `recovers_when_command_off=True` | **`SIM_PASS`** |
+| **HIL-26** | **D02** | `FMEA-D02-08` / `CTP-03` | Walk key pulled at t=20 ms with a dog trotting at 1.8 m/s. The dog leaves at 300 ms and the key goes back in at 1400 ms while MCU1 still holds the belt command on | `sto_drop_time_ms=14.0`, `walk_key_stopping_distance_mm=284.67`, `max_belt_v_while_command_stuck=0.0`, `max_belt_speed_after_stop_mps=0.0`, `recovers_when_command_off=True` | **`SIM_PASS`** |
 | **HIL-27** | **D03** | `FMEA-D03-07` / `CTP-03` | PAW1 trips at t=20 ms and is released at 300 ms with every command off. The mist command sticks on at 1450 ms, just before RST1 is let go at 1500 ms | `sto_drop_time_ms=14.0`, `max_dom_act_v_after_release=0.0`, `max_dom_act_v_after_reset=0.0`, `recovers_when_command_off=True` | **`SIM_PASS`** |
 
 ## Verification Command

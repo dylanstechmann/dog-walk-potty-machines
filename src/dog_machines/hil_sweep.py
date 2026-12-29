@@ -23,7 +23,7 @@ from dog_machines.safety_hil import (
     RelayPlant,
     _load_hil_thresholds,
 )
-from dog_machines.safety_wiring import RESTART_DWELL_MS
+from dog_machines.safety_wiring import BRAKE_GRIP_MS, RESTART_DWELL_MS
 from dog_machines.schemas import (
     REQUIRED_STATUS_BOUNDARY,
     SchemaValidationError,
@@ -51,6 +51,7 @@ class Machine:
     motion: str | None  # Must run down to zero while isolated.
     brownout_ms: int  # Mains loss that opens the relay input.
     fold: str | None = None  # D03's fold switch. It opens KSAFE1 and needs no reset.
+    grip_ms: int = 0  # How long the motion may keep its speed after losing power, while its brake grips.
 
 
 # D01-D03 trip below 18 V, which their linear PSU decay reaches on the second lost tick.
@@ -65,6 +66,7 @@ MACHINES = {
         D02PlantSim, "paw1_tripped",
         {"mcu_force_wash_cmd": True, "mcu_force_belt_cmd": True, "belt_speed_mps": 0.45},
         {"wash_w": "wash_power_w", "scraper_w": "scraper_power_w"}, "belt_speed_mps", 2,
+        grip_ms=BRAKE_GRIP_MS,
     ),
     "d03": Machine(
         D03PlantSim, "paw1_tripped",
@@ -392,7 +394,7 @@ def run_case(
     kest1 = ExpectedRelay()
     ksafe1 = ExpectedRelay(dwell_ticks, tripped=case.walking, opened=case.walking)
     kwalk1 = ExpectedRelay(tripped=not case.walking, opened=not case.walking)
-    mismatch_ms = mains_loss_ms = 0
+    mismatch_ms = mains_loss_ms = unpowered_ms = 0
     expect_cross_fault = False
     first_violation = None
     trace = []
@@ -447,10 +449,13 @@ def run_case(
         if has_walk_key:
             rails.append((plant.belt_voltage_v, motion_on))
         motion = getattr(plant, machine.motion) if machine.motion else 0.0
+        unpowered_ms = 0 if motion_on else unpowered_ms + 1
+        braking = unpowered_ms > machine.grip_ms
         still_driven = (
             not math.isfinite(motion)
             or motion < 0.0
-            or (motion >= previous_motion if previous_motion > 0.0 else motion != 0.0)
+            or motion > previous_motion
+            or (braking and motion == previous_motion != 0.0)
         )
 
         violation = None

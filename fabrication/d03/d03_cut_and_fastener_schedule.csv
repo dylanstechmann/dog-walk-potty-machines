@@ -12,7 +12,7 @@ D03,cots_fastener,COTS-D03-04,Positive mechanical floor-latch detents,cots_unmod
 D03,electrical_part,AC_GFCI,120 V AC power cord with a GFCI plug,at least 5 A at 120 V AC,,1,false,sub-bom.json,unmeasured
 D03,electrical_part,PSU1,IEC Class II power supply with a 24 V DC SELV output,at least 8 A at 24 V DC,,1,true,sub-bom.json,unmeasured
 D03,electrical_part,F1-F7,"DIN-rail fuse holders with fuses. F1 is on 120 V AC, the rest on 24 V DC","F1 5 A, F2 10 A, F3 3 A, F4 0.5 A, F5 1 A, F6 5 A, F7 8 A",,7,false,sub-bom.json,unmeasured
-D03,electrical_part,TB1-TB4,"DIN-rail terminals, plus a 0 V bridge bar for TB4","TB1 2, TB2 15, TB3 16, TB4 5",,38,false,sub-bom.json,unmeasured
+D03,electrical_part,TB1-TB4,"DIN-rail terminals, plus a 0 V bridge bar for TB4","TB1 2, TB2 17, TB3 16, TB4 5",,40,false,sub-bom.json,unmeasured
 D03,electrical_part,KEST1,Dual-channel force-guided E-stop relay with a monitored manual start,3 NO contacts; at least 10 A on 13-14 at 24 V DC,,1,false,sub-bom.json,unmeasured
 D03,electrical_part,RST1,Reset button that springs back when released,1 NO contact,,1,false,sub-bom.json,unmeasured
 D03,electrical_part,KSAFE1,Dual-channel force-guided safety relay with a start loop and a start delay,"2 NO contacts; at least 1.9 A on 13-14, 6.3 A on 23-24 at 24 V DC; start delay at least 1000 ms",,1,true,sub-bom.json,unmeasured
@@ -20,7 +20,8 @@ D03,electrical_part,OCC1,"Dual-NC deck occupancy switches, one per corner",2 NC 
 D03,electrical_part,PAW1,"Set: one latching E-stop button and one covered apron reed switch, each dual-NC",2 NC contacts,,1,false,sub-bom.json,unmeasured
 D03,electrical_part,STOW1,Positive-opening fold switch at the deck hinge,2 NC contacts,,1,false,sub-bom.json,unmeasured
 D03,electrical_part,TFUSE1,Bimetallic thermal cutoff that stays open after a trip,at least 6.3 A at 24 V DC; opens by 40 °C,,1,false,sub-bom.json,unmeasured
-D03,electrical_part,MCU1,Controller board with an isolated 24 V to 5 V converter and an opto-isolated output for each load,draws at most 0.25 A at 24 V DC,,1,false,sub-bom.json,unmeasured
+D03,electrical_part,TEMP1,"10 kΩ NTC thermistor on the rinse heater, accurate to 0.5 °C at 36 °C",,,1,false,sub-bom.json,unmeasured
+D03,electrical_part,MCU1,"Controller board with an isolated 24 V to 5 V converter, and optocouplers for each load command and the blower speed signal",draws at most 0.25 A at 24 V DC,,1,false,sub-bom.json,unmeasured
 D03,electrical_part,KCMD1,Relay that senses any command and blocks a restart (not safety-rated),1 NC contact,,1,false,sub-bom.json,unmeasured
 D03,electrical_part,GATE_M,Rotary drum gearmotor with a PWM enable input,draws at most 1.5 A at 24 V DC,,1,false,sub-bom.json,unmeasured
 D03,electrical_part,MIST_V,"Normally closed mist valve and its heater, switched by an enable input",draws at most 5 A at 24 V DC,,1,false,sub-bom.json,unmeasured

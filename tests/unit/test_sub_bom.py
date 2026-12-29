@@ -20,7 +20,7 @@ from dog_machines.sub_bom import (
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FASTENER_ROWS = {"d01": 5, "d02": 4, "d03": 4, "d04": 5, "d05": 5, "d06": 2}
-ELECTRICAL_ROWS = {"d01": 15, "d02": 19, "d03": 16, "d04": 15, "d05": 0, "d06": 15}
+ELECTRICAL_ROWS = {"d01": 17, "d02": 21, "d03": 17, "d04": 16, "d05": 0, "d06": 16}
 
 
 class TestSubBom(unittest.TestCase):
@@ -85,14 +85,18 @@ class TestSubBom(unittest.TestCase):
         rows = {part_label(row["ids"]): row for row in validate_all_sub_boms(REPO_ROOT)["d02"]["electrical_parts"]}
         for label, text in (
             ("AC_GFCI", "at least 5 A at 120 V AC"),
-            ("F1-F9", "F1 5 A, F2 15 A, F3 3 A, F4 0.5 A, F5 1 A, F6 10 A, F7 5 A, F8 10 A, F9 1 A"),
-            ("TB1-TB4", "TB1 2, TB2 19, TB3 22, TB4 7"),
+            ("F1-F10", "F1 5 A, F2 15 A, F3 3 A, F4 0.5 A, F5 1 A, F6 10 A, F7 5 A, F8 10 A, F9 1 A, F10 2 A"),
+            ("TB1-TB4", "TB1 2, TB2 25, TB3 22, TB4 9"),
             ("RST1", "1 NO contact"),
-            ("KSAFE1", "3 NO contacts; at least 7.5 A on 13-14, 3.2 A on 23-24, 8.2 A on 33-34 at 24 V DC; start delay at least 1000 ms"),
+            ("KSAFE1", "4 NO contacts; at least 7.5 A on 13-14, 3.2 A on 23-24, 8.2 A on 33-34, 1.6 A on 43-44 at 24 V DC; "
+                       "start delay at least 1000 ms"),
+            ("KWALK1", "2 NO contacts; at least 7.5 A on 13-14, 1.6 A on 23-24 at 24 V DC"),
             ("WKEY1", "2 NO + 2 NC contacts"),
             ("TFUSE1", "at least 8.2 A at 24 V DC; opens by 40 °C"),
-            ("BELT_M", "draws at most 6 A at 24 V DC"),
-            ("SPR_BRK", ""),
+            ("BELT_M", "at least 1.6 A on BRK_OUT at 24 V DC; draws at most 6 A at 24 V DC"),
+            ("SPR_BRK", "draws at most 1.25 A at 24 V DC; grips within 31 ms of losing power"),
+            ("TEMP1", ""),
+            ("DP1", "1 NC contact"),
         ):
             with self.subTest(part=label):
                 self.assertEqual(describe_rating(rows[label]["rating"]), text)

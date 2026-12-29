@@ -397,6 +397,8 @@ func _update_power() -> void:
 				var max_spd: float = maxf(float(machine_data.get("max_belt_speed_mps", 1.6)), 0.1)
 				var speed_frac: float = clampf(belt_speed_mps / max_spd, 0.0, 1.0)
 				act_w = float(pwr.get("walk_max_w", 0.0)) * speed_frac
+				if belt_speed_mps > 0.0:
+					act_w += float(pwr.get("belt_brake_w", 0.0))  # A held-open brake draws the same at any speed.
 			"WASTE_CAPTURE":
 				act_w = float(pwr.get("waste_capture_w", 40.0))
 			"WASH_AND_DRY":

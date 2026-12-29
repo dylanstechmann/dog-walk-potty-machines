@@ -285,9 +285,18 @@
     },
     {
       "ids": [
+        "TEMP1"
+      ],
+      "item": "10 k\u03a9 NTC thermistor on the rinse heater, accurate to 0.5 \u00b0C at 36 \u00b0C",
+      "qty_est": 1,
+      "rating": {},
+      "counted_in": null
+    },
+    {
+      "ids": [
         "MCU1"
       ],
-      "item": "Controller board with an isolated 24 V to 5 V converter and an opto-isolated output for each load",
+      "item": "Controller board with an isolated 24 V to 5 V converter, and optocouplers for each load command and the blower speed signal",
       "qty_est": 1,
       "rating": {},
       "counted_in": null

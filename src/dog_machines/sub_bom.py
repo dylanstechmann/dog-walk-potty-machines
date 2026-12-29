@@ -50,8 +50,11 @@ SHARED_ITEMS: dict[str, str] = {
     "KWALK1": "Dual-channel force-guided belt relay with a start loop",
     "WKEY1": "Walk key on a cord, and the socket it plugs into",
     "TFUSE1": "Bimetallic thermal cutoff that stays open after a trip",
-    "MCU1": "Controller board with an isolated 24 V to 5 V converter and an opto-isolated output for each load",
+    "MCU1": "Controller board with an isolated 24 V to 5 V converter, and optocouplers for each load command and the blower speed signal",
     "KCMD1": "Relay that senses any command and blocks a restart (not safety-rated)",
+    "TEMP1": "10 kΩ NTC thermistor on the rinse heater, accurate to 0.5 °C at 36 °C",
+    "DP1": "Adjustable pressure switch across the carbon filter, with a contact that opens as the filter clogs",
+    "LED1": "LED panel light that shows a stopped blower",
 }
 
 
@@ -78,13 +81,16 @@ def _electrical_parts(
     safety_a: list[float],
     switches: list[dict[str, Any]],
     loads: list[dict[str, Any]],
+    brake_a: float | None = None,
     start_loops: int = 1,
     cutoff_in: str | None = None,
 ) -> list[dict[str, Any]]:
     """The electrical parts of D01-D04. build_manual checks every rating against the wire harness.
 
-    ``power_unit`` is the CAD part that weighs PSU1 and KSAFE1. The last KSAFE1 contact feeds the cutoff.
+    ``power_unit`` is the CAD part that weighs PSU1 and KSAFE1. The last contact in ``safety_a`` feeds the cutoff,
+    and ``brake_a`` adds one after it.
     """
+    contacts_a = [*safety_a, *([brake_a] if brake_a else [])]
     fuses = {f"F{n}": amps for n, amps in enumerate(fuse_a, start=1)}
     blocks = {f"TB{n}": count for n, count in enumerate(terminals, start=1)}
     return [
@@ -96,9 +102,10 @@ def _electrical_parts(
         _part("KEST1", no=3, contacts_a={"13-14": estop_a}),
         _part("RST1", no=1),
         _part("KSAFE1", "Dual-channel force-guided safety relay with a start loop and a start delay", counted_in=power_unit,
-              no=len(safety_a), contacts_a=dict(zip(("13-14", "23-24", "33-34"), safety_a)), start_delay_ms=1000),
+              no=len(contacts_a), contacts_a=dict(zip(("13-14", "23-24", "33-34", "43-44"), contacts_a)), start_delay_ms=1000),
         *switches,
         _part("TFUSE1", counted_in=cutoff_in, min_a=safety_a[-1], trip_c=40),
+        _part("TEMP1"),
         _part("MCU1", max_a=0.25),
         _part("KCMD1", nc=start_loops),
         *loads,
@@ -126,6 +133,8 @@ def describe_rating(rating: dict[str, Any]) -> str:
         text.append(f"start delay at least {rating['start_delay_ms']} ms")
     if "trip_c" in rating:
         text.append(f"opens by {rating['trip_c']} °C")
+    if "grip_ms" in rating:
+        text.append(f"grips within {rating['grip_ms']} ms of losing power")
     if "fuse_a" in rating:
         text.append(", ".join(f"{name} {amps:g} A" for name, amps in rating["fuse_a"].items()))
     if "terminals" in rating:
@@ -171,7 +180,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         ],
         "electrical_parts": _electrical_parts(
             power_unit="brushless_45cfm_blower_motor_and_psu",
-            psu_a=10.0, fuse_a=[5.0, 12.0, 3.0, 0.5, 1.0, 5.0, 10.0], terminals=[2, 15, 14, 5],
+            psu_a=10.0, fuse_a=[5.0, 12.0, 3.0, 0.5, 1.0, 5.0, 10.0], terminals=[2, 21, 14, 5],
             estop_a=10.0, safety_a=[2.3, 8.3],
             switches=[
                 _part("OCC1", "Dual-NC deck occupancy switches, one per corner", 4, nc=2),
@@ -180,7 +189,8 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             loads=[
                 _part("GATE_M", "Rotary drum gearmotor with a PWM enable input", counted_in="rotary_gate_24v_gearmotor_and_brake", max_a=1.8),
                 _part("WASH_V", "Normally closed rinse valve and its heater, switched by an enable input", max_a=6.6),
-                _part("FAN1", "45 CFM brushless blower", counted_in="brushless_45cfm_blower_motor_and_psu", max_a=1.0),
+                _part("FAN1", "45 CFM brushless blower with an open-collector speed output", counted_in="brushless_45cfm_blower_motor_and_psu", max_a=1.0),
+                _part("LED1", max_a=0.02, at="5 V DC"),
             ],
         ),
         "assembly_sequence": [
@@ -224,20 +234,23 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         ],
         "electrical_parts": _electrical_parts(
             power_unit="safety_sto_psu_and_blower_drive",
-            psu_a=12.0, fuse_a=[5.0, 15.0, 3.0, 0.5, 1.0, 10.0, 5.0, 10.0, 1.0], terminals=[2, 19, 22, 7],
-            estop_a=15.0, safety_a=[7.5, 3.2, 8.2], start_loops=2, cutoff_in="underdeck_warm_rinse_airknife_bar",
+            psu_a=12.0, fuse_a=[5.0, 15.0, 3.0, 0.5, 1.0, 10.0, 5.0, 10.0, 1.0, 2.0], terminals=[2, 25, 22, 9],
+            estop_a=15.0, safety_a=[7.5, 3.2, 8.2], brake_a=1.6, start_loops=2, cutoff_in="underdeck_warm_rinse_airknife_bar",
             switches=[
-                _part("KWALK1", no=1, contacts_a={"13-14": 7.5}),
+                _part("KWALK1", no=2, contacts_a={"13-14": 7.5, "23-24": 1.6}),
                 _part("WKEY1", no=2, nc=2),
                 _part("OCC1", "Dual-NC deck occupancy switches, one per corner", 4, nc=2),
                 _part("PAW1", "Set: one latching E-stop button and two apron switches, front and rear, each dual-NC", nc=2),
             ],
             loads=[
-                _part("BELT_M", "Soft-start, torque-limited brushless belt gearmotor with a PWM enable input", counted_in="soft_start_belt_rollers_and_drive", max_a=6.0),
-                _part("SPR_BRK", "Spring-applied 8 N·m belt brake that needs 24 V DC to release", counted_in="soft_start_belt_rollers_and_drive"),
+                _part("BELT_M", "Soft-start, torque-limited brushless belt gearmotor with a PWM enable input and an output that releases the brake while it runs",
+                      counted_in="soft_start_belt_rollers_and_drive", max_a=6.0, contacts_a={"BRK_OUT": 1.6}),
+                _part("SPR_BRK", "Spring-applied 8 N·m belt brake that needs power to release, with a varistor across its coil",
+                      counted_in="soft_start_belt_rollers_and_drive", max_a=1.25, grip_ms=31),
                 _part("SCRP_M", "Scraper gearmotor with an enable input", max_a=2.5),
                 _part("WASH_V", "Normally closed rinse valve and its heater, switched by an enable input", max_a=6.5),
-                _part("FAN1", "55 CFM brushless blower", counted_in="safety_sto_psu_and_blower_drive", max_a=1.2),
+                _part("FAN1", "55 CFM brushless blower with an open-collector speed output", counted_in="safety_sto_psu_and_blower_drive", max_a=1.2),
+                _part("DP1", nc=1),
             ],
         ),
         "assembly_sequence": [
@@ -283,7 +296,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         ],
         "electrical_parts": _electrical_parts(
             power_unit="wall_cabinet_psu_sto_and_blower",
-            psu_a=8.0, fuse_a=[5.0, 10.0, 3.0, 0.5, 1.0, 5.0, 8.0], terminals=[2, 15, 16, 5],
+            psu_a=8.0, fuse_a=[5.0, 10.0, 3.0, 0.5, 1.0, 5.0, 8.0], terminals=[2, 17, 16, 5],
             estop_a=10.0, safety_a=[1.9, 6.3],
             switches=[
                 _part("OCC1", "Dual-NC deck occupancy switches, one per corner", 4, nc=2),
@@ -339,7 +352,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         ],
         "electrical_parts": _electrical_parts(
             power_unit="high_flow_80cfm_drive_and_sto_psu",
-            psu_a=12.0, fuse_a=[6.0, 15.0, 4.0, 0.5, 1.0, 5.0, 10.0], terminals=[2, 15, 14, 5],
+            psu_a=12.0, fuse_a=[6.0, 15.0, 4.0, 0.5, 1.0, 5.0, 10.0], terminals=[2, 17, 14, 5],
             estop_a=12.5, safety_a=[2.3, 9.4],
             switches=[
                 _part("OCC1", "Set: four dual-NC deck occupancy switches, one per corner, and one portal light beam with two safety outputs", nc=2),
@@ -438,6 +451,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             _part("OCC1", "IP67 light curtain and floor weight pad, one pair for each end of the tunnel", 2),
             _part("PULL1", "Emergency pull-cord switches, one for each end of the tunnel", 2),
             _part("TFUSE1", trip_c=40),
+            _part("TEMP1"),
             _part("MCU1"),
             _part("KCMD1"),
             _part("CONV_M", "48 V washdown conveyor gearmotor", counted_in="commercial_conveyor_rollers_motor"),

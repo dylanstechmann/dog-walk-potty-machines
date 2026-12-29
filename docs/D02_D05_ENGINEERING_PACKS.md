@@ -31,7 +31,7 @@
 
 - **OpenSCAD 2D Source:** [`cad/dxf/d02_plates.scad`](../cad/dxf/d02_plates.scad)
 - **Reconciled Sub-BOM:** [`machines/d02/sub-bom.json`](../machines/d02/sub-bom.json) (`48` CAD parts, `72.0 kg`)
-- **Hardware Safety Netlist:** [`machines/d02/safety-wiring.json`](../machines/d02/safety-wiring.json) (`8` single-fault FMEAs, `hardware_status: unmeasured`)
+- **Hardware Safety Netlist:** [`machines/d02/safety-wiring.json`](../machines/d02/safety-wiring.json) (`10` single-fault FMEAs, `hardware_status: unmeasured`)
 
 ![D02 2D DXF Cut Sheet](dxf_previews/d02_plates_sheet.svg)
 

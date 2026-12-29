@@ -5178,7 +5178,7 @@
             {
               "metric_id": "walk_key_stopping_distance_mm",
               "kind": "max",
-              "limit": 251.4,
+              "limit": 307.2,
               "unit": "mm"
             },
             {

@@ -44,10 +44,30 @@ OCCUPANCY_TEST_KG = 5
 # How long every KSAFE1 input must stay healthy before D01-D04 re-energize. A dog that hops
 # 0.30 m leaves the pad for 2 * sqrt(2h / g) = 0.49 s, so 1 s allows twice that. Assumed, not measured.
 RESTART_DWELL_MS = 1000
+# How long D02's belt brake takes to grip once a relay contact cuts its supply. An 8 N·m Kendrion INTORQ BFK458
+# averages 31 ms, provided the contact is on its DC side and a varistor, not a plain diode, protects the coil.
+BRAKE_GRIP_MS = 31
 # Motors that carry a dog. OCC1 opens KSAFE1 whenever a dog is on the deck, so these need KWALK1 as well.
 WALK_BELTS = {"BELT_M", "CONV_M"}
 # Parts a wire harness needs that no wiring diagram draws: the mains cord, fuses and terminals.
-HARNESS_ONLY_PART = re.compile(r"AC_GFCI|F\d|TB\d")
+HARNESS_ONLY_PART = re.compile(r"AC_GFCI|F\d+|TB\d")
+
+# Parts that only report something to MCU1 or the owner. They can neither move a load nor reach a safety relay.
+STATUS_PARTS: dict[str, tuple[str, str]] = {
+    "TEMP1": ("Heater Thermistor", "Tells MCU1 how hot the rinse heater is, so it can switch the heater off at 36 C. TFUSE1 works without it"),
+    "DP1": ("Filter Pressure Switch", "Tells MCU1 when the carbon filter is clogged. Its trip pressure has to be set on the bench"),
+    "LED1": ("Fault Light", "MCU1 lights it when the blower stops turning"),
+}
+# The net each one uses. A blower with a speed output reports too.
+STATUS_NETS: dict[str, tuple[str, str]] = {
+    "TEMP1": ("TEMP", "Heater Temperature"),
+    "FAN1": ("TACH", "Fan Speed"),
+    "DP1": ("CLOG", "Filter Clogged"),
+    "LED1": ("FAULT", "Fault Light On"),
+}
+# How the fault table names a part, and words that mean one was left unnamed. An unnamed part can be missing unnoticed.
+PART_ID = re.compile(r"\b(?:[A-Z]{2,}\d|[A-Z]{3,}_[A-Z]+)\b")
+UNNAMED_PART = re.compile(r"thermistor|\btach|\bLED\b|\bsensor|pressure switch|differential pressure", re.IGNORECASE)
 
 VALID_SAFETY_ROLES: tuple[str, ...] = (
     "power_source",
@@ -85,12 +105,17 @@ def _powered_blueprint(
     passive_link_label: str,
     fmea_extra: dict[str, str],
     fold_switch: tuple[str, str, str] | None = None,
+    reports: tuple[str, ...] = (),
+    belt_brake: bool = False,
 ) -> dict[str, Any]:
+    """`reports` lists what tells MCU1 or the owner something, besides TEMP1. `belt_brake` needs power to release."""
     code = profile["code"]
     is_commercial = "commercial" in str(profile["mechanics"]["power_class"]).lower()
     guard_id, guard_label, guard_spec = extra_interlock
     belt_id = actuators[0][0] if actuators[0][0] in WALK_BELTS else None
     load_relays = "KSAFE1 and KWALK1" if belt_id else "KSAFE1"
+    walk_loads = f"{belt_id} and its brake" if belt_brake else belt_id
+    reports = ("TEMP1", *reports)
     # D01-D04 restart by themselves after a hold. D06 needs a second press of RST1.
     if is_commercial:
         sto_targets = f"<= {STO_DROP_LIMIT_MS} ms target, unmeasured"
@@ -169,7 +194,7 @@ def _powered_blueprint(
         components.extend(
             [
                 {"id": "WKEY1", "label": "Tethered Walk Key", "domain": "DOM-STO", "safety_role": "hardware_cutoff", "spec": "Key on a cord clipped to the dog's harness. With it in, two NO contacts enable KWALK1 and two NC contacts hold KSAFE1 open, so only the belt can run", "hardware_status": "unmeasured"},
-                {"id": "KWALK1", "label": "Walk-Mode Belt Relay", "domain": "DOM-STO", "safety_role": "hardware_cutoff", "spec": f"Dual-channel force-guided relay supplied by KEST1 and feeding only {belt_id}. It closes when the walk key is in and every command is off, and opens when the key is pulled", "hardware_status": "unmeasured"},
+                {"id": "KWALK1", "label": "Walk-Mode Belt Relay", "domain": "DOM-STO", "safety_role": "hardware_cutoff", "spec": f"Dual-channel force-guided relay supplied by KEST1 and feeding only {walk_loads}. It closes when the walk key is in and every command is off, and opens when the key is pulled", "hardware_status": "unmeasured"},
             ]
         )
     components.append(
@@ -179,12 +204,17 @@ def _powered_blueprint(
         components.append(
             {"id": aid, "label": alabel, "domain": "DOM-ACT", "safety_role": "actuator", "spec": aspec, "hardware_status": "unmeasured"}
         )
+    status_parts = [
+        {"id": pid, "label": label, "domain": "DOM-LOGIC", "safety_role": "logic_non_safety", "spec": spec, "hardware_status": "unmeasured"}
+        for pid, (label, spec) in STATUS_PARTS.items() if pid in reports
+    ]
     components.extend(
         [
             {"id": "FAN1", "label": "Carbon Plenum Blower", "domain": "DOM-PASSIVE", "safety_role": "actuator", "spec": odor_blower_spec, "hardware_status": "unmeasured"},
             {"id": passive_element[0], "label": passive_element[1], "domain": "DOM-PASSIVE", "safety_role": "passive_mechanical", "spec": passive_element[2], "hardware_status": "unmeasured"},
             {"id": "MCU1", "label": "Non-Safety Cycle MCU", "domain": "DOM-LOGIC", "safety_role": "logic_non_safety", "spec": "Phase sequencing & telemetry only; zero override authority over KSAFE1", "hardware_status": "unmeasured"},
             {"id": "KCMD1", "label": "Command-Off Interface Relay", "domain": "DOM-LOGIC", "safety_role": "logic_non_safety", "spec": f"Isolated coil on every MCU1 command output, with an NC contact in each start loop. While a command is on, {load_relays} cannot close. It cannot close a relay or hold one closed", "hardware_status": "unmeasured"},
+            *status_parts,
         ]
     )
 
@@ -216,6 +246,15 @@ def _powered_blueprint(
             ("INH2", "KCMD1", "KWALK1", "start_inhibit", "Blocks Start While On"),
             ("WALK", "KWALK1", belt_id, "switched_actuator", "Walk-Mode Power"),
         ]
+    if belt_brake:
+        links += [
+            ("BRAKE1", "KSAFE1", passive_element[0], "switched_actuator", "Brake Release"),
+            ("BRAKE2", "KWALK1", passive_element[0], "switched_actuator", "Walk-Mode Brake Release"),
+            ("BRAKE3", belt_id, passive_element[0], "non_safety_cmd", "Released Only While Running"),
+        ]
+    for pid in reports:
+        suffix, label = STATUS_NETS[pid]
+        links.append((suffix, *(("MCU1", pid) if pid == "LED1" else (pid, "MCU1")), "status_signal", label))
     nets: list[dict[str, Any]] = [
         {"net_id": f"NET-{code}-{suffix}", "from_id": from_id, "to_id": to_id, "signal_type": signal, "label": label}
         for suffix, from_id, to_id, signal, label in links
@@ -232,7 +271,7 @@ def _powered_blueprint(
             "scenario": "Frozen MCU commands wash/waste cycle while dog stands on deck",
             "affected_components": ["MCU1", "OCC1", "KSAFE1"],
             "hardware_mitigation": "Dual-NC occupancy switches open KSAFE1 coil upstream of actuators; zero software path can energize scraper, gate, or wash manifold."
-            + (" KWALK1 can feed only the belt, and only with the walk key in." if belt_id else ""),
+            + (f" KWALK1 can feed only {walk_loads}, and only with the walk key in." if belt_id else ""),
             "residual_risk": "low_pending_bench_proof",
             "hardware_status": "unmeasured",
         },
@@ -255,8 +294,8 @@ def _powered_blueprint(
         {
             "fault_id": f"FMEA-{code}-04",
             "scenario": "Rinse heater MOSFET shorts closed (over-temperature risk)",
-            "affected_components": ["TFUSE1", actuators[-1][0]],
-            "hardware_mitigation": "Series 40 C mechanical bimetallic cutoff opens heater power directly independent of MCU thermistor reading.",
+            "affected_components": ["TFUSE1", actuators[-1][0], "TEMP1"],
+            "hardware_mitigation": f"TFUSE1 is a mechanical cutoff in the heater's own supply. It opens by {THERMAL_CUTOFF_LIMIT_C} C whatever TEMP1 reads.",
             "residual_risk": "low_pending_bench_proof",
             "hardware_status": "unmeasured",
         },
@@ -291,6 +330,21 @@ def _powered_blueprint(
                 "Dog leaves the moving belt, or the walk key is pulled, while the belt command is stuck on",
                 ["WKEY1", "KWALK1", "KCMD1", belt_id],
                 f"Pulling the walk key opens KWALK1 and cuts {belt_id}. KCMD1 keeps KSAFE1 and KWALK1 open until the command is off, so neither relay can restart the belt.",
+            )
+        )
+    if belt_brake:
+        more_faults.append(
+            (
+                "Charge stored in the belt motor keeps its supply up after a relay opens",
+                [belt_id, passive_element[0], "KSAFE1", "KWALK1"],
+                f"{passive_element[0]} has its own KSAFE1 and KWALK1 contacts, so {belt_id} cannot hold it open. With a varistor across its coil, it grips about {BRAKE_GRIP_MS} ms after its contact opens. A plain diode there would make it far slower.",
+            )
+        )
+        more_faults.append(
+            (
+                "The motor's brake output sticks on, so the brake stays released while the belt is stopped",
+                [belt_id, passive_element[0], "OCC1", "WKEY1"],
+                f"{passive_element[0]} still loses power when KSAFE1 and KWALK1 open, so it grips when a dog steps on or the walk key is pulled. With the key in, the stopped belt can roll.",
             )
         )
     for scenario, affected, mitigation in more_faults:
@@ -433,9 +487,10 @@ def build_safety_wiring(machine_id: str, profile: dict[str, Any]) -> dict[str, A
             passive_link_label="Fail-Safe Gate Hold",
             fmea_extra={
                 "scenario": "45 CFM carbon fan stalls during potty pause",
-                "affected_components": ["FAN1", "SPR_BRK"],
-                "hardware_mitigation": "Tachometer loss raises owner fault LED while spring-closed gasketed rotary drum retains primary mechanical seal.",
+                "affected_components": ["FAN1", "LED1", "SPR_BRK"],
+                "hardware_mitigation": "FAN1 reports its speed, so MCU1 lights LED1 when it stops. The spring-closed gasketed rotary drum retains primary mechanical seal.",
             },
+            reports=("FAN1", "LED1"),
         )
     elif machine_id == "d02":
         nl = _powered_blueprint(
@@ -451,14 +506,16 @@ def build_safety_wiring(machine_id: str, profile: dict[str, Any]) -> dict[str, A
                 ("WASH_V", "Under-Deck Rinse & Air-Knife", "24 V NC wash solenoid + heater downstream of 40 C bimetallic cutoff"),
             ],
             odor_blower_spec="Continuous 55 CFM brushless blower pulling negative pressure across 1.8 kg carbon sump",
-            passive_element=("SPR_BRK", "Zero-Power Spring Brake", "Electromagnetic fail-safe spring brake locks belt at 0.00 m/s immediately on power loss"),
+            passive_element=("SPR_BRK", "Zero-Power Spring Brake", f"Spring-applied brake that needs 24 V to release. It grips about {BRAKE_GRIP_MS} ms after losing power, then holds the belt at 0.00 m/s"),
             passive_link_from="BELT_M",
             passive_link_label="Zero-Power Brake",
             fmea_extra={
                 "scenario": "55 CFM sump blower stalls or carbon filter clogs",
-                "affected_components": ["FAN1", "SCRP_M"],
-                "hardware_mitigation": "Differential pressure/tach fault halts automated wash queuing while enclosed lower sump and sealed bagger drawer slow vapor escape.",
+                "affected_components": ["FAN1", "DP1", "SCRP_M"],
+                "hardware_mitigation": "FAN1 reports its speed and DP1 a clogged filter. MCU1 starts no new wash after either, while enclosed lower sump and sealed bagger drawer slow vapor escape.",
             },
+            reports=("FAN1", "DP1"),
+            belt_brake=True,
         )
     elif machine_id == "d03":
         nl = _powered_blueprint(
@@ -566,14 +623,30 @@ def _validate_relays(src: str, comp_by_id: dict[str, dict[str, Any]], nets: list
             f"KCMD1 must block the start of {sorted(load_relays)} alone")
     require(sources("KCMD1", "non_safety_cmd") == {"MCU1"}, "KCMD1 must sense the MCU1 commands")
     actuators = {cid for cid, c in comp_by_id.items() if c["domain"] == "DOM-ACT" and c["safety_role"] == "actuator"}
-    require({n["to_id"] for n in nets if n["from_id"] == "MCU1"} == actuators | {"KCMD1"},
+    require({n["to_id"] for n in nets if n["from_id"] == "MCU1" and n["signal_type"] != "status_signal"} == actuators | {"KCMD1"},
             "MCU1 must drive every actuator and KCMD1, and nothing else")
+
+    # The fault table counts on these, so each has to reach MCU1 and do nothing else.
+    reporters = STATUS_PARTS.keys() & comp_by_id.keys()
+    require("TEMP1" in reporters, "MCU1 needs TEMP1 to know how hot the rinse heater is")
+    reported = {(n["from_id"], n["to_id"]) for n in nets if n["signal_type"] == "status_signal"}
+    wanted = {("MCU1", pid) if pid == "LED1" else (pid, "MCU1") for pid in reporters}
+    require(wanted <= reported <= wanted | {("FAN1", "MCU1")}, f"{sorted(reporters)} must each be wired to MCU1 for status alone")
+    require(not any(reporters & {n["from_id"], n["to_id"]} for n in nets if n["signal_type"] != "status_signal"),
+            f"{sorted(reporters)} may carry nothing but status")
+    # D01 lights LED1 when the blower stops, and D02 holds back washes.
+    require(not {"LED1", "DP1"} & reporters or ("FAN1", "MCU1") in reported, "MCU1 acts on a stopped blower, so FAN1 must report its speed")
 
     # A dog stands on a walking belt, so OCC1 cannot be in the circuit that lets it run.
     for belt in belts:
         require("KWALK1" in sources(belt, "switched_actuator"), f"{belt} needs a KWALK1 feed")
+    # A belt motor can keep its own supply up after a relay opens, so its brake needs contacts of its own.
+    brakes = {n["to_id"] for n in nets if n["signal_type"] == "switched_actuator"} - actuators
+    require(brakes == ({"SPR_BRK"} if "BELT_M" in belts else set()), "SPR_BRK on D02 is the one brake that needs power to release")
+    for brake in brakes:
+        require(sources(brake, "switched_actuator") == load_relays, f"{brake} needs its own contact on each of {sorted(load_relays)}")
     if belts:
-        require({n["to_id"] for n in nets if n["from_id"] == "KWALK1"} == belts, "KWALK1 may feed only the belt")
+        require({n["to_id"] for n in nets if n["from_id"] == "KWALK1"} == belts | brakes, "KWALK1 may feed only the belt and its brake")
         require(sources("KWALK1", "safety_sto") == {"KEST1", "WKEY1"}, "KWALK1 must depend on KEST1 and WKEY1 alone")
         require("WKEY1" in sources("KSAFE1", "safety_sto"), "an inserted walk key must open KSAFE1")
 
@@ -686,6 +759,11 @@ def validate_safety_wiring(
         for cid in row["affected_components"]:
             if cid not in comp_ids:
                 raise SchemaValidationError(f"{src}: FMEA {row['fault_id']!r} unknown component {cid!r}")
+        text = f"{row['scenario']} {row['hardware_mitigation']}"
+        undrawn, unnamed = set(PART_ID.findall(text)) - comp_ids, UNNAMED_PART.search(text)
+        if undrawn or unnamed:
+            problem = f"counts on {sorted(undrawn)}, which no diagram has" if undrawn else f"must name the {unnamed[0]!r} part by its ID"
+            raise SchemaValidationError(f"{src}: FMEA {row['fault_id']!r} {problem}")
 
     ctp = payload.get("ctp_traceability", [])
     if len(ctp) != 6:
@@ -715,11 +793,12 @@ def check_parts_listed(netlist: dict[str, Any], bom: dict[str, Any]) -> None:
     ):
         if parts:
             raise SchemaValidationError(f"{src} {problem} {sorted(parts)}")
-    # Both limits are part of the safety case, so the part to buy must promise them.
+    # These limits are part of the safety case, so the part to buy must promise them.
     waits = "KSAFE1" in drawn and f"{RESTART_DWELL_MS} ms" in drawn["KSAFE1"]["spec"]
     for part, limit, value in (
         ("KSAFE1", "start_delay_ms", RESTART_DWELL_MS if waits else None),
         ("TFUSE1", "trip_c", THERMAL_CUTOFF_LIMIT_C),
+        ("SPR_BRK", "grip_ms", BRAKE_GRIP_MS),
     ):
         if part in electrical and electrical[part].get(limit) != value:
             raise SchemaValidationError(f"{src}: {part} needs {limit} {value}, not {electrical[part].get(limit)}")
@@ -749,7 +828,10 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
 
     top_margin = 84.0
     usable_h = max(560.0, 124.0 * len(domains))
-    width, height = 1220, int(usable_h) + 220
+    # Nets that skip a row run down the right edge, 10 px apart. Widen the page when they would reach the boxes.
+    row_of = {c["id"]: [d["domain_id"] for d in domains].index(c["domain"]) for c in components}
+    skips = sum(abs(row_of[n["to_id"]] - row_of[n["from_id"]]) > 1 for n in nets)
+    width, height = max(1220, 1176 + 10 * skips), int(usable_h) + 220
     row_h = usable_h / max(1, len(domains))
     box_w, box_h = 248.0, 56.0
 
@@ -788,7 +870,7 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
         )
         dom_comps = by_dom[d["domain_id"]]
         n_c = max(1, len(dom_comps))
-        spacing = (width - 96.0) / n_c
+        spacing = (1220 - 96.0) / n_c
         for j, c in enumerate(dom_comps):
             cx = 48.0 + spacing * (j + 0.5)
             cy = y0 + row_h * 0.5
@@ -804,6 +886,7 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
         "manual_reset": ("#c084fc", "2.0", "", "url(#arrow-rst)"),
         "non_safety_cmd": ("#94a3b8", "1.6", ' stroke-dasharray="5 4"', "url(#arrow-cmd)"),
         "start_inhibit": ("#94a3b8", "1.6", ' stroke-dasharray="2 4"', "url(#arrow-cmd)"),
+        "status_signal": ("#94a3b8", "1.6", ' stroke-dasharray="1 3"', "url(#arrow-cmd)"),
     }
 
     # Each net between non-adjacent boxes gets its own port on both boxes and its own lane between rows.
@@ -831,6 +914,7 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
             port_xy[cid, n_idx] = (coords[cid][0] + (k - (len(users) - 1) / 2) * 24.0, coords[cid][1] + side * box_h / 2)
     lane_ys: dict[tuple[int, str], float] = {}
     for gap, runs in lanes.items():
+        runs.sort(key=lambda run: dom_row_idx[nets[run[0]]["from_id"]] > gap)  # Lines from above take the upper lanes.
         pitch = min(8.0, 30.0 / max(1, len(runs) - 1))
         for k, run in enumerate(runs):
             lane_ys[run] = top_margin + (gap + 1) * row_h - 9.0 + (k - (len(runs) - 1) / 2) * pitch
@@ -874,7 +958,7 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
         dash = ' stroke-dasharray="4 3"' if c["safety_role"] == "logic_non_safety" else ""
         short_lbl = _word_truncate(str(c["label"]), 30)
         svg.append(
-            f'<rect x="{cx - box_w/2:.1f}" y="{cy - box_h/2:.1f}" width="{box_w}" height="{box_h}" rx="7" fill="{fill}" stroke="{stroke}" stroke-width="1.8"{dash}/>'
+            f'<rect data-role="comp-box" x="{cx - box_w/2:.1f}" y="{cy - box_h/2:.1f}" width="{box_w}" height="{box_h}" rx="7" fill="{fill}" stroke="{stroke}" stroke-width="1.8"{dash}/>'
         )
         svg.append(
             f'<text x="{cx:.1f}" y="{cy - 13:.1f}" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">{html.escape(c["id"])}</text>'
@@ -947,7 +1031,7 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
 
 
 def _buying_section(boms: dict[str, dict[str, Any]]) -> list[str]:
-    """What to check before buying the relays, the main fuse and the cutoff, with ratings taken from the parts lists."""
+    """What to check before buying the relays, the belt brake, the main fuse and the cutoff, with ratings from the parts lists."""
     rated = {
         mid.upper(): {part: row["rating"] for row in boms[mid]["electrical_parts"] for part in row["ids"]}
         for mid in ("d01", "d02", "d03", "d04")
@@ -962,18 +1046,24 @@ def _buying_section(boms: dict[str, dict[str, Any]]) -> list[str]:
         "",
         "Each `sub-bom.json` lists every electrical part in the wiring diagram and harness, under the same name. The D01–D04 build "
         "manuals print that list with the rating each part needs. A check fails if a rating stops matching the wire harness, "
-        "the start delay or the cutoff temperature. D06 has no harness yet, so its parts have no current ratings.",
+        "the start delay, the cutoff temperature or the brake's grip time. D06 has no harness yet, so its parts have no "
+        "current ratings.",
         "",
-        "One part is missing from every list. The FMEA relies on a thermistor that tells `MCU1` how hot the rinse heater is, "
-        "but no diagram or harness shows one yet.",
-        "",
-        "Four parts are easy to get wrong:",
+        "Five parts are easy to get wrong:",
         "",
         f"- **Relay contacts.** Each must carry 1.25 times its circuit's current at 24 V DC. That is `{min(estop.values()):g}` to "
         f"`{max(estop.values()):g} A` for `KEST1` and up to `{safety:g} A` for `KSAFE1`. Common safety relays carry less. A Pilz "
         "PNOZ s4 is rated for [6 A per contact](https://www.pilz.com/download/open/PNOZ_s4_Operat_Man_21396-EN-16.pdf). The "
         "[PNOZ s10 contact block](https://www.pilz.com/download/open/PNOZ_s10_Operat_Man_21402-EN-16.pdf) carries 12 A, which "
-        f"is still too little for `KEST1` on {weak}. For motors and other inductive loads its limit drops to 7.5 A.",
+        f"is still too little for `KEST1` on {weak}. For motors and other inductive loads its limit drops to 7.5 A. The "
+        f"belt brake gives D02's `KSAFE1` a fourth contact, and a PNOZ s4 has three. A "
+        "[PNOZ s7 expansion](https://www.pilz.com/download/open/PNOZ_s7_Operat_Man_21399-EN-10.pdf) adds four, but they can take "
+        f"30 ms to open, and this design allows `{STO_DROP_LIMIT_MS} ms`.",
+        f"- **Belt brake.** `SPR_BRK` must grip within `{BRAKE_GRIP_MS} ms` of losing power. The 8 N·m "
+        "[INTORQ BFK458](https://www.kendrion.com/fileadmin/user_upload/Downloads/Datasheets_Operating_instructions/Industrial_Brakes_INTORQ/operating-instructions-spring-applied-brake-BFK458.pdf) "
+        "averages that when a contact on its DC side cuts the power, so some will be slower. The "
+        "[D02 engineering pack](D02_BENCH_PROTOTYPE.md) gives the slowest brake that still stops in time. Put a varistor across the coil. "
+        "With a plain diode instead, a brake can take [6 to 10 times longer](https://mayr.com.sg/wp-content/uploads/2025/03/IO_b.8.8.en_.pdf).",
         "- **Main fuse.** The harness gives `F2` a size but not a type. The PNOZ s10 allows a quick-acting fuse of up to 16 A "
         f"ahead of its contacts, but a slow one of only 10 A. A slow `F2` would be too big on {', '.join(others)} and {last}.",
         "- **Thermal cutoff.** The simulated controller turns the heater off at 36 °C. `TFUSE1` must open by "

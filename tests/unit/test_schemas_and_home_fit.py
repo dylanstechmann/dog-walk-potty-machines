@@ -131,15 +131,19 @@ class TestSchemasAndHomeFit(unittest.TestCase):
                     float(pwr["standby_w"]) + float(pwr["fan_w"]) + float(pwr["wash_and_dry_w"]),
                     float(pwr["psu_rated_w"]),
                 )
-        # Exact D02 288.0 / 173.2 / 225.0 W & D04 288.0 / 48.0 / 219.0 W parity with bench-prototype-pack.json
+        # Exact D02 288.0 / 203.2 / 255.0 W & D04 288.0 / 48.0 / 219.0 W parity with bench-prototype-pack.json
         d02_pack = loads_strict_json(REPO_ROOT / "machines" / "d02" / "bench-prototype-pack.json")
         d02_pwr = by_id["d02"]["power_profile_w"]
         self.assertAlmostEqual(float(d02_pwr["psu_rated_w"]), 288.0, places=1)
         self.assertAlmostEqual(
-            float(d02_pwr["standby_w"]) + float(d02_pwr["fan_w"]) + float(d02_pwr["walk_max_w"]),
-            173.2,
+            float(d02_pwr["standby_w"]) + float(d02_pwr["fan_w"]) + float(d02_pwr["walk_max_w"]) + float(d02_pwr["belt_brake_w"]),
+            203.2,
             places=1,
         )
+        self.assertEqual(d02_pwr["walk_max_w"], d02_pack["drive_and_safety_screening"]["steady_walk_power_w"])
+        # D02's is the only brake that needs power, and its coil draws 1.25 A at 24 V.
+        self.assertEqual({mid: m["power_profile_w"].get("belt_brake_w") for mid, m in by_id.items()},
+                         {"d01": None, "d02": 1.25 * 24.0, "d03": None, "d04": None, "d05": None, "d06": None})
         self.assertAlmostEqual(
             float(d02_pwr["standby_w"]) + float(d02_pwr["fan_w"]) + float(d02_pwr["wash_and_dry_w"]),
             float(d02_pack["drive_and_safety_screening"]["concurrent_peak_power_w"]),
@@ -205,10 +209,10 @@ class TestSchemasAndHomeFit(unittest.TestCase):
         valid_rig_parts = set(REQUIRED_PART_NAMES) - {"dog_proxy"}
         by_id = {m["machine_id"]: m for m in cat["machines"]}
         for mid, expected_stages, expected_wires in (
-            ("d01", 7, 36),
-            ("d02", 8, 51),
-            ("d03", 7, 38),
-            ("d04", 7, 36),
+            ("d01", 7, 42),
+            ("d02", 8, 60),
+            ("d03", 7, 40),
+            ("d04", 7, 38),
             ("d05", 7, 0),
         ):
             bg = by_id[mid].get("build_guide", {})
@@ -300,8 +304,8 @@ class TestSchemasAndHomeFit(unittest.TestCase):
         # Spot-check residential discrete step_keys and exact millisecond-accurate event milestones
         self.assertEqual(by_sid["HIL-01"]["step_keys"], ["dom_act_v", "occupied"])
         self.assertEqual(by_sid["HIL-01"]["events"], {"STO drop": 33.0})
-        self.assertEqual(by_sid["HIL-02"]["events"], {"STO drop": 33.0, "Belt stopped": 78.0})
-        self.assertEqual(by_sid["HIL-03"]["events"], {"PSU bus 0 V": 25.0, "Belt stopped": 66.0})
+        self.assertEqual(by_sid["HIL-02"]["events"], {"STO drop": 33.0, "Belt stopped": 109.0})
+        self.assertEqual(by_sid["HIL-03"]["events"], {"PSU bus 0 V": 25.0, "Belt stopped": 97.0})
         self.assertEqual(by_sid["HIL-04"]["step_keys"], ["wash_w"])
         self.assertEqual(by_sid["HIL-04"]["events"], {"Thermal cutoff": 5.809})
         self.assertEqual(by_sid["HIL-06"]["events"], {"Cross-fault latch": 21.0, "STO drop": 33.0})
@@ -319,7 +323,7 @@ class TestSchemasAndHomeFit(unittest.TestCase):
         self.assertEqual(by_sid["HIL-25"]["events"],
                          {"STO drop": 33.0, "E-stop released": 300.0, "Reset let go": 1500.0, "Command off": 2700.0})
         self.assertEqual(by_sid["HIL-26"]["events"],
-                         {"Feed cut": 33.0, "Belt stopped": 262.0, "Key back in": 1400.0, "Command off": 1700.0})
+                         {"Feed cut": 33.0, "Belt stopped": 293.0, "Key back in": 1400.0, "Command off": 1700.0})
         self.assertEqual(by_sid["HIL-27"]["events"],
                          {"STO drop": 33.0, "E-stop released": 300.0, "Command sticks on": 1450.0,
                           "Reset let go": 1500.0, "Command off": 2700.0})

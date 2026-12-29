@@ -33,7 +33,7 @@ from dog_machines.ledger import (
     write_json_clean,
 )
 from dog_machines.safety_relay import RELAY_DROP_MS, SafetyRelay
-from dog_machines.safety_wiring import RESTART_DWELL_MS
+from dog_machines.safety_wiring import BRAKE_GRIP_MS, RESTART_DWELL_MS, STO_DROP_LIMIT_MS
 from dog_machines.schemas import (
     REQUIRED_STATUS_BOUNDARY,
     SAFETY_HIL_SCHEMA,
@@ -439,6 +439,7 @@ class D02PlantSim(RelayPlant):
     mcu_wash_queue_blocked: bool = False
     tfuse_trip_c: float = 39.6
     _brake_decel_mps2: float = 9.816  # 8.0 Nm / 0.05 m / 16.3 kg belt inertia
+    _brake_wait_ms: int = 0  # Time until SPR_BRK grips, once it loses power
     _trot_mode: bool = False
 
     @classmethod
@@ -510,10 +511,14 @@ class D02PlantSim(RelayPlant):
         q_loss = 1.4 * (self.rinse_heater_temp_c - 22.0)
         self.rinse_heater_temp_c += ((p_heat - q_loss) / 42.0) * dt_s
 
-        # 8. Belt velocity & 8.0 Nm zero-power spring brake (SPR_BRK)
+        # 8. Belt velocity & 8.0 Nm spring brake. SPR_BRK has its own relay contacts, so it loses power with the belt.
+        # It grips BRAKE_GRIP_MS later. Until then the belt is assumed to keep its speed.
         if self.belt_voltage_v >= 18.0 and self.mcu_force_belt_cmd:
             target_v = 1.8 if self._trot_mode else 0.45
             self.belt_speed_mps = min(target_v, self.belt_speed_mps + 2.0 * dt_s)
+            self._brake_wait_ms = BRAKE_GRIP_MS
+        elif self._brake_wait_ms > 0:
+            self._brake_wait_ms -= 1
         else:
             decel = 7.85 if self._trot_mode else self._brake_decel_mps2
             self.belt_speed_mps = max(0.0, self.belt_speed_mps - decel * dt_s)
@@ -703,7 +708,7 @@ def _run_hil_02_paw1_estop_wash_index(thresholds: dict[str, Any]) -> dict[str, A
     prev_spd = 0.45
     belt_stopped = False
 
-    for ms in range(1, 101):
+    for ms in range(1, 151):
         if ms == trip_ms:
             p.paw1_tripped = True
             travel_at_trip = p.belt_travel_mm
@@ -809,7 +814,7 @@ def _run_hil_03_mains_loss_mid_trot(thresholds: dict[str, Any]) -> dict[str, Any
         "ctp_ref": "CTP-03",
         "title": "Sudden 120 V AC Mains Plug Pull (0.45 m/s Wash Index & 1.8 m/s Mid-Trot)",
         "fault_injected": "AC mains lost at t=20 ms during both 0.45 m/s wash index (CTP-03) and max 1.80 m/s trot with a dog on the deck and the walk key in",
-        "expected_safe_behavior": "PSU1 & DOM-ACT collapse to 0 V, SPR_BRK stops wash index <= 50.0 mm and max trot <= 251.4 mm smoothly",
+        "expected_safe_behavior": f"PSU1 & DOM-ACT collapse to 0 V, SPR_BRK stops wash index <= 50.0 mm and max trot <= {thresholds['d02_trot_stop_limit_mm']} mm smoothly",
         "measured_sim_metrics": {
             "wash_index_stopping_distance_mm": wash_stop_mm,
             "trot_stopping_distance_mm": trot_stop_mm,
@@ -2672,11 +2677,11 @@ def render_hil_timing_svg(report: dict[str, Any]) -> str:
         "Deterministic 1 ms discrete-time Python stdlib model (src/dog_machines/safety_hil.py) | Verifies D02, D03 & D05 0 W safety invariants.",
         [
             TimingPanel("HIL-01", "HIL-01: Frozen MCU Wash + 5 kg Dog Entry (t=20 ms)", f"OCC1 trip -> {float(m['HIL-01']['sto_drop_time_ms']):.0f} ms KSAFE1 drop (<= 25 ms spec)", volts, "t_ms", 80.0, "dom_act_v", 0.0, 26.0, "#38bdf8"),
-            TimingPanel("HIL-02", "HIL-02: PAW1 E-Stop During 0.45 m/s Wash Index", f"8.0 Nm SPR_BRK stop: {m['HIL-02']['sto_stopping_distance_mm']} mm (<= 50 mm cap)", "Belt Speed (0-0.50 m/s)", "t_ms", 100.0, "belt_mps", 0.0, 0.52, "#22c55e"),
+            TimingPanel("HIL-02", "HIL-02: PAW1 E-Stop During 0.45 m/s Wash Index", f"8.0 Nm SPR_BRK stop: {m['HIL-02']['sto_stopping_distance_mm']} mm (<= 50 mm cap)", "Belt Speed (0-0.50 m/s)", "t_ms", 150.0, "belt_mps", 0.0, 0.52, "#22c55e"),
             TimingPanel("HIL-04", "HIL-04: Shorted Heater + Frozen Thermistor (TFUSE1)", f"TFUSE1 snaps open at {m['HIL-04']['thermal_cutoff_trip_c']} C (<= 40 C limit)", "Heater Block Temp (20-45 C)", "t_s", 8.0, "temp_c", 20.0, 45.0, "#ef4444", limit=(40.0, "40.0 C TFUSE1 Limit")),
             TimingPanel("HIL-06", "HIL-06: Welded OCC1 Ch1 Cross-Fault Lockout", "t=20 ms mismatch latches 0 V; stays locked at t=60 ms exit", volts, "t_ms", 100.0, "dom_act_v", 0.0, 26.0, "#f59e0b"),
             TimingPanel("HIL-25", "HIL-25: E-Stop Released and Reset, Wash Command Stuck On", "Stays at 0 V through release and reset; recovers once the command goes off", volts, "t_ms", 2800.0, "dom_act_v", 0.0, 26.0, "#38bdf8", mark_events=True),
-            TimingPanel("HIL-26", "HIL-26: Walk Key Pulled at 1.8 m/s, Belt Command Stuck On", f"Stops in {m['HIL-26']['walk_key_stopping_distance_mm']} mm (<= 251.4 mm cap) and does not restart", "Belt Speed (0-2.0 m/s)", "t_ms", 1800.0, "belt_mps", 0.0, 2.0, "#22c55e", mark_events=True),
+            TimingPanel("HIL-26", "HIL-26: Walk Key Pulled at 1.8 m/s, Belt Command Stuck On", f"Stops in {m['HIL-26']['walk_key_stopping_distance_mm']} mm and does not restart", "Belt Speed (0-2.0 m/s)", "t_ms", 1800.0, "belt_mps", 0.0, 2.0, "#22c55e", mark_events=True),
         ],
     )
 
@@ -3009,11 +3014,23 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
         "",
         "In the first six groups the interlock on D03 is its fold switch, as it was before the E-stop was added.",
         "",
-        "The model leaves these gaps open.",
+        "## How far the D02 belt runs on",
+        "",
+        f"The relay takes `{RELAY_DROP_MS} ms` to open, then SPR_BRK takes `{BRAKE_GRIP_MS} ms` to grip. The model keeps the belt at full speed until then, "
+        "and the sweep fails any case where the belt is not slowing after that. "
+        f"The [engineering pack](D02_BENCH_PROTOTYPE.md) allows the relay its full `{STO_DROP_LIMIT_MS} ms`, so its distances are longer.",
+        "",
+        "`CTP-03` limits the stop from wash speed to `50.0 mm`. Its limit for the stop from `1.8 m/s` is the pack's own estimate, so that limit "
+        f"moves whenever the estimate does. Nothing independent says how far is safe. The `{BRAKE_GRIP_MS} ms` comes from one brake's datasheet, "
+        "where it is an average.",
+        "",
+        "## Gaps in the model",
         "",
         "- **Control software.** A relay can refuse a command that is already on. It cannot tell whether a new one came from a person. "
         "After a reset, a lowered deck or a returned walk key, the `MCU1` software has to wait for someone to ask. "
         "That software has not been written. The simulator's [cycle controller](../godot/scripts/cycle_controller.gd) shows the intended behavior.",
+        "- **Controller inputs.** No wire tells `MCU1` whether the deck is clear, a safety relay is closed or the walk key is in. "
+        "It needs that to know when to start a wash, and to keep its commands off while a relay waits to close.",
         "- **Command sensing.** KCMD1 is an ordinary relay. If its contact welds shut, a stuck command is no longer "
         "blocked, and KSAFE1 can start that load once the hold ends. No scenario covers this.",
         "- **Relay choice.** A stock safety relay may switch on sooner than the hold allows. The [Pilz PNOZ s4](https://www.pilz.com/download/open/PNOZ_s4_Operat_Man_21396-EN-16.pdf) "

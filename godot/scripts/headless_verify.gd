@@ -259,6 +259,18 @@ func _init() -> void:
 	_assert_true(ctrl.odor_history.size() >= 4, "CycleController must record rolling odor_history")
 	_assert_true(ctrl.power_history.size() >= 4, "CycleController must record rolling power_history")
 
+	# D02 walks on 6 W standby, 28 W fan, 30 W for its brake at any speed, and up to 139.2 W for the belt.
+	for walk_mps: float in [0.6, 1.8]:
+		ctrl.configure_machine(by_id["d02"])
+		ctrl.set_target_walk_speed(walk_mps)
+		ctrl.request_phase("WALK")
+		ctrl.step(0.25)
+		_assert_true(is_equal_approx(ctrl.belt_speed_mps, walk_mps), "D02 must walk at %.1f m/s, got %.2f" % [walk_mps, ctrl.belt_speed_mps])
+		_assert_true(
+			absf(ctrl.power_draw_w - (64.0 + 139.2 * walk_mps / 1.8)) < 0.01,
+			"D02 at %.1f m/s should draw %.1f W, got %.1f" % [walk_mps, 64.0 + 139.2 * walk_mps / 1.8, ctrl.power_draw_w]
+		)
+
 	ctrl.configure_machine(by_id["d05"])
 	ctrl.request_phase("WALK")
 	ctrl.step(0.5)

@@ -115,7 +115,7 @@
       "label": "Walk-Mode Belt Relay",
       "domain": "DOM-STO",
       "safety_role": "hardware_cutoff",
-      "spec": "Dual-channel force-guided relay supplied by KEST1 and feeding only BELT_M. It closes when the walk key is in and every command is off, and opens when the key is pulled",
+      "spec": "Dual-channel force-guided relay supplied by KEST1 and feeding only BELT_M and its brake. It closes when the walk key is in and every command is off, and opens when the key is pulled",
       "hardware_status": "unmeasured"
     },
     {
@@ -163,7 +163,7 @@
       "label": "Zero-Power Spring Brake",
       "domain": "DOM-PASSIVE",
       "safety_role": "passive_mechanical",
-      "spec": "Electromagnetic fail-safe spring brake locks belt at 0.00 m/s immediately on power loss",
+      "spec": "Spring-applied brake that needs 24 V to release. It grips about 31 ms after losing power, then holds the belt at 0.00 m/s",
       "hardware_status": "unmeasured"
     },
     {
@@ -180,6 +180,22 @@
       "domain": "DOM-LOGIC",
       "safety_role": "logic_non_safety",
       "spec": "Isolated coil on every MCU1 command output, with an NC contact in each start loop. While a command is on, KSAFE1 and KWALK1 cannot close. It cannot close a relay or hold one closed",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "TEMP1",
+      "label": "Heater Thermistor",
+      "domain": "DOM-LOGIC",
+      "safety_role": "logic_non_safety",
+      "spec": "Tells MCU1 how hot the rinse heater is, so it can switch the heater off at 36 C. TFUSE1 works without it",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "DP1",
+      "label": "Filter Pressure Switch",
+      "domain": "DOM-LOGIC",
+      "safety_role": "logic_non_safety",
+      "spec": "Tells MCU1 when the carbon filter is clogged. Its trip pressure has to be set on the bench",
       "hardware_status": "unmeasured"
     }
   ],
@@ -311,6 +327,48 @@
       "label": "Walk-Mode Power"
     },
     {
+      "net_id": "NET-D02-BRAKE1",
+      "from_id": "KSAFE1",
+      "to_id": "SPR_BRK",
+      "signal_type": "switched_actuator",
+      "label": "Brake Release"
+    },
+    {
+      "net_id": "NET-D02-BRAKE2",
+      "from_id": "KWALK1",
+      "to_id": "SPR_BRK",
+      "signal_type": "switched_actuator",
+      "label": "Walk-Mode Brake Release"
+    },
+    {
+      "net_id": "NET-D02-BRAKE3",
+      "from_id": "BELT_M",
+      "to_id": "SPR_BRK",
+      "signal_type": "non_safety_cmd",
+      "label": "Released Only While Running"
+    },
+    {
+      "net_id": "NET-D02-TEMP",
+      "from_id": "TEMP1",
+      "to_id": "MCU1",
+      "signal_type": "status_signal",
+      "label": "Heater Temperature"
+    },
+    {
+      "net_id": "NET-D02-TACH",
+      "from_id": "FAN1",
+      "to_id": "MCU1",
+      "signal_type": "status_signal",
+      "label": "Fan Speed"
+    },
+    {
+      "net_id": "NET-D02-CLOG",
+      "from_id": "DP1",
+      "to_id": "MCU1",
+      "signal_type": "status_signal",
+      "label": "Filter Clogged"
+    },
+    {
       "net_id": "NET-D02-ACT1",
       "from_id": "KSAFE1",
       "to_id": "BELT_M",
@@ -341,7 +399,7 @@
         "OCC1",
         "KSAFE1"
       ],
-      "hardware_mitigation": "Dual-NC occupancy switches open KSAFE1 coil upstream of actuators; zero software path can energize scraper, gate, or wash manifold. KWALK1 can feed only the belt, and only with the walk key in.",
+      "hardware_mitigation": "Dual-NC occupancy switches open KSAFE1 coil upstream of actuators; zero software path can energize scraper, gate, or wash manifold. KWALK1 can feed only BELT_M and its brake, and only with the walk key in.",
       "residual_risk": "low_pending_bench_proof",
       "hardware_status": "unmeasured"
     },
@@ -374,9 +432,10 @@
       "scenario": "Rinse heater MOSFET shorts closed (over-temperature risk)",
       "affected_components": [
         "TFUSE1",
-        "WASH_V"
+        "WASH_V",
+        "TEMP1"
       ],
-      "hardware_mitigation": "Series 40 C mechanical bimetallic cutoff opens heater power directly independent of MCU thermistor reading.",
+      "hardware_mitigation": "TFUSE1 is a mechanical cutoff in the heater's own supply. It opens by 40 C whatever TEMP1 reads.",
       "residual_risk": "low_pending_bench_proof",
       "hardware_status": "unmeasured"
     },
@@ -385,9 +444,10 @@
       "scenario": "55 CFM sump blower stalls or carbon filter clogs",
       "affected_components": [
         "FAN1",
+        "DP1",
         "SCRP_M"
       ],
-      "hardware_mitigation": "Differential pressure/tach fault halts automated wash queuing while enclosed lower sump and sealed bagger drawer slow vapor escape.",
+      "hardware_mitigation": "FAN1 reports its speed and DP1 a clogged filter. MCU1 starts no new wash after either, while enclosed lower sump and sealed bagger drawer slow vapor escape.",
       "residual_risk": "medium_odor_or_service_notice",
       "hardware_status": "unmeasured"
     },
@@ -426,6 +486,32 @@
         "BELT_M"
       ],
       "hardware_mitigation": "Pulling the walk key opens KWALK1 and cuts BELT_M. KCMD1 keeps KSAFE1 and KWALK1 open until the command is off, so neither relay can restart the belt.",
+      "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D02-09",
+      "scenario": "Charge stored in the belt motor keeps its supply up after a relay opens",
+      "affected_components": [
+        "BELT_M",
+        "SPR_BRK",
+        "KSAFE1",
+        "KWALK1"
+      ],
+      "hardware_mitigation": "SPR_BRK has its own KSAFE1 and KWALK1 contacts, so BELT_M cannot hold it open. With a varistor across its coil, it grips about 31 ms after its contact opens. A plain diode there would make it far slower.",
+      "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D02-10",
+      "scenario": "The motor's brake output sticks on, so the brake stays released while the belt is stopped",
+      "affected_components": [
+        "BELT_M",
+        "SPR_BRK",
+        "OCC1",
+        "WKEY1"
+      ],
+      "hardware_mitigation": "SPR_BRK still loses power when KSAFE1 and KWALK1 open, so it grips when a dog steps on or the walk key is pulled. With the key in, the stopped belt can roll.",
       "residual_risk": "low_pending_bench_proof",
       "hardware_status": "unmeasured"
     }

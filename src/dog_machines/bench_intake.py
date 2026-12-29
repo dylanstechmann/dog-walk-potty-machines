@@ -525,7 +525,7 @@ def grade_bench_record(
     }
 
 
-def render_intake_markdown(templates: dict[str, dict[str, Any]]) -> str:
+def render_intake_markdown(templates: dict[str, dict[str, Any]], wash_stop_mm: float) -> str:
     lines = [
         "# `CTP-01`–`CTP-06` Bench-Measurement Intake & Grading Guide (`D01`–`D05`, All 5 Residential Concepts)",
         "",
@@ -545,7 +545,7 @@ def render_intake_markdown(templates: dict[str, dict[str, Any]]) -> str:
         "PYTHONPATH=src python3 -m dog_machines.bench_intake --check",
         "```",
         "",
-        "> **Threshold Margin Note (`D02` `CTP-03`):** The bench qualification limit `sto_stopping_distance_mm <= 50.0 mm` provides `> 2.3×` safety headroom above the `21.6 mm` analytical wash-index stopping distance in `machines/d02/bench-prototype-pack.json` to absorb real relay/brake friction scatter while staying strictly below pinch reach.",
+        f"> **Threshold Margin Note (`D02` `CTP-03`):** The bench qualification limit `sto_stopping_distance_mm <= 50.0 mm` provides `{50.0 / wash_stop_mm:.1f}×` safety headroom above the `{wash_stop_mm:.1f} mm` analytical wash-index stopping distance in `machines/d02/bench-prototype-pack.json` to absorb real relay/brake friction scatter while staying strictly below pinch reach.",
         "",
     ]
     for mid in BENCH_INTAKE_MACHINES:
@@ -579,7 +579,7 @@ def write_blank_intake_templates(repo_root: Path | None = None) -> dict[str, dic
         tpl = build_blank_intake_template(mid, root, safety_all=safety_all, packs_all=packs_all)
         write_json_clean(root / "bench_logs" / f"{mid}_ctp_template.json", tpl)
         out[mid] = tpl
-    md = render_intake_markdown(out)
+    md = render_intake_markdown(out, packs_all["d02"]["drive_and_safety_screening"]["sto_stopping_distance_mm"])
     (root / "docs" / "BENCH_MEASUREMENT_INTAKE.md").write_text(md, encoding="utf-8")
     return out
 
@@ -604,7 +604,7 @@ def validate_tracked_intake_templates(repo_root: Path | None = None) -> dict[str
             raise SchemaValidationError(f"Tracked blank template {path.name} must grade INCOMPLETE")
         out[mid] = actual
     md_path = root / "docs" / "BENCH_MEASUREMENT_INTAKE.md"
-    expected_md = render_intake_markdown(out)
+    expected_md = render_intake_markdown(out, packs_all["d02"]["drive_and_safety_screening"]["sto_stopping_distance_mm"])
     if not md_path.exists() or md_path.read_text(encoding="utf-8") != expected_md:
         raise SchemaValidationError("docs/BENCH_MEASUREMENT_INTAKE.md drifted from tracked templates")
     return out

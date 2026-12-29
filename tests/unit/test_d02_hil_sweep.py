@@ -69,7 +69,10 @@ class TestD02HilSweep(unittest.TestCase):
             self.assertEqual(ticks[tick_ms]["dom_act_v"], 0)
             self.assertEqual(ticks[tick_ms]["wash_w"], 0)
             self.assertEqual(ticks[tick_ms]["scraper_w"], 0)
-        self.assertEqual(ticks[90]["belt_mps"], 0.0)
+        # SPR_BRK loses its supply at 22 ms, when the mains dip takes the bus below 18 V. The belt keeps its speed until
+        # the brake grips 31 ms later, then slows on every tick.
+        self.assertEqual([ticks[tick_ms]["belt_mps"] for tick_ms in range(1, 53)], [0.45] * 52)
+        self.assertTrue(all(ticks[tick_ms]["belt_mps"] < ticks[tick_ms - 1]["belt_mps"] for tick_ms in range(53, 91)))
         self.assertEqual(self.run_cli("--replay", str(case_id)), (status, report))
 
     def test_sweep_reports_a_replayable_first_failure(self) -> None:
@@ -132,7 +135,7 @@ class TestD02HilSweep(unittest.TestCase):
 
         def restarted_belt(plant: D02PlantSim) -> dict[str, float | bool | int]:
             sample = original_step(plant)
-            if plant.t_ms == 85:
+            if plant.t_ms == 150:
                 plant.belt_speed_mps = 0.002
                 sample["belt_mps"] = 0.002
             return sample
@@ -150,8 +153,9 @@ class TestD02HilSweep(unittest.TestCase):
             return sample
 
         scenarios = [
-            ("unbraked_belt", "1", unbraked_belt, 33),
-            ("restarted_belt", "1899", restarted_belt, 85),
+            # SPR_BRK grips 31 ms after KSAFE1 opens at 33 ms, and the belt has stopped by 110 ms.
+            ("unbraked_belt", "1", unbraked_belt, 64),
+            ("restarted_belt", "2987", restarted_belt, 150),
             ("leaking_wash", "1", leaking_wash, 33),
             ("leaking_scraper", "1", leaking_scraper, 33),
         ]

@@ -91,6 +91,8 @@ flowchart LR
     SPR_BRK["SPR_BRK: Spring Gate + Mag Brake"]
     MCU1["MCU1: Non-Safety Cycle MCU"]
     KCMD1["KCMD1: Command-Off Interface Relay"]
+    TEMP1["TEMP1: Heater Thermistor"]
+    LED1["LED1: Fault Light"]
     PSU1 -->|"Isolated DC Bus"| KEST1
     OCC1 -->|"Dual-NC Occupied Cut"| KSAFE1
     PAW1 -->|"Series Hardware Trip"| KEST1
@@ -103,6 +105,9 @@ flowchart LR
     KCMD1 -->|"Blocks Start While On"| KSAFE1
     RST1 -->|"Manual Reset"| KEST1
     KEST1 -->|"Feed After E-Stop"| KSAFE1
+    TEMP1 -->|"Heater Temperature"| MCU1
+    FAN1 -->|"Fan Speed"| MCU1
+    MCU1 -->|"Fault Light On"| LED1
     KSAFE1 -->|"STO-Gated Power"| GATE_M
     TFUSE1 -->|"STO-Gated Power"| WASH_V
 ```

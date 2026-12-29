@@ -8,7 +8,7 @@
 </defs>
 <rect width="1532" height="888" fill="#0b111b"/>
 <rect x="16" y="14" width="1500" height="64" rx="10" fill="#131c2c" stroke="#334155" stroke-width="1.4"/>
-<text x="32.0" y="40.0" text-anchor="start" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="18" font-weight="700">D03 Wall-Mount Fold-Away Harness &amp; DIN Terminal Strip Map (W-D03-01..38 | TB1-TB4)</text>
+<text x="32.0" y="40.0" text-anchor="start" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="18" font-weight="700">D03 Wall-Mount Fold-Away Harness &amp; DIN Terminal Strip Map (W-D03-01..40 | TB1-TB4)</text>
 <text x="32.0" y="62.0" text-anchor="start" fill="#6ee7b7" font-family="ui-monospace,monospace" font-size="11">120V GFCI -&gt; IEC Class II 24V 8A (192W) SELV | KEST1 E-Stop Relay, Reset by RST1 | Dual-Ch OCC1 + STOW1 STO | Isolated TB4:3/4 TFUSE1 | 16 in Stud Cleats | Rev C</text>
 <rect x="16" y="92" width="256" height="648" rx="10" fill="#172033" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1.4"/>
 <text x="28.0" y="114.0" text-anchor="start" fill="#f59e0b" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700">ZONE 1: MAINS (TB1) &amp; 24V SELV (TB2)</text>
@@ -29,10 +29,14 @@
 <path data-role="wire-route" data-from="TB4" data-to="GATE_M" d="M 1212 520 L 1238 520 L 1238 170 L 1264 170" fill="none" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#arr-sky)"/>
 <path data-role="wire-route" data-from="TB4" data-to="TFUSE1" d="M 1096 586 L 1096 622" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arr-red)"/>
 <path data-role="wire-route" data-from="TFUSE1" data-to="MIST_V" d="M 1212 666 L 1264 666" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arr-red)"/>
-<path data-role="wire-route" data-from="STRUT1" data-to="CLEAT1" d="M 1380 338 L 1380 374" fill="none" stroke="#22c55e" stroke-width="2.2" marker-end="url(#arr-green)"/>
+<path data-role="mechanical-link" data-from="STRUT1" data-to="CLEAT1" d="M 1380 338 L 1380 374" fill="none" stroke="#22c55e" stroke-width="2.2" marker-end="url(#arr-green)"/>
 <path data-role="wire-route" data-from="MCU1" data-to="KCMD1" d="M 544 688 L 696 688" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr-slate)"/>
 <path data-role="wire-route" data-from="MCU1" data-to="GATE_M" d="M 428 710 L 428 726 L 1518 726 L 1518 170 L 1496 170" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr-slate)"/>
 <path data-role="wire-route" data-from="MCU1" data-to="MIST_V" d="M 428 710 L 428 726 L 1518 726 L 1518 666 L 1496 666" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr-slate)"/>
+<rect data-role="node-box" data-id="TEMP1" x="28" y="622" width="232" height="40" rx="8" fill="#1e2430" stroke="#94a3b8" stroke-width="2.0" stroke-dasharray="6 4"/>
+<text x="144.0" y="639.0" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace,monospace" font-size="11" font-weight="700">TEMP1 Heater Thermistor</text>
+<text x="144.0" y="654.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">W-D03-39/40 | 22 AWG</text>
+<path data-role="wire-route" data-from="TEMP1" data-to="MCU1" d="M 260 642 L 312 642" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr-slate)"/>
 <path data-role="wire-route" data-from="PAW1" data-to="TB3" d="M 544 156 L 568 156" fill="none" stroke="#ef4444" stroke-width="2.0"/>
 <path data-role="wire-route" data-from="RST1" data-to="TB3" d="M 544 280 L 568 280" fill="none" stroke="#c084fc" stroke-width="2.0"/>
 <path data-role="wire-route" data-from="STOW1" data-to="TB3" d="M 544 404 L 568 404" fill="none" stroke="#ef4444" stroke-width="2.0"/>
@@ -54,7 +58,7 @@
 <rect data-role="node-box" data-id="TB2" x="28.0" y="374.0" width="232.0" height="88.0" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2.0"/>
 <text x="144.0" y="396.0" text-anchor="middle" fill="#f59e0b" font-family="ui-monospace,monospace" font-size="11" font-weight="700">TB2</text>
 <text x="144.0" y="416.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">DIN Strip TB2 (24 V Supply)</text>
-<text x="144.0" y="434.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">1-6, 12-14 Supply | 7-11, 15 Logic</text>
+<text x="144.0" y="434.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">1-6, 12-14 Supply | 7-11, 15-17 Logic</text>
 <text x="144.0" y="450.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">W-D03-03/04 (16 AWG 16A)</text>
 <rect data-role="node-box" data-id="FAN1" x="28.0" y="498.0" width="232.0" height="88.0" rx="8" fill="#132920" stroke="#22c55e" stroke-width="2.0"/>
 <text x="144.0" y="520.0" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="11" font-weight="700">FAN1</text>

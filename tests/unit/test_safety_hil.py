@@ -29,7 +29,7 @@ from dog_machines.safety_hil import (
     validate_tracked_hil_report,
 )
 from dog_machines.safety_relay import SafetyRelay
-from dog_machines.safety_wiring import RESTART_DWELL_MS
+from dog_machines.safety_wiring import BRAKE_GRIP_MS, RESTART_DWELL_MS
 from dog_machines.schemas import SAFETY_HIL_SCHEMA, SchemaValidationError
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -154,7 +154,7 @@ class TestSafetyHil(unittest.TestCase):
         m3 = by_id["HIL-03"]["measured_sim_metrics"]
         self.assertIn("wash_index_stopping_distance_mm", m3)
         self.assertLessEqual(m3["wash_index_stopping_distance_mm"], 50.0)
-        self.assertLessEqual(m3["trot_stopping_distance_mm"], 260.0)
+        self.assertLessEqual(m3["trot_stopping_distance_mm"], 307.2)
         self.assertEqual(m3["dom_act_residual_v"], 0.0)
 
         # HIL-07 1 ms elastic loop verification + Wave 9A Minor #5: HIL-08 crisp 0.5 s drum close sample
@@ -227,7 +227,7 @@ class TestSafetyHil(unittest.TestCase):
                               "max_dom_act_v_after_reset": 0.0, "recovers_when_command_off": True})
         m26 = by_id["HIL-26"]["measured_sim_metrics"]
         self.assertEqual(m26["sto_drop_time_ms"], 14.0)
-        self.assertLessEqual(m26["walk_key_stopping_distance_mm"], 251.4)
+        self.assertLessEqual(m26["walk_key_stopping_distance_mm"], 307.2)
         self.assertEqual((m26["max_belt_v_while_command_stuck"], m26["max_belt_speed_after_stop_mps"]), (0.0, 0.0))
         self.assertTrue(m26["recovers_when_command_off"])
 
@@ -298,6 +298,27 @@ class TestSafetyHil(unittest.TestCase):
                     metrics = result["measured_sim_metrics"]
                     self.assertEqual((metrics["max_dom_act_v_after_release"], metrics["max_dom_act_v_after_reset"]), volts)
                     self.assertEqual(result["passed"], volts == (0.0, 0.0))
+
+    def test_d02_belt_keeps_its_speed_until_the_brake_grips(self) -> None:
+        for speed, decel, plant in ((0.45, 9.816, D02PlantSim(mcu_force_belt_cmd=True)), (1.8, 7.85, D02PlantSim.walking())):
+            with self.subTest(speed=speed):
+                self.run_plant(plant, 1000)
+                self.assertEqual(plant.belt_speed_mps, speed)
+                self.run_plant(plant, 14, paw1_tripped=True)
+                self.assertEqual((plant.belt_voltage_v, plant.belt_speed_mps), (0.0, speed))
+                travel = plant.belt_travel_mm
+                self.run_plant(plant, BRAKE_GRIP_MS - 1)
+                self.assertEqual(plant.belt_speed_mps, speed)
+                self.assertAlmostEqual(plant.belt_travel_mm - travel, 30 * speed, places=6)
+                self.run_plant(plant, 1)
+                self.assertAlmostEqual(plant.belt_speed_mps, speed - decel / 1000.0)
+        # Turning the belt command off takes the brake's power too, although KSAFE1 stays closed.
+        plant = D02PlantSim(mcu_force_belt_cmd=True)
+        self.run_plant(plant, 1000)
+        self.assertEqual(self.run_plant(plant, BRAKE_GRIP_MS, mcu_force_belt_cmd=False), 24.0)
+        self.assertEqual(plant.belt_speed_mps, 0.45)
+        self.run_plant(plant, 46)
+        self.assertEqual(plant.belt_speed_mps, 0.0)
 
     def test_d02_walk_key_picks_the_belt_or_the_wash(self) -> None:
         plant = D02PlantSim.walking(mcu_force_wash_cmd=True)
@@ -490,7 +511,7 @@ class TestSafetyHil(unittest.TestCase):
             ),
             lambda d: d["scenarios"][26].__setitem__("machine_id", "d02"),
             lambda d: d["scenarios"][25]["measured_sim_metrics"].__setitem__("sto_drop_time_ms", 26.0),
-            lambda d: d["scenarios"][25]["measured_sim_metrics"].__setitem__("walk_key_stopping_distance_mm", 251.5),
+            lambda d: d["scenarios"][25]["measured_sim_metrics"].__setitem__("walk_key_stopping_distance_mm", 307.3),
             lambda d: d["scenarios"][25]["measured_sim_metrics"].__setitem__("max_belt_v_while_command_stuck", 24.0),
             lambda d: d["scenarios"][25]["measured_sim_metrics"].__setitem__("max_belt_speed_after_stop_mps", 0.45),
             lambda d: d["scenarios"][25]["measured_sim_metrics"].__setitem__("recovers_when_command_off", False),

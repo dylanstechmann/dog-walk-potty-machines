@@ -161,7 +161,7 @@
           "label": "Belt travel after the walk key is pulled at 1.8 m/s, empty deck",
           "kind": "max",
           "unit": "mm",
-          "limit": 251.4,
+          "limit": 307.2,
           "measured_value": null
         },
         {

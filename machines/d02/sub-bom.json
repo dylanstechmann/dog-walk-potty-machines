@@ -259,10 +259,11 @@
         "F6",
         "F7",
         "F8",
-        "F9"
+        "F9",
+        "F10"
       ],
       "item": "DIN-rail fuse holders with fuses. F1 is on 120 V AC, the rest on 24 V DC",
-      "qty_est": 9,
+      "qty_est": 10,
       "rating": {
         "fuse_a": {
           "F1": 5.0,
@@ -273,7 +274,8 @@
           "F6": 10.0,
           "F7": 5.0,
           "F8": 10.0,
-          "F9": 1.0
+          "F9": 1.0,
+          "F10": 2.0
         }
       },
       "counted_in": null
@@ -286,13 +288,13 @@
         "TB4"
       ],
       "item": "DIN-rail terminals, plus a 0 V bridge bar for TB4",
-      "qty_est": 50,
+      "qty_est": 58,
       "rating": {
         "terminals": {
           "TB1": 2,
-          "TB2": 19,
+          "TB2": 25,
           "TB3": 22,
-          "TB4": 7
+          "TB4": 9
         }
       },
       "counted_in": null
@@ -329,11 +331,12 @@
       "item": "Dual-channel force-guided safety relay with a start loop and a start delay",
       "qty_est": 1,
       "rating": {
-        "no": 3,
+        "no": 4,
         "contacts_a": {
           "13-14": 7.5,
           "23-24": 3.2,
-          "33-34": 8.2
+          "33-34": 8.2,
+          "43-44": 1.6
         },
         "start_delay_ms": 1000
       },
@@ -346,9 +349,10 @@
       "item": "Dual-channel force-guided belt relay with a start loop",
       "qty_est": 1,
       "rating": {
-        "no": 1,
+        "no": 2,
         "contacts_a": {
-          "13-14": 7.5
+          "13-14": 7.5,
+          "23-24": 1.6
         }
       },
       "counted_in": null
@@ -401,9 +405,18 @@
     },
     {
       "ids": [
+        "TEMP1"
+      ],
+      "item": "10 k\u03a9 NTC thermistor on the rinse heater, accurate to 0.5 \u00b0C at 36 \u00b0C",
+      "qty_est": 1,
+      "rating": {},
+      "counted_in": null
+    },
+    {
+      "ids": [
         "MCU1"
       ],
-      "item": "Controller board with an isolated 24 V to 5 V converter and an opto-isolated output for each load",
+      "item": "Controller board with an isolated 24 V to 5 V converter, and optocouplers for each load command and the blower speed signal",
       "qty_est": 1,
       "rating": {
         "max_a": 0.25
@@ -425,10 +438,13 @@
       "ids": [
         "BELT_M"
       ],
-      "item": "Soft-start, torque-limited brushless belt gearmotor with a PWM enable input",
+      "item": "Soft-start, torque-limited brushless belt gearmotor with a PWM enable input and an output that releases the brake while it runs",
       "qty_est": 1,
       "rating": {
-        "max_a": 6.0
+        "max_a": 6.0,
+        "contacts_a": {
+          "BRK_OUT": 1.6
+        }
       },
       "counted_in": "soft_start_belt_rollers_and_drive"
     },
@@ -436,9 +452,12 @@
       "ids": [
         "SPR_BRK"
       ],
-      "item": "Spring-applied 8 N\u00b7m belt brake that needs 24 V DC to release",
+      "item": "Spring-applied 8 N\u00b7m belt brake that needs power to release, with a varistor across its coil",
       "qty_est": 1,
-      "rating": {},
+      "rating": {
+        "max_a": 1.25,
+        "grip_ms": 31
+      },
       "counted_in": "soft_start_belt_rollers_and_drive"
     },
     {
@@ -467,12 +486,23 @@
       "ids": [
         "FAN1"
       ],
-      "item": "55 CFM brushless blower",
+      "item": "55 CFM brushless blower with an open-collector speed output",
       "qty_est": 1,
       "rating": {
         "max_a": 1.2
       },
       "counted_in": "safety_sto_psu_and_blower_drive"
+    },
+    {
+      "ids": [
+        "DP1"
+      ],
+      "item": "Adjustable pressure switch across the carbon filter, with a contact that opens as the filter clogs",
+      "qty_est": 1,
+      "rating": {
+        "nc": 1
+      },
+      "counted_in": null
     }
   ],
   "assembly_sequence": [

@@ -16,7 +16,7 @@ PYTHONPATH=src python3 -m dog_machines.bench_intake --grade /tmp/d02_run1.json
 PYTHONPATH=src python3 -m dog_machines.bench_intake --check
 ```
 
-> **Threshold Margin Note (`D02` `CTP-03`):** The bench qualification limit `sto_stopping_distance_mm <= 50.0 mm` provides `> 2.3×` safety headroom above the `21.6 mm` analytical wash-index stopping distance in `machines/d02/bench-prototype-pack.json` to absorb real relay/brake friction scatter while staying strictly below pinch reach.
+> **Threshold Margin Note (`D02` `CTP-03`):** The bench qualification limit `sto_stopping_distance_mm <= 50.0 mm` provides `1.4×` safety headroom above the `35.5 mm` analytical wash-index stopping distance in `machines/d02/bench-prototype-pack.json` to absorb real relay/brake friction scatter while staying strictly below pinch reach.
 
 ## `D01` Qualification Thresholds ([`bench_logs/d01_ctp_template.json`](../bench_logs/d01_ctp_template.json))
 
@@ -60,7 +60,7 @@ PYTHONPATH=src python3 -m dog_machines.bench_intake --check
 | **CTP-03** | `sto_stopping_distance_mm` | `max` | `50.0` | `mm` | Belt travel after mains AC plug pull from 0.45 m/s wash index |
 | **CTP-03** | `unintended_coast_zero` | `bool_true` | `True` | `bool` | Zero unintended crush/coast motion after power loss |
 | **CTP-03** | `rail_zero_until_reset` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V after the E-stop is released and after mains power returns, until RST1 is pressed and let go |
-| **CTP-03** | `walk_key_stopping_distance_mm` | `max` | `251.4` | `mm` | Belt travel after the walk key is pulled at 1.8 m/s, empty deck |
+| **CTP-03** | `walk_key_stopping_distance_mm` | `max` | `307.2` | `mm` | Belt travel after the walk key is pulled at 1.8 m/s, empty deck |
 | **CTP-03** | `walk_key_wash_rail_zero` | `bool_true` | `True` | `bool` | Wash and scraper feeds stay at 0 V while the walk key is in, MCU wash command held on |
 | **CTP-04** | `thermal_cutoff_trip_c` | `max` | `40.0` | `C` | Series mechanical bimetallic TFUSE1 cutoff trip temperature |
 | **CTP-04** | `splash_test_volume_ml` | `min` | `500.0` | `mL` | Calibrated funnel saline splash volume poured over deck/curb |

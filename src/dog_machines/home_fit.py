@@ -341,7 +341,7 @@ BUILD_GUIDE_STAGE_PARTS: dict[str, dict[str, tuple[list[str], list[str]]]] = {
 }
 
 # Analytical electrical power draw profiles (W, hardware_status="unmeasured")
-# D02 & D05 match Wave 3 bench_pack.py budgets (D02: 288 W PSU, 225 W wash peak; D05: 0 W)
+# D02 & D05 match the bench_pack.py budgets (D02: 288 W PSU, 255 W wash peak; D05: 0 W)
 MACHINE_POWER_PROFILES_W: dict[str, dict[str, Any]] = {
     "d01": {
         "psu_rated_w": 240.0,
@@ -352,15 +352,17 @@ MACHINE_POWER_PROFILES_W: dict[str, dict[str, Any]] = {
         "wash_and_dry_w": 155.0,
         "hardware_status": "unmeasured",
     },
-    # D02 wash peak: 6 standby + 28 fan + 191 wash_and_dry = 225.0 W (matches bench-prototype-pack.json
-    # itemized 45 index + 28 blower + 140 heater + 12 solenoid; fan-off total = 197.0 W).
+    # D02's brake draws 30 W at any belt speed, so walking adds it to walk_max_w and wash_and_dry_w already has it.
+    # Wash peak: 6 standby + 28 fan + 221 wash_and_dry = 255.0 W (matches bench-prototype-pack.json
+    # itemized 45 index + 30 brake + 28 blower + 140 heater + 12 solenoid; fan-off total = 227.0 W).
     "d02": {
         "psu_rated_w": 288.0,
         "standby_w": 6.0,
         "fan_w": 28.0,
         "walk_max_w": 139.2,
+        "belt_brake_w": 30.0,
         "waste_capture_w": 52.0,
-        "wash_and_dry_w": 191.0,
+        "wash_and_dry_w": 221.0,
         "hardware_status": "unmeasured",
     },
     "d03": {

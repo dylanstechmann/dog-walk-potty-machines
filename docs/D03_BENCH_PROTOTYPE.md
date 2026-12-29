@@ -93,6 +93,7 @@ flowchart LR
     STRUT1["STRUT1: Gas Struts + Floor Latch"]
     MCU1["MCU1: Non-Safety Cycle MCU"]
     KCMD1["KCMD1: Command-Off Interface Relay"]
+    TEMP1["TEMP1: Heater Thermistor"]
     PSU1 -->|"Isolated DC Bus"| KEST1
     OCC1 -->|"Dual-NC Occupied Cut"| KSAFE1
     PAW1 -->|"Series Hardware Trip"| KEST1
@@ -106,6 +107,7 @@ flowchart LR
     RST1 -->|"Manual Reset"| KEST1
     KEST1 -->|"Feed After E-Stop"| KSAFE1
     STOW1 -->|"Deck Folded Cut"| KSAFE1
+    TEMP1 -->|"Heater Temperature"| MCU1
     KSAFE1 -->|"STO-Gated Power"| GATE_M
     TFUSE1 -->|"STO-Gated Power"| MIST_V
 ```

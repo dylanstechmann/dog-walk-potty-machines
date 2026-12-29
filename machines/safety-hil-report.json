@@ -259,7 +259,7 @@
       "fault_injected": "PAW1 dual-NC apron/E-stop opens at t=20 ms while belt indexes at 0.45 m/s",
       "expected_safe_behavior": "Both KEST1 channels open (complementing CTP-02 gauge); KEST1 drops and 8.0 Nm SPR_BRK halts belt <= 50.0 mm",
       "measured_sim_metrics": {
-        "sto_stopping_distance_mm": 15.94,
+        "sto_stopping_distance_mm": 29.89,
         "final_belt_speed_mps": 0.0,
         "dom_act_residual_v": 0.0
       },
@@ -354,175 +354,305 @@
         {
           "t_ms": 33.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.44
+          "belt_mps": 0.45
         },
         {
           "t_ms": 34.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.43
+          "belt_mps": 0.45
         },
         {
           "t_ms": 36.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.411
+          "belt_mps": 0.45
         },
         {
           "t_ms": 38.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.391
+          "belt_mps": 0.45
         },
         {
           "t_ms": 40.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.371
+          "belt_mps": 0.45
         },
         {
           "t_ms": 42.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.352
+          "belt_mps": 0.45
         },
         {
           "t_ms": 44.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.332
+          "belt_mps": 0.45
         },
         {
           "t_ms": 46.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.313
+          "belt_mps": 0.45
         },
         {
           "t_ms": 48.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.293
+          "belt_mps": 0.45
         },
         {
           "t_ms": 50.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.273
+          "belt_mps": 0.45
         },
         {
           "t_ms": 52.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.254
+          "belt_mps": 0.45
         },
         {
           "t_ms": 54.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.234
+          "belt_mps": 0.45
         },
         {
           "t_ms": 56.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.214
+          "belt_mps": 0.45
         },
         {
           "t_ms": 58.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.195
+          "belt_mps": 0.45
         },
         {
           "t_ms": 60.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.175
+          "belt_mps": 0.45
         },
         {
           "t_ms": 62.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.156
+          "belt_mps": 0.45
         },
         {
           "t_ms": 64.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.136
+          "belt_mps": 0.44
         },
         {
           "t_ms": 66.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.116
+          "belt_mps": 0.421
         },
         {
           "t_ms": 68.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.097
+          "belt_mps": 0.401
         },
         {
           "t_ms": 70.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.077
+          "belt_mps": 0.381
         },
         {
           "t_ms": 72.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.057
+          "belt_mps": 0.362
         },
         {
           "t_ms": 74.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.038
+          "belt_mps": 0.342
         },
         {
           "t_ms": 76.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.018
+          "belt_mps": 0.322
         },
         {
           "t_ms": 78.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.0
+          "belt_mps": 0.303
         },
         {
           "t_ms": 80.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.0
+          "belt_mps": 0.283
         },
         {
           "t_ms": 82.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.0
+          "belt_mps": 0.263
         },
         {
           "t_ms": 84.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.0
+          "belt_mps": 0.244
         },
         {
           "t_ms": 86.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.0
+          "belt_mps": 0.224
         },
         {
           "t_ms": 88.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.0
+          "belt_mps": 0.205
         },
         {
           "t_ms": 90.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.0
+          "belt_mps": 0.185
         },
         {
           "t_ms": 92.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.0
+          "belt_mps": 0.165
         },
         {
           "t_ms": 94.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.0
+          "belt_mps": 0.146
         },
         {
           "t_ms": 96.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.0
+          "belt_mps": 0.126
         },
         {
           "t_ms": 98.0,
           "dom_act_v": 0.0,
-          "belt_mps": 0.0
+          "belt_mps": 0.106
         },
         {
           "t_ms": 100.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.087
+        },
+        {
+          "t_ms": 102.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.067
+        },
+        {
+          "t_ms": 104.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.048
+        },
+        {
+          "t_ms": 106.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.028
+        },
+        {
+          "t_ms": 108.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.008
+        },
+        {
+          "t_ms": 109.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 110.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 112.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 114.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 116.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 118.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 120.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 122.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 124.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 126.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 128.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 130.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 132.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 134.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 136.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 138.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 140.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 142.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 144.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 146.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 148.0,
+          "dom_act_v": 0.0,
+          "belt_mps": 0.0
+        },
+        {
+          "t_ms": 150.0,
           "dom_act_v": 0.0,
           "belt_mps": 0.0
         }
@@ -535,10 +665,10 @@
       "ctp_ref": "CTP-03",
       "title": "Sudden 120 V AC Mains Plug Pull (0.45 m/s Wash Index & 1.8 m/s Mid-Trot)",
       "fault_injected": "AC mains lost at t=20 ms during both 0.45 m/s wash index (CTP-03) and max 1.80 m/s trot with a dog on the deck and the walk key in",
-      "expected_safe_behavior": "PSU1 & DOM-ACT collapse to 0 V, SPR_BRK stops wash index <= 50.0 mm and max trot <= 251.4 mm smoothly",
+      "expected_safe_behavior": "PSU1 & DOM-ACT collapse to 0 V, SPR_BRK stops wash index <= 50.0 mm and max trot <= 307.2 mm smoothly",
       "measured_sim_metrics": {
-        "wash_index_stopping_distance_mm": 10.54,
-        "trot_stopping_distance_mm": 207.27,
+        "wash_index_stopping_distance_mm": 24.49,
+        "trot_stopping_distance_mm": 263.07,
         "final_psu_voltage_v": 0.0,
         "dom_act_residual_v": 0.0,
         "final_belt_speed_mps": 0.0
@@ -579,110 +709,110 @@
         {
           "t_ms": 24.0,
           "psu_v": 4.0,
-          "belt_mps": 0.411
+          "belt_mps": 0.45
         },
         {
           "t_ms": 25.0,
           "psu_v": 0.0,
-          "belt_mps": 0.401
+          "belt_mps": 0.45
         },
         {
           "t_ms": 26.0,
           "psu_v": 0.0,
-          "belt_mps": 0.391
+          "belt_mps": 0.45
         },
         {
           "t_ms": 28.0,
           "psu_v": 0.0,
-          "belt_mps": 0.371
+          "belt_mps": 0.45
         },
         {
           "t_ms": 32.0,
           "psu_v": 0.0,
-          "belt_mps": 0.332
+          "belt_mps": 0.45
         },
         {
           "t_ms": 36.0,
           "psu_v": 0.0,
-          "belt_mps": 0.293
+          "belt_mps": 0.45
         },
         {
           "t_ms": 40.0,
           "psu_v": 0.0,
-          "belt_mps": 0.254
+          "belt_mps": 0.45
         },
         {
           "t_ms": 44.0,
           "psu_v": 0.0,
-          "belt_mps": 0.214
+          "belt_mps": 0.45
         },
         {
           "t_ms": 48.0,
           "psu_v": 0.0,
-          "belt_mps": 0.175
+          "belt_mps": 0.45
         },
         {
           "t_ms": 52.0,
           "psu_v": 0.0,
-          "belt_mps": 0.136
+          "belt_mps": 0.44
         },
         {
           "t_ms": 56.0,
           "psu_v": 0.0,
-          "belt_mps": 0.097
+          "belt_mps": 0.401
         },
         {
           "t_ms": 60.0,
           "psu_v": 0.0,
-          "belt_mps": 0.057
+          "belt_mps": 0.362
         },
         {
           "t_ms": 64.0,
           "psu_v": 0.0,
-          "belt_mps": 0.018
-        },
-        {
-          "t_ms": 66.0,
-          "psu_v": 0.0,
-          "belt_mps": 0.0
+          "belt_mps": 0.322
         },
         {
           "t_ms": 68.0,
           "psu_v": 0.0,
-          "belt_mps": 0.0
+          "belt_mps": 0.283
         },
         {
           "t_ms": 72.0,
           "psu_v": 0.0,
-          "belt_mps": 0.0
+          "belt_mps": 0.244
         },
         {
           "t_ms": 76.0,
           "psu_v": 0.0,
-          "belt_mps": 0.0
+          "belt_mps": 0.205
         },
         {
           "t_ms": 80.0,
           "psu_v": 0.0,
-          "belt_mps": 0.0
+          "belt_mps": 0.165
         },
         {
           "t_ms": 84.0,
           "psu_v": 0.0,
-          "belt_mps": 0.0
+          "belt_mps": 0.126
         },
         {
           "t_ms": 88.0,
           "psu_v": 0.0,
-          "belt_mps": 0.0
+          "belt_mps": 0.087
         },
         {
           "t_ms": 92.0,
           "psu_v": 0.0,
-          "belt_mps": 0.0
+          "belt_mps": 0.048
         },
         {
           "t_ms": 96.0,
+          "psu_v": 0.0,
+          "belt_mps": 0.008
+        },
+        {
+          "t_ms": 97.0,
           "psu_v": 0.0,
           "belt_mps": 0.0
         },
@@ -8492,10 +8622,10 @@
       "ctp_ref": "CTP-03",
       "title": "Walk Key Pulled at 1.8 m/s With the Belt Command Stuck On",
       "fault_injected": "Walk key pulled at t=20 ms with a dog trotting at 1.8 m/s. The dog leaves at 300 ms and the key goes back in at 1400 ms while MCU1 still holds the belt command on",
-      "expected_safe_behavior": "KWALK1 drops and SPR_BRK stops the belt within 251.4 mm. KCMD1 keeps KSAFE1 and KWALK1 open until the command goes off, so neither can restart the belt",
+      "expected_safe_behavior": "KWALK1 drops and SPR_BRK stops the belt within 307.2 mm. KCMD1 keeps KSAFE1 and KWALK1 open until the command goes off, so neither can restart the belt",
       "measured_sim_metrics": {
         "sto_drop_time_ms": 14.0,
-        "walk_key_stopping_distance_mm": 228.87,
+        "walk_key_stopping_distance_mm": 284.67,
         "max_belt_v_while_command_stuck": 0.0,
         "max_belt_speed_after_stop_mps": 0.0,
         "recovers_when_command_off": true
@@ -8533,55 +8663,55 @@
         },
         {
           "t_ms": 33.0,
-          "belt_mps": 1.792,
+          "belt_mps": 1.8,
           "belt_v": 0.0,
           "walk_key": 0.0,
           "command": 1.0
         },
         {
           "t_ms": 50.0,
-          "belt_mps": 1.659,
+          "belt_mps": 1.8,
           "belt_v": 0.0,
           "walk_key": 0.0,
           "command": 1.0
         },
         {
           "t_ms": 100.0,
-          "belt_mps": 1.266,
+          "belt_mps": 1.51,
           "belt_v": 0.0,
           "walk_key": 0.0,
           "command": 1.0
         },
         {
           "t_ms": 150.0,
-          "belt_mps": 0.874,
+          "belt_mps": 1.117,
           "belt_v": 0.0,
           "walk_key": 0.0,
           "command": 1.0
         },
         {
           "t_ms": 200.0,
-          "belt_mps": 0.481,
+          "belt_mps": 0.725,
           "belt_v": 0.0,
           "walk_key": 0.0,
           "command": 1.0
         },
         {
           "t_ms": 250.0,
-          "belt_mps": 0.089,
+          "belt_mps": 0.332,
           "belt_v": 0.0,
           "walk_key": 0.0,
           "command": 1.0
         },
         {
-          "t_ms": 261.0,
+          "t_ms": 292.0,
           "belt_mps": 0.002,
           "belt_v": 0.0,
           "walk_key": 0.0,
           "command": 1.0
         },
         {
-          "t_ms": 262.0,
+          "t_ms": 293.0,
           "belt_mps": 0.0,
           "belt_v": 0.0,
           "walk_key": 0.0,

@@ -315,11 +315,11 @@
         "TB4"
       ],
       "item": "DIN-rail terminals, plus a 0 V bridge bar for TB4",
-      "qty_est": 36,
+      "qty_est": 42,
       "rating": {
         "terminals": {
           "TB1": 2,
-          "TB2": 15,
+          "TB2": 21,
           "TB3": 14,
           "TB4": 5
         }
@@ -403,9 +403,18 @@
     },
     {
       "ids": [
+        "TEMP1"
+      ],
+      "item": "10 k\u03a9 NTC thermistor on the rinse heater, accurate to 0.5 \u00b0C at 36 \u00b0C",
+      "qty_est": 1,
+      "rating": {},
+      "counted_in": null
+    },
+    {
+      "ids": [
         "MCU1"
       ],
-      "item": "Controller board with an isolated 24 V to 5 V converter and an opto-isolated output for each load",
+      "item": "Controller board with an isolated 24 V to 5 V converter, and optocouplers for each load command and the blower speed signal",
       "qty_est": 1,
       "rating": {
         "max_a": 0.25
@@ -449,12 +458,24 @@
       "ids": [
         "FAN1"
       ],
-      "item": "45 CFM brushless blower",
+      "item": "45 CFM brushless blower with an open-collector speed output",
       "qty_est": 1,
       "rating": {
         "max_a": 1.0
       },
       "counted_in": "brushless_45cfm_blower_motor_and_psu"
+    },
+    {
+      "ids": [
+        "LED1"
+      ],
+      "item": "LED panel light that shows a stopped blower",
+      "qty_est": 1,
+      "rating": {
+        "max_a": 0.02,
+        "at": "5 V DC"
+      },
+      "counted_in": null
     }
   ],
   "assembly_sequence": [
