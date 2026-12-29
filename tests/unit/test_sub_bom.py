@@ -19,7 +19,7 @@ from dog_machines.sub_bom import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-FASTENER_ROWS = {"d01": 5, "d02": 4, "d03": 4, "d04": 5, "d05": 5, "d06": 2}
+FASTENER_ROWS = {"d01": 5, "d02": 4, "d03": 7, "d04": 5, "d05": 5, "d06": 2}
 ELECTRICAL_ROWS = {"d01": 17, "d02": 21, "d03": 17, "d04": 16, "d05": 0, "d06": 16}
 
 

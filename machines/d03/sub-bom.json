@@ -14,19 +14,19 @@
   },
   "hardware_status": "unmeasured",
   "cad_bom_totals": {
-    "part_count": 53,
-    "fabricated_part_count": 4,
+    "part_count": 60,
+    "fabricated_part_count": 8,
     "printable_part_count": 5,
     "cots_modeled_part_count": 6,
-    "soft_consumable_part_count": 38,
-    "total_estimated_mass_kg": 54.704,
-    "profile_estimated_mass_kg": 54.7,
-    "mass_delta_kg": 0.004
+    "soft_consumable_part_count": 41,
+    "total_estimated_mass_kg": 59.024,
+    "profile_estimated_mass_kg": 59.0,
+    "mass_delta_kg": 0.024
   },
   "groups": {
     "fabricated_structural": {
-      "part_count": 4,
-      "est_mass_kg": 24.3,
+      "part_count": 8,
+      "est_mass_kg": 27.14,
       "parts": [
         {
           "name": "wall_mount_french_cleat_cabinet",
@@ -71,6 +71,28 @@
           "moving": false,
           "cad_modeled": true,
           "description": "Recessed vertical carbon scrubber housing inside upper wall cabinet"
+        },
+        {
+          "name": "splash_pane_frames",
+          "scad_part": "frame",
+          "material": "stainless_304",
+          "qty": 2,
+          "unit_mass_kg": 1.11,
+          "est_mass_kg": 2.22,
+          "moving": false,
+          "cad_modeled": true,
+          "description": "Welded 30 x 15 x 1.5 mm tube frames. Each holds a fixed splash pane, a wing's hinge and a 32 x 26 mm M8 rubber buffer (140 N/mm, 910 N) where the folding deck stops"
+        },
+        {
+          "name": "wing_stops_and_edge_strips",
+          "scad_part": "belt",
+          "material": "stainless_304",
+          "qty": 2,
+          "unit_mass_kg": 0.31,
+          "est_mass_kg": 0.62,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "On each deck rail: a 230 mm upright and a foot with a 60 N magnet that hold the wing's front edge, and a soft strip that closes the gap under it"
         }
       ]
     },
@@ -178,8 +200,8 @@
       ]
     },
     "soft_contact_and_consumables": {
-      "part_count": 38,
-      "est_mass_kg": 13.604,
+      "part_count": 41,
+      "est_mass_kg": 15.084,
       "parts": [
         {
           "name": "compact_elastomer_walking_slats",
@@ -193,15 +215,37 @@
           "description": "Beveled walking slats (480 mm inner width, small/medium dogs <= 26 kg). 34 close the loop"
         },
         {
-          "name": "telescoping_500mm_splash_wings",
+          "name": "swing_in_500mm_splash_wings",
           "scad_part": "safety_guard",
           "material": "polycarbonate_6mm",
           "qty": 2,
-          "unit_mass_kg": 2.66,
-          "est_mass_kg": 5.32,
-          "moving": false,
+          "unit_mass_kg": 2.61,
+          "est_mass_kg": 5.22,
+          "moving": true,
           "cad_modeled": true,
-          "description": "500 mm side splash wings, one sheet each. Both come off before the deck folds"
+          "description": "500 mm side splash panels, one sheet each, cut into a fixed 221 mm pane and a 516 mm wing that swings in behind the folding deck"
+        },
+        {
+          "name": "hinge_groove_flap",
+          "scad_part": "frame",
+          "material": "rubber_stainless",
+          "qty": 1,
+          "unit_mass_kg": 0.28,
+          "est_mass_kg": 0.28,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "Level cover over the 40 mm groove where the deck hinges: 2 mm rubber with a 1 mm stainless strip under it, screwed to the fixed cowl. It bends up as the deck folds"
+        },
+        {
+          "name": "wing_hinges_and_edge_tubes",
+          "scad_part": "safety_guard",
+          "material": "stainless_304",
+          "qty": 2,
+          "unit_mass_kg": 0.65,
+          "est_mass_kg": 1.3,
+          "moving": true,
+          "cad_modeled": true,
+          "description": "For each wing: a 450 mm stainless piano hinge (40 mm wide open, 1.5 mm leaves, 4 mm pin), an aluminum backing strip, and 20 x 10 x 1.5 mm aluminum tubes along its bottom and front edges"
         },
         {
           "name": "wall_tower_carbon_cartridge",
@@ -249,6 +293,21 @@
         "STRUT1"
       ],
       "item": "Positive mechanical floor-latch detents",
+      "qty_est": 2,
+      "cad_modeled": false
+    },
+    {
+      "item": "M4 stainless screws + rivet nuts (32 for the splash-wing hinges, 14 for the edge tubes)",
+      "qty_est": 46,
+      "cad_modeled": false
+    },
+    {
+      "item": "M8x60 cross-bolts + washers + nyloc nuts (splash-pane frame posts)",
+      "qty_est": 4,
+      "cad_modeled": false
+    },
+    {
+      "item": "60 N pot magnets with steel keepers (splash-wing catches)",
       "qty_est": 2,
       "cad_modeled": false
     }
@@ -476,7 +535,7 @@
     "1. Anchor top and bottom French-cleat rails into verified wall studs and hang the 280 mm wall cabinet.",
     "2. Install the upper carbon filter housing, 40 CFM blower, 24 V STO controller, and 1.4 kg vertical carbon cartridge.",
     "3. Pin the hinged fold-down slat-deck frame, twin pull-type lift springs, mechanical floor latch, and compact slat-mill rollers.",
-    "4. Seat the forward relief grate, rotary trapdoor drum, mist-rinse bar, slide-out potty drawer, and 500 mm splash wings."
+    "4. Seat the forward relief grate, rotary trapdoor drum, mist-rinse bar and slide-out potty drawer, then fit the splash-pane frames and hang the swing-in 500 mm splash wings."
   ],
-  "serviceability_notes": "Folds to 757 mm from the wall, once both splash wings are off; stow-interlock NC switch cuts wash/gate power whenever deck is lifted. Strictly sized for small/medium dogs <= 26 kg."
+  "serviceability_notes": "Folds to 757 mm from the wall, once both splash wings are swung in; stow-interlock NC switch cuts wash/gate power whenever deck is lifted. Strictly sized for small/medium dogs <= 26 kg."
 }

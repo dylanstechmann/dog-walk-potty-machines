@@ -9,8 +9,8 @@ Generated from [`machines/d03/bench-prototype-pack.json`](../machines/d03/bench-
 ## 1. Architecture & Reconciled Summary
 
 - **Track Role:** Track 1 Compact Apartment Wall-Mount Champion (Tier A, <= 26 kg)
-- **Reconciled Mass & Envelope:** **`54.7 kg`** (`0.00 kg` overhead moving mass), deployed footprint `1280 × 660 × 1280 mm`
-- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d03/sub-bom.json) (`53` CAD parts), [`dxf-pack.json`](../machines/d03/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d03/safety-wiring.json) (`7` FMEAs, `6` CTPs), [`d03_cut_and_fastener_schedule.csv`](../fabrication/d03/d03_cut_and_fastener_schedule.csv)
+- **Reconciled Mass & Envelope:** **`59.0 kg`** (`0.00 kg` overhead moving mass), deployed footprint `1280 × 660 × 1280 mm`
+- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d03/sub-bom.json) (`60` CAD parts), [`dxf-pack.json`](../machines/d03/dxf-pack.json) (`6` CNC/laser plates), [`safety-wiring.json`](../machines/d03/safety-wiring.json) (`7` FMEAs, `6` CTPs), [`d03_cut_and_fastener_schedule.csv`](../fabrication/d03/d03_cut_and_fastener_schedule.csv)
 
 ## 2. Critical 1D Tolerance Stack-Up Analysis (Worst-Case & 3-Sigma RSS)
 
@@ -21,7 +21,8 @@ Generated from [`machines/d03/bench-prototype-pack.json`](../machines/d03/bench-
 | **TS-D03-03** | STOW1 Positive-Opening NC Switch Plunger Overtravel on Floor-Latch Seat | 2.800 | `[1.900, 3.700]` | `[2.280, 3.320]` | `[1.00, 4.50]` | **`pass`** | WC 1.90..3.70 mm positive overtravel guarantees STOW1 closes only when deck is fully floor-latched and opens immediately on lift. |
 | **TS-D03-04** | French-Cleat M8 Wall-Stud Slot Alignment Across 16 in (406.4 mm) Stud Centers | 7.500 | `[3.500, 11.500]` | `[3.982, 11.018]` | `[1.00, 14.00]` | **`pass`** | 24 mm horizontal M8 slots absorb ±3.5 mm residential stud framing wander without eccentric side-loading lag bolts. |
 | **TS-D03-05** | Upper Cabinet Ø204 mm Intake Port to Ø190 mm 40 CFM Impeller Tip Clearance | 7.000 | `[6.050, 7.950]` | `[6.441, 7.559]` | `[3.00, 10.00]` | **`pass`** | 7.00 mm nominal radial clearance (6.05..7.95 mm WC) prevents rotor rub inside vertical cabinet scrubber bay. |
-| **TS-D03-06** | Wall Cabinet Face to Splash Wing Gap | 10.000 | `[7.200, 12.800]` | `[7.941, 12.059]` | `[4.00, +inf]` | **`pass`** | The cabinet is 280 mm deep, so its face stops 10 mm short of the splash wings (7.2 mm at worst). The folded machine is deeper than the cabinet: 642 mm at the deck rails and 757 mm over the deck's feet, against 1280 mm with the deck down. |
+| **TS-D03-06** | Folded Deck to Swung-In Splash Wing Gap | 13.000 | `[7.400, 18.600]` | `[10.091, 15.909]` | `[4.00, +inf]` | **`pass`** | Both wings swing in between the cabinet and the folded deck, and the deck clears them by 13 mm (7.4 mm at worst). The cabinet is 280 mm deep. The folded machine is deeper: 642 mm at the deck rails and 757 mm over the deck's feet, against 1280 mm with the deck down. |
+| **TS-D03-07** | Splash Wing Bottom Edge to Fixed Rail Gap (vs 4.0 mm Max Claw Limit) | 3.500 | `[3.000, 4.000]` | `[3.139, 3.861]` | `[1.50, 4.00]` | **`pass`** | Low enough to stop a claw, and still 1.5 mm above the grate and the hinge flap that the wing swings over. Further forward, a soft strip on the deck rail closes the gap instead. |
 
 ## 3. Canine Dynamic Load, Slat Bending, Shaft/Bearing & Tip-Stability Screening
 
@@ -38,15 +39,15 @@ Governing canine envelope: **`26.0 kg`** max dog (`255.0 N` static, **`509.9 N`*
 
 - **Drum Shaft (`304 Stainless Steel (Ø15 mm passive drum shaft)`, `Ø15.0 mm`, `22.0 mm` overhang):** per-bearing radial load `217.5 N`, peak bending stress `14.44 MPa` (**`14.89x`** yield SF).
 - **Drum Bearings (`6202-2RS ABEC-5 sealed deep-groove (C = 7650 N)`, $C = 7650\text{ N}$):** on `Ø68 mm` drum at `393.2 RPM` with `1.5×` canine trot shock factor (`P = 326.2 N`), analytical ISO 281 life **$L_{10h} = 546,565\text{ hr}$** (`hardware_status: unmeasured`; washdown sealing/corrosion dominates service intervals).
-- **Lateral Tip Stability (`CTP-06`):** `580 mm` foot stance gives `229.5 N·m` restoring moment and **`323.2 N`** freestanding tip threshold at `710 mm` shoulder height (**`4.23x`** vs `76.5 N` lateral dog lean; anchoring: `wall_stud_french_cleat_rails_with_pull_type_lift_springs`).
+- **Lateral Tip Stability (`CTP-06`):** `580 mm` foot stance gives `241.7 N·m` restoring moment and **`340.5 N`** freestanding tip threshold at `710 mm` shoulder height (**`4.45x`** vs `76.5 N` lateral dog lean; anchoring: `wall_stud_french_cleat_rails_with_pull_type_lift_springs`).
 
 ## 4. Drive, Safety Cutoff / Thermal & Odor Containment Screening
 
-- **Wall-Stud French-Cleat Anchoring (`406.4 mm` / `16 in` OC) & Damped Fold Kinematics (`STRUT1`):** `8× M8×75` structural lag bolts across two `16 in` wood studs carry `918.9 N` vertical proof shear and `960.0 N` upper-cleat overturning tension (**`7.7x`** analytical pullout SF). Twin `300 N` pull-type gas springs above the deck lift with `84.8 N·m` against the deck's `70.7 N·m`, so an unlatched deck folds itself in about `9 s`. It is fastest, at **`34.8 deg/s`** (`<= 45 deg/s`), just as it reaches the upright latch, and nothing cushions that stop. Lowering it takes up to `66 N` at the front edge. One spring alone still holds it up from `52 deg`. The `50 mm/s` rod speed and the deck's centre of mass are assumptions to check on the bench.
+- **Wall-Stud French-Cleat Anchoring (`406.4 mm` / `16 in` OC) & Damped Fold Kinematics (`STRUT1`):** `8× M8×75` structural lag bolts across two `16 in` wood studs carry `961.1 N` vertical proof shear and `984.2 N` upper-cleat overturning tension (**`7.5x`** analytical pullout SF). Twin `300 N` pull-type gas springs above the deck lift with `84.8 N·m` against the deck's `73.0 N·m`, so an unlatched deck folds itself in about `9 s`. It is fastest, at **`34.6 deg/s`** (`<= 45 deg/s`), just as it reaches the upright latch, and nothing cushions that stop. Lowering it takes up to `65 N` at the front edge. One spring alone still holds it up from `54 deg`. The `50 mm/s` rod speed and the deck's centre of mass are assumptions to check on the bench.
 - **24 V 8 A SELV Power Budget & Hardware STO:** 5 W standby + 19 W 40 CFM blower + 115 W compact mist-rinse/heater peak = 139.0 W (72.4% of 24 V 8 A IEC Class II SELV PSU). Dual-channel `OCC1` + `STOW1` drop `KSAFE1`, and `PAW1` drops `KEST1` ahead of it, each in `<= 25 ms`; series mechanical `TFUSE1` trips at **`40 °C`**.
 - **Anchoring & Supply Architecture Screening:**
-  - **`drywall_toggle_anchors_only` (`REJECTED`):** Hollow-wall drywall anchors cannot safely carry 960 N upper-cleat overturning tension during 39 kg proof loading; wood-stud French-cleat lag mounting is mandatory.
-  - **`dual_16in_stud_french_cleats_plus_192w_selv` (`RECOMMENDED`):** 8x M8x75 lag bolts across two 406.4 mm (16 in) wood studs (critical 4 upper bolts: 7.7x pullout SF, 7.0x combined SF under zero-floor-leg cantilever check) + twin 300 N pull-type gas springs (34.8 deg/s full-stroke peak <= 45 deg/s) + 24 V 8 A IEC Class II SELV PSU with OCC1/STOW1 Hardware-STO and a KEST1 E-stop relay with manual reset.
+  - **`drywall_toggle_anchors_only` (`REJECTED`):** Hollow-wall drywall anchors cannot safely carry 984 N upper-cleat overturning tension during 39 kg proof loading; wood-stud French-cleat lag mounting is mandatory.
+  - **`dual_16in_stud_french_cleats_plus_192w_selv` (`RECOMMENDED`):** 8x M8x75 lag bolts across two 406.4 mm (16 in) wood studs (critical 4 upper bolts: 7.5x pullout SF, 6.8x combined SF under zero-floor-leg cantilever check) + twin 300 N pull-type gas springs (34.6 deg/s full-stroke peak <= 45 deg/s) + 24 V 8 A IEC Class II SELV PSU with OCC1/STOW1 Hardware-STO and a KEST1 E-stop relay with manual reset.
 - **Upper-Cabinet Vertical Carbon Tower (`40 CFM`, `1.4 kg` bed):**
   - `6` compact DXF relief slots (`0.0396 m²`) achieve **`0.477 m/s`** inward draw (`>= 0.25 m/s` target) and **`0.154 s` EBCT** (`>= 0.10 s` target; swap window `30-45 days (analytical VOC capacity estimate, unmeasured)`).
 
@@ -59,11 +60,12 @@ Governing canine envelope: **`26.0 kg`** max dog (`255.0 N` static, **`509.9 N`*
 
 | Joint ID | Location | Fastener Callout | Qty | Governing Load (N) | Per-Bolt Load (N) | Analytical Proof SF | Rec. Torque (N·m) | Status |
 |---|---|---|---:|---:|---:|---:|---:|---|
-| **FJ-D03-01** | Twin 6 mm 6061-T6 French cleats to 16 in (406.4 mm) wall studs (8x total; critical 4 upper bolts evaluated) | M8x75 structural wood-stud lag bolts + fender washers | 8 | 2128.6 | 266.1 | **`7.0x`** | 14.0 | `unmeasured` |
+| **FJ-D03-01** | Twin 6 mm 6061-T6 French cleats to 16 in (406.4 mm) wall studs (8x total; critical 4 upper bolts evaluated) | M8x75 structural wood-stud lag bolts + fender washers | 8 | 2190.5 | 273.8 | **`6.8x`** | 14.0 | `unmeasured` |
 | **FJ-D03-02** | Hinged fold-deck side rails & Ø12 mm hardened pivot shaft gussets | M8x30 ISO 7380 A4-70 stainless + nyloc nuts | 4 | 637.4 | 159.3 | **`26.4x`** | 12.0 | `unmeasured` |
 | **FJ-D03-03** | Twin 300 N pull-type gas spring ball-stud mounts | M8 hardened 13 mm ball studs + A4 flanged locknuts | 4 | 1492.8 | 373.2 | **`10.2x`** | 10.0 | `unmeasured` |
 | **FJ-D03-04** | 18 mm sealed Baltic birch wall cabinet carcass & upper carbon tower | M6x20 ISO 7380 A4-70 + brass threaded wood inserts | 8 | 480.0 | 60.0 | **`30.0x`** | 5.5 | `unmeasured` |
-| **FJ-D03-05** | 500 mm polycarbonate side splash wings to deck curb | M6x20 ISO 7380 A4-70 + EPDM bonded sealing washers | 12 | 280.0 | 23.3 | **`60.0x`** | 2.8 | `unmeasured` |
+| **FJ-D03-05** | Splash-wing piano hinges, 8 screws per leaf, through the 6 mm panels (sized for the worst screw: 123 N in a 280 N shove on one wing) | M4x16 ISO 7380 A4-70 into rivet nuts in the posts and a 3 mm backing strip on the wings | 32 | 3932.4 | 122.9 | **`6.8x`** | 1.5 | `unmeasured` |
+| **FJ-D03-06** | Splash-pane frame posts, 70 mm down in slots in the fixed rails, two cross-bolts each (sized for the lower bolt: the same shove on one post, with no help from the top rail) | M8x60 ISO 4014 A4-70 + washers + nyloc nuts | 4 | 5802.0 | 1450.5 | **`5.5x`** | 12.0 | `unmeasured` |
 
 ## 6. Rev C CAD & DXF Redline Closures (Still `manufacturing_release: false` / `unmeasured`)
 

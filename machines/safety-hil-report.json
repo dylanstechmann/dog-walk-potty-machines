@@ -2144,14 +2144,14 @@
       "fmea_ref": "FMEA-D03-05",
       "ctp_ref": "CTP-03",
       "title": "D03 Mid-Rinse Deck Unlatch (STOW1 Hardware-STO + STRUT1 Springs Fold the Deck Through 88 deg)",
-      "fault_injected": "Hinged walking deck unlatched & lifted through full 88 deg stow stroke mid-rinse at t=20 ms",
+      "fault_injected": "Both splash wings swung in, then the hinged deck unlatched & lifted through its full 88 deg stow stroke mid-rinse at t=20 ms",
       "expected_safe_behavior": "Positive-opening STOW1 drops KSAFE1 <= 25 ms (0 W mist), and the pull-type springs fold the deck at <= 45 deg/s",
       "measured_sim_metrics": {
         "sto_drop_time_ms": 14.0,
         "dom_act_residual_v": 0.0,
         "post_drop_mist_power_w": 0.0,
         "final_fold_angle_deg": 88.0,
-        "peak_fold_rate_deg_s": 34.84
+        "peak_fold_rate_deg_s": 34.64
       },
       "passed": true,
       "hardware_status": "unmeasured",
@@ -2165,563 +2165,599 @@
         {
           "t_s": 0.02,
           "fold_angle_deg": 0.0,
-          "fold_rate_deg_s": 0.23,
+          "fold_rate_deg_s": 0.18,
           "dom_act_v": 24.0
         },
         {
           "t_s": 0.032,
-          "fold_angle_deg": 0.02,
-          "fold_rate_deg_s": 2.28,
+          "fold_angle_deg": 0.01,
+          "fold_rate_deg_s": 1.86,
           "dom_act_v": 24.0
         },
         {
           "t_s": 0.033,
           "fold_angle_deg": 0.02,
-          "fold_rate_deg_s": 2.41,
+          "fold_rate_deg_s": 1.97,
           "dom_act_v": 0.0
         },
         {
           "t_s": 0.1,
-          "fold_angle_deg": 0.31,
-          "fold_rate_deg_s": 5.1,
+          "fold_angle_deg": 0.26,
+          "fold_rate_deg_s": 4.25,
           "dom_act_v": 0.0
         },
         {
           "t_s": 0.2,
-          "fold_angle_deg": 0.84,
-          "fold_rate_deg_s": 5.31,
+          "fold_angle_deg": 0.7,
+          "fold_rate_deg_s": 4.45,
           "dom_act_v": 0.0
         },
         {
           "t_s": 0.3,
-          "fold_angle_deg": 1.37,
-          "fold_rate_deg_s": 5.39,
+          "fold_angle_deg": 1.14,
+          "fold_rate_deg_s": 4.53,
           "dom_act_v": 0.0
         },
         {
           "t_s": 0.4,
-          "fold_angle_deg": 1.91,
-          "fold_rate_deg_s": 5.47,
+          "fold_angle_deg": 1.6,
+          "fold_rate_deg_s": 4.6,
           "dom_act_v": 0.0
         },
         {
           "t_s": 0.5,
-          "fold_angle_deg": 2.47,
-          "fold_rate_deg_s": 5.55,
+          "fold_angle_deg": 2.06,
+          "fold_rate_deg_s": 4.67,
           "dom_act_v": 0.0
         },
         {
           "t_s": 0.6,
-          "fold_angle_deg": 3.02,
-          "fold_rate_deg_s": 5.62,
+          "fold_angle_deg": 2.54,
+          "fold_rate_deg_s": 4.75,
           "dom_act_v": 0.0
         },
         {
           "t_s": 0.7,
-          "fold_angle_deg": 3.59,
-          "fold_rate_deg_s": 5.7,
+          "fold_angle_deg": 3.01,
+          "fold_rate_deg_s": 4.82,
           "dom_act_v": 0.0
         },
         {
           "t_s": 0.8,
-          "fold_angle_deg": 4.16,
-          "fold_rate_deg_s": 5.78,
+          "fold_angle_deg": 3.5,
+          "fold_rate_deg_s": 4.89,
           "dom_act_v": 0.0
         },
         {
           "t_s": 0.9,
-          "fold_angle_deg": 4.75,
-          "fold_rate_deg_s": 5.85,
+          "fold_angle_deg": 3.99,
+          "fold_rate_deg_s": 4.97,
           "dom_act_v": 0.0
         },
         {
           "t_s": 1.0,
-          "fold_angle_deg": 5.33,
-          "fold_rate_deg_s": 5.93,
+          "fold_angle_deg": 4.49,
+          "fold_rate_deg_s": 5.04,
           "dom_act_v": 0.0
         },
         {
           "t_s": 1.1,
-          "fold_angle_deg": 5.93,
-          "fold_rate_deg_s": 6.01,
+          "fold_angle_deg": 5.0,
+          "fold_rate_deg_s": 5.11,
           "dom_act_v": 0.0
         },
         {
           "t_s": 1.2,
-          "fold_angle_deg": 6.54,
-          "fold_rate_deg_s": 6.08,
+          "fold_angle_deg": 5.52,
+          "fold_rate_deg_s": 5.19,
           "dom_act_v": 0.0
         },
         {
           "t_s": 1.3,
-          "fold_angle_deg": 7.15,
-          "fold_rate_deg_s": 6.16,
+          "fold_angle_deg": 6.04,
+          "fold_rate_deg_s": 5.26,
           "dom_act_v": 0.0
         },
         {
           "t_s": 1.4,
-          "fold_angle_deg": 7.77,
-          "fold_rate_deg_s": 6.23,
+          "fold_angle_deg": 6.57,
+          "fold_rate_deg_s": 5.34,
           "dom_act_v": 0.0
         },
         {
           "t_s": 1.5,
-          "fold_angle_deg": 8.4,
-          "fold_rate_deg_s": 6.31,
+          "fold_angle_deg": 7.11,
+          "fold_rate_deg_s": 5.41,
           "dom_act_v": 0.0
         },
         {
           "t_s": 1.6,
-          "fold_angle_deg": 9.03,
-          "fold_rate_deg_s": 6.39,
+          "fold_angle_deg": 7.65,
+          "fold_rate_deg_s": 5.48,
           "dom_act_v": 0.0
         },
         {
           "t_s": 1.7,
-          "fold_angle_deg": 9.67,
-          "fold_rate_deg_s": 6.46,
+          "fold_angle_deg": 8.2,
+          "fold_rate_deg_s": 5.56,
           "dom_act_v": 0.0
         },
         {
           "t_s": 1.8,
-          "fold_angle_deg": 10.32,
-          "fold_rate_deg_s": 6.54,
+          "fold_angle_deg": 8.76,
+          "fold_rate_deg_s": 5.63,
           "dom_act_v": 0.0
         },
         {
           "t_s": 1.9,
-          "fold_angle_deg": 10.98,
-          "fold_rate_deg_s": 6.61,
+          "fold_angle_deg": 9.33,
+          "fold_rate_deg_s": 5.71,
           "dom_act_v": 0.0
         },
         {
           "t_s": 2.0,
-          "fold_angle_deg": 11.65,
-          "fold_rate_deg_s": 6.69,
+          "fold_angle_deg": 9.9,
+          "fold_rate_deg_s": 5.78,
           "dom_act_v": 0.0
         },
         {
           "t_s": 2.1,
-          "fold_angle_deg": 12.32,
-          "fold_rate_deg_s": 6.76,
+          "fold_angle_deg": 10.49,
+          "fold_rate_deg_s": 5.86,
           "dom_act_v": 0.0
         },
         {
           "t_s": 2.2,
-          "fold_angle_deg": 13.0,
-          "fold_rate_deg_s": 6.84,
+          "fold_angle_deg": 11.07,
+          "fold_rate_deg_s": 5.93,
           "dom_act_v": 0.0
         },
         {
           "t_s": 2.3,
-          "fold_angle_deg": 13.69,
-          "fold_rate_deg_s": 6.91,
+          "fold_angle_deg": 11.67,
+          "fold_rate_deg_s": 6.01,
           "dom_act_v": 0.0
         },
         {
           "t_s": 2.4,
-          "fold_angle_deg": 14.38,
-          "fold_rate_deg_s": 6.99,
+          "fold_angle_deg": 12.28,
+          "fold_rate_deg_s": 6.08,
           "dom_act_v": 0.0
         },
         {
           "t_s": 2.5,
-          "fold_angle_deg": 15.08,
-          "fold_rate_deg_s": 7.07,
+          "fold_angle_deg": 12.89,
+          "fold_rate_deg_s": 6.16,
           "dom_act_v": 0.0
         },
         {
           "t_s": 2.6,
-          "fold_angle_deg": 15.79,
-          "fold_rate_deg_s": 7.14,
+          "fold_angle_deg": 13.51,
+          "fold_rate_deg_s": 6.23,
           "dom_act_v": 0.0
         },
         {
           "t_s": 2.7,
-          "fold_angle_deg": 16.51,
-          "fold_rate_deg_s": 7.22,
+          "fold_angle_deg": 14.13,
+          "fold_rate_deg_s": 6.31,
           "dom_act_v": 0.0
         },
         {
           "t_s": 2.8,
-          "fold_angle_deg": 17.24,
-          "fold_rate_deg_s": 7.3,
+          "fold_angle_deg": 14.77,
+          "fold_rate_deg_s": 6.38,
           "dom_act_v": 0.0
         },
         {
           "t_s": 2.9,
-          "fold_angle_deg": 17.97,
-          "fold_rate_deg_s": 7.38,
+          "fold_angle_deg": 15.41,
+          "fold_rate_deg_s": 6.46,
           "dom_act_v": 0.0
         },
         {
           "t_s": 3.0,
-          "fold_angle_deg": 18.71,
-          "fold_rate_deg_s": 7.45,
+          "fold_angle_deg": 16.06,
+          "fold_rate_deg_s": 6.54,
           "dom_act_v": 0.0
         },
         {
           "t_s": 3.1,
-          "fold_angle_deg": 19.46,
-          "fold_rate_deg_s": 7.53,
+          "fold_angle_deg": 16.72,
+          "fold_rate_deg_s": 6.61,
           "dom_act_v": 0.0
         },
         {
           "t_s": 3.2,
-          "fold_angle_deg": 20.22,
-          "fold_rate_deg_s": 7.61,
+          "fold_angle_deg": 17.38,
+          "fold_rate_deg_s": 6.69,
           "dom_act_v": 0.0
         },
         {
           "t_s": 3.3,
-          "fold_angle_deg": 20.99,
-          "fold_rate_deg_s": 7.69,
+          "fold_angle_deg": 18.06,
+          "fold_rate_deg_s": 6.77,
           "dom_act_v": 0.0
         },
         {
           "t_s": 3.4,
-          "fold_angle_deg": 21.76,
-          "fold_rate_deg_s": 7.77,
+          "fold_angle_deg": 18.74,
+          "fold_rate_deg_s": 6.85,
           "dom_act_v": 0.0
         },
         {
           "t_s": 3.5,
-          "fold_angle_deg": 22.54,
-          "fold_rate_deg_s": 7.85,
+          "fold_angle_deg": 19.43,
+          "fold_rate_deg_s": 6.93,
           "dom_act_v": 0.0
         },
         {
           "t_s": 3.6,
-          "fold_angle_deg": 23.33,
-          "fold_rate_deg_s": 7.94,
+          "fold_angle_deg": 20.12,
+          "fold_rate_deg_s": 7.01,
           "dom_act_v": 0.0
         },
         {
           "t_s": 3.7,
-          "fold_angle_deg": 24.13,
-          "fold_rate_deg_s": 8.02,
+          "fold_angle_deg": 20.83,
+          "fold_rate_deg_s": 7.09,
           "dom_act_v": 0.0
         },
         {
           "t_s": 3.8,
-          "fold_angle_deg": 24.93,
-          "fold_rate_deg_s": 8.11,
+          "fold_angle_deg": 21.54,
+          "fold_rate_deg_s": 7.17,
           "dom_act_v": 0.0
         },
         {
           "t_s": 3.9,
-          "fold_angle_deg": 25.75,
-          "fold_rate_deg_s": 8.19,
+          "fold_angle_deg": 22.26,
+          "fold_rate_deg_s": 7.25,
           "dom_act_v": 0.0
         },
         {
           "t_s": 4.0,
-          "fold_angle_deg": 26.57,
-          "fold_rate_deg_s": 8.28,
+          "fold_angle_deg": 22.99,
+          "fold_rate_deg_s": 7.33,
           "dom_act_v": 0.0
         },
         {
           "t_s": 4.1,
-          "fold_angle_deg": 27.4,
-          "fold_rate_deg_s": 8.37,
+          "fold_angle_deg": 23.73,
+          "fold_rate_deg_s": 7.42,
           "dom_act_v": 0.0
         },
         {
           "t_s": 4.2,
-          "fold_angle_deg": 28.25,
-          "fold_rate_deg_s": 8.46,
+          "fold_angle_deg": 24.47,
+          "fold_rate_deg_s": 7.5,
           "dom_act_v": 0.0
         },
         {
           "t_s": 4.3,
-          "fold_angle_deg": 29.1,
-          "fold_rate_deg_s": 8.55,
+          "fold_angle_deg": 25.23,
+          "fold_rate_deg_s": 7.59,
           "dom_act_v": 0.0
         },
         {
           "t_s": 4.4,
-          "fold_angle_deg": 29.96,
-          "fold_rate_deg_s": 8.65,
+          "fold_angle_deg": 25.99,
+          "fold_rate_deg_s": 7.67,
           "dom_act_v": 0.0
         },
         {
           "t_s": 4.5,
-          "fold_angle_deg": 30.83,
-          "fold_rate_deg_s": 8.74,
+          "fold_angle_deg": 26.76,
+          "fold_rate_deg_s": 7.76,
           "dom_act_v": 0.0
         },
         {
           "t_s": 4.6,
-          "fold_angle_deg": 31.71,
-          "fold_rate_deg_s": 8.84,
+          "fold_angle_deg": 27.54,
+          "fold_rate_deg_s": 7.85,
           "dom_act_v": 0.0
         },
         {
           "t_s": 4.7,
-          "fold_angle_deg": 32.59,
-          "fold_rate_deg_s": 8.94,
+          "fold_angle_deg": 28.33,
+          "fold_rate_deg_s": 7.94,
           "dom_act_v": 0.0
         },
         {
           "t_s": 4.8,
-          "fold_angle_deg": 33.49,
-          "fold_rate_deg_s": 9.05,
+          "fold_angle_deg": 29.13,
+          "fold_rate_deg_s": 8.04,
           "dom_act_v": 0.0
         },
         {
           "t_s": 4.9,
-          "fold_angle_deg": 34.4,
-          "fold_rate_deg_s": 9.15,
+          "fold_angle_deg": 29.94,
+          "fold_rate_deg_s": 8.13,
           "dom_act_v": 0.0
         },
         {
           "t_s": 5.0,
-          "fold_angle_deg": 35.32,
-          "fold_rate_deg_s": 9.26,
+          "fold_angle_deg": 30.76,
+          "fold_rate_deg_s": 8.23,
           "dom_act_v": 0.0
         },
         {
           "t_s": 5.1,
-          "fold_angle_deg": 36.26,
-          "fold_rate_deg_s": 9.38,
+          "fold_angle_deg": 31.59,
+          "fold_rate_deg_s": 8.33,
           "dom_act_v": 0.0
         },
         {
           "t_s": 5.2,
-          "fold_angle_deg": 37.2,
-          "fold_rate_deg_s": 9.49,
+          "fold_angle_deg": 32.42,
+          "fold_rate_deg_s": 8.43,
           "dom_act_v": 0.0
         },
         {
           "t_s": 5.3,
-          "fold_angle_deg": 38.15,
-          "fold_rate_deg_s": 9.61,
+          "fold_angle_deg": 33.27,
+          "fold_rate_deg_s": 8.53,
           "dom_act_v": 0.0
         },
         {
           "t_s": 5.4,
-          "fold_angle_deg": 39.12,
-          "fold_rate_deg_s": 9.74,
+          "fold_angle_deg": 34.13,
+          "fold_rate_deg_s": 8.64,
           "dom_act_v": 0.0
         },
         {
           "t_s": 5.5,
-          "fold_angle_deg": 40.1,
-          "fold_rate_deg_s": 9.87,
+          "fold_angle_deg": 35.0,
+          "fold_rate_deg_s": 8.75,
           "dom_act_v": 0.0
         },
         {
           "t_s": 5.6,
-          "fold_angle_deg": 41.1,
-          "fold_rate_deg_s": 10.0,
+          "fold_angle_deg": 35.88,
+          "fold_rate_deg_s": 8.86,
           "dom_act_v": 0.0
         },
         {
           "t_s": 5.7,
-          "fold_angle_deg": 42.1,
-          "fold_rate_deg_s": 10.14,
+          "fold_angle_deg": 36.77,
+          "fold_rate_deg_s": 8.97,
           "dom_act_v": 0.0
         },
         {
           "t_s": 5.8,
-          "fold_angle_deg": 43.13,
-          "fold_rate_deg_s": 10.29,
+          "fold_angle_deg": 37.67,
+          "fold_rate_deg_s": 9.09,
           "dom_act_v": 0.0
         },
         {
           "t_s": 5.9,
-          "fold_angle_deg": 44.16,
-          "fold_rate_deg_s": 10.44,
+          "fold_angle_deg": 38.59,
+          "fold_rate_deg_s": 9.21,
           "dom_act_v": 0.0
         },
         {
           "t_s": 6.0,
-          "fold_angle_deg": 45.21,
-          "fold_rate_deg_s": 10.61,
+          "fold_angle_deg": 39.52,
+          "fold_rate_deg_s": 9.34,
           "dom_act_v": 0.0
         },
         {
           "t_s": 6.1,
-          "fold_angle_deg": 46.28,
-          "fold_rate_deg_s": 10.77,
+          "fold_angle_deg": 40.46,
+          "fold_rate_deg_s": 9.47,
           "dom_act_v": 0.0
         },
         {
           "t_s": 6.2,
-          "fold_angle_deg": 47.37,
-          "fold_rate_deg_s": 10.95,
+          "fold_angle_deg": 41.41,
+          "fold_rate_deg_s": 9.61,
           "dom_act_v": 0.0
         },
         {
           "t_s": 6.3,
-          "fold_angle_deg": 48.47,
-          "fold_rate_deg_s": 11.14,
+          "fold_angle_deg": 42.38,
+          "fold_rate_deg_s": 9.75,
           "dom_act_v": 0.0
         },
         {
           "t_s": 6.4,
-          "fold_angle_deg": 49.6,
-          "fold_rate_deg_s": 11.34,
+          "fold_angle_deg": 43.36,
+          "fold_rate_deg_s": 9.9,
           "dom_act_v": 0.0
         },
         {
           "t_s": 6.5,
-          "fold_angle_deg": 50.74,
-          "fold_rate_deg_s": 11.55,
+          "fold_angle_deg": 44.36,
+          "fold_rate_deg_s": 10.05,
           "dom_act_v": 0.0
         },
         {
           "t_s": 6.6,
-          "fold_angle_deg": 51.91,
-          "fold_rate_deg_s": 11.77,
+          "fold_angle_deg": 45.37,
+          "fold_rate_deg_s": 10.21,
           "dom_act_v": 0.0
         },
         {
           "t_s": 6.7,
-          "fold_angle_deg": 53.1,
-          "fold_rate_deg_s": 12.01,
+          "fold_angle_deg": 46.4,
+          "fold_rate_deg_s": 10.38,
           "dom_act_v": 0.0
         },
         {
           "t_s": 6.8,
-          "fold_angle_deg": 54.31,
-          "fold_rate_deg_s": 12.27,
+          "fold_angle_deg": 47.45,
+          "fold_rate_deg_s": 10.56,
           "dom_act_v": 0.0
         },
         {
           "t_s": 6.9,
-          "fold_angle_deg": 55.55,
-          "fold_rate_deg_s": 12.55,
+          "fold_angle_deg": 48.51,
+          "fold_rate_deg_s": 10.75,
           "dom_act_v": 0.0
         },
         {
           "t_s": 7.0,
-          "fold_angle_deg": 56.82,
-          "fold_rate_deg_s": 12.85,
+          "fold_angle_deg": 49.6,
+          "fold_rate_deg_s": 10.94,
           "dom_act_v": 0.0
         },
         {
           "t_s": 7.1,
-          "fold_angle_deg": 58.12,
-          "fold_rate_deg_s": 13.17,
+          "fold_angle_deg": 50.7,
+          "fold_rate_deg_s": 11.15,
           "dom_act_v": 0.0
         },
         {
           "t_s": 7.2,
-          "fold_angle_deg": 59.46,
-          "fold_rate_deg_s": 13.53,
+          "fold_angle_deg": 51.83,
+          "fold_rate_deg_s": 11.37,
           "dom_act_v": 0.0
         },
         {
           "t_s": 7.3,
-          "fold_angle_deg": 60.83,
-          "fold_rate_deg_s": 13.92,
+          "fold_angle_deg": 52.98,
+          "fold_rate_deg_s": 11.61,
           "dom_act_v": 0.0
         },
         {
           "t_s": 7.4,
-          "fold_angle_deg": 62.24,
-          "fold_rate_deg_s": 14.34,
+          "fold_angle_deg": 54.15,
+          "fold_rate_deg_s": 11.86,
           "dom_act_v": 0.0
         },
         {
           "t_s": 7.5,
-          "fold_angle_deg": 63.7,
-          "fold_rate_deg_s": 14.82,
+          "fold_angle_deg": 55.35,
+          "fold_rate_deg_s": 12.13,
           "dom_act_v": 0.0
         },
         {
           "t_s": 7.6,
-          "fold_angle_deg": 65.21,
-          "fold_rate_deg_s": 15.35,
+          "fold_angle_deg": 56.58,
+          "fold_rate_deg_s": 12.42,
           "dom_act_v": 0.0
         },
         {
           "t_s": 7.7,
-          "fold_angle_deg": 66.78,
-          "fold_rate_deg_s": 15.95,
+          "fold_angle_deg": 57.84,
+          "fold_rate_deg_s": 12.74,
           "dom_act_v": 0.0
         },
         {
           "t_s": 7.8,
-          "fold_angle_deg": 68.41,
-          "fold_rate_deg_s": 16.64,
+          "fold_angle_deg": 59.13,
+          "fold_rate_deg_s": 13.08,
           "dom_act_v": 0.0
         },
         {
           "t_s": 7.9,
-          "fold_angle_deg": 70.11,
-          "fold_rate_deg_s": 17.43,
+          "fold_angle_deg": 60.46,
+          "fold_rate_deg_s": 13.46,
           "dom_act_v": 0.0
         },
         {
           "t_s": 8.0,
-          "fold_angle_deg": 71.9,
-          "fold_rate_deg_s": 18.36,
+          "fold_angle_deg": 61.82,
+          "fold_rate_deg_s": 13.87,
           "dom_act_v": 0.0
         },
         {
           "t_s": 8.1,
-          "fold_angle_deg": 73.79,
-          "fold_rate_deg_s": 19.46,
+          "fold_angle_deg": 63.23,
+          "fold_rate_deg_s": 14.33,
           "dom_act_v": 0.0
         },
         {
           "t_s": 8.2,
-          "fold_angle_deg": 75.8,
-          "fold_rate_deg_s": 20.79,
+          "fold_angle_deg": 64.69,
+          "fold_rate_deg_s": 14.83,
           "dom_act_v": 0.0
         },
         {
           "t_s": 8.3,
-          "fold_angle_deg": 77.96,
-          "fold_rate_deg_s": 22.44,
+          "fold_angle_deg": 66.2,
+          "fold_rate_deg_s": 15.4,
           "dom_act_v": 0.0
         },
         {
           "t_s": 8.4,
-          "fold_angle_deg": 80.3,
-          "fold_rate_deg_s": 24.55,
+          "fold_angle_deg": 67.77,
+          "fold_rate_deg_s": 16.05,
           "dom_act_v": 0.0
         },
         {
           "t_s": 8.5,
-          "fold_angle_deg": 82.89,
-          "fold_rate_deg_s": 27.36,
+          "fold_angle_deg": 69.42,
+          "fold_rate_deg_s": 16.79,
           "dom_act_v": 0.0
         },
         {
           "t_s": 8.6,
-          "fold_angle_deg": 85.82,
-          "fold_rate_deg_s": 31.28,
-          "dom_act_v": 0.0
-        },
-        {
-          "t_s": 8.667,
-          "fold_angle_deg": 88.0,
-          "fold_rate_deg_s": 0.0,
+          "fold_angle_deg": 71.14,
+          "fold_rate_deg_s": 17.65,
           "dom_act_v": 0.0
         },
         {
           "t_s": 8.7,
-          "fold_angle_deg": 88.0,
-          "fold_rate_deg_s": 0.0,
+          "fold_angle_deg": 72.95,
+          "fold_rate_deg_s": 18.66,
           "dom_act_v": 0.0
         },
         {
           "t_s": 8.8,
-          "fold_angle_deg": 88.0,
-          "fold_rate_deg_s": 0.0,
+          "fold_angle_deg": 74.88,
+          "fold_rate_deg_s": 19.87,
           "dom_act_v": 0.0
         },
         {
           "t_s": 8.9,
+          "fold_angle_deg": 76.94,
+          "fold_rate_deg_s": 21.36,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 9.0,
+          "fold_angle_deg": 79.16,
+          "fold_rate_deg_s": 23.22,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 9.1,
+          "fold_angle_deg": 81.6,
+          "fold_rate_deg_s": 25.65,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 9.2,
+          "fold_angle_deg": 84.32,
+          "fold_rate_deg_s": 28.95,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 9.3,
+          "fold_angle_deg": 87.44,
+          "fold_rate_deg_s": 33.68,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 9.317,
           "fold_angle_deg": 88.0,
           "fold_rate_deg_s": 0.0,
           "dom_act_v": 0.0
         },
         {
-          "t_s": 9.0,
+          "t_s": 9.4,
+          "fold_angle_deg": 88.0,
+          "fold_rate_deg_s": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 9.5,
+          "fold_angle_deg": 88.0,
+          "fold_rate_deg_s": 0.0,
+          "dom_act_v": 0.0
+        },
+        {
+          "t_s": 9.6,
           "fold_angle_deg": 88.0,
           "fold_rate_deg_s": 0.0,
           "dom_act_v": 0.0

@@ -303,8 +303,8 @@ class TestSafetyHil(unittest.TestCase):
     def test_a_timing_graph_never_cuts_off_its_run(self) -> None:
         report = copy.deepcopy(loads_strict_json(REPO_ROOT / "machines" / "safety-hil-report.json"))
         fold = next(s for s in report["scenarios"] if s["scenario_id"] == "HIL-10")
-        fold["trace_samples"][-1]["t_s"] = 9.5
-        with self.assertRaisesRegex(ValueError, "HIL-10 runs past the 9"):
+        fold["trace_samples"][-1]["t_s"] = 10.5
+        with self.assertRaisesRegex(ValueError, "HIL-10 runs past the 10"):
             render_d03_hil_timing_svg(report)
 
     def test_d02_belt_keeps_its_speed_until_the_brake_grips(self) -> None:

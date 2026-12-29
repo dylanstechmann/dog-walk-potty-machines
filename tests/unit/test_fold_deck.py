@@ -1,4 +1,4 @@
-"""D03's lift springs: they pull the deck up, stay inside their stroke, and match every drawing that shows them."""
+"""D03's lift springs and rubber buffers: they raise the deck, stop it softly, and match every drawing that shows them."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import re
 import unittest
 from pathlib import Path
 
-from dog_machines import fold_deck
+from dog_machines import fold_deck, splash_wing
 from dog_machines.cradle_fit import part_vertices
 from dog_machines.dxf_packs import parse_dxf_geometry
 from dog_machines.ledger import loads_strict_json
@@ -106,19 +106,39 @@ class TestFoldDeck(unittest.TestCase):
         for name, claim in said.items():
             self.assertIn(claim, (REPO_ROOT / name).read_text(encoding="utf-8"), name)
 
-        # The gap check uses the cabinet panel as cut and the wings as drawn.
+        # The gap check uses the hood and the edge tubes as drawn. The wing that swings in second stands in front.
         stacks = loads_strict_json(machine / "bench-prototype-pack.json")["tolerance_stackups"]
         parts = {part["name"]: part["nominal_mm"] for stack in stacks if stack["stack_id"] == "TS-D03-06" for part in stack["contributors"]}
-        plates = loads_strict_json(machine / "dxf-pack.json")["plates"]
-        panel = next(plate for plate in plates if plate["plate_id"] == "d03_wall_cabinet_side_panel")
-        self.assertEqual(parts["cabinet_side_depth"], panel["nominal_height_mm"])
-        wings = [x for x, _, _ in part_vertices(glb, "safety_guard")]
-        self.assertAlmostEqual(parts["splash_wing_rear_edge"], min(wings) - min(fixed), delta=0.1)
+        rear = min(
+            hx + (x - hx) * math.cos(turn) - (z - hz) * math.sin(turn) for x, y, z in part_vertices(glb, "belt") if abs(y) < 283.0
+        )
+        self.assertAlmostEqual(parts["folded_deck_rear_edge"], rear - min(fixed), delta=0.1)
+        px, py = splash_wing.HINGE_PIN_MM
+        front = px + max(abs(y) for x, y, z in part_vertices(glb, "safety_guard") if x > px + 50.0 and z < 230.0) - py
+        self.assertAlmostEqual(parts["stowed_wing_front_face"], front - min(fixed), delta=0.1)
 
-        # Each wing is one sheet across the hinge, so the deck can't fold until it is off.
-        self.assertTrue(min(wings) < hx < max(wings))
-        self.assertIn("take both off before folding", (REPO_ROOT / "docs" / "D03_BUILD_AND_WIRING_MANUAL.md").read_text(encoding="utf-8"))
-        self.assertIn("Both have to come off before the deck can fold", (REPO_ROOT / "README.md").read_text(encoding="utf-8"))
+        # A wing that is still out blocks the deck, so both documents say to swing the wings in first.
+        self.assertIn("Swing both splash wings in, unlatch the deck", (REPO_ROOT / "docs" / "D03_BUILD_AND_WIRING_MANUAL.md").read_text(encoding="utf-8"))
+        self.assertIn("Swing both wings in before you unlatch the deck", (REPO_ROOT / "README.md").read_text(encoding="utf-8"))
+
+    def test_buffers_stop_the_deck_inside_their_rating(self) -> None:
+        scad = (REPO_ROOT / "cad" / "machines" / "d03_wallmount_foldaway.scad").read_text(encoding="utf-8")
+        x, z = fold_deck.BUFFER_MM
+        self.assertIn(f"\nBUFFER = [{x:g}, {z:g}];", scad)
+        self.assertIn(f"\nFOLD_DEG = {fold_deck.FULL_FOLD_DEG:g};", scad)
+
+        squeeze, push = fold_deck.landing()
+        self.assertAlmostEqual(push, fold_deck.BUFFER_N_MM * squeeze)
+        # The rubber takes up the deck's energy of motion. The lift springs still push, so it gives a little more than that.
+        kg, rate = fold_deck.deck_kg(), math.radians(fold_deck.free_fold()[1])
+        energy = 0.5 * kg * (fold_deck.DECK_CENTRE_M**2 + fold_deck.DECK_LENGTH_M**2 / 12.0) * rate**2
+        rubber = math.sqrt(2.0 * energy / (fold_deck.BUFFERS * fold_deck.BUFFER_N_MM * 1000.0)) * 1000.0
+        self.assertTrue(rubber < squeeze < 1.1 * rubber, (rubber, squeeze))
+        # Even twice as fast and with one buffer gone, it stays inside the maker's limits.
+        for speed, buffers in ((1.0, 2), (2.0, 2), (2.0, 1)):
+            with self.subTest(speed=speed, buffers=buffers):
+                squeeze, push = fold_deck.landing(speed, buffers)
+                self.assertTrue(squeeze < fold_deck.BUFFER_MAX_MM and push < fold_deck.BUFFER_MAX_N, (squeeze, push))
 
     def test_documents_print_the_worked_out_numbers(self) -> None:
         pack = loads_strict_json(REPO_ROOT / "machines" / "d03" / "bench-prototype-pack.json")
@@ -133,7 +153,7 @@ class TestFoldDeck(unittest.TestCase):
         manual = (REPO_ROOT / "docs" / "D03_BUILD_AND_WIRING_MANUAL.md").read_text(encoding="utf-8")
         for claim in (
             f"lift with {lift:.1f} N*m against the deck's {weight:.1f} N*m", f"({fold_deck.free_fold()[1]:.1f} deg/s simulated peak)",
-            f"about {fold_deck.push_down_n():.0f} N at most", f"({pullout} pullout SF)",
+            f"about {fold_deck.push_down_n():.0f} N at most", f"({pullout} pullout SF)", f"should give about {fold_deck.landing()[0]:.1f} mm",
         ):
             self.assertIn(claim, manual)
         seconds, top = fold_deck.free_fold()
@@ -142,7 +162,9 @@ class TestFoldDeck(unittest.TestCase):
             f"| Lift from the two springs, deck flat | {lift:.1f} N·m |", f"| Weight of the deck, about its hinge | {weight:.1f} N·m |",
             f"| Time to fold itself once unlatched | {seconds:.1f} s |", f"| Top speed while folding (limit 45°/s) | {top:.1f}°/s |",
             f"| Most force needed to push it down again | {fold_deck.push_down_n():.0f} N |",
-            f"| Wall bolts, times the calculated load (was 11.6) | {drive['wall_stud_pullout_sf']} |",
+            f"| Wall bolts, times the calculated load | {drive['wall_stud_pullout_sf']} |",
+            f"| Squeeze of the rubber buffers as it lands (limit {fold_deck.BUFFER_MAX_MM} mm) | {fold_deck.landing()[0]:.1f} mm |",
+            f"| The same at twice the speed, on one buffer | {fold_deck.landing(2.0, 1)[0]:.1f} mm |",
         ):
             self.assertIn(row, readme)
         self.assertIn(f"{pullout} Pullout SF", (REPO_ROOT / "docs" / "manuals" / "d03_harness_diagram.svg").read_text(encoding="utf-8"))

@@ -6,7 +6,7 @@
 
 - **Track 1 Dog-Paced Slat-Mill — `D01` Rear Potty-Dock Slat-Mill (`Tier A`):** `72.8 kg` reconciled sub-BOM (`61` CAD parts, `0 W` dog-paced slat deck + `45 CFM` rear carbon dock), dual-channel 24 V DC Hardware-STO schematic (`docs/schematics/d01_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d01/`).
 - **Track 1 Automated Home Flagship — `D02` Under-Deck Washdown Belt (`Tier B`, over the 80 kg limit):** `95.2 kg` reconciled sub-BOM (`82` CAD parts), dual-channel 24 V DC Hardware-STO safety schematic (`docs/schematics/d02_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d02/`).
-- **Track 1 Compact Apartment Champion — `D03` Wall-Mount Fold-Away Station (`Tier A`):** `54.7 kg` reconciled sub-BOM (`53` CAD parts, folds to `757 mm` from the wall, for dogs `<= 26 kg`), dual-channel 24 V DC Hardware-STO + `STOW1` fold-interlock schematic (`docs/schematics/d03_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d03/`).
+- **Track 1 Compact Apartment Champion — `D03` Wall-Mount Fold-Away Station (`Tier A`):** `59.0 kg` reconciled sub-BOM (`60` CAD parts, folds to `757 mm` from the wall, for dogs `<= 26 kg`), dual-channel 24 V DC Hardware-STO + `STOW1` fold-interlock schematic (`docs/schematics/d03_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d03/`).
 - **Track 1 Acoustic & HEPA Booth — `D04` Enclosed Carbon-Pod Booth (`Tier B Conditional Home`):** `116.3 kg` reconciled sub-BOM (`62` CAD parts, `46 dBA` acoustic shell, `80 CFM` dual-stage HEPA + `2.5 kg` carbon turret, `1.15 kg` fail-open rooftop louver/impeller -> honest Tier B rating), dual-channel 24 V DC Hardware-STO schematic (`docs/schematics/d04_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d04/`).
 - **Track 2 Zero-Electronics Champion — `D05` Passive Gravity-Slat Unit (`Tier A`, `0 W`):** `56.6 kg` reconciled sub-BOM (`60` CAD parts), `0 W` purely mechanical deck-weight interlock schematic (`docs/schematics/d05_safety_schematic.svg`), and `6` OpenSCAD-generated 2D CNC/laser DXF plates (`fabrication/d05/`).
 
@@ -47,7 +47,7 @@
 ## D03 Wall-Mount Fold-Away Apartment Station
 
 - **OpenSCAD 2D Source:** [`cad/dxf/d03_plates.scad`](../cad/dxf/d03_plates.scad)
-- **Reconciled Sub-BOM:** [`machines/d03/sub-bom.json`](../machines/d03/sub-bom.json) (`53` CAD parts, `54.7 kg`)
+- **Reconciled Sub-BOM:** [`machines/d03/sub-bom.json`](../machines/d03/sub-bom.json) (`60` CAD parts, `59.0 kg`)
 - **Hardware Safety Netlist:** [`machines/d03/safety-wiring.json`](../machines/d03/safety-wiring.json) (`7` single-fault FMEAs, `hardware_status: unmeasured`)
 
 ![D03 2D DXF Cut Sheet](dxf_previews/d03_plates_sheet.svg)
@@ -59,7 +59,7 @@
 | [`d03_fold_deck_side_rail.dxf`](../fabrication/d03/d03_fold_deck_side_rail.dxf) | `aluminum_6061_t6` | `6.0 mm` | `2` | `726.0 × 72.0` | `9` | 726 mm fold-away deck side rail with a rounded hinge end, Ø12 mm hinge pivot bore, lift-spring pin bore, and roller bores 540 mm apart |
 | [`d03_relief_grate_compact.dxf`](../fabrication/d03/d03_relief_grate_compact.dxf) | `stainless_304` | `3.0 mm` | `1` | `464.0 × 200.0` | `11` | 6-slot 304 stainless compact rear relief grate with corner alignment dowel bores |
 | [`d03_carbon_tower_baffle.dxf`](../fabrication/d03/d03_carbon_tower_baffle.dxf) | `aluminum_5052` | `3.0 mm` | `1` | `330.0 × 310.0` | `10` | Upper wall-cabinet carbon baffle with Ø204 mm 40 CFM impeller intake port |
-| [`d03_telescoping_splash_wing.dxf`](../fabrication/d03/d03_telescoping_splash_wing.dxf) | `polycarbonate_6mm` | `6.0 mm` | `2` | `740.0 × 500.0` | `7` | Clear polycarbonate side splash wing. It is one sheet, so it comes off before the deck folds |
+| [`d03_splash_pane_and_wing.dxf`](../fabrication/d03/d03_splash_pane_and_wing.dxf) | `polycarbonate_6mm` | `6.0 mm` | `2` | `740.0 × 500.0` | `29` | Clear polycarbonate side splash panel. A 3 mm slot parts it into a fixed 221 mm rear pane and a 516 mm wing that swings in behind the folding deck |
 
 ## D04 Enclosed Carbon-Pod Walk & Relief Booth
 

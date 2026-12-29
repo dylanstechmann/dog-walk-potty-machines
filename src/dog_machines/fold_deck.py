@@ -24,6 +24,12 @@ SPRING_STROKE_MM = 200.0
 SPRING_CLOSED_MM = 324.0  # pin to pin
 ROD_SPEED_MPS = 0.05  # speed of an unloaded rod, set by the oil orifice
 
+BUFFER_MM = (-75.6, 690.0)  # middle of a rubber buffer's face, on the splash-pane frames beside the cabinet
+BUFFERS = 2
+BUFFER_N_MM = 140.0  # 32 x 26 mm, 55 Shore A
+BUFFER_MAX_MM = 6.5
+BUFFER_MAX_N = 910.0
+
 DECK_CENTRE_M = 0.38  # from the hinge to the deck's centre of mass
 DECK_FRONT_M = 0.698  # from the hinge to the deck's front edge
 DECK_LENGTH_M = 0.726
@@ -82,11 +88,14 @@ def drag_nms(deg: float) -> float:
     return SPRINGS * SPRING_N / ROD_SPEED_MPS * spring(deg)[2] ** 2
 
 
+def _inertia() -> float:
+    return deck_kg() * (DECK_CENTRE_M**2 + DECK_LENGTH_M**2 / 12.0)
+
+
 def step(deg: float, deg_s: float, dt_s: float) -> tuple[float, float]:
     """Move an unlatched deck that nobody is holding: new angle and speed."""
-    inertia = deck_kg() * (DECK_CENTRE_M**2 + DECK_LENGTH_M**2 / 12.0)
     rate = math.radians(deg_s)
-    rate += (lift_nm(deg) - drag_nms(deg) * rate) / inertia * dt_s
+    rate += (lift_nm(deg) - drag_nms(deg) * rate) / _inertia() * dt_s
     deg += math.degrees(rate) * dt_s
     if not 0.0 < deg < FULL_FOLD_DEG:
         return min(max(deg, 0.0), FULL_FOLD_DEG), 0.0
@@ -105,6 +114,19 @@ def free_fold() -> tuple[float, float]:
         if ms > 60_000:
             raise ValueError("the springs do not lift the deck")
     return ms / 1000.0, top
+
+
+def landing(speed: float = 1.0, buffers: int = BUFFERS) -> tuple[float, float]:
+    """Squeeze (mm) and push (N) of each rubber buffer when the deck lands upright, at a multiple of its own speed."""
+    arm_m = (BUFFER_MM[1] - HINGE_MM[1]) / 1000.0
+    rate, turn, dt_s = math.radians(free_fold()[1] * speed), 0.0, 0.0001
+    while rate > 0.0:
+        deg = FULL_FOLD_DEG + math.degrees(turn)
+        rubber_nm = buffers * BUFFER_N_MM * 1000.0 * turn * arm_m**2
+        rate += (lift_nm(deg) - drag_nms(deg) * rate - rubber_nm) / _inertia() * dt_s
+        turn += rate * dt_s
+    squeeze_mm = turn * arm_m * 1000.0
+    return squeeze_mm, BUFFER_N_MM * squeeze_mm
 
 
 def one_spring_holds_from_deg() -> int:

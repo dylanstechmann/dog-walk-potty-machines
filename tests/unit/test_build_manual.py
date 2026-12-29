@@ -300,7 +300,7 @@ class TestBuildManual(unittest.TestCase):
         self.assertEqual(d03["electrical_wire_count"], 40)
         self.assertEqual(len(d03["wiring_harness"]), 40)
         self.assertEqual(len(d03["terminal_blocks"]), 4)
-        self.assertEqual(len(d03["mechanical_linkages"]), 4)
+        self.assertEqual(len(d03["mechanical_linkages"]), 5)
         self.assertEqual(len(d03["assembly_stages"]), 7)
         self.assertEqual(len(d03["pre_power_safety_gates"]), 6)
         d03_tf_in = {w["via_terminal_block"] for w in d03["wiring_harness"] if w["to_component"] == "TFUSE1"}

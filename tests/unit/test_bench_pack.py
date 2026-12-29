@@ -67,9 +67,9 @@ class TestBenchPack(unittest.TestCase):
             self.assertEqual(pack["hardware_status"], "unmeasured")
             self.assertEqual(pack["bench_measurements"], [])
 
-            # 6 passing 1D WC/RSS tolerance stack-ups per champion
+            # 6 passing 1D WC/RSS tolerance stack-ups per champion, and one more for D03's splash wings
             stacks = pack["tolerance_stackups"]
-            self.assertEqual(len(stacks), 6)
+            self.assertEqual([s["stack_id"] for s in stacks], [f"TS-{mid.upper()}-0{n}" for n in range(1, 8 if mid == "d03" else 7)])
             for s in stacks:
                 self.assertEqual(s["status"], "pass", f"{mid}.{s['stack_id']} failed tolerance bounds")
             # Paw-pinch slat gap loop must stay <= 4.0 mm worst-case max
@@ -186,7 +186,7 @@ class TestBenchPack(unittest.TestCase):
         # Wave 8 review Important #3 & Critical #1 honest engineering checks
         d03_rec_slat = [o for o in d03["structural_analysis"]["slat_bending_screening"] if o["verdict"] == "RECOMMENDED"][0]
         self.assertNotIn("< 0.25 mm", d03_rec_slat["rationale"])
-        self.assertIn("Cabinet", d03["tolerance_stackups"][5]["title"])
+        self.assertIn("Splash Wing", d03["tolerance_stackups"][5]["title"])
         self.assertGreaterEqual(d03["fastener_joints"][0]["per_bolt_load_n"], 190.0)
         d03_od = d03["odor_and_airflow_screening"]
         self.assertEqual(d03_od["active_fan_cfm"], 40.0)

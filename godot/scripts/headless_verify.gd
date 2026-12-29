@@ -1061,6 +1061,7 @@ func _process(_dt: float) -> bool:
 				_main_node._cycle.set_fault("power_loss", false)
 
 	_verify_reset_controls()
+	_verify_splash_wings()
 	_verify_residential_rig()
 	_main_node.queue_free()
 	_finish()
@@ -1746,6 +1747,72 @@ func _verify_openings(mid: String, fit: Dictionary) -> void:
 	print("%s · %d opening and blade pairs checked" % [mid.to_upper(), pairs])
 
 
+func _world_points(node: Node3D, xf: Transform3D) -> PackedVector3Array:
+	var points := PackedVector3Array()
+	if node is MeshInstance3D:
+		points = xf * node.mesh.get_faces()
+	for child in node.get_children():
+		if child is Node3D:
+			points.append_array(_world_points(child, xf * child.transform))
+	return points
+
+
+func _verify_splash_wings() -> void:
+	# D03's wings are cut out of one mesh. They swing in before the deck rises and come out only once it is down.
+	_main_node._switch_to_single_machine("d03", true)
+	_main_node.set_dog_size("medium_22kg")
+	_main_node.set_deck_folded(false, true)
+	var rig = _main_node._rigs["d03"]
+	_assert_true(rig._d03_wings.size() == 2 and _main_node._rigs["d02"]._d03_wings.is_empty(), "Only D03 has swinging wings")
+	var guard: Node3D = rig._parts["safety_guard"]
+	var fresh: Node3D = load("res://scripts/catalog_loader.gd").load_glb_scene(rig.machine_data["model_res_path"])
+	var drawn := _world_points(fresh.find_child("safety_guard", true, false), Transform3D())
+	var shown := _world_points(guard, Transform3D())
+	fresh.free()
+	_assert_true(drawn.size() == shown.size() and drawn.size() > 0, "Splitting the wings off loses no triangle (%d, %d)" % [drawn.size(), shown.size()])
+	var box := AABB(drawn[0], Vector3.ZERO)
+	var split := AABB(shown[0], Vector3.ZERO)
+	for i in range(drawn.size()):
+		box = box.expand(drawn[i])
+		split = split.expand(shown[i])
+	_assert_true(box.position.distance_to(split.position) < 0.0001 and box.size.distance_to(split.size) < 0.0001, "The wings stay where the model has them")
+
+	_main_node.set_deck_folded(true, false)
+	var second_waits := true
+	for i in range(60):
+		_main_node._process(0.05)
+		second_waits = second_waits and (rig._d03_wings[1].rotation.y == 0.0 or absf(rig._d03_wings[0].rotation.y) > deg_to_rad(101.9))
+		_assert_true(rig._fold_amount == 0.0 or rig._wing_amount == 1.0, "The deck waits for both wings")
+	_assert_true(second_waits, "One wing goes in behind the other")
+	_assert_true(rig._fold_amount == 1.0 and rig._wing_amount == 1.0, "Folded with both wings in")
+	var wings_front := -INF
+	for wing in rig._d03_wings:
+		for p in _world_points(wing, guard.transform * wing.transform):
+			if p.y < 0.35:
+				wings_front = maxf(wings_front, p.x)
+	var deck_rear := INF
+	for p in _world_points(rig._parts["belt"], rig._parts["belt"].transform):
+		if absf(p.z) < 0.283 and p.y > 0.19 and p.y < 0.35:
+			deck_rear = minf(deck_rear, p.x)
+	_assert_true(deck_rear - wings_front > 0.010 and deck_rear - wings_front < 0.016, "The folded deck clears the wings by %.1f mm" % ((deck_rear - wings_front) * 1000.0))
+
+	_main_node.set_deck_folded(false, false)
+	_main_node._cycle.request_phase("WALK")
+	for i in range(60):
+		_main_node._process(0.05)
+		_assert_true(rig._fold_amount == 0.0 or rig._wing_amount == 1.0, "The wings wait until the deck is down")
+		_assert_true(rig._wing_amount < 0.05 or not rig._dog_anim.visible, "No dog while a wing swings")
+	_assert_true(rig._wing_amount == 0.0 and rig._d03_wings[0].rotation.y == 0.0 and rig._d03_wings[1].rotation.y == 0.0, "Both wings are out again")
+	_assert_true(rig._dog_anim.visible, "The dog is back once the wings are out")
+
+	# The safety test that folds the deck starts with both wings in and the deck flat.
+	_main_node.set_hil_console_mode(true, 9, true)
+	_main_node.set_hil_progress(0.0)
+	_assert_true(rig._wing_amount == 1.0 and absf(rig._parts["belt"].rotation.z) < 0.05, "HIL-10 starts with the wings in")
+	_main_node.set_hil_console_mode(false, 0, true)
+	_assert_true(rig._wing_amount == 0.0, "Leaving the test swings the wings out")
+
+
 func _verify_residential_rig() -> void:
 	var hud = _main_node._hud
 	var viewer = _main_node._test_rig
@@ -1901,7 +1968,7 @@ func _verify_fixture_fits(mid: String, fit: Dictionary) -> void:
 
 func _finish() -> void:
 	if _failures.is_empty():
-		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures, 505 cradle positions, 537 opening and blade pairs, 1074 gauge approaches, 522 slot depth sweeps, 1044 rod placements, 10 deck-end roller aprons, 4 rear relief grates, 15 fixture-fit checks, 30 protocol assignments + 20 FDM printables bound, all 26 HIL scenarios with step_keys & event jumps, D06 shutter, 5/5 Residential Build Guides, D04 LOUV1, D03 fold/STOW1, Print Kit & ray-pick assertions passed.")
+		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures, 505 cradle positions, 537 opening and blade pairs, 1074 gauge approaches, 522 slot depth sweeps, 1044 rod placements, 10 deck-end roller aprons, 4 rear relief grates, 15 fixture-fit checks, 30 protocol assignments + 20 FDM printables bound, all %d HIL scenarios with step_keys & event jumps, D06 shutter, 5/5 Residential Build Guides, D04 LOUV1, D03 fold/STOW1 & splash wings, Print Kit & ray-pick assertions passed." % _main_node._hil_scenarios.size())
 		quit(0)
 	else:
 		printerr("GODOT HEADLESS VERIFY FAILED (%d failures)" % _failures.size())

@@ -11,6 +11,7 @@ from dog_machines.belts import BELTS, BIRCH_KG_M3, D02_BELT_KG, D02_BRAKE_MPS2, 
 from dog_machines.cradle_fit import part_vertices
 from dog_machines.dxf_packs import DXF_PACK_MACHINES, parse_dxf_geometry
 from dog_machines.ledger import loads_strict_json
+from dog_machines.zone_fit import _point_in_slice
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 KG_M3 = {
@@ -37,7 +38,7 @@ PLATE_PARTS = {
     "d03_fold_deck_side_rail": "fold_down_deck_side_rails_and_legs",
     "d03_relief_grate_compact": "rear_slotted_potty_grate_compact",
     "d03_carbon_tower_baffle": "upper_cabinet_carbon_housing",
-    "d03_telescoping_splash_wing": "telescoping_500mm_splash_wings",
+    "d03_splash_pane_and_wing": "swing_in_500mm_splash_wings",
     "d04_base_plinth_side_plate": "heavy_gravity_base_and_basin",
     "d04_acoustic_arch_side_frame": "acoustic_walkthrough_pod_shell",
     "d04_booth_relief_grate": "booth_slotted_relief_grate",
@@ -63,14 +64,14 @@ def _plates(mid: str) -> list[dict]:
 
 
 def _area_m2(dxf: Path) -> float:
-    """Area of the plate's outline, less its holes."""
+    """Area of the plate's outlines, less their holes."""
     links = defaultdict(list)
     for x0, y0, x1, y1 in parse_dxf_geometry(dxf).segments:
         a, b = (round(x0 * 100), round(y0 * 100)), (round(x1 * 100), round(y1 * 100))
         if a != b:
             links[a].append(b)
             links[b].append(a)
-    areas, seen = [], set()
+    loops, seen = [], set()
     for start in links:
         if start in seen:
             continue
@@ -82,8 +83,13 @@ def _area_m2(dxf: Path) -> float:
             last = loop[-1]
             loop.append(onward)
         seen.update(loop)
-        areas.append(abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(loop, loop[1:] + loop[:1], strict=True))) / 2e10)
-    return 2.0 * max(areas) - sum(areas)
+        loops.append(list(zip(loop, loop[1:] + loop[:1], strict=True)))
+    total = 0.0
+    for loop in loops:
+        # An outline sits inside no other loop, and a hole sits inside one. A sheet cut in two has two outlines.
+        depth = sum(_point_in_slice(*loop[0][0], other) for other in loops if other is not loop)
+        total += (-1) ** depth * abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in loop)) / 2e10
+    return total
 
 
 class TestBelts(unittest.TestCase):

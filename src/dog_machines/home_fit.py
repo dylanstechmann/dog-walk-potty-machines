@@ -276,7 +276,7 @@ DXF_PLATE_TO_PART: dict[str, str] = {
     "d03_fold_deck_side_rail": "belt",
     "d03_relief_grate_compact": "potty_gate",
     "d03_carbon_tower_baffle": "odor_fan",
-    "d03_telescoping_splash_wing": "safety_guard",
+    "d03_splash_pane_and_wing": "safety_guard",
     "d04_base_plinth_side_plate": "frame",
     "d04_acoustic_arch_side_frame": "frame",
     "d04_booth_relief_grate": "frame",

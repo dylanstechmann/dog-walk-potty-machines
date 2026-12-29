@@ -22,11 +22,22 @@ NOSE_R = 37.8;
 SPRING_CABINET = [-280, 550];
 SPRING_DECK = [78, 174];
 
+// Splash panels. Each side is one 740 x 500 x 6 mm sheet with a 3 mm slot at the hinge pin. The rear pane stays put.
+// The front wing swings in between the cabinet and the deck, so the deck can fold.
+WING_PIN = [-135, 279.5];           // X and |Y| of the vertical hinge pin
+WING_FACE = 283;                    // |Y| of the panels' inner face
+PANEL_X = [-357.5, 382.5];
+PANEL_Z = [190, 690];
+WING_BOTTOM = 204;                  // clears the hoods and slats as the wing swings over them
+WING_TAB = [115, 191.5];            // near the hinge the wing reaches lower, down to 3.5 mm above the fixed rail
+FOLD_DEG = 88;                      // the deck rails land on rubber buffers at this angle
+BUFFER = [-75.6, 690];              // middle of a buffer's face
+
 // Points on a circle about the hinge, from angle a0 to a1.
 function about_hinge(r, a0, a1, n = 22) =
     [for (i = [0 : n]) let (a = a0 + (a1 - a0) * i / n) HINGE + r * [cos(a), sin(a)]];
 
-module d03_frame() {
+module d03_frame(flap = true) {
     // Stationary rear wall-mount French-cleat cabinet (X = -640..-360, 280 mm deep)
     translate([-500, 0, H / 2])
         difference() {
@@ -67,9 +78,26 @@ module d03_frame() {
                         }
                         circle(d = 12.5);
                     }
-        // Bracket that carries the lift spring's upper pin 80 mm ahead of the cabinet, outboard of the splash wings
+        // Bracket that carries the lift spring's upper pin 80 mm ahead of the cabinet, outboard of the splash panels
         translate([-317, sy * 320, SPRING_CABINET[1]])
             cube([88, 14, 24], center = true);
+        // Welded 30 x 15 x 1.5 mm stainless frame (|Y| = 290..305) that holds the fixed splash pane and the wing's hinge.
+        // Its post goes 70 mm down into the fixed rail, and its top rail is screwed to the cabinet. The lift spring passes
+        // 5.5 mm outside it.
+        translate([-262, sy * 297.5, 202.9])
+            cube([190, 15, 30.2], center = true);
+        translate([-152, sy * 297.5, 411.5])
+            cube([30, 15, 587], center = true);
+        translate([-232.4, sy * 297.5, BUFFER[1]])
+            cube([255.2, 15, 30], center = true);
+        translate([-358.5, sy * 309, BUFFER[1]])
+            cube([3, 38, 40], center = true);
+        // Rubber buffer (32 x 26 mm, M8) on the end of the top rail. The deck rail lands on it at FOLD_DEG.
+        translate([BUFFER[0] - 27.5, sy * 306.5, BUFFER[1]])
+            cube([3.2, 33, 30], center = true);
+        translate([BUFFER[0] - 26, sy * 306.5, BUFFER[1]])
+            rotate([0, 90, 0])
+                cylinder(h = 26, d1 = 32, d2 = 21);
     }
 
     // Stationary rear slotted relief grate clearly forward of cabinet face (X = -340..-140)
@@ -81,14 +109,26 @@ module d03_frame() {
         );
     // Fixed cowl behind the deck's rounded nose: 2.7 mm from it at every fold angle, and 1.0 mm clear of the wash bar
     // (X_max = -117). Side tabs (|Y| = 269..285) tie it into the fixed rails.
-    translate([-99.75, 0, 153])
-        cube([2.5, 544, 74], center = true);
-    translate([-107.25, 0, 188.75])
-        cube([17.5, 544, 2.5], center = true);
+    translate([-99.75, 0, 151.5])
+        cube([2.5, 544, 71], center = true);
+    // Its top runs back over the wash bar, and leaves 12 mm open in front of the grate for the spray.
+    translate([-113.25, 0, 185.75])
+        cube([29.5, 544, 2.5], center = true);
     for (sy = [-1, 1]) {
-        translate([-99.75, sy * 277.0, 152.0])
-            cube([2.5, 16.0, 72.0], center = true);
+        translate([-99.75, sy * 277.0, 151.5])
+            cube([2.5, 16.0, 71.0], center = true);
     }
+    // Flap over the 40 mm groove between the cowl and the deck's rounded nose, level with the dock: 2 mm rubber with a 1 mm
+    // stainless strip under it to carry a paw. Its tip rests on the nose. It bends up as the deck folds, but is drawn flat.
+    if (flap)
+        for (piece = [[-128, -96, 272], [-96, -62, 289]])
+            intersection() {
+                translate([0, piece[2], 0])
+                    rotate([90, 0, 0])
+                        linear_extrude(height = 2 * piece[2])
+                            polygon(points = concat([[-62, 190], [-128, 190], [-128, 187]], about_hinge(38, 112.9, 96, 8)));
+                translate([piece[0], -300, 180]) cube([piece[1] - piece[0], 600, 20]);
+            }
 }
 
 module d03_belt() {
@@ -109,6 +149,26 @@ module d03_belt() {
         // Lower pin of the lift spring, outboard of the splash wings
         translate([SPRING_DECK[0], sy * 320, SPRING_DECK[1]])
             cube([16, 14, 20], center = true);
+        // Soft edge strip that closes the gap under the wing. Its top slopes in, so drips fall towards the deck, and its
+        // rear end follows the wing's lower edge.
+        intersection() {
+            translate([-20, 0, 0])
+                rotate([90, 0, 90])
+                    linear_extrude(height = 398)
+                        polygon([[sy * 286, 187.5], [sy * 292, 187.5], [sy * 292, 202.5], [sy * 286, 201]]);
+            translate([0, sy * 289, 0])
+                rotate([90, 0, 0])
+                    linear_extrude(height = 10, center = true)
+                        polygon([[-20, 187], [400, 187], [400, 205], [-3, 205]]);
+        }
+        // Stop for the wing's front edge: a foot with a magnet in it, and a 20 x 15 x 1.5 mm stainless upright. Touching the
+        // wing at two heights keeps it from twisting. The upright passes 3 mm outside the pane frame when the deck is up.
+        translate([360, 0, 0])
+            rotate([90, 0, 90])
+                linear_extrude(height = 20)
+                    polygon([
+                        [sy * 300, 187.5], [sy * 323, 187.5], [sy * 323, 418], [sy * 308, 420], [sy * 308, 227], [sy * 300, 228]
+                    ]);
         // Front flip-down support legs & feet that fold cleanly upright with the deck
         foot_pad([590, sy * (W / 2 - 40)], 24, 24);
         translate([590, sy * (W / 2 - 36), 24])
@@ -185,11 +245,44 @@ module d03_odor_fan() {
             carbon_fan_impeller(fan_r = 95);
 }
 
+// One wing in the walking position. The hinge pin is the Z axis, X runs along the wing and Y points outboard.
+module d03_wing() {
+    face = WING_FACE - WING_PIN[1];
+    tip = PANEL_X[1] - WING_PIN[0];
+    // 6 mm sheet
+    translate([0, face + 6, 0])
+        rotate([90, 0, 0])
+            linear_extrude(height = 6)
+                polygon([
+                    [1.5, WING_TAB[1]], [WING_TAB[0], WING_TAB[1]], [WING_TAB[0] + 12, WING_BOTTOM], [tip, WING_BOTTOM],
+                    [tip, PANEL_Z[1] - 14], [tip - 14, PANEL_Z[1]], [1.5, PANEL_Z[1]]
+                ]);
+    // Hinge leaf inside and 20 x 3 mm backing strip outside
+    translate([3.7, face - 1.5, 205]) cube([16.3, 1.6, 450]);
+    translate([3, face + 5.9, 205]) cube([20, 3.1, 450]);
+    // 20 x 10 x 1.5 mm aluminium tube along the bottom and front edges, and the pad that meets the stop's upright
+    translate([80, face + 5.9, WING_BOTTOM]) cube([tip - 80, 10.1, 20]);
+    translate([tip - 20, face + 5.9, WING_BOTTOM]) cube([20, 10.1, 472]);
+    translate([tip - 20, face + 15.9, 398]) cube([20, 8.6, 20]);
+}
+
+// Both wings, turned in by `left` (+Y) and `right` (-Y) degrees. The one that goes in first ends up behind the other.
+module d03_wings(left = 0, right = 0) {
+    translate([WING_PIN[0], WING_PIN[1], 0]) rotate([0, 0, -left]) d03_wing();
+    mirror([0, 1, 0])
+        translate([WING_PIN[0], WING_PIN[1], 0]) rotate([0, 0, -right]) d03_wing();
+}
+
 module d03_safety_guard() {
     for (sy = [-1, 1]) {
-        translate([20, sy * (W / 2 - 28), DECK_Z])
-            splash_shield_panel(len_x = 740, wall_h = 500, thick = 10);
+        // Fixed rear pane, 2.5 mm from the cabinet
+        translate([(PANEL_X[0] + WING_PIN[0] - 1.5) / 2, sy * (WING_FACE + 3), (PANEL_Z[0] + PANEL_Z[1]) / 2])
+            cube([WING_PIN[0] - 1.5 - PANEL_X[0], 6, PANEL_Z[1] - PANEL_Z[0]], center = true);
+        // Continuous hinge: 7 mm knuckle and the leaf screwed through the pane into the post
+        translate([WING_PIN[0], sy * WING_PIN[1], 205]) cylinder(h = 450, d = 7);
+        translate([WING_PIN[0] - 11, sy * (WING_FACE - 0.7), 430]) cube([18, 1.6, 450], center = true);
     }
+    d03_wings();
 }
 
 module d03_dog_proxy() {
@@ -198,6 +291,7 @@ module d03_dog_proxy() {
 }
 
 if (part == "frame") d03_frame();
+else if (part == "frame_without_flap") d03_frame(flap = false);  // for the fold check: the flap bends out of the way
 else if (part == "belt") d03_belt();
 else if (part == "potty_gate") d03_potty_gate();
 else if (part == "waste_drawer") d03_waste_drawer();

@@ -33,6 +33,10 @@ const PICK_PRIORITY_ORDER := [
 	"frame",
 ]
 
+# D03's splash wings turn about these pins (metres, +/-Z). The +Y wing of the drawing goes in first and ends up behind the other.
+const D03_WING_PIN := Vector3(-0.135, 0.0, 0.2795)
+const D03_WING_IN_DEG := [102.0, 90.0]
+
 var machine_data: Dictionary = {}
 var dog_envelopes: Dictionary = {}
 var current_dog_size_id: String = "medium_22kg"
@@ -52,6 +56,7 @@ var _orig_part_mats: Dictionary = {}  # part_name -> Dictionary(MeshInstance3D -
 var _envelope_box: MeshInstance3D = null
 var _tier_plaque: Label3D = null
 var _d03_struts: Array[MeshInstance3D] = []
+var _d03_wings: Array[Node3D] = []
 var _d06_shutter: Node3D = null
 var _d06_leaves: Array[MeshInstance3D] = []
 var _d06_supply_indicator: StandardMaterial3D = null
@@ -64,6 +69,7 @@ var _envelope_visible: bool = true
 var _hide_dog_for_test_rig: bool = false
 var _deck_folded_target: bool = false
 var _fold_amount: float = 0.0
+var _wing_amount: float = 0.0  # 0 = splash wings out, 1 = both swung in behind the deck
 var _build_guide_active: bool = false
 var _bg_active_parts: Array[String] = []
 var _bg_completed_parts: Array[String] = []
@@ -112,6 +118,7 @@ func load_machine(data: Dictionary, envelopes: Dictionary) -> bool:
 	)
 	add_child(_dog_anim)
 
+	_split_d03_wings()
 	_cache_part_materials()
 	_build_d03_struts()
 	_build_d04_louver()
@@ -140,6 +147,7 @@ func _clear_existing() -> void:
 		if is_instance_valid(st):
 			st.queue_free()
 	_d03_struts.clear()
+	_d03_wings.clear()  # freed with the GLB subtree
 	if _d04_louver_root != null:
 		_d04_louver_root.queue_free()
 		_d04_louver_root = null
@@ -169,6 +177,7 @@ func is_animated_dog_active() -> bool:
 		and (not _hil_active)
 		and (not _deck_folded_target)
 		and (_fold_amount < 0.05)
+		and (_wing_amount < 0.05)
 		and (_exploded_amount < 0.20)
 		and (_dog_anim != null)
 	)
@@ -207,10 +216,11 @@ func get_louver_angle_deg() -> float:
 	return _louver_angle_deg
 
 
-func set_fold_angle_direct(frac: float) -> void:
+func set_fold_angle_direct(frac: float, wings_in: bool = false) -> void:
 	var sim_t: Dictionary = machine_data.get("sim_tuning", {})
 	var can_fold: bool = bool(sim_t.get("foldable_deck", false))
 	_fold_amount = clampf(frac, 0.0, 1.0) if can_fold else 0.0
+	_wing_amount = 1.0 if can_fold and (wings_in or _fold_amount > 0.0) else 0.0
 	_deck_folded_target = (_fold_amount > 0.05)
 	if _envelope_box != null:
 		_envelope_box.visible = _envelope_visible and (not _deck_folded_target) and (not _hil_active)
@@ -229,6 +239,7 @@ func set_deck_folded(folded: bool, snap: bool = false) -> void:
 	_deck_folded_target = folded and can_fold
 	if snap:
 		_fold_amount = 1.0 if _deck_folded_target else 0.0
+		_wing_amount = _fold_amount
 	if _envelope_box != null:
 		_envelope_box.visible = _envelope_visible and (not _deck_folded_target)
 	_apply_part_transforms()
@@ -342,6 +353,59 @@ func _collect_mesh_instances(node: Node) -> Array[MeshInstance3D]:
 	for child in node.get_children():
 		out.append_array(_collect_mesh_instances(child))
 	return out
+
+
+func _split_d03_wings() -> void:
+	## The model holds the fixed panes and the wings in one mesh. Give each wing its own node that turns about its hinge pin.
+	if str(machine_data.get("machine_id", "")) != "d03" or not _parts.has("safety_guard"):
+		return
+	var guard: Node3D = _parts["safety_guard"]
+	var whole := _collect_mesh_instances(guard)[0]
+	var material := whole.get_active_material(0)
+	var source := SurfaceTool.new()
+	source.create_from(whole.mesh, 0)
+	source.deindex()
+	var arrays := source.commit_to_arrays()
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var pins: Array[Vector3] = []
+	var pieces: Array[SurfaceTool] = []
+	for i in range(3):  # the drawing's +Y wing (-Z here), its -Y wing, then the panes
+		pins.append(D03_WING_PIN * Vector3(1.0, 1.0, [-1.0, 1.0, 0.0][i]) - guard.position * Vector3(1.0, 0.0, 1.0) if i < 2 else Vector3.ZERO)
+		var piece := SurfaceTool.new()
+		piece.begin(Mesh.PRIMITIVE_TRIANGLES)
+		pieces.append(piece)
+	for t in range(0, points.size(), 3):
+		# A wing is everything ahead of its pin, except the hinge's 7 mm knuckle.
+		var i := 0 if points[t].z < 0.0 else 1
+		var ahead := true
+		var reach := 0.0
+		for v in range(t, t + 3):
+			var off := points[v] - pins[i]
+			ahead = ahead and off.x > 0.001
+			reach = maxf(reach, Vector2(off.x, off.z).length())
+		if not ahead or reach < 0.0036:
+			i = 2
+		for v in range(t, t + 3):
+			pieces[i].set_normal(normals[v])
+			pieces[i].add_vertex(points[v] - pins[i])
+	whole.mesh = pieces[2].commit()
+	whole.mesh.surface_set_material(0, material)
+	for i in range(2):
+		var wing := MeshInstance3D.new()
+		wing.name = "D03SplashWing_%d" % i
+		wing.mesh = pieces[i].commit()
+		wing.mesh.surface_set_material(0, material)
+		wing.position = pins[i]
+		guard.add_child(wing)
+		_d03_wings.append(wing)
+
+
+func _turn_d03_wings() -> void:
+	# One after the other, so they never cross. Coming out they go in reverse order.
+	for i in range(_d03_wings.size()):
+		var turn := clampf(_wing_amount * 2.0 - i, 0.0, 1.0)
+		_d03_wings[i].rotation.y = deg_to_rad(D03_WING_IN_DEG[i] * turn) * (-1.0 if i == 0 else 1.0)
 
 
 func _build_d03_struts() -> void:
@@ -876,8 +940,14 @@ func apply_cycle_state(ctrl: CycleControllerScript, dt: float) -> void:
 	if ctrl.fan_running:
 		_fan_angle += dt * 11.0
 
-	var target_fold: float = 1.0 if _deck_folded_target else 0.0
-	_fold_amount = move_toward(_fold_amount, target_fold, maxf(dt, 0.0) * 1.4)
+	# The deck can only fold once both splash wings are in, and they can only come out once it is down.
+	var fold_step := maxf(dt, 0.0) * 1.4
+	if _deck_folded_target and _wing_amount < 1.0:
+		_wing_amount = move_toward(_wing_amount, 1.0, fold_step)
+	elif _deck_folded_target or _fold_amount > 0.0:
+		_fold_amount = move_toward(_fold_amount, 1.0 if _deck_folded_target else 0.0, fold_step)
+	else:
+		_wing_amount = move_toward(_wing_amount, 0.0, fold_step)
 
 	if str(machine_data.get("machine_id", "")) == "d04" and not _hil_active:
 		var louver_fail_open: bool = bool(ctrl.faults.get("power_loss", false)) or bool(ctrl.faults.get("odor_fan_off", false)) or (not ctrl.fan_running)
@@ -947,7 +1017,7 @@ func _apply_part_transforms(ctrl: CycleControllerScript = null) -> void:
 		var dyn_rot := Vector3.ZERO
 
 		if part_name == "dog_proxy":
-			if _hide_dog_for_test_rig or _build_guide_active or _hil_active or _deck_folded_target or _fold_amount > 0.05 or use_anim_dog:
+			if _hide_dog_for_test_rig or _build_guide_active or _hil_active or _deck_folded_target or _fold_amount > 0.05 or _wing_amount > 0.05 or use_anim_dog:
 				n3.visible = false
 			elif ctrl != null:
 				n3.visible = ctrl.dog_present or exp_scale >= 0.20
@@ -965,14 +1035,9 @@ func _apply_part_transforms(ctrl: CycleControllerScript = null) -> void:
 				elif part_name == "wash_bar":
 					dyn_pos.z -= 0.14
 		else:
-			if mid == "d03" and _fold_amount > 0.001:
-				if part_name == "belt":
-					# Hinge pivot at (-58, 0, 152) mm (28 mm from rear rail edge): +88 deg folds deck cleanly upright
-					dyn_rot.z += deg_to_rad(88.0) * _fold_amount
-				elif part_name == "safety_guard":
-					# The viewer slides the splash wings back to X = -350..-128. The cut wings are one sheet and can't do that yet
-					var bs: Vector3 = _base_scale[part_name]
-					n3.scale = Vector3(bs.x * lerpf(1.0, 0.30, _fold_amount), bs.y, bs.z)
+			if mid == "d03" and _fold_amount > 0.001 and part_name == "belt":
+				# Hinge pivot at (-58, 0, 152) mm (28 mm from rear rail edge): +88 deg folds deck cleanly upright
+				dyn_rot.z += deg_to_rad(88.0) * _fold_amount
 			if _hil_active and _hil_gate_deg >= 0.0 and part_name == "potty_gate":
 				dyn_rot.z = deg_to_rad(_hil_gate_deg)
 			if ctrl != null:
@@ -1002,5 +1067,6 @@ func _apply_part_transforms(ctrl: CycleControllerScript = null) -> void:
 
 		n3.position = bp + eo + dyn_pos
 		n3.rotation = br + dyn_rot
+	_turn_d03_wings()
 	_update_d03_struts()
 	_update_d04_louver()

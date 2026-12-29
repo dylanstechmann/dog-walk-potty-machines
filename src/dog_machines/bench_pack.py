@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from dog_machines import fold_deck
+from dog_machines import fold_deck, splash_wing
 from dog_machines.belts import BELTS, D02_BRAKE_MPS2
 from dog_machines.dxf_packs import validate_all_dxf_packs
 from dog_machines.ledger import (
@@ -1044,15 +1044,27 @@ def _build_d03_pack(
         ),
         compute_tolerance_stackup(
             stack_id="TS-D03-06",
-            title="Wall Cabinet Face to Splash Wing Gap",
+            title="Folded Deck to Swung-In Splash Wing Gap",
             contributors=[
-                StackContributor("splash_wing_rear_edge", +1, 290.00, 0.00, "Wall to the rear edge of d03_telescoping_splash_wing.dxf"),
-                StackContributor("cabinet_side_depth", -1, 280.00, 1.00, "d03_wall_cabinet_side_panel.dxf carcass"),
-                StackContributor("wall_flatness", -1, 0.00, 1.80, "Uneven wall behind the cleats"),
+                StackContributor("folded_deck_rear_edge", +1, 537.50, 1.00, "Wall to the folded deck's rear hood, 3D model"),
+                StackContributor("stowed_wing_front_face", -1, 524.50, 1.50, "Wall to the front of the swung-in wing's bottom tube, 3D model"),
+                StackContributor("wing_bow", -1, 0.00, 2.00, "Bow of the 6 mm sheet over 516 mm"),
+                StackContributor("buffer_travel", -1, 0.00, 1.10, "Deck pressed past 88 deg with the rubber buffers fully squeezed"),
             ],
             allowed_min_mm=4.00,
             allowed_max_mm=None,
-            mitigation=f"The cabinet is 280 mm deep, so its face stops 10 mm short of the splash wings (7.2 mm at worst). The folded machine is deeper than the cabinet: 642 mm at the deck rails and {fold_deck.folded_depth_mm():.0f} mm over the deck's feet, against 1280 mm with the deck down.",
+            mitigation=f"Both wings swing in between the cabinet and the folded deck, and the deck clears them by 13 mm (7.4 mm at worst). The cabinet is 280 mm deep. The folded machine is deeper: 642 mm at the deck rails and {fold_deck.folded_depth_mm():.0f} mm over the deck's feet, against 1280 mm with the deck down.",
+        ),
+        compute_tolerance_stackup(
+            stack_id="TS-D03-07",
+            title="Splash Wing Bottom Edge to Fixed Rail Gap (vs 4.0 mm Max Claw Limit)",
+            contributors=[
+                StackContributor("wing_bottom_edge", +1, 191.50, 0.30, "d03_splash_pane_and_wing.dxf on its piano hinge"),
+                StackContributor("fixed_rail_top", -1, 188.00, 0.20, "Top of the fixed potty-dock rail"),
+            ],
+            allowed_min_mm=1.50,
+            allowed_max_mm=4.00,
+            mitigation="Low enough to stop a claw, and still 1.5 mm above the grate and the hinge flap that the wing swings over. Further forward, a soft strip on the deck rail closes the gap instead.",
         ),
     ]
 
@@ -1252,20 +1264,31 @@ def _build_d03_pack(
         ),
         _fastener_joint(
             joint_id="FJ-D03-05",
-            location="500 mm polycarbonate side splash wings to deck curb",
-            fastener_callout="M6x20 ISO 7380 A4-70 + EPDM bonded sealing washers",
-            qty=12,
-            bolt_tensile_area_mm2=20.1,
+            location=f"Splash-wing piano hinges, 8 screws per leaf, through the 6 mm panels (sized for the worst screw: {splash_wing.hinge_screw_n():.0f} N in a {splash_wing.SHOVE_N:.0f} N shove on one wing)",
+            fastener_callout="M4x16 ISO 7380 A4-70 into rivet nuts in the posts and a 3 mm backing strip on the wings",
+            qty=4 * splash_wing.HINGE_SCREWS,
+            bolt_tensile_area_mm2=8.78,
             bolt_proof_mpa=450.0,
-            substrate_limit_n_per_bolt=1400.0,
-            governing_load_n=280.0,
-            recommended_torque_nm=2.8,
+            substrate_limit_n_per_bolt=840.0,  # an M4 screw bearing on 6 mm polycarbonate at 35 MPa
+            governing_load_n=4 * splash_wing.HINGE_SCREWS * splash_wing.hinge_screw_n(),
+            recommended_torque_nm=1.5,
+        ),
+        _fastener_joint(
+            joint_id="FJ-D03-06",
+            location="Splash-pane frame posts, 70 mm down in slots in the fixed rails, two cross-bolts each (sized for the lower bolt: the same shove on one post, with no help from the top rail)",
+            fastener_callout="M8x60 ISO 4014 A4-70 + washers + nyloc nuts",
+            qty=4,
+            bolt_tensile_area_mm2=36.6,
+            bolt_proof_mpa=450.0,
+            substrate_limit_n_per_bolt=8000.0,  # an M8 washer pulling through the post's 1.5 mm wall
+            governing_load_n=4 * splash_wing.post_bolt_n(),
+            recommended_torque_nm=12.0,
         ),
     ]
 
     redlines = [
         "Wall-stud verification required: D03 French cleats MUST anchor into solid 16 in (406.4 mm) structural wood studs or masonry anchors—never hollow drywall.",
-        "Hinged deck pivot aligned 1:1 at X = -58, Z = 152 mm (28 mm from -86 mm rail rear edge matching d03_fold_deck_side_rail.dxf); wash_bar (recessed to X = -150 mm) and every other fixed part clear the 0..88 deg fold sweep once both splash wings are off; upper wall cabinet is 280 mm deep while stationary rear potty dock + folded deck projects 642 mm (757 mm over rigid front legs vs 1280 mm deployed).",
+        "Hinged deck pivot aligned 1:1 at X = -58, Z = 152 mm (28 mm from -86 mm rail rear edge matching d03_fold_deck_side_rail.dxf); wash_bar (recessed to X = -150 mm) and every other fixed part clear the 0..88 deg fold sweep once both splash wings are swung in; upper wall cabinet is 280 mm deep while stationary rear potty dock + folded deck projects 642 mm (757 mm over rigid front legs vs 1280 mm deployed).",
         "Explicit small/medium canine cap (<= 26 kg, <= 1000 mm deck): large_38kg remains strictly out of envelope.",
     ]
     rev_b_closures = [
@@ -2131,8 +2154,9 @@ def validate_bench_pack(
         raise SchemaValidationError(f"{src}: ctp_protocol_count drifted from safety-wiring.json")
 
     stacks = payload.get("tolerance_stackups", [])
-    if len(stacks) != 6:
-        raise SchemaValidationError(f"{src}: expected 6 tolerance_stackups, got {len(stacks)}")
+    expected_stacks = 7 if expected_machine_id == "d03" else 6
+    if len(stacks) != expected_stacks:
+        raise SchemaValidationError(f"{src}: expected {expected_stacks} tolerance_stackups, got {len(stacks)}")
     for s in stacks:
         sid = s.get("stack_id")
         if s.get("status") != "pass":

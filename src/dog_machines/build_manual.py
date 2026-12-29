@@ -24,7 +24,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
-from dog_machines import fold_deck
+from dog_machines import fold_deck, splash_wing
 from dog_machines.bench_intake import build_blank_intake_template, grade_bench_record
 from dog_machines.bench_pack import validate_all_bench_packs
 from dog_machines.ledger import (
@@ -1573,8 +1573,9 @@ def _build_d03_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             tolerance_ref="TS-D03-02",
             fastener_ref="FJ-D03-03",
             verification_note=(
-                "Unlatch the deck, stand clear and let it fold itself through 88 deg: <= 45 deg/s. It is fastest just as it reaches "
-                "the upright latch, and nothing cushions that stop. Then push it down at the front edge, which should take about "
+                "Swing both splash wings in, unlatch the deck, stand clear and let it fold itself through 88 deg: <= 45 deg/s. It is "
+                "fastest as it lands on the two rubber buffers, which should give about "
+                f"{fold_deck.landing()[0]:.1f} mm. Then push it down at the front edge, which should take about "
                 f"{fold_deck.push_down_n():.0f} N at most."
             ),
         ),
@@ -1606,10 +1607,34 @@ def _build_d03_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             from_component="STRUT1",
             to_component="STRUT1",
             mechanism="Twin 6 mm 6061-T6 interlocking French-cleat wall bars (d03_french_cleat_wall_bar) bolted into two 16 in (406.4 mm) structural wood studs",
-            preload_or_clearance="24x9 mm horizontal M8 slots absorb +/-3.5 mm framing wander (3.5..11.5 mm WC); 8x M8x75 lag bolts (7.7x pullout SF)",
+            preload_or_clearance=(
+                "24x9 mm horizontal M8 slots absorb +/-3.5 mm framing wander (3.5..11.5 mm WC); 8x M8x75 lag bolts "
+                f"({pack['drive_and_safety_screening']['wall_stud_pullout_sf']}x pullout SF)"
+            ),
             tolerance_ref="TS-D03-04",
             fastener_ref="FJ-D03-01",
             verification_note="Verify solid wood-stud embedment (never drywall toggles) and torque FJ-D03-01 to 14.0 N*m before hanging cabinet.",
+        ),
+        _linkage(
+            linkage_id="LK-D03-05",
+            net_id="NET-D03-PASS",
+            from_component="STRUT1",
+            to_component="STRUT1",
+            mechanism=(
+                "Two splash wings on 450 mm stainless piano hinges (pins at X=-135, Y=+/-279.5 mm). Each swings in behind the deck. "
+                f"Out, its front edge rests at two heights against a stop on the deck rail, held by a {splash_wing.MAGNET_N:.0f} N magnet"
+            ),
+            preload_or_clearance=(
+                f"A {splash_wing.LEAN_N:.0f} N lean bends a wing {splash_wing.lean()[0]:.1f} mm at most and pulls {splash_wing.lean()[1]:.0f} N on "
+                "its magnet (calculated). Swung in, the wings stand 13 mm behind the folded deck (7.4 mm at worst)"
+            ),
+            tolerance_ref="TS-D03-06",
+            fastener_ref="FJ-D03-05",
+            verification_note=(
+                "Swing the wings in, in either order, and fold the deck by hand: nothing may touch. Then swing one wing out and "
+                "unlatch the deck: it must stay down. Latch it again before that wing goes back in, because an unlatched deck "
+                "comes up by itself as soon as both wings are clear."
+            ),
         ),
     ]
 
@@ -1660,11 +1685,11 @@ def _build_d03_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "dxf_plates": ["d03_french_cleat_wall_bar", "d03_wall_cabinet_side_panel"],
             "printable_parts": [],
             "fastener_joints": [_joint_ref(joints_by_id, "FJ-D03-01"), _joint_ref(joints_by_id, "FJ-D03-04")],
-            "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D03-04"), _stack_ref(stacks_by_id, "TS-D03-06")],
+            "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D03-04")],
             "instructions": [
                 "Locate two solid structural wall studs on 406.4 mm (16 in) centers and lag-bolt both 6 mm 6061-T6 French cleats (d03_french_cleat_wall_bar.dxf) via FJ-D03-01 (8x M8x75 @ 14.0 N*m), confirming 24 mm slots center cleanly on stud framing (TS-D03-04, LK-D03-04).",
                 "Assemble the 18 mm marine-sealed Baltic birch wall cabinet side panels (d03_wall_cabinet_side_panel.dxf) with brass threaded inserts using FJ-D03-04 (M6x20 @ 5.5 N*m).",
-                "Hang cabinet carcass onto wall cleats and check that its face stands 280 mm from the wall, 10 mm short of the splash wings (7.2 mm at worst, TS-D03-06).",
+                "Hang cabinet carcass onto wall cleats and check that its face stands 280 mm from the wall.",
             ],
         },
         {
@@ -1712,15 +1737,20 @@ def _build_d03_manual(ctx: dict[str, Any]) -> dict[str, Any]:
         {
             "stage_num": 5,
             "stage_id": "STG-D03-05",
-            "title": "STOW1 Positive-Opening Hinge Cam & 500 mm Splash Wings",
-            "dxf_plates": ["d03_telescoping_splash_wing"],
+            "title": "STOW1 Positive-Opening Hinge Cam & Swing-In Splash Wings",
+            "dxf_plates": ["d03_splash_pane_and_wing"],
             "printable_parts": ["d03_stow_interlock_cam_bracket"],
-            "fastener_joints": [_joint_ref(joints_by_id, "FJ-D03-05")],
-            "tolerance_checks": [_stack_ref(stacks_by_id, "TS-D03-03")],
+            "fastener_joints": [_joint_ref(joints_by_id, "FJ-D03-05"), _joint_ref(joints_by_id, "FJ-D03-06")],
+            "tolerance_checks": [
+                _stack_ref(stacks_by_id, "TS-D03-03"), _stack_ref(stacks_by_id, "TS-D03-06"), _stack_ref(stacks_by_id, "TS-D03-07"),
+            ],
             "instructions": [
                 "Bolt d03_stow_interlock_cam_bracket to the hinge pivot gusset and adjust the positive-opening dual-NC STOW1 switch for 2.80 mm nominal overtravel when floor-latched (1.90..3.70 mm WC, TS-D03-03; LK-D03-02).",
-                "Fold the deck to +88 deg before the splash wings go on, and check that it clears the fixed rails, the cowl, the hinge cables and the lift springs.",
-                "Fasten both 6 mm polycarbonate side splash wings (d03_telescoping_splash_wing.dxf) with EPDM sealing washers using FJ-D03-05 at 2.8 N*m. Each is one sheet across the hinge, so take both off before folding the deck.",
+                "Lower each splash-pane frame's post 70 mm into its slot in the fixed rail, cross-bolt it with FJ-D03-06 at 12.0 N*m and screw its top rail to the cabinet face. Fold the deck by hand to 88 deg: both rails must meet their rubber buffers together, and the deck must clear the fixed rails, the cowl, the hinge cables and the lift springs.",
+                "Cut each 740 x 500 mm polycarbonate sheet (d03_splash_pane_and_wing.dxf) along its 3 mm slot. Fix the rear pane to its frame on 1 mm EPDM tape, 2.5 mm from the cabinet. Screw the edge tubes along the outside of the wing's bottom and front edges.",
+                "Join pane and wing with the 450 mm piano hinge on the inside, using FJ-D03-05 at 1.5 N*m, with the 20 x 3 mm backing strip behind the wing's leaf. The wing's bottom edge must clear the fixed rail by 3.0 to 4.0 mm (TS-D03-07).",
+                "Screw the hinge flap to the fixed cowl, level with the relief grate. It has to rest on the deck's rounded nose, carry a paw across the groove, bend up as the deck folds and drop flat again by itself.",
+                "Bolt the wing stops and glue the soft edge strips to the deck rails. Then check both wings and the fold (LK-D03-05, TS-D03-06).",
             ],
         },
         {
@@ -3101,7 +3131,7 @@ _HARNESS_DIAGRAMS: dict[str, dict[str, Any]] = {
             ("TFUSE1", 4, 5, "safety", "40 C Mechanical Thermal Fuse", "TB4:3 W-D03-17 -> TB4:4 W-D03-18", "Isolated Terminals (No Bridge)"),
             ("GATE_M", 5, 1, "load", "Compact Rotary Drum Motor", "W-D03-15/16 | 18 AWG (12A)", "EN W-D03-22 | 1.5 A (32 W), STO-Gated"),
             ("STRUT1", 5, 2, "passive", "Twin 300 N Pull-Type Springs", "LK-D03-01..03 | Ø12 mm Pivot", "Controls Fold <= 45 deg/s"),
-            ("CLEAT1", 5, 3, "passive", "Twin 16 in Stud French Cleats", "LK-D03-04 | 8x M8x75 @ 14 Nm", "7.7x Pullout SF (No Drywall)"),
+            ("CLEAT1", 5, 3, "passive", "Twin 16 in Stud French Cleats", "LK-D03-04 | 8x M8x75 @ 14 Nm", "{pullout} Pullout SF (No Drywall)"),
             ("MIST_V", 5, 5, "load", "Compact Mist-Rinse & Heater", "W-D03-18/19 | 16 AWG PTFE", "EN W-D03-38 | 115 W, Downstream TB4:4"),
         ],
         "mechanical": [("STRUT1", "CLEAT1", "LK-D03-04 Stud Load Path")],
@@ -3267,6 +3297,9 @@ def _draw_harness(svg: list[str], manual: dict[str, Any], width: int) -> None:
     link("KSAFE1", "TB3", "safety", [(kx + 160, ky + _BOX_H), (kx + 160, pulse_y), (strip_right, pulse_y)])
 
     for bid, _zone, _row, style, title, sub1, sub2 in diagram["boxes"]:
+        if "{pullout}" in sub2:  # the margin that the manual works out for D03's wall bolts
+            cleats = next(lk for lk in manual["mechanical_linkages"] if lk["linkage_id"] == "LK-D03-04")
+            sub2 = sub2.format(pullout=cleats["preload_or_clearance"].rpartition("(")[2].partition(" ")[0])
         fill, stroke = _BOX_STYLES[style]
         x, y = boxes[bid]
         svg.extend(_svg_node_box(node_id=bid, x=x, y=y, w=_BOX_W, h=_BOX_H, title=title, sub1=sub1, sub2=sub2, fill=fill, stroke=stroke, dashed=style == "logic"))

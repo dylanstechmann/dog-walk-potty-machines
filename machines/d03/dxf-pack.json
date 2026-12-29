@@ -97,20 +97,20 @@
       "description": "Upper wall-cabinet carbon baffle with \u00d8204 mm 40 CFM impeller intake port"
     },
     {
-      "plate_id": "d03_telescoping_splash_wing",
-      "title": "Side Splash Wing",
+      "plate_id": "d03_splash_pane_and_wing",
+      "title": "Splash Pane & Swing-In Wing",
       "material": "polycarbonate_6mm",
       "thickness_mm": 6.0,
       "qty": 2,
-      "dxf_path": "fabrication/d03/d03_telescoping_splash_wing.dxf",
+      "dxf_path": "fabrication/d03/d03_splash_pane_and_wing.dxf",
       "nominal_width_mm": 740.0,
       "nominal_height_mm": 500.0,
       "compiled_width_mm": 740.0,
       "compiled_height_mm": 500.0,
-      "expected_loop_count": 7,
-      "closed_loop_count": 7,
-      "entity_count": 188,
-      "description": "Clear polycarbonate side splash wing. It is one sheet, so it comes off before the deck folds"
+      "expected_loop_count": 29,
+      "closed_loop_count": 29,
+      "entity_count": 659,
+      "description": "Clear polycarbonate side splash panel. A 3 mm slot parts it into a fixed 221 mm rear pane and a 516 mm wing that swings in behind the folding deck"
     }
   ]
 }

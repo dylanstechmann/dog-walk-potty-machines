@@ -341,7 +341,7 @@ func _update_hil_kinematics() -> void:
 	var interp: Dictionary = _hud._hil_panel.get_interpolated_sample() if (_hud != null and _hud._hil_panel != null) else {}
 	var rig: MachineRigScript = _rigs[active_machine_id]
 	if interp.has("fold_angle_deg"):
-		rig.set_fold_angle_direct(float(interp["fold_angle_deg"]) / 88.0)
+		rig.set_fold_angle_direct(float(interp["fold_angle_deg"]) / 88.0, true)
 	if interp.has("drum_deg"):
 		rig.set_gate_angle_direct(float(interp["drum_deg"]))
 	if interp.has("shutter_pct"):

@@ -315,7 +315,7 @@ class TestSchemasAndHomeFit(unittest.TestCase):
         self.assertEqual(by_sid["HIL-06"]["events"], {"Cross-fault latch": 21.0, "STO drop": 33.0})
         self.assertEqual([ch["key"] for ch in by_sid["HIL-06"]["trace_channels"]], ["dom_act_v", "cross_fault"])
         self.assertEqual(by_sid["HIL-08"]["events"], {"Drum sealed 0°": 0.232, "10 min spin": 600.0})
-        self.assertEqual(by_sid["HIL-10"]["events"], {"STOW1 STO drop": 0.033, "Fold halfway": 5.9, "Fold latch 88°": 8.667})
+        self.assertEqual(by_sid["HIL-10"]["events"], {"STOW1 STO drop": 0.033, "Fold halfway": 6.5, "Fold latch 88°": 9.317})
         self.assertEqual(by_sid["HIL-11"]["events"], {"Thermal cutoff": 6.739})
         self.assertEqual(by_sid["HIL-13"]["events"], {"Bus 0 V": 23.0, "Drum sealed 0°": 252.0, "Deck stopped": 286.0})
         self.assertEqual(by_sid["HIL-14"]["events"], {"Thermal cutoff": 5.405})

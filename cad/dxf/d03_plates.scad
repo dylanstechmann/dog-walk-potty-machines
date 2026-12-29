@@ -99,18 +99,26 @@ module d03_carbon_tower_baffle() {
     }
 }
 
-module d03_telescoping_splash_wing() {
-    // 740 x 500 mm, 6 mm clear polycarbonate side splash wing (qty 2, 7 loops)
+module d03_splash_pane_and_wing() {
+    // One 740 x 500 mm sheet of 6 mm clear polycarbonate per side (qty 2, 29 loops). A 3 mm slot at the hinge pin (3D X = -135)
+    // parts it into the fixed rear pane and the wing that swings in. Seen from outside, front edge to the right.
+    pin = -147.5;
     difference() {
-        rounded_rect(740, 500, 14);
-        // Bottom fold-deck curb mounting slots
-        for (px = [-280, -95, 95, 280]) {
-            translate([px, -228]) rounded_rect(22, 8, 3);
-        }
-        // Rear cabinet latch pin bores
-        for (py = [-80, 140]) {
-            translate([-345, py]) circle(d = 8.4);
-        }
+        translate([(pin - 1.5 - 370) / 2, 0]) square([370 + pin - 1.5, 500], center = true);
+        // Hinge leaf: M4 every 60 mm, 11.35 mm from the pin
+        for (i = [0 : 7]) translate([pin - 11.35, -220 + 60 * i]) circle(d = 4.5);
+        // M5 to the frame's bottom and top rails
+        for (px = [-342.5, -242.5], py = [-236, 242]) translate([px, py]) circle(d = 5.5);
+    }
+    difference() {
+        // The bottom edge steps up 115 mm ahead of the pin, to pass over the hoods and slats
+        polygon([
+            [pin + 1.5, -248.5], [pin + 115, -248.5], [pin + 127, -236], [370, -236], [370, 236], [356, 250], [pin + 1.5, 250]
+        ]);
+        for (i = [0 : 7]) translate([pin + 11.35, -220 + 60 * i]) circle(d = 4.5);
+        // M4 to the edge tubes along the bottom and the front
+        for (px = [-47.5, 82.5, 212.5, 342.5]) translate([px, -226]) circle(d = 4.5);
+        for (py = [-120, 40, 200]) translate([360, py]) circle(d = 4.5);
     }
 }
 
@@ -119,7 +127,7 @@ else if (plate == "d03_french_cleat_wall_bar") d03_french_cleat_wall_bar();
 else if (plate == "d03_fold_deck_side_rail") d03_fold_deck_side_rail();
 else if (plate == "d03_relief_grate_compact") d03_relief_grate_compact();
 else if (plate == "d03_carbon_tower_baffle") d03_carbon_tower_baffle();
-else if (plate == "d03_telescoping_splash_wing") d03_telescoping_splash_wing();
+else if (plate == "d03_splash_pane_and_wing") d03_splash_pane_and_wing();
 else {
     assert(false, str("Unknown D03 DXF plate: ", plate));
 }

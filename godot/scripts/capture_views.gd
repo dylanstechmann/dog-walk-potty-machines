@@ -32,7 +32,7 @@ extends SceneTree
 ## 28. godot_d02_ctp_apron.png — D02 remediated front roller apron hood (0.0 mm overlap, 5.50 mm entry gap, +2.08 mm slat-corner clearance blocking Ø12 mm probe)
 ## 29. godot_d01_ctp_grate.png — D01 stationary rear relief grate (1:1 3D-vs-DXF match, 0.0 mm plenum overlap)
 ## 30. godot_d05_ctp_fixtures.png — D05 slim 44 mm open-front pedal adapter clearing -Y birch cheek & crank arm
-## 31. godot_d03_hil_events.png — HIL-10 D03 residential event jump (Fold halfway · 4.2 s) & step-hold waveform
+## 31. godot_d03_hil_events.png — HIL-10 D03 residential event jump (Fold halfway) & step-hold waveform
 var _main: Node = null
 var _frame: int = 0
 var _renders_dir: String = ""
@@ -290,7 +290,7 @@ func _process(_dt: float) -> bool:
 		_main._reset_camera(true)
 	elif _frame == 218:
 		_save_shot("godot_d05_ctp_fixtures.png")
-		# Shot 31: Wave 18 residential HIL-10 (D03) event-jump parity ("Fold halfway · 4.2 s") + step-hold waveform
+		# Shot 31: Wave 18 residential HIL-10 (D03) event-jump parity ("Fold halfway") + step-hold waveform
 		_main.set_test_rig_mode(false, "standalone", true)
 		_main.set_hil_console_mode(true, 9, true)
 		_main._hud._hil_events[9].get_node("Fold halfway").pressed.emit()

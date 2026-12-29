@@ -279,6 +279,8 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
                 {"name": "fold_down_deck_side_rails_and_legs", "scad_part": "belt", "material": "aluminum_6061_t6", "qty": 1, "unit_mass_kg": 7.6, "moving": True, "description": "Hinged fold-down slat-deck side rails and flip-down front leveling legs"},
                 {"name": "rear_slotted_potty_grate_compact", "scad_part": "frame", "material": "stainless_304", "qty": 1, "unit_mass_kg": 2.6, "moving": False, "description": "Compact 200 mm stainless relief grate positioned cleanly ahead of cabinet face"},
                 {"name": "upper_cabinet_carbon_housing", "scad_part": "frame", "material": "aluminum_5052", "qty": 1, "unit_mass_kg": 2.4, "moving": False, "description": "Recessed vertical carbon scrubber housing inside upper wall cabinet"},
+                {"name": "splash_pane_frames", "scad_part": "frame", "material": "stainless_304", "qty": 2, "unit_mass_kg": 1.11, "moving": False, "description": "Welded 30 x 15 x 1.5 mm tube frames. Each holds a fixed splash pane, a wing's hinge and a 32 x 26 mm M8 rubber buffer (140 N/mm, 910 N) where the folding deck stops"},
+                {"name": "wing_stops_and_edge_strips", "scad_part": "belt", "material": "stainless_304", "qty": 2, "unit_mass_kg": 0.31, "moving": True, "description": "On each deck rail: a 230 mm upright and a foot with a 60 N magnet that hold the wing's front edge, and a soft strip that closes the gap under it"},
             ],
             "printable_petg_pom": [
                 {"name": "compact_rotary_odor_drum", "scad_part": "potty_gate", "material": "petg_cf", "qty": 1, "unit_mass_kg": 2.0, "moving": True, "description": "Compact 28 mm radius silicone-gasketed rotary waste trapdoor drum"},
@@ -294,7 +296,9 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             ],
             "soft_contact_and_consumables": [
                 _slats("d03", "compact_elastomer_walking_slats", "tpe_over_birch_slats", "Beveled walking slats (480 mm inner width, small/medium dogs <= 26 kg)"),
-                {"name": "telescoping_500mm_splash_wings", "scad_part": "safety_guard", "material": "polycarbonate_6mm", "qty": 2, "unit_mass_kg": 2.66, "moving": False, "description": "500 mm side splash wings, one sheet each. Both come off before the deck folds"},
+                {"name": "swing_in_500mm_splash_wings", "scad_part": "safety_guard", "material": "polycarbonate_6mm", "qty": 2, "unit_mass_kg": 2.61, "moving": True, "description": "500 mm side splash panels, one sheet each, cut into a fixed 221 mm pane and a 516 mm wing that swings in behind the folding deck"},
+                {"name": "hinge_groove_flap", "scad_part": "frame", "material": "rubber_stainless", "qty": 1, "unit_mass_kg": 0.28, "moving": True, "description": "Level cover over the 40 mm groove where the deck hinges: 2 mm rubber with a 1 mm stainless strip under it, screwed to the fixed cowl. It bends up as the deck folds"},
+                {"name": "wing_hinges_and_edge_tubes", "scad_part": "safety_guard", "material": "stainless_304", "qty": 2, "unit_mass_kg": 0.65, "moving": True, "description": "For each wing: a 450 mm stainless piano hinge (40 mm wide open, 1.5 mm leaves, 4 mm pin), an aluminum backing strip, and 20 x 10 x 1.5 mm aluminum tubes along its bottom and front edges"},
                 {"name": "wall_tower_carbon_cartridge", "scad_part": "odor_fan", "material": "pelletized_carbon_hepa", "qty": 1, "unit_mass_kg": 1.4, "moving": False, "description": "1.4 kg vertical activated-carbon + pre-filter tower cartridge"},
                 {"name": "sealed_urine_cartridge_and_liners", "scad_part": "waste_drawer", "material": "hdpe_ldpe", "qty": 1, "unit_mass_kg": 0.9, "moving": False, "description": "Quick-swap sealed urine cartridge and gasketed waste drawer liners"},
             ],
@@ -304,6 +308,9 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             {"item": "13 mm (M8) lift-spring ball studs + retaining clips", "qty_est": 4, "cad_modeled": False},
             {"item": "Fixed hinge brackets with flanged bronze bushings for the 12 mm hardened deck shaft", "qty_est": 2, "cad_modeled": False},
             {"ids": ["STRUT1"], "item": "Positive mechanical floor-latch detents", "qty_est": 2, "cad_modeled": False},
+            {"item": "M4 stainless screws + rivet nuts (32 for the splash-wing hinges, 14 for the edge tubes)", "qty_est": 46, "cad_modeled": False},
+            {"item": "M8x60 cross-bolts + washers + nyloc nuts (splash-pane frame posts)", "qty_est": 4, "cad_modeled": False},
+            {"item": "60 N pot magnets with steel keepers (splash-wing catches)", "qty_est": 2, "cad_modeled": False},
         ],
         "electrical_parts": _electrical_parts(
             power_unit="wall_cabinet_psu_sto_and_blower",
@@ -324,9 +331,9 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             "1. Anchor top and bottom French-cleat rails into verified wall studs and hang the 280 mm wall cabinet.",
             "2. Install the upper carbon filter housing, 40 CFM blower, 24 V STO controller, and 1.4 kg vertical carbon cartridge.",
             "3. Pin the hinged fold-down slat-deck frame, twin pull-type lift springs, mechanical floor latch, and compact slat-mill rollers.",
-            "4. Seat the forward relief grate, rotary trapdoor drum, mist-rinse bar, slide-out potty drawer, and 500 mm splash wings.",
+            "4. Seat the forward relief grate, rotary trapdoor drum, mist-rinse bar and slide-out potty drawer, then fit the splash-pane frames and hang the swing-in 500 mm splash wings.",
         ],
-        "serviceability_notes": "Folds to 757 mm from the wall, once both splash wings are off; stow-interlock NC switch cuts wash/gate power whenever deck is lifted. Strictly sized for small/medium dogs <= 26 kg.",
+        "serviceability_notes": "Folds to 757 mm from the wall, once both splash wings are swung in; stow-interlock NC switch cuts wash/gate power whenever deck is lifted. Strictly sized for small/medium dogs <= 26 kg.",
     },
     "d04": {
         "parts": {

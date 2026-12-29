@@ -1212,7 +1212,7 @@ def _run_hil_10_d03_stow1_and_damped_fold(thresholds: dict[str, Any]) -> dict[st
         "fmea_ref": "FMEA-D03-05",
         "ctp_ref": "CTP-03",
         "title": "D03 Mid-Rinse Deck Unlatch (STOW1 Hardware-STO + STRUT1 Springs Fold the Deck Through 88 deg)",
-        "fault_injected": "Hinged walking deck unlatched & lifted through full 88 deg stow stroke mid-rinse at t=20 ms",
+        "fault_injected": "Both splash wings swung in, then the hinged deck unlatched & lifted through its full 88 deg stow stroke mid-rinse at t=20 ms",
         "expected_safe_behavior": "Positive-opening STOW1 drops KSAFE1 <= 25 ms (0 W mist), and the pull-type springs fold the deck at <= 45 deg/s",
         "measured_sim_metrics": {
             "sto_drop_time_ms": float(drop_ms),
@@ -2688,7 +2688,7 @@ def render_d03_hil_timing_svg(report: dict[str, Any]) -> str:
         "D03 Wall-Mount Fold-Away 1 ms discrete-time Python stdlib model (src/dog_machines/safety_hil.py) | FMEA-D03-01, 04, 05 & 07.",
         [
             TimingPanel("HIL-09", "HIL-09: OCC1 5 kg Entry (t=20 ms)", f"OCC1 -> {float(m['HIL-09']['sto_drop_time_ms']):.0f} ms KSAFE1 drop (<= 25 ms)", volts, "t_ms", 80.0, "dom_act_v", 0.0, 26.0, "#38bdf8"),
-            TimingPanel("HIL-10", "HIL-10: STOW1 + STRUT1 Full 88 deg Lift", f"STOW1 {float(m['HIL-10']['sto_drop_time_ms']):.0f} ms | Peak {float(m['HIL-10']['peak_fold_rate_deg_s']):.1f} deg/s", "Fold Rate (deg/s)", "t_s", 9.0, "fold_rate_deg_s", 0.0, 50.0, "#22c55e", limit=(45.0, "45 deg/s Limit")),
+            TimingPanel("HIL-10", "HIL-10: STOW1 + STRUT1 Full 88 deg Lift", f"STOW1 {float(m['HIL-10']['sto_drop_time_ms']):.0f} ms | Peak {float(m['HIL-10']['peak_fold_rate_deg_s']):.1f} deg/s", "Fold Rate (deg/s)", "t_s", 10.0, "fold_rate_deg_s", 0.0, 50.0, "#22c55e", limit=(45.0, "45 deg/s Limit")),
             TimingPanel("HIL-11", "HIL-11: Mist Heater TFUSE1 Cutoff", f"TFUSE1 trips @ {float(m['HIL-11']['thermal_cutoff_trip_c']):.2f} C (<= 40 C)", "Heater Temp (20-45 C)", "t_s", 8.0, "temp_c", 20.0, 45.0, "#ef4444", limit=(40.0, "40.0 C TFUSE1 Limit")),
             TimingPanel("HIL-27", "HIL-27: E-Stop Released, Then Reset With the Mist Command Stuck On", "KEST1 holds 0 V until the reset; KCMD1 holds it until the command goes off", volts, "t_ms", 2800.0, "dom_act_v", 0.0, 26.0, "#38bdf8", mark_events=True),
         ],

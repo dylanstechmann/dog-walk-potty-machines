@@ -18,14 +18,14 @@
   "cut_fastener_csv_path": "fabrication/d03/d03_cut_and_fastener_schedule.csv",
   "markdown_doc_path": "docs/D03_BENCH_PROTOTYPE.md",
   "reconciled_summary": {
-    "estimated_mass_kg": 54.7,
+    "estimated_mass_kg": 59.0,
     "overhead_moving_mass_kg": 0.0,
     "deployed_footprint_mm": [
       1280.0,
       660.0,
       1280.0
     ],
-    "cad_part_count": 53,
+    "cad_part_count": 60,
     "dxf_plate_count": 6,
     "fmea_scenario_count": 7,
     "ctp_protocol_count": 6
@@ -251,17 +251,17 @@
     },
     {
       "stack_id": "TS-D03-06",
-      "title": "Wall Cabinet Face to Splash Wing Gap",
-      "nominal_mm": 10.0,
-      "wc_half_band_mm": 2.8,
-      "rss_half_band_mm": 2.0591,
+      "title": "Folded Deck to Swung-In Splash Wing Gap",
+      "nominal_mm": 13.0,
+      "wc_half_band_mm": 5.6,
+      "rss_half_band_mm": 2.9086,
       "wc_range_mm": [
-        7.2,
-        12.8
+        7.4,
+        18.6
       ],
       "rss_range_mm": [
-        7.9409,
-        12.0591
+        10.0914,
+        15.9086
       ],
       "allowed_range_mm": [
         4.0,
@@ -270,28 +270,73 @@
       "status": "pass",
       "contributors": [
         {
-          "name": "splash_wing_rear_edge",
+          "name": "folded_deck_rear_edge",
           "sign": 1,
-          "nominal_mm": 290.0,
-          "tol_mm": 0.0,
-          "source": "Wall to the rear edge of d03_telescoping_splash_wing.dxf"
-        },
-        {
-          "name": "cabinet_side_depth",
-          "sign": -1,
-          "nominal_mm": 280.0,
+          "nominal_mm": 537.5,
           "tol_mm": 1.0,
-          "source": "d03_wall_cabinet_side_panel.dxf carcass"
+          "source": "Wall to the folded deck's rear hood, 3D model"
         },
         {
-          "name": "wall_flatness",
+          "name": "stowed_wing_front_face",
+          "sign": -1,
+          "nominal_mm": 524.5,
+          "tol_mm": 1.5,
+          "source": "Wall to the front of the swung-in wing's bottom tube, 3D model"
+        },
+        {
+          "name": "wing_bow",
           "sign": -1,
           "nominal_mm": 0.0,
-          "tol_mm": 1.8,
-          "source": "Uneven wall behind the cleats"
+          "tol_mm": 2.0,
+          "source": "Bow of the 6 mm sheet over 516 mm"
+        },
+        {
+          "name": "buffer_travel",
+          "sign": -1,
+          "nominal_mm": 0.0,
+          "tol_mm": 1.1,
+          "source": "Deck pressed past 88 deg with the rubber buffers fully squeezed"
         }
       ],
-      "mitigation": "The cabinet is 280 mm deep, so its face stops 10 mm short of the splash wings (7.2 mm at worst). The folded machine is deeper than the cabinet: 642 mm at the deck rails and 757 mm over the deck's feet, against 1280 mm with the deck down.",
+      "mitigation": "Both wings swing in between the cabinet and the folded deck, and the deck clears them by 13 mm (7.4 mm at worst). The cabinet is 280 mm deep. The folded machine is deeper: 642 mm at the deck rails and 757 mm over the deck's feet, against 1280 mm with the deck down.",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "stack_id": "TS-D03-07",
+      "title": "Splash Wing Bottom Edge to Fixed Rail Gap (vs 4.0 mm Max Claw Limit)",
+      "nominal_mm": 3.5,
+      "wc_half_band_mm": 0.5,
+      "rss_half_band_mm": 0.3606,
+      "wc_range_mm": [
+        3.0,
+        4.0
+      ],
+      "rss_range_mm": [
+        3.1394,
+        3.8606
+      ],
+      "allowed_range_mm": [
+        1.5,
+        4.0
+      ],
+      "status": "pass",
+      "contributors": [
+        {
+          "name": "wing_bottom_edge",
+          "sign": 1,
+          "nominal_mm": 191.5,
+          "tol_mm": 0.3,
+          "source": "d03_splash_pane_and_wing.dxf on its piano hinge"
+        },
+        {
+          "name": "fixed_rail_top",
+          "sign": -1,
+          "nominal_mm": 188.0,
+          "tol_mm": 0.2,
+          "source": "Top of the fixed potty-dock rail"
+        }
+      ],
+      "mitigation": "Low enough to stop a claw, and still 1.5 mm above the grate and the hinge flap that the wing swings over. Further forward, a soft strip on the deck rail closes the gap instead.",
       "hardware_status": "unmeasured"
     }
   ],
@@ -346,10 +391,10 @@
     "tip_stability": {
       "stance_width_mm": 580.0,
       "push_height_mm": 710.0,
-      "restoring_moment_nm": 229.51,
-      "freestanding_tip_threshold_n": 323.25,
+      "restoring_moment_nm": 241.73,
+      "freestanding_tip_threshold_n": 340.47,
       "design_lateral_lean_n": 76.49,
-      "lateral_tip_sf": 4.23,
+      "lateral_tip_sf": 4.45,
       "ctp06_static_proof_mass_kg": 39.0,
       "anchoring_method": "wall_stud_french_cleat_rails_with_pull_type_lift_springs",
       "hardware_status": "unmeasured"
@@ -365,30 +410,30 @@
     "thermal_cutoff_c": 40.0,
     "wall_stud_spacing_mm": 406.4,
     "wall_cleat_vertical_span_mm": 660.0,
-    "wall_total_proof_shear_n": 918.9,
-    "upper_cleat_pullout_load_n": 960.0,
-    "wall_stud_pullout_sf": 7.7,
-    "hinged_deck_gravity_torque_nm": 70.74,
+    "wall_total_proof_shear_n": 961.1,
+    "upper_cleat_pullout_load_n": 984.2,
+    "wall_stud_pullout_sf": 7.5,
+    "hinged_deck_gravity_torque_nm": 73.05,
     "twin_gas_strut_assist_torque_nm": 84.84,
-    "damped_fold_angular_rate_deg_s": 34.8,
-    "free_fold_time_s": 8.6,
-    "one_spring_holds_deck_from_deg": 52,
-    "max_push_to_lower_deck_n": 66.0,
+    "damped_fold_angular_rate_deg_s": 34.6,
+    "free_fold_time_s": 9.3,
+    "one_spring_holds_deck_from_deg": 54,
+    "max_push_to_lower_deck_n": 65.0,
     "max_allowed_fold_rate_deg_s": 45.0,
     "upper_cabinet_depth_mm": 280.0,
     "folded_deck_face_projection_mm": 642.0,
     "folded_rigid_legs_projection_mm": 757.0,
-    "cantilever_envelope_note": "Wall-cleat overturning check conservatively assumes zero floor-leg reaction (proof load 0.93 m and deck 0.96 m from the wall) and sizes critical 4 upper bolts for 1064.3 N combined pullout+shear (7.0x SF; 7.7x pure pullout).",
+    "cantilever_envelope_note": "Wall-cleat overturning check conservatively assumes zero floor-leg reaction (proof load 0.93 m and deck 0.96 m from the wall) and sizes critical 4 upper bolts for 1095.2 N combined pullout+shear (6.8x SF; 7.5x pure pullout).",
     "psu_screening": [
       {
         "option_id": "drywall_toggle_anchors_only",
         "verdict": "REJECTED",
-        "rationale": "Hollow-wall drywall anchors cannot safely carry 960 N upper-cleat overturning tension during 39 kg proof loading; wood-stud French-cleat lag mounting is mandatory."
+        "rationale": "Hollow-wall drywall anchors cannot safely carry 984 N upper-cleat overturning tension during 39 kg proof loading; wood-stud French-cleat lag mounting is mandatory."
       },
       {
         "option_id": "dual_16in_stud_french_cleats_plus_192w_selv",
         "verdict": "RECOMMENDED",
-        "rationale": "8x M8x75 lag bolts across two 406.4 mm (16 in) wood studs (critical 4 upper bolts: 7.7x pullout SF, 7.0x combined SF under zero-floor-leg cantilever check) + twin 300 N pull-type gas springs (34.8 deg/s full-stroke peak <= 45 deg/s) + 24 V 8 A IEC Class II SELV PSU with OCC1/STOW1 Hardware-STO and a KEST1 E-stop relay with manual reset."
+        "rationale": "8x M8x75 lag bolts across two 406.4 mm (16 in) wood studs (critical 4 upper bolts: 7.5x pullout SF, 6.8x combined SF under zero-floor-leg cantilever check) + twin 300 N pull-type gas springs (34.6 deg/s full-stroke peak <= 45 deg/s) + 24 V 8 A IEC Class II SELV PSU with OCC1/STOW1 Hardware-STO and a KEST1 E-stop relay with manual reset."
       }
     ],
     "hardware_status": "unmeasured"
@@ -430,10 +475,10 @@
       "location": "Twin 6 mm 6061-T6 French cleats to 16 in (406.4 mm) wall studs (8x total; critical 4 upper bolts evaluated)",
       "fastener_callout": "M8x75 structural wood-stud lag bolts + fender washers",
       "qty": 8,
-      "governing_load_n": 2128.6,
-      "per_bolt_load_n": 266.1,
+      "governing_load_n": 2190.5,
+      "per_bolt_load_n": 273.8,
       "per_bolt_limiting_capacity_n": 1850.0,
-      "analytical_proof_sf": 7.0,
+      "analytical_proof_sf": 6.8,
       "recommended_torque_nm": 14.0,
       "hardware_status": "unmeasured"
     },
@@ -475,20 +520,32 @@
     },
     {
       "joint_id": "FJ-D03-05",
-      "location": "500 mm polycarbonate side splash wings to deck curb",
-      "fastener_callout": "M6x20 ISO 7380 A4-70 + EPDM bonded sealing washers",
-      "qty": 12,
-      "governing_load_n": 280.0,
-      "per_bolt_load_n": 23.3,
-      "per_bolt_limiting_capacity_n": 1400.0,
-      "analytical_proof_sf": 60.0,
-      "recommended_torque_nm": 2.8,
+      "location": "Splash-wing piano hinges, 8 screws per leaf, through the 6 mm panels (sized for the worst screw: 123 N in a 280 N shove on one wing)",
+      "fastener_callout": "M4x16 ISO 7380 A4-70 into rivet nuts in the posts and a 3 mm backing strip on the wings",
+      "qty": 32,
+      "governing_load_n": 3932.4,
+      "per_bolt_load_n": 122.9,
+      "per_bolt_limiting_capacity_n": 840.0,
+      "analytical_proof_sf": 6.8,
+      "recommended_torque_nm": 1.5,
+      "hardware_status": "unmeasured"
+    },
+    {
+      "joint_id": "FJ-D03-06",
+      "location": "Splash-pane frame posts, 70 mm down in slots in the fixed rails, two cross-bolts each (sized for the lower bolt: the same shove on one post, with no help from the top rail)",
+      "fastener_callout": "M8x60 ISO 4014 A4-70 + washers + nyloc nuts",
+      "qty": 4,
+      "governing_load_n": 5802.0,
+      "per_bolt_load_n": 1450.5,
+      "per_bolt_limiting_capacity_n": 8000.0,
+      "analytical_proof_sf": 5.5,
+      "recommended_torque_nm": 12.0,
       "hardware_status": "unmeasured"
     }
   ],
   "cad_to_prototype_redlines": [
     "Wall-stud verification required: D03 French cleats MUST anchor into solid 16 in (406.4 mm) structural wood studs or masonry anchors\u2014never hollow drywall.",
-    "Hinged deck pivot aligned 1:1 at X = -58, Z = 152 mm (28 mm from -86 mm rail rear edge matching d03_fold_deck_side_rail.dxf); wash_bar (recessed to X = -150 mm) and every other fixed part clear the 0..88 deg fold sweep once both splash wings are off; upper wall cabinet is 280 mm deep while stationary rear potty dock + folded deck projects 642 mm (757 mm over rigid front legs vs 1280 mm deployed).",
+    "Hinged deck pivot aligned 1:1 at X = -58, Z = 152 mm (28 mm from -86 mm rail rear edge matching d03_fold_deck_side_rail.dxf); wash_bar (recessed to X = -150 mm) and every other fixed part clear the 0..88 deg fold sweep once both splash wings are swung in; upper wall cabinet is 280 mm deep while stationary rear potty dock + folded deck projects 642 mm (757 mm over rigid front legs vs 1280 mm deployed).",
     "Explicit small/medium canine cap (<= 26 kg, <= 1000 mm deck): large_38kg remains strictly out of envelope."
   ],
   "rev_b_redline_closures": [
