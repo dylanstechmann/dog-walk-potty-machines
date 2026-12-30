@@ -28,8 +28,8 @@
 <path data-net="NET-D02-CMD" d="M 260.5 738.0 L 260.5 692.0 L 2117.0 692.0 L 2117.0 578.5 L 809.6 578.5 L 809.6 546.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-cmd)"/>
 <path data-net="NET-D02-CMD2" d="M 236.5 738.0 L 236.5 695.0 L 2107.0 695.0 L 2107.0 582.2 L 1277.4 582.2 L 1277.4 546.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-cmd)"/>
 <path data-net="NET-D02-CMD3" d="M 212.5 738.0 L 212.5 698.0 L 2097.0 698.0 L 2097.0 586.0 L 1781.1 586.0 L 1781.1 546.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-cmd)"/>
-<path data-net="NET-D02-SENSE" d="M 312.5 766.0 L 345.5 766.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-cmd)"/>
-<path data-net="NET-D02-SENSE2" d="M 140.5 794.0 L 140.5 804.0 L 750.5 804.0 L 750.5 794.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-cmd)"/>
+<path data-net="NET-D02-SENSE" d="M 128.5 794.0 L 128.5 804.0 L 469.5 804.0 L 469.5 794.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-cmd)"/>
+<path data-net="NET-D02-SENSE2" d="M 152.5 794.0 L 152.5 810.0 L 750.5 810.0 L 750.5 794.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-cmd)"/>
 <path data-net="NET-D02-INH1" d="M 481.5 738.0 L 481.5 701.0 L 2087.0 701.0 L 2087.0 453.8 L 857.6 453.8 L 857.6 422.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4" marker-end="url(#arrow-cmd)"/>
 <path data-net="NET-D02-INH1B" d="M 762.5 738.0 L 762.5 704.0 L 2077.0 704.0 L 2077.0 456.5 L 833.6 456.5 L 833.6 422.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4" marker-end="url(#arrow-cmd)"/>
 <path data-net="NET-D02-RST" d="M 1563.2 270.0 L 1155.5 270.0" fill="none" stroke="#c084fc" stroke-width="2.0" marker-end="url(#arrow-rst)"/>
@@ -43,11 +43,11 @@
 <path data-net="NET-D02-BRAKE1" d="M 809.6 422.0 L 809.6 437.5 L 2047.0 437.5 L 2047.0 563.5 L 1559.2 563.5 L 1559.2 614.0" fill="none" stroke="#38bdf8" stroke-width="2.0" marker-end="url(#arrow-act)"/>
 <path data-net="NET-D02-BRAKE2" d="M 1769.1 422.0 L 1769.1 440.2 L 2037.0 440.2 L 2037.0 567.2 L 1535.2 567.2 L 1535.2 614.0" fill="none" stroke="#38bdf8" stroke-width="2.0" marker-end="url(#arrow-act)"/>
 <path data-net="NET-D02-BRAKE3" d="M 785.6 546.0 L 785.6 571.0 L 1511.2 571.0 L 1511.2 614.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-cmd)"/>
-<path data-net="NET-D02-TEMP" d="M 1031.5 794.0 L 1031.5 811.5 L 164.5 811.5 L 164.5 794.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="1 3" marker-end="url(#arrow-cmd)"/>
+<path data-net="NET-D02-TEMP" d="M 1031.5 794.0 L 1031.5 816.0 L 176.5 816.0 L 176.5 794.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="1 3" marker-end="url(#arrow-cmd)"/>
 <path data-net="NET-D02-TACH" d="M 539.8 670.0 L 539.8 680.0 L 116.5 680.0 L 116.5 738.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="1 3" marker-end="url(#arrow-cmd)"/>
-<path data-net="NET-D02-CLOG" d="M 1312.5 794.0 L 1312.5 819.0 L 188.5 819.0 L 188.5 794.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="1 3" marker-end="url(#arrow-cmd)"/>
-<path data-net="NET-D02-DIAL" d="M 1593.5 794.0 L 1593.5 826.5 L 212.5 826.5 L 212.5 794.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="1 3" marker-end="url(#arrow-cmd)"/>
-<path data-net="NET-D02-FAULT" d="M 236.5 794.0 L 236.5 834.0 L 1874.5 834.0 L 1874.5 794.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="1 3" marker-end="url(#arrow-cmd)"/>
+<path data-net="NET-D02-CLOG" d="M 1312.5 794.0 L 1312.5 822.0 L 200.5 822.0 L 200.5 794.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="1 3" marker-end="url(#arrow-cmd)"/>
+<path data-net="NET-D02-DIAL" d="M 1593.5 794.0 L 1593.5 828.0 L 224.5 828.0 L 224.5 794.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="1 3" marker-end="url(#arrow-cmd)"/>
+<path data-net="NET-D02-FAULT" d="M 248.5 794.0 L 248.5 834.0 L 1874.5 834.0 L 1874.5 794.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="1 3" marker-end="url(#arrow-cmd)"/>
 <path data-net="NET-D02-KEST" d="M 1055.5 298.0 L 1055.5 331.0 L 2027.0 331.0 L 2027.0 683.0 L 188.5 683.0 L 188.5 738.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="1 3" marker-end="url(#arrow-cmd)"/>
 <path data-net="NET-D02-KSAFE" d="M 785.6 422.0 L 785.6 442.9 L 2017.0 442.9 L 2017.0 686.0 L 164.5 686.0 L 164.5 738.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="1 3" marker-end="url(#arrow-cmd)"/>
 <path data-net="NET-D02-KWALK" d="M 1745.1 422.0 L 1745.1 445.6 L 2007.0 445.6 L 2007.0 689.0 L 140.5 689.0 L 140.5 738.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="1 3" marker-end="url(#arrow-cmd)"/>
@@ -148,8 +148,6 @@
 <text x="539.8" y="383.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5">Dual-NC Occupied Cut</text>
 <rect data-role="net-pill" data-net="NET-D02-INT2" x="637.7" y="248.0" width="132.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#ef4444" stroke-width="0.8"/>
 <text x="703.7" y="259.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5">Series Hardware Trip</text>
-<rect data-role="net-pill" data-net="NET-D02-SENSE" x="278.0" y="744.0" width="102.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
-<text x="329.0" y="755.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Command Sense 1</text>
 <rect data-role="net-pill" data-net="NET-D02-RST" x="1317.3" y="248.0" width="84.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#c084fc" stroke-width="0.8"/>
 <text x="1359.3" y="259.0" text-anchor="middle" fill="#c084fc" font-family="ui-monospace,monospace" font-size="9.5">Manual Reset</text>
 <rect data-role="net-pill" data-net="NET-D02-WKEY1" x="977.5" y="372.0" width="108.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#ef4444" stroke-width="0.8"/>
@@ -166,30 +164,32 @@
 <text x="1875.1" y="449.1" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Belt Powered (NO/NC)</text>
 <rect data-role="net-pill" data-net="NET-D02-BRAKE2" x="1711.2" y="559.8" width="150.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#38bdf8" stroke-width="0.8"/>
 <text x="1786.2" y="570.8" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="9.5">Walk-Mode Brake Release</text>
+<rect data-role="net-pill" data-net="NET-D02-SENSE" x="128.5" y="796.5" width="102.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="179.5" y="807.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Command Sense 1</text>
 <rect data-role="net-pill" data-net="NET-D02-THERM" x="293.9" y="424.5" width="120.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#ef4444" stroke-width="0.8"/>
 <text x="353.9" y="435.5" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5">Switched Wash Rail</text>
 <rect data-role="net-pill" data-net="NET-D02-TACH" x="292.5" y="672.5" width="68.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
 <text x="326.5" y="683.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Fan Speed</text>
 <rect data-role="net-pill" data-net="NET-D02-ACT2" x="969.6" y="443.6" width="102.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#38bdf8" stroke-width="0.8"/>
 <text x="1020.6" y="454.6" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="9.5">STO-Gated Power</text>
-<rect data-role="net-pill" data-net="NET-D02-SENSE2" x="148.5" y="796.5" width="102.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
-<text x="199.5" y="807.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Command Sense 2</text>
+<rect data-role="net-pill" data-net="NET-D02-SENSE2" x="252.5" y="802.5" width="102.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="303.5" y="813.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Command Sense 2</text>
 <rect data-role="net-pill" data-net="NET-D02-PASS" x="889.6" y="552.2" width="108.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#22c55e" stroke-width="0.8"/>
 <text x="943.6" y="563.2" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="9.5">Zero-Power Brake</text>
 <rect data-role="net-pill" data-net="NET-D02-BRAKE3" x="1241.6" y="563.5" width="174.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
 <text x="1328.6" y="574.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Released Only While Running</text>
 <rect data-role="net-pill" data-net="NET-D02-EFEED2" x="1343.5" y="315.5" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#ef4444" stroke-width="0.8"/>
 <text x="1400.5" y="326.5" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5">Feed After E-Stop</text>
-<rect data-role="net-pill" data-net="NET-D02-TEMP" x="536.5" y="804.0" width="120.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
-<text x="596.5" y="815.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Heater Temperature</text>
+<rect data-role="net-pill" data-net="NET-D02-TEMP" x="544.5" y="808.5" width="120.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="604.5" y="819.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Heater Temperature</text>
 <rect data-role="net-pill" data-net="NET-D02-WALK" x="901.6" y="427.2" width="102.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#38bdf8" stroke-width="0.8"/>
 <text x="952.6" y="438.2" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="9.5">Walk-Mode Power</text>
 <rect data-role="net-pill" data-net="NET-D02-KEST" x="1799.5" y="323.5" width="132.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
 <text x="1865.5" y="334.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">E-Stop Reset (NO/NC)</text>
 <rect data-role="net-pill" data-net="NET-D02-FAN" x="1791.5" y="195.5" width="126.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#f59e0b" stroke-width="0.8"/>
 <text x="1854.5" y="206.5" text-anchor="middle" fill="#f59e0b" font-family="ui-monospace,monospace" font-size="9.5">Dedicated Odor Rail</text>
-<rect data-role="net-pill" data-net="NET-D02-CLOG" x="700.5" y="811.5" width="96.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
-<text x="748.5" y="822.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Filter Clogged</text>
+<rect data-role="net-pill" data-net="NET-D02-CLOG" x="708.5" y="814.5" width="96.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="756.5" y="825.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Filter Clogged</text>
 <rect data-role="net-pill" data-net="NET-D02-KSAFE" x="1577.6" y="435.4" width="138.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
 <text x="1646.6" y="446.4" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Loads Powered (NO/NC)</text>
 <rect data-role="net-pill" data-net="NET-D02-BRAKE1" x="1945.6" y="430.0" width="90.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#38bdf8" stroke-width="0.8"/>
@@ -198,22 +198,22 @@
 <text x="1746.5" y="707.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">KCMD2 Blocks Start</text>
 <rect data-role="net-pill" data-net="NET-D02-INH2B" x="1010.5" y="702.5" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
 <text x="1067.5" y="713.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">KCMD2 Blocks Walk</text>
-<rect data-role="net-pill" data-net="NET-D02-DIAL" x="868.5" y="819.0" width="72.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
-<text x="904.5" y="830.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Walk Speed</text>
+<rect data-role="net-pill" data-net="NET-D02-DIAL" x="872.5" y="820.5" width="72.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="908.5" y="831.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Walk Speed</text>
 <rect data-role="net-pill" data-net="NET-D02-ACT3" x="1001.9" y="567.2" width="102.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#38bdf8" stroke-width="0.8"/>
 <text x="1052.9" y="578.2" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="9.5">STO-Gated Power</text>
 <rect data-role="net-pill" data-net="NET-D02-INH1" x="1561.5" y="693.5" width="120.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
 <text x="1621.5" y="704.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">KCMD1 Blocks Start</text>
 <rect data-role="net-pill" data-net="NET-D02-INH2" x="801.5" y="699.5" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
 <text x="858.5" y="710.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">KCMD1 Blocks Walk</text>
-<rect data-role="net-pill" data-net="NET-D02-FAULT" x="1008.5" y="826.5" width="96.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
-<text x="1056.5" y="837.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Fault Light On</text>
-<rect data-role="net-pill" data-net="NET-D02-CMD" x="1872.5" y="684.5" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
-<text x="1929.5" y="695.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Non-Safety Enable</text>
-<rect data-role="net-pill" data-net="NET-D02-CMD2" x="1128.5" y="687.5" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
-<text x="1185.5" y="698.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Non-Safety Enable</text>
-<rect data-role="net-pill" data-net="NET-D02-CMD3" x="684.5" y="690.5" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
-<text x="741.5" y="701.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Non-Safety Enable</text>
+<rect data-role="net-pill" data-net="NET-D02-FAULT" x="1420.5" y="826.5" width="96.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="1468.5" y="837.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Fault Light On</text>
+<rect data-role="net-pill" data-net="NET-D02-CMD" x="1904.5" y="684.5" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="1961.5" y="695.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Non-Safety Enable</text>
+<rect data-role="net-pill" data-net="NET-D02-CMD2" x="1272.5" y="687.5" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="1329.5" y="698.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Non-Safety Enable</text>
+<rect data-role="net-pill" data-net="NET-D02-CMD3" x="1128.5" y="690.5" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="1185.5" y="701.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Non-Safety Enable</text>
 <rect x="16" y="842.0" width="2117" height="106" rx="8" fill="#131c2a" stroke="#334155" stroke-width="1.2"/>
 <text x="30" y="864.0" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">Single-Fault FMEA Coverage (14 Scenarios) &amp; Legend</text>
 <rect x="30" y="876.0" width="12" height="12" rx="2" fill="#f59e0b"/>

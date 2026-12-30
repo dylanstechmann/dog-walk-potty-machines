@@ -30,8 +30,8 @@
 <path data-role="wire-route" data-from="TB4" data-to="TFUSE1" d="M 1096 586 L 1096 622" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arr-red)"/>
 <path data-role="wire-route" data-from="TFUSE1" data-to="MIST_V" d="M 1212 666 L 1264 666" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arr-red)"/>
 <path data-role="mechanical-link" data-from="STRUT1" data-to="CLEAT1" d="M 1380 338 L 1380 374" fill="none" stroke="#22c55e" stroke-width="2.2" marker-end="url(#arr-green)"/>
-<path data-role="wire-route" data-from="MCU1" data-to="KCMD1" d="M 544 686 L 684 686 L 684 574 L 696 574" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr-slate)"/>
-<path data-role="wire-route" data-from="MCU1" data-to="KCMD2" d="M 544 696 L 696 696" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr-slate)"/>
+<path data-role="wire-route" data-from="MCU1" data-to="KCMD1" d="M 544 690 L 684 690 L 684 574 L 696 574" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr-slate)"/>
+<path data-role="wire-route" data-from="MCU1" data-to="KCMD2" d="M 544 700 L 696 700" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr-slate)"/>
 <path data-role="wire-route" data-from="MCU1" data-to="GATE_M" d="M 428 710 L 428 726 L 1518 726 L 1518 170 L 1496 170" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr-slate)"/>
 <path data-role="wire-route" data-from="MCU1" data-to="MIST_V" d="M 428 710 L 428 726 L 1518 726 L 1518 666 L 1496 666" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr-slate)"/>
 <path data-role="wire-route" data-from="KEST1" data-to="MCU1" d="M 696 204 L 672 204 L 672 672 L 544 672" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr-slate)"/>
@@ -149,7 +149,7 @@
 <text x="1380.0" y="664.0" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">Compact Mist-Rinse &amp; Heater</text>
 <text x="1380.0" y="682.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">W-D03-18/19 | 16 AWG PTFE</text>
 <text x="1380.0" y="698.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">EN W-D03-45 | 115 W, Downstream TB4:4</text>
-<rect data-role="node-box" data-id="TB3" x="568" y="126" width="92" height="534" rx="6" fill="#2c161b" stroke="#ef4444" stroke-width="2.0"/>
+<rect data-role="node-box" data-id="TB3" x="568" y="126" width="92" height="524" rx="6" fill="#2c161b" stroke="#ef4444" stroke-width="2.0"/>
 <text x="614.0" y="142.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="11" font-weight="700">TB3</text>
 <text x="574.0" y="159.0" text-anchor="start" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">10-13</text>
 <text x="574.0" y="283.0" text-anchor="start" fill="#c084fc" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">14-15</text>

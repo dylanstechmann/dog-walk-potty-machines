@@ -19,7 +19,7 @@ from dog_machines.safety_relay import RELAY_DROP_MS
 from dog_machines.safety_wiring import RESTART_DWELL_MS
 from dog_machines.schemas import validate_status_boundary
 from dog_machines.wash_controller import CLEAR_MS, NOTHING, RULES, SKEW_MS, VISIT_MS, Rules, Seen, State, read_dial, step
-from dog_machines.wash_sweep import CLEAR, PAIRED_WIRES, VISIT, WIRES, explore, main, rehearse
+from dog_machines.wash_sweep import CLEAR, HOLD, PAIRED_WIRES, VISIT, WIRES, explore, main, rehearse
 
 REPO_ROOT = repo_root_from_module()
 RESET = [(0.5, 0.7)]  # Every run below starts with a power-up and one press of RST1
@@ -85,8 +85,8 @@ def on_deck(now: State, seen: Seen) -> bool:
 
 class TestWashRules(unittest.TestCase):
     def test_every_order_of_events_runs_what_it_should(self) -> None:
-        # The counts are here so that a check that starts skipping events shows up.
-        for machine_id, states in (("d01", 861), ("d02", 4988), ("d03", 1604), ("d04", 861)):
+        # The counts are here so that a check that starts skipping events shows up (with skew_ms=2).
+        for machine_id, states in (("d01", 1761), ("d02", 9876), ("d03", 3050), ("d04", 1761)):
             with self.subTest(machine=machine_id):
                 result = explore(machine_id)
                 self.assertIsNone(result["problem"], result)
@@ -128,7 +128,11 @@ class TestWashRules(unittest.TestCase):
             ("a reset counts as a visit", "d03", with_rules(visit_ms=2), wrong_loads),
             ("the wait is too short", "d01", with_rules(clear_ms=1), wrong_loads),
             ("the wait is too long", "d01", with_rules(clear_ms=CLEAR + 1), wrong_loads),
-            ("paired status wire mismatch never latches", "d01", with_rules(skew_ms=10**9), "a broken kest1_nc wire starts a load"),
+            ("skew window outlasts KSAFE1 hold", "d01", with_rules(skew_ms=HOLD + 1), "a broken ksafe1_nc wire starts a load"),
+            ("KEST1/STOW1 disagreement preserves pending visit during stagger", "d03",
+             after(lambda was, now, seen: was._replace(bad_ms=now.bad_ms, dial_zeroed=False)
+                   if not now.wire_fault and now.bad_ms > was.bad_ms else now),
+             "a broken deck_up wire starts a load"),
             ("complementary NC wires go unread", "d01",
              lambda r, was, seen: step(r, was, seen._replace(kest1_nc=not seen.kest1, ksafe1_nc=not seen.ksafe1)),
              "a shorted kest1 wire starts a load"),
@@ -219,30 +223,54 @@ class TestWashRules(unittest.TestCase):
              rehearse("d01", 55, estop=[(20, 21)], rst1=[*RESET, (22, 22.3)], dog=[(3, 15)], break_wire=("kest1_nc", 10.0))),
             ("D03 fold with STOW1 NO broken open",
              rehearse("d03", 45, rst1=RESET, deck_up=[(5, 20)], break_wire=("deck_up", 1.0))),
+            ("D03 brief (<50 ms) deck bounce after visit with STOW1 NO broken open",
+             rehearse("d03", 45, rst1=RESET, dog=[(3, 10)], deck_up=[(12.0, 12.03)], break_wire=("deck_up", 1.0))),
+            ("D03 brief (<50 ms) deck bounce after visit with STOW1 NC shorted to +24 V",
+             rehearse("d03", 45, rst1=RESET, dog=[(3, 10)], deck_up=[(12.0, 12.03)], jam=("deck_down", 1.0))),
+            ("D01 brief (<50 ms) E-stop+reset after visit with KEST1 NC broken open",
+             rehearse("d01", 45, rst1=[*RESET, (12.01, 12.035)], dog=[(3, 10)], estop=[(12.0, 12.01)], break_wire=("kest1_nc", 1.0))),
+            ("D01 brief (<50 ms) E-stop+reset after visit with KEST1 Y32 shorted to +24 V",
+             rehearse("d01", 45, rst1=[*RESET, (12.01, 12.035)], dog=[(3, 10)], estop=[(12.0, 12.01)], jam=("kest1", 1.0))),
         ):
             with self.subTest(attack=name):
                 self.assertEqual(changes, [], f"{name} started loads: {changes}")
 
-        # Switching stagger edge case: < SKEW_MS (49 ms) pauses outputs without latching wire_fault or losing a pending wash.
+        # Switching stagger on KSAFE1: < SKEW_MS (49 ms) pauses outputs without latching wire_fault or losing a pending wash,
+        # and leaky-bucket decay clears bad_ms gradually while catching chattering faults.
         rules = RULES["d01"]
         st = State(armed=True, owed=True, clear_ms=rules.clear_ms - 10)
         for _ in range(SKEW_MS - 1):
-            st, out = step(rules, st, Seen(True, True, kest1_nc=True, ksafe1_nc=False))
+            st, out = step(rules, st, Seen(True, True, kest1_nc=False, ksafe1_nc=True))
             self.assertEqual(out, NOTHING)
             self.assertFalse(st.wire_fault)
             self.assertTrue(st.owed)
         self.assertEqual(st.bad_ms, SKEW_MS - 1)
-        # Returning to valid complementary inputs clears bad_ms and keeps owed intact.
+        # One valid tick decays bad_ms by 1 (not instant reset), keeping owed intact.
         st, out = step(rules, st, Seen(True, True, kest1_nc=False, ksafe1_nc=False))
-        self.assertEqual((st.bad_ms, st.wire_fault, st.owed), (0, False, True))
-        # Reaching SKEW_MS (50 ms) latches wire_fault, wipes owed, and ignores all subsequent healthy inputs until power cycle.
-        for _ in range(SKEW_MS):
-            st, out = step(rules, st, Seen(True, False, kest1_nc=False, ksafe1_nc=False))
-            self.assertEqual(out, NOTHING)
+        self.assertEqual((st.bad_ms, st.wire_fault, st.owed), (SKEW_MS - 2, False, True))
+        # Chattering fault (2 more bad ticks after 1 good tick) hits SKEW_MS and latches wire_fault, wiping owed.
+        st, out = step(rules, st, Seen(True, True, kest1_nc=False, ksafe1_nc=True))
+        self.assertEqual((st.bad_ms, st.wire_fault, out), (SKEW_MS - 1, False, NOTHING))
+        st, out = step(rules, st, Seen(True, True, kest1_nc=False, ksafe1_nc=True))
         self.assertTrue(st.wire_fault)
         self.assertFalse(st.owed)
+        self.assertEqual(out, NOTHING)
         st, out = step(rules, st, Seen(True, True, kest1_nc=False, ksafe1_nc=False))
         self.assertEqual((st.wire_fault, out), (True, NOTHING))
+
+        # Any KEST1 or STOW1 disagreement wipes pending visits immediately on tick 1 (never preserves owed).
+        for label, bad_seen in (
+            ("KEST1 both high", Seen(True, True, kest1_nc=True, ksafe1_nc=False)),
+            ("KEST1 both low", Seen(False, True, kest1_nc=False, ksafe1_nc=False)),
+            ("STOW1 both low", Seen(True, True, kest1_nc=False, ksafe1_nc=False, deck_down=False, deck_up=False)),
+            ("STOW1 both high", Seen(True, True, kest1_nc=False, ksafe1_nc=False, deck_down=True, deck_up=True)),
+        ):
+            with self.subTest(immediate_wipe=label):
+                pending = State(armed=True, open_ms=100, clear_ms=rules.clear_ms - 1, owed=True, run_ms=50)
+                after_tick, out = step(rules, pending, bad_seen)
+                self.assertEqual(out, NOTHING)
+                self.assertEqual((after_tick.owed, after_tick.open_ms, after_tick.clear_ms, after_tick.run_ms), (False, 0, 0, 0))
+                self.assertEqual((after_tick.bad_ms, after_tick.wire_fault), (1, False))
 
         # 1 ms plant stagger: 30 ms relay switching skew on D01 completes a normal wash; 60 ms (>= SKEW_MS) latches safe.
         self.assertEqual(
@@ -251,6 +279,15 @@ class TestWashRules(unittest.TestCase):
         )
         self.assertEqual(
             rehearse("d01", 55, rst1=RESET, dog=[(3, 15)], skew=("ksafe1_nc", 60)),
+            [],
+        )
+        # D02 1 ms walk-key skew: 30 ms stagger on kwalk1_nc completes walk + wash; 50 ms (>= SKEW_MS) latches safe.
+        self.assertEqual(
+            [loads for _, loads in rehearse("d02", 70, rst1=RESET, **WALK, skew=("kwalk1_nc", 30))],
+            ["BELT_M", "", "BELT_M SCRP_M", "BELT_M WASH_V", ""],
+        )
+        self.assertEqual(
+            rehearse("d02", 70, rst1=RESET, **WALK, skew=("kwalk1_nc", 50)),
             [],
         )
         # D02 walk-key overlap (ksafe1=True, kwalk1=True for 13 ms while KSAFE1 drops) never false-latches wire_fault.

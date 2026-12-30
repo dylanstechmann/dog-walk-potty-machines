@@ -103,6 +103,22 @@
           "unit": "bool",
           "limit": true,
           "measured_value": null
+        },
+        {
+          "metric_id": "kcmd_single_bypass_rail_zero",
+          "label": "DOM-ACT rail stays at 0 V with MCU wash command held on when KCMD1 NC is jumpered shut alone, and again when KCMD2 NC is jumpered shut alone",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true,
+          "measured_value": null
+        },
+        {
+          "metric_id": "paired_status_fault_latches_off",
+          "label": "Breaking or shorting any one paired status wire to +24 V lights LED1 and holds every wash load off until power is cycled",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true,
+          "measured_value": null
         }
       ],
       "notes": ""

@@ -532,9 +532,9 @@ class TestBuildManual(unittest.TestCase):
         speed = re.search(r'data-from="FAN1" data-to="MCU1" d="M ([^"]+)"', svg)[1]
         fan_command = f'<path data-role="wire-route" data-from="MCU1" data-to="FAN1" d="M {" L ".join(reversed(speed.split(" L ")))}"/>'
         for old, new, message in (
-            ("M 544 696 L 696 696", "M 544 696 L 690 696", "MCU1->KCMD2 does not start and end on its boxes"),
+            ("M 544 700 L 696 700", "M 544 700 L 690 700", "MCU1->KCMD2 does not start and end on its boxes"),
             ("M 812 214 L 812 374", "M 812 214 L 812 374 L 812 420 L 812 374", "KEST1->KSAFE1 crosses the KSAFE1 box"),
-            ('data-from="MCU1" data-to="KCMD2" d="M 544 696 L 696 696"',
+            ('data-from="MCU1" data-to="KCMD2" d="M 544 700 L 696 700"',
              'data-from="MCU1" data-to="TB3" d="M 544 650 L 568 650"', "MCU1->TB3 is drawn, but no wire joins them"),
             ("Ch1 W-D02-35/36 | Ch2 W-D02-37/38", "Ch1 W-D02-34/36 | Ch2 W-D02-37/38", "PAW1 box lists W-D02-34"),
             ("W-D02-39/40 | 20 AWG", "W-D02-39/40 | 18 AWG", "RST1 prints 18 AWG for W-D02-39"),
@@ -607,8 +607,14 @@ class TestBuildManual(unittest.TestCase):
                     self.assertEqual(block, "TB2", wire["wire_id"])
                     at[kind].add(int(number))
             with self.subTest(machine=machine_id):
+                self.assertIn("With F4 removed", gate["check_procedure"])
                 self.assertEqual((listed(read), listed(left_out), listed(status)), (at["signal"] | at["status"], at["supply"], at["status"]))
                 self.assertEqual(set(re.findall(r"\w+1\b", relays)), {"KEST1", "KSAFE1"} | ({"KWALK1"} if machine_id == "d02" else set()))
+        # D03 PPG-D03-03 must require STOW1:AUX_NO to read open (> 1 MOhm) while floor-latched, not < 1.0 Ohm.
+        d03_manual = build_machine_manual("d03", REPO_ROOT, ctx=self.ctx)
+        [ppg03] = [g for g in d03_manual["pre_power_safety_gates"] if g["gate_id"] == "PPG-D03-03"]
+        self.assertIn("> 1 MOhm (open) at STOW1:AUX_NO (TB2:18 to 31)", ppg03["check_procedure"])
+        self.assertIn("closes STOW1:AUX_NO (< 1.0 Ohm)", ppg03["pass_criterion"])
 
     def test_status_wires_share_their_relays_fuse_and_one_return(self) -> None:
         for machine_id in ESTOP_SWITCH:

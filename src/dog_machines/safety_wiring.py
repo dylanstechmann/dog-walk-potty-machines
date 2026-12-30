@@ -60,7 +60,7 @@ STATUS_PARTS: dict[str, tuple[str, str]] = {
     "TEMP1": ("Heater Thermistor", "Tells MCU1 how hot the rinse heater is, so it can switch the heater off at 36 C. TFUSE1 works without it"),
     "DP1": ("Filter Pressure Switch", "Tells MCU1 when the carbon filter is clogged. Its trip pressure has to be set on the bench"),
     "DIAL1": ("Walk Speed Dial", "Sets the walking speed. MCU1 starts the belt only after the dial has been at zero with the walk key in"),
-    "LED1": ("Fault Light", "MCU1 lights it on a status-wire fault (and on D01/D02, a stopped blower or clogged filter)"),
+    "LED1": ("Fault Light", "MCU1 lights it on a status-wire fault (and on D01 a stopped blower; on D02 a stopped blower or clogged filter)"),
 }
 # The net each one uses. A blower with a speed output reports too, and so do the relays and D03's fold switch.
 STATUS_NETS: dict[str, tuple[str, str]] = {
@@ -921,7 +921,7 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
     # Nets that skip a row run down the right edge, 10 px apart. Widen the page when they would reach the boxes.
     row_of = {c["id"]: [d["domain_id"] for d in domains].index(c["domain"]) for c in components}
     skips = sum(abs(row_of[n["to_id"]] - row_of[n["from_id"]]) > 1 for n in nets)
-    board_w = 96 + 281 * max(4, *(len(row) for row in by_dom.values()))
+    board_w = max(96 + 4 * 392, 96 + 281 * max(4, *(len(row) for row in by_dom.values())))
     width, height = max(board_w, board_w - 44 + 10 * skips), int(usable_h) + 220
     row_h = usable_h / max(1, len(domains))
     box_w, box_h = 248.0, 56.0
@@ -988,7 +988,8 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
     for n_idx, n in enumerate(nets):
         fid, tid = n["from_id"], n["to_id"]
         r1, r2 = dom_row_idx[fid], dom_row_idx[tid]
-        if r1 == r2 and abs(dom_col_idx[tid] - dom_col_idx[fid]) == 1:
+        pw = max(68.0, len(n["label"]) * 6.0 + 12.0)
+        if r1 == r2 and abs(dom_col_idx[tid] - dom_col_idx[fid]) == 1 and abs(coords[tid][0] - coords[fid][0]) - box_w >= pw + 8.0:
             continue
         out_side = 1 if r2 >= r1 else -1  # 1 leaves through the bottom edge, -1 through the top.
         in_side = -1 if r2 > r1 else 1
@@ -1066,6 +1067,7 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
         )
 
     # Top layer: one label per net, on its own line. The shortest lines have the least room, so they go first.
+    comp_boxes = [(cx - box_w / 2, cy - box_h / 2, cx + box_w / 2, cy + box_h / 2) for cx, cy in coords.values()]
     placed: list[tuple[float, float, float, float]] = []
     for runs, label, col, net_id in sorted(net_labels, key=lambda item: item[0][0][1] - item[0][0][0]):
         pw = max(68.0, len(label) * 6.0 + 12.0)
@@ -1079,6 +1081,7 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
             clear += [
                 (x, y) for x in spots
                 if not any(x - pw / 2 < x1 + 3 and x + pw / 2 > x0 - 3 and y - 10 < y1 + 1 and y + 5 > y0 - 1 for x0, y0, x1, y1 in placed)
+                and not any(x - pw / 2 < x1 + 1 and x + pw / 2 > x0 - 1 and y - 10 < y1 + 1 and y + 5 > y0 - 1 for x0, y0, x1, y1 in comp_boxes)
             ]
         x, y = clear[0] if clear else (runs[0][2], runs[0][3])
         placed.append((x - pw / 2, y - 10, x + pw / 2, y + 5))

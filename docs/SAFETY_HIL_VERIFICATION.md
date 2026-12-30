@@ -20,7 +20,7 @@
 Each D06 run starts with an energized load. At `20 ms` a single input changes. The [D06 netlist](../machines/d06/safety-wiring.json) supplies the `25 ms` relay target and the `40 °C` thermal limit. The following parameters are simulation assumptions.
 
 - The model uses a `48 V` conveyor drive and a `24 V` control and wash supply. A pad, curtain or pull cord starts a `14 ms` relay delay. The relay stays open after a `40 ms` pull or curtain pulse ends. Only mains loss cuts the separate fan rail.
-- `HIL-23` and `HIL-24` try to restart the conveyor while its command is stuck on. The first resets a pull cord. The second pulls the walk key, waits for the dog to leave, presses reset and puts the key back.
+- `HIL-23`, `HIL-24` and `HIL-30` try to restart the conveyor while its command is stuck on. `HIL-23` resets a pull cord. `HIL-24` pulls the walk key, waits for the dog to leave, presses reset and puts the key back. `HIL-30` repeats `HIL-23` with `KCMD1` NC welded shut to verify `KCMD2` in series still holds `KWALK1` open.
 - The heater short drives a linear `5 °C/s` rise from `36 °C` to a modeled `39.6 °C` fuse trip. Temperature is held after the trip. The model omits residual heat and water flow.
 - The spring shutter travels linearly for `120 ms` after hood power drops. The closure time includes any relay delay. No shutter deadline is specified in the netlist.
 
@@ -56,7 +56,7 @@ In the first six groups the interlock on D03 is its fold switch, as it was befor
 
 ## What starts a wash
 
-On D01–D04, only a visit that ends by itself starts a wash. A reset, a power cut, a lowered deck, a repaired blower, or a broken or `+24 V`-shorted status wire starts nothing. [The wash rules](../src/dog_machines/wash_controller.py) read every relay (`KEST1`, `KSAFE1`, `KWALK1`) and D03's fold switch (`STOW1`) as a complementary NO/NC pair with a `50 ms` switching-stagger tolerance before latching a `wire_fault` and lighting `LED1`. Section 6 of each build manual puts the rules in words.
+On D01–D04, only a visit that ends by itself starts a wash. A reset, a power cut, a lowered deck, a repaired blower, or a broken or `+24 V`-shorted status wire starts nothing. [The wash rules](../src/dog_machines/wash_controller.py) read every relay (`KEST1`, `KSAFE1`, `KWALK1`) and D03's fold switch (`STOW1`) as a complementary NO/NC pair with a `50 ms` leaky-bucket switching-stagger tolerance before latching a `wire_fault` and lighting `LED1` (any `KEST1` or `STOW1` disagreement wipes pending visits immediately on the first tick). Section 6 of each build manual puts the rules in words.
 
 | Machine | The wash, once the deck has been clear for `10 s` |
 |---|---|
@@ -78,7 +78,7 @@ The relay takes `14 ms` to open, then SPR_BRK takes `31 ms` to grip. The model k
 - **Control software.** The wash rules have never run on a controller, and their wash times and `50 ms` switching-stagger window are unmeasured guesses. Nothing warns a person before a wash starts.
 - **Remaining status-wire edge cases.** Complementary NO/NC pairs now catch every single open circuit or `+24 V` short on `KEST1`, `KSAFE1`, `KWALK1` and `STOW1` (and `DIAL1`'s end resistors catch open/short dial wires), but a short-to-`0 V` across `DP1` can still mask a clogged filter, and simultaneous double faults across both wires of a pair are not modeled.
 - **D06.** Nothing says what starts its wash or sets its conveyor's speed, and no wire tells its `MCU1` what the relays are doing.
-- **Dormant first command-relay weld.** `KCMD1` and `KCMD2` are independent IEC 61810-3 Class A force-guided relays in series, so any single welded NC contact still blocks restart (`HIL-28`–`HIL-30` and `kcmd_weld`). However, no EDM readback wire yet alerts `MCU1` to a silent first weld—detecting a welded `KCMD1` or `KCMD2` still relies on the pre-power/periodic bench check (`PPG-*-06`), and a second simultaneous weld would lose restart blocking.
+- **Dormant first command-relay weld.** `KCMD1` and `KCMD2` are independent IEC 61810-3 Class A force-guided relays in series, so any single welded NC contact still blocks restart (`HIL-28`–`HIL-30` and `kcmd_weld`). However, no EDM readback wire yet alerts `MCU1` to a silent first weld—detecting a welded `KCMD1` or `KCMD2` still relies on the pre-power/periodic bench checks (`PPG-*-06` and `CTP-01` `kcmd_single_bypass_rail_zero`), and a second simultaneous weld would lose restart blocking.
 - **Relay choice.** A stock safety relay may switch on sooner than the hold allows. The [Pilz PNOZ s4](https://www.pilz.com/download/open/PNOZ_s4_Operat_Man_21396-EN-16.pdf) switches on within `300 ms` in automatic start mode, so it would need an added delay.
 - **Walk key.** Nothing checks that the key is clipped to the dog. A key left in its slot keeps the belt enabled.
 

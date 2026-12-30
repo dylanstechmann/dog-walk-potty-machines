@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1256 964" width="1256" height="964">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1700 964" width="1700" height="964">
 <defs>
   <marker id="arrow-sto" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/></marker>
   <marker id="arrow-pwr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/></marker>
@@ -7,175 +7,175 @@
   <marker id="arrow-rst" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#c084fc"/></marker>
   <marker id="arrow-cmd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
 </defs>
-<rect width="1256" height="964" fill="#0b1018"/>
-<rect x="16" y="14" width="1224" height="56" rx="8" fill="#131c2a" stroke="#334155" stroke-width="1.5"/>
+<rect width="1700" height="964" fill="#0b1018"/>
+<rect x="16" y="14" width="1668" height="56" rx="8" fill="#131c2a" stroke="#334155" stroke-width="1.5"/>
 <text x="32" y="39" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="18" font-weight="700">D06 Commercial Multi-Dog Washdown Tunnel — Hardware Safety Schematic</text>
 <text x="32" y="59" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">Architecture: industrial_240v_sto_commercial_tunnel  |  Zero-Software Cutoff Path  |  Hardware Status: UNMEASURED</text>
-<rect x="990" y="24" width="234" height="34" rx="6" fill="#451a03" stroke="#f59e0b" stroke-width="1.2"/>
-<text x="1107" y="46" text-anchor="middle" fill="#fde68a" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">SIMULATION ONLY · UNMEASURED</text>
-<rect x="16" y="87.0" width="1224" height="116.0" rx="8" fill="#101826" stroke="#1e3a5f" stroke-width="1.2"/>
-<rect x="16" y="211.0" width="1224" height="116.0" rx="8" fill="#101826" stroke="#1e3a5f" stroke-width="1.2"/>
-<rect x="16" y="335.0" width="1224" height="116.0" rx="8" fill="#101826" stroke="#1e3a5f" stroke-width="1.2"/>
-<rect x="16" y="459.0" width="1224" height="116.0" rx="8" fill="#101826" stroke="#1e3a5f" stroke-width="1.2"/>
-<rect x="16" y="583.0" width="1224" height="116.0" rx="8" fill="#101826" stroke="#1e3a5f" stroke-width="1.2"/>
-<rect x="16" y="707.0" width="1224" height="116.0" rx="8" fill="#101826" stroke="#475569" stroke-width="1.2" stroke-dasharray="6 4"/>
-<path data-net="NET-D06-PWR" d="M 598.0 174.0 L 598.0 195.0 L 610.0 195.0 L 610.0 242.0" fill="none" stroke="#f59e0b" stroke-width="2.0" marker-end="url(#arrow-pwr)"/>
-<path data-net="NET-D06-OCC" d="M 312.5 394.0 L 345.5 394.0" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arrow-sto)"/>
-<path data-net="NET-D06-INT2" d="M 359.3 270.0 L 486.0 270.0" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arrow-sto)"/>
-<path data-net="NET-D06-THERM" d="M 421.5 422.0 L 421.5 432.0 L 188.5 432.0 L 188.5 490.0" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arrow-sto)"/>
-<path data-net="NET-D06-FAN" d="M 622.0 174.0 L 622.0 203.0 L 1234.0 203.0 L 1234.0 556.0 L 329.0 556.0 L 329.0 614.0" fill="none" stroke="#f59e0b" stroke-width="2.0" marker-end="url(#arrow-pwr)"/>
-<path data-net="NET-D06-PASS" d="M 1031.5 546.0 L 1031.5 562.0 L 891.0 562.0 L 891.0 614.0" fill="none" stroke="#22c55e" stroke-width="2.0" marker-end="url(#arrow-mech)"/>
-<path data-net="NET-D06-CMD" d="M 212.5 738.0 L 212.5 680.0 L 1224.0 680.0 L 1224.0 574.0 L 469.5 574.0 L 469.5 546.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-cmd)"/>
-<path data-net="NET-D06-CMD2" d="M 188.5 738.0 L 188.5 685.0 L 1214.0 685.0 L 1214.0 580.0 L 750.5 580.0 L 750.5 546.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-cmd)"/>
-<path data-net="NET-D06-CMD3" d="M 164.5 738.0 L 164.5 690.0 L 1204.0 690.0 L 1204.0 586.0 L 1055.5 586.0 L 1055.5 546.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-cmd)"/>
-<path data-net="NET-D06-SENSE" d="M 312.5 766.0 L 345.5 766.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-cmd)"/>
-<path data-net="NET-D06-SENSE2" d="M 176.5 794.0 L 176.5 815.0 L 750.5 815.0 L 750.5 794.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-cmd)"/>
-<path data-net="NET-D06-INH1" d="M 481.5 738.0 L 481.5 695.0 L 1194.0 695.0 L 1194.0 449.1 L 517.5 449.1 L 517.5 422.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4" marker-end="url(#arrow-cmd)"/>
-<path data-net="NET-D06-INH1B" d="M 762.5 738.0 L 762.5 700.0 L 1184.0 700.0 L 1184.0 453.4 L 493.5 453.4 L 493.5 422.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4" marker-end="url(#arrow-cmd)"/>
-<path data-net="NET-D06-RST" d="M 860.7 270.0 L 734.0 270.0" fill="none" stroke="#c084fc" stroke-width="2.0" marker-end="url(#arrow-rst)"/>
-<path data-net="NET-D06-EFEED1" d="M 598.0 298.0 L 598.0 315.0 L 457.5 315.0 L 457.5 366.0" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arrow-sto)"/>
-<path data-net="NET-D06-RST2" d="M 984.7 298.0 L 984.7 323.0 L 481.5 323.0 L 481.5 366.0" fill="none" stroke="#c084fc" stroke-width="2.0" marker-end="url(#arrow-rst)"/>
-<path data-net="NET-D06-WKEY1" d="M 626.5 394.0 L 593.5 394.0" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arrow-sto)"/>
-<path data-net="NET-D06-WKEY2" d="M 874.5 394.0 L 907.5 394.0" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arrow-sto)"/>
-<path data-net="NET-D06-EFEED2" d="M 622.0 298.0 L 622.0 331.0 L 1031.5 331.0 L 1031.5 366.0" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arrow-sto)"/>
-<path data-net="NET-D06-INH2" d="M 457.5 738.0 L 457.5 705.0 L 1174.0 705.0 L 1174.0 457.7 L 1055.5 457.7 L 1055.5 422.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4" marker-end="url(#arrow-cmd)"/>
-<path data-net="NET-D06-INH2B" d="M 738.5 738.0 L 738.5 710.0 L 1164.0 710.0 L 1164.0 462.0 L 1031.5 462.0 L 1031.5 422.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4" marker-end="url(#arrow-cmd)"/>
-<path data-net="NET-D06-WALK" d="M 1007.5 422.0 L 1007.5 436.3 L 481.5 436.3 L 481.5 490.0" fill="none" stroke="#38bdf8" stroke-width="2.0" marker-end="url(#arrow-act)"/>
-<path data-net="NET-D06-TEMP" d="M 1031.5 794.0 L 1031.5 823.0 L 200.5 823.0 L 200.5 794.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="1 3" marker-end="url(#arrow-cmd)"/>
-<path data-net="NET-D06-ACT1" d="M 445.5 422.0 L 445.5 440.6 L 457.5 440.6 L 457.5 490.0" fill="none" stroke="#38bdf8" stroke-width="2.0" marker-end="url(#arrow-act)"/>
-<path data-net="NET-D06-ACT2" d="M 469.5 422.0 L 469.5 444.9 L 750.5 444.9 L 750.5 490.0" fill="none" stroke="#38bdf8" stroke-width="2.0" marker-end="url(#arrow-act)"/>
-<path data-net="NET-D06-ACT3" d="M 188.5 546.0 L 188.5 568.0 L 1007.5 568.0 L 1007.5 546.0" fill="none" stroke="#38bdf8" stroke-width="2.0" marker-end="url(#arrow-act)"/>
+<rect x="1434" y="24" width="234" height="34" rx="6" fill="#451a03" stroke="#f59e0b" stroke-width="1.2"/>
+<text x="1551" y="46" text-anchor="middle" fill="#fde68a" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">SIMULATION ONLY · UNMEASURED</text>
+<rect x="16" y="87.0" width="1668" height="116.0" rx="8" fill="#101826" stroke="#1e3a5f" stroke-width="1.2"/>
+<rect x="16" y="211.0" width="1668" height="116.0" rx="8" fill="#101826" stroke="#1e3a5f" stroke-width="1.2"/>
+<rect x="16" y="335.0" width="1668" height="116.0" rx="8" fill="#101826" stroke="#1e3a5f" stroke-width="1.2"/>
+<rect x="16" y="459.0" width="1668" height="116.0" rx="8" fill="#101826" stroke="#1e3a5f" stroke-width="1.2"/>
+<rect x="16" y="583.0" width="1668" height="116.0" rx="8" fill="#101826" stroke="#1e3a5f" stroke-width="1.2"/>
+<rect x="16" y="707.0" width="1668" height="116.0" rx="8" fill="#101826" stroke="#475569" stroke-width="1.2" stroke-dasharray="6 4"/>
+<path data-net="NET-D06-PWR" d="M 820.0 174.0 L 820.0 195.0 L 832.0 195.0 L 832.0 242.0" fill="none" stroke="#f59e0b" stroke-width="2.0" marker-end="url(#arrow-pwr)"/>
+<path data-net="NET-D06-OCC" d="M 368.0 394.0 L 512.0 394.0" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arrow-sto)"/>
+<path data-net="NET-D06-INT2" d="M 433.3 270.0 L 708.0 270.0" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arrow-sto)"/>
+<path data-net="NET-D06-THERM" d="M 588.0 422.0 L 588.0 432.0 L 244.0 432.0 L 244.0 490.0" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arrow-sto)"/>
+<path data-net="NET-D06-FAN" d="M 844.0 174.0 L 844.0 203.0 L 1678.0 203.0 L 1678.0 556.0 L 440.0 556.0 L 440.0 614.0" fill="none" stroke="#f59e0b" stroke-width="2.0" marker-end="url(#arrow-pwr)"/>
+<path data-net="NET-D06-PASS" d="M 1420.0 546.0 L 1420.0 562.0 L 1224.0 562.0 L 1224.0 614.0" fill="none" stroke="#22c55e" stroke-width="2.0" marker-end="url(#arrow-mech)"/>
+<path data-net="NET-D06-CMD" d="M 268.0 738.0 L 268.0 680.0 L 1668.0 680.0 L 1668.0 574.0 L 636.0 574.0 L 636.0 546.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-cmd)"/>
+<path data-net="NET-D06-CMD2" d="M 244.0 738.0 L 244.0 685.0 L 1658.0 685.0 L 1658.0 580.0 L 1028.0 580.0 L 1028.0 546.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-cmd)"/>
+<path data-net="NET-D06-CMD3" d="M 220.0 738.0 L 220.0 690.0 L 1648.0 690.0 L 1648.0 586.0 L 1444.0 586.0 L 1444.0 546.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-cmd)"/>
+<path data-net="NET-D06-SENSE" d="M 368.0 766.0 L 512.0 766.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-cmd)"/>
+<path data-net="NET-D06-SENSE2" d="M 232.0 794.0 L 232.0 815.0 L 1028.0 815.0 L 1028.0 794.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-cmd)"/>
+<path data-net="NET-D06-INH1" d="M 648.0 738.0 L 648.0 695.0 L 1638.0 695.0 L 1638.0 449.1 L 684.0 449.1 L 684.0 422.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4" marker-end="url(#arrow-cmd)"/>
+<path data-net="NET-D06-INH1B" d="M 1040.0 738.0 L 1040.0 700.0 L 1628.0 700.0 L 1628.0 453.4 L 660.0 453.4 L 660.0 422.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4" marker-end="url(#arrow-cmd)"/>
+<path data-net="NET-D06-RST" d="M 1230.7 270.0 L 956.0 270.0" fill="none" stroke="#c084fc" stroke-width="2.0" marker-end="url(#arrow-rst)"/>
+<path data-net="NET-D06-EFEED1" d="M 820.0 298.0 L 820.0 315.0 L 624.0 315.0 L 624.0 366.0" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arrow-sto)"/>
+<path data-net="NET-D06-RST2" d="M 1354.7 298.0 L 1354.7 323.0 L 648.0 323.0 L 648.0 366.0" fill="none" stroke="#c084fc" stroke-width="2.0" marker-end="url(#arrow-rst)"/>
+<path data-net="NET-D06-WKEY1" d="M 904.0 394.0 L 760.0 394.0" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arrow-sto)"/>
+<path data-net="NET-D06-WKEY2" d="M 1152.0 394.0 L 1296.0 394.0" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arrow-sto)"/>
+<path data-net="NET-D06-EFEED2" d="M 844.0 298.0 L 844.0 331.0 L 1420.0 331.0 L 1420.0 366.0" fill="none" stroke="#ef4444" stroke-width="2.2" marker-end="url(#arrow-sto)"/>
+<path data-net="NET-D06-INH2" d="M 624.0 738.0 L 624.0 705.0 L 1618.0 705.0 L 1618.0 457.7 L 1444.0 457.7 L 1444.0 422.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4" marker-end="url(#arrow-cmd)"/>
+<path data-net="NET-D06-INH2B" d="M 1016.0 738.0 L 1016.0 710.0 L 1608.0 710.0 L 1608.0 462.0 L 1420.0 462.0 L 1420.0 422.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="2 4" marker-end="url(#arrow-cmd)"/>
+<path data-net="NET-D06-WALK" d="M 1396.0 422.0 L 1396.0 436.3 L 648.0 436.3 L 648.0 490.0" fill="none" stroke="#38bdf8" stroke-width="2.0" marker-end="url(#arrow-act)"/>
+<path data-net="NET-D06-TEMP" d="M 1420.0 794.0 L 1420.0 823.0 L 256.0 823.0 L 256.0 794.0" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="1 3" marker-end="url(#arrow-cmd)"/>
+<path data-net="NET-D06-ACT1" d="M 612.0 422.0 L 612.0 440.6 L 624.0 440.6 L 624.0 490.0" fill="none" stroke="#38bdf8" stroke-width="2.0" marker-end="url(#arrow-act)"/>
+<path data-net="NET-D06-ACT2" d="M 636.0 422.0 L 636.0 444.9 L 1028.0 444.9 L 1028.0 490.0" fill="none" stroke="#38bdf8" stroke-width="2.0" marker-end="url(#arrow-act)"/>
+<path data-net="NET-D06-ACT3" d="M 244.0 546.0 L 244.0 568.0 L 1396.0 568.0 L 1396.0 546.0" fill="none" stroke="#38bdf8" stroke-width="2.0" marker-end="url(#arrow-act)"/>
 <text x="28" y="103.0" fill="#38bdf8" stroke="#101826" stroke-width="5" paint-order="stroke" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">DOM-SUPPLY: Commercial 240 V AC GFCI &amp; Isolated Safety PSU</text>
 <text x="28" y="227.0" fill="#38bdf8" stroke="#101826" stroke-width="5" paint-order="stroke" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">DOM-ESTOP: E-Stop Relay With Manual Reset</text>
 <text x="28" y="351.0" fill="#38bdf8" stroke="#101826" stroke-width="5" paint-order="stroke" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">DOM-STO: Zero-Software Hardware STO Safety Chain</text>
 <text x="28" y="475.0" fill="#38bdf8" stroke="#101826" stroke-width="5" paint-order="stroke" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">DOM-ACT: Switched Actuator &amp; Thermal-Cutoff Bus</text>
 <text x="28" y="599.0" fill="#38bdf8" stroke="#101826" stroke-width="5" paint-order="stroke" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">DOM-PASSIVE: Continuous Odor Vent &amp; Passive Mechanical Safety</text>
 <text x="28" y="723.0" fill="#38bdf8" stroke="#101826" stroke-width="5" paint-order="stroke" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">DOM-LOGIC: Isolated 5 V Non-Safety MCU Logic</text>
-<rect data-role="comp-box" x="486.0" y="118.0" width="248.0" height="56.0" rx="7" fill="#422a0d" stroke="#f59e0b" stroke-width="1.8"/>
-<text x="610.0" y="133.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">PSU1</text>
-<text x="610.0" y="149.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">240V Commercial GFCI PSU</text>
-<text x="610.0" y="165.0" text-anchor="middle" fill="#f59e0b" font-family="ui-monospace,monospace" font-size="9">POWER_SOURCE</text>
-<rect data-role="comp-box" x="64.5" y="366.0" width="248.0" height="56.0" rx="7" fill="#451219" stroke="#ef4444" stroke-width="1.8"/>
-<text x="188.5" y="381.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">OCC1</text>
-<text x="188.5" y="397.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Dual-NC Occupancy Pad</text>
-<text x="188.5" y="413.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9">HARDWARE_CUTOFF</text>
-<rect data-role="comp-box" x="111.3" y="242.0" width="248.0" height="56.0" rx="7" fill="#451219" stroke="#ef4444" stroke-width="1.8"/>
-<text x="235.3" y="257.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">PULL1</text>
-<text x="235.3" y="273.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Dual-End E-Stop Pull Cords</text>
-<text x="235.3" y="289.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9">HARDWARE_CUTOFF</text>
-<rect data-role="comp-box" x="345.5" y="366.0" width="248.0" height="56.0" rx="7" fill="#451219" stroke="#ef4444" stroke-width="1.8"/>
-<text x="469.5" y="381.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">KSAFE1</text>
-<text x="469.5" y="397.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Force-Guided STO Relay</text>
-<text x="469.5" y="413.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9">HARDWARE_CUTOFF</text>
-<rect data-role="comp-box" x="486.0" y="242.0" width="248.0" height="56.0" rx="7" fill="#451219" stroke="#ef4444" stroke-width="1.8"/>
-<text x="610.0" y="257.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">KEST1</text>
-<text x="610.0" y="273.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">E-Stop Relay, Manual Start</text>
-<text x="610.0" y="289.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9">HARDWARE_CUTOFF</text>
-<rect data-role="comp-box" x="860.7" y="242.0" width="248.0" height="56.0" rx="7" fill="#2d1f47" stroke="#c084fc" stroke-width="1.8"/>
-<text x="984.7" y="257.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">RST1</text>
-<text x="984.7" y="273.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Press-and-Release Reset</text>
-<text x="984.7" y="289.0" text-anchor="middle" fill="#c084fc" font-family="ui-monospace,monospace" font-size="9">MANUAL_RESET</text>
-<rect data-role="comp-box" x="626.5" y="366.0" width="248.0" height="56.0" rx="7" fill="#451219" stroke="#ef4444" stroke-width="1.8"/>
-<text x="750.5" y="381.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">WKEY1</text>
-<text x="750.5" y="397.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Tethered Walk Key</text>
-<text x="750.5" y="413.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9">HARDWARE_CUTOFF</text>
-<rect data-role="comp-box" x="907.5" y="366.0" width="248.0" height="56.0" rx="7" fill="#451219" stroke="#ef4444" stroke-width="1.8"/>
-<text x="1031.5" y="381.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">KWALK1</text>
-<text x="1031.5" y="397.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Walk-Mode Belt Relay</text>
-<text x="1031.5" y="413.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9">HARDWARE_CUTOFF</text>
-<rect data-role="comp-box" x="64.5" y="490.0" width="248.0" height="56.0" rx="7" fill="#451219" stroke="#ef4444" stroke-width="1.8"/>
-<text x="188.5" y="505.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">TFUSE1</text>
-<text x="188.5" y="521.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">40 C Thermal Cutoff</text>
-<text x="188.5" y="537.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9">HARDWARE_CUTOFF</text>
-<rect data-role="comp-box" x="345.5" y="490.0" width="248.0" height="56.0" rx="7" fill="#132a44" stroke="#38bdf8" stroke-width="1.8"/>
-<text x="469.5" y="505.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">CONV_M</text>
-<text x="469.5" y="521.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Heavy Conveyor Motor</text>
-<text x="469.5" y="537.0" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="9">ACTUATOR</text>
-<rect data-role="comp-box" x="626.5" y="490.0" width="248.0" height="56.0" rx="7" fill="#132a44" stroke="#38bdf8" stroke-width="1.8"/>
-<text x="750.5" y="505.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">MAC_P</text>
-<text x="750.5" y="521.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Plumbed Macerator &amp; Flush</text>
-<text x="750.5" y="537.0" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="9">ACTUATOR</text>
-<rect data-role="comp-box" x="907.5" y="490.0" width="248.0" height="56.0" rx="7" fill="#132a44" stroke="#38bdf8" stroke-width="1.8"/>
-<text x="1031.5" y="505.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">UVC_H</text>
-<text x="1031.5" y="521.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Interlocked UV-C &amp; Hot Rinse</text>
-<text x="1031.5" y="537.0" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="9">ACTUATOR</text>
-<rect data-role="comp-box" x="205.0" y="614.0" width="248.0" height="56.0" rx="7" fill="#132a44" stroke="#38bdf8" stroke-width="1.8"/>
-<text x="329.0" y="629.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">FAN1</text>
-<text x="329.0" y="645.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Carbon Plenum Blower</text>
-<text x="329.0" y="661.0" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="9">ACTUATOR</text>
-<rect data-role="comp-box" x="767.0" y="614.0" width="248.0" height="56.0" rx="7" fill="#0f3526" stroke="#22c55e" stroke-width="1.8"/>
-<text x="891.0" y="629.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">UV_SH</text>
-<text x="891.0" y="645.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Fail-Closed UV-C Shutter</text>
-<text x="891.0" y="661.0" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="9">PASSIVE_MECHANICAL</text>
-<rect data-role="comp-box" x="64.5" y="738.0" width="248.0" height="56.0" rx="7" fill="#242933" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3"/>
-<text x="188.5" y="753.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">MCU1</text>
-<text x="188.5" y="769.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Non-Safety Cycle MCU</text>
-<text x="188.5" y="785.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">LOGIC_NON_SAFETY</text>
-<rect data-role="comp-box" x="345.5" y="738.0" width="248.0" height="56.0" rx="7" fill="#242933" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3"/>
-<text x="469.5" y="753.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">KCMD1</text>
-<text x="469.5" y="769.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Command-Off Relay 1 (FG)</text>
-<text x="469.5" y="785.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">LOGIC_NON_SAFETY</text>
-<rect data-role="comp-box" x="626.5" y="738.0" width="248.0" height="56.0" rx="7" fill="#242933" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3"/>
-<text x="750.5" y="753.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">KCMD2</text>
-<text x="750.5" y="769.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Command-Off Relay 2 (FG)</text>
-<text x="750.5" y="785.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">LOGIC_NON_SAFETY</text>
-<rect data-role="comp-box" x="907.5" y="738.0" width="248.0" height="56.0" rx="7" fill="#242933" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3"/>
-<text x="1031.5" y="753.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">TEMP1</text>
-<text x="1031.5" y="769.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Heater Thermistor</text>
-<text x="1031.5" y="785.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">LOGIC_NON_SAFETY</text>
-<rect data-role="net-pill" data-net="NET-D06-OCC" x="263.0" y="372.0" width="132.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#ef4444" stroke-width="0.8"/>
-<text x="329.0" y="383.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5">Dual-NC Occupied Cut</text>
-<rect data-role="net-pill" data-net="NET-D06-INT2" x="356.7" y="248.0" width="132.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#ef4444" stroke-width="0.8"/>
-<text x="422.7" y="259.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5">Series Hardware Trip</text>
-<rect data-role="net-pill" data-net="NET-D06-SENSE" x="278.0" y="744.0" width="102.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
-<text x="329.0" y="755.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Command Sense 1</text>
-<rect data-role="net-pill" data-net="NET-D06-RST" x="755.3" y="248.0" width="84.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#c084fc" stroke-width="0.8"/>
-<text x="797.3" y="259.0" text-anchor="middle" fill="#c084fc" font-family="ui-monospace,monospace" font-size="9.5">Manual Reset</text>
-<rect data-role="net-pill" data-net="NET-D06-WKEY1" x="556.0" y="372.0" width="108.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#ef4444" stroke-width="0.8"/>
-<text x="610.0" y="383.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5">Key In: Wash Cut</text>
-<rect data-role="net-pill" data-net="NET-D06-WKEY2" x="834.0" y="372.0" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#ef4444" stroke-width="0.8"/>
-<text x="891.0" y="383.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5">Key Out: Belt Cut</text>
-<rect data-role="net-pill" data-net="NET-D06-PWR" x="553.0" y="187.5" width="102.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#f59e0b" stroke-width="0.8"/>
-<text x="604.0" y="198.5" text-anchor="middle" fill="#f59e0b" font-family="ui-monospace,monospace" font-size="9.5">Isolated DC Bus</text>
-<rect data-role="net-pill" data-net="NET-D06-ACT1" x="400.5" y="433.1" width="102.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#38bdf8" stroke-width="0.8"/>
-<text x="451.5" y="444.1" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="9.5">STO-Gated Power</text>
-<rect data-role="net-pill" data-net="NET-D06-PASS" x="889.2" y="554.5" width="144.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#22c55e" stroke-width="0.8"/>
-<text x="961.2" y="565.5" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="9.5">Fail-Closed UV Shutter</text>
-<rect data-role="net-pill" data-net="NET-D06-EFEED1" x="457.5" y="307.5" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#ef4444" stroke-width="0.8"/>
-<text x="514.5" y="318.5" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5">Feed After E-Stop</text>
-<rect data-role="net-pill" data-net="NET-D06-THERM" x="188.5" y="424.5" width="120.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#ef4444" stroke-width="0.8"/>
-<text x="248.5" y="435.5" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5">Switched Wash Rail</text>
-<rect data-role="net-pill" data-net="NET-D06-ACT2" x="645.5" y="437.4" width="102.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#38bdf8" stroke-width="0.8"/>
-<text x="696.5" y="448.4" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="9.5">STO-Gated Power</text>
-<rect data-role="net-pill" data-net="NET-D06-EFEED2" x="874.0" y="323.5" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#ef4444" stroke-width="0.8"/>
-<text x="931.0" y="334.5" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5">Feed After E-Stop</text>
-<rect data-role="net-pill" data-net="NET-D06-INH1B" x="1018.5" y="692.5" width="120.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
-<text x="1078.5" y="703.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">KCMD2 Blocks Start</text>
-<rect data-role="net-pill" data-net="NET-D06-INH2B" x="786.5" y="702.5" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
-<text x="843.5" y="713.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">KCMD2 Blocks Walk</text>
-<rect data-role="net-pill" data-net="NET-D06-RST2" x="673.5" y="315.5" width="120.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#c084fc" stroke-width="0.8"/>
-<text x="733.5" y="326.5" text-anchor="middle" fill="#c084fc" font-family="ui-monospace,monospace" font-size="9.5">Tunnel-Clear Reset</text>
-<rect data-role="net-pill" data-net="NET-D06-WALK" x="753.5" y="428.8" width="102.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#38bdf8" stroke-width="0.8"/>
-<text x="804.5" y="439.8" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="9.5">Walk-Mode Power</text>
-<rect data-role="net-pill" data-net="NET-D06-SENSE2" x="340.5" y="807.5" width="102.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
-<text x="391.5" y="818.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Command Sense 2</text>
-<rect data-role="net-pill" data-net="NET-D06-FAN" x="1018.0" y="195.5" width="126.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#f59e0b" stroke-width="0.8"/>
-<text x="1081.0" y="206.5" text-anchor="middle" fill="#f59e0b" font-family="ui-monospace,monospace" font-size="9.5">Dedicated Odor Rail</text>
-<rect data-role="net-pill" data-net="NET-D06-INH1" x="661.5" y="687.5" width="120.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
-<text x="721.5" y="698.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">KCMD1 Blocks Start</text>
-<rect data-role="net-pill" data-net="NET-D06-INH2" x="541.5" y="697.5" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
-<text x="598.5" y="708.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">KCMD1 Blocks Walk</text>
-<rect data-role="net-pill" data-net="NET-D06-ACT3" x="548.5" y="560.5" width="102.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#38bdf8" stroke-width="0.8"/>
-<text x="599.5" y="571.5" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="9.5">STO-Gated Power</text>
-<rect data-role="net-pill" data-net="NET-D06-TEMP" x="556.5" y="815.5" width="120.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
-<text x="616.5" y="826.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Heater Temperature</text>
-<rect data-role="net-pill" data-net="NET-D06-CMD" x="1040.5" y="672.5" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
-<text x="1097.5" y="683.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Non-Safety Enable</text>
-<rect data-role="net-pill" data-net="NET-D06-CMD2" x="784.5" y="677.5" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
-<text x="841.5" y="688.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Non-Safety Enable</text>
-<rect data-role="net-pill" data-net="NET-D06-CMD3" x="236.5" y="682.5" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
-<text x="293.5" y="693.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Non-Safety Enable</text>
-<rect x="16" y="842.0" width="1224" height="106" rx="8" fill="#131c2a" stroke="#334155" stroke-width="1.2"/>
+<rect data-role="comp-box" x="708.0" y="118.0" width="248.0" height="56.0" rx="7" fill="#422a0d" stroke="#f59e0b" stroke-width="1.8"/>
+<text x="832.0" y="133.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">PSU1</text>
+<text x="832.0" y="149.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">240V Commercial GFCI PSU</text>
+<text x="832.0" y="165.0" text-anchor="middle" fill="#f59e0b" font-family="ui-monospace,monospace" font-size="9">POWER_SOURCE</text>
+<rect data-role="comp-box" x="120.0" y="366.0" width="248.0" height="56.0" rx="7" fill="#451219" stroke="#ef4444" stroke-width="1.8"/>
+<text x="244.0" y="381.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">OCC1</text>
+<text x="244.0" y="397.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Dual-NC Occupancy Pad</text>
+<text x="244.0" y="413.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9">HARDWARE_CUTOFF</text>
+<rect data-role="comp-box" x="185.3" y="242.0" width="248.0" height="56.0" rx="7" fill="#451219" stroke="#ef4444" stroke-width="1.8"/>
+<text x="309.3" y="257.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">PULL1</text>
+<text x="309.3" y="273.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Dual-End E-Stop Pull Cords</text>
+<text x="309.3" y="289.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9">HARDWARE_CUTOFF</text>
+<rect data-role="comp-box" x="512.0" y="366.0" width="248.0" height="56.0" rx="7" fill="#451219" stroke="#ef4444" stroke-width="1.8"/>
+<text x="636.0" y="381.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">KSAFE1</text>
+<text x="636.0" y="397.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Force-Guided STO Relay</text>
+<text x="636.0" y="413.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9">HARDWARE_CUTOFF</text>
+<rect data-role="comp-box" x="708.0" y="242.0" width="248.0" height="56.0" rx="7" fill="#451219" stroke="#ef4444" stroke-width="1.8"/>
+<text x="832.0" y="257.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">KEST1</text>
+<text x="832.0" y="273.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">E-Stop Relay, Manual Start</text>
+<text x="832.0" y="289.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9">HARDWARE_CUTOFF</text>
+<rect data-role="comp-box" x="1230.7" y="242.0" width="248.0" height="56.0" rx="7" fill="#2d1f47" stroke="#c084fc" stroke-width="1.8"/>
+<text x="1354.7" y="257.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">RST1</text>
+<text x="1354.7" y="273.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Press-and-Release Reset</text>
+<text x="1354.7" y="289.0" text-anchor="middle" fill="#c084fc" font-family="ui-monospace,monospace" font-size="9">MANUAL_RESET</text>
+<rect data-role="comp-box" x="904.0" y="366.0" width="248.0" height="56.0" rx="7" fill="#451219" stroke="#ef4444" stroke-width="1.8"/>
+<text x="1028.0" y="381.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">WKEY1</text>
+<text x="1028.0" y="397.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Tethered Walk Key</text>
+<text x="1028.0" y="413.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9">HARDWARE_CUTOFF</text>
+<rect data-role="comp-box" x="1296.0" y="366.0" width="248.0" height="56.0" rx="7" fill="#451219" stroke="#ef4444" stroke-width="1.8"/>
+<text x="1420.0" y="381.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">KWALK1</text>
+<text x="1420.0" y="397.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Walk-Mode Belt Relay</text>
+<text x="1420.0" y="413.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9">HARDWARE_CUTOFF</text>
+<rect data-role="comp-box" x="120.0" y="490.0" width="248.0" height="56.0" rx="7" fill="#451219" stroke="#ef4444" stroke-width="1.8"/>
+<text x="244.0" y="505.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">TFUSE1</text>
+<text x="244.0" y="521.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">40 C Thermal Cutoff</text>
+<text x="244.0" y="537.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9">HARDWARE_CUTOFF</text>
+<rect data-role="comp-box" x="512.0" y="490.0" width="248.0" height="56.0" rx="7" fill="#132a44" stroke="#38bdf8" stroke-width="1.8"/>
+<text x="636.0" y="505.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">CONV_M</text>
+<text x="636.0" y="521.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Heavy Conveyor Motor</text>
+<text x="636.0" y="537.0" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="9">ACTUATOR</text>
+<rect data-role="comp-box" x="904.0" y="490.0" width="248.0" height="56.0" rx="7" fill="#132a44" stroke="#38bdf8" stroke-width="1.8"/>
+<text x="1028.0" y="505.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">MAC_P</text>
+<text x="1028.0" y="521.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Plumbed Macerator &amp; Flush</text>
+<text x="1028.0" y="537.0" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="9">ACTUATOR</text>
+<rect data-role="comp-box" x="1296.0" y="490.0" width="248.0" height="56.0" rx="7" fill="#132a44" stroke="#38bdf8" stroke-width="1.8"/>
+<text x="1420.0" y="505.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">UVC_H</text>
+<text x="1420.0" y="521.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Interlocked UV-C &amp; Hot Rinse</text>
+<text x="1420.0" y="537.0" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="9">ACTUATOR</text>
+<rect data-role="comp-box" x="316.0" y="614.0" width="248.0" height="56.0" rx="7" fill="#132a44" stroke="#38bdf8" stroke-width="1.8"/>
+<text x="440.0" y="629.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">FAN1</text>
+<text x="440.0" y="645.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Carbon Plenum Blower</text>
+<text x="440.0" y="661.0" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="9">ACTUATOR</text>
+<rect data-role="comp-box" x="1100.0" y="614.0" width="248.0" height="56.0" rx="7" fill="#0f3526" stroke="#22c55e" stroke-width="1.8"/>
+<text x="1224.0" y="629.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">UV_SH</text>
+<text x="1224.0" y="645.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Fail-Closed UV-C Shutter</text>
+<text x="1224.0" y="661.0" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="9">PASSIVE_MECHANICAL</text>
+<rect data-role="comp-box" x="120.0" y="738.0" width="248.0" height="56.0" rx="7" fill="#242933" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3"/>
+<text x="244.0" y="753.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">MCU1</text>
+<text x="244.0" y="769.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Non-Safety Cycle MCU</text>
+<text x="244.0" y="785.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">LOGIC_NON_SAFETY</text>
+<rect data-role="comp-box" x="512.0" y="738.0" width="248.0" height="56.0" rx="7" fill="#242933" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3"/>
+<text x="636.0" y="753.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">KCMD1</text>
+<text x="636.0" y="769.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Command-Off Relay 1 (FG)</text>
+<text x="636.0" y="785.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">LOGIC_NON_SAFETY</text>
+<rect data-role="comp-box" x="904.0" y="738.0" width="248.0" height="56.0" rx="7" fill="#242933" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3"/>
+<text x="1028.0" y="753.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">KCMD2</text>
+<text x="1028.0" y="769.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Command-Off Relay 2 (FG)</text>
+<text x="1028.0" y="785.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">LOGIC_NON_SAFETY</text>
+<rect data-role="comp-box" x="1296.0" y="738.0" width="248.0" height="56.0" rx="7" fill="#242933" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3"/>
+<text x="1420.0" y="753.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">TEMP1</text>
+<text x="1420.0" y="769.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Heater Thermistor</text>
+<text x="1420.0" y="785.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">LOGIC_NON_SAFETY</text>
+<rect data-role="net-pill" data-net="NET-D06-OCC" x="374.0" y="372.0" width="132.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#ef4444" stroke-width="0.8"/>
+<text x="440.0" y="383.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5">Dual-NC Occupied Cut</text>
+<rect data-role="net-pill" data-net="NET-D06-INT2" x="504.7" y="248.0" width="132.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#ef4444" stroke-width="0.8"/>
+<text x="570.7" y="259.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5">Series Hardware Trip</text>
+<rect data-role="net-pill" data-net="NET-D06-SENSE" x="389.0" y="744.0" width="102.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="440.0" y="755.0" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Command Sense 1</text>
+<rect data-role="net-pill" data-net="NET-D06-RST" x="1051.3" y="248.0" width="84.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#c084fc" stroke-width="0.8"/>
+<text x="1093.3" y="259.0" text-anchor="middle" fill="#c084fc" font-family="ui-monospace,monospace" font-size="9.5">Manual Reset</text>
+<rect data-role="net-pill" data-net="NET-D06-WKEY1" x="778.0" y="372.0" width="108.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#ef4444" stroke-width="0.8"/>
+<text x="832.0" y="383.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5">Key In: Wash Cut</text>
+<rect data-role="net-pill" data-net="NET-D06-WKEY2" x="1167.0" y="372.0" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#ef4444" stroke-width="0.8"/>
+<text x="1224.0" y="383.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5">Key Out: Belt Cut</text>
+<rect data-role="net-pill" data-net="NET-D06-PWR" x="775.0" y="187.5" width="102.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#f59e0b" stroke-width="0.8"/>
+<text x="826.0" y="198.5" text-anchor="middle" fill="#f59e0b" font-family="ui-monospace,monospace" font-size="9.5">Isolated DC Bus</text>
+<rect data-role="net-pill" data-net="NET-D06-ACT1" x="567.0" y="433.1" width="102.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#38bdf8" stroke-width="0.8"/>
+<text x="618.0" y="444.1" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="9.5">STO-Gated Power</text>
+<rect data-role="net-pill" data-net="NET-D06-PASS" x="1248.0" y="554.5" width="144.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#22c55e" stroke-width="0.8"/>
+<text x="1320.0" y="565.5" text-anchor="middle" fill="#22c55e" font-family="ui-monospace,monospace" font-size="9.5">Fail-Closed UV Shutter</text>
+<rect data-role="net-pill" data-net="NET-D06-EFEED1" x="624.0" y="307.5" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#ef4444" stroke-width="0.8"/>
+<text x="681.0" y="318.5" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5">Feed After E-Stop</text>
+<rect data-role="net-pill" data-net="NET-D06-THERM" x="244.0" y="424.5" width="120.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#ef4444" stroke-width="0.8"/>
+<text x="304.0" y="435.5" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5">Switched Wash Rail</text>
+<rect data-role="net-pill" data-net="NET-D06-ACT2" x="912.0" y="437.4" width="102.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#38bdf8" stroke-width="0.8"/>
+<text x="963.0" y="448.4" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="9.5">STO-Gated Power</text>
+<rect data-role="net-pill" data-net="NET-D06-EFEED2" x="1220.0" y="323.5" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#ef4444" stroke-width="0.8"/>
+<text x="1277.0" y="334.5" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9.5">Feed After E-Stop</text>
+<rect data-role="net-pill" data-net="NET-D06-INH1B" x="1420.0" y="692.5" width="120.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="1480.0" y="703.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">KCMD2 Blocks Start</text>
+<rect data-role="net-pill" data-net="NET-D06-INH2B" x="1108.0" y="702.5" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="1165.0" y="713.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">KCMD2 Blocks Walk</text>
+<rect data-role="net-pill" data-net="NET-D06-RST2" x="940.0" y="315.5" width="120.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#c084fc" stroke-width="0.8"/>
+<text x="1000.0" y="326.5" text-anchor="middle" fill="#c084fc" font-family="ui-monospace,monospace" font-size="9.5">Tunnel-Clear Reset</text>
+<rect data-role="net-pill" data-net="NET-D06-WALK" x="1020.0" y="428.8" width="102.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#38bdf8" stroke-width="0.8"/>
+<text x="1071.0" y="439.8" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="9.5">Walk-Mode Power</text>
+<rect data-role="net-pill" data-net="NET-D06-SENSE2" x="480.0" y="807.5" width="102.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="531.0" y="818.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Command Sense 2</text>
+<rect data-role="net-pill" data-net="NET-D06-FAN" x="1408.0" y="195.5" width="126.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#f59e0b" stroke-width="0.8"/>
+<text x="1471.0" y="206.5" text-anchor="middle" fill="#f59e0b" font-family="ui-monospace,monospace" font-size="9.5">Dedicated Odor Rail</text>
+<rect data-role="net-pill" data-net="NET-D06-INH1" x="1296.0" y="687.5" width="120.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="1356.0" y="698.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">KCMD1 Blocks Start</text>
+<rect data-role="net-pill" data-net="NET-D06-INH2" x="816.0" y="697.5" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="873.0" y="708.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">KCMD1 Blocks Walk</text>
+<rect data-role="net-pill" data-net="NET-D06-ACT3" x="768.0" y="560.5" width="102.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#38bdf8" stroke-width="0.8"/>
+<text x="819.0" y="571.5" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="9.5">STO-Gated Power</text>
+<rect data-role="net-pill" data-net="NET-D06-TEMP" x="776.0" y="815.5" width="120.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="836.0" y="826.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Heater Temperature</text>
+<rect data-role="net-pill" data-net="NET-D06-CMD" x="1436.0" y="672.5" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="1493.0" y="683.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Non-Safety Enable</text>
+<rect data-role="net-pill" data-net="NET-D06-CMD2" x="1072.0" y="677.5" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="1129.0" y="688.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Non-Safety Enable</text>
+<rect data-role="net-pill" data-net="NET-D06-CMD3" x="340.0" y="682.5" width="114.0" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="#94a3b8" stroke-width="0.8"/>
+<text x="397.0" y="693.5" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">Non-Safety Enable</text>
+<rect x="16" y="842.0" width="1668" height="106" rx="8" fill="#131c2a" stroke="#334155" stroke-width="1.2"/>
 <text x="30" y="864.0" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">Single-Fault FMEA Coverage (8 Scenarios) &amp; Legend</text>
 <rect x="30" y="876.0" width="12" height="12" rx="2" fill="#f59e0b"/>
 <text x="48" y="886.0" fill="#cbd5e1" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11">Power Source</text>

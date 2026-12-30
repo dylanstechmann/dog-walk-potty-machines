@@ -22,8 +22,8 @@ from dog_machines.schemas import REQUIRED_STATUS_BOUNDARY
 from dog_machines.wash_controller import NOTHING, RULES, Rules, Seen, State, step
 
 SCHEMA = "dog-walk-potty-machines/wash-sweep/1"
-# Ticks. As on the machines, KSAFE1's hold is well short of a visit, so a reset alone never counts as one.
-HOLD, VISIT, CLEAR = 2, 4, 3
+# Ticks. As on the machines, KSAFE1's hold is well short of a visit, and SKEW = 2 exercises the < skew_ms window.
+HOLD, VISIT, CLEAR, SKEW = 2, 4, 3, 2
 # The status wires of each machine, by the reading they carry, then the complementary pairs and machine-specific events.
 WIRES = {
     "d01": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc"),
@@ -69,8 +69,8 @@ class Watch(NamedTuple):
 
 
 def scaled(machine_id: str) -> Rules:
-    """The machine's own wash, at one tick a step."""
-    return Rules(tuple((1, loads) for _, loads in RULES[machine_id].steps), visit_ms=VISIT, clear_ms=CLEAR, skew_ms=1)
+    """The machine's own wash, at one tick a step (skew_ms=SKEW exercises the non-latched stagger branch)."""
+    return Rules(tuple((1, loads) for _, loads in RULES[machine_id].steps), visit_ms=VISIT, clear_ms=CLEAR, skew_ms=SKEW)
 
 
 def expect(rules: Rules, was: Watch, now: Events, *, kest1: bool, kwalk1: bool) -> tuple[Watch, frozenset[str]]:
@@ -269,7 +269,7 @@ def main(argv: list[str] | None = None) -> int:
     machines = {mid: explore(mid) for mid in (WIRES if args.machine == "all" else (args.machine,))}
     report = {
         "schema": SCHEMA, "status_boundary": dict(REQUIRED_STATUS_BOUNDARY), "hardware_status": "unmeasured",
-        "ticks": {"ksafe1_hold": HOLD, "visit": VISIT, "clear_deck": CLEAR}, "machines": machines,
+        "ticks": {"ksafe1_hold": HOLD, "visit": VISIT, "clear_deck": CLEAR, "skew": SKEW}, "machines": machines,
     }
     print(json.dumps(report, indent=2, allow_nan=False))
     return 2 if any(result["problem"] for result in machines.values()) else 0

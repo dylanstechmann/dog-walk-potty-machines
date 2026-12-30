@@ -72,7 +72,7 @@ class State(NamedTuple):
     owed: bool = False  # Someone has been on the deck since the last wash
     run_ms: int = 0  # How far the wash has got
     dial_zeroed: bool = False  # DIAL1 has been at zero since KWALK1 closed
-    bad_ms: int = 0  # Consecutive ticks any complementary status pair has disagreed (both high or both low)
+    bad_ms: int = 0  # Leaky-bucket fault counter for complementary status pair disagreements (+1 bad, -1 good)
     wire_fault: bool = False  # Latched once bad_ms reaches skew_ms; lights LED1 and holds every load off until restart
 
 
@@ -91,21 +91,25 @@ def step(rules: Rules, was: State, seen: Seen) -> tuple[State, frozenset[str]]:
         bad_ms = was.bad_ms + 1
         if bad_ms >= rules.skew_ms:
             return State(wire_fault=True), NOTHING
+        # Any E-stop or deck-fold disagreement wipes pending visits immediately so a brief bounce cannot preserve owed.
+        if not seen.kest1 or seen.kest1_nc or not seen.deck_down or seen.deck_up:
+            return State(armed=was.armed, bad_ms=bad_ms), NOTHING
         return was._replace(bad_ms=bad_ms, dial_zeroed=False), NOTHING
 
+    bad_ms = max(was.bad_ms - 1, 0)
     if not seen.kest1:  # It feeds the other relays, so they must read open too
-        return State(armed=not (seen.ksafe1 or seen.kwalk1)), NOTHING
+        return State(armed=not (seen.ksafe1 or seen.kwalk1), bad_ms=bad_ms), NOTHING
     if not (was.armed and seen.deck_down):
-        return State(armed=was.armed), NOTHING
+        return State(armed=was.armed, bad_ms=bad_ms), NOTHING
 
     if seen.ksafe1 and seen.kwalk1:  # The walk key opens one as it closes the other; wait for KSAFE1 to finish dropping
-        return was._replace(bad_ms=0, dial_zeroed=False), NOTHING
+        return was._replace(bad_ms=bad_ms, dial_zeroed=False), NOTHING
 
     if not seen.ksafe1:  # Someone is on the deck or has just left it, or the walk key is in
         open_ms = min(was.open_ms + 1, rules.visit_ms)
         dial_zeroed = seen.kwalk1 and (was.dial_zeroed or seen.dial == 0.0)
         walking = dial_zeroed and seen.dial > 0.0
-        now = State(True, open_ms, owed=was.owed or open_ms == rules.visit_ms, dial_zeroed=dial_zeroed)
+        now = State(True, open_ms, owed=was.owed or open_ms == rules.visit_ms, dial_zeroed=dial_zeroed, bad_ms=bad_ms)
         return now, frozenset({"BELT_M"}) if walking else NOTHING
 
     clear_ms = min(was.clear_ms + 1, rules.clear_ms)
@@ -115,9 +119,9 @@ def step(rules: Rules, was: State, seen: Seen) -> tuple[State, frozenset[str]]:
         for length_ms, loads in rules.steps:
             ends_ms += length_ms
             if run_ms <= ends_ms:
-                return State(True, clear_ms=clear_ms, owed=True, run_ms=run_ms), loads
+                return State(True, clear_ms=clear_ms, owed=True, run_ms=run_ms, bad_ms=bad_ms), loads
         owed = False
-    return State(True, clear_ms=clear_ms, owed=owed), NOTHING
+    return State(True, clear_ms=clear_ms, owed=owed, bad_ms=bad_ms), NOTHING
 
 
 def _steps(*steps: tuple[int, str]) -> tuple[tuple[int, frozenset[str]], ...]:

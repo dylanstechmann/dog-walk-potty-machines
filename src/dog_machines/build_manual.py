@@ -392,7 +392,8 @@ def _mcu_gate(gate_id: str, wires: list[dict[str, Any]]) -> dict[str, Any]:
         "title": "MCU1 Can Read the Relays but Not Switch Them",
         "instrument": "Multimeter continuity at TB2, TB3 and the relay terminals",
         "check_procedure": (
-            f"Read each MCU1 signal terminal ({on}) against all of TB3, then against the safety contacts of {names}. "
+            f"With F4 removed (so the 24 V logic supply cannot bridge closed NC status contacts back to KEST1:13 through PSU1), "
+            f"read each MCU1 signal terminal ({on}) against all of TB3, then against the safety contacts of {names}. "
             f"Leave out {supplies}, which belong to the 24 V supply."
         ),
         "pass_criterion": f"No direct connection (> 1 kOhm) anywhere. The Y32 and NC aux status outputs reach MCU1 at {outputs} and go nowhere else.",
@@ -496,10 +497,14 @@ PRESS_CORNERS = (
 )
 
 
-def _occupancy_check(machine_id: str, then: str) -> str:
+def _occupancy_check(machine_id: str, then: str, *, no_pair: str = "") -> str:
     pieces = " and the ".join(piece.name for piece in deck_switches.PIECES[machine_id])
+    if machine_id == "d03":
+        closed = f"Confirm < 1.0 Ohm at each NC pair and > 1 MOhm (open) at STOW1:AUX_NO ({no_pair}) with the deck empty and floor-latched."
+    else:
+        closed = "Confirm < 1.0 Ohm at each pair with the deck empty."
     return (
-        f"Confirm < 1.0 Ohm at each pair with the deck empty{' and floor-latched' if machine_id == 'd03' else ''}. Then press each "
+        f"{closed} Then press each "
         f"corner of the {pieces} down on its own (OCC1, {deck_switches.switch_count(machine_id)} corners){then}, one at a time."
     )
 
@@ -1855,8 +1860,12 @@ def _build_d03_manual(ctx: dict[str, Any]) -> dict[str, Any]:
                 f"{_pair_text(wiring_harness, 'STOW1', 'AUX_NC_IN', 'AUX_NC_OUT')} "
                 f"and {_pair_text(wiring_harness, 'STOW1', 'AUX_NO_IN', 'AUX_NO_OUT')}"
             ),
-            "check_procedure": _occupancy_check("d03", ", trigger the apron and the E-stop (PAW1), and lift the deck 10 mm (STOW1)"),
-            "pass_criterion": "Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm). STOW1 also opens its third NC contact and closes its fourth NO contact, which tell MCU1 the deck state as a complementary pair.",
+            "check_procedure": _occupancy_check(
+                "d03",
+                ", trigger the apron and the E-stop (PAW1), and lift the deck 10 mm (STOW1)",
+                no_pair=_pair_text(wiring_harness, "STOW1", "AUX_NO_IN", "AUX_NO_OUT"),
+            ),
+            "pass_criterion": "Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm). Lifting the deck 10 mm opens STOW1:AUX_NC (> 1 MOhm) and closes STOW1:AUX_NO (< 1.0 Ohm), telling MCU1 the deck state as a complementary pair.",
         },
         {
             "gate_id": "PPG-D03-04",
@@ -2970,7 +2979,7 @@ def validate_build_manual(
         wire_tb_map: dict[str, list[str]] = {}
         tfuse_in_tbs: set[str] = set()
         tfuse_out_tbs: set[str] = set()
-        # KCMD1 is left out. MCU1 drives its coil, and its contacts sit in loops that touch a relay.
+        # KCMD1 and KCMD2 are left out. MCU1 drives their coils, and their contacts sit in loops that touch a relay.
         safety_comp_set = {"KSAFE1", "OCC1", "TFUSE1", "KEST1", "RST1", "KWALK1", "WKEY1", "STOW1", ESTOP_SWITCH[expected_machine_id]}
         safety_tbs: set[str] = set()
         mcu_wires: list[dict[str, Any]] = []
@@ -3501,8 +3510,8 @@ def _draw_harness(svg: list[str], manual: dict[str, Any], width: int) -> None:
         down(a, b, "passive", role="mechanical-link")
 
     # MCU1 reaches only the KCMD1/KCMD2 coils and the inputs of each load, all clear of TB3.
-    across("MCU1", "KCMD1", "logic", 64, 76, turn=684)
-    across("MCU1", "KCMD2", "logic", 74, 74)
+    across("MCU1", "KCMD1", "logic", 68, 76, turn=684)
+    across("MCU1", "KCMD2", "logic", 78, 78)
     commands = [w for w in wires if w["from_component"] == "MCU1" and w["from_terminal"].startswith(("OPTO_TX", "SPEED_TX"))]
     mx, my = boxes["MCU1"]
     for load in dict.fromkeys(w["to_component"] for w in commands):
@@ -3574,7 +3583,7 @@ def _draw_harness(svg: list[str], manual: dict[str, Any], width: int) -> None:
         fill, stroke = _BOX_STYLES[style]
         x, y = boxes[bid]
         svg.extend(_svg_node_box(node_id=bid, x=x, y=y, w=_BOX_W, h=_BOX_H, title=title, sub1=sub1, sub2=sub2, fill=fill, stroke=stroke, dashed=style == "logic"))
-    strip_bottom = rows[-1] + 38
+    strip_bottom = rows[-1] + 28
     svg.append(f'<rect data-role="node-box" data-id="TB3" x="{_STRIP_X}" y="{rows[0]}" width="{_STRIP_W}" height="{strip_bottom - rows[0]}" rx="6" fill="#2c161b" stroke="#ef4444" stroke-width="2.0"/>')
     text(_STRIP_X + _STRIP_W / 2, rows[0] + 16, "TB3", 11, "#ef4444", bold=True, anchor="middle")
     for lx, ly, label, color, anchor in labels:

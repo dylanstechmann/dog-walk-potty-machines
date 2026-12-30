@@ -5201,6 +5201,18 @@
               "kind": "bool_true",
               "limit": true,
               "unit": "bool"
+            },
+            {
+              "metric_id": "kcmd_single_bypass_rail_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            },
+            {
+              "metric_id": "paired_status_fault_latches_off",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
             }
           ]
         },
@@ -5263,6 +5275,18 @@
             },
             {
               "metric_id": "stuck_command_rail_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            },
+            {
+              "metric_id": "kcmd_single_bypass_rail_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            },
+            {
+              "metric_id": "paired_status_fault_latches_off",
               "kind": "bool_true",
               "limit": true,
               "unit": "bool"
@@ -5331,6 +5355,18 @@
               "kind": "bool_true",
               "limit": true,
               "unit": "bool"
+            },
+            {
+              "metric_id": "kcmd_single_bypass_rail_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            },
+            {
+              "metric_id": "paired_status_fault_latches_off",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
             }
           ]
         },
@@ -5393,6 +5429,18 @@
             },
             {
               "metric_id": "stuck_command_rail_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            },
+            {
+              "metric_id": "kcmd_single_bypass_rail_zero",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            },
+            {
+              "metric_id": "paired_status_fault_latches_off",
               "kind": "bool_true",
               "limit": true,
               "unit": "bool"

@@ -179,7 +179,7 @@
       "label": "Fault Light",
       "domain": "DOM-LOGIC",
       "safety_role": "logic_non_safety",
-      "spec": "MCU1 lights it on a status-wire fault (and on D01/D02, a stopped blower or clogged filter)",
+      "spec": "MCU1 lights it on a status-wire fault (and on D01 a stopped blower; on D02 a stopped blower or clogged filter)",
       "hardware_status": "unmeasured"
     }
   ],

@@ -63,6 +63,8 @@ def _restart_metrics() -> list[dict[str, Any]]:
         _metric("restart_dwell_ms", "DOM-ACT rail off-time after the ballast lifts clear, every MCU command off", "min", "ms", float(RESTART_DWELL_MS)),
         _metric("rocking_ballast_rail_zero", "DOM-ACT rail stays at 0 V while the ballast is rocked on and off the deck, every MCU command off", "bool_true", "bool", True),
         _metric("stuck_command_rail_zero", "DOM-ACT rail stays at 0 V for 10 s after the ballast lifts clear, MCU wash command held on", "bool_true", "bool", True),
+        _metric("kcmd_single_bypass_rail_zero", "DOM-ACT rail stays at 0 V with MCU wash command held on when KCMD1 NC is jumpered shut alone, and again when KCMD2 NC is jumpered shut alone", "bool_true", "bool", True),
+        _metric("paired_status_fault_latches_off", "Breaking or shorting any one paired status wire to +24 V lights LED1 and holds every wash load off until power is cycled", "bool_true", "bool", True),
     ]
 
 

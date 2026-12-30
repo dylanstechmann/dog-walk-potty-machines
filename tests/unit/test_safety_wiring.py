@@ -472,6 +472,10 @@ class TestSafetyWiring(unittest.TestCase):
                     a, b = pills[i], pills[j]
                     overlaps = a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
                     self.assertFalse(overlaps, f"{mid}: overlapping net label pills {a} vs {b}")
+            for net_id, pill in by_net.items():
+                for box in comp_boxes:
+                    overlaps = pill[0] < box[2] and pill[2] > box[0] and pill[1] < box[3] and pill[3] > box[1]
+                    self.assertFalse(overlaps, f"{mid}: net pill {net_id} {pill} overlaps component box {box}")
 
 
 if __name__ == "__main__":

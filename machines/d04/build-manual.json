@@ -1344,7 +1344,7 @@
       "gate_id": "PPG-D04-02",
       "title": "MCU1 Can Read the Relays but Not Switch Them",
       "instrument": "Multimeter continuity at TB2, TB3 and the relay terminals",
-      "check_procedure": "Read each MCU1 signal terminal (TB2:9-13, 19-27) against all of TB3, then against the safety contacts of KEST1 and KSAFE1. Leave out TB2:7-8, 28, which belong to the 24 V supply.",
+      "check_procedure": "With F4 removed (so the 24 V logic supply cannot bridge closed NC status contacts back to KEST1:13 through PSU1), read each MCU1 signal terminal (TB2:9-13, 19-27) against all of TB3, then against the safety contacts of KEST1 and KSAFE1. Leave out TB2:7-8, 28, which belong to the 24 V supply.",
       "pass_criterion": "No direct connection (> 1 kOhm) anywhere. The Y32 and NC aux status outputs reach MCU1 at TB2:24-27 and go nowhere else."
     },
     {
@@ -1708,6 +1708,20 @@
         {
           "metric_id": "stuck_command_rail_zero",
           "label": "DOM-ACT rail stays at 0 V for 10 s after the ballast lifts clear, MCU wash command held on",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true
+        },
+        {
+          "metric_id": "kcmd_single_bypass_rail_zero",
+          "label": "DOM-ACT rail stays at 0 V with MCU wash command held on when KCMD1 NC is jumpered shut alone, and again when KCMD2 NC is jumpered shut alone",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true
+        },
+        {
+          "metric_id": "paired_status_fault_latches_off",
+          "label": "Breaking or shorting any one paired status wire to +24 V lights LED1 and holds every wash load off until power is cycled",
           "kind": "bool_true",
           "unit": "bool",
           "limit": true

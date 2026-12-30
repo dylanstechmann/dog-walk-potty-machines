@@ -29,6 +29,8 @@
 | `[ ]` | `restart_dwell_ms` (DOM-ACT rail off-time after the ballast lifts clear, every MCU command off) | `min` `1000.0` | `ms` | `________` | `[ ] P / [ ] F` |
 | `[ ]` | `rocking_ballast_rail_zero` (DOM-ACT rail stays at 0 V while the ballast is rocked on and off the deck, every MCU command off) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
 | `[ ]` | `stuck_command_rail_zero` (DOM-ACT rail stays at 0 V for 10 s after the ballast lifts clear, MCU wash command held on) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `kcmd_single_bypass_rail_zero` (DOM-ACT rail stays at 0 V with MCU wash command held on when KCMD1 NC is jumpered shut alone, and again when KCMD2 NC is jumpered shut alone) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `paired_status_fault_latches_off` (Breaking or shorting any one paired status wire to +24 V lights LED1 and holds every wash load off until power is cycled) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
 
 ### [ ] CTP-02: Paw/Tail Pinch & Slat-Gap Gauge Proof
 
