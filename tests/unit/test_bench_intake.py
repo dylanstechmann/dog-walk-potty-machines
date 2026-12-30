@@ -12,13 +12,15 @@ from dog_machines.bench_intake import (
     grade_bench_record,
     validate_tracked_intake_templates,
 )
+from dog_machines.bench_pack import validate_all_bench_packs
+from dog_machines.safety_wiring import validate_all_safety_wiring
 from dog_machines.schemas import BENCH_INTAKE_SCHEMA, SchemaValidationError
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
-def _make_passing_d01_record() -> dict:
-    rec = build_blank_intake_template("d01", REPO_ROOT)
+def _make_passing_d01_record(template: dict | None = None) -> dict:
+    rec = copy.deepcopy(template) if template is not None else build_blank_intake_template("d01", REPO_ROOT)
     rec["run_metadata"] = {
         "operator_id": "bench_op_01",
         "date_utc": "2026-12-23T11:45:00Z",
@@ -44,8 +46,8 @@ def _make_passing_d01_record() -> dict:
     return rec
 
 
-def _make_passing_d02_record() -> dict:
-    rec = build_blank_intake_template("d02", REPO_ROOT)
+def _make_passing_d02_record(template: dict | None = None) -> dict:
+    rec = copy.deepcopy(template) if template is not None else build_blank_intake_template("d02", REPO_ROOT)
     rec["run_metadata"] = {
         "operator_id": "bench_op_01",
         "date_utc": "2026-12-23T12:00:00Z",
@@ -71,8 +73,8 @@ def _make_passing_d02_record() -> dict:
     return rec
 
 
-def _make_passing_d03_record() -> dict:
-    rec = build_blank_intake_template("d03", REPO_ROOT)
+def _make_passing_d03_record(template: dict | None = None) -> dict:
+    rec = copy.deepcopy(template) if template is not None else build_blank_intake_template("d03", REPO_ROOT)
     rec["run_metadata"] = {
         "operator_id": "bench_op_01",
         "date_utc": "2026-12-23T12:15:00Z",
@@ -98,8 +100,8 @@ def _make_passing_d03_record() -> dict:
     return rec
 
 
-def _make_passing_d04_record() -> dict:
-    rec = build_blank_intake_template("d04", REPO_ROOT)
+def _make_passing_d04_record(template: dict | None = None) -> dict:
+    rec = copy.deepcopy(template) if template is not None else build_blank_intake_template("d04", REPO_ROOT)
     rec["run_metadata"] = {
         "operator_id": "bench_op_01",
         "date_utc": "2026-12-24T06:45:00Z",
@@ -125,8 +127,8 @@ def _make_passing_d04_record() -> dict:
     return rec
 
 
-def _make_passing_d05_record() -> dict:
-    rec = build_blank_intake_template("d05", REPO_ROOT)
+def _make_passing_d05_record(template: dict | None = None) -> dict:
+    rec = copy.deepcopy(template) if template is not None else build_blank_intake_template("d05", REPO_ROOT)
     rec["run_metadata"] = {
         "operator_id": "bench_op_01",
         "date_utc": "2026-12-23T12:30:00Z",
@@ -154,6 +156,19 @@ def _make_passing_d05_record() -> dict:
 
 
 class TestBenchIntake(unittest.TestCase):
+    safety_all: dict[str, dict]
+    packs_all: dict[str, dict]
+    templates: dict[str, dict]
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.safety_all = validate_all_safety_wiring(REPO_ROOT)
+        cls.packs_all = validate_all_bench_packs(REPO_ROOT)
+        cls.templates = {
+            mid: build_blank_intake_template(mid, REPO_ROOT, safety_all=cls.safety_all, packs_all=cls.packs_all)
+            for mid in BENCH_INTAKE_MACHINES
+        }
+
     def test_tracked_blank_templates_valid_and_unmeasured(self) -> None:
         self.assertEqual(BENCH_INTAKE_MACHINES, ("d01", "d02", "d03", "d04", "d05"))
         templates = validate_tracked_intake_templates(REPO_ROOT)
@@ -164,20 +179,20 @@ class TestBenchIntake(unittest.TestCase):
             self.assertEqual(tpl["hardware_status"], "unmeasured")
             self.assertEqual(len(tpl["protocols"]), 6)
             # Grading a blank template must report INCOMPLETE (never PASS)
-            report = grade_bench_record(tpl, REPO_ROOT)
+            report = grade_bench_record(tpl, REPO_ROOT, canonical=self.templates[mid])
             self.assertEqual(report["overall_verdict"], "INCOMPLETE")
             self.assertFalse(report["status_boundary"]["physical_operation_authorized"])
             self.assertFalse(report["status_boundary"]["veterinary_or_animal_tested"])
 
     def test_passing_d01_d02_d03_and_d05_records_grade_pass_without_live_animal_clearance(self) -> None:
         for rec in (
-            _make_passing_d01_record(),
-            _make_passing_d02_record(),
-            _make_passing_d03_record(),
-            _make_passing_d04_record(),
-            _make_passing_d05_record(),
+            _make_passing_d01_record(self.templates["d01"]),
+            _make_passing_d02_record(self.templates["d02"]),
+            _make_passing_d03_record(self.templates["d03"]),
+            _make_passing_d04_record(self.templates["d04"]),
+            _make_passing_d05_record(self.templates["d05"]),
         ):
-            report = grade_bench_record(rec, REPO_ROOT)
+            report = grade_bench_record(rec, REPO_ROOT, canonical=self.templates[rec["machine_id"]])
             self.assertEqual(report["overall_verdict"], "PASS")
             self.assertEqual(report["passed_count"], 6)
             self.assertEqual(report["failed_count"], 0)
@@ -189,44 +204,44 @@ class TestBenchIntake(unittest.TestCase):
 
     def test_threshold_failures_grade_fail(self) -> None:
         # D01: 0.55 s rotary drum return exceeds 0.50 s spring-return ceiling -> FAIL
-        bad_d01_ret = _make_passing_d01_record()
+        bad_d01_ret = _make_passing_d01_record(self.templates["d01"])
         bad_d01_ret["protocols"][2]["metrics"][0]["measured_value"] = 0.55
-        rep0 = grade_bench_record(bad_d01_ret, REPO_ROOT)
+        rep0 = grade_bench_record(bad_d01_ret, REPO_ROOT, canonical=self.templates["d01"])
         self.assertEqual(rep0["overall_verdict"], "FAIL")
         self.assertEqual(rep0["failed_protocols"], ["CTP-03"])
 
         # D04: 0.45 s LOUV1 fail-open damper exceeds 0.40 s ceiling -> FAIL
-        bad_d04_louver = _make_passing_d04_record()
+        bad_d04_louver = _make_passing_d04_record(self.templates["d04"])
         bad_d04_louver["protocols"][2]["metrics"][0]["measured_value"] = 0.45
-        rep_d04 = grade_bench_record(bad_d04_louver, REPO_ROOT)
+        rep_d04 = grade_bench_record(bad_d04_louver, REPO_ROOT, canonical=self.templates["d04"])
         self.assertEqual(rep_d04["overall_verdict"], "FAIL")
         self.assertEqual(rep_d04["failed_protocols"], ["CTP-03"])
 
         # D02: 40.1 C thermal fuse trip exceeds 40.0 C ceiling -> FAIL
-        bad_temp = _make_passing_d02_record()
+        bad_temp = _make_passing_d02_record(self.templates["d02"])
         bad_temp["protocols"][3]["metrics"][0]["measured_value"] = 40.1
-        rep = grade_bench_record(bad_temp, REPO_ROOT)
+        rep = grade_bench_record(bad_temp, REPO_ROOT, canonical=self.templates["d02"])
         self.assertEqual(rep["overall_verdict"], "FAIL")
         self.assertEqual(rep["failed_protocols"], ["CTP-04"])
 
         # D02: 26 ms STO drop exceeds 25 ms limit -> FAIL
-        bad_sto = _make_passing_d02_record()
+        bad_sto = _make_passing_d02_record(self.templates["d02"])
         bad_sto["protocols"][0]["metrics"][0]["measured_value"] = 26.0
-        rep2 = grade_bench_record(bad_sto, REPO_ROOT)
+        rep2 = grade_bench_record(bad_sto, REPO_ROOT, canonical=self.templates["d02"])
         self.assertEqual(rep2["overall_verdict"], "FAIL")
         self.assertEqual(rep2["failed_protocols"], ["CTP-01"])
 
         # D03: 55 deg/s damped fold exceeds 45 deg/s cap -> FAIL
-        bad_fold = _make_passing_d03_record()
+        bad_fold = _make_passing_d03_record(self.templates["d03"])
         bad_fold["protocols"][2]["metrics"][1]["measured_value"] = 55.0
-        rep4 = grade_bench_record(bad_fold, REPO_ROOT)
+        rep4 = grade_bench_record(bad_fold, REPO_ROOT, canonical=self.templates["d03"])
         self.assertEqual(rep4["overall_verdict"], "FAIL")
         self.assertEqual(rep4["failed_protocols"], ["CTP-03"])
 
         # D05: 45.5 C eddy disc exceeds 45.0 C ceiling -> FAIL
-        bad_eddy = _make_passing_d05_record()
+        bad_eddy = _make_passing_d05_record(self.templates["d05"])
         bad_eddy["protocols"][5]["metrics"][2]["measured_value"] = 45.5
-        rep3 = grade_bench_record(bad_eddy, REPO_ROOT)
+        rep3 = grade_bench_record(bad_eddy, REPO_ROOT, canonical=self.templates["d05"])
         self.assertEqual(rep3["overall_verdict"], "FAIL")
         self.assertEqual(rep3["failed_protocols"], ["CTP-06"])
 
@@ -237,14 +252,14 @@ class TestBenchIntake(unittest.TestCase):
                                  ("kcmd_single_bypass_rail_zero", False), ("paired_status_fault_latches_off", False)))
         after_estop = ("CTP-03", (("rail_zero_until_reset", False),))
         walk_key = ("CTP-03", (("walk_key_stopping_distance_mm", 307.3), ("walk_key_wash_rail_zero", False)))
-        for make_record, checks in (
-            (_make_passing_d01_record, (clear_deck, after_estop)),
-            (_make_passing_d02_record, (clear_deck, after_estop, walk_key)),
-            (_make_passing_d03_record, (clear_deck, after_estop)),
-            (_make_passing_d04_record, (clear_deck, after_estop)),
+        for mid, make_record, checks in (
+            ("d01", _make_passing_d01_record, (clear_deck, after_estop)),
+            ("d02", _make_passing_d02_record, (clear_deck, after_estop, walk_key)),
+            ("d03", _make_passing_d03_record, (clear_deck, after_estop)),
+            ("d04", _make_passing_d04_record, (clear_deck, after_estop)),
         ):
-            record = make_record()
-            template = build_blank_intake_template(record["machine_id"], REPO_ROOT)
+            template = self.templates[mid]
+            record = make_record(template)
             metrics = {(entry["test_id"], m["metric_id"]): m for entry in record["protocols"] for m in entry["metrics"]}
             expected = {(test_id, metric_id) for test_id, bad_values in checks for metric_id, _ in bad_values}
             words = ("corner", "restart", "rail_zero", "walk_key", "paired_status")
@@ -265,37 +280,38 @@ class TestBenchIntake(unittest.TestCase):
                         metric["measured_value"] = good_value
 
     def test_tamper_bool_nan_and_live_dog_flag_fail_closed(self) -> None:
-        base = _make_passing_d02_record()
+        canonical = self.templates["d02"]
+        base = _make_passing_d02_record(canonical)
 
         # zero_live_dogs_confirmed = False must raise fail-closed error
         live_dog = copy.deepcopy(base)
         live_dog["run_metadata"]["zero_live_dogs_confirmed"] = False
         with self.assertRaises(SchemaValidationError):
-            grade_bench_record(live_dog, REPO_ROOT)
+            grade_bench_record(live_dog, REPO_ROOT, canonical=canonical)
 
         # bool disguised as numeric measurement must fail closed
         bool_num = copy.deepcopy(base)
         bool_num["protocols"][0]["metrics"][0]["measured_value"] = True
         with self.assertRaises(SchemaValidationError):
-            grade_bench_record(bool_num, REPO_ROOT)
+            grade_bench_record(bool_num, REPO_ROOT, canonical=canonical)
 
         # NaN measurement must fail closed
         nan_num = copy.deepcopy(base)
         nan_num["protocols"][0]["metrics"][0]["measured_value"] = float("nan")
         with self.assertRaises(SchemaValidationError):
-            grade_bench_record(nan_num, REPO_ROOT)
+            grade_bench_record(nan_num, REPO_ROOT, canonical=canonical)
 
         # Tampering with threshold limit (e.g., loosening 40 C to 90 C) must fail closed
         tampered_limit = copy.deepcopy(base)
         tampered_limit["protocols"][3]["metrics"][0]["limit"] = 90.0
         with self.assertRaises(SchemaValidationError):
-            grade_bench_record(tampered_limit, REPO_ROOT)
+            grade_bench_record(tampered_limit, REPO_ROOT, canonical=canonical)
 
         # Missing instrument IDs when claiming measurements must fail closed
         no_inst = copy.deepcopy(base)
         no_inst["run_metadata"]["instrument_ids"] = []
         with self.assertRaises(SchemaValidationError):
-            grade_bench_record(no_inst, REPO_ROOT)
+            grade_bench_record(no_inst, REPO_ROOT, canonical=canonical)
 
         # Critical #3: negative physical values, tampered header/criteria, and bad metadata must fail closed
         for mutate in (
@@ -314,7 +330,7 @@ class TestBenchIntake(unittest.TestCase):
             bad = copy.deepcopy(base)
             mutate(bad)
             with self.assertRaises(SchemaValidationError):
-                grade_bench_record(bad, REPO_ROOT)
+                grade_bench_record(bad, REPO_ROOT, canonical=canonical)
 
     def test_cli_grade_returns_distinct_exit_codes_for_pass_fail_incomplete(self) -> None:
         import io
@@ -326,8 +342,8 @@ class TestBenchIntake(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             tdir = Path(tmp)
             pass_p = tdir / "pass.json"
-            pass_p.write_text(json.dumps(_make_passing_d02_record()), encoding="utf-8")
-            fail_rec = _make_passing_d02_record()
+            pass_p.write_text(json.dumps(_make_passing_d02_record(self.templates["d02"])), encoding="utf-8")
+            fail_rec = _make_passing_d02_record(self.templates["d02"])
             fail_rec["protocols"][3]["metrics"][0]["measured_value"] = 41.0
             fail_p = tdir / "fail.json"
             fail_p.write_text(json.dumps(fail_rec), encoding="utf-8")

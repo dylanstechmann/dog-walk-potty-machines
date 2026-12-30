@@ -246,16 +246,17 @@ class TestHilSweep(unittest.TestCase):
         self.assertEqual(list(repeats), [on_estop("d03", case) for case in trips])
         self.assertTrue(all(case.interlock_trip and case.estop_trip for case in together))
 
-    def test_sweep_catches_loss_of_redundant_kcmd_when_kcmd1_is_welded(self) -> None:
-        def single_relay_start_loop(plant: RelayPlant, command_on: bool) -> bool:
-            return plant.kcmd1_welded_closed or not command_on
+    def test_sweep_catches_loss_of_redundant_kcmd_when_either_relay_is_welded(self) -> None:
+        for attr in ("kcmd1_welded_closed", "kcmd2_welded_closed"):
+            def single_relay_start_loop(plant: RelayPlant, command_on: bool, *, welded_attr: str = attr) -> bool:
+                return getattr(plant, welded_attr) or not command_on
 
-        welded = FaultCase(False, duration_ms=1070, kcmd1_welded_closed=True)
-        for machine_id in MACHINES:
-            with self.subTest(machine=machine_id):
-                self.assertIsNone(first_violation(machine_id, welded))
-                with patch.object(RelayPlant, "_start_loop_closed", single_relay_start_loop):
-                    self.assertEqual(first_violation(machine_id, welded), ("actuator_rail_isolation", 1059))
+            welded = FaultCase(False, duration_ms=1070, **{attr: True})
+            for machine_id in MACHINES:
+                with self.subTest(machine=machine_id, welded=attr):
+                    self.assertIsNone(first_violation(machine_id, welded))
+                    with patch.object(RelayPlant, "_start_loop_closed", single_relay_start_loop):
+                        self.assertEqual(first_violation(machine_id, welded), ("actuator_rail_isolation", 1059))
 
     def test_verification_guide_lists_the_current_case_ids(self) -> None:
         guide = (repo_root_from_module() / "docs" / "SAFETY_HIL_VERIFICATION.md").read_text(encoding="utf-8")

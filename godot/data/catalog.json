@@ -517,8 +517,8 @@
             "gate_id": "PPG-D01-06",
             "title": "Reset Button, Series KCMD1/KCMD2 & NC Aux Contacts (Power OFF)",
             "instrument": "Multimeter continuity at TB2 and TB3",
-            "check_procedure": "Press RST1 and let it go while reading TB3:14-15. Read the KCMD1 contacts at TB3:7-8 and KCMD2 contacts at TB3:8-9 (verifying each opens independently when its coil is energized on bench), then their coils at TB2:10-11 and TB2:12-13 against TB3. Read the complementary NC auxiliary contacts of KEST1 (TB2:17 to 28), KSAFE1 (TB2:18 to 29) unpowered.",
-            "pass_criterion": "RST1 conducts only while pressed. Both KCMD1 and KCMD2 NC contacts are closed (< 1.0 Ohm) in series and isolated from both coils (> 1 MOhm). Each relay NC auxiliary contact conducts (< 1.0 Ohm) while unpowered and is isolated from TB3 (> 1 MOhm)."
+            "check_procedure": "Press RST1 and let it go while reading TB3:14-15. Read the KCMD1 contacts at TB3:7-8 and KCMD2 contacts at TB3:8-9 (verifying each opens independently when its coil is energized on bench), then their coils at TB2:10-11 and TB2:12-13 against TB3. With F4 temporarily removed (so PSU1:+24V and F5 cannot bridge the NC auxiliary supply terminals to the relay rails driving TB3), read the complementary NC auxiliary contacts of KEST1 (TB2:17 to 28), KSAFE1 (TB2:18 to 29) unpowered and against TB3, then re-seat F4.",
+            "pass_criterion": "RST1 conducts only while pressed. Both KCMD1 and KCMD2 NC contacts are closed (< 1.0 Ohm) in series and isolated from both coils (> 1 MOhm). Each relay NC auxiliary contact conducts (< 1.0 Ohm) while unpowered and shows no direct connection to TB3 (> 1 kOhm landed at TB2, where optocouplers and the buck input return to 0 V; > 1 MOhm with its TB2 wires lifted)."
           }
         ],
         "stages": [
@@ -1299,8 +1299,8 @@
             "gate_id": "PPG-D02-06",
             "title": "Reset Button, Walk Key, Series KCMD1/KCMD2 & NC Aux Contacts (Power OFF)",
             "instrument": "Multimeter continuity at TB2 and TB3",
-            "check_procedure": "Press RST1 and let it go while reading TB3:14-15. Insert and pull WKEY1 while reading its NC pairs (TB3:16 to 3, TB3:17 to 6) and its NO pairs (TB3:18-19, TB3:20-21). Read the KCMD1 contacts at TB3:7-8 and TB3:22-23 and KCMD2 contacts at TB3:8-9 and TB3:23-24 (verifying each opens independently when its coil is energized on bench), then their coils at TB2:10-11 and TB2:12-13 against TB3. Read the complementary NC auxiliary contacts of KEST1 (TB2:20 to 40), KSAFE1 (TB2:21 to 41), KWALK1 (TB2:22 to 42) unpowered. Read the belt feed at TB4:1 against the brake feed at TB4:8. Turn DIAL1 from end to end while reading its wiper against its 0 V end (TB2:33-34).",
-            "pass_criterion": "RST1 conducts only while pressed. Both NC pairs open and both NO pairs close with the key in, and the reverse with it out. Both KCMD1 and KCMD2 NC contacts are closed (< 1.0 Ohm) in series and isolated from both coils (> 1 MOhm). Each relay NC auxiliary contact conducts (< 1.0 Ohm) while unpowered and is isolated from TB3 (> 1 MOhm). TB4:1 and TB4:8 are not bridged (> 1 kOhm), so BELT_M cannot hold the brake open. The dial reads from about 1.2 to 11.2 kOhm."
+            "check_procedure": "Press RST1 and let it go while reading TB3:14-15. Insert and pull WKEY1 while reading its NC pairs (TB3:16 to 3, TB3:17 to 6) and its NO pairs (TB3:18-19, TB3:20-21). Read the KCMD1 contacts at TB3:7-8 and TB3:22-23 and KCMD2 contacts at TB3:8-9 and TB3:23-24 (verifying each opens independently when its coil is energized on bench), then their coils at TB2:10-11 and TB2:12-13 against TB3. With F4 temporarily removed (so PSU1:+24V and F5 cannot bridge the NC auxiliary supply terminals to the relay rails driving TB3), read the complementary NC auxiliary contacts of KEST1 (TB2:20 to 40), KSAFE1 (TB2:21 to 41), KWALK1 (TB2:22 to 42) unpowered and against TB3, then re-seat F4. Read the belt feed at TB4:1 against the brake feed at TB4:8. Turn DIAL1 from end to end while reading its wiper against its 0 V end (TB2:33-34).",
+            "pass_criterion": "RST1 conducts only while pressed. Both NC pairs open and both NO pairs close with the key in, and the reverse with it out. Both KCMD1 and KCMD2 NC contacts are closed (< 1.0 Ohm) in series and isolated from both coils (> 1 MOhm). Each relay NC auxiliary contact conducts (< 1.0 Ohm) while unpowered and shows no direct connection to TB3 (> 1 kOhm landed at TB2, where optocouplers and the buck input return to 0 V; > 1 MOhm with its TB2 wires lifted). TB4:1 and TB4:8 are not bridged (> 1 kOhm), so BELT_M cannot hold the brake open. The dial reads from about 1.2 to 11.2 kOhm."
           }
         ],
         "stages": [
@@ -2148,8 +2148,8 @@
             "gate_id": "PPG-D03-06",
             "title": "Reset Button, Series KCMD1/KCMD2 & NC Aux Contacts (Power OFF)",
             "instrument": "Multimeter continuity at TB2 and TB3",
-            "check_procedure": "Press RST1 and let it go while reading TB3:14-15. Read the KCMD1 contacts at TB3:7-8 and KCMD2 contacts at TB3:8-9 (verifying each opens independently when its coil is energized on bench), then their coils at TB2:10-11 and TB2:12-13 against TB3. Read the complementary NC auxiliary contacts of KEST1 (TB2:19 to 28), KSAFE1 (TB2:20 to 29) unpowered.",
-            "pass_criterion": "RST1 conducts only while pressed. Both KCMD1 and KCMD2 NC contacts are closed (< 1.0 Ohm) in series and isolated from both coils (> 1 MOhm). Each relay NC auxiliary contact conducts (< 1.0 Ohm) while unpowered and is isolated from TB3 (> 1 MOhm)."
+            "check_procedure": "Press RST1 and let it go while reading TB3:14-15. Read the KCMD1 contacts at TB3:7-8 and KCMD2 contacts at TB3:8-9 (verifying each opens independently when its coil is energized on bench), then their coils at TB2:10-11 and TB2:12-13 against TB3. With F4 temporarily removed (so PSU1:+24V and F5 cannot bridge the NC auxiliary supply terminals to the relay rails driving TB3), read the complementary NC auxiliary contacts of KEST1 (TB2:19 to 28), KSAFE1 (TB2:20 to 29) unpowered and against TB3, then re-seat F4.",
+            "pass_criterion": "RST1 conducts only while pressed. Both KCMD1 and KCMD2 NC contacts are closed (< 1.0 Ohm) in series and isolated from both coils (> 1 MOhm). Each relay NC auxiliary contact conducts (< 1.0 Ohm) while unpowered and shows no direct connection to TB3 (> 1 kOhm landed at TB2, where optocouplers and the buck input return to 0 V; > 1 MOhm with its TB2 wires lifted)."
           },
           {
             "gate_id": "PPG-D03-07",
@@ -2981,8 +2981,8 @@
             "gate_id": "PPG-D04-06",
             "title": "Reset Button, Series KCMD1/KCMD2 & NC Aux Contacts (Power OFF)",
             "instrument": "Multimeter continuity at TB2 and TB3",
-            "check_procedure": "Press RST1 and let it go while reading TB3:14-15. Read the KCMD1 contacts at TB3:7-8 and KCMD2 contacts at TB3:8-9 (verifying each opens independently when its coil is energized on bench), then their coils at TB2:10-11 and TB2:12-13 against TB3. Read the complementary NC auxiliary contacts of KEST1 (TB2:17 to 26), KSAFE1 (TB2:18 to 27) unpowered.",
-            "pass_criterion": "RST1 conducts only while pressed. Both KCMD1 and KCMD2 NC contacts are closed (< 1.0 Ohm) in series and isolated from both coils (> 1 MOhm). Each relay NC auxiliary contact conducts (< 1.0 Ohm) while unpowered and is isolated from TB3 (> 1 MOhm)."
+            "check_procedure": "Press RST1 and let it go while reading TB3:14-15. Read the KCMD1 contacts at TB3:7-8 and KCMD2 contacts at TB3:8-9 (verifying each opens independently when its coil is energized on bench), then their coils at TB2:10-11 and TB2:12-13 against TB3. With F4 temporarily removed (so PSU1:+24V and F5 cannot bridge the NC auxiliary supply terminals to the relay rails driving TB3), read the complementary NC auxiliary contacts of KEST1 (TB2:17 to 26), KSAFE1 (TB2:18 to 27) unpowered and against TB3, then re-seat F4.",
+            "pass_criterion": "RST1 conducts only while pressed. Both KCMD1 and KCMD2 NC contacts are closed (< 1.0 Ohm) in series and isolated from both coils (> 1 MOhm). Each relay NC auxiliary contact conducts (< 1.0 Ohm) while unpowered and shows no direct connection to TB3 (> 1 kOhm landed at TB2, where optocouplers and the buck input return to 0 V; > 1 MOhm with its TB2 wires lifted)."
           }
         ],
         "stages": [

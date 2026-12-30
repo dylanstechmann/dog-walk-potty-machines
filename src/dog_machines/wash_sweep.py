@@ -97,6 +97,10 @@ def expect(rules: Rules, was: Watch, now: Events, *, kest1: bool, kwalk1: bool) 
     return Watch(True, quiet, owed=owed, dial_was_down=dial_down), NOTHING
 
 
+_EMPTY_STATE = State()
+_EMPTY_WATCH = Watch()
+
+
 def explore(machine_id: str, *, control: Any = step, stuck: str | None = None) -> dict[str, Any]:
     """Follow every order of events from power-up until no new state turns up, or a promise breaks.
 
@@ -120,80 +124,302 @@ def explore(machine_id: str, *, control: Any = step, stuck: str | None = None) -
     choices = [e for e in choices if not (e.fan_stopped and e.filter_clogged)]
     # The relays feel nothing of a restart, the dial or the airflow.
     felt = [e._replace(restart=False, dial_up=False, fan_stopped=False, filter_clogged=False) for e in choices]
-    relay_memo: dict[Any, Any] = {}
-    control_memo: dict[Any, Any] = {}
 
-    def step_relays(was: tuple, now: Events, command_on: bool) -> tuple[tuple, tuple[bool, ...]]:
-        key = (was, now, command_on)
-        if key not in relay_memo:
+    # Deduplicate relay inputs, expect() inputs, and sound-sensor inputs across choices while keeping exact BFS order.
+    unique_felt: list[Events] = list(dict.fromkeys(felt))
+    felt_idx_map = {f: i for i, f in enumerate(unique_felt)}
+
+    exp_events: list[Events] = []
+    exp_key_map: dict[tuple[bool, ...], int] = {}
+    choice_exp_idx: list[int] = []
+    sound_ev_keys: list[tuple[bool, bool, bool, bool]] = []
+    sound_ev_map: dict[tuple[bool, bool, bool, bool], int] = {}
+    choice_sound_idx: list[int] = []
+    for e in choices:
+        ek = (e.dog, e.mains_off, e.restart, e.key_in, e.dial_up, e.fan_stopped, e.filter_clogged, e.deck_up)
+        ei = exp_key_map.get(ek)
+        if ei is None:
+            ei = len(exp_events)
+            exp_key_map[ek] = ei
+            exp_events.append(e)
+        choice_exp_idx.append(ei)
+
+        sk = (e.dial_up, e.deck_up, e.fan_stopped, e.filter_clogged)
+        si = sound_ev_map.get(sk)
+        if si is None:
+            si = len(sound_ev_keys)
+            sound_ev_map[sk] = si
+            sound_ev_keys.append(sk)
+        choice_sound_idx.append(si)
+
+    # Precompute every reachable Seen tuple and faulted variant (<= 48 base combinations) so BFS never calls _replace().
+    paired = frozenset(PAIRED_WIRES[machine_id])
+    fault_objs: tuple[tuple[str, bool] | None, ...] = (None, *faults)
+    fault_non_paired: tuple[bool, ...] = tuple(
+        f is not None and f[1] and f[0] not in paired for f in fault_objs
+    )
+    fault_msgs: tuple[str, ...] = tuple(
+        "" if f is None else f"a {'shorted' if f[1] else 'broken'} {f[0]} wire starts a load" for f in fault_objs
+    )
+    seen_ids: dict[Seen, int] = {}
+    seen_objs: list[Seen] = []
+
+    def intern_seen(s: Seen) -> int:
+        sid = seen_ids.get(s)
+        if sid is None:
+            sid = len(seen_objs)
+            seen_ids[s] = sid
+            seen_objs.append(s)
+        return sid
+
+    n_sound_ev = len(sound_ev_keys)
+    # Per base_sound_id, index 0 holds unfaulted transitions; index f_i holds the single-element tuple ((f_i, seen_id),).
+    options_by_fault: list[tuple[tuple[tuple[int, int], ...], ...]] = []
+    for relay_bits in range(8):
+        kest1_b = bool(relay_bits & 4)
+        ksafe1_b = bool(relay_bits & 2)
+        kwalk1_b = bool(relay_bits & 1)
+        for dial_up, deck_up, fan_stopped, filter_clogged in sound_ev_keys:
+            sound = Seen(
+                kest1_b, ksafe1_b, not kest1_b, not ksafe1_b, kwalk1_b, not kwalk1_b,
+                float(dial_up), not deck_up, deck_up, not fan_stopped, not filter_clogged,
+            )
+            sound_sid = intern_seen(sound)
+            unfaulted = [(0, sound_sid)]
+            by_fault: list[tuple[tuple[int, int], ...]] = [()]
+            for f_i, (wire, high) in enumerate(faults, start=1):
+                cur_val = getattr(sound, wire)
+                f_seen = sound._replace(**{wire: type(cur_val)(high)})
+                f_sid = intern_seen(f_seen)
+                by_fault.append(((f_i, f_sid),))
+                if bool(cur_val) != high:
+                    unfaulted.append((f_i, f_sid))
+            by_fault[0] = tuple(unfaulted)
+            options_by_fault.append(tuple(by_fault))
+
+    choice_rows = tuple(
+        (c_idx, felt_idx_map[f], choice_exp_idx[c_idx], choice_sound_idx[c_idx], e.dog, e.mains_off, e.mains_off or e.restart)
+        for c_idx, (e, f) in enumerate(zip(choices, felt))
+    )
+
+    # Integer-interned transition tables keep BFS cache lookups on small ints instead of deeply nested NamedTuples.
+    start_relays = (False, *((False, 0, 0) for _ in relays))
+    relay_ids: dict[tuple[Any, ...], int] = {start_relays: 0}
+    relay_objs: list[tuple[Any, ...]] = [start_relays]
+    relay_table: dict[tuple[int, bool], tuple[tuple[int, int, int, bool, bool, bool], ...]] = {}
+    is_d02 = machine_id == "d02"
+    is_d03 = machine_id == "d03"
+
+    def get_relay_row(relay_id: int, command_on: bool) -> tuple[tuple[int, int, int, bool, bool, bool], ...]:
+        rkey = (relay_id, command_on)
+        row = relay_table.get(rkey)
+        if row is not None:
+            return row
+        was = relay_objs[relay_id]
+        entries: list[tuple[int, int, int, bool, bool, bool]] = []
+        for now in unique_felt:
             plant._rst1_was_pressed, plant.rst1_pressed = was[0], now.rst1
             for relay, (relay.closed, relay._open_ms, relay._healthy_ms) in zip(relays, was[1:]):
                 pass
-            if machine_id == "d02":
+            if is_d02:
                 plant.walk_key_in = now.key_in
-            plant._step_relays(
-                occupied=now.dog, estop_open=now.estop, command_on=command_on, supply_ok=not now.mains_off,
-                supply_lost=now.mains_off, **({"guard_open": now.deck_up} if machine_id == "d03" else {}),
-            )
-            after = (now.rst1, *((r.closed, r._open_ms, min(r._healthy_ms, HOLD)) for r in relays))
-            relay_memo[key] = after, tuple(r.closed for r in relays)
-        return relay_memo[key]
-
-    start = ((False, *((False, 0, 0) for _ in relays)), State(), Watch(), NOTHING, None)
-    came_from: dict[Any, Any] = {start: None}
-    todo = deque([start])
-    counts = {"states": 0, "steps": 0, "washes_started": 0, "walks_started": 0}
-    while todo:
-        here = todo.popleft()
-        relays_were, control_was, watch, was_on, bad = here
-        counts["states"] += 1
-        for now, at_relays in zip(choices, felt):
-            relays_now, (kest1, ksafe1, *walk) = step_relays(relays_were, at_relays, bool(was_on))
-            kwalk1 = walk == [True]
-            sound = Seen(
-                kest1, ksafe1, not kest1, not ksafe1, kwalk1, not kwalk1,
-                float(now.dial_up), not now.deck_up, now.deck_up, not now.fan_stopped, not now.filter_clogged,
-            )
-            watched, wanted = expect(rules, watch, now, kest1=kest1, kwalk1=kwalk1)
-            # A wire may as well go bad when that first changes a reading.
-            options: tuple[tuple[str, bool] | None, ...] = (
-                (bad,) if bad else (None, *(f for f in faults if bool(getattr(sound, f[0])) != f[1]))
-            )
-            for fault in options:
-                counts["steps"] += 1
-                if fault:
-                    wire, high = fault
-                    seen = sound._replace(**{wire: type(getattr(sound, wire))(high)})
-                else:
-                    seen = sound
-                key = (State() if now.mains_off or now.restart else control_was, seen)
-                if key not in control_memo:
-                    control_memo[key] = control(rules, *key)
-                memory, on = (State(), NOTHING) if now.mains_off else control_memo[key]
-                fed = on if ksafe1 else on & WALK if kwalk1 else NOTHING
-                non_paired_jam = fault is not None and fault[1] and fault[0] not in PAIRED_WIRES[machine_id]
-                problem = (
-                    "a load runs under a dog" if now.dog and not fed <= wanted else
-                    "the belt walks with the key out" if fed == WALK and not kwalk1 else
-                    None if non_paired_jam else
-                    "the loads are not the ones called for" if on != wanted and not fault else
-                    f"a {'shorted' if fault[1] else 'broken'} {fault[0]} wire starts a load" if fault and not on <= wanted else
-                    "KSAFE1 stays open on a clear deck" if watched.quiet >= HOLD and not ksafe1 else None
+            if is_d03:
+                plant._step_relays(
+                    occupied=now.dog, estop_open=now.estop, command_on=command_on,
+                    supply_ok=not now.mains_off, supply_lost=now.mains_off, guard_open=now.deck_up,
                 )
-                if problem:
-                    path = [now]
-                    while came_from[here] is not None:
-                        here, earlier = came_from[here]
-                        path.append(earlier)
-                    events = [" ".join(k for k, happens in zip(e._fields, e) if happens) or "nothing" for e in reversed(path)]
-                    return {**counts, "problem": problem, "ran": sorted(on), "called_for": sorted(wanted), "fault": fault, "events": events}
-                counts["washes_started"] += fed != NOTHING and was_on == NOTHING and ksafe1
-                counts["walks_started"] += fed != NOTHING and was_on == NOTHING and kwalk1
-                after = (relays_now, memory, watched, on, fault)
-                if after not in came_from:
-                    came_from[after] = (here, now)
-                    todo.append(after)
-    return {**counts, "problem": None}
+            else:
+                plant._step_relays(
+                    occupied=now.dog, estop_open=now.estop, command_on=command_on,
+                    supply_ok=not now.mains_off, supply_lost=now.mains_off,
+                )
+            after = (now.rst1, *((r.closed, r._open_ms, min(r._healthy_ms, HOLD)) for r in relays))
+            next_rid = relay_ids.get(after)
+            if next_rid is None:
+                next_rid = len(relay_objs)
+                relay_ids[after] = next_rid
+                relay_objs.append(after)
+            kest1_r = relays[0].closed
+            ksafe1_r = relays[1].closed
+            kwalk1_r = is_d02 and relays[2].closed
+            relay_base = ((kest1_r << 2) | (ksafe1_r << 1) | kwalk1_r) * n_sound_ev
+            kw_bits = (kest1_r << 1) | kwalk1_r
+            entries.append((next_rid, relay_base, kw_bits, kest1_r, ksafe1_r, kwalk1_r))
+        row = tuple(entries)
+        relay_table[rkey] = row
+        return row
+
+    state_ids: dict[State, int] = {_EMPTY_STATE: 0}
+    state_objs: list[State] = [_EMPTY_STATE]
+    on_ids: dict[frozenset[str], int] = {NOTHING: 0}
+    watch_ids: dict[Watch, int] = {_EMPTY_WATCH: 0}
+    watch_objs: list[Watch] = [_EMPTY_WATCH]
+
+    n_seen = len(seen_objs)
+    control_memo: dict[int, tuple[int, int, frozenset[str], frozenset[str]]] = {}
+    expect_table: dict[int, tuple[tuple[int, frozenset[str], bool], ...]] = {}
+
+    def get_expect_row(ekey: int, watch_id: int, kest1_b: bool, kwalk1_b: bool) -> tuple[tuple[int, frozenset[str], bool], ...]:
+        was_watch = watch_objs[watch_id]
+        entries: list[tuple[int, frozenset[str], bool]] = []
+        for ev in exp_events:
+            watched, wanted = expect(rules, was_watch, ev, kest1=kest1_b, kwalk1=kwalk1_b)
+            next_wid = watch_ids.get(watched)
+            if next_wid is None:
+                next_wid = len(watch_objs)
+                watch_ids[watched] = next_wid
+                watch_objs.append(watched)
+            entries.append((next_wid, wanted, watched.quiet >= HOLD))
+        row = tuple(entries)
+        expect_table[ekey] = row
+        return row
+
+    def step_control(ckey: int, in_sid: int, seen_id: int) -> tuple[int, int, frozenset[str], frozenset[str]]:
+        memory, on = control(rules, state_objs[in_sid], seen_objs[seen_id])
+        next_sid = state_ids.get(memory)
+        if next_sid is None:
+            next_sid = len(state_objs)
+            state_ids[memory] = next_sid
+            state_objs.append(memory)
+        next_oid = on_ids.get(on)
+        if next_oid is None:
+            next_oid = len(on_ids)
+            on_ids[on] = next_oid
+        val = (next_sid, next_oid, on, on & WALK if on else NOTHING)
+        control_memo[ckey] = val
+        return val
+
+    def fail_report(
+        here_key: tuple[int, int, int, int, int],
+        c_idx: int,
+        problem: str,
+        on: frozenset[str],
+        wanted: frozenset[str],
+        fault_idx: int,
+        states: int,
+        steps: int,
+        washes_started: int,
+        walks_started: int,
+    ) -> dict[str, Any]:
+        path = [choices[c_idx]]
+        cur = here_key
+        while came_from[cur] is not None:
+            cur, earlier_idx = came_from[cur]
+            path.append(choices[earlier_idx])
+        events = [" ".join(k for k, happens in zip(e._fields, e) if happens) or "nothing" for e in reversed(path)]
+        return {
+            "states": states,
+            "steps": steps,
+            "washes_started": washes_started,
+            "walks_started": walks_started,
+            "problem": problem,
+            "ran": sorted(on),
+            "called_for": sorted(wanted),
+            "fault": fault_objs[fault_idx],
+            "events": events,
+        }
+
+    start_key = (0, 0, 0, 0, 0)
+    came_from: dict[tuple[int, int, int, int, int], tuple[tuple[int, int, int, int, int], int] | None] = {start_key: None}
+    todo: deque[tuple[int, int, int, int, int]] = deque([start_key])
+    states = steps = washes_started = walks_started = 0
+    control_get = control_memo.get
+    expect_get = expect_table.get
+    came_from_contains = came_from.__contains__
+    todo_append = todo.append
+
+    while todo:
+        here_key = todo.popleft()
+        relay_id, state_id, watch_id, on_id, bad_idx = here_key
+        states += 1
+        was_empty = on_id == 0
+        relay_row = get_relay_row(relay_id, not was_empty)
+        watch_shift = watch_id << 2
+        base_state_off = state_id * n_seen
+
+        for c_idx, f_idx, exp_idx, sound_idx, now_dog, now_mains_off, now_reset in choice_rows:
+            next_rid, relay_base, kw_bits, kest1, ksafe1, kwalk1 = relay_row[f_idx]
+            ekey = watch_shift | kw_bits
+            exp_row = expect_get(ekey)
+            if exp_row is None:
+                exp_row = get_expect_row(ekey, watch_id, kest1, kwalk1)
+            next_wid, wanted, quiet_ge_hold = exp_row[exp_idx]
+            ksafe1_stuck = quiet_ge_hold and not ksafe1
+            state_off = 0 if now_reset else base_state_off
+            in_sid = 0 if now_reset else state_id
+            for fault_idx, seen_id in options_by_fault[relay_base + sound_idx][bad_idx]:
+                steps += 1
+                if now_mains_off:
+                    next_sid = next_oid = 0
+                    on = NOTHING
+                    non_paired_jam = fault_non_paired[fault_idx]
+                    if not non_paired_jam:
+                        if fault_idx == 0 and wanted:
+                            return fail_report(
+                                here_key, c_idx, "the loads are not the ones called for", on, wanted, fault_idx,
+                                states, steps, washes_started, walks_started,
+                            )
+                        if ksafe1_stuck:
+                            return fail_report(
+                                here_key, c_idx, "KSAFE1 stays open on a clear deck", on, wanted, fault_idx,
+                                states, steps, washes_started, walks_started,
+                            )
+                else:
+                    ckey = state_off + seen_id
+                    ctrl = control_get(ckey)
+                    if ctrl is None:
+                        ctrl = step_control(ckey, in_sid, seen_id)
+                    next_sid, next_oid, on, on_walk = ctrl
+                    non_paired_jam = fault_non_paired[fault_idx]
+                    if next_oid == 0:
+                        if not non_paired_jam:
+                            if fault_idx == 0 and wanted:
+                                return fail_report(
+                                    here_key, c_idx, "the loads are not the ones called for", on, wanted, fault_idx,
+                                    states, steps, washes_started, walks_started,
+                                )
+                            if ksafe1_stuck:
+                                return fail_report(
+                                    here_key, c_idx, "KSAFE1 stays open on a clear deck", on, wanted, fault_idx,
+                                    states, steps, washes_started, walks_started,
+                                )
+                    else:
+                        fed = on if ksafe1 else (on_walk if kwalk1 else NOTHING)
+                        if now_dog and fed and not fed <= wanted:
+                            problem: str | None = "a load runs under a dog"
+                        elif not kwalk1 and fed == WALK:
+                            problem = "the belt walks with the key out"
+                        elif non_paired_jam:
+                            problem = None
+                        elif fault_idx == 0 and on != wanted:
+                            problem = "the loads are not the ones called for"
+                        elif fault_idx != 0 and not on <= wanted:
+                            problem = fault_msgs[fault_idx]
+                        elif ksafe1_stuck:
+                            problem = "KSAFE1 stays open on a clear deck"
+                        else:
+                            problem = None
+                        if problem is not None:
+                            return fail_report(
+                                here_key, c_idx, problem, on, wanted, fault_idx,
+                                states, steps, washes_started, walks_started,
+                            )
+                        if was_empty and fed:
+                            if ksafe1:
+                                washes_started += 1
+                            if kwalk1:
+                                walks_started += 1
+                after = (next_rid, next_sid, next_wid, next_oid, fault_idx)
+                if not came_from_contains(after):
+                    came_from[after] = (here_key, c_idx)
+                    todo_append(after)
+    return {
+        "states": states,
+        "steps": steps,
+        "washes_started": washes_started,
+        "walks_started": walks_started,
+        "problem": None,
+    }
 
 
 # The plant command that switches each load.
@@ -220,45 +446,89 @@ def rehearse(
     """
     rules, machine = RULES[machine_id], MACHINES[machine_id]
     plant = machine.plant(kest1=SafetyRelay(closed=False), ksafe1=SafetyRelay(closed=False, start_delay_ms=RESTART_DWELL_MS))
-    memory, running, changes, now = State(), "", [], Events()
+    memory, prev_on, prev_fed, changes, now = _EMPTY_STATE, NOTHING, NOTHING, [], Events()
+    is_d02 = machine_id == "d02"
+    estop_attr, fold_attr = machine.estop, machine.fold
+    plant_commands = tuple((load, cmd) for load, cmd in COMMANDS.items() if hasattr(plant, cmd))
+
     skew_wire, skew_ms = skew
+    skew_idx = Seen._fields.index(skew_wire) if (skew_wire and skew_ms > 0) else -1
     skew_buf: deque[Any] = deque()
+    jam_wire, jam_at = jam
+    jam_idx = Seen._fields.index(jam_wire) if jam_wire else -1
+    jam_ms = jam_at * 1000
+    jam_val: Any = 1.0 if jam_wire == "dial" else True
+    break_wire_name, break_at = break_wire
+    break_idx = Seen._fields.index(break_wire_name) if break_wire_name else -1
+    break_ms = break_at * 1000
+    break_val: Any = 0.0 if break_wire_name == "dial" else False
+
+    has_override = skew_idx >= 0 or jam_idx >= 0 or break_idx >= 0
     edges = {1, *(ceil(at * 1000) for times in spans.values() for span in times for at in span)}
+    step_plant = plant.step_1ms
+    kest1_relay, ksafe1_relay = plant.kest1, plant.ksafe1
+    kwalk1_relay = plant.kwalk1 if is_d02 else None
+    seen_make = Seen._make
+
+    dial_val = 0.0
+    deck_down, deck_up, fan_turns, filter_clear, restarting = True, False, True, True, False
     for ms in range(1, round(seconds * 1000) + 1):
         if ms in edges:
             now = Events(**{name: any(start * 1000 <= ms < end * 1000 for start, end in times) for name, times in spans.items()})
-        plant.dog_mass_kg, plant.rst1_pressed, plant.ac_mains_ok = 5.0 * now.dog, now.rst1, not now.mains_off
-        setattr(plant, machine.estop, now.estop)
-        if machine.fold:
-            setattr(plant, machine.fold, now.deck_up)
-        if machine_id == "d02":
-            plant.walk_key_in, plant.fan_stalled = now.key_in, now.fan_stopped
-        plant.step_1ms()
-        ksafe1, kwalk1 = plant.ksafe1.closed, machine_id == "d02" and plant.kwalk1.closed
-        seen = Seen(
-            plant.kest1.closed, ksafe1, not plant.kest1.closed, not ksafe1, kwalk1, not kwalk1,
-            float(now.dial_up), not now.deck_up, now.deck_up, not now.fan_stopped, not now.filter_clogged,
-        )
-        if skew_wire and skew_ms > 0:
-            val = getattr(seen, skew_wire)
-            skew_buf.append(val)
-            if len(skew_buf) > skew_ms:
-                val = skew_buf.popleft()
-            else:
-                val = skew_buf[0]
-            seen = seen._replace(**{skew_wire: val})
-        if jam[0] and ms >= jam[1] * 1000:
-            seen = seen._replace(**{jam[0]: type(getattr(seen, jam[0]))(True)})
-        if break_wire[0] and ms >= break_wire[1] * 1000:
-            seen = seen._replace(**{break_wire[0]: type(getattr(seen, break_wire[0]))(False)})
-        memory, on = step(rules, memory, seen) if plant.psu_voltage_v >= 12.0 and not now.restart else (State(), NOTHING)
-        for load, command in COMMANDS.items():
-            if hasattr(plant, command):
+            plant.dog_mass_kg = 5.0 * now.dog
+            plant.rst1_pressed = now.rst1
+            plant.ac_mains_ok = not now.mains_off
+            setattr(plant, estop_attr, now.estop)
+            if fold_attr:
+                setattr(plant, fold_attr, now.deck_up)
+            if is_d02:
+                plant.walk_key_in = now.key_in
+                plant.fan_stalled = now.fan_stopped
+            dial_val = float(now.dial_up)
+            deck_down = not now.deck_up
+            deck_up = now.deck_up
+            fan_turns = not now.fan_stopped
+            filter_clear = not now.filter_clogged
+            restarting = now.restart
+        step_plant()
+        kest1 = kest1_relay.closed
+        ksafe1 = ksafe1_relay.closed
+        kwalk1 = kwalk1_relay.closed if kwalk1_relay is not None else False
+        if not has_override:
+            seen = Seen(
+                kest1, ksafe1, not kest1, not ksafe1, kwalk1, not kwalk1,
+                dial_val, deck_down, deck_up, fan_turns, filter_clear,
+            )
+        else:
+            vals = [
+                kest1, ksafe1, not kest1, not ksafe1, kwalk1, not kwalk1,
+                dial_val, deck_down, deck_up, fan_turns, filter_clear,
+            ]
+            if skew_idx >= 0:
+                val = vals[skew_idx]
+                skew_buf.append(val)
+                if len(skew_buf) > skew_ms:
+                    val = skew_buf.popleft()
+                else:
+                    val = skew_buf[0]
+                vals[skew_idx] = val
+            if jam_idx >= 0 and ms >= jam_ms:
+                vals[jam_idx] = jam_val
+            if break_idx >= 0 and ms >= break_ms:
+                vals[break_idx] = break_val
+            seen = seen_make(vals)
+        if plant.psu_voltage_v >= 12.0 and not restarting:
+            memory, on = step(rules, memory, seen)
+        else:
+            memory, on = _EMPTY_STATE, NOTHING
+        if on != prev_on:
+            for load, command in plant_commands:
                 setattr(plant, command, load in on)
-        now_running = " ".join(sorted(on if ksafe1 else on & WALK if kwalk1 else NOTHING))
-        if now_running != running:
-            running = now_running
-            changes.append((ms / 1000, running))
+            prev_on = on
+        fed = (on if ksafe1 else (on & WALK if kwalk1 else NOTHING)) if on else NOTHING
+        if fed != prev_fed:
+            prev_fed = fed
+            changes.append((ms / 1000, " ".join(sorted(fed))))
     return changes
 
 

@@ -434,8 +434,14 @@ def _relay_gate(code: str, wires: list[dict[str, Any]]) -> dict[str, Any]:
     if code == "D02":
         aux_specs.append(("KWALK1", "41", "42"))
     aux_pairs = ", ".join(f"{p} ({_pair_text(wires, p, e, l)})" for p, e, l in aux_specs)
-    checks.append(f"Read the complementary NC auxiliary contacts of {aux_pairs} unpowered.")
-    passes.append("Each relay NC auxiliary contact conducts (< 1.0 Ohm) while unpowered and is isolated from TB3 (> 1 MOhm).")
+    checks.append(
+        f"With F4 temporarily removed (so PSU1:+24V and F5 cannot bridge the NC auxiliary supply terminals to the relay rails driving TB3), "
+        f"read the complementary NC auxiliary contacts of {aux_pairs} unpowered and against TB3, then re-seat F4."
+    )
+    passes.append(
+        "Each relay NC auxiliary contact conducts (< 1.0 Ohm) while unpowered and shows no direct connection to TB3 "
+        "(> 1 kOhm landed at TB2, where optocouplers and the buck input return to 0 V; > 1 MOhm with its TB2 wires lifted)."
+    )
     if code == "D02":
         checks.append("Read the belt feed at TB4:1 against the brake feed at TB4:8.")
         passes.append("TB4:1 and TB4:8 are not bridged (> 1 kOhm), so BELT_M cannot hold the brake open.")
@@ -1783,7 +1789,11 @@ def _build_d03_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             preload_or_clearance="2.80 mm nominal plunger overtravel (1.90..3.70 mm WC); breaks both NC contacts within <= 5 deg deck lift",
             tolerance_ref="TS-D03-03",
             fastener_ref="FJ-D03-02",
-            verification_note="Lift deck front edge 10 mm off floor latch; multimeter confirms open circuit on both TB3:15 to 3 and TB3:16 to 6.",
+            verification_note=(
+                "Lift deck front edge 10 mm off floor latch; multimeter confirms open circuit on both "
+                f"{_pair_text(wiring_harness, 'STOW1', 'CH1_NC_IN', 'CH1_NC_OUT')} and "
+                f"{_pair_text(wiring_harness, 'STOW1', 'CH2_NC_IN', 'CH2_NC_OUT')}."
+            ),
         ),
         _linkage(
             linkage_id="LK-D03-03",

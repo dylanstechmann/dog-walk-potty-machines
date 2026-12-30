@@ -566,7 +566,7 @@
       "ids": [
         "LED1"
       ],
-      "item": "LED panel light for a status-wire fault (and on D01/D02, an airflow fault)",
+      "item": "LED panel light for a status-wire fault",
       "qty_est": 1,
       "rating": {
         "max_a": 0.02,

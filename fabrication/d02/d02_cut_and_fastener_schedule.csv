@@ -28,7 +28,7 @@ D02,electrical_part,MCU1,"Controller board with an isolated 24 V to 5 V converte
 D02,electrical_part,KCMD1-KCMD2,IEC 61810-3 Class A force-guided relays that sense every command and block restarts in series,2 NC contacts,,2,false,sub-bom.json,unmeasured
 D02,electrical_part,BELT_M,"Soft-start, torque-limited brushless belt gearmotor with an enable input, a PWM speed input and an output that releases the brake while it runs",at least 1.6 A on BRK_OUT at 24 V DC; draws at most 6 A at 24 V DC,,1,true,sub-bom.json,unmeasured
 D02,electrical_part,SPR_BRK,"Spring-applied 8 N·m belt brake that needs power to release, with a varistor across its coil",draws at most 1.25 A at 24 V DC; grips within 31 ms of losing power,,1,true,sub-bom.json,unmeasured
-D02,electrical_part,LED1,"LED panel light for a status-wire fault (and on D01/D02, an airflow fault)",draws at most 0.02 A at 5 V DC,,1,false,sub-bom.json,unmeasured
+D02,electrical_part,LED1,"LED panel light for a stopped blower, clogged filter or status-wire fault",draws at most 0.02 A at 5 V DC,,1,false,sub-bom.json,unmeasured
 D02,electrical_part,SCRP_M,Scraper gearmotor with an enable input,draws at most 2.5 A at 24 V DC,,1,false,sub-bom.json,unmeasured
 D02,electrical_part,WASH_V,"Normally closed rinse valve and its heater, switched by an enable input",draws at most 6.5 A at 24 V DC,,1,false,sub-bom.json,unmeasured
 D02,electrical_part,FAN1,55 CFM brushless blower with an open-collector speed output,draws at most 1.2 A at 24 V DC,,1,true,sub-bom.json,unmeasured

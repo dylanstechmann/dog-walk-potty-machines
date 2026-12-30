@@ -616,6 +616,29 @@ class TestBuildManual(unittest.TestCase):
         self.assertIn("> 1 MOhm (open) at STOW1:AUX_NO (TB2:18 to 31)", ppg03["check_procedure"])
         self.assertIn("closes STOW1:AUX_NO (< 1.0 Ohm)", ppg03["pass_criterion"])
 
+    def test_relay_gate_removes_f4_and_d03_stow_linkage_matches_harness(self) -> None:
+        # PPG-*-06 must instruct removing F4 before checking relay NC aux contacts against TB3 so PSU1:+24V/F5 cannot bridge them.
+        for machine_id in ESTOP_SWITCH:
+            manual = build_machine_manual(machine_id, REPO_ROOT, ctx=self.ctx)
+            [ppg06] = [g for g in manual["pre_power_safety_gates"] if g["gate_id"] == f"PPG-{machine_id.upper()}-06"]
+            with self.subTest(machine=machine_id):
+                self.assertIn("With F4 temporarily removed", ppg06["check_procedure"])
+                self.assertIn("re-seat F4", ppg06["check_procedure"])
+                self.assertIn("> 1 kOhm landed at TB2", ppg06["pass_criterion"])
+                self.assertIn("> 1 MOhm with its TB2 wires lifted", ppg06["pass_criterion"])
+
+        # LK-D03-02 must derive STOW1 Ch1/Ch2 terminal pairs from the D03 harness (never drift onto RST1's TB3:15).
+        d03_manual = build_machine_manual("d03", REPO_ROOT, ctx=self.ctx)
+        wires = d03_manual["wiring_harness"]
+        into = {(w["to_component"], w["to_terminal"]): w["via_terminal_block"] for w in wires}
+        out_of = {(w["from_component"], w["from_terminal"]): w["via_terminal_block"] for w in wires}
+        ch1 = f"{into['STOW1', 'CH1_NC_IN']} to {out_of['STOW1', 'CH1_NC_OUT'].split(':')[1]}"
+        ch2 = f"{into['STOW1', 'CH2_NC_IN']} to {out_of['STOW1', 'CH2_NC_OUT'].split(':')[1]}"
+        [lk02] = [lk for lk in d03_manual["mechanical_linkages"] if lk["linkage_id"] == "LK-D03-02"]
+        self.assertEqual((ch1, ch2), ("TB3:16 to 3", "TB3:17 to 6"))
+        self.assertIn(f"both {ch1} and {ch2}.", lk02["verification_note"])
+        self.assertNotIn("TB3:15", lk02["verification_note"])
+
     def test_status_wires_share_their_relays_fuse_and_one_return(self) -> None:
         for machine_id in ESTOP_SWITCH:
             wires = build_machine_manual(machine_id, REPO_ROOT, ctx=self.ctx)["wiring_harness"]

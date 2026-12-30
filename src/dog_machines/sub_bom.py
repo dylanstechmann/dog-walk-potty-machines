@@ -57,7 +57,7 @@ SHARED_ITEMS: dict[str, str] = {
     "TEMP1": "10 kΩ NTC thermistor on the rinse heater, accurate to 0.5 °C at 36 °C",
     "DP1": "Adjustable pressure switch across the carbon filter, with a contact that opens as the filter clogs",
     "DIAL1": "Walk speed dial, a 10 kΩ linear potentiometer with a 1.2 kΩ resistor at each end",
-    "LED1": "LED panel light for a status-wire fault (and on D01/D02, an airflow fault)",
+    "LED1": "LED panel light for a status-wire fault",
 }
 
 
@@ -219,7 +219,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
                 _part("GATE_M", "Rotary drum gearmotor with an enable input", counted_in="rotary_gate_24v_gearmotor_and_brake", max_a=1.8),
                 _part("WASH_V", "Normally closed rinse valve and its heater, switched by an enable input", max_a=6.6),
                 _part("FAN1", "45 CFM brushless blower with an open-collector speed output", counted_in="brushless_45cfm_blower_motor_and_psu", max_a=1.0),
-                _part("LED1", max_a=0.02, at="5 V DC"),
+                _part("LED1", "LED panel light for a stopped blower or status-wire fault", max_a=0.02, at="5 V DC"),
             ],
         ),
         "assembly_sequence": [
@@ -279,7 +279,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
                       counted_in="soft_start_belt_rollers_and_drive", max_a=6.0, contacts_a={"BRK_OUT": 1.6}),
                 _part("SPR_BRK", "Spring-applied 8 N·m belt brake that needs power to release, with a varistor across its coil",
                       counted_in="soft_start_belt_rollers_and_drive", max_a=1.25, grip_ms=31),
-                _part("LED1", max_a=0.02, at="5 V DC"),
+                _part("LED1", "LED panel light for a stopped blower, clogged filter or status-wire fault", max_a=0.02, at="5 V DC"),
                 _part("SCRP_M", "Scraper gearmotor with an enable input", max_a=2.5),
                 _part("WASH_V", "Normally closed rinse valve and its heater, switched by an enable input", max_a=6.5),
                 _part("FAN1", "55 CFM brushless blower with an open-collector speed output", counted_in="safety_sto_psu_and_blower_drive", max_a=1.2),

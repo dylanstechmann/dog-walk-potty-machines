@@ -76,52 +76,56 @@ class State(NamedTuple):
     wire_fault: bool = False  # Latched once bad_ms reaches skew_ms; lights LED1 and holds every load off until restart
 
 
+_EMPTY_STATE = State()
+_WIRE_FAULT_STATE = State(wire_fault=True)
+_WALK_LOAD: frozenset[str] = frozenset({"BELT_M"})
+
+
 def step(rules: Rules, was: State, seen: Seen) -> tuple[State, frozenset[str]]:
     """One pass, made every millisecond. Returns what to remember, and the loads that get a command."""
     if was.wire_fault:
-        return State(wire_fault=True), NOTHING
+        return _WIRE_FAULT_STATE, NOTHING
 
-    pairs = (
-        (seen.kest1, seen.kest1_nc),
-        (seen.ksafe1, seen.ksafe1_nc),
-        (seen.kwalk1, seen.kwalk1_nc),
-        (seen.deck_down, seen.deck_up),
-    )
-    if any(on == off for on, off in pairs):
+    if (
+        seen.kest1 == seen.kest1_nc
+        or seen.ksafe1 == seen.ksafe1_nc
+        or seen.kwalk1 == seen.kwalk1_nc
+        or seen.deck_down == seen.deck_up
+    ):
         bad_ms = was.bad_ms + 1
         if bad_ms >= rules.skew_ms:
-            return State(wire_fault=True), NOTHING
+            return _WIRE_FAULT_STATE, NOTHING
         # Any E-stop or deck-fold disagreement wipes pending visits immediately so a brief bounce cannot preserve owed.
         if not seen.kest1 or seen.kest1_nc or not seen.deck_down or seen.deck_up:
-            return State(armed=was.armed, bad_ms=bad_ms), NOTHING
-        return was._replace(bad_ms=bad_ms, dial_zeroed=False), NOTHING
+            return State(was.armed, 0, 0, False, 0, False, bad_ms, False), NOTHING
+        return State(was.armed, was.open_ms, was.clear_ms, was.owed, was.run_ms, False, bad_ms, False), NOTHING
 
-    bad_ms = max(was.bad_ms - 1, 0)
+    bad_ms = was.bad_ms - 1 if was.bad_ms else 0
     if not seen.kest1:  # It feeds the other relays, so they must read open too
-        return State(armed=not (seen.ksafe1 or seen.kwalk1), bad_ms=bad_ms), NOTHING
+        return State(not (seen.ksafe1 or seen.kwalk1), 0, 0, False, 0, False, bad_ms, False), NOTHING
     if not (was.armed and seen.deck_down):
-        return State(armed=was.armed, bad_ms=bad_ms), NOTHING
+        return State(was.armed, 0, 0, False, 0, False, bad_ms, False), NOTHING
 
     if seen.ksafe1 and seen.kwalk1:  # The walk key opens one as it closes the other; wait for KSAFE1 to finish dropping
-        return was._replace(bad_ms=bad_ms, dial_zeroed=False), NOTHING
+        return State(was.armed, was.open_ms, was.clear_ms, was.owed, was.run_ms, False, bad_ms, False), NOTHING
 
     if not seen.ksafe1:  # Someone is on the deck or has just left it, or the walk key is in
-        open_ms = min(was.open_ms + 1, rules.visit_ms)
+        open_ms = was.open_ms + 1 if was.open_ms < rules.visit_ms else rules.visit_ms
         dial_zeroed = seen.kwalk1 and (was.dial_zeroed or seen.dial == 0.0)
         walking = dial_zeroed and seen.dial > 0.0
-        now = State(True, open_ms, owed=was.owed or open_ms == rules.visit_ms, dial_zeroed=dial_zeroed, bad_ms=bad_ms)
-        return now, frozenset({"BELT_M"}) if walking else NOTHING
+        now = State(True, open_ms, 0, was.owed or open_ms == rules.visit_ms, 0, dial_zeroed, bad_ms, False)
+        return now, _WALK_LOAD if walking else NOTHING
 
-    clear_ms = min(was.clear_ms + 1, rules.clear_ms)
+    clear_ms = was.clear_ms + 1 if was.clear_ms < rules.clear_ms else rules.clear_ms
     owed = was.owed and (was.run_ms > 0 or (seen.fan_turns and seen.filter_clear))  # A wash under way finishes
     if owed and clear_ms == rules.clear_ms:
         run_ms, ends_ms = was.run_ms + 1, 0
         for length_ms, loads in rules.steps:
             ends_ms += length_ms
             if run_ms <= ends_ms:
-                return State(True, clear_ms=clear_ms, owed=True, run_ms=run_ms, bad_ms=bad_ms), loads
+                return State(True, 0, clear_ms, True, run_ms, False, bad_ms, False), loads
         owed = False
-    return State(True, clear_ms=clear_ms, owed=owed, bad_ms=bad_ms), NOTHING
+    return State(True, 0, clear_ms, owed, 0, False, bad_ms, False), NOTHING
 
 
 def _steps(*steps: tuple[int, str]) -> tuple[tuple[int, frozenset[str]], ...]:

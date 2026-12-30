@@ -28,7 +28,7 @@ D04,electrical_part,KCMD1-KCMD2,IEC 61810-3 Class A force-guided relays that sen
 D04,electrical_part,GATE_M,Rotary drum gearmotor with an enable input,draws at most 1.8 A at 24 V DC,,1,false,sub-bom.json,unmeasured
 D04,electrical_part,WASH_V,"Normally closed wash valves and the rinse and breeze heater, switched by an enable input",draws at most 7.5 A at 24 V DC,,1,false,sub-bom.json,unmeasured
 D04,electrical_part,FAN1,80 CFM brushless blower,draws at most 2 A at 24 V DC,,1,true,sub-bom.json,unmeasured
-D04,electrical_part,LED1,"LED panel light for a status-wire fault (and on D01/D02, an airflow fault)",draws at most 0.02 A at 5 V DC,,1,false,sub-bom.json,unmeasured
+D04,electrical_part,LED1,LED panel light for a status-wire fault,draws at most 0.02 A at 5 V DC,,1,false,sub-bom.json,unmeasured
 D04,joint_torque_spec,FJ-D04-01,6 mm 6061-T6 base plinth side plates & 4x 100 kg lockable transport caster subframes,M6x25 A4-70 stainless flange bolts + rivnuts,,16,false,8.5,unmeasured
 D04,joint_torque_spec,FJ-D04-02,Rev C under-slat POM-C glide-rail transverse tie-bars & front riser pedestals,M6x20 A4-70 stainless SHCS + threadlocker,,8,false,8.0,unmeasured
 D04,joint_torque_spec,FJ-D04-03,6202-2RS slat-mill drum & rotary-gate bearing retainers on belt side plates and plinth plates,M6x25 A4-70 stainless SHCS + nyloc nuts,,8,false,9.0,unmeasured

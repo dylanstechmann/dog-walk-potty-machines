@@ -1451,7 +1451,7 @@
       "preload_or_clearance": "2.80 mm nominal plunger overtravel (1.90..3.70 mm WC); breaks both NC contacts within <= 5 deg deck lift",
       "tolerance_ref": "TS-D03-03",
       "fastener_ref": "FJ-D03-02",
-      "verification_note": "Lift deck front edge 10 mm off floor latch; multimeter confirms open circuit on both TB3:15 to 3 and TB3:16 to 6."
+      "verification_note": "Lift deck front edge 10 mm off floor latch; multimeter confirms open circuit on both TB3:16 to 3 and TB3:17 to 6."
     },
     {
       "linkage_id": "LK-D03-03",
@@ -1527,8 +1527,8 @@
       "gate_id": "PPG-D03-06",
       "title": "Reset Button, Series KCMD1/KCMD2 & NC Aux Contacts (Power OFF)",
       "instrument": "Multimeter continuity at TB2 and TB3",
-      "check_procedure": "Press RST1 and let it go while reading TB3:14-15. Read the KCMD1 contacts at TB3:7-8 and KCMD2 contacts at TB3:8-9 (verifying each opens independently when its coil is energized on bench), then their coils at TB2:10-11 and TB2:12-13 against TB3. Read the complementary NC auxiliary contacts of KEST1 (TB2:19 to 28), KSAFE1 (TB2:20 to 29) unpowered.",
-      "pass_criterion": "RST1 conducts only while pressed. Both KCMD1 and KCMD2 NC contacts are closed (< 1.0 Ohm) in series and isolated from both coils (> 1 MOhm). Each relay NC auxiliary contact conducts (< 1.0 Ohm) while unpowered and is isolated from TB3 (> 1 MOhm)."
+      "check_procedure": "Press RST1 and let it go while reading TB3:14-15. Read the KCMD1 contacts at TB3:7-8 and KCMD2 contacts at TB3:8-9 (verifying each opens independently when its coil is energized on bench), then their coils at TB2:10-11 and TB2:12-13 against TB3. With F4 temporarily removed (so PSU1:+24V and F5 cannot bridge the NC auxiliary supply terminals to the relay rails driving TB3), read the complementary NC auxiliary contacts of KEST1 (TB2:19 to 28), KSAFE1 (TB2:20 to 29) unpowered and against TB3, then re-seat F4.",
+      "pass_criterion": "RST1 conducts only while pressed. Both KCMD1 and KCMD2 NC contacts are closed (< 1.0 Ohm) in series and isolated from both coils (> 1 MOhm). Each relay NC auxiliary contact conducts (< 1.0 Ohm) while unpowered and shows no direct connection to TB3 (> 1 kOhm landed at TB2, where optocouplers and the buck input return to 0 V; > 1 MOhm with its TB2 wires lifted)."
     },
     {
       "gate_id": "PPG-D03-07",

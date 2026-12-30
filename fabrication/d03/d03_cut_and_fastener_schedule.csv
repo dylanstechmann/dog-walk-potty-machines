@@ -31,7 +31,7 @@ D03,electrical_part,KCMD1-KCMD2,IEC 61810-3 Class A force-guided relays that sen
 D03,electrical_part,GATE_M,Rotary drum gearmotor with an enable input,draws at most 1.5 A at 24 V DC,,1,false,sub-bom.json,unmeasured
 D03,electrical_part,MIST_V,"Normally closed mist valve and its heater, switched by an enable input",draws at most 5 A at 24 V DC,,1,false,sub-bom.json,unmeasured
 D03,electrical_part,FAN1,40 CFM brushless blower,draws at most 0.9 A at 24 V DC,,1,true,sub-bom.json,unmeasured
-D03,electrical_part,LED1,"LED panel light for a status-wire fault (and on D01/D02, an airflow fault)",draws at most 0.02 A at 5 V DC,,1,false,sub-bom.json,unmeasured
+D03,electrical_part,LED1,LED panel light for a status-wire fault,draws at most 0.02 A at 5 V DC,,1,false,sub-bom.json,unmeasured
 D03,joint_torque_spec,FJ-D03-01,Twin 6 mm 6061-T6 French cleats to 16 in (406.4 mm) wall studs (8x total; critical 4 upper bolts evaluated),M8x75 structural wood-stud lag bolts + fender washers,,8,false,14.0,unmeasured
 D03,joint_torque_spec,FJ-D03-02,Hinged fold-deck side rails & Ø12 mm hardened pivot shaft gussets,M8x30 ISO 7380 A4-70 stainless + nyloc nuts,,4,false,12.0,unmeasured
 D03,joint_torque_spec,FJ-D03-03,Twin 300 N pull-type gas spring ball-stud mounts,M8 hardened 13 mm ball studs + A4 flanged locknuts,,4,false,10.0,unmeasured
