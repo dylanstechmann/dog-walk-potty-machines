@@ -6,6 +6,22 @@ Six parametric indoor dog walk, odor-controlled potty, and washdown machine conc
 
 ![Godot 4.7.2 Interactive 6-Machine Showroom](renders/godot_showroom.png)
 
+## Live 3D Web Explorer (GitHub Pages)
+
+Browse all six parametric OpenSCAD assemblies (`D01`–`D06`), the `CTP-01`–`CTP-06` bench qualification test rig (`ctp_test_rig.glb`), and the `20`-part desktop-FDM printable platter (`printable_stls_kit.glb`) directly in the browser—with zero external CDN dependencies (locally vendored `@google/model-viewer` 4.3.1), interactive canine clearance envelopes, Rev C bench packs & progressive build guides, an interactive `1 ms` Safety HIL oscilloscope across all `17` scenarios, and all `22` engineering renders:
+
+- **Live Explorer (published on merge to `main`):** [`https://dylanstechmann.github.io/dog-walk-potty-machines/`](https://dylanstechmann.github.io/dog-walk-potty-machines/) (deployed via [`.github/workflows/pages-web-explorer.yml`](.github/workflows/pages-web-explorer.yml))
+- **Local static preview & strict bundle verification:**
+
+```bash
+# Stage tracked GLBs, PNG renders, and vector SVGs into web/assets/ and verify strict offline integrity
+python3 scripts/build_web_explorer.py --check --stage-assets
+python3 scripts/verify_web_bundle.py --web-dir web --strict-assets
+
+# Serve locally (works 100% offline with graceful static PNG fallback if WebGL is unavailable)
+python3 -m http.server 8080 -d web
+```
+
 ## Six Machine Concepts (`D01`–`D06`)
 
 | ID | Concept | Track / Tier | Doorway (`<= 760 mm`) | Footprint (`L × W × H`) | Overhead Moving Mass | Odor Control | Dog Sizes | OpenSCAD Source | Preview |
@@ -192,3 +208,4 @@ This personal hobby study builds on open-source software and standards:
 - [Godot Engine](https://godotengine.org/) (`4.7.2`, `GL Compatibility`) — interactive 3D simulator, runtime `GLTFDocument` loader, and headless verification
 - [Python 3](https://www.python.org/) — zero-dependency stdlib validation, binary STL parsing, and glTF 2.0 `.glb` assembly
 - [glTF 2.0 Specification](https://registry.khronos.org/glTF/) — portable multi-node PBR binary 3D mesh container
+- [`@google/model-viewer`](https://github.com/google/model-viewer) (`4.3.1`, Apache-2.0, vendored locally under `web/vendor/`) — offline-capable interactive browser 3D glTF/GLB viewer

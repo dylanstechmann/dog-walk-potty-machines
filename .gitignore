@@ -11,3 +11,6 @@ godot/.godot/
 
 # Local execution scratch
 .superpowers/
+
+# Staged static web explorer binary assets (copied from tracked godot/assets/models, renders & docs)
+web/assets/
