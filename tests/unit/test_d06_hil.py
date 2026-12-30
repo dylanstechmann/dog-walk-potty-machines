@@ -18,7 +18,7 @@ class TestCommercialTunnel(unittest.TestCase):
         self.assertEqual([s["fmea_ref"] for s in scenarios],
                          [row["fault_id"] for row in wiring["single_fault_fmea"]])
         self.assertEqual([s["ctp_ref"] for s in scenarios],
-                         ["CTP-01", "CTP-02", "CTP-03", "CTP-04", "CTP-01", "CTP-03", "CTP-03"])
+                         ["CTP-01", "CTP-02", "CTP-03", "CTP-04", "CTP-01", "CTP-03", "CTP-03", "CTP-03"])
         traces = {}
         for sc in scenarios:
             samples = sc["trace_samples"]
@@ -66,6 +66,27 @@ class TestCommercialTunnel(unittest.TestCase):
         self.assertEqual((key[260]["kwalk_v"], key[261]["kwalk_v"]), (0, 24))
         self.assertEqual({s["conv_v"] for t, s in key.items() if t >= 34}, {0})
         self.assertEqual({s["ksafe_v"] for s in key.values()}, {0})
+        # HIL-30: KCMD1 NC contact welded closed; KCMD2 in series still holds KWALK1 open through reset.
+        weld = traces["HIL-30"]
+        self.assertEqual((weld[33]["conv_v"], weld[34]["conv_v"]), (48, 0))
+        self.assertEqual((weld[160]["kest_v"], weld[161]["kest_v"]), (0, 24))
+        self.assertEqual((weld[260]["kwalk_v"], weld[261]["kwalk_v"]), (0, 24))
+        self.assertEqual((weld[319]["conv_v"], weld[320]["conv_v"]), (0, 48))
+
+    def test_single_kcmd_weld_still_blocks_restart_and_double_weld_is_caught(self):
+        # Any single welded KCMD1 or KCMD2 NC contact still holds KSAFE1 and KWALK1 open while a command is on.
+        for welded in ({"kcmd1_welded_closed": True}, {"kcmd2_welded_closed": True}):
+            with self.subTest(welded=welded):
+                plant = D06PlantSim("conveyor", pads=(True, False), walk_key_in=True, **welded)
+                self.assertEqual(self.run_for(plant, 40, walk_key_in=False)["conv_v"], 0)
+                self.assertEqual(self.run_for(plant, 500, walk_key_in=True)["kwalk_v"], 0)
+                ready = self.run_for(plant, 2, command_on=False)
+                self.assertEqual((ready["kwalk_v"], ready["conv_v"]), (24, 0))
+                self.assertEqual(self.run_for(plant, 1, command_on=True)["conv_v"], 48)
+        # Negative control: welding BOTH KCMD1 and KCMD2 defeats restart blocking (proves both participate).
+        both = D06PlantSim("conveyor", pads=(True, False), walk_key_in=True, kcmd1_welded_closed=True, kcmd2_welded_closed=True)
+        self.assertEqual(self.run_for(both, 40, walk_key_in=False)["conv_v"], 0)
+        self.assertEqual(self.run_for(both, 2, walk_key_in=True)["conv_v"], 48)
 
     def run_for(self, plant, ms, **inputs):
         """Hold these inputs for `ms` ticks and return the last sample."""
@@ -190,6 +211,9 @@ class TestCommercialTunnel(unittest.TestCase):
             ("HIL-24", 211, "kwalk_v", 24),
             ("HIL-24", 90, "ksafe_v", 24),    # The wash relay takes the belt over.
             ("HIL-24", 211, "walk_key", 0),
+            ("HIL-30", 200, "kwalk_v", 24),
+            ("HIL-30", 200, "conv_v", 48),
+            ("HIL-30", 400, "conv_v", 0),
         ):
             with self.subTest(sid=sid, at=at, key=key):
                 case = CASES[sid]

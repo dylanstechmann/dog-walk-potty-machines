@@ -2,7 +2,8 @@
 
 Time runs in coarse ticks, so a few thousand states cover every order of events, however long. In each tick a dog can
 come or go, the E-stop, reset, walk key, dial and deck can change, power can fail, MCU1 can restart, D02's blower or
-filter can fail and any one status wire can break for good. What should happen is worked out from the events alone.
+filter can fail, any one status wire can break for good, and any one complementary status wire can short to +24 V for
+good. What should happen is worked out from the events alone.
 """
 
 from __future__ import annotations
@@ -23,12 +24,18 @@ from dog_machines.wash_controller import NOTHING, RULES, Rules, Seen, State, ste
 SCHEMA = "dog-walk-potty-machines/wash-sweep/1"
 # Ticks. As on the machines, KSAFE1's hold is well short of a visit, so a reset alone never counts as one.
 HOLD, VISIT, CLEAR = 2, 4, 3
-# The status wires of each machine, by the reading they carry, then the events only that machine has.
+# The status wires of each machine, by the reading they carry, then the complementary pairs and machine-specific events.
 WIRES = {
-    "d01": ("kest1", "ksafe1"),
-    "d02": ("kest1", "ksafe1", "kwalk1", "dial", "fan_turns", "filter_clear"),
-    "d03": ("kest1", "ksafe1", "deck_down"),
-    "d04": ("kest1", "ksafe1"),
+    "d01": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc"),
+    "d02": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc", "kwalk1", "kwalk1_nc", "dial", "fan_turns", "filter_clear"),
+    "d03": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc", "deck_down", "deck_up"),
+    "d04": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc"),
+}
+PAIRED_WIRES = {
+    "d01": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc"),
+    "d02": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc", "kwalk1", "kwalk1_nc"),
+    "d03": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc", "deck_down", "deck_up"),
+    "d04": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc"),
 }
 OWN_EVENTS = {"d02": ("key_in", "dial_up", "fan_stopped", "filter_clogged"), "d03": ("deck_up",)}
 WALK = frozenset({"BELT_M"})
@@ -63,15 +70,15 @@ class Watch(NamedTuple):
 
 def scaled(machine_id: str) -> Rules:
     """The machine's own wash, at one tick a step."""
-    return Rules(tuple((1, loads) for _, loads in RULES[machine_id].steps), visit_ms=VISIT, clear_ms=CLEAR)
+    return Rules(tuple((1, loads) for _, loads in RULES[machine_id].steps), visit_ms=VISIT, clear_ms=CLEAR, skew_ms=1)
 
 
-def expect(rules: Rules, was: Watch, now: Events, *, kest1: bool, kwalk1: bool, jam: bool) -> tuple[Watch, frozenset[str]]:
+def expect(rules: Rules, was: Watch, now: Events, *, kest1: bool, kwalk1: bool) -> tuple[Watch, frozenset[str]]:
     """What the next tick should run. A wash starts CLEAR ticks after KSAFE1 closes, and at no other time.
 
-    The dial has to be at zero with KWALK1 already closed. If a wire can jam on, it only has to be at zero.
+    The dial has to be at zero with KWALK1 already closed.
     """
-    dial_down = not now.dial_up and (kwalk1 or jam)
+    dial_down = not now.dial_up and kwalk1
     if now.mains_off or now.restart:
         was = Watch()
     if not kest1 or not was.armed or now.deck_up:
@@ -93,10 +100,14 @@ def expect(rules: Rules, was: Watch, now: Events, *, kest1: bool, kwalk1: bool, 
 def explore(machine_id: str, *, control: Any = step, stuck: str | None = None) -> dict[str, Any]:
     """Follow every order of events from power-up until no new state turns up, or a promise breaks.
 
-    Any one status wire can break, and then loads may only be left out. ``stuck`` names one that can jam on instead.
-    That can start a wash nobody asked for. It must not run a load under a dog, other than the belt the dial asks for.
+    Any one status wire can break for good, and any one complementary status wire can short to +24 V for good; in
+    both cases loads may only be left out. ``stuck`` restricts the fault set to a single wire jammed on.
     """
-    rules, wires = scaled(machine_id), (stuck,) if stuck else WIRES[machine_id]
+    rules = scaled(machine_id)
+    if stuck:
+        faults: tuple[tuple[str, bool], ...] = ((stuck, True),)
+    else:
+        faults = tuple((w, False) for w in WIRES[machine_id]) + tuple((w, True) for w in PAIRED_WIRES[machine_id])
     plant = MACHINES[machine_id].plant()
     names = ["kest1", "ksafe1", *(["kwalk1"] if machine_id == "d02" else [])]
     relays = [SafetyRelay(closed=False, drop_ms=1, start_delay_ms=HOLD if name == "ksafe1" else 0) for name in names]
@@ -134,28 +145,39 @@ def explore(machine_id: str, *, control: Any = step, stuck: str | None = None) -
     counts = {"states": 0, "steps": 0, "washes_started": 0, "walks_started": 0}
     while todo:
         here = todo.popleft()
-        relays_were, control_was, watch, was_on, bad_wire = here
+        relays_were, control_was, watch, was_on, bad = here
         counts["states"] += 1
         for now, at_relays in zip(choices, felt):
             relays_now, (kest1, ksafe1, *walk) = step_relays(relays_were, at_relays, bool(was_on))
             kwalk1 = walk == [True]
-            sound = Seen(kest1, ksafe1, kwalk1, float(now.dial_up), not now.deck_up, not now.fan_stopped, not now.filter_clogged)
-            watched, wanted = expect(rules, watch, now, kest1=kest1, kwalk1=kwalk1, jam=bool(stuck))
+            sound = Seen(
+                kest1, ksafe1, not kest1, not ksafe1, kwalk1, not kwalk1,
+                float(now.dial_up), not now.deck_up, now.deck_up, not now.fan_stopped, not now.filter_clogged,
+            )
+            watched, wanted = expect(rules, watch, now, kest1=kest1, kwalk1=kwalk1)
             # A wire may as well go bad when that first changes a reading.
-            for wire in (bad_wire,) if bad_wire else (None, *(w for w in wires if bool(getattr(sound, w)) != bool(stuck))):
+            options: tuple[tuple[str, bool] | None, ...] = (
+                (bad,) if bad else (None, *(f for f in faults if bool(getattr(sound, f[0])) != f[1]))
+            )
+            for fault in options:
                 counts["steps"] += 1
-                seen = sound._replace(**{wire: type(getattr(sound, wire))(bool(stuck))}) if wire else sound
+                if fault:
+                    wire, high = fault
+                    seen = sound._replace(**{wire: type(getattr(sound, wire))(high)})
+                else:
+                    seen = sound
                 key = (State() if now.mains_off or now.restart else control_was, seen)
                 if key not in control_memo:
                     control_memo[key] = control(rules, *key)
                 memory, on = (State(), NOTHING) if now.mains_off else control_memo[key]
                 fed = on if ksafe1 else on & WALK if kwalk1 else NOTHING
+                non_paired_jam = fault is not None and fault[1] and fault[0] not in PAIRED_WIRES[machine_id]
                 problem = (
                     "a load runs under a dog" if now.dog and not fed <= wanted else
                     "the belt walks with the key out" if fed == WALK and not kwalk1 else
-                    None if stuck else
-                    "the loads are not the ones called for" if on != wanted and not wire else
-                    f"a broken {wire} wire starts a load" if not on <= wanted else
+                    None if non_paired_jam else
+                    "the loads are not the ones called for" if on != wanted and not fault else
+                    f"a {'shorted' if fault[1] else 'broken'} {fault[0]} wire starts a load" if fault and not on <= wanted else
                     "KSAFE1 stays open on a clear deck" if watched.quiet >= HOLD and not ksafe1 else None
                 )
                 if problem:
@@ -164,10 +186,10 @@ def explore(machine_id: str, *, control: Any = step, stuck: str | None = None) -
                         here, earlier = came_from[here]
                         path.append(earlier)
                     events = [" ".join(k for k, happens in zip(e._fields, e) if happens) or "nothing" for e in reversed(path)]
-                    return {**counts, "problem": problem, "ran": sorted(on), "called_for": sorted(wanted), "events": events}
+                    return {**counts, "problem": problem, "ran": sorted(on), "called_for": sorted(wanted), "fault": fault, "events": events}
                 counts["washes_started"] += fed != NOTHING and was_on == NOTHING and ksafe1
                 counts["walks_started"] += fed != NOTHING and was_on == NOTHING and kwalk1
-                after = (relays_now, memory, watched, on, wire)
+                after = (relays_now, memory, watched, on, fault)
                 if after not in came_from:
                     came_from[after] = (here, now)
                     todo.append(after)
@@ -182,15 +204,25 @@ COMMANDS = {
 
 
 def rehearse(
-    machine_id: str, seconds: float, *, jam: tuple[str, float] = ("", 0.0), **spans: list[tuple[float, float]]
+    machine_id: str,
+    seconds: float,
+    *,
+    jam: tuple[str, float] = ("", 0.0),
+    break_wire: tuple[str, float] = ("", 0.0),
+    skew: tuple[str, int] = ("", 0),
+    **spans: list[tuple[float, float]],
 ) -> list[tuple[float, str]]:
     """Run the machine's own rules on its 1 ms plant from power-up. ``spans`` says when each event lasts, in seconds.
 
-    ``jam`` names a status wire that jams on, and when. Returns the time of every change in which loads run.
+    ``jam`` names a status wire that shorts on (+24 V), and when; ``break_wire`` names one that opens (0 V), and when.
+    ``skew`` delays one wire's edges by that many milliseconds to test mechanical-vs-semiconductor switching stagger.
+    Returns the time of every change in which loads run.
     """
     rules, machine = RULES[machine_id], MACHINES[machine_id]
     plant = machine.plant(kest1=SafetyRelay(closed=False), ksafe1=SafetyRelay(closed=False, start_delay_ms=RESTART_DWELL_MS))
     memory, running, changes, now = State(), "", [], Events()
+    skew_wire, skew_ms = skew
+    skew_buf: deque[Any] = deque()
     edges = {1, *(ceil(at * 1000) for times in spans.values() for span in times for at in span)}
     for ms in range(1, round(seconds * 1000) + 1):
         if ms in edges:
@@ -203,9 +235,22 @@ def rehearse(
             plant.walk_key_in, plant.fan_stalled = now.key_in, now.fan_stopped
         plant.step_1ms()
         ksafe1, kwalk1 = plant.ksafe1.closed, machine_id == "d02" and plant.kwalk1.closed
-        seen = Seen(plant.kest1.closed, ksafe1, kwalk1, float(now.dial_up), not now.deck_up, not now.fan_stopped, not now.filter_clogged)
+        seen = Seen(
+            plant.kest1.closed, ksafe1, not plant.kest1.closed, not ksafe1, kwalk1, not kwalk1,
+            float(now.dial_up), not now.deck_up, now.deck_up, not now.fan_stopped, not now.filter_clogged,
+        )
+        if skew_wire and skew_ms > 0:
+            val = getattr(seen, skew_wire)
+            skew_buf.append(val)
+            if len(skew_buf) > skew_ms:
+                val = skew_buf.popleft()
+            else:
+                val = skew_buf[0]
+            seen = seen._replace(**{skew_wire: val})
         if jam[0] and ms >= jam[1] * 1000:
-            seen = seen._replace(**{jam[0]: True})
+            seen = seen._replace(**{jam[0]: type(getattr(seen, jam[0]))(True)})
+        if break_wire[0] and ms >= break_wire[1] * 1000:
+            seen = seen._replace(**{break_wire[0]: type(getattr(seen, break_wire[0]))(False)})
         memory, on = step(rules, memory, seen) if plant.psu_voltage_v >= 12.0 and not now.restart else (State(), NOTHING)
         for load, command in COMMANDS.items():
             if hasattr(plant, command):

@@ -4,9 +4,10 @@ One thing starts a wash: a visit that ends by itself. A reset, a power cut, a lo
 wipes the visit, so nothing a person does to the machine can set it off. One thing starts D02's belt for a walk:
 DIAL1 leaving zero with the walk key already in.
 
-MCU1 reads only what the harness wires to it. Every signal reads False or 0 when its wire breaks, and that always
-holds a load back. A wire that jams on can still fool it. The relays cut the loads by themselves, whatever this code
-does. It has never run on hardware.
+MCU1 reads only what the harness wires to it. Each relay and D03's fold switch report a complementary pair (NO and NC),
+so any single status wire that breaks OR shorts to +24 V makes the pair disagree. Brief contact stagger (< 50 ms) pauses
+commands without losing the visit; a discrepancy lasting 50 ms latches a wire fault until power is cycled. The relays
+cut the loads by themselves, whatever this code does. It has never run on hardware.
 """
 
 from __future__ import annotations
@@ -16,6 +17,9 @@ from typing import NamedTuple
 
 VISIT_MS = 5_000
 CLEAR_MS = 10_000
+# Tolerates brief mechanical-vs-semiconductor switching stagger (e.g. Y32 vs 41-42 or slow-action STOW1 contacts)
+# without nuisance tripping; any persistent disagreement latches a wire fault well inside KSAFE1's 1 s hold.
+SKEW_MS = 50
 # A resistor at each end of DIAL1 keeps a sound dial inside the first range. A broken or shorted wire reads outside it.
 # Below the second range the dial is at zero, and above it at full speed. Both allow for a 20% dial and 5% resistors.
 DIAL_SOUND_V, DIAL_TURN_V = (0.25, 4.7), (0.7, 4.3)
@@ -23,13 +27,17 @@ NOTHING: frozenset[str] = frozenset()
 
 
 class Seen(NamedTuple):
-    """What MCU1 reads. A machine without one of the last five leaves it at its default."""
+    """What MCU1 reads. Every relay and D03's fold switch report a complementary pair (on, off)."""
 
-    kest1: bool  # KEST1:Y32. The E-stop has been reset
-    ksafe1: bool  # KSAFE1:Y32. The deck is clear, and every load has power
-    kwalk1: bool = False  # KWALK1:Y32. The walk key is in, and the belt has power
+    kest1: bool  # KEST1:Y32. High while KEST1 is closed (E-stop reset)
+    ksafe1: bool  # KSAFE1:Y32. High while KSAFE1 is closed (deck clear, loads have power)
+    kest1_nc: bool = False  # KEST1:41-42 NC aux. High while KEST1 is open
+    ksafe1_nc: bool = False  # KSAFE1:41-42 (51-52 on D02) NC aux. High while KSAFE1 is open
+    kwalk1: bool = False  # KWALK1:Y32. High while KWALK1 is closed
+    kwalk1_nc: bool = True  # KWALK1:41-42 NC aux. High while KWALK1 is open
     dial: float = 0.0  # DIAL1, from 0 to 1
-    deck_down: bool = True  # STOW1's third contact
+    deck_down: bool = True  # STOW1:AUX_NC. High while D03's deck is down
+    deck_up: bool = False  # STOW1:AUX_NO. High while D03's deck is folded up
     fan_turns: bool = True  # FAN1:TACH
     filter_clear: bool = True  # DP1
 
@@ -47,6 +55,7 @@ class Rules:
     steps: tuple[tuple[int, frozenset[str]], ...]  # How long each step lasts, and the loads it runs
     visit_ms: int = VISIT_MS  # KSAFE1 has to be open this long to count as a visit. A reset leaves it open for about 1 s
     clear_ms: int = CLEAR_MS  # Then the deck has to stay clear this long
+    skew_ms: int = SKEW_MS  # How long a complementary status pair may disagree before latching wire_fault
 
 
 def in_words(rules: Rules) -> str:
@@ -63,17 +72,34 @@ class State(NamedTuple):
     owed: bool = False  # Someone has been on the deck since the last wash
     run_ms: int = 0  # How far the wash has got
     dial_zeroed: bool = False  # DIAL1 has been at zero since KWALK1 closed
+    bad_ms: int = 0  # Consecutive ticks any complementary status pair has disagreed (both high or both low)
+    wire_fault: bool = False  # Latched once bad_ms reaches skew_ms; lights LED1 and holds every load off until restart
 
 
 def step(rules: Rules, was: State, seen: Seen) -> tuple[State, frozenset[str]]:
     """One pass, made every millisecond. Returns what to remember, and the loads that get a command."""
+    if was.wire_fault:
+        return State(wire_fault=True), NOTHING
+
+    pairs = (
+        (seen.kest1, seen.kest1_nc),
+        (seen.ksafe1, seen.ksafe1_nc),
+        (seen.kwalk1, seen.kwalk1_nc),
+        (seen.deck_down, seen.deck_up),
+    )
+    if any(on == off for on, off in pairs):
+        bad_ms = was.bad_ms + 1
+        if bad_ms >= rules.skew_ms:
+            return State(wire_fault=True), NOTHING
+        return was._replace(bad_ms=bad_ms, dial_zeroed=False), NOTHING
+
     if not seen.kest1:  # It feeds the other relays, so they must read open too
         return State(armed=not (seen.ksafe1 or seen.kwalk1)), NOTHING
     if not (was.armed and seen.deck_down):
         return State(armed=was.armed), NOTHING
 
-    if seen.ksafe1 and seen.kwalk1:  # The walk key opens one as it closes the other. If this lasts, a wire is jammed on
-        return was._replace(dial_zeroed=False), NOTHING
+    if seen.ksafe1 and seen.kwalk1:  # The walk key opens one as it closes the other; wait for KSAFE1 to finish dropping
+        return was._replace(bad_ms=0, dial_zeroed=False), NOTHING
 
     if not seen.ksafe1:  # Someone is on the deck or has just left it, or the walk key is in
         open_ms = min(was.open_ms + 1, rules.visit_ms)

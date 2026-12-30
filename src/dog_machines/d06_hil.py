@@ -46,6 +46,7 @@ class TunnelCase:
     mode: str
     stimulus: str
     marks: tuple[tuple[int, str], ...] = ()  # Labels for the inputs that change after the fault.
+    kcmd1_welded_closed: bool = False
 
 
 CASES = {
@@ -88,7 +89,7 @@ CASES = {
         "FMEA-D06-06", "CTP-03", "Reset, command stuck",
         "D06 · Pull cord reset with the conveyor command stuck on",
         f"PULL1 trips and is released. RST1 is let go at {RESET_LET_GO_MS} ms while MCU1 still holds the conveyor command on.",
-        "KEST1 closes on the reset but KCMD1 keeps KWALK1 open. The conveyor runs only once the command goes off and comes back.",
+        "KEST1 closes on the reset but KCMD1 and KCMD2 keep KWALK1 open. The conveyor runs only once the command goes off and comes back.",
         "conveyor", "reset",
         ((RESET_LET_GO_MS, "Reset let go"), (COMMAND_OFF_MS, "Command off"), (COMMAND_ON_MS, "New command")),
     ),
@@ -96,9 +97,18 @@ CASES = {
         "FMEA-D06-07", "CTP-03", "Walk key pulled",
         "D06 · Walk key pulled with the conveyor command stuck on",
         "The walk key is pulled while the conveyor walks a dog. The dog leaves, RST1 is pressed and the key goes back in with the command still on.",
-        "KWALK1 cuts CONV_M. KCMD1 then keeps KSAFE1 and KWALK1 from restarting it.",
+        "KWALK1 cuts CONV_M. KCMD1 and KCMD2 then keep KSAFE1 and KWALK1 from restarting it.",
         "conveyor", "key",
         ((RESET_LET_GO_MS, "Reset let go"), (KEY_RETURN_MS, "Key back in"), (COMMAND_OFF_MS, "Command off")),
+    ),
+    "HIL-30": TunnelCase(
+        "FMEA-D06-08", "CTP-03", "Welded KCMD1, reset",
+        "D06 · Pull cord reset with KCMD1 NC welded closed and command stuck on",
+        f"KCMD1 NC contact is welded shut while PULL1 trips, releases, and RST1 is let go at {RESET_LET_GO_MS} ms with CONV_M command stuck on.",
+        "KEST1 closes on the reset, and KCMD2 in series still holds KWALK1 open until the stuck command goes off; a new command then runs CONV_M.",
+        "conveyor", "reset",
+        ((RESET_LET_GO_MS, "Reset let go"), (COMMAND_OFF_MS, "Command off"), (COMMAND_ON_MS, "New command")),
+        kcmd1_welded_closed=True,
     ),
 }
 
@@ -119,6 +129,8 @@ class D06PlantSim:
     walk_key_in: bool = False
     rst1_pressed: bool = False
     command_on: bool = True  # The MCU1 command for `mode`.
+    kcmd1_welded_closed: bool = False
+    kcmd2_welded_closed: bool = False
     t_ms: int = 0
     shutter_open_ms: int = 0
     temp_mc: int = 36_000
@@ -137,15 +149,20 @@ class D06PlantSim:
         self.ksafe1 = SafetyRelay(estop_ok and not occupied and not self.walk_key_in, self.relay_delay_ms)
         self.kwalk1 = SafetyRelay(estop_ok and self.walk_key_in, self.relay_delay_ms)
 
+    def _start_loop_closed(self) -> bool:
+        """Both KCMD1 and KCMD2 NC contacts sit in series in each start loop."""
+        return (self.kcmd1_welded_closed or not self.command_on) and (self.kcmd2_welded_closed or not self.command_on)
+
     def _step_relays(self, occupied: bool, pulled: bool) -> None:
         """Advance every relay by 1 ms. KEST1 goes last, so one press of RST1 cannot also close KSAFE1."""
         released = self._rst1_was_pressed and not self.rst1_pressed
         self._rst1_was_pressed = self.rst1_pressed
         powered = self.mains_ok and self.kest1.closed
         clear = not occupied and not self.walk_key_in and powered
-        self.ksafe1.step(clear, clear, start=released and not self.command_on,
+        start_ok = self._start_loop_closed()
+        self.ksafe1.step(clear, clear, start=released and start_ok,
                          supply_ok=self.mains_ok, supply_lost=not self.mains_ok)
-        self.kwalk1.step(self.walk_key_in, self.walk_key_in, start=not self.command_on,
+        self.kwalk1.step(self.walk_key_in, self.walk_key_in, start=start_ok,
                          supply_ok=powered, supply_lost=not powered)
         self.kest1.step(not pulled, not pulled, start=released,
                         supply_ok=self.mains_ok, supply_lost=not self.mains_ok)
@@ -223,7 +240,12 @@ def _inputs(case: TunnelCase, t: int) -> dict[str, Any]:
 
 def _simulate(case: TunnelCase) -> list[Sample]:
     start = _inputs(case, 0)
-    plant = D06PlantSim(case.mode, pads=start["pads"], walk_key_in=start["walk_key_in"])
+    plant = D06PlantSim(
+        case.mode,
+        pads=start["pads"],
+        walk_key_in=start["walk_key_in"],
+        kcmd1_welded_closed=case.kcmd1_welded_closed,
+    )
     ticks = []
     # HIL-24 stops before the new command, which may run the conveyor.
     duration_ms = {"short": 1000, "reset": 400, "key": 300}.get(case.stimulus, 200)
@@ -305,6 +327,8 @@ def _evaluate(case: TunnelCase, ticks: list[Sample]) -> dict[str, int | float]:
         }
         if cut_by_estop:
             metrics["new_command_conv_v"] = ticks[-1]["conv_v"]
+        if case.kcmd1_welded_closed:
+            metrics["kcmd1_welded_closed"] = True
         return metrics
     check(all(s[relay] == 0 for s in ticks[drop:]), "relay closed again without a reset")
     metrics = {"sto_drop_time_ms": drop - FAULT_MS, f"post_drop_{relay}": ticks[-1][relay]}
@@ -384,6 +408,7 @@ def d06_console_meta() -> dict[str, dict[str, Any]]:
         "HIL-22": (["wash_bar", "safety_guard"], hood, shutter),
         "HIL-23": (["belt", "safety_guard"], conveyor, _channel("command", "Command", "", 1.1, amber)),
         "HIL-24": (["belt"], conveyor, _channel("walk_key", "Walk key", "", 1.1, amber)),
+        "HIL-30": (["belt", "safety_guard"], conveyor, _channel("command", "Command", "", 1.1, amber)),
     }
     return {
         sid: {

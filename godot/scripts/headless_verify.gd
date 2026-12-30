@@ -504,7 +504,7 @@ func _init() -> void:
 		root.add_child(hp)
 		var shil: Dictionary = catalog.get("safety_hil", {})
 		var scs: Array = shil.get("scenarios", [])
-		_assert_true(scs.size() == 27, "catalog safety_hil must provide 27 scenarios, got %d" % scs.size())
+		_assert_true(scs.size() == 30, "catalog safety_hil must provide 30 scenarios, got %d" % scs.size())
 		for sc in scs:
 			hp.set_scenario(sc, 0.5)
 			_assert_true(hp.progress >= 0.0 and hp.progress <= 1.0, "HILConsolePanel progress in [0,1]")
@@ -922,7 +922,7 @@ func _process(_dt: float) -> bool:
 			_assert_true(tunnel._d06_shutter.visible and not tunnel._d06_supply_indicator.emission_enabled, "HIL-20 mains loss")
 			_assert_true(is_equal_approx(tunnel._d06_leaves[1].position.x, 0.048), "HIL-20 halfway closed at 80 ms")
 
-			# Wave 18 Half 2: Verify ALL 27 HIL scenarios (HIL-01..HIL-27) have valid step_keys,
+			# Verify ALL 30 HIL scenarios (HIL-01..HIL-30) have valid step_keys,
 			# monotonic in-bounds semantic events, event jump buttons, and discrete edge holding.
 			for sc_i in range(_main_node._hil_scenarios.size()):
 				var sc_d: Dictionary = _main_node._hil_scenarios[sc_i]
@@ -1028,7 +1028,17 @@ func _process(_dt: float) -> bool:
 			_main_node.select_hil_scenario(6, true) # HIL-07 D05 pedal lockout
 			hud._hil_events[6].get_node("150 N full load").pressed.emit()
 			_assert_true(is_equal_approx(float(hud._hil_panel.get_interpolated_sample()["pedal_n"]), 150.0), "HIL-07 jumps to 150 N full load")
-			print("HIL-01..HIL-27 · all 27 scenarios verified with step_keys & semantic event jumps")
+			# Wave 31: verify welded KCMD1 single-fault scenarios HIL-28 (D02 reset), HIL-29 (D02 walk key) & HIL-30 (D06 pull cord)
+			_main_node.select_hil_scenario(27, true) # HIL-28
+			hud._hil_events[27].get_node("Reset let go").pressed.emit()
+			_assert_true(float(hud._hil_panel.get_interpolated_sample()["dom_act_v"]) == 0.0, "HIL-28 holds DOM-ACT at 0 V at reset with KCMD1 welded")
+			_main_node.select_hil_scenario(28, true) # HIL-29
+			hud._hil_events[28].get_node("Key back in").pressed.emit()
+			_assert_true(float(hud._hil_panel.get_interpolated_sample()["belt_v"]) == 0.0, "HIL-29 holds belt feed at 0 V when key returns with KCMD1 welded")
+			_main_node.select_hil_scenario(29, true) # HIL-30
+			hud._hil_events[29].get_node("Reset let go").pressed.emit()
+			_assert_true(float(hud._hil_panel.get_interpolated_sample()["conv_v"]) == 0.0, "HIL-30 holds D06 CONV_M at 0 V at reset with KCMD1 welded")
+			print("HIL-01..HIL-30 · all 30 scenarios verified with step_keys & semantic event jumps")
 
 			# Exit HIL Console -> resets D03 fold to 0 deg, resets D04 LOUV1 to 10 deg, restores pre-HIL machine_id ("d02"), and restores saved live cycle
 			_main_node.set_hil_console_mode(false, 0, true)

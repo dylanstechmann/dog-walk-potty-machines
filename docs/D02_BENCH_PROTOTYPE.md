@@ -10,7 +10,7 @@ Generated from [`machines/d02/bench-prototype-pack.json`](../machines/d02/bench-
 
 - **Track Role:** Track 1 Automated Home Flagship (Tier B)
 - **Reconciled Mass & Envelope:** **`96.9 kg`** (`0.00 kg` overhead moving mass), deployed footprint `1380 × 720 × 920 mm`
-- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d02/sub-bom.json) (`84` CAD parts), [`dxf-pack.json`](../machines/d02/dxf-pack.json) (`7` CNC/laser plates), [`safety-wiring.json`](../machines/d02/safety-wiring.json) (`13` FMEAs, `6` CTPs), [`d02_cut_and_fastener_schedule.csv`](../fabrication/d02/d02_cut_and_fastener_schedule.csv)
+- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d02/sub-bom.json) (`84` CAD parts), [`dxf-pack.json`](../machines/d02/dxf-pack.json) (`7` CNC/laser plates), [`safety-wiring.json`](../machines/d02/safety-wiring.json) (`14` FMEAs, `6` CTPs), [`d02_cut_and_fastener_schedule.csv`](../fabrication/d02/d02_cut_and_fastener_schedule.csv)
 
 ## 2. Critical 1D Tolerance Stack-Up Analysis (Worst-Case & 3-Sigma RSS)
 
@@ -98,7 +98,8 @@ flowchart LR
     FAN1["FAN1: Carbon Plenum Blower"]
     SPR_BRK["SPR_BRK: Zero-Power Spring Brake"]
     MCU1["MCU1: Non-Safety Cycle MCU"]
-    KCMD1["KCMD1: Command-Off Interface Relay"]
+    KCMD1["KCMD1: Command-Off Relay 1 (FG)"]
+    KCMD2["KCMD2: Command-Off Relay 2 (FG)"]
     TEMP1["TEMP1: Heater Thermistor"]
     DP1["DP1: Filter Pressure Switch"]
     DIAL1["DIAL1: Walk Speed Dial"]
@@ -112,14 +113,17 @@ flowchart LR
     MCU1 -->|"Non-Safety Enable"| BELT_M
     MCU1 -->|"Non-Safety Enable"| SCRP_M
     MCU1 -->|"Non-Safety Enable"| WASH_V
-    MCU1 -->|"Command Sense"| KCMD1
-    KCMD1 -->|"Blocks Start While On"| KSAFE1
+    MCU1 -->|"Command Sense 1"| KCMD1
+    MCU1 -->|"Command Sense 2"| KCMD2
+    KCMD1 -->|"KCMD1 Blocks Start"| KSAFE1
+    KCMD2 -->|"KCMD2 Blocks Start"| KSAFE1
     RST1 -->|"Manual Reset"| KEST1
     KEST1 -->|"Feed After E-Stop"| KSAFE1
     WKEY1 -->|"Key In: Wash Cut"| KSAFE1
     WKEY1 -->|"Key Out: Belt Cut"| KWALK1
     KEST1 -->|"Feed After E-Stop"| KWALK1
-    KCMD1 -->|"Blocks Start While On"| KWALK1
+    KCMD1 -->|"KCMD1 Blocks Walk"| KWALK1
+    KCMD2 -->|"KCMD2 Blocks Walk"| KWALK1
     KWALK1 -->|"Walk-Mode Power"| BELT_M
     KSAFE1 -->|"Brake Release"| SPR_BRK
     KWALK1 -->|"Walk-Mode Brake Release"| SPR_BRK
@@ -129,9 +133,9 @@ flowchart LR
     DP1 -->|"Filter Clogged"| MCU1
     DIAL1 -->|"Walk Speed"| MCU1
     MCU1 -->|"Fault Light On"| LED1
-    KEST1 -->|"E-Stop Is Reset"| MCU1
-    KSAFE1 -->|"Loads Have Power"| MCU1
-    KWALK1 -->|"Belt Has Power"| MCU1
+    KEST1 -->|"E-Stop Reset (NO/NC)"| MCU1
+    KSAFE1 -->|"Loads Powered (NO/NC)"| MCU1
+    KWALK1 -->|"Belt Powered (NO/NC)"| MCU1
     KSAFE1 -->|"STO-Gated Power"| BELT_M
     KSAFE1 -->|"STO-Gated Power"| SCRP_M
     TFUSE1 -->|"STO-Gated Power"| WASH_V

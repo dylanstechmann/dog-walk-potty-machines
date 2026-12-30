@@ -191,13 +191,18 @@ class TestHilSweep(unittest.TestCase):
         status, report = self.run_cli("--sweep")
         self.assertEqual(status, 0)
         self.assertEqual([m["machine_id"] for m in report["machines"]], ["d01", "d02", "d03", "d04"])
-        self.assertEqual((report["cases_tested"], report["cases_failed"]), (2 * 3066 + 3122 + 5664, 0))
+        self.assertEqual((report["cases_tested"], report["cases_failed"]), (2 * 3082 + 3150 + 5688, 0))
         for machine in report["machines"]:
             groups = {
                 "overlap": (1, 2610), "late_bounce": (2611, 220), "chatter": (2831, 120), "recovery": (2951, 36),
                 "restart": (2987, 45), "reset": (3032, 35),
             }
-            groups.update({"d02": {"walk": (3067, 56)}, "d03": {"estop": (3067, 2598)}}.get(machine["machine_id"], {}))
+            groups.update({
+                "d01": {"kcmd_weld": (3067, 16)},
+                "d02": {"walk": (3067, 56), "kcmd_weld": (3123, 28)},
+                "d03": {"estop": (3067, 2598), "kcmd_weld": (5665, 24)},
+                "d04": {"kcmd_weld": (3067, 16)},
+            }[machine["machine_id"]])
             self.assertEqual((machine["cases_tested"], machine["cases_failed"]), (sum(n for _, n in groups.values()), 0))
             self.assertIsNone(machine["first_failed_case"])
             self.assertEqual(
@@ -212,7 +217,7 @@ class TestHilSweep(unittest.TestCase):
     def test_case_ids_are_distinct_and_stable(self) -> None:
         for machine_id in MACHINES:
             self.assertEqual(len(set(cases_for(machine_id))), len(cases_for(machine_id)))
-            self.assertEqual(cases_for(machine_id)[:3066], cases_for("d01"))
+            self.assertEqual(cases_for(machine_id)[:3066], cases_for("d01")[:3066])
         for number, expected in (
             (1, FaultCase(False)),
             (1899, FaultCase(True, 1, Pulse(20, 2), Pulse(21, 6))),
@@ -222,21 +227,35 @@ class TestHilSweep(unittest.TestCase):
             (2951, FaultCase(False, duration_ms=1070)),
             (2987, FaultCase(False, duration_ms=1070, idle=OFF_FROM_40_MS)),
             (3032, FaultCase(False, interlock_trip=Pulse(40, 60), duration_ms=1600)),
+            (3067, FaultCase(False, duration_ms=1070, kcmd1_welded_closed=True)),
         ):
             self.assertEqual(cases_for("d01")[number - 1], expected)
         for machine_id, number, expected in (
             ("d02", 3067, FaultCase(False, key_in=(Pulse(0, 40),), visit=Pulse(0, 30), duration_ms=1300)),
+            ("d02", 3123, FaultCase(False, duration_ms=1070, kcmd1_welded_closed=True)),
             ("d03", 3067, FaultCase(False, estop_trip=Pulse(6, 1))),
             ("d03", 5641, FaultCase(False, interlock_trip=Pulse(20, 40), estop_trip=Pulse(40, 60), reset=Pulse(120, 40), duration_ms=1700)),
+            ("d03", 5665, FaultCase(False, duration_ms=1070, kcmd1_welded_closed=True)),
         ):
             self.assertEqual(cases_for(machine_id)[number - 1], expected)
 
     def test_d03_repeats_every_estop_case_the_other_machines_get(self) -> None:
-        trips = [case for case in cases_for("d01") if case.interlock_trip]
+        trips = [case for case in cases_for("d01")[:3066] if case.interlock_trip]
         self.assertEqual(len(trips), 2574)
         repeats, together = groups_for("d03")["estop"][:2574], groups_for("d03")["estop"][2574:]
         self.assertEqual(list(repeats), [on_estop("d03", case) for case in trips])
         self.assertTrue(all(case.interlock_trip and case.estop_trip for case in together))
+
+    def test_sweep_catches_loss_of_redundant_kcmd_when_kcmd1_is_welded(self) -> None:
+        def single_relay_start_loop(plant: RelayPlant, command_on: bool) -> bool:
+            return plant.kcmd1_welded_closed or not command_on
+
+        welded = FaultCase(False, duration_ms=1070, kcmd1_welded_closed=True)
+        for machine_id in MACHINES:
+            with self.subTest(machine=machine_id):
+                self.assertIsNone(first_violation(machine_id, welded))
+                with patch.object(RelayPlant, "_start_loop_closed", single_relay_start_loop):
+                    self.assertEqual(first_violation(machine_id, welded), ("actuator_rail_isolation", 1059))
 
     def test_verification_guide_lists_the_current_case_ids(self) -> None:
         guide = (repo_root_from_module() / "docs" / "SAFETY_HIL_VERIFICATION.md").read_text(encoding="utf-8")

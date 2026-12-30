@@ -303,10 +303,11 @@
     },
     {
       "ids": [
-        "KCMD1"
+        "KCMD1",
+        "KCMD2"
       ],
-      "item": "Relay that senses any command and blocks a restart (not safety-rated)",
-      "qty_est": 1,
+      "item": "IEC 61810-3 Class A force-guided relays that sense every command and block restarts in series",
+      "qty_est": 2,
       "rating": {},
       "counted_in": null
     },

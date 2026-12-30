@@ -104,10 +104,10 @@
     },
     {
       "id": "STOW1",
-      "label": "Deck Fold-Stow NC Switch",
+      "label": "Deck Fold-Stow NC/NO Switch",
       "domain": "DOM-STO",
       "safety_role": "hardware_cutoff",
-      "spec": "Positive-opening NC switch cuts rotary gate & rinse whenever deck lifts from floor latch. Its third contact tells MCU1 that the deck is down",
+      "spec": "Positive-opening 3NC+1NO switch cuts rotary gate & rinse whenever deck lifts from floor latch. Its complementary AUX_NC and AUX_NO contacts tell MCU1 whether the deck is down or lifted",
       "hardware_status": "unmeasured"
     },
     {
@@ -160,10 +160,18 @@
     },
     {
       "id": "KCMD1",
-      "label": "Command-Off Interface Relay",
+      "label": "Command-Off Relay 1 (FG)",
       "domain": "DOM-LOGIC",
       "safety_role": "logic_non_safety",
-      "spec": "Isolated coil on every MCU1 command output, with an NC contact in each start loop. While a command is on, KSAFE1 cannot close. It cannot close a relay or hold one closed. Commands are steady, since it could miss a pulsed one",
+      "spec": "IEC 61810-3 force-guided relay 1 on an isolated diode-OR of every MCU1 command output, with an NC contact in series with KCMD2 in each start loop. While a command is on, KSAFE1 cannot close. It cannot close a relay or hold one closed. Commands are steady, since a relay could miss a pulsed one",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "KCMD2",
+      "label": "Command-Off Relay 2 (FG)",
+      "domain": "DOM-LOGIC",
+      "safety_role": "logic_non_safety",
+      "spec": "Second independent IEC 61810-3 force-guided relay on its own diode-OR of every MCU1 command output, with its NC contact in series with KCMD1 in each start loop. If either KCMD1 or KCMD2 welds shut, the other still blocks KSAFE1 from restarting",
       "hardware_status": "unmeasured"
     },
     {
@@ -172,6 +180,14 @@
       "domain": "DOM-LOGIC",
       "safety_role": "logic_non_safety",
       "spec": "Tells MCU1 how hot the rinse heater is, so it can switch the heater off at 36 C. TFUSE1 works without it",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "id": "LED1",
+      "label": "Fault Light",
+      "domain": "DOM-LOGIC",
+      "safety_role": "logic_non_safety",
+      "spec": "MCU1 lights it on a status-wire fault (and on D01/D02, a stopped blower or clogged filter)",
       "hardware_status": "unmeasured"
     }
   ],
@@ -237,14 +253,28 @@
       "from_id": "MCU1",
       "to_id": "KCMD1",
       "signal_type": "non_safety_cmd",
-      "label": "Command Sense"
+      "label": "Command Sense 1"
+    },
+    {
+      "net_id": "NET-D03-SENSE2",
+      "from_id": "MCU1",
+      "to_id": "KCMD2",
+      "signal_type": "non_safety_cmd",
+      "label": "Command Sense 2"
     },
     {
       "net_id": "NET-D03-INH1",
       "from_id": "KCMD1",
       "to_id": "KSAFE1",
       "signal_type": "start_inhibit",
-      "label": "Blocks Start While On"
+      "label": "KCMD1 Blocks Start"
+    },
+    {
+      "net_id": "NET-D03-INH1B",
+      "from_id": "KCMD2",
+      "to_id": "KSAFE1",
+      "signal_type": "start_inhibit",
+      "label": "KCMD2 Blocks Start"
     },
     {
       "net_id": "NET-D03-RST",
@@ -275,25 +305,32 @@
       "label": "Heater Temperature"
     },
     {
+      "net_id": "NET-D03-FAULT",
+      "from_id": "MCU1",
+      "to_id": "LED1",
+      "signal_type": "status_signal",
+      "label": "Fault Light On"
+    },
+    {
       "net_id": "NET-D03-KEST",
       "from_id": "KEST1",
       "to_id": "MCU1",
       "signal_type": "status_signal",
-      "label": "E-Stop Is Reset"
+      "label": "E-Stop Reset (NO/NC)"
     },
     {
       "net_id": "NET-D03-KSAFE",
       "from_id": "KSAFE1",
       "to_id": "MCU1",
       "signal_type": "status_signal",
-      "label": "Loads Have Power"
+      "label": "Loads Powered (NO/NC)"
     },
     {
       "net_id": "NET-D03-DECK",
       "from_id": "STOW1",
       "to_id": "MCU1",
       "signal_type": "status_signal",
-      "label": "Deck Is Down"
+      "label": "Deck Down (NC/NO)"
     },
     {
       "net_id": "NET-D03-ACT1",
@@ -377,9 +414,10 @@
       "affected_components": [
         "OCC1",
         "KCMD1",
+        "KCMD2",
         "KSAFE1"
       ],
-      "hardware_mitigation": "The first open contact commits the KSAFE1 drop, and KCMD1 keeps KSAFE1 open while the command stays on. With every command off, KSAFE1 re-closes after 1000 ms with every input healthy, twice the airborne time of an assumed 0.30 m hop.",
+      "hardware_mitigation": "The first open contact commits the KSAFE1 drop, and KCMD1 and KCMD2 in series keep KSAFE1 open while the command stays on. With every command off, KSAFE1 re-closes after 1000 ms with every input healthy, twice the airborne time of an assumed 0.30 m hop.",
       "residual_risk": "low_pending_bench_proof",
       "hardware_status": "unmeasured"
     },
@@ -390,27 +428,41 @@
         "PAW1",
         "RST1",
         "KEST1",
-        "KCMD1"
+        "KCMD1",
+        "KCMD2"
       ],
-      "hardware_mitigation": "KEST1 stays open until RST1 is pressed and let go. KCMD1 then keeps KSAFE1 open until every command is off.",
+      "hardware_mitigation": "KEST1 stays open until RST1 is pressed and let go. KCMD1 and KCMD2 in series then keep KSAFE1 open until every command is off.",
       "residual_risk": "low_pending_bench_proof",
       "hardware_status": "unmeasured"
     },
     {
       "fault_id": "FMEA-D03-08",
-      "scenario": "A reset, a power cut, a lowered deck or a broken status wire looks like a dog leaving, so a wash starts",
+      "scenario": "One of KCMD1 or KCMD2 welds its NC contact shut while an actuator command is stuck on",
       "affected_components": [
-        "MCU1",
-        "KEST1",
-        "KSAFE1",
-        "STOW1"
+        "KCMD1",
+        "KCMD2",
+        "KSAFE1"
       ],
-      "hardware_mitigation": "Software only. MCU1 starts a wash only after KSAFE1 has been open for 5 s with KEST1 closed and STOW1 showing the deck down. A reset opens KSAFE1 for about 1 s, and a broken wire reads as an open relay, which starts nothing. A dog on the deck still opens KSAFE1.",
-      "residual_risk": "medium_software_only",
+      "hardware_mitigation": "KCMD1 and KCMD2 are independent IEC 61810-3 force-guided relays with NC contacts in series in every start loop. If either welds shut, the other still holds KSAFE1 open until the stuck command goes off.",
+      "residual_risk": "low_pending_bench_proof",
       "hardware_status": "unmeasured"
     },
     {
       "fault_id": "FMEA-D03-09",
+      "scenario": "A reset, a power cut, a lowered deck or a broken or shorted status wire looks like a dog leaving, so a wash starts",
+      "affected_components": [
+        "MCU1",
+        "LED1",
+        "KEST1",
+        "KSAFE1",
+        "STOW1"
+      ],
+      "hardware_mitigation": "Software only. MCU1 starts a wash only after KSAFE1 has been open for 5 s with KEST1 closed and STOW1 showing the deck down. Each relay and STOW1 reports a complementary NO/NC pair; any broken or shorted-to-24V wire makes the pair disagree, wiping the visit, lighting LED1 and latching washes off within 50 ms until power is cycled. A dog on the deck still opens KSAFE1.",
+      "residual_risk": "medium_software_only",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D03-10",
       "scenario": "A deck switch sticks closed, or hair, dirt or a stiff cable keeps a corner of the deck from sinking",
       "affected_components": [
         "OCC1",

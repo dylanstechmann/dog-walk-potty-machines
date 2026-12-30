@@ -29,12 +29,15 @@ class TestD02HilSweep(unittest.TestCase):
     def test_sweep_passes_all_distinct_cases(self) -> None:
         status, report = self.run_cli("--sweep")
         self.assertEqual(status, 0)
-        self.assertEqual(len(set(CASES)), 3122)
-        self.assertEqual(report["cases_tested"], 3122)
+        self.assertEqual(len(set(CASES)), 3150)
+        self.assertEqual(report["cases_tested"], 3150)
         self.assertEqual(report["cases_failed"], 0)
         # Wave 21 published IDs 1-2610, so they must keep their numbers.
         self.assertEqual(
             report["case_groups"]["overlap"], {"first_case_id": 1, "cases_tested": 2610, "cases_failed": 0}
+        )
+        self.assertEqual(
+            report["case_groups"]["kcmd_weld"], {"first_case_id": 3123, "cases_tested": 28, "cases_failed": 0}
         )
         self.assertIsNone(report["first_failed_case"])
         validate_status_boundary(report["status_boundary"], "d02_hil_sweep.--sweep")

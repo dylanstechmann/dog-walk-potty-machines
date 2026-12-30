@@ -53,11 +53,11 @@ SHARED_ITEMS: dict[str, str] = {
     "WKEY1": "Walk key on a cord, and the socket it plugs into",
     "TFUSE1": "Bimetallic thermal cutoff that stays open after a trip",
     "MCU1": "Controller board with an isolated 24 V to 5 V converter, and an optocoupler for every signal to or from the 24 V side",
-    "KCMD1": "Relay that senses any command and blocks a restart (not safety-rated)",
+    "KCMD1": "IEC 61810-3 Class A force-guided relay that senses every command and blocks a restart in series with KCMD2",
     "TEMP1": "10 kΩ NTC thermistor on the rinse heater, accurate to 0.5 °C at 36 °C",
     "DP1": "Adjustable pressure switch across the carbon filter, with a contact that opens as the filter clogs",
     "DIAL1": "Walk speed dial, a 10 kΩ linear potentiometer with a 1.2 kΩ resistor at each end",
-    "LED1": "LED panel light for a fault in the airflow",
+    "LED1": "LED panel light for a status-wire fault (and on D01/D02, an airflow fault)",
 }
 
 
@@ -121,15 +121,15 @@ def _electrical_parts(
         _part(" ".join(fuses), "DIN-rail fuse holders with fuses. F1 is on 120 V AC, the rest on 24 V DC",
               len(fuses), fuse_a=fuses),
         _part(" ".join(blocks), "DIN-rail terminals, plus a 0 V bridge bar for TB4", sum(terminals), terminals=blocks),
-        _part("KEST1", no=3, contacts_a={"13-14": estop_a}, status_a=0.01),
+        _part("KEST1", no=3, nc=1, contacts_a={"13-14": estop_a}, status_a=0.01),
         _part("RST1", no=1),
         _part("KSAFE1", "Dual-channel force-guided safety relay with a start loop and a start delay", counted_in=power_unit,
-              no=len(contacts_a), contacts_a=dict(zip(("13-14", "23-24", "33-34", "43-44"), contacts_a)), status_a=0.01, start_delay_ms=1000),
+              no=len(contacts_a), nc=1, contacts_a=dict(zip(("13-14", "23-24", "33-34", "43-44"), contacts_a)), status_a=0.01, start_delay_ms=1000),
         *switches,
         _part("TFUSE1", counted_in=cutoff_in, min_a=safety_a[-1], trip_c=40),
         _part("TEMP1"),
         _part("MCU1", max_a=0.25),
-        _part("KCMD1", nc=start_loops),
+        _part("KCMD1 KCMD2", "IEC 61810-3 Class A force-guided relays that sense every command and block restarts in series", 2, nc=start_loops),
         *loads,
     ]
 
@@ -209,7 +209,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         ],
         "electrical_parts": _electrical_parts(
             power_unit="brushless_45cfm_blower_motor_and_psu",
-            psu_a=10.0, fuse_a=[5.0, 12.0, 3.0, 0.5, 1.0, 5.0, 10.0], terminals=[2, 24, 14, 5],
+            psu_a=10.0, fuse_a=[5.0, 12.0, 3.0, 0.5, 1.0, 5.0, 10.0], terminals=[2, 30, 15, 5],
             estop_a=10.0, safety_a=[2.3, 8.3],
             switches=[
                 _deck_switches("d01"),
@@ -265,10 +265,10 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         ],
         "electrical_parts": _electrical_parts(
             power_unit="safety_sto_psu_and_blower_drive",
-            psu_a=12.0, fuse_a=[5.0, 15.0, 3.0, 0.5, 1.0, 10.0, 5.0, 10.0, 1.0, 2.0], terminals=[2, 35, 22, 9],
+            psu_a=12.0, fuse_a=[5.0, 15.0, 3.0, 0.5, 1.0, 10.0, 5.0, 10.0, 1.0, 2.0], terminals=[2, 43, 24, 9],
             estop_a=15.0, safety_a=[7.5, 3.2, 8.2], brake_a=1.6, start_loops=2, cutoff_in="underdeck_warm_rinse_airknife_bar",
             switches=[
-                _part("KWALK1", no=2, contacts_a={"13-14": 7.5, "23-24": 1.6}, status_a=0.01),
+                _part("KWALK1", no=2, nc=1, contacts_a={"13-14": 7.5, "23-24": 1.6}, status_a=0.01),
                 _part("WKEY1", no=2, nc=2),
                 _part("DIAL1"),
                 _deck_switches("d02"),
@@ -338,17 +338,18 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         ],
         "electrical_parts": _electrical_parts(
             power_unit="wall_cabinet_psu_sto_and_blower",
-            psu_a=8.0, fuse_a=[5.0, 10.0, 3.0, 0.5, 1.0, 5.0, 8.0], terminals=[2, 22, 16, 5],
+            psu_a=8.0, fuse_a=[5.0, 10.0, 3.0, 0.5, 1.0, 5.0, 8.0], terminals=[2, 32, 17, 5],
             estop_a=10.0, safety_a=[1.9, 6.3],
             switches=[
                 _deck_switches("d03"),
                 _part("PAW1", "Set: one latching E-stop button and one covered apron reed switch, each dual-NC", nc=2),
-                _part("STOW1", "Positive-opening fold switch at the deck hinge", nc=3),
+                _part("STOW1", "Positive-opening 3NC+1NO fold switch at the deck hinge", nc=3, no=1),
             ],
             loads=[
                 _part("GATE_M", "Rotary drum gearmotor with an enable input", max_a=1.5),
                 _part("MIST_V", "Normally closed mist valve and its heater, switched by an enable input", max_a=5.0),
                 _part("FAN1", "40 CFM brushless blower", counted_in="wall_cabinet_psu_sto_and_blower", max_a=0.9),
+                _part("LED1", max_a=0.02, at="5 V DC"),
             ],
         ),
         "assembly_sequence": [
@@ -398,7 +399,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         ],
         "electrical_parts": _electrical_parts(
             power_unit="high_flow_80cfm_drive_and_sto_psu",
-            psu_a=12.0, fuse_a=[6.0, 15.0, 4.0, 0.5, 1.0, 5.0, 10.0], terminals=[2, 20, 14, 5],
+            psu_a=12.0, fuse_a=[6.0, 15.0, 4.0, 0.5, 1.0, 5.0, 10.0], terminals=[2, 28, 15, 5],
             estop_a=12.5, safety_a=[2.3, 9.4],
             switches=[
                 _deck_switches("d04", "and one portal light beam with two safety outputs"),
@@ -408,6 +409,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
                 _part("GATE_M", "Rotary drum gearmotor with an enable input", max_a=1.8),
                 _part("WASH_V", "Normally closed wash valves and the rinse and breeze heater, switched by an enable input", max_a=7.5),
                 _part("FAN1", "80 CFM brushless blower", counted_in="high_flow_80cfm_drive_and_sto_psu", max_a=2.0),
+                _part("LED1", max_a=0.02, at="5 V DC"),
             ],
         ),
         "assembly_sequence": [
@@ -499,7 +501,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             _part("TFUSE1", trip_c=40),
             _part("TEMP1"),
             _part("MCU1"),
-            _part("KCMD1"),
+            _part("KCMD1 KCMD2", "IEC 61810-3 Class A force-guided relays that sense every command and block restarts in series", 2),
             _part("CONV_M", "48 V washdown conveyor gearmotor", counted_in="commercial_conveyor_rollers_motor"),
             _part("MAC_P", "Macerator pump and flush valve", counted_in="plumbed_macerator_sump_cassette"),
             _part("UVC_H", "UV-C lamp hood, and the hot-rinse valve and its heater", counted_in="hot_rinse_and_interlocked_uvc_hood"),

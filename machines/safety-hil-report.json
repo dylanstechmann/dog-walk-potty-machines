@@ -17,9 +17,9 @@
   },
   "hardware_status": "unmeasured",
   "bench_measurements": [],
-  "scenario_count": 27,
-  "passed_count": 27,
-  "overall_simulation_verdict": "ALL_27_SIMULATED_PASS",
+  "scenario_count": 30,
+  "passed_count": 30,
+  "overall_simulation_verdict": "ALL_30_SIMULATED_PASS",
   "scenarios": [
     {
       "scenario_id": "HIL-01",
@@ -6502,7 +6502,7 @@
       "ctp_ref": "CTP-03",
       "title": "D06 \u00b7 Pull cord reset with the conveyor command stuck on",
       "fault_injected": "PULL1 trips and is released. RST1 is let go at 160 ms while MCU1 still holds the conveyor command on.",
-      "expected_safe_behavior": "KEST1 closes on the reset but KCMD1 keeps KWALK1 open. The conveyor runs only once the command goes off and comes back.",
+      "expected_safe_behavior": "KEST1 closes on the reset but KCMD1 and KCMD2 keep KWALK1 open. The conveyor runs only once the command goes off and comes back.",
       "measured_sim_metrics": {
         "sto_drop_time_ms": 14,
         "stuck_command_max_conv_v": 0,
@@ -7704,7 +7704,7 @@
       "ctp_ref": "CTP-03",
       "title": "D06 \u00b7 Walk key pulled with the conveyor command stuck on",
       "fault_injected": "The walk key is pulled while the conveyor walks a dog. The dog leaves, RST1 is pressed and the key goes back in with the command still on.",
-      "expected_safe_behavior": "KWALK1 cuts CONV_M. KCMD1 then keeps KSAFE1 and KWALK1 from restarting it.",
+      "expected_safe_behavior": "KWALK1 cuts CONV_M. KCMD1 and KCMD2 then keep KSAFE1 and KWALK1 from restarting it.",
       "measured_sim_metrics": {
         "sto_drop_time_ms": 14,
         "stuck_command_max_conv_v": 0,
@@ -8562,7 +8562,7 @@
       "ctp_ref": "CTP-03",
       "title": "E-Stop Released and Reset With the Wash Command Stuck On",
       "fault_injected": "PAW1 trips at t=20 ms and is released at 300 ms. RST1 is let go at 1500 ms while MCU1 still holds the wash command on",
-      "expected_safe_behavior": "KEST1 stays open until the reset. KCMD1 then keeps KSAFE1 open until the command goes off, so nothing starts by itself",
+      "expected_safe_behavior": "KEST1 stays open until the reset. KCMD1 and KCMD2 in series then keep KSAFE1 open until the command goes off, so nothing starts by itself",
       "measured_sim_metrics": {
         "sto_drop_time_ms": 14.0,
         "max_dom_act_v_after_release": 0.0,
@@ -8840,7 +8840,7 @@
       "ctp_ref": "CTP-03",
       "title": "Walk Key Pulled at 1.8 m/s With the Belt Command Stuck On",
       "fault_injected": "Walk key pulled at t=20 ms with a dog trotting at 1.8 m/s. The dog leaves at 300 ms and the key goes back in at 1400 ms while MCU1 still holds the belt command on",
-      "expected_safe_behavior": "KWALK1 drops and SPR_BRK stops the belt within 307.2 mm. KCMD1 keeps KSAFE1 and KWALK1 open until the command goes off, so neither can restart the belt",
+      "expected_safe_behavior": "KWALK1 drops and SPR_BRK stops the belt within 307.2 mm. KCMD1 and KCMD2 keep KSAFE1 and KWALK1 open until the command goes off, so neither can restart the belt",
       "measured_sim_metrics": {
         "sto_drop_time_ms": 14.0,
         "walk_key_stopping_distance_mm": 284.67,
@@ -9175,7 +9175,7 @@
       "ctp_ref": "CTP-03",
       "title": "E-Stop Released With Every Command Off, Then Reset With One Stuck On",
       "fault_injected": "PAW1 trips at t=20 ms and is released at 300 ms with every command off. The mist command sticks on at 1450 ms, just before RST1 is let go at 1500 ms",
-      "expected_safe_behavior": "KEST1 alone holds the rail at 0 V until the reset. KCMD1 then keeps KSAFE1 open until the command goes off",
+      "expected_safe_behavior": "KEST1 alone holds the rail at 0 V until the reset. KCMD1 and KCMD2 in series then keep KSAFE1 open until the command goes off",
       "measured_sim_metrics": {
         "sto_drop_time_ms": 14.0,
         "max_dom_act_v_after_release": 0.0,
@@ -9459,6 +9459,1824 @@
           "command": 0.0
         }
       ]
+    },
+    {
+      "scenario_id": "HIL-28",
+      "machine_id": "d02",
+      "fmea_ref": "FMEA-D02-11",
+      "ctp_ref": "CTP-03",
+      "title": "E-Stop Reset With Wash Command Stuck On and KCMD1 NC Contact Welded Closed",
+      "fault_injected": "KCMD1 NC contact is welded shut while PAW1 trips at t=20 ms, releases at 300 ms, and RST1 is let go at 1500 ms with the wash command stuck on",
+      "expected_safe_behavior": "KEST1 stays open until the reset. KCMD2 in series with welded KCMD1 still keeps KSAFE1 at 0.0 V until the stuck command goes off, then recovers cleanly",
+      "measured_sim_metrics": {
+        "sto_drop_time_ms": 14.0,
+        "max_dom_act_v_after_release": 0.0,
+        "max_dom_act_v_after_reset": 0.0,
+        "recovers_when_command_off": true,
+        "kcmd1_welded_closed": true
+      },
+      "passed": true,
+      "hardware_status": "unmeasured",
+      "trace_samples": [
+        {
+          "t_ms": 0.0,
+          "dom_act_v": 24.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 19.0,
+          "dom_act_v": 24.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 20.0,
+          "dom_act_v": 24.0,
+          "estop": 1.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 32.0,
+          "dom_act_v": 24.0,
+          "estop": 1.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 33.0,
+          "dom_act_v": 0.0,
+          "estop": 1.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 100.0,
+          "dom_act_v": 0.0,
+          "estop": 1.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 200.0,
+          "dom_act_v": 0.0,
+          "estop": 1.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 299.0,
+          "dom_act_v": 0.0,
+          "estop": 1.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 300.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 400.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 500.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 600.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 700.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 800.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 900.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1000.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1100.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1200.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1300.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1399.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1400.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 1.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1499.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 1.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1500.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1600.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1700.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1800.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1900.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2000.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2100.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2200.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2300.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2400.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2500.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2600.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2699.0,
+          "dom_act_v": 0.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 2700.0,
+          "dom_act_v": 24.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 2800.0,
+          "dom_act_v": 24.0,
+          "estop": 0.0,
+          "rst1": 0.0,
+          "command": 0.0
+        }
+      ]
+    },
+    {
+      "scenario_id": "HIL-29",
+      "machine_id": "d02",
+      "fmea_ref": "FMEA-D02-11",
+      "ctp_ref": "CTP-03",
+      "title": "Walk Key Pulled at 1.8 m/s With Belt Command Stuck On and KCMD1 Welded Closed",
+      "fault_injected": "KCMD1 NC contact is welded shut while the walk key is pulled at t=20 ms (1.8 m/s trot), the dog leaves at 300 ms, and the key goes back in at 1400 ms with the belt command stuck on",
+      "expected_safe_behavior": "KWALK1 drops and SPR_BRK stops the belt within 307.2 mm. KCMD2 in series still holds KSAFE1 and KWALK1 open until the command goes off, then recovers cleanly",
+      "measured_sim_metrics": {
+        "sto_drop_time_ms": 14.0,
+        "walk_key_stopping_distance_mm": 284.67,
+        "max_belt_v_while_command_stuck": 0.0,
+        "max_belt_speed_after_stop_mps": 0.0,
+        "recovers_when_command_off": true,
+        "kcmd1_welded_closed": true
+      },
+      "passed": true,
+      "hardware_status": "unmeasured",
+      "trace_samples": [
+        {
+          "t_ms": 0.0,
+          "belt_mps": 1.8,
+          "belt_v": 24.0,
+          "walk_key": 1.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 19.0,
+          "belt_mps": 1.8,
+          "belt_v": 24.0,
+          "walk_key": 1.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 20.0,
+          "belt_mps": 1.8,
+          "belt_v": 24.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 32.0,
+          "belt_mps": 1.8,
+          "belt_v": 24.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 33.0,
+          "belt_mps": 1.8,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 50.0,
+          "belt_mps": 1.8,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 100.0,
+          "belt_mps": 1.51,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 150.0,
+          "belt_mps": 1.117,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 200.0,
+          "belt_mps": 0.725,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 250.0,
+          "belt_mps": 0.332,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 292.0,
+          "belt_mps": 0.002,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 293.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 300.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 350.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 400.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 450.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 500.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 550.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 600.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 650.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 700.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 750.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 800.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 850.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 900.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 950.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1000.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1050.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1100.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1150.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1200.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1250.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1300.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1350.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1399.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 0.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1400.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 1.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1450.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 1.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1500.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 1.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1550.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 1.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1600.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 1.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1650.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 1.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1699.0,
+          "belt_mps": 0.0,
+          "belt_v": 0.0,
+          "walk_key": 1.0,
+          "command": 1.0
+        },
+        {
+          "t_ms": 1700.0,
+          "belt_mps": 0.0,
+          "belt_v": 24.0,
+          "walk_key": 1.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 1750.0,
+          "belt_mps": 0.0,
+          "belt_v": 24.0,
+          "walk_key": 1.0,
+          "command": 0.0
+        },
+        {
+          "t_ms": 1800.0,
+          "belt_mps": 0.0,
+          "belt_v": 24.0,
+          "walk_key": 1.0,
+          "command": 0.0
+        }
+      ]
+    },
+    {
+      "scenario_id": "HIL-30",
+      "machine_id": "d06",
+      "fmea_ref": "FMEA-D06-08",
+      "ctp_ref": "CTP-03",
+      "title": "D06 \u00b7 Pull cord reset with KCMD1 NC welded closed and command stuck on",
+      "fault_injected": "KCMD1 NC contact is welded shut while PULL1 trips, releases, and RST1 is let go at 160 ms with CONV_M command stuck on.",
+      "expected_safe_behavior": "KEST1 closes on the reset, and KCMD2 in series still holds KWALK1 open until the stuck command goes off; a new command then runs CONV_M.",
+      "measured_sim_metrics": {
+        "sto_drop_time_ms": 14,
+        "stuck_command_max_conv_v": 0,
+        "kwalk1_closed_after_command_off_ms": 1,
+        "new_command_conv_v": 48,
+        "kcmd1_welded_closed": true
+      },
+      "trace_samples": [
+        {
+          "t_ms": 0,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 5,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 10,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 15,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 19,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 20,
+          "occ_trip": 1,
+          "pull_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 25,
+          "occ_trip": 1,
+          "pull_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 30,
+          "occ_trip": 1,
+          "pull_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 33,
+          "occ_trip": 1,
+          "pull_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 34,
+          "occ_trip": 1,
+          "pull_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 35,
+          "occ_trip": 1,
+          "pull_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 40,
+          "occ_trip": 1,
+          "pull_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 45,
+          "occ_trip": 1,
+          "pull_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 50,
+          "occ_trip": 1,
+          "pull_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 55,
+          "occ_trip": 1,
+          "pull_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 59,
+          "occ_trip": 1,
+          "pull_trip": 1,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 60,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 65,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 70,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 75,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 80,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 85,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 90,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 95,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 100,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 105,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 110,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 115,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 119,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 120,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 125,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 130,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 135,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 140,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 145,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 150,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 155,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 159,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 1,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 160,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 0,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 161,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 165,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 170,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 175,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 180,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 185,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 190,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 195,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 200,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 205,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 210,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 215,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 220,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 225,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 230,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 235,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 240,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 245,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 250,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 255,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 259,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 260,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 0,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 261,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 265,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 270,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 275,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 280,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 285,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 290,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 295,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 300,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 305,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 310,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 315,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 319,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 320,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 325,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 330,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 335,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 340,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 345,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 350,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 355,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 360,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 365,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 370,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 375,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 380,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 385,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 390,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 395,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        },
+        {
+          "t_ms": 400,
+          "occ_trip": 1,
+          "pull_trip": 0,
+          "walk_key": 1,
+          "reset": 0,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1
+        }
+      ],
+      "passed": true,
+      "hardware_status": "unmeasured"
     }
   ]
 }

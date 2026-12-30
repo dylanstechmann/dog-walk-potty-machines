@@ -10,7 +10,7 @@ Generated from [`machines/d01/bench-prototype-pack.json`](../machines/d01/bench-
 
 - **Track Role:** Track 1 Dog-Paced Rear Potty-Dock Slat-Mill (Tier A, 45 kg cap)
 - **Reconciled Mass & Envelope:** **`74.1 kg`** (`0.00 kg` overhead moving mass), deployed footprint `1520 × 700 × 960 mm`
-- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d01/sub-bom.json) (`64` CAD parts), [`dxf-pack.json`](../machines/d01/dxf-pack.json) (`8` CNC/laser plates), [`safety-wiring.json`](../machines/d01/safety-wiring.json) (`9` FMEAs, `6` CTPs), [`d01_cut_and_fastener_schedule.csv`](../fabrication/d01/d01_cut_and_fastener_schedule.csv)
+- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d01/sub-bom.json) (`64` CAD parts), [`dxf-pack.json`](../machines/d01/dxf-pack.json) (`8` CNC/laser plates), [`safety-wiring.json`](../machines/d01/safety-wiring.json) (`10` FMEAs, `6` CTPs), [`d01_cut_and_fastener_schedule.csv`](../fabrication/d01/d01_cut_and_fastener_schedule.csv)
 
 ## 2. Critical 1D Tolerance Stack-Up Analysis (Worst-Case & 3-Sigma RSS)
 
@@ -94,7 +94,8 @@ flowchart LR
     FAN1["FAN1: Carbon Plenum Blower"]
     SPR_BRK["SPR_BRK: Spring Gate + Mag Brake"]
     MCU1["MCU1: Non-Safety Cycle MCU"]
-    KCMD1["KCMD1: Command-Off Interface Relay"]
+    KCMD1["KCMD1: Command-Off Relay 1 (FG)"]
+    KCMD2["KCMD2: Command-Off Relay 2 (FG)"]
     TEMP1["TEMP1: Heater Thermistor"]
     LED1["LED1: Fault Light"]
     PSU1 -->|"Isolated DC Bus"| KEST1
@@ -105,15 +106,17 @@ flowchart LR
     GATE_M -->|"Fail-Safe Gate Hold"| SPR_BRK
     MCU1 -->|"Non-Safety Enable"| GATE_M
     MCU1 -->|"Non-Safety Enable"| WASH_V
-    MCU1 -->|"Command Sense"| KCMD1
-    KCMD1 -->|"Blocks Start While On"| KSAFE1
+    MCU1 -->|"Command Sense 1"| KCMD1
+    MCU1 -->|"Command Sense 2"| KCMD2
+    KCMD1 -->|"KCMD1 Blocks Start"| KSAFE1
+    KCMD2 -->|"KCMD2 Blocks Start"| KSAFE1
     RST1 -->|"Manual Reset"| KEST1
     KEST1 -->|"Feed After E-Stop"| KSAFE1
     TEMP1 -->|"Heater Temperature"| MCU1
     FAN1 -->|"Fan Speed"| MCU1
     MCU1 -->|"Fault Light On"| LED1
-    KEST1 -->|"E-Stop Is Reset"| MCU1
-    KSAFE1 -->|"Loads Have Power"| MCU1
+    KEST1 -->|"E-Stop Reset (NO/NC)"| MCU1
+    KSAFE1 -->|"Loads Powered (NO/NC)"| MCU1
     KSAFE1 -->|"STO-Gated Power"| GATE_M
     TFUSE1 -->|"STO-Gated Power"| WASH_V
 ```

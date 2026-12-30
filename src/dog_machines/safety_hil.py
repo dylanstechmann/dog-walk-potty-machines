@@ -64,10 +64,13 @@ EXPECTED_SCENARIO_META: dict[str, tuple[str, str, str]] = {
     "HIL-15": ("d04", "FMEA-D04-01", "CTP-01"),
     "HIL-16": ("d04", "FMEA-D04-05", "CTP-03"),
     "HIL-17": ("d04", "FMEA-D04-04", "CTP-04"),
-    **{sid: ("d06", case.fmea, case.ctp) for sid, case in D06_CASES.items()},
+    **{sid: ("d06", case.fmea, case.ctp) for sid, case in D06_CASES.items() if sid != "HIL-30"},
     "HIL-25": ("d02", "FMEA-D02-07", "CTP-03"),
     "HIL-26": ("d02", "FMEA-D02-08", "CTP-03"),
     "HIL-27": ("d03", "FMEA-D03-07", "CTP-03"),
+    "HIL-28": ("d02", "FMEA-D02-11", "CTP-03"),
+    "HIL-29": ("d02", "FMEA-D02-11", "CTP-03"),
+    "HIL-30": ("d06", D06_CASES["HIL-30"].fmea, D06_CASES["HIL-30"].ctp),
 }
 EXPECTED_HIL_SCENARIO_IDS = tuple(EXPECTED_SCENARIO_META)
 PASS_VERDICT = f"ALL_{len(EXPECTED_HIL_SCENARIO_IDS)}_SIMULATED_PASS"
@@ -154,10 +157,16 @@ class RelayPlant:
 
     t_ms: int = 0
     occ1_ch1_welded_closed: bool = False
+    kcmd1_welded_closed: bool = False
+    kcmd2_welded_closed: bool = False
     rst1_pressed: bool = False
     kest1: SafetyRelay = field(default_factory=SafetyRelay)
     ksafe1: SafetyRelay = field(default_factory=lambda: SafetyRelay(start_delay_ms=RESTART_DWELL_MS))
     _rst1_was_pressed: bool = False
+
+    def _start_loop_closed(self, command_on: bool) -> bool:
+        """KCMD1 and KCMD2 NC contacts sit in series in every start loop (Y1-Y2)."""
+        return (self.kcmd1_welded_closed or not command_on) and (self.kcmd2_welded_closed or not command_on)
 
     def _step_relays(
         self, *, occupied: bool, estop_open: bool, command_on: bool, supply_ok: bool, supply_lost: bool,
@@ -166,7 +175,8 @@ class RelayPlant:
         """Advance both relays by 1 ms.
 
         KEST1 watches the E-stop and closes only as RST1 is let go. KSAFE1 watches the pad, KEST1 and
-        `guard_open`, and closes by itself once they have stayed healthy and every command is off.
+        `guard_open`, and closes by itself once they have stayed healthy and both series KCMD1/KCMD2
+        NC contacts are closed (every command off, tolerating any single KCMD weld).
         A welded OCC1 Ch1 contact hides the dog from one KSAFE1 channel. KEST1 and the guard open both.
         """
         released = self._rst1_was_pressed and not self.rst1_pressed
@@ -176,7 +186,7 @@ class RelayPlant:
         self.ksafe1.step(
             not guard_open and (self.occ1_ch1_welded_closed or not occupied),
             not guard_open and not occupied,
-            start=not command_on, supply_ok=supply_ok, supply_lost=supply_lost,
+            start=self._start_loop_closed(command_on), supply_ok=supply_ok, supply_lost=supply_lost,
         )
 
     def _powered_by(self, *relays: SafetyRelay) -> bool:
@@ -456,12 +466,12 @@ class D02PlantSim(RelayPlant):
         return cls(**{**start, **state})
 
     def _step_relays(self, *, command_on: bool, supply_ok: bool, supply_lost: bool, **inputs: bool) -> None:
-        """An inserted walk key opens KSAFE1. KWALK1 is fed by KEST1 and closes with the key in and every command off."""
+        """An inserted walk key opens KSAFE1. KWALK1 is fed by KEST1 and closes with the key in and KCMD1/KCMD2 closed."""
         super()._step_relays(
             guard_open=self.walk_key_in, command_on=command_on, supply_ok=supply_ok, supply_lost=supply_lost, **inputs
         )
         self.kwalk1.step(
-            self.walk_key_in, self.walk_key_in, start=not command_on,
+            self.walk_key_in, self.walk_key_in, start=self._start_loop_closed(command_on),
             supply_ok=supply_ok and self.kest1.closed, supply_lost=supply_lost or not self.kest1.closed,
         )
 
@@ -878,7 +888,17 @@ def _run_hil_05_blower_stall_odor_fault() -> dict[str, Any]:
         trace: list[dict[str, float]] = [{"t_s": 0.0, "odor_ppm": round(p.sump_odor_ppm, 2), "wash_w": 0.0}]
         peak_w[fan_stalled] = 0.0
         for ms in range(1, 5001):
-            memory, loads = wash_step(rules, memory, Seen(p.kest1.closed, p.ksafe1.closed, fan_turns=not p.fan_stalled))
+            memory, loads = wash_step(
+                rules,
+                memory,
+                Seen(
+                    p.kest1.closed,
+                    p.ksafe1.closed,
+                    kest1_nc=not p.kest1.closed,
+                    ksafe1_nc=not p.ksafe1.closed,
+                    fan_turns=not p.fan_stalled,
+                ),
+            )
             p.mcu_force_wash_cmd, p.mcu_force_scraper_cmd = "WASH_V" in loads, "SCRP_M" in loads
             p.step_1ms()
             peak_w[fan_stalled] = max(peak_w[fan_stalled], p.wash_power_w + p.scraper_power_w)
@@ -1766,7 +1786,7 @@ def _run_hil_25_estop_release(thresholds: dict[str, Any]) -> dict[str, Any]:
         "ctp_ref": "CTP-03",
         "title": "E-Stop Released and Reset With the Wash Command Stuck On",
         "fault_injected": f"PAW1 trips at t={_TRIP_MS} ms and is released at {_RELEASE_MS} ms. RST1 is let go at {_LET_GO_MS} ms while MCU1 still holds the wash command on",
-        "expected_safe_behavior": "KEST1 stays open until the reset. KCMD1 then keeps KSAFE1 open until the command goes off, so nothing starts by itself",
+        "expected_safe_behavior": "KEST1 stays open until the reset. KCMD1 and KCMD2 in series then keep KSAFE1 open until the command goes off, so nothing starts by itself",
         **_estop_release(p, ("mcu_force_wash_cmd", "mcu_force_scraper_cmd"), ("wash_power_w", "scraper_power_w"), thresholds),
     }
 
@@ -1782,15 +1802,34 @@ def _run_hil_27_d03_estop_release(thresholds: dict[str, Any]) -> dict[str, Any]:
         "ctp_ref": "CTP-03",
         "title": "E-Stop Released With Every Command Off, Then Reset With One Stuck On",
         "fault_injected": f"PAW1 trips at t={_TRIP_MS} ms and is released at {_RELEASE_MS} ms with every command off. The mist command sticks on at {stuck_ms} ms, just before RST1 is let go at {_LET_GO_MS} ms",
-        "expected_safe_behavior": "KEST1 alone holds the rail at 0 V until the reset. KCMD1 then keeps KSAFE1 open until the command goes off",
+        "expected_safe_behavior": "KEST1 alone holds the rail at 0 V until the reset. KCMD1 and KCMD2 in series then keep KSAFE1 open until the command goes off",
         **_estop_release(p, ("mcu_force_mist_cmd",), ("gate_power_w", "mist_power_w"), thresholds, command_from_ms=stuck_ms),
     }
 
 
-def _run_hil_26_walk_key_pulled(thresholds: dict[str, Any]) -> dict[str, Any]:
+def _run_hil_28_kcmd1_weld_estop_release(thresholds: dict[str, Any]) -> dict[str, Any]:
+    p = D02PlantSim(kcmd1_welded_closed=True, tfuse_trip_c=thresholds["d02_thermal_cutoff_c"] - 0.4)
+    result = _estop_release(p, ("mcu_force_wash_cmd", "mcu_force_scraper_cmd"), ("wash_power_w", "scraper_power_w"), thresholds)
+    result["measured_sim_metrics"]["kcmd1_welded_closed"] = True
+    return {
+        "scenario_id": "HIL-28",
+        "machine_id": "d02",
+        "fmea_ref": "FMEA-D02-11",
+        "ctp_ref": "CTP-03",
+        "title": "E-Stop Reset With Wash Command Stuck On and KCMD1 NC Contact Welded Closed",
+        "fault_injected": f"KCMD1 NC contact is welded shut while PAW1 trips at t={_TRIP_MS} ms, releases at {_RELEASE_MS} ms, and RST1 is let go at {_LET_GO_MS} ms with the wash command stuck on",
+        "expected_safe_behavior": "KEST1 stays open until the reset. KCMD2 in series with welded KCMD1 still keeps KSAFE1 at 0.0 V until the stuck command goes off, then recovers cleanly",
+        **result,
+    }
+
+
+def _walk_key_pulled(thresholds: dict[str, Any], *, kcmd1_welded_closed: bool = False) -> dict[str, Any]:
     # The deck then stays clear for longer than KSAFE1's hold before the key goes back in.
     pull_ms, dog_off_ms, key_in_ms, command_off_ms = 20, 300, 1400, 1700
-    p = D02PlantSim.walking(tfuse_trip_c=thresholds["d02_thermal_cutoff_c"] - 0.4)
+    p = D02PlantSim.walking(
+        kcmd1_welded_closed=kcmd1_welded_closed,
+        tfuse_trip_c=thresholds["d02_thermal_cutoff_c"] - 0.4,
+    )
     ticks = [{"t_ms": 0.0, "belt_mps": 1.8, "belt_v": 24.0, "walk_key": 1.0, "command": 1.0}]
     travel_at_pull = 0.0
     for ms in range(1, 1801):
@@ -1820,24 +1859,46 @@ def _run_hil_26_walk_key_pulled(thresholds: dict[str, Any]) -> dict[str, Any]:
         and restart_mps == 0.0
         and recovered
     )
+    metrics: dict[str, Any] = {
+        "sto_drop_time_ms": drop_ms,
+        "walk_key_stopping_distance_mm": stop_mm,
+        "max_belt_v_while_command_stuck": round(stuck_v, 2),
+        "max_belt_speed_after_stop_mps": round(restart_mps, 3),
+        "recovers_when_command_off": recovered,
+    }
+    if kcmd1_welded_closed:
+        metrics["kcmd1_welded_closed"] = True
+    return {
+        "measured_sim_metrics": metrics,
+        "passed": passed,
+        "hardware_status": "unmeasured",
+        "trace_samples": _thin_trace(ticks, ("belt_v", "walk_key", "command"), 50),
+    }
+
+
+def _run_hil_26_walk_key_pulled(thresholds: dict[str, Any]) -> dict[str, Any]:
     return {
         "scenario_id": "HIL-26",
         "machine_id": "d02",
         "fmea_ref": "FMEA-D02-08",
         "ctp_ref": "CTP-03",
         "title": "Walk Key Pulled at 1.8 m/s With the Belt Command Stuck On",
-        "fault_injected": f"Walk key pulled at t={pull_ms} ms with a dog trotting at 1.8 m/s. The dog leaves at {dog_off_ms} ms and the key goes back in at {key_in_ms} ms while MCU1 still holds the belt command on",
-        "expected_safe_behavior": f"KWALK1 drops and SPR_BRK stops the belt within {thresholds['d02_trot_stop_limit_mm']} mm. KCMD1 keeps KSAFE1 and KWALK1 open until the command goes off, so neither can restart the belt",
-        "measured_sim_metrics": {
-            "sto_drop_time_ms": drop_ms,
-            "walk_key_stopping_distance_mm": stop_mm,
-            "max_belt_v_while_command_stuck": round(stuck_v, 2),
-            "max_belt_speed_after_stop_mps": round(restart_mps, 3),
-            "recovers_when_command_off": recovered,
-        },
-        "passed": passed,
-        "hardware_status": "unmeasured",
-        "trace_samples": _thin_trace(ticks, ("belt_v", "walk_key", "command"), 50),
+        "fault_injected": "Walk key pulled at t=20 ms with a dog trotting at 1.8 m/s. The dog leaves at 300 ms and the key goes back in at 1400 ms while MCU1 still holds the belt command on",
+        "expected_safe_behavior": f"KWALK1 drops and SPR_BRK stops the belt within {thresholds['d02_trot_stop_limit_mm']} mm. KCMD1 and KCMD2 keep KSAFE1 and KWALK1 open until the command goes off, so neither can restart the belt",
+        **_walk_key_pulled(thresholds, kcmd1_welded_closed=False),
+    }
+
+
+def _run_hil_29_kcmd1_weld_walk_key_pulled(thresholds: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "scenario_id": "HIL-29",
+        "machine_id": "d02",
+        "fmea_ref": "FMEA-D02-11",
+        "ctp_ref": "CTP-03",
+        "title": "Walk Key Pulled at 1.8 m/s With Belt Command Stuck On and KCMD1 Welded Closed",
+        "fault_injected": "KCMD1 NC contact is welded shut while the walk key is pulled at t=20 ms (1.8 m/s trot), the dog leaves at 300 ms, and the key goes back in at 1400 ms with the belt command stuck on",
+        "expected_safe_behavior": f"KWALK1 drops and SPR_BRK stops the belt within {thresholds['d02_trot_stop_limit_mm']} mm. KCMD2 in series still holds KSAFE1 and KWALK1 open until the command goes off, then recovers cleanly",
+        **_walk_key_pulled(thresholds, kcmd1_welded_closed=True),
     }
 
 
@@ -1845,6 +1906,9 @@ def run_all_hil_scenarios(repo_root: Path | None = None) -> dict[str, Any]:
     root = repo_root or repo_root_from_module()
     thresholds = _load_hil_thresholds(root)
     d05_pack = thresholds["d05_pack"]
+    d06_scenarios = run_d06_scenarios(root)
+    d06_base = [s for s in d06_scenarios if s["scenario_id"] != "HIL-30"]
+    d06_hil30 = next(s for s in d06_scenarios if s["scenario_id"] == "HIL-30")
     scenarios = [
         _run_hil_01_frozen_mcu_occupancy(thresholds),
         _run_hil_02_paw1_estop_wash_index(thresholds),
@@ -1863,10 +1927,13 @@ def run_all_hil_scenarios(repo_root: Path | None = None) -> dict[str, Any]:
         _run_hil_15_d04_occ1_interlock(thresholds),
         _run_hil_16_d04_ac_fan_loss_louver_and_stack(thresholds),
         _run_hil_17_d04_wash_heater_tfuse1(thresholds),
-        *run_d06_scenarios(root),
+        *d06_base,
         _run_hil_25_estop_release(thresholds),
         _run_hil_26_walk_key_pulled(thresholds),
         _run_hil_27_d03_estop_release(thresholds),
+        _run_hil_28_kcmd1_weld_estop_release(thresholds),
+        _run_hil_29_kcmd1_weld_walk_key_pulled(thresholds),
+        d06_hil30,
     ]
     passed_cnt = sum(1 for s in scenarios if s["passed"])
     report: dict[str, Any] = {
@@ -2124,7 +2191,11 @@ def validate_hil_report(payload: dict[str, Any], repo_root: Path | None = None) 
     if require_finite_num(m17.get("post_trip_wash_power_w"), "HIL-17.wash_w") > 0.0:
         raise SchemaValidationError("HIL-17: wash power non-zero after TFUSE1 trip")
 
-    for sid, drop_limit_ms, limit_v in (("HIL-25", max_drop_ms, max_res_v), ("HIL-27", d03_drop_lim, d03_res_lim)):
+    for sid, drop_limit_ms, limit_v, welded in (
+        ("HIL-25", max_drop_ms, max_res_v, False),
+        ("HIL-27", d03_drop_lim, d03_res_lim, False),
+        ("HIL-28", max_drop_ms, max_res_v, True),
+    ):
         metrics = by_id[sid]["measured_sim_metrics"]
         if require_finite_num(metrics.get("sto_drop_time_ms"), f"{sid}.sto_drop_time_ms") > drop_limit_ms:
             raise SchemaValidationError(f"{sid}: sto_drop_time_ms > {drop_limit_ms} ms")
@@ -2133,18 +2204,23 @@ def validate_hil_report(payload: dict[str, Any], repo_root: Path | None = None) 
                 raise SchemaValidationError(f"{sid}: {key} > {limit_v} V")
         if metrics.get("recovers_when_command_off") is not True:
             raise SchemaValidationError(f"{sid}: DOM-ACT did not recover after the command went off")
+        if welded and metrics.get("kcmd1_welded_closed") is not True:
+            raise SchemaValidationError(f"{sid}: kcmd1_welded_closed must be True")
 
-    m26 = by_id["HIL-26"]["measured_sim_metrics"]
-    if require_finite_num(m26.get("sto_drop_time_ms"), "HIL-26.sto_drop_time_ms") > max_drop_ms:
-        raise SchemaValidationError(f"HIL-26: sto_drop_time_ms > {max_drop_ms} ms")
-    if require_finite_num(m26.get("walk_key_stopping_distance_mm"), "HIL-26.stop_mm") > max_trot_stop:
-        raise SchemaValidationError(f"HIL-26: walk_key_stopping_distance_mm > {max_trot_stop} mm")
-    if require_finite_num(m26.get("max_belt_v_while_command_stuck"), "HIL-26.belt_v") > max_res_v:
-        raise SchemaValidationError(f"HIL-26: max_belt_v_while_command_stuck > {max_res_v} V")
-    if require_finite_num(m26.get("max_belt_speed_after_stop_mps"), "HIL-26.belt_mps") > 0.0:
-        raise SchemaValidationError("HIL-26: belt moved again after the walk key was pulled")
-    if m26.get("recovers_when_command_off") is not True:
-        raise SchemaValidationError("HIL-26: the belt feed did not recover after the command went off")
+    for sid, welded in (("HIL-26", False), ("HIL-29", True)):
+        mw = by_id[sid]["measured_sim_metrics"]
+        if require_finite_num(mw.get("sto_drop_time_ms"), f"{sid}.sto_drop_time_ms") > max_drop_ms:
+            raise SchemaValidationError(f"{sid}: sto_drop_time_ms > {max_drop_ms} ms")
+        if require_finite_num(mw.get("walk_key_stopping_distance_mm"), f"{sid}.stop_mm") > max_trot_stop:
+            raise SchemaValidationError(f"{sid}: walk_key_stopping_distance_mm > {max_trot_stop} mm")
+        if require_finite_num(mw.get("max_belt_v_while_command_stuck"), f"{sid}.belt_v") > max_res_v:
+            raise SchemaValidationError(f"{sid}: max_belt_v_while_command_stuck > {max_res_v} V")
+        if require_finite_num(mw.get("max_belt_speed_after_stop_mps"), f"{sid}.belt_mps") > 0.0:
+            raise SchemaValidationError(f"{sid}: belt moved again after the walk key was pulled")
+        if mw.get("recovers_when_command_off") is not True:
+            raise SchemaValidationError(f"{sid}: the belt feed did not recover after the command went off")
+        if welded and mw.get("kcmd1_welded_closed") is not True:
+            raise SchemaValidationError(f"{sid}: kcmd1_welded_closed must be True")
 
     res_meta = residential_console_meta()
     for sid, meta in res_meta.items():
@@ -2378,6 +2454,28 @@ def residential_console_meta() -> dict[str, dict[str, Any]]:
             "trace_channels": [
                 {"key": "dom_act_v", "label": "DOM-ACT Bus", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "0.5 V Safe Cut", "color_hex": "#38bdf8"},
                 {"key": "command", "label": "Mist Command", "unit": "", "min_val": 0.0, "max_val": 1.1, "limit_val": 0.0, "limit_label": "", "color_hex": "#f59e0b"},
+            ],
+        },
+        "HIL-28": {
+            "short_title": "Welded KCMD1 on E-stop reset",
+            "highlight_parts": ["safety_guard", "wash_bar", "potty_gate"],
+            "fault_onset_x": 20.0,
+            "trace_x_key": "t_ms",
+            "trace_x_unit": "ms",
+            "trace_channels": [
+                {"key": "dom_act_v", "label": "DOM-ACT Bus", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "0.5 V Safe Cut", "color_hex": "#38bdf8"},
+                {"key": "command", "label": "Wash Command", "unit": "", "min_val": 0.0, "max_val": 1.1, "limit_val": 0.0, "limit_label": "", "color_hex": "#f59e0b"},
+            ],
+        },
+        "HIL-29": {
+            "short_title": "Welded KCMD1 on walk key",
+            "highlight_parts": ["belt"],
+            "fault_onset_x": 20.0,
+            "trace_x_key": "t_ms",
+            "trace_x_unit": "ms",
+            "trace_channels": [
+                {"key": "belt_mps", "label": "Belt Speed", "unit": "m/s", "min_val": 0.0, "max_val": 2.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#22c55e"},
+                {"key": "belt_v", "label": "Belt Feed", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "0.5 V Safe Cut", "color_hex": "#38bdf8"},
             ],
         },
     }
@@ -2666,13 +2764,13 @@ def _render_timing_grid(
 
 
 def render_hil_timing_svg(report: dict[str, Any]) -> str:
-    """Render the six D02 waveforms, HIL-01, 02, 04, 06, 25 and 26."""
+    """Render the eight D02 waveforms, HIL-01, 02, 04, 06, 25, 26, 28 and 29."""
     m = {s["scenario_id"]: s["measured_sim_metrics"] for s in report["scenarios"]}
     volts = "DOM-ACT Voltage (0-24 V)"
     return _render_timing_grid(
         report, "timing_svg_path",
-        "D02 Deterministic 1 ms Safety-Interlock & Fault-Injection Waveforms (HIL-01, 02, 04, 06, 25, 26)", "#94a3b8",
-        "Deterministic 1 ms discrete-time Python stdlib model (src/dog_machines/safety_hil.py) | Verifies D02, D03 & D05 0 W safety invariants.",
+        "D02 Deterministic 1 ms Safety-Interlock & Fault-Injection Waveforms (HIL-01, 02, 04, 06, 25, 26, 28, 29)", "#94a3b8",
+        "Deterministic 1 ms discrete-time Python stdlib model (src/dog_machines/safety_hil.py) | Includes redundant KCMD1/KCMD2 single-weld fault runs.",
         [
             TimingPanel("HIL-01", "HIL-01: Frozen MCU Wash + 5 kg Dog Entry (t=20 ms)", f"OCC1 trip -> {float(m['HIL-01']['sto_drop_time_ms']):.0f} ms KSAFE1 drop (<= 25 ms spec)", volts, "t_ms", 80.0, "dom_act_v", 0.0, 26.0, "#38bdf8"),
             TimingPanel("HIL-02", "HIL-02: PAW1 E-Stop During 0.45 m/s Wash Index", f"8.0 Nm SPR_BRK stop: {m['HIL-02']['sto_stopping_distance_mm']} mm (<= 50 mm cap)", "Belt Speed (0-0.50 m/s)", "t_ms", 150.0, "belt_mps", 0.0, 0.52, "#22c55e"),
@@ -2680,6 +2778,8 @@ def render_hil_timing_svg(report: dict[str, Any]) -> str:
             TimingPanel("HIL-06", "HIL-06: Welded OCC1 Ch1 Cross-Fault Lockout", "t=20 ms mismatch latches 0 V; stays locked at t=60 ms exit", volts, "t_ms", 100.0, "dom_act_v", 0.0, 26.0, "#f59e0b"),
             TimingPanel("HIL-25", "HIL-25: E-Stop Released and Reset, Wash Command Stuck On", "Stays at 0 V through release and reset; recovers once the command goes off", volts, "t_ms", 2800.0, "dom_act_v", 0.0, 26.0, "#38bdf8", mark_events=True),
             TimingPanel("HIL-26", "HIL-26: Walk Key Pulled at 1.8 m/s, Belt Command Stuck On", f"Stops in {m['HIL-26']['walk_key_stopping_distance_mm']} mm and does not restart", "Belt Speed (0-2.0 m/s)", "t_ms", 1800.0, "belt_mps", 0.0, 2.0, "#22c55e", mark_events=True),
+            TimingPanel("HIL-28", "HIL-28: Welded KCMD1 NC on E-Stop Reset, Wash Stuck On", "Series KCMD2 holds DOM-ACT at 0 V through reset until command goes off", volts, "t_ms", 2800.0, "dom_act_v", 0.0, 26.0, "#38bdf8", mark_events=True),
+            TimingPanel("HIL-29", "HIL-29: Welded KCMD1 NC on Walk Key Pull, Belt Stuck On", f"Stops in {m['HIL-29']['walk_key_stopping_distance_mm']} mm; series KCMD2 blocks restart", "Belt Speed (0-2.0 m/s)", "t_ms", 1800.0, "belt_mps", 0.0, 2.0, "#22c55e", mark_events=True),
         ],
     )
 
@@ -2696,7 +2796,7 @@ def render_d03_hil_timing_svg(report: dict[str, Any]) -> str:
             TimingPanel("HIL-09", "HIL-09: OCC1 5 kg Entry (t=20 ms)", f"OCC1 -> {float(m['HIL-09']['sto_drop_time_ms']):.0f} ms KSAFE1 drop (<= 25 ms)", volts, "t_ms", 80.0, "dom_act_v", 0.0, 26.0, "#38bdf8"),
             TimingPanel("HIL-10", "HIL-10: STOW1 + STRUT1 Full 88 deg Lift", f"STOW1 {float(m['HIL-10']['sto_drop_time_ms']):.0f} ms | Peak {float(m['HIL-10']['peak_fold_rate_deg_s']):.1f} deg/s", "Fold Rate (deg/s)", "t_s", 12.0, "fold_rate_deg_s", 0.0, 50.0, "#22c55e", limit=(45.0, "45 deg/s Limit")),
             TimingPanel("HIL-11", "HIL-11: Mist Heater TFUSE1 Cutoff", f"TFUSE1 trips @ {float(m['HIL-11']['thermal_cutoff_trip_c']):.2f} C (<= 40 C)", "Heater Temp (20-45 C)", "t_s", 8.0, "temp_c", 20.0, 45.0, "#ef4444", limit=(40.0, "40.0 C TFUSE1 Limit")),
-            TimingPanel("HIL-27", "HIL-27: E-Stop Released, Then Reset With the Mist Command Stuck On", "KEST1 holds 0 V until the reset; KCMD1 holds it until the command goes off", volts, "t_ms", 2800.0, "dom_act_v", 0.0, 26.0, "#38bdf8", mark_events=True),
+            TimingPanel("HIL-27", "HIL-27: E-Stop Released, Then Reset With the Mist Command Stuck On", "KEST1 holds 0 V until the reset; series KCMD1/KCMD2 hold it until command off", volts, "t_ms", 2800.0, "dom_act_v", 0.0, 26.0, "#38bdf8", mark_events=True),
         ],
     )
 
@@ -2996,7 +3096,7 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
         "The hold is an assumption. A dog that hops `0.30 m` is off the pad for `2 × √(2h / g) = 0.49 s`, "
         "and the hold allows twice that. `CTP-01` asks for it to be timed on a bench.",
         "",
-        "The [timing sweep](../src/dog_machines/hil_sweep.py) runs `3,066` cases each on D01 and D04, `3,122` on D02 and `5,664` on D03. "
+        "The [timing sweep](../src/dog_machines/hil_sweep.py) runs `3,082` cases each on D01 and D04, `3,150` on D02 and `5,688` on D03. "
         "It works out the expected state of every relay from the scheduled inputs alone.",
         "",
         "| Cases | IDs | Covers |",
@@ -3009,20 +3109,27 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
         "| `reset` | `3032`–`3066` | An E-stop release with RST1 let go early, on time, late or never |",
         "| `walk` | `3067`–`3122` | D02 only. The walk key is pulled, bounces or goes back in around a dog on the belt |",
         "| `estop` | `3067`–`5664` | D03 only. Every earlier interlock trip on the E-stop, then the E-stop and the fold switch together |",
+        "| `kcmd_weld` | `3067`–`3082` | D01 and D04. Single welded `KCMD1` or `KCMD2` NC contact during dwell, E-stop reset, mains loss and `OCC1` weld |",
+        "| `kcmd_weld` | `3123`–`3150` | D02 only. Single welded `KCMD1` or `KCMD2` NC contact across dwell, E-stop reset, mains loss, `OCC1` weld and walk-key trips |",
+        "| `kcmd_weld` | `5665`–`5688` | D03 only. Single welded `KCMD1` or `KCMD2` NC contact across dwell, fold/E-stop reset, mains loss and `OCC1` weld |",
         "",
         "In the first six groups the interlock on D03 is its fold switch, as it was before the E-stop was added.",
         "",
         "## What starts a wash",
         "",
-        "On D01–D04, only a visit that ends by itself starts a wash. A reset, a power cut, a lowered deck or a repaired blower starts nothing. "
-        "[The wash rules](../src/dog_machines/wash_controller.py) are a reference for the software on `MCU1`, and section 6 of each build manual puts them in words.",
+        "On D01–D04, only a visit that ends by itself starts a wash. A reset, a power cut, a lowered deck, a repaired blower, "
+        "or a broken or `+24 V`-shorted status wire starts nothing. "
+        "[The wash rules](../src/dog_machines/wash_controller.py) read every relay (`KEST1`, `KSAFE1`, `KWALK1`) and D03's fold switch (`STOW1`) "
+        "as a complementary NO/NC pair with a `50 ms` switching-stagger tolerance before latching a `wire_fault` and lighting `LED1`. "
+        "Section 6 of each build manual puts the rules in words.",
         "",
         f"| Machine | The wash, once the deck has been clear for `{CLEAR_MS / 1000:g} s` |",
         "|---|---|",
         *(f"| {mid.upper()} | {in_words(rules)} |" for mid, rules in RULES.items()),
         "",
         "[The wash sweep](../src/dog_machines/wash_sweep.py) tries the rules on the relay model above. From power-up, it follows every order of "
-        "dogs, resets, E-stops, walk key and dial moves, deck folds, power cuts, controller restarts and blower faults, and lets any one status wire break for good. "
+        "dogs, resets, E-stops, walk key and dial moves, deck folds, power cuts, controller restarts and blower faults, and injects both "
+        "open-circuit breaks AND `+24 V` shorts on every paired status wire from every reachable state. "
         "It works out what should run from the events alone. Its ticks are coarse, so it settles the order of things. The unit tests check the times on the 1 ms models.",
         "",
         "## How far the D02 belt runs on",
@@ -3037,14 +3144,13 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
         "",
         "## Gaps in the model",
         "",
-        "- **Control software.** The wash rules have never run on a controller, and their times are guesses. "
+        "- **Control software.** The wash rules have never run on a controller, and their wash times and `50 ms` switching-stagger window are unmeasured guesses. "
         "Nothing warns a person before a wash starts.",
-        "- **Shorted status wires.** A wire jammed on at `+24 V` can still fool `MCU1`. With the one from `KEST1`, a reset can start a wash. "
-        "With the one from `STOW1`, lowering the deck can. The one from `KSAFE1` can cut the wait after a visit short. "
-        "Each press of the E-stop checks the wires from `KSAFE1` and `KWALK1`. Only a power cut checks the one from `KEST1`, and nothing checks the one from `STOW1`.",
+        "- **Remaining status-wire edge cases.** Complementary NO/NC pairs now catch every single open circuit or `+24 V` short on `KEST1`, `KSAFE1`, `KWALK1` and `STOW1` "
+        "(and `DIAL1`'s end resistors catch open/short dial wires), but a short-to-`0 V` across `DP1` can still mask a clogged filter, and simultaneous double faults across both wires of a pair are not modeled.",
         "- **D06.** Nothing says what starts its wash or sets its conveyor's speed, and no wire tells its `MCU1` what the relays are doing.",
-        "- **Command sensing.** KCMD1 is an ordinary relay. If its contact welds shut, a stuck command is no longer "
-        "blocked, and KSAFE1 can start that load once the hold ends. No scenario covers this.",
+        "- **Dormant first command-relay weld.** `KCMD1` and `KCMD2` are independent IEC 61810-3 Class A force-guided relays in series, so any single welded NC contact still blocks restart (`HIL-28`–`HIL-30` and `kcmd_weld`). "
+        "However, no EDM readback wire yet alerts `MCU1` to a silent first weld—detecting a welded `KCMD1` or `KCMD2` still relies on the pre-power/periodic bench check (`PPG-*-06`), and a second simultaneous weld would lose restart blocking.",
         "- **Relay choice.** A stock safety relay may switch on sooner than the hold allows. The [Pilz PNOZ s4](https://www.pilz.com/download/open/PNOZ_s4_Operat_Man_21396-EN-16.pdf) "
         "switches on within `300 ms` in automatic start mode, so it would need an added delay.",
         "- **Walk key.** Nothing checks that the key is clipped to the dog. A key left in its slot keeps the belt enabled.",

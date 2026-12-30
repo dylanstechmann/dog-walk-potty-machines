@@ -18,16 +18,20 @@ from dog_machines.ledger import loads_strict_json, repo_root_from_module
 from dog_machines.safety_relay import RELAY_DROP_MS
 from dog_machines.safety_wiring import RESTART_DWELL_MS
 from dog_machines.schemas import validate_status_boundary
-from dog_machines.wash_controller import CLEAR_MS, NOTHING, RULES, VISIT_MS, Rules, Seen, State, read_dial, step
-from dog_machines.wash_sweep import CLEAR, VISIT, WIRES, explore, main, rehearse
+from dog_machines.wash_controller import CLEAR_MS, NOTHING, RULES, SKEW_MS, VISIT_MS, Rules, Seen, State, read_dial, step
+from dog_machines.wash_sweep import CLEAR, PAIRED_WIRES, VISIT, WIRES, explore, main, rehearse
 
 REPO_ROOT = repo_root_from_module()
 RESET = [(0.5, 0.7)]  # Every run below starts with a power-up and one press of RST1
 WALK = {"key_in": [(2, 20)], "dog": [(3, 19)], "dial_up": [(4, 18)]}
 # The part behind each reading.
 READS = {
-    "kest1": "KEST1", "ksafe1": "KSAFE1", "kwalk1": "KWALK1", "dial": "DIAL1", "deck_down": "STOW1", "fan_turns": "FAN1",
-    "filter_clear": "DP1",
+    "kest1": "KEST1", "ksafe1": "KSAFE1",
+    "kest1_nc": "KEST1", "ksafe1_nc": "KSAFE1",
+    "kwalk1": "KWALK1", "kwalk1_nc": "KWALK1",
+    "dial": "DIAL1",
+    "deck_down": "STOW1", "deck_up": "STOW1",
+    "fan_turns": "FAN1", "filter_clear": "DP1",
 }
 
 Control = Callable[[Rules, State, Seen], tuple[State, frozenset[str]]]
@@ -38,8 +42,13 @@ def with_rules(**changes: Any) -> Control:
 
 
 def misread(**changes: bool) -> Control:
-    """The rules ignore one of the inputs."""
-    return lambda rules, was, seen: step(rules, was, seen._replace(**changes))
+    """The rules ignore one of the inputs (and its complementary partner when paired)."""
+    paired = {"deck_down": "deck_up", "kest1": "kest1_nc", "ksafe1": "ksafe1_nc", "kwalk1": "kwalk1_nc"}
+    full = dict(changes)
+    for key, val in changes.items():
+        if key in paired and paired[key] not in full:
+            full[paired[key]] = not val
+    return lambda rules, was, seen: step(rules, was, seen._replace(**full))
 
 
 def after(fix: Callable[[State, State, Seen], State]) -> Control:
@@ -63,7 +72,7 @@ def fold_keeps_the_visit(rules: Rules, was: State, seen: Seen) -> tuple[State, f
 
 def commands_outlast_the_relay(rules: Rules, was: State, seen: Seen) -> tuple[State, frozenset[str]]:
     interrupted = seen.kest1 and was.armed and seen.deck_down and not seen.ksafe1 and was.run_ms > 0
-    return step(rules, was, seen._replace(ksafe1=True) if interrupted else seen)
+    return step(rules, was, seen._replace(ksafe1=True, ksafe1_nc=False) if interrupted else seen)
 
 
 def bad_air_stops_a_wash(rules: Rules, was: State, seen: Seen) -> tuple[State, frozenset[str]]:
@@ -77,7 +86,7 @@ def on_deck(now: State, seen: Seen) -> bool:
 class TestWashRules(unittest.TestCase):
     def test_every_order_of_events_runs_what_it_should(self) -> None:
         # The counts are here so that a check that starts skipping events shows up.
-        for machine_id, states in (("d01", 316), ("d02", 2257), ("d03", 445), ("d04", 316)):
+        for machine_id, states in (("d01", 861), ("d02", 4988), ("d03", 1604), ("d04", 861)):
             with self.subTest(machine=machine_id):
                 result = explore(machine_id)
                 self.assertIsNone(result["problem"], result)
@@ -86,12 +95,10 @@ class TestWashRules(unittest.TestCase):
                 self.assertEqual(result["walks_started"] > 0, machine_id == "d02")
 
     def test_a_wire_that_jams_on_runs_nothing_under_a_dog(self) -> None:
-        for machine_id, wire in (
-            ("d01", "kest1"), ("d01", "ksafe1"), ("d02", "kest1"), ("d02", "ksafe1"), ("d02", "kwalk1"),
-            ("d03", "kest1"), ("d03", "ksafe1"), ("d03", "deck_down"), ("d04", "kest1"), ("d04", "ksafe1"),
-        ):
-            with self.subTest(machine=machine_id, wire=wire):
-                self.assertIsNone(explore(machine_id, stuck=wire)["problem"])
+        for machine_id, wires in PAIRED_WIRES.items():
+            for wire in wires:
+                with self.subTest(machine=machine_id, wire=wire):
+                    self.assertIsNone(explore(machine_id, stuck=wire)["problem"])
 
     def test_wrong_rules_are_caught(self) -> None:
         wrong_loads = "the loads are not the ones called for"
@@ -121,6 +128,10 @@ class TestWashRules(unittest.TestCase):
             ("a reset counts as a visit", "d03", with_rules(visit_ms=2), wrong_loads),
             ("the wait is too short", "d01", with_rules(clear_ms=1), wrong_loads),
             ("the wait is too long", "d01", with_rules(clear_ms=CLEAR + 1), wrong_loads),
+            ("paired status wire mismatch never latches", "d01", with_rules(skew_ms=10**9), "a broken kest1_nc wire starts a load"),
+            ("complementary NC wires go unread", "d01",
+             lambda r, was, seen: step(r, was, seen._replace(kest1_nc=not seen.kest1, ksafe1_nc=not seen.ksafe1)),
+             "a shorted kest1 wire starts a load"),
         ):
             with self.subTest(name=name, machine=machine_id):
                 result = explore(machine_id, control=control)
@@ -175,26 +186,79 @@ class TestWashRules(unittest.TestCase):
         # The key comes out with the dial still up, and goes back in.
         self.assert_runs("d02", 20, [(4.0, "BELT_M"), (10.0 + drop, "")], key_in=[(2, 10), (12, 40)], dog=[(3, 40)], dial_up=[(4, 30)])
 
-    def test_what_a_jammed_wire_can_still_do(self) -> None:
-        # Jammed on since power-up, a wire keeps the whole machine off.
-        for machine_id, wire in (("d01", "kest1"), ("d01", "ksafe1"), ("d02", "kwalk1")):
-            self.assert_runs(machine_id, 40, [], dog=[(3, 15)], jam=(wire, 0.0))
-        # Later on, these are the gaps that the simulation report lists.
-        starts = {
-            "a reset, with KEST1's wire": rehearse("d01", 40, estop=[(5, 20)], rst1=[*RESET, (22, 22.3)], jam=("kest1", 1.0)),
-            "lowering the deck, with STOW1's wire": rehearse("d03", 40, rst1=RESET, deck_up=[(5, 20)], jam=("deck_down", 0.1)),
-        }
-        for name, changes in starts.items():
-            with self.subTest(name=name):
-                self.assertEqual(changes[0][1], "GATE_M")
-        # KSAFE1's cuts the wait short. It still cannot run a load before the relay closes.
-        cut_short = rehearse("d01", 35, rst1=RESET, dog=[(3, 18.5)], jam=("ksafe1", 10.0))
-        self.assertEqual(cut_short[0][1], "GATE_M")
-        self.assertTrue(18.5 + 1.0 <= cut_short[0][0] < 18.5 + 1.0 + CLEAR_MS / 1000.0, cut_short)
-        # Pressing the E-stop finds it. Nothing runs from then on.
-        self.assert_runs("d01", 50, [], dog=[(3, 15), (22, 32)], estop=[(16, 17)], rst1=[*RESET, (18, 18.3)], jam=("ksafe1", 14.0))
-        # KWALK1's cannot start the belt. The dial goes up first, then the key goes in.
-        self.assert_runs("d02", 20, [], key_in=[(4, 15)], dog=[(5, 14)], dial_up=[(2, 6), (8, 10)], jam=("kwalk1", 0.1))
+    def test_shorted_and_broken_paired_status_wires_latch_safe_and_tolerate_stagger(self) -> None:
+        # Jammed on since power-up, any paired status wire latches a wire fault the moment its contact disagrees
+        # (immediately at power-up for NO wires, or on first actuation for NC wires whose startup state is high).
+        for machine_id, wires in PAIRED_WIRES.items():
+            for wire in wires:
+                if wire == "kwalk1_nc":
+                    events: dict[str, Any] = dict(WALK)
+                elif wire == "deck_down":
+                    events = {"deck_up": [(5, 20)]}
+                else:
+                    events = {"dog": [(3, 15)]}
+                with self.subTest(phase="startup_jam", machine=machine_id, wire=wire):
+                    self.assert_runs(machine_id, 40, [], **events, jam=(wire, 0.0))
+
+        # The Wave 29 single-shorted-wire attacks AND open-circuit breaks on NC/NO wires now start NOTHING:
+        # the complementary pair disagrees and latches wire_fault until power is cycled.
+        for name, changes in (
+            ("a reset, with KEST1 Y32 shorted to +24 V",
+             rehearse("d01", 40, estop=[(5, 20)], rst1=[*RESET, (22, 22.3)], jam=("kest1", 1.0))),
+            ("lowering the deck, with STOW1 NC shorted to +24 V",
+             rehearse("d03", 40, rst1=RESET, deck_up=[(5, 20)], jam=("deck_down", 0.1))),
+            ("a visit, with KSAFE1 Y32 shorted to +24 V trying to cut the 10 s wait short",
+             rehearse("d01", 35, rst1=RESET, dog=[(3, 18.5)], jam=("ksafe1", 10.0))),
+            ("walk key with KWALK1 Y32 shorted to +24 V",
+             rehearse("d02", 20, rst1=RESET, key_in=[(4, 15)], dog=[(5, 14)], dial_up=[(2, 6), (8, 10)], jam=("kwalk1", 0.1))),
+            ("a visit with KSAFE1 NC aux shorted to +24 V",
+             rehearse("d01", 55, rst1=RESET, dog=[(3, 15)], jam=("ksafe1_nc", 10.0))),
+            ("startup with KEST1 NC aux broken open before RST1",
+             rehearse("d01", 55, rst1=RESET, dog=[(3, 15)], break_wire=("kest1_nc", 0.0))),
+            ("E-stop after a visit with KEST1 NC aux broken open",
+             rehearse("d01", 55, estop=[(20, 21)], rst1=[*RESET, (22, 22.3)], dog=[(3, 15)], break_wire=("kest1_nc", 10.0))),
+            ("D03 fold with STOW1 NO broken open",
+             rehearse("d03", 45, rst1=RESET, deck_up=[(5, 20)], break_wire=("deck_up", 1.0))),
+        ):
+            with self.subTest(attack=name):
+                self.assertEqual(changes, [], f"{name} started loads: {changes}")
+
+        # Switching stagger edge case: < SKEW_MS (49 ms) pauses outputs without latching wire_fault or losing a pending wash.
+        rules = RULES["d01"]
+        st = State(armed=True, owed=True, clear_ms=rules.clear_ms - 10)
+        for _ in range(SKEW_MS - 1):
+            st, out = step(rules, st, Seen(True, True, kest1_nc=True, ksafe1_nc=False))
+            self.assertEqual(out, NOTHING)
+            self.assertFalse(st.wire_fault)
+            self.assertTrue(st.owed)
+        self.assertEqual(st.bad_ms, SKEW_MS - 1)
+        # Returning to valid complementary inputs clears bad_ms and keeps owed intact.
+        st, out = step(rules, st, Seen(True, True, kest1_nc=False, ksafe1_nc=False))
+        self.assertEqual((st.bad_ms, st.wire_fault, st.owed), (0, False, True))
+        # Reaching SKEW_MS (50 ms) latches wire_fault, wipes owed, and ignores all subsequent healthy inputs until power cycle.
+        for _ in range(SKEW_MS):
+            st, out = step(rules, st, Seen(True, False, kest1_nc=False, ksafe1_nc=False))
+            self.assertEqual(out, NOTHING)
+        self.assertTrue(st.wire_fault)
+        self.assertFalse(st.owed)
+        st, out = step(rules, st, Seen(True, True, kest1_nc=False, ksafe1_nc=False))
+        self.assertEqual((st.wire_fault, out), (True, NOTHING))
+
+        # 1 ms plant stagger: 30 ms relay switching skew on D01 completes a normal wash; 60 ms (>= SKEW_MS) latches safe.
+        self.assertEqual(
+            [loads for _, loads in rehearse("d01", 55, rst1=RESET, dog=[(3, 15)], skew=("ksafe1_nc", 30))],
+            ["GATE_M", "WASH_V", ""],
+        )
+        self.assertEqual(
+            rehearse("d01", 55, rst1=RESET, dog=[(3, 15)], skew=("ksafe1_nc", 60)),
+            [],
+        )
+        # D02 walk-key overlap (ksafe1=True, kwalk1=True for 13 ms while KSAFE1 drops) never false-latches wire_fault.
+        d02_rules = RULES["d02"]
+        st2 = State(armed=True)
+        for _ in range(20):
+            st2, out2 = step(d02_rules, st2, Seen(True, True, kest1_nc=False, ksafe1_nc=False, kwalk1=True, kwalk1_nc=False))
+            self.assertEqual((out2, st2.wire_fault), (NOTHING, False))
 
     def test_a_dial_reads_zero_at_its_stop_and_with_a_broken_wire(self) -> None:
         def volts(turn: float, top: float, track: float, bottom: float, pull_down: float, end: float, *, broken: str = "") -> float:
@@ -236,7 +300,7 @@ class TestWashRules(unittest.TestCase):
             with self.subTest(machine=machine_id):
                 # TEMP1 is for the heater alone. On D01, the blower's speed only lights LED1.
                 self.assertEqual({READS[wire] for wire in WIRES[machine_id]}, reported - {"TEMP1"} - ({"FAN1"} if machine_id == "d01" else set()))
-                self.assertEqual(frozenset().union(*(loads for _, loads in rules.steps)), commanded - {"KCMD1"})
+                self.assertEqual(frozenset().union(*(loads for _, loads in rules.steps)), commanded - {"KCMD1", "KCMD2"})
                 for _, loads in rules.steps:
                     self.assertFalse(loads & {"GATE_M", "SCRP_M"} and loads & {"WASH_V", "MIST_V"}, loads)
 
@@ -257,17 +321,22 @@ class TestWashRules(unittest.TestCase):
             section = manual.split("## 6. What the MCU1 Software Must Do\n")[1].split("\n## ")[0]
             named = {title: set(re.findall(r"`([A-Z]\w+)`", duty)) for title, duty in re.findall(r"^- \*\*(.+?)\.\*\* (.+)$", section, re.M)}
             parts = {
-                "Power-up": {"KEST1", "KSAFE1", "RST1"}, "Visit": {"KEST1", "KSAFE1"},
+                "Power-up": {"KEST1", "KSAFE1", "RST1"},
+                "Paired status wires": {"Y32", "KEST1", "KSAFE1", "LED1"},
+                "Visit": {"KEST1", "KSAFE1"},
                 "Wash": {"KSAFE1"}.union(*(loads for _, loads in RULES[machine_id].steps)),
                 "Interruption": {"KSAFE1"}, "No surprise washes": {"KEST1"}, "Heater": {"TEMP1"},
+                "Fault light": {"LED1"},
             }
             if machine_id == "d02":
                 parts["Power-up"].add("KWALK1")
+                parts["Paired status wires"].add("KWALK1")
                 parts |= {
                     "Blower and filter": {"FAN1", "DP1"}, "Walk": {"BELT_M", "KWALK1", "DIAL1"}, "Dial": set(),
                     "Impossible reading": {"KSAFE1", "KWALK1"}, "Fault light": {"LED1", "FAN1", "DP1"},
                 }
             if machine_id == "d03":
+                parts["Paired status wires"].add("STOW1")
                 parts["Visit"].add("STOW1")
             if machine_id == "d01":
                 parts["Fault light"] = {"LED1", "FAN1"}

@@ -10,7 +10,7 @@ Generated from [`machines/d03/bench-prototype-pack.json`](../machines/d03/bench-
 
 - **Track Role:** Track 1 Compact Apartment Wall-Mount Champion (Tier A, <= 26 kg)
 - **Reconciled Mass & Envelope:** **`60.5 kg`** (`0.00 kg` overhead moving mass), deployed footprint `1280 × 660 × 1280 mm`
-- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d03/sub-bom.json) (`63` CAD parts), [`dxf-pack.json`](../machines/d03/dxf-pack.json) (`8` CNC/laser plates), [`safety-wiring.json`](../machines/d03/safety-wiring.json) (`9` FMEAs, `6` CTPs), [`d03_cut_and_fastener_schedule.csv`](../fabrication/d03/d03_cut_and_fastener_schedule.csv)
+- **Linked Engineering Artifacts:** [`sub-bom.json`](../machines/d03/sub-bom.json) (`63` CAD parts), [`dxf-pack.json`](../machines/d03/dxf-pack.json) (`8` CNC/laser plates), [`safety-wiring.json`](../machines/d03/safety-wiring.json) (`10` FMEAs, `6` CTPs), [`d03_cut_and_fastener_schedule.csv`](../fabrication/d03/d03_cut_and_fastener_schedule.csv)
 
 ## 2. Critical 1D Tolerance Stack-Up Analysis (Worst-Case & 3-Sigma RSS)
 
@@ -91,15 +91,17 @@ flowchart LR
     KSAFE1["KSAFE1: Force-Guided STO Relay"]
     KEST1["KEST1: E-Stop Relay, Manual Start"]
     RST1["RST1: Press-and-Release Reset"]
-    STOW1["STOW1: Deck Fold-Stow NC Switch"]
+    STOW1["STOW1: Deck Fold-Stow NC/NO Switch"]
     TFUSE1["TFUSE1: 40 C Thermal Cutoff"]
     GATE_M["GATE_M: Compact Drum Gearmotor"]
     MIST_V["MIST_V: Compact Mist-Rinse Valve"]
     FAN1["FAN1: Carbon Plenum Blower"]
     STRUT1["STRUT1: Lift Springs + Floor Latch"]
     MCU1["MCU1: Non-Safety Cycle MCU"]
-    KCMD1["KCMD1: Command-Off Interface Relay"]
+    KCMD1["KCMD1: Command-Off Relay 1 (FG)"]
+    KCMD2["KCMD2: Command-Off Relay 2 (FG)"]
     TEMP1["TEMP1: Heater Thermistor"]
+    LED1["LED1: Fault Light"]
     PSU1 -->|"Isolated DC Bus"| KEST1
     OCC1 -->|"Dual-NC Occupied Cut"| KSAFE1
     PAW1 -->|"Series Hardware Trip"| KEST1
@@ -108,15 +110,18 @@ flowchart LR
     STOW1 -->|"Damped Fold & Latch"| STRUT1
     MCU1 -->|"Non-Safety Enable"| GATE_M
     MCU1 -->|"Non-Safety Enable"| MIST_V
-    MCU1 -->|"Command Sense"| KCMD1
-    KCMD1 -->|"Blocks Start While On"| KSAFE1
+    MCU1 -->|"Command Sense 1"| KCMD1
+    MCU1 -->|"Command Sense 2"| KCMD2
+    KCMD1 -->|"KCMD1 Blocks Start"| KSAFE1
+    KCMD2 -->|"KCMD2 Blocks Start"| KSAFE1
     RST1 -->|"Manual Reset"| KEST1
     KEST1 -->|"Feed After E-Stop"| KSAFE1
     STOW1 -->|"Deck Folded Cut"| KSAFE1
     TEMP1 -->|"Heater Temperature"| MCU1
-    KEST1 -->|"E-Stop Is Reset"| MCU1
-    KSAFE1 -->|"Loads Have Power"| MCU1
-    STOW1 -->|"Deck Is Down"| MCU1
+    MCU1 -->|"Fault Light On"| LED1
+    KEST1 -->|"E-Stop Reset (NO/NC)"| MCU1
+    KSAFE1 -->|"Loads Powered (NO/NC)"| MCU1
+    STOW1 -->|"Deck Down (NC/NO)"| MCU1
     KSAFE1 -->|"STO-Gated Power"| GATE_M
     TFUSE1 -->|"STO-Gated Power"| MIST_V
 ```

@@ -348,12 +348,12 @@
         "TB4"
       ],
       "item": "DIN-rail terminals, plus a 0 V bridge bar for TB4",
-      "qty_est": 41,
+      "qty_est": 50,
       "rating": {
         "terminals": {
           "TB1": 2,
-          "TB2": 20,
-          "TB3": 14,
+          "TB2": 28,
+          "TB3": 15,
           "TB4": 5
         }
       },
@@ -367,6 +367,7 @@
       "qty_est": 1,
       "rating": {
         "no": 3,
+        "nc": 1,
         "contacts_a": {
           "13-14": 12.5
         },
@@ -393,6 +394,7 @@
       "qty_est": 1,
       "rating": {
         "no": 2,
+        "nc": 1,
         "contacts_a": {
           "13-14": 2.3,
           "23-24": 9.4
@@ -462,10 +464,11 @@
     },
     {
       "ids": [
-        "KCMD1"
+        "KCMD1",
+        "KCMD2"
       ],
-      "item": "Relay that senses any command and blocks a restart (not safety-rated)",
-      "qty_est": 1,
+      "item": "IEC 61810-3 Class A force-guided relays that sense every command and block restarts in series",
+      "qty_est": 2,
       "rating": {
         "nc": 1
       },
@@ -503,6 +506,18 @@
         "max_a": 2.0
       },
       "counted_in": "high_flow_80cfm_drive_and_sto_psu"
+    },
+    {
+      "ids": [
+        "LED1"
+      ],
+      "item": "LED panel light for a status-wire fault (and on D01/D02, an airflow fault)",
+      "qty_est": 1,
+      "rating": {
+        "max_a": 0.02,
+        "at": "5 V DC"
+      },
+      "counted_in": null
     }
   ],
   "assembly_sequence": [

@@ -87,9 +87,9 @@ class TestSafetyHil(unittest.TestCase):
         self.assertEqual(report["schema"], SAFETY_HIL_SCHEMA)
         self.assertEqual(report["hardware_status"], "unmeasured")
         self.assertEqual(report["bench_measurements"], [])
-        self.assertEqual(report["scenario_count"], 27)
-        self.assertEqual(report["passed_count"], 27)
-        self.assertEqual(report["overall_simulation_verdict"], "ALL_27_SIMULATED_PASS")
+        self.assertEqual(report["scenario_count"], 30)
+        self.assertEqual(report["passed_count"], 30)
+        self.assertEqual(report["overall_simulation_verdict"], "ALL_30_SIMULATED_PASS")
         self.assertEqual(tuple(s["scenario_id"] for s in report["scenarios"]), EXPECTED_HIL_SCENARIO_IDS)
 
         # Every HIL scenario must provide >= 8 waveform trace_samples for Godot HIL Console
@@ -110,9 +110,11 @@ class TestSafetyHil(unittest.TestCase):
         self.assertTrue(svg_path.exists())
         svg_txt = svg_path.read_text(encoding="utf-8")
         panel_cnt = _check_svg_no_overlap(svg_txt)
-        self.assertEqual(panel_cnt, 6)
+        self.assertEqual(panel_cnt, 8)
         self.assertIn("HIL-25: E-Stop Released and Reset", svg_txt)
         self.assertIn("HIL-26: Walk Key Pulled", svg_txt)
+        self.assertIn("HIL-28: Welded KCMD1 NC on E-Stop Reset", svg_txt)
+        self.assertIn("HIL-29: Welded KCMD1 NC on Walk Key Pull", svg_txt)
         self.assertEqual(svg_txt, render_hil_timing_svg(report))
 
         d03_svg_path = REPO_ROOT / report["d03_timing_svg_path"]
@@ -136,7 +138,7 @@ class TestSafetyHil(unittest.TestCase):
         self.assertGreaterEqual(d04_svg_txt.count("<polyline"), 4)
 
         d06_svg = (REPO_ROOT / report["d06_timing_svg_path"]).read_text(encoding="utf-8")
-        self.assertEqual(_check_svg_no_overlap(d06_svg), 7)
+        self.assertEqual(_check_svg_no_overlap(d06_svg), 8)
         self.assertEqual(d06_svg, render_d06_hil_timing_svg(report))
         self.assertEqual(d06_svg.count('data-channel="shutter_pct"'), 2)
         self.assertIn("Closed in 134 ms", d06_svg)
@@ -232,6 +234,46 @@ class TestSafetyHil(unittest.TestCase):
         self.assertLessEqual(m26["walk_key_stopping_distance_mm"], 307.2)
         self.assertEqual((m26["max_belt_v_while_command_stuck"], m26["max_belt_speed_after_stop_mps"]), (0.0, 0.0))
         self.assertTrue(m26["recovers_when_command_off"])
+        # Wave 31: single welded KCMD1 NC contact on D02 E-stop reset (HIL-28), D02 walk key (HIL-29) & D06 pull cord (HIL-30)
+        self.assertEqual(by_id["HIL-28"]["measured_sim_metrics"],
+                         {"sto_drop_time_ms": 14.0, "max_dom_act_v_after_release": 0.0,
+                          "max_dom_act_v_after_reset": 0.0, "recovers_when_command_off": True,
+                          "kcmd1_welded_closed": True})
+        m29 = by_id["HIL-29"]["measured_sim_metrics"]
+        self.assertEqual(m29["sto_drop_time_ms"], 14.0)
+        self.assertLessEqual(m29["walk_key_stopping_distance_mm"], 307.2)
+        self.assertEqual((m29["max_belt_v_while_command_stuck"], m29["max_belt_speed_after_stop_mps"]), (0.0, 0.0))
+        self.assertTrue(m29["recovers_when_command_off"])
+        self.assertTrue(m29["kcmd1_welded_closed"])
+        m30 = by_id["HIL-30"]["measured_sim_metrics"]
+        self.assertEqual((m30["sto_drop_time_ms"], m30["stuck_command_max_conv_v"], m30["new_command_conv_v"]), (14, 0, 48))
+        self.assertTrue(m30["kcmd1_welded_closed"])
+
+    def test_series_kcmd1_and_kcmd2_survive_any_single_weld_across_all_plants(self) -> None:
+        plants = ((D01PlantSim, "mcu_force_wash_cmd"), (D02PlantSim, "mcu_force_wash_cmd"),
+                  (D03PlantSim, "mcu_force_mist_cmd"), (D04PlantSim, "mcu_force_wash_cmd"))
+        for plant_type, cmd in plants:
+            for weld in ({"kcmd1_welded_closed": True}, {"kcmd2_welded_closed": True}):
+                with self.subTest(plant=plant_type.__name__, weld=weld):
+                    plant = plant_type(**{cmd: True}, **weld)
+                    self.run_plant(plant, 20, dog_mass_kg=5.0)
+                    # Single welded KCMD1 or KCMD2 still blocks restart while command stays on.
+                    self.assertEqual(self.run_plant(plant, 2500, dog_mass_kg=0.0), 0.0)
+                    # Recovers immediately once the stuck command goes off.
+                    self.assertEqual(self.run_plant(plant, 1, **{cmd: False}), 24.0)
+            # Negative control: welding BOTH KCMD1 and KCMD2 defeats start blocking (proves both participate).
+            both = plant_type(**{cmd: True}, kcmd1_welded_closed=True, kcmd2_welded_closed=True)
+            self.run_plant(both, 20, dog_mass_kg=5.0)
+            self.assertEqual(self.run_plant(both, RESTART_DWELL_MS + 5, dog_mass_kg=0.0), 24.0)
+        # D02 walk mode with single KCMD1 or KCMD2 weld vs double weld
+        for weld in ({"kcmd1_welded_closed": True}, {"kcmd2_welded_closed": True}):
+            p = D02PlantSim.walking(**weld)
+            self.run_plant(p, 20, walk_key_in=False)
+            self.assertEqual(self.run_plant(p, 500, walk_key_in=True), 0.0)
+            self.assertEqual(self.run_plant(p, 1, mcu_force_belt_cmd=False), 24.0)
+        both_walk = D02PlantSim.walking(kcmd1_welded_closed=True, kcmd2_welded_closed=True)
+        self.run_plant(both_walk, 20, walk_key_in=False)
+        self.assertEqual(self.run_plant(both_walk, 2, walk_key_in=True), 24.0)
 
     def run_plant(self, plant, ms, **inputs):
         """Hold these inputs for `ms` ticks and return the highest actuator rail voltage seen."""
@@ -507,21 +549,28 @@ class TestSafetyHil(unittest.TestCase):
             lambda d: d["scenarios"][22]["measured_sim_metrics"].__setitem__("stuck_command_max_conv_v", 48),
             lambda d: d["scenarios"][22]["measured_sim_metrics"].__setitem__("new_command_conv_v", 0),
             lambda d: d["scenarios"][23]["trace_samples"][-1].__setitem__("conv_v", 48),
-            # D02 and D03 E-stop runs, then the walk key run:
+            # D02 and D03 E-stop runs, then the walk key runs & HIL-28..30 welded-KCMD1 runs:
             *(
                 lambda d, run=run, key=key, value=value: d["scenarios"][run]["measured_sim_metrics"].__setitem__(key, value)
-                for run in (24, 26)
+                for run in (24, 26, 27)
                 for key, value in (
                     ("sto_drop_time_ms", 26.0), ("max_dom_act_v_after_release", 24.0),
                     ("max_dom_act_v_after_reset", 24.0), ("recovers_when_command_off", False),
                 )
             ),
             lambda d: d["scenarios"][26].__setitem__("machine_id", "d02"),
-            lambda d: d["scenarios"][25]["measured_sim_metrics"].__setitem__("sto_drop_time_ms", 26.0),
-            lambda d: d["scenarios"][25]["measured_sim_metrics"].__setitem__("walk_key_stopping_distance_mm", 307.3),
-            lambda d: d["scenarios"][25]["measured_sim_metrics"].__setitem__("max_belt_v_while_command_stuck", 24.0),
-            lambda d: d["scenarios"][25]["measured_sim_metrics"].__setitem__("max_belt_speed_after_stop_mps", 0.45),
-            lambda d: d["scenarios"][25]["measured_sim_metrics"].__setitem__("recovers_when_command_off", False),
+            lambda d: d["scenarios"][27]["measured_sim_metrics"].__setitem__("kcmd1_welded_closed", False),
+            *(
+                lambda d, run=run, key=key, value=value: d["scenarios"][run]["measured_sim_metrics"].__setitem__(key, value)
+                for run in (25, 28)
+                for key, value in (
+                    ("sto_drop_time_ms", 26.0), ("walk_key_stopping_distance_mm", 307.3),
+                    ("max_belt_v_while_command_stuck", 24.0), ("max_belt_speed_after_stop_mps", 0.45),
+                    ("recovers_when_command_off", False),
+                )
+            ),
+            lambda d: d["scenarios"][28]["measured_sim_metrics"].__setitem__("kcmd1_welded_closed", False),
+            lambda d: d["scenarios"][29]["measured_sim_metrics"].__setitem__("stuck_command_max_conv_v", 48),
             # D03 HIL-09..11 tamper checks:
             lambda d: d["scenarios"][8]["measured_sim_metrics"].__setitem__("sto_drop_time_ms", 42.0),
             lambda d: d["scenarios"][9]["measured_sim_metrics"].__setitem__("peak_fold_rate_deg_s", 75.0),
@@ -588,6 +637,12 @@ class TestSafetyHil(unittest.TestCase):
             ("HIL-27", "t_ms", "command", 1449.0, 0.0, 1450.0, 1.0),
             ("HIL-27", "t_ms", "rst1", 1499.0, 1.0, 1500.0, 0.0),
             ("HIL-27", "t_ms", "dom_act_v", 2699.0, 0.0, 2700.0, 24.0),
+            ("HIL-28", "t_ms", "dom_act_v", 32.0, 24.0, 33.0, 0.0),
+            ("HIL-28", "t_ms", "rst1", 1499.0, 1.0, 1500.0, 0.0),
+            ("HIL-28", "t_ms", "dom_act_v", 2699.0, 0.0, 2700.0, 24.0),
+            ("HIL-29", "t_ms", "belt_v", 32.0, 24.0, 33.0, 0.0),
+            ("HIL-29", "t_ms", "walk_key", 1399.0, 0.0, 1400.0, 1.0),
+            ("HIL-29", "t_ms", "belt_v", 1699.0, 0.0, 1700.0, 24.0),
         ]
         for sid, xk, yk, t_pre, v_pre, t_post, v_post in expected_edges:
             with self.subTest(edge=f"{sid}:{yk}"):

@@ -2,7 +2,7 @@
 
 > **Honest Status Boundary:** Personal hobby concept study developed with AI assistance (`simulation_only: true`, `physical_operation_authorized: false`, `manufacturing_release: false`, `human_review_required: true`, `veterinary_or_animal_tested: false`, `hardware_status: unmeasured`, `bench_measurements: []`). These results prove deterministic software-simulated interlock behavior only and **never** replace unmanned physical `CTP-01`–`CTP-06` bench qualification.
 
-- **Tick Resolution:** `1 ms` (`1 s` lumped thermal/stack cadence on `HIL-08` `20 min` copper eddy-disc & `HIL-16` `60 s` stack runs) · **Scenarios:** **`27/27`** (`ALL_27_SIMULATED_PASS`)
+- **Tick Resolution:** `1 ms` (`1 s` lumped thermal/stack cadence on `HIL-08` `20 min` copper eddy-disc & `HIL-16` `60 s` stack runs) · **Scenarios:** **`30/30`** (`ALL_30_SIMULATED_PASS`)
 - **Ledger:** [`machines/safety-hil-report.json`](../machines/safety-hil-report.json)
 
 ![D01 Rear Potty-Dock Slat-Mill 1 ms HIL Timing Waveforms](manuals/d01_hil_timing_diagram.svg)
@@ -36,7 +36,7 @@ Every machine uses the same [relay model](../src/dog_machines/safety_relay.py). 
 
 The hold is an assumption. A dog that hops `0.30 m` is off the pad for `2 × √(2h / g) = 0.49 s`, and the hold allows twice that. `CTP-01` asks for it to be timed on a bench.
 
-The [timing sweep](../src/dog_machines/hil_sweep.py) runs `3,066` cases each on D01 and D04, `3,122` on D02 and `5,664` on D03. It works out the expected state of every relay from the scheduled inputs alone.
+The [timing sweep](../src/dog_machines/hil_sweep.py) runs `3,082` cases each on D01 and D04, `3,150` on D02 and `5,688` on D03. It works out the expected state of every relay from the scheduled inputs alone.
 
 | Cases | IDs | Covers |
 |---|---|---|
@@ -48,12 +48,15 @@ The [timing sweep](../src/dog_machines/hil_sweep.py) runs `3,066` cases each on 
 | `reset` | `3032`–`3066` | An E-stop release with RST1 let go early, on time, late or never |
 | `walk` | `3067`–`3122` | D02 only. The walk key is pulled, bounces or goes back in around a dog on the belt |
 | `estop` | `3067`–`5664` | D03 only. Every earlier interlock trip on the E-stop, then the E-stop and the fold switch together |
+| `kcmd_weld` | `3067`–`3082` | D01 and D04. Single welded `KCMD1` or `KCMD2` NC contact during dwell, E-stop reset, mains loss and `OCC1` weld |
+| `kcmd_weld` | `3123`–`3150` | D02 only. Single welded `KCMD1` or `KCMD2` NC contact across dwell, E-stop reset, mains loss, `OCC1` weld and walk-key trips |
+| `kcmd_weld` | `5665`–`5688` | D03 only. Single welded `KCMD1` or `KCMD2` NC contact across dwell, fold/E-stop reset, mains loss and `OCC1` weld |
 
 In the first six groups the interlock on D03 is its fold switch, as it was before the E-stop was added.
 
 ## What starts a wash
 
-On D01–D04, only a visit that ends by itself starts a wash. A reset, a power cut, a lowered deck or a repaired blower starts nothing. [The wash rules](../src/dog_machines/wash_controller.py) are a reference for the software on `MCU1`, and section 6 of each build manual puts them in words.
+On D01–D04, only a visit that ends by itself starts a wash. A reset, a power cut, a lowered deck, a repaired blower, or a broken or `+24 V`-shorted status wire starts nothing. [The wash rules](../src/dog_machines/wash_controller.py) read every relay (`KEST1`, `KSAFE1`, `KWALK1`) and D03's fold switch (`STOW1`) as a complementary NO/NC pair with a `50 ms` switching-stagger tolerance before latching a `wire_fault` and lighting `LED1`. Section 6 of each build manual puts the rules in words.
 
 | Machine | The wash, once the deck has been clear for `10 s` |
 |---|---|
@@ -62,7 +65,7 @@ On D01–D04, only a visit that ends by itself starts a wash. A reset, a power c
 | D03 | `GATE_M` for `5 s`, then `MIST_V` for `20 s` |
 | D04 | `GATE_M` for `5 s`, then `WASH_V` for `20 s` |
 
-[The wash sweep](../src/dog_machines/wash_sweep.py) tries the rules on the relay model above. From power-up, it follows every order of dogs, resets, E-stops, walk key and dial moves, deck folds, power cuts, controller restarts and blower faults, and lets any one status wire break for good. It works out what should run from the events alone. Its ticks are coarse, so it settles the order of things. The unit tests check the times on the 1 ms models.
+[The wash sweep](../src/dog_machines/wash_sweep.py) tries the rules on the relay model above. From power-up, it follows every order of dogs, resets, E-stops, walk key and dial moves, deck folds, power cuts, controller restarts and blower faults, and injects both open-circuit breaks AND `+24 V` shorts on every paired status wire from every reachable state. It works out what should run from the events alone. Its ticks are coarse, so it settles the order of things. The unit tests check the times on the 1 ms models.
 
 ## How far the D02 belt runs on
 
@@ -72,14 +75,14 @@ The relay takes `14 ms` to open, then SPR_BRK takes `31 ms` to grip. The model k
 
 ## Gaps in the model
 
-- **Control software.** The wash rules have never run on a controller, and their times are guesses. Nothing warns a person before a wash starts.
-- **Shorted status wires.** A wire jammed on at `+24 V` can still fool `MCU1`. With the one from `KEST1`, a reset can start a wash. With the one from `STOW1`, lowering the deck can. The one from `KSAFE1` can cut the wait after a visit short. Each press of the E-stop checks the wires from `KSAFE1` and `KWALK1`. Only a power cut checks the one from `KEST1`, and nothing checks the one from `STOW1`.
+- **Control software.** The wash rules have never run on a controller, and their wash times and `50 ms` switching-stagger window are unmeasured guesses. Nothing warns a person before a wash starts.
+- **Remaining status-wire edge cases.** Complementary NO/NC pairs now catch every single open circuit or `+24 V` short on `KEST1`, `KSAFE1`, `KWALK1` and `STOW1` (and `DIAL1`'s end resistors catch open/short dial wires), but a short-to-`0 V` across `DP1` can still mask a clogged filter, and simultaneous double faults across both wires of a pair are not modeled.
 - **D06.** Nothing says what starts its wash or sets its conveyor's speed, and no wire tells its `MCU1` what the relays are doing.
-- **Command sensing.** KCMD1 is an ordinary relay. If its contact welds shut, a stuck command is no longer blocked, and KSAFE1 can start that load once the hold ends. No scenario covers this.
+- **Dormant first command-relay weld.** `KCMD1` and `KCMD2` are independent IEC 61810-3 Class A force-guided relays in series, so any single welded NC contact still blocks restart (`HIL-28`–`HIL-30` and `kcmd_weld`). However, no EDM readback wire yet alerts `MCU1` to a silent first weld—detecting a welded `KCMD1` or `KCMD2` still relies on the pre-power/periodic bench check (`PPG-*-06`), and a second simultaneous weld would lose restart blocking.
 - **Relay choice.** A stock safety relay may switch on sooner than the hold allows. The [Pilz PNOZ s4](https://www.pilz.com/download/open/PNOZ_s4_Operat_Man_21396-EN-16.pdf) switches on within `300 ms` in automatic start mode, so it would need an added delay.
 - **Walk key.** Nothing checks that the key is clipped to the dog. A key left in its slot keeps the belt enabled.
 
-## Fault-Injection Matrix (`HIL-01`–`HIL-27`)
+## Fault-Injection Matrix (`HIL-01`–`HIL-30`)
 
 | ID | Machine | FMEA / CTP | Fault Injected | Simulated Metrics (`unmeasured` hardware) | Verdict |
 |---|---|---|---|---|---|
@@ -110,6 +113,9 @@ The relay takes `14 ms` to open, then SPR_BRK takes `31 ms` to grip. The model k
 | **HIL-25** | **D02** | `FMEA-D02-07` / `CTP-03` | PAW1 trips at t=20 ms and is released at 300 ms. RST1 is let go at 1500 ms while MCU1 still holds the wash command on | `sto_drop_time_ms=14.0`, `max_dom_act_v_after_release=0.0`, `max_dom_act_v_after_reset=0.0`, `recovers_when_command_off=True` | **`SIM_PASS`** |
 | **HIL-26** | **D02** | `FMEA-D02-08` / `CTP-03` | Walk key pulled at t=20 ms with a dog trotting at 1.8 m/s. The dog leaves at 300 ms and the key goes back in at 1400 ms while MCU1 still holds the belt command on | `sto_drop_time_ms=14.0`, `walk_key_stopping_distance_mm=284.67`, `max_belt_v_while_command_stuck=0.0`, `max_belt_speed_after_stop_mps=0.0`, `recovers_when_command_off=True` | **`SIM_PASS`** |
 | **HIL-27** | **D03** | `FMEA-D03-07` / `CTP-03` | PAW1 trips at t=20 ms and is released at 300 ms with every command off. The mist command sticks on at 1450 ms, just before RST1 is let go at 1500 ms | `sto_drop_time_ms=14.0`, `max_dom_act_v_after_release=0.0`, `max_dom_act_v_after_reset=0.0`, `recovers_when_command_off=True` | **`SIM_PASS`** |
+| **HIL-28** | **D02** | `FMEA-D02-11` / `CTP-03` | KCMD1 NC contact is welded shut while PAW1 trips at t=20 ms, releases at 300 ms, and RST1 is let go at 1500 ms with the wash command stuck on | `sto_drop_time_ms=14.0`, `max_dom_act_v_after_release=0.0`, `max_dom_act_v_after_reset=0.0`, `recovers_when_command_off=True`, `kcmd1_welded_closed=True` | **`SIM_PASS`** |
+| **HIL-29** | **D02** | `FMEA-D02-11` / `CTP-03` | KCMD1 NC contact is welded shut while the walk key is pulled at t=20 ms (1.8 m/s trot), the dog leaves at 300 ms, and the key goes back in at 1400 ms with the belt command stuck on | `sto_drop_time_ms=14.0`, `walk_key_stopping_distance_mm=284.67`, `max_belt_v_while_command_stuck=0.0`, `max_belt_speed_after_stop_mps=0.0`, `recovers_when_command_off=True`, `kcmd1_welded_closed=True` | **`SIM_PASS`** |
+| **HIL-30** | **D06** | `FMEA-D06-08` / `CTP-03` | KCMD1 NC contact is welded shut while PULL1 trips, releases, and RST1 is let go at 160 ms with CONV_M command stuck on. | `sto_drop_time_ms=14`, `stuck_command_max_conv_v=0`, `kwalk1_closed_after_command_off_ms=1`, `new_command_conv_v=48`, `kcmd1_welded_closed=True` | **`SIM_PASS`** |
 
 ## Verification Command
 

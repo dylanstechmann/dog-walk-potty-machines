@@ -112,6 +112,8 @@ class FaultCase:
     key_in: tuple[Pulse, ...] = ()  # The walk key is in. A pulse from 0 ms starts the run mid-walk.
     visit: Pulse = VISIT
     estop_trip: Pulse | None = None  # D03 only, where interlock_trip is the fold switch.
+    kcmd1_welded_closed: bool = False  # KCMD1 NC contact welded shut; KCMD2 in series still blocks restart.
+    kcmd2_welded_closed: bool = False  # KCMD2 NC contact welded shut; KCMD1 in series still blocks restart.
 
     @property
     def walking(self) -> bool:
@@ -291,14 +293,49 @@ SHARED_GROUPS = {
 }
 
 
+def _kcmd_weld_cases(machine_id: str) -> tuple[FaultCase, ...]:
+    """Single welded KCMD1 or KCMD2 NC contact across dwell, reset, mains loss, OCC1 weld and machine-specific trips."""
+    always, trip, pressed = Pulse(0, FOREVER_MS), Pulse(40, 60), Pulse(120, 40)
+    cases: list[FaultCase] = []
+    for kcmd1_w, kcmd2_w in ((True, False), (False, True)):
+        w = {"kcmd1_welded_closed": kcmd1_w, "kcmd2_welded_closed": kcmd2_w}
+        cases += [
+            FaultCase(False, duration_ms=1070, **w),
+            FaultCase(False, idle=Pulse(1100, FOREVER_MS), duration_ms=1200, **w),
+            FaultCase(False, interlock_trip=trip, reset=pressed, duration_ms=1600, **w),
+            FaultCase(False, interlock_trip=trip, reset=pressed, idle=Pulse(1400, FOREVER_MS), duration_ms=1500, **w),
+            FaultCase(False, mains_loss=Pulse(40, PSU_DECAY_MS), reset=pressed, duration_ms=1300, **w),
+            FaultCase(False, mains_loss=Pulse(40, PSU_DECAY_MS), reset=pressed, idle=Pulse(40, FOREVER_MS), duration_ms=1300, **w),
+            FaultCase(True, duration_ms=1070, **w),
+            FaultCase(True, idle=Pulse(40, FOREVER_MS), duration_ms=1070, **w),
+        ]
+        if machine_id == "d02":
+            cases += [
+                FaultCase(False, key_in=(Pulse(0, 40), Pulse(140, FOREVER_MS)), visit=always, duration_ms=400, **w),
+                FaultCase(False, key_in=(Pulse(0, 40), Pulse(140, FOREVER_MS)), visit=always, idle=Pulse(200, FOREVER_MS), duration_ms=400, **w),
+                FaultCase(False, key_in=(Pulse(0, 40),), visit=Pulse(0, 60), duration_ms=1300, **w),
+                FaultCase(False, key_in=(Pulse(0, 40),), visit=Pulse(0, 60), idle=Pulse(100, FOREVER_MS), duration_ms=1300, **w),
+                FaultCase(False, key_in=(always,), interlock_trip=trip, reset=pressed, visit=always, duration_ms=400, **w),
+                FaultCase(False, key_in=(always,), interlock_trip=trip, reset=pressed, visit=always, idle=Pulse(200, FOREVER_MS), duration_ms=400, **w),
+            ]
+        elif machine_id == "d03":
+            cases += [
+                FaultCase(False, estop_trip=trip, reset=pressed, duration_ms=1600, **w),
+                FaultCase(False, estop_trip=trip, reset=pressed, idle=Pulse(1400, FOREVER_MS), duration_ms=1500, **w),
+                FaultCase(False, interlock_trip=Pulse(30, 170), estop_trip=trip, reset=pressed, duration_ms=1700, **w),
+                FaultCase(False, interlock_trip=Pulse(30, 170), estop_trip=trip, reset=pressed, idle=Pulse(40, FOREVER_MS), duration_ms=1700, **w),
+            ]
+    return tuple(cases)
+
+
 @cache
 def groups_for(machine_id: str) -> dict[str, tuple[FaultCase, ...]]:
-    """The shared groups, then one of its own for D02's walk key or for D03, whose E-stop and fold switch are separate."""
+    """The shared groups, then machine-specific groups, then single-KCMD-weld cases (appended to preserve published IDs)."""
     if machine_id == "d02":
-        return {**SHARED_GROUPS, "walk": _walk_cases()}
+        return {**SHARED_GROUPS, "walk": _walk_cases(), "kcmd_weld": _kcmd_weld_cases("d02")}
     if machine_id == "d03":
-        return {**SHARED_GROUPS, "estop": _estop_cases(sum(SHARED_GROUPS.values(), ()))}
-    return SHARED_GROUPS
+        return {**SHARED_GROUPS, "estop": _estop_cases(sum(SHARED_GROUPS.values(), ())), "kcmd_weld": _kcmd_weld_cases("d03")}
+    return {**SHARED_GROUPS, "kcmd_weld": _kcmd_weld_cases(machine_id)}
 
 
 @cache
@@ -384,6 +421,8 @@ def run_case(
     plant = new_plant(**{
         **({"mcu_force_wash_cmd": True, "mcu_force_scraper_cmd": True} if case.walking else machine.energized),
         "occ1_ch1_welded_closed": case.occ1_ch1_welded_closed,
+        "kcmd1_welded_closed": case.kcmd1_welded_closed,
+        "kcmd2_welded_closed": case.kcmd2_welded_closed,
         "tfuse_trip_c": limits.thermal_cutoff_c - 0.4,
     })
     commands = [name for name in vars(plant) if name.startswith("mcu_force_")]
