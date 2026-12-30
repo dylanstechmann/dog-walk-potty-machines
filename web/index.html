@@ -1,0 +1,2393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:,">
+  <script>
+    try {
+      const saved = localStorage.getItem("dwpm-color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch (_) {}
+  </script>
+  <title>Dog Walk &amp; Potty Machines · 3D CAD, Bench Pack &amp; Safety HIL Explorer</title>
+  <script type="module" src="vendor/model-viewer.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#f3efe7, #0b1017);
+      --surface: light-dark(#fcfaf5, #121924);
+      --surface-2: light-dark(#ebe6da, #192232);
+      --surface-stage: light-dark(#e9e4d7, #0d1420);
+      --grid-dot: light-dark(rgba(20, 34, 58, 0.11), rgba(148, 178, 224, 0.13));
+      --border: light-dark(#d4cdbe, #263348);
+      --border-strong: light-dark(#b2a996, #3b4e6c);
+      --text: light-dark(#151b26, #e8eef8);
+      --muted: light-dark(#4e5a6b, #95a5bc);
+      --accent: light-dark(#0f5499, #68b5ff);
+      --accent-soft: light-dark(rgba(15, 84, 153, 0.10), rgba(104, 181, 255, 0.15));
+      --accent-ink: light-dark(#ffffff, #07111e);
+      --ok: light-dark(#0c6642, #34d399);
+      --ok-soft: light-dark(rgba(12, 102, 66, 0.11), rgba(52, 211, 153, 0.15));
+      --warn: light-dark(#914805, #fbbf24);
+      --warn-soft: light-dark(rgba(145, 72, 5, 0.12), rgba(251, 191, 36, 0.15));
+      --bad: light-dark(#b42318, #f87171);
+      --bad-soft: light-dark(rgba(180, 35, 24, 0.11), rgba(248, 113, 113, 0.16));
+      --violet: light-dark(#5b35a8, #c084fc);
+      --violet-soft: light-dark(rgba(91, 53, 168, 0.11), rgba(192, 132, 252, 0.15));
+      --shadow: light-dark(0 1px 2px rgba(15, 23, 42, 0.06), 0 2px 10px rgba(0, 0, 0, 0.36));
+      --font-sans: "IBM Plex Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code, .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    [hidden] { display: none !important; }
+
+    .skip-link {
+      position: absolute;
+      inset-inline-start: 12px;
+      inset-block-start: -48px;
+      z-index: 100;
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus { inset-block-start: 12px; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 11px 18px;
+      background: var(--surface);
+      border-block-end: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      inline-size: 38px;
+      block-size: 38px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12.5px;
+      letter-spacing: -0.02em;
+      flex: none;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3.5px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      white-space: nowrap;
+      max-inline-size: 100%;
+    }
+    .pill.warn { border-color: color-mix(in srgb, var(--warn) 45%, transparent); background: var(--warn-soft); color: var(--warn); }
+    .pill.ok { border-color: color-mix(in srgb, var(--ok) 45%, transparent); background: var(--ok-soft); color: var(--ok); }
+    .pill.accent { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: var(--accent-soft); color: var(--accent); }
+    .pill.bad { border-color: color-mix(in srgb, var(--bad) 45%, transparent); background: var(--bad-soft); color: var(--bad); }
+    .pill.violet { border-color: color-mix(in srgb, var(--violet) 45%, transparent); background: var(--violet-soft); color: var(--violet); }
+
+    .btn, .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-block-size: 30px;
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+    }
+    .btn:hover, .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn:focus-visible, .theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .btn.primary, .btn[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+    .btn.primary:hover, .btn[aria-pressed="true"]:hover {
+      opacity: 0.92;
+      color: var(--accent-ink);
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .theme-btn .for-light { display: none; }
+    .theme-btn .for-dark { display: inline; }
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-btn .for-light { display: inline; }
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-btn .for-dark { display: none; }
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-btn .for-light { display: inline; }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-btn .for-dark { display: none; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-btn .for-light { display: none; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-btn .for-dark { display: inline; }
+
+    /* App Shell */
+    .shell {
+      display: grid;
+      grid-template-columns: 316px minmax(0, 1fr);
+      min-height: calc(100dvh - 61px);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--surface);
+      border-inline-end: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100dvh - 61px);
+      position: sticky;
+      inset-block-start: 61px;
+    }
+
+    .sidebar-controls {
+      padding: 13px;
+      border-block-end: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .search-input {
+      inline-size: 100%;
+      padding: 7.5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+    }
+    .search-input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: var(--accent);
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--text); }
+    .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .machine-list {
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .sidebar-divider {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 8px 4px 2px;
+    }
+
+    .mcard {
+      text-align: start;
+      inline-size: 100%;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: var(--font-sans);
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+    .mcard:hover { border-color: var(--accent); }
+    .mcard[aria-current="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+    .mcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .mcard-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mcard-title {
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1.25;
+      min-width: 0;
+    }
+
+    .mcard-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .workspace-header {
+      padding: 16px 22px 0;
+      background: var(--surface);
+      border-block-end: 1px solid var(--border);
+    }
+
+    .hero-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding-block-end: 12px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.22;
+    }
+
+    .hero-tagline {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      max-inline-size: 86ch;
+    }
+
+    .hero-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Tabs */
+    .tablist {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      margin-inline: -4px;
+      padding-inline: 4px;
+    }
+
+    .tablist [role="tab"] {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 13px;
+      border: 0;
+      border-block-end: 2.5px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tablist [role="tab"]:hover { color: var(--text); }
+    .tablist [role="tab"][aria-selected="true"] {
+      color: var(--accent);
+      border-block-end-color: var(--accent);
+    }
+    .tablist [role="tab"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+      border-radius: 4px;
+    }
+
+    .tab-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    [aria-selected="true"] .tab-badge {
+      background: var(--accent-soft);
+      border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+      color: var(--accent);
+    }
+
+    .panel-inner {
+      padding: 18px 22px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-inline-size: 1380px;
+    }
+
+    /* Honesty Callout */
+    .notice-banner {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid color-mix(in srgb, var(--warn) 42%, transparent);
+      background: var(--warn-soft);
+      color: var(--text);
+      font-size: 12.5px;
+      line-height: 1.48;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .notice-banner strong { color: var(--warn); }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-block-end: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .card-sub {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+      gap: 16px;
+    }
+    .two-col > *, .panel-inner > * { min-width: 0; }
+
+    /* 3D Viewer Stage */
+    .stage-card { padding: 0; overflow: hidden; }
+
+    .stage-wrap {
+      position: relative;
+      block-size: clamp(340px, 47vh, 520px);
+      background-color: var(--surface-stage);
+      background-image: radial-gradient(var(--grid-dot) 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      border-block-end: 1px solid var(--border);
+    }
+
+    model-viewer {
+      inline-size: 100%;
+      block-size: 100%;
+      --poster-color: transparent;
+    }
+
+    .stage-static-img {
+      inline-size: 100%;
+      block-size: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 46px 18px 18px;
+      gap: 8px;
+    }
+    .stage-static-img img {
+      max-inline-size: 100%;
+      max-block-size: calc(100% - 26px);
+      object-fit: contain;
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+    }
+
+    .stage-overlay-top {
+      position: absolute;
+      inset-block-start: 11px;
+      inset-inline-start: 11px;
+      inset-inline-end: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .stage-overlay-top > * { pointer-events: auto; }
+
+    .stage-bar {
+      padding: 11px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface);
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .control-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-inline-end: 3px;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi-val {
+      margin-block-start: 3px;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .kpi-sub {
+      margin-block-start: 2px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Spec List & Bars */
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+    }
+
+    .spec-item {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .spec-item dt { font-size: 11px; color: var(--muted); margin: 0; }
+    .spec-item dd { margin: 2px 0 0; font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; word-break: break-word; }
+
+    .bar-list { display: flex; flex-direction: column; gap: 8px; }
+    .bar-row { display: flex; flex-direction: column; gap: 3px; }
+    .bar-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+    .bar-track {
+      block-size: 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .bar-fill {
+      block-size: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+    .bar-fill.ok { background: var(--ok); }
+    .bar-fill.warn { background: var(--warn); }
+
+    /* Tables */
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+    }
+
+    .data-table {
+      inline-size: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .data-table caption {
+      text-align: start;
+      padding: 8px 11px;
+      font-size: 11.5px;
+      color: var(--muted);
+      border-block-end: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .data-table th, .data-table td {
+      padding: 8px 10px;
+      text-align: start;
+      border-block-end: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .data-table th {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--surface-2);
+      white-space: nowrap;
+    }
+    .data-table tr:last-child td { border-block-end: 0; }
+    .data-table .num { text-align: end; font-family: var(--font-mono); white-space: nowrap; }
+    .data-table tr.clickable { cursor: pointer; }
+    .data-table tr.clickable:hover td { background: var(--accent-soft); }
+    .data-table tr.selected td { background: var(--accent-soft); }
+
+    /* SVG Drawing Cards & Gallery */
+    .views-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: 12px;
+    }
+
+    .view-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      padding: 0;
+      text-align: start;
+      color: var(--text);
+      font-family: var(--font-sans);
+    }
+    .view-card:hover { border-color: var(--accent); }
+    .view-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .view-img-box {
+      aspect-ratio: 16 / 10;
+      background: #ffffff;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-block-end: 1px solid var(--border);
+      padding: 6px;
+    }
+    .view-img-box.dark-frame { background: #0f172a; padding: 0; }
+    .view-img-box img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .view-cap {
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .view-cap strong { font-size: 12.5px; line-height: 1.3; }
+    .view-cap span { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+
+    /* Oscilloscope Plot */
+    .scope-wrap {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: light-dark(#0f172a, #090e17);
+      padding: 12px;
+      color: #e2e8f0;
+    }
+    .scope-wrap svg {
+      inline-size: 100%;
+      block-size: auto;
+      display: block;
+    }
+    .scope-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-block-start: 10px;
+    }
+    .scope-slider {
+      flex: 1 1 200px;
+      accent-color: #38bdf8;
+    }
+
+    /* Stepper */
+    .stage-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-block-end: 12px;
+    }
+
+    .step-list {
+      margin: 8px 0 0;
+      padding-inline-start: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+    }
+
+    .tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag-list .pill {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-align: start;
+      line-height: 1.32;
+    }
+
+    /* Lightbox Dialog */
+    dialog#lightbox {
+      max-inline-size: min(95vw, 1240px);
+      max-block-size: 92vh;
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+    dialog#lightbox::backdrop {
+      background: rgba(8, 12, 20, 0.74);
+      backdrop-filter: blur(4px);
+    }
+    .lightbox-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      border-block-end: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .lightbox-head h2 { margin: 0; font-size: 14px; font-weight: 700; }
+    .lightbox-body {
+      padding: 14px;
+      background: #ffffff;
+      display: grid;
+      place-items: center;
+      overflow: auto;
+      max-block-size: calc(92vh - 54px);
+    }
+    .lightbox-body img {
+      max-inline-size: 100%;
+      max-block-size: calc(86vh - 60px);
+      object-fit: contain;
+    }
+
+    .footer-note {
+      padding: 14px 22px 24px;
+      font-size: 12px;
+      color: var(--muted);
+      border-block-start: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 960px) {
+      .shell { grid-template-columns: minmax(0, 1fr); }
+      .sidebar {
+        position: static;
+        max-height: none;
+        border-inline-end: 0;
+        border-block-end: 1px solid var(--border);
+      }
+      .machine-list { max-height: 270px; }
+      .workspace-header { padding: 14px 15px 0; }
+      .panel-inner { padding: 15px; }
+    }
+
+    @media (max-width: 640px) {
+      .pill { white-space: normal; text-align: start; line-height: 1.3; }
+      .topbar { padding: 10px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#workspace-main">Skip to machine workspace</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">D01–06</div>
+      <div>
+        <h1>Dog Walk &amp; Potty Machines · 3D CAD &amp; Bench-Pack Explorer</h1>
+        <p id="hdr-subtitle">6 OpenSCAD Concepts · 5 Residential Bench Packs · 17/17 Safety HIL Scenarios · 20 FDM Printables</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="pill warn">SIMULATION ONLY · NOT LIVE-DOG TESTED</span>
+      <span class="pill ok" id="hdr-pack-pill">5 REV C BENCH PACKS</span>
+      <span class="pill accent" id="hdr-hil-pill">17/17 SIMULATED HIL</span>
+      <button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle light and dark theme">
+        <span class="for-dark">Dark Mode</span>
+        <span class="for-light">Light Mode</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" aria-label="Machine and test-rig catalog">
+      <div class="sidebar-controls">
+        <label for="catalog-search" class="mono" style="font-size:11px;color:var(--muted);font-weight:700;">CATALOG FILTER (D01–D06 &amp; KITS)</label>
+        <input id="catalog-search" class="search-input" type="search" placeholder="Search D02, 0 W, fold, HEPA, rig…" autocomplete="off">
+        <div class="filter-chips" id="filter-chips" role="group" aria-label="Home-Fit tier filters"></div>
+      </div>
+      <div class="machine-list" id="machine-list" role="list"></div>
+    </aside>
+
+    <main class="workspace" id="workspace-main">
+      <div class="workspace-header">
+        <div class="hero-row">
+          <div style="min-width:0;">
+            <h2 class="hero-title" id="hero-title">Loading catalog…</h2>
+            <p class="hero-tagline" id="hero-tagline"></p>
+          </div>
+          <div class="hero-badges" id="hero-badges"></div>
+        </div>
+
+        <div class="tablist" id="main-tablist" role="tablist" aria-label="Engineering explorer sections">
+          <button type="button" role="tab" id="tab-cad" aria-selected="true" aria-controls="panel-cad">
+            3D CAD &amp; Home-Fit
+          </button>
+          <button type="button" role="tab" id="tab-pack" aria-selected="false" aria-controls="panel-pack">
+            Bench Pack &amp; Build Guide
+            <span class="tab-badge">D01–D05</span>
+          </button>
+          <button type="button" role="tab" id="tab-safety" aria-selected="false" aria-controls="panel-safety">
+            Safety, FMEA &amp; 1 ms HIL
+            <span class="tab-badge" id="tab-hil-badge">17 HIL</span>
+          </button>
+          <button type="button" role="tab" id="tab-gallery" aria-selected="false" aria-controls="panel-gallery">
+            Compare, FDM Kit &amp; Gallery
+            <span class="tab-badge" id="tab-gallery-badge">22 PNGs</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: 3D CAD & HOME-FIT -->
+      <section role="tabpanel" id="panel-cad" aria-labelledby="tab-cad" tabindex="0">
+        <div class="panel-inner">
+          <div class="notice-banner" role="note">
+            <strong>Honest Status Boundary:</strong>
+            <span>AI-assisted personal hobby and learning concept studies pending owner review (<code>simulation_only: true</code>, <code>hardware_status: unmeasured</code>, <code>manufacturing_release: false</code>, <code>veterinary_or_animal_tested: false</code>). Zero live-dog testing or fabrication release is claimed.</span>
+          </div>
+
+          <div class="card stage-card">
+            <div class="stage-wrap">
+              <model-viewer
+                id="viewer"
+                camera-controls
+                touch-action="pan-y"
+                shadow-intensity="0.85"
+                exposure="1.05"
+                environment-image="neutral"
+                camera-orbit="38deg 68deg auto"
+                alt="Interactive 3D parametric OpenSCAD assembly">
+              </model-viewer>
+              <div class="stage-static-img" id="stage-static" hidden>
+                <img id="stage-static-img" alt="Static OpenSCAD CAD render fallback">
+                <span class="mono" id="stage-static-note" style="font-size:11.5px;color:var(--muted);"></span>
+              </div>
+              <div class="stage-overlay-top">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;" id="stage-status-pills"></div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn" id="btn-render-mode" aria-pressed="false">Static PNG Fallback</button>
+                  <button type="button" class="btn" id="btn-autorotate" aria-pressed="false">Auto-Rotate</button>
+                  <button type="button" class="btn" id="btn-reset-cam">Reset View</button>
+                </div>
+              </div>
+            </div>
+            <div class="stage-bar">
+              <div class="control-group" role="group" aria-label="Camera angle presets">
+                <span class="control-label">CAMERA</span>
+                <button type="button" class="btn cam-preset" data-orbit="38deg 68deg auto">Iso 3/4</button>
+                <button type="button" class="btn cam-preset" data-orbit="0deg 78deg auto">Front</button>
+                <button type="button" class="btn cam-preset" data-orbit="90deg 78deg auto">Side</button>
+                <button type="button" class="btn cam-preset" data-orbit="0deg 8deg auto">Top</button>
+              </div>
+              <div class="control-group" role="group" aria-label="Lighting exposure presets">
+                <span class="control-label">LIGHTING</span>
+                <button type="button" class="btn light-preset" data-exposure="1.05" data-shadow="0.85" aria-pressed="true">Studio</button>
+                <button type="button" class="btn light-preset" data-exposure="1.35" data-shadow="0.55" aria-pressed="false">High-Key</button>
+                <button type="button" class="btn light-preset" data-exposure="0.82" data-shadow="1.0" aria-pressed="false">Drafting</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="cad-kpis"></div>
+
+          <div id="cad-detail-body" style="display:flex;flex-direction:column;gap:16px;"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: BENCH PACK & BUILD GUIDE -->
+      <section role="tabpanel" id="panel-pack" aria-labelledby="tab-pack" hidden tabindex="0">
+        <div class="panel-inner" id="pack-content"></div>
+      </section>
+
+      <!-- TAB 3: SAFETY, FMEA & 1 ms HIL -->
+      <section role="tabpanel" id="panel-safety" aria-labelledby="tab-safety" hidden tabindex="0">
+        <div class="panel-inner" id="safety-content"></div>
+      </section>
+
+      <!-- TAB 4: COMPARE, FDM KIT & GALLERY -->
+      <section role="tabpanel" id="panel-gallery" aria-labelledby="tab-gallery" hidden tabindex="0">
+        <div class="panel-inner" id="gallery-content"></div>
+      </section>
+
+      <footer class="footer-note">
+        <span>Data sourced deterministically from tracked <code>godot/data/catalog.json</code>, <code>machines/d01..d06/*.json</code>, <code>renders/</code>, and <code>docs/</code>. Zero external CDN dependencies.</span>
+        <span>3D viewer powered by locally vendored <code>@google/model-viewer</code> (Apache-2.0) · OpenSCAD &amp; Godot 4.7.2 concepts.</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Accessible Lightbox Modal -->
+  <dialog id="lightbox" aria-labelledby="lightbox-title">
+    <div class="lightbox-head">
+      <h2 id="lightbox-title">Engineering Preview</h2>
+      <form method="dialog">
+        <button type="submit" class="btn">Close (Esc)</button>
+      </form>
+    </div>
+    <div class="lightbox-body">
+      <img id="lightbox-img" alt="Full resolution engineering diagram or render">
+    </div>
+  </dialog>
+
+  <script>
+    "use strict";
+
+    // --- Theme Toggle (light-dark() with clean localStorage persistence) ---
+    const metaScheme = document.querySelector('meta[name="color-scheme"]');
+    const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
+    const mqReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function applyScheme(val) {
+      metaScheme.content = (val === "light" || val === "dark") ? val : "light dark";
+    }
+    function renderedScheme() {
+      if (metaScheme.content === "light" || metaScheme.content === "dark") return metaScheme.content;
+      return mqDark.matches ? "dark" : "light";
+    }
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      const next = renderedScheme() === "dark" ? "light" : "dark";
+      const sys = mqDark.matches ? "dark" : "light";
+      try {
+        if (next === sys) {
+          localStorage.removeItem("dwpm-color-scheme");
+          applyScheme("light dark");
+        } else {
+          localStorage.setItem("dwpm-color-scheme", next);
+          applyScheme(next);
+        }
+      } catch (_) {
+        applyScheme(next);
+      }
+    });
+
+    // --- Safe escaping & relative URL sanitizer ---
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeRel(url) {
+      const s = String(url ?? "").trim();
+      if (!s || s.startsWith("/") || s.includes("..") || !/^[A-Za-z0-9_./-]+$/.test(s)) return "";
+      return s;
+    }
+
+    function fmtNum(v, digits = 1) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
+      return Number(v).toFixed(digits);
+    }
+
+    function humanizeKey(s) {
+      return String(s ?? "").replace(/_/g, " ");
+    }
+
+    // --- Lightbox Modal ---
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    const lightboxTitle = document.getElementById("lightbox-title");
+
+    lightbox.addEventListener("click", (e) => {
+      if (e.target !== lightbox) return;
+      const r = lightbox.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+        lightbox.close();
+      }
+    });
+
+    function openLightbox(relPath, title) {
+      const safe = safeRel(relPath);
+      if (!safe) return;
+      lightboxTitle.textContent = title || "Engineering Preview";
+      lightboxImg.src = safe;
+      lightboxImg.alt = title || "Engineering Preview";
+      lightbox.showModal();
+    }
+
+    // --- Global Explorer State ---
+    const state = {
+      manifest: null,
+      selectedId: "d02", // Home Flagship default
+      lastMachineId: "d02",
+      tierFilter: "all",
+      searchQuery: "",
+      activeTab: "tab-cad",
+      dogSize: "large_38kg",
+      bomSubFilter: "all",
+      bomSearch: "",
+      buildStageIdx: 0,
+      hilScopeMode: "machine", // "machine" | "all"
+      selectedHilId: "HIL-01",
+      hilSampleIdx: 0,
+      galleryCategory: "all",
+      printMachineFilter: "all",
+      staticFallback: false,
+      webglOk: true,
+      autoRotate: false,
+    };
+
+    // Detect WebGL capability safely for graceful static fallback
+    (function checkWebGL() {
+      try {
+        const c = document.createElement("canvas");
+        const gl = c.getContext("webgl2") || c.getContext("webgl");
+        if (!gl) {
+          state.webglOk = false;
+          state.staticFallback = true;
+        }
+      } catch (_) {
+        state.webglOk = false;
+        state.staticFallback = true;
+      }
+    })();
+
+    // --- Tab Accessibility (Click + ArrowLeft/Right/Home/End) ---
+    const tablist = document.getElementById("main-tablist");
+    const tabButtons = Array.from(tablist.querySelectorAll('[role="tab"]'));
+    const tabPanels = {
+      "tab-cad": document.getElementById("panel-cad"),
+      "tab-pack": document.getElementById("panel-pack"),
+      "tab-safety": document.getElementById("panel-safety"),
+      "tab-gallery": document.getElementById("panel-gallery"),
+    };
+
+    function activateTab(tabId, moveFocus = false) {
+      if (!tabPanels[tabId]) return;
+      state.activeTab = tabId;
+      for (const btn of tabButtons) {
+        const active = btn.id === tabId;
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+        btn.tabIndex = active ? 0 : -1;
+        tabPanels[btn.id].hidden = !active;
+      }
+      if (moveFocus) {
+        document.getElementById(tabId)?.focus();
+      }
+      renderActiveTab();
+    }
+
+    tablist.addEventListener("click", (e) => {
+      const btn = e.target.closest('[role="tab"]');
+      if (btn) activateTab(btn.id, false);
+    });
+    tablist.addEventListener("keydown", (e) => {
+      const idx = tabButtons.indexOf(document.activeElement);
+      if (idx < 0) return;
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        activateTab(tabButtons[(idx + 1) % tabButtons.length].id, true);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        activateTab(tabButtons[(idx - 1 + tabButtons.length) % tabButtons.length].id, true);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        activateTab(tabButtons[0].id, true);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        activateTab(tabButtons[tabButtons.length - 1].id, true);
+      }
+    });
+
+    // --- Viewer Controls ---
+    const viewer = document.getElementById("viewer");
+    const stageStatic = document.getElementById("stage-static");
+    const stageStaticImg = document.getElementById("stage-static-img");
+    const stageStaticNote = document.getElementById("stage-static-note");
+    const btnRenderMode = document.getElementById("btn-render-mode");
+    const btnAutoRotate = document.getElementById("btn-autorotate");
+
+    viewer.addEventListener("error", () => {
+      state.staticFallback = true;
+      syncViewerStage();
+    });
+
+    stageStaticImg.addEventListener("click", () => {
+      openLightbox(stageStaticImg.getAttribute("src"), stageStaticImg.alt);
+    });
+
+    btnRenderMode.addEventListener("click", () => {
+      state.staticFallback = !state.staticFallback;
+      syncViewerStage();
+    });
+
+    btnAutoRotate.addEventListener("click", () => {
+      state.autoRotate = !state.autoRotate;
+      btnAutoRotate.setAttribute("aria-pressed", state.autoRotate ? "true" : "false");
+      if (state.autoRotate && !mqReduced.matches) {
+        viewer.setAttribute("auto-rotate", "");
+      } else {
+        viewer.removeAttribute("auto-rotate");
+      }
+    });
+
+    document.getElementById("btn-reset-cam").addEventListener("click", () => {
+      viewer.cameraOrbit = "38deg 68deg auto";
+      viewer.cameraTarget = "auto auto auto";
+      viewer.fieldOfView = "auto";
+    });
+
+    document.querySelectorAll(".cam-preset").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        viewer.cameraOrbit = btn.dataset.orbit;
+      });
+    });
+
+    document.querySelectorAll(".light-preset").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".light-preset").forEach((b) => b.setAttribute("aria-pressed", "false"));
+        btn.setAttribute("aria-pressed", "true");
+        viewer.setAttribute("exposure", btn.dataset.exposure);
+        viewer.setAttribute("shadow-intensity", btn.dataset.shadow);
+      });
+    });
+
+    function getMachine(mid) {
+      return state.manifest.machines.find((m) => m.machine_id === mid) || state.manifest.machines[1];
+    }
+
+    function tierPillClass(tier) {
+      if (tier === "Tier A") return "ok";
+      if (tier === "Tier B") return "warn";
+      return "bad";
+    }
+
+    function getActiveModelDescriptor() {
+      const m = state.manifest;
+      if (state.selectedId === "ctp_test_rig") {
+        return {
+          kind: "rig",
+          id: "ctp_test_rig",
+          title: "CTP-01..06 Bench Qualification Test-Rig Kit",
+          tagline: "Six parametric OpenSCAD zero-live-dog bench qualification fixtures (67.5 kg ballast cradle, stepped paw-pinch gauge, STO drop-timer clamp, 150 N pedal adapter, 500 mL funnel, anemometer shroud).",
+          glb: m.ctp_test_rig.assets.glb,
+          render: m.ctp_test_rig.assets.render_png,
+          badges: [
+            { text: "6 FIXTURES", cls: "accent" },
+            { text: "ZERO LIVE DOGS", cls: "ok" },
+            { text: "UNMEASURED", cls: "warn" },
+          ],
+          stagePills: [
+            { text: "ctp_test_rig.glb", cls: "accent" },
+            { text: `${fmtNum(m.ctp_test_rig.portable_kit_mass_kg, 1)} kg kit`, cls: "" },
+          ],
+        };
+      }
+      if (state.selectedId === "printable_kit") {
+        return {
+          kind: "kit",
+          id: "printable_kit",
+          title: "20-Part Desktop-FDM Printable STL Kit (D01–D05)",
+          tagline: `All ${m.printable_kit.part_count} single-body Z = 0 desktop-FDM prototype parts (${m.printable_kit.total_triangles.toLocaleString()} triangles, 0 degenerate triangles) packed within a ${m.printable_kit.fdm_build_volume_mm.join(" × ")} mm build volume.`,
+          glb: m.printable_kit.assets.glb,
+          render: m.printable_kit.assets.render_png,
+          badges: [
+            { text: `${m.printable_kit.part_count} FDM PARTS`, cls: "violet" },
+            { text: "0 DEGENERATE TRIS", cls: "ok" },
+            { text: "UNMEASURED", cls: "warn" },
+          ],
+          stagePills: [
+            { text: "printable_stls_kit.glb", cls: "violet" },
+            { text: `${m.printable_kit.fdm_build_volume_mm.join("×")} mm FDM`, cls: "" },
+          ],
+        };
+      }
+      const mach = getMachine(state.selectedId);
+      return {
+        kind: "machine",
+        id: mach.machine_id,
+        machine: mach,
+        title: mach.display_name,
+        tagline: mach.summary,
+        glb: mach.assets.glb,
+        render: mach.assets.render_png,
+        badges: [
+          { text: mach.home_fit_tier, cls: tierPillClass(mach.home_fit_tier) },
+          { text: mach.doorway_pass ? `DOORWAY PASS (${mach.doorway_min_mm} mm)` : `DOORWAY FAIL (${mach.doorway_min_mm} mm)`, cls: mach.doorway_pass ? "ok" : "bad" },
+          { text: mach.electronics_required ? mach.power_class.toUpperCase() : "0 W PASSIVE MECHANICAL", cls: mach.electronics_required ? "accent" : "violet" },
+          { text: mach.bench_pack ? `BENCH PACK ${mach.bench_pack.cad_revision.toUpperCase()}` : "COMMERCIAL BENCHMARK", cls: mach.bench_pack ? "ok" : "" },
+        ],
+        stagePills: [
+          { text: `${mach.machine_id}.glb`, cls: "accent" },
+          { text: `${mach.deployed_footprint_mm.map((n) => Math.round(n)).join(" × ")} mm`, cls: "" },
+          { text: `${fmtNum(mach.estimated_mass_kg, 1)} kg`, cls: "" },
+        ],
+      };
+    }
+
+    function syncViewerStage() {
+      const desc = getActiveModelDescriptor();
+      const glbUrl = safeRel(desc.glb);
+      const pngUrl = safeRel(desc.render);
+
+      document.getElementById("stage-status-pills").innerHTML = desc.stagePills
+        .map((p) => `<span class="pill ${esc(p.cls)}">${esc(p.text)}</span>`)
+        .join("");
+
+      btnRenderMode.setAttribute("aria-pressed", state.staticFallback ? "true" : "false");
+      btnRenderMode.textContent = state.staticFallback ? "Switch to 3D GLB" : "Static PNG Fallback";
+
+      if (state.staticFallback || !glbUrl) {
+        viewer.hidden = true;
+        stageStatic.hidden = false;
+        stageStaticImg.src = pngUrl;
+        stageStaticImg.alt = `${desc.title} static OpenSCAD render`;
+        stageStaticNote.textContent = !state.webglOk
+          ? "WebGL unavailable — showing tracked OpenSCAD PNG render (click image to zoom)."
+          : "Static PNG render mode active — click image to zoom or switch back to interactive 3D GLB.";
+      } else {
+        stageStatic.hidden = true;
+        viewer.hidden = false;
+        if (viewer.getAttribute("src") !== glbUrl) {
+          viewer.setAttribute("src", glbUrl);
+          viewer.setAttribute("poster", pngUrl);
+          viewer.setAttribute("alt", `${desc.title} interactive 3D OpenSCAD model`);
+        }
+        if (state.autoRotate && !mqReduced.matches) {
+          viewer.setAttribute("auto-rotate", "");
+        } else {
+          viewer.removeAttribute("auto-rotate");
+        }
+      }
+    }
+
+    // --- Sidebar Catalog ---
+    const FILTERS = [
+      { id: "all", label: "All (6+2)" },
+      { id: "Tier A", label: "Tier A (4)" },
+      { id: "Tier B", label: "Tier B (1)" },
+      { id: "Tier C", label: "Tier C (1)" },
+      { id: "passive", label: "0 W Passive" },
+      { id: "kits", label: "Rig & Print Kit" },
+    ];
+
+    function renderFilterChips() {
+      const box = document.getElementById("filter-chips");
+      box.innerHTML = FILTERS.map(
+        (f) => `<button type="button" class="chip" data-filter="${esc(f.id)}" aria-pressed="${state.tierFilter === f.id ? "true" : "false"}">${esc(f.label)}</button>`
+      ).join("");
+    }
+
+    document.getElementById("filter-chips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      state.tierFilter = chip.dataset.filter;
+      renderFilterChips();
+      renderSidebarList();
+    });
+
+    document.getElementById("catalog-search").addEventListener("input", (e) => {
+      state.searchQuery = e.target.value.trim().toLowerCase();
+      renderSidebarList();
+    });
+
+    function renderSidebarList() {
+      const list = document.getElementById("machine-list");
+      const q = state.searchQuery;
+      const machines = state.manifest.machines.filter((m) => {
+        if (state.tierFilter === "kits") return false;
+        if (state.tierFilter === "passive" && m.electronics_required) return false;
+        if (["Tier A", "Tier B", "Tier C"].includes(state.tierFilter) && m.home_fit_tier !== state.tierFilter) return false;
+        if (!q) return true;
+        const hay = `${m.code} ${m.display_name} ${m.summary} ${m.home_fit_tier} ${m.track} ${m.waste_mechanism} ${m.electronics_required ? "" : "0 w passive zero"}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      const showKits = state.tierFilter === "all" || state.tierFilter === "kits" || (q && ("ctp test rig printable fdm stl kit").includes(q));
+      const parts = [];
+      for (const m of machines) {
+        const active = state.selectedId === m.machine_id;
+        parts.push(`
+          <button type="button" class="mcard" role="listitem" data-select="${esc(m.machine_id)}" aria-current="${active ? "true" : "false"}">
+            <div class="mcard-top">
+              <span class="mcard-title">${esc(m.code)} · ${esc(m.short_name)}</span>
+              <span class="pill ${tierPillClass(m.home_fit_tier)}">${esc(m.home_fit_tier)}</span>
+            </div>
+            <div class="mcard-meta">
+              <span>${Math.round(m.doorway_min_mm)} mm door</span>
+              <span>${fmtNum(m.estimated_mass_kg, 0)} kg</span>
+              <span>${m.electronics_required ? `${Math.round(m.negative_pressure_fan_cfm)} CFM` : "0 W"}</span>
+              <span>${m.supported_dog_sizes.length}/3 sizes</span>
+            </div>
+          </button>
+        `);
+      }
+
+      if (showKits) {
+        const rigMatches = !q || "ctp-01 ctp-06 bench qualification test rig ballast fixture".includes(q);
+        const kitMatches = !q || "20-part desktop fdm printable stl kit platter".includes(q);
+        if (rigMatches || kitMatches) {
+          parts.push(`<div class="sidebar-divider">Qualification &amp; Fabrication Kits</div>`);
+        }
+        if (rigMatches) {
+          parts.push(`
+            <button type="button" class="mcard" role="listitem" data-select="ctp_test_rig" aria-current="${state.selectedId === "ctp_test_rig" ? "true" : "false"}">
+              <div class="mcard-top">
+                <span class="mcard-title">CTP-01..06 Bench Test Rig</span>
+                <span class="pill accent">6 Fixtures</span>
+              </div>
+              <div class="mcard-meta">
+                <span>${fmtNum(state.manifest.ctp_test_rig.portable_kit_mass_kg, 1)} kg kit</span>
+                <span>${fmtNum(state.manifest.ctp_test_rig.max_ballast_proof_mass_kg, 1)} kg proof</span>
+                <span>Zero live dogs</span>
+              </div>
+            </button>
+          `);
+        }
+        if (kitMatches) {
+          parts.push(`
+            <button type="button" class="mcard" role="listitem" data-select="printable_kit" aria-current="${state.selectedId === "printable_kit" ? "true" : "false"}">
+              <div class="mcard-top">
+                <span class="mcard-title">20-Part Desktop-FDM Kit</span>
+                <span class="pill violet">4×5 Platter</span>
+              </div>
+              <div class="mcard-meta">
+                <span>${state.manifest.printable_kit.part_count} parts</span>
+                <span>${state.manifest.printable_kit.total_triangles.toLocaleString()} tris</span>
+                <span>D01–D05</span>
+              </div>
+            </button>
+          `);
+        }
+      }
+
+      if (!parts.length) {
+        parts.push(`<p style="padding:12px;color:var(--muted);font-size:12.5px;">No matching machines or kits. Clear the search or filter chips.</p>`);
+      }
+      list.innerHTML = parts.join("");
+    }
+
+    document.getElementById("machine-list").addEventListener("click", (e) => {
+      const card = e.target.closest("[data-select]");
+      if (!card) return;
+      selectItem(card.dataset.select);
+    });
+
+    function selectItem(id) {
+      state.selectedId = id;
+      if (state.manifest.machines.some((m) => m.machine_id === id)) {
+        state.lastMachineId = id;
+        state.buildStageIdx = 0;
+        state.bomSubFilter = "all";
+        // Sync selected HIL scenario to first scenario for this machine if available
+        const mHil = state.manifest.safety_hil.scenarios.find((s) => s.machine_id === id);
+        if (mHil) {
+          state.selectedHilId = mHil.scenario_id;
+          state.hilSampleIdx = 0;
+        }
+      }
+      renderSidebarList();
+      renderHero();
+      syncViewerStage();
+      renderActiveTab();
+    }
+
+    function renderHero() {
+      const desc = getActiveModelDescriptor();
+      document.getElementById("hero-title").textContent = desc.title;
+      document.getElementById("hero-tagline").textContent = desc.tagline;
+      document.getElementById("hero-badges").innerHTML = desc.badges
+        .map((b) => `<span class="pill ${esc(b.cls)}">${esc(b.text)}</span>`)
+        .join("");
+    }
+
+    function renderActiveTab() {
+      if (state.activeTab === "tab-cad") renderCadTab();
+      else if (state.activeTab === "tab-pack") renderPackTab();
+      else if (state.activeTab === "tab-safety") renderSafetyTab();
+      else if (state.activeTab === "tab-gallery") renderGalleryTab();
+    }
+
+    // --- TAB 1: 3D CAD & HOME-FIT ---
+    function renderCadTab() {
+      const kpisEl = document.getElementById("cad-kpis");
+      const bodyEl = document.getElementById("cad-detail-body");
+
+      if (state.selectedId === "ctp_test_rig") {
+        const rig = state.manifest.ctp_test_rig;
+        kpisEl.innerHTML = [
+          { l: "Qualification Fixtures", v: `${rig.fixtures.length} OpenSCAD`, s: "All single-body seated" },
+          { l: "Portable Kit Mass", v: `${fmtNum(rig.portable_kit_mass_kg, 1)} kg`, s: "6-part fixture set" },
+          { l: "Ballast Proof Load", v: `${fmtNum(rig.max_ballast_proof_mass_kg, 1)} kg`, s: "1.5× tip & load proof" },
+          { l: "Splash Funnel", v: `${fmtNum(rig.funnel_capacity_ml, 0)} mL`, s: "CTP-05 warm spray test" },
+          { l: "Plenum Shroud", v: `${Array.isArray(rig.shroud_inner_opening_mm) ? rig.shroud_inner_opening_mm.join(" × ") : fmtNum(rig.shroud_inner_opening_mm, 0)} mm`, s: "Anemometer / smoke tracer" },
+          { l: "Hardware Status", v: rig.hardware_status.toUpperCase(), s: "Zero live-dog tests" },
+        ].map((k) => `<div class="kpi"><div class="kpi-label">${esc(k.l)}</div><div class="kpi-val">${esc(k.v)}</div><div class="kpi-sub">${esc(k.s)}</div></div>`).join("");
+
+        bodyEl.innerHTML = `
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">CTP-01..06 Qualification Fixtures</h3>
+                <p class="card-sub">Parametric fixtures from <code>cad/test_rig/ctp_test_rig.scad</code> packed in <code>ctp_test_rig.glb</code>.</p>
+              </div>
+              <button type="button" class="btn" data-jump-tab="tab-safety">Open Protocol Matrix</button>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead><tr><th>Fixture</th><th>Protocols</th><th>Material &amp; Process</th><th class="num">Size (mm)</th><th class="num">Mass (kg)</th><th>Purpose</th></tr></thead>
+                <tbody>
+                  ${rig.fixtures.map((f) => `
+                    <tr>
+                      <td><strong>${esc(f.title)}</strong><div class="mono" style="font-size:11px;color:var(--muted);">${esc(f.part_name)}</div></td>
+                      <td>${f.protocols.map((p) => `<span class="pill accent">${esc(p)}</span>`).join(" ")}</td>
+                      <td>${esc(humanizeKey(f.material))}<div style="font-size:11.5px;color:var(--muted);">${esc(f.process)}</div></td>
+                      <td class="num">${Math.round(f.bounds_mm.size_x)}×${Math.round(f.bounds_mm.size_y)}×${Math.round(f.bounds_mm.size_z)}</td>
+                      <td class="num">${fmtNum(f.est_mass_kg, 2)}</td>
+                      <td>${esc(f.purpose)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </article>
+        `;
+        return;
+      }
+
+      if (state.selectedId === "printable_kit") {
+        const kit = state.manifest.printable_kit;
+        kpisEl.innerHTML = [
+          { l: "FDM Parts", v: `${kit.part_count} parts`, s: "D01–D05 (4 each)" },
+          { l: "Build Envelope", v: `${kit.fdm_build_volume_mm.join("×")} mm`, s: "Standard desktop FDM" },
+          { l: "Mesh Triangles", v: kit.total_triangles.toLocaleString(), s: "0 degenerate triangles" },
+          { l: "Hardware Status", v: kit.hardware_status.toUpperCase(), s: "CAD verification only" },
+        ].map((k) => `<div class="kpi"><div class="kpi-label">${esc(k.l)}</div><div class="kpi-val">${esc(k.v)}</div><div class="kpi-sub">${esc(k.s)}</div></div>`).join("");
+
+        bodyEl.innerHTML = `
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">FDM vs. CNC Fit Note</h3>
+                <p class="card-sub">${esc(kit.fdm_vs_cnc_fit_note)}</p>
+              </div>
+              <button type="button" class="btn" data-jump-tab="tab-gallery">Filter All 20 Parts</button>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead><tr><th>Machine</th><th>Part</th><th>Material</th><th class="num">Size (mm)</th><th class="num">Qty</th><th>Print Profile</th><th>Purpose</th></tr></thead>
+                <tbody>
+                  ${kit.parts.map((p) => `
+                    <tr>
+                      <td><span class="pill accent">${esc(p.machine_id.toUpperCase())}</span></td>
+                      <td><strong>${esc(p.title)}</strong><div class="mono" style="font-size:11px;color:var(--muted);">${esc(p.part_name)}</div></td>
+                      <td class="mono">${esc(p.material)}</td>
+                      <td class="num">${Math.round(p.bounds_mm.size_x)}×${Math.round(p.bounds_mm.size_y)}×${Math.round(p.bounds_mm.size_z)}</td>
+                      <td class="num">${p.qty_per_unit}</td>
+                      <td class="mono" style="font-size:11.5px;">${p.print_profile.layer_height_mm} mm · ${p.print_profile.infill_pct}% · ${p.print_profile.supports_required ? "supports" : "support-free"}</td>
+                      <td>${esc(p.purpose)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </article>
+        `;
+        return;
+      }
+
+      const m = getMachine(state.selectedId);
+      const pw = m.power_profile_w || {};
+      const peakW = Math.max(pw.standby_w || 0, pw.fan_w || 0, pw.walk_max_w || 0, pw.waste_capture_w || 0, pw.wash_and_dry_w || 0);
+
+      kpisEl.innerHTML = [
+        { l: "Home-Fit Tier", v: m.home_fit_tier, s: m.tier_flags.length ? m.tier_flags.join(", ") : "Passes residential Home-Fit" },
+        { l: "Doorway Min Width", v: `${Math.round(m.doorway_min_mm)} mm`, s: m.doorway_pass ? "PASS (<= 760 mm)" : "FAIL (> 760 mm)" },
+        { l: "Deployed Footprint", v: `${fmtNum(m.deployed_area_m2, 2)} m²`, s: `${m.deployed_footprint_mm.map((x) => Math.round(x)).join("×")} mm` },
+        { l: "Mass / Overhead", v: `${fmtNum(m.estimated_mass_kg, 1)} kg`, s: `Overhead moving: ${fmtNum(m.overhead_moving_mass_kg, 2)} kg` },
+        { l: "Odor & Acoustics", v: `${Math.round(m.negative_pressure_fan_cfm)} CFM`, s: `${fmtNum(m.carbon_bed_mass_kg, 1)} kg carbon · ${Math.round(m.estimated_noise_dba)} dBA` },
+        { l: "Electrical Power", v: m.electronics_required ? `${Math.round(peakW)} / ${Math.round(pw.psu_rated_w || 0)} W` : "0 W Passive", s: m.electronics_required ? humanizeKey(m.power_class) : "Track 2 zero-electronics" },
+      ].map((k) => `<div class="kpi"><div class="kpi-label">${esc(k.l)}</div><div class="kpi-val">${esc(k.v)}</div><div class="kpi-sub">${esc(k.s)}</div></div>`).join("");
+
+      // Dog-Size Envelope Evaluation
+      const env = state.manifest.dog_envelopes[state.dogSize];
+      const fit = m.dog_fit[state.dogSize];
+      const ce = m.canine_envelope;
+      const dogButtons = Object.values(state.manifest.dog_envelopes)
+        .map((e) => `<button type="button" class="chip dog-size-btn" data-dog="${esc(e.size_id)}" aria-pressed="${state.dogSize === e.size_id ? "true" : "false"}">${esc(e.label)}</button>`)
+        .join("");
+
+      // Power Profile Bars
+      const powerItems = [
+        { label: "Standby", val: pw.standby_w || 0, cls: "ok" },
+        { label: "Continuous Odor Blower", val: pw.fan_w || 0, cls: "ok" },
+        { label: "Walk Max Load", val: pw.walk_max_w || 0, cls: "" },
+        { label: "Waste Capture", val: pw.waste_capture_w || 0, cls: "" },
+        { label: "Wash & Dry Peak", val: pw.wash_and_dry_w || 0, cls: "warn" },
+      ];
+      const psuScale = Math.max(pw.psu_rated_w || 0, 1);
+
+      // Part Inspector Sub-BOM
+      const partsMap = m.part_inspector || {};
+      const partKeys = Object.keys(partsMap);
+      const filteredParts = partKeys
+        .filter((k) => state.bomSubFilter === "all" || k === state.bomSubFilter)
+        .flatMap((k) => {
+          const group = partsMap[k];
+          return (group.sub_bom_parts || []).map((p) => ({
+            groupKey: k,
+            groupName: group.display_name,
+            safetyDomain: group.safety_domain,
+            stoNote: group.sto_chain_note,
+            dxfPlates: group.dxf_plates || [],
+            ctpProtocols: group.ctp_protocols || [],
+            ...p,
+          }));
+        })
+        .filter((row) => {
+          if (!state.bomSearch) return true;
+          const q = state.bomSearch.toLowerCase();
+          return `${row.name} ${row.groupName} ${row.material} ${row.safetyDomain} ${row.stoNote}`.toLowerCase().includes(q);
+        });
+
+      const totalGroupMass = Object.values(partsMap).reduce((acc, g) => acc + (Number(g.sub_bom_mass_kg) || 0), 0);
+
+      bodyEl.innerHTML = `
+        <div class="two-col">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Canine Clearance Envelope Evaluator</h3>
+                <p class="card-sub">Driven directly by <code>dog_envelopes</code> &amp; <code>dog_fit</code> in <code>catalog.json</code>.</p>
+              </div>
+              <span class="pill ${fit.fits ? "ok" : "bad"}">${fit.fits ? "ENVELOPE PASS" : "OUT OF ENVELOPE"}</span>
+            </div>
+            <div class="filter-chips" style="margin-block-end:11px;" role="group" aria-label="Select dog size envelope">${dogButtons}</div>
+            <dl class="spec-grid">
+              <div class="spec-item"><dt>Reference Breed Class</dt><dd>${esc(env.example_breeds)}</dd></div>
+              <div class="spec-item"><dt>Max Rated Mass</dt><dd>${fmtNum(ce.max_dog_mass_kg, 0)} kg (dog: ${fmtNum(env.mass_kg, 0)} kg)</dd></div>
+              <div class="spec-item"><dt>Usable Deck Length</dt><dd>${Math.round(ce.usable_deck_length_mm)} vs ${Math.round(env.required_deck_length_mm)} mm req</dd></div>
+              <div class="spec-item"><dt>Usable Deck Width</dt><dd>${Math.round(ce.usable_deck_width_mm)} vs ${Math.round(env.required_deck_width_mm)} mm req</dd></div>
+              <div class="spec-item"><dt>Splash Wall Height</dt><dd>${Math.round(ce.splash_wall_height_mm)} vs ${Math.round(env.required_splash_wall_height_mm)} mm req</dd></div>
+              <div class="spec-item"><dt>Overhead Headroom</dt><dd>${ce.headroom_mm === null ? "Open top (unlimited)" : `${Math.round(ce.headroom_mm)} vs ${Math.round(env.required_headroom_mm)} mm req`}</dd></div>
+            </dl>
+            ${!fit.fits && fit.reasons.length ? `<div class="notice-banner" style="margin-block-start:10px;border-color:color-mix(in srgb, var(--bad) 45%, transparent);background:var(--bad-soft);"><strong style="color:var(--bad);">Explicit Fit Overflow:</strong><span>${esc(fit.reasons.join("; "))}</span></div>` : ""}
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Analytical Power Profile &amp; Safety Architecture</h3>
+                <p class="card-sub">${m.electronics_required ? `Rated PSU ${Math.round(pw.psu_rated_w || 0)} W · ${esc(humanizeKey(m.walking_mode))} · Max belt ${fmtNum(m.max_belt_speed_mps, 1)} m/s` : "Zero-electronics Track 2 passive mechanical architecture (0 W electrical power)."}</p>
+              </div>
+              <span class="pill ${m.electronics_required ? "accent" : "violet"}">${m.electronics_required ? `${Math.round(pw.psu_rated_w || 0)} W PSU` : "0 W PASSIVE"}</span>
+            </div>
+            ${m.electronics_required ? `
+              <div class="bar-list">
+                ${powerItems.map((it) => `
+                  <div class="bar-row">
+                    <div class="bar-meta"><span>${esc(it.label)}</span><span class="mono">${fmtNum(it.val, 1)} W (${Math.round((it.val / psuScale) * 100)}%)</span></div>
+                    <div class="bar-track"><div class="bar-fill ${it.cls}" style="inline-size:${Math.min(100, (it.val / psuScale) * 100).toFixed(1)}%;"></div></div>
+                  </div>
+                `).join("")}
+              </div>
+            ` : `
+              <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">No mains supply, no microcontroller, no motorized belt or fan. Walking speed is governed passively by a vented copper eddy-current brake; potty capture uses a spring-loaded foot-pedal rotary trapdoor mechanically locked whenever >= 5 kg rests on the deck.</p>
+            `}
+            <div style="margin-block-start:12px;">
+              <div class="mono" style="font-size:11px;color:var(--muted);font-weight:700;margin-block-end:6px;">KEY SAFETY FEATURES</div>
+              <div class="tag-list">${m.safety_features.map((sf) => `<span class="pill">${esc(humanizeKey(sf))}</span>`).join("")}</div>
+            </div>
+          </article>
+        </div>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Reconciled Subassembly Sub-BOM &amp; Hardware-STO Traceability (${esc(m.code)})</h3>
+              <p class="card-sub">${partKeys.length} CAD subassembly groups · Reconciled CAD mass ${fmtNum(totalGroupMass, 2)} kg (profile target ${fmtNum(m.estimated_mass_kg, 2)} kg) · <code>hardware_status: unmeasured</code>.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <select id="bom-sub-select" class="search-input" style="inline-size:auto;min-inline-size:170px;" aria-label="Filter sub-BOM by subassembly">
+                <option value="all" ${state.bomSubFilter === "all" ? "selected" : ""}>All Subassemblies (${partKeys.length})</option>
+                ${partKeys.map((k) => `<option value="${esc(k)}" ${state.bomSubFilter === k ? "selected" : ""}>${esc(partsMap[k].display_name)} (${fmtNum(partsMap[k].sub_bom_mass_kg, 1)} kg)</option>`).join("")}
+              </select>
+              <input id="bom-search-input" class="search-input" style="inline-size:175px;" type="search" value="${esc(state.bomSearch)}" placeholder="Filter parts or material…" aria-label="Filter sub-BOM parts">
+            </div>
+          </div>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Subassembly Bill of Materials">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Subassembly</th>
+                  <th>Part Name</th>
+                  <th>Material</th>
+                  <th class="num">Qty</th>
+                  <th class="num">Est. Mass (kg)</th>
+                  <th>Safety Domain &amp; STO Note</th>
+                  <th>CTP Refs</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filteredParts.map((r) => `
+                  <tr>
+                    <td><strong>${esc(r.groupName)}</strong></td>
+                    <td class="mono">${esc(r.name)}${r.moving ? ` <span class="pill warn" style="font-size:10px;padding:1px 5px;">moving</span>` : ""}</td>
+                    <td>${esc(humanizeKey(r.material))}</td>
+                    <td class="num">${r.qty}</td>
+                    <td class="num">${fmtNum(r.est_mass_kg, 2)}</td>
+                    <td style="font-size:12px;"><span class="mono" style="color:var(--accent);">${esc(r.safetyDomain)}</span><br><span style="color:var(--muted);">${esc(r.stoNote)}</span></td>
+                    <td>${r.ctpProtocols.map((c) => `<span class="pill">${esc(c)}</span>`).join(" ")}</td>
+                  </tr>
+                `).join("") || `<tr><td colspan="7" style="color:var(--muted);">No parts match the current filter.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </article>
+      `;
+
+      bodyEl.querySelectorAll(".dog-size-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.dogSize = btn.dataset.dog;
+          renderCadTab();
+        });
+      });
+      bodyEl.querySelectorAll("[data-jump-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => activateTab(btn.dataset.jumpTab, false));
+      });
+      const subSel = bodyEl.querySelector("#bom-sub-select");
+      if (subSel) {
+        subSel.addEventListener("change", (e) => {
+          state.bomSubFilter = e.target.value;
+          renderCadTab();
+        });
+      }
+      const bomInput = bodyEl.querySelector("#bom-search-input");
+      if (bomInput) {
+        bomInput.addEventListener("input", (e) => {
+          state.bomSearch = e.target.value;
+          renderCadTab();
+          const refreshed = bodyEl.querySelector("#bom-search-input");
+          if (refreshed) {
+            refreshed.focus();
+            refreshed.setSelectionRange(refreshed.value.length, refreshed.value.length);
+          }
+        });
+      }
+    }
+
+    // --- TAB 2: BENCH PACK & BUILD GUIDE ---
+    function renderPackTab() {
+      const box = document.getElementById("pack-content");
+      const m = getMachine(state.lastMachineId);
+      const bp = m.bench_pack;
+      const bg = m.build_guide;
+
+      const machinePicker = `
+        <div class="card">
+          <div class="card-head" style="margin-block-end:8px;">
+            <div>
+              <h3 class="card-title">Residential Bench-Prototype Packages (${state.manifest.bench_pack_machine_ids.map((x) => x.toUpperCase()).join(", ")})</h3>
+              <p class="card-sub">Closed-form Rev C tolerance stack-ups, fastener torque schedules, CNC stock nesting, and progressive step-by-step build guides.</p>
+            </div>
+            <div class="filter-chips" role="group" aria-label="Select machine bench pack">
+              ${state.manifest.machines.map((x) => `<button type="button" class="chip pack-machine-btn" data-mid="${esc(x.machine_id)}" aria-pressed="${m.machine_id === x.machine_id ? "true" : "false"}">${esc(x.code)} ${x.bench_pack ? "Rev C" : "(No Pack)"}</button>`).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (!bp || !bg) {
+        box.innerHTML = machinePicker + `
+          <div class="card">
+            <h3 class="card-title">${esc(m.display_name)} — Commercial Benchmark (No Residential Bench Pack)</h3>
+            <p style="color:var(--muted);margin-block-start:6px;">${esc(m.code)} is classified <strong>${esc(m.home_fit_tier)}</strong> (doorway width ${Math.round(m.doorway_min_mm)} mm exceeds the 760 mm residential doorway gate) and serves strictly as a commercial multi-dog benchmark. Select <strong>D01, D02, D03, D04, or D05</strong> above to inspect full Rev C Bench Packs, DXF cut sheets, CNC nesting, and Build Guides.</p>
+          </div>
+        `;
+        bindPackEvents(box);
+        return;
+      }
+
+      const stages = bg.stages || [];
+      if (state.buildStageIdx >= stages.length) state.buildStageIdx = 0;
+      const stg = stages[state.buildStageIdx];
+      const sn = bp.sheet_nesting;
+
+      const vectorCards = [
+        bp.dxf_svg ? { path: bp.dxf_svg, title: `${m.code} 2D CNC / Laser DXF Cut Sheet`, cap: "Closed-loop parametric plates exported from OpenSCAD DXF sources." } : null,
+        bp.nesting_svg ? { path: bp.nesting_svg, title: `${m.code} CNC Stock Sheet Nesting (${sn ? `${sn.total_sheet_count} sheets, ${sn.total_part_instances} parts` : ""})`, cap: sn ? `Overall bounding-box utilization ${fmtNum(sn.overall_bbox_utilization_pct, 1)}% with explicit kerf and edge margins.` : "" } : null,
+        bp.harness_svg ? { path: bp.harness_svg, title: m.machine_id === "d05" ? "D05 0 W Mechanical Linkage & Stop-Collar Map" : `${m.code} Point-to-Point Harness & Terminal Map`, cap: m.machine_id === "d05" ? `${bg.mechanical_linkage_count} mechanical linkages · 0 electrical wires.` : `${bg.electrical_wire_count} point-to-point wires across DIN terminal strips TB1–TB4.` } : null,
+      ].filter(Boolean);
+
+      box.innerHTML = machinePicker + `
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">${esc(m.code)} Progressive Build Guide — Stage ${stg.stage_num} of ${stages.length}: ${esc(stg.title)}</h3>
+              <p class="card-sub">${esc(bg.power_architecture)} · ${bg.electrical_wire_count} wires · ${bg.mechanical_linkage_count} mechanical linkages · <code>${esc(bg.cad_revision)}</code></p>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn" id="btn-prev-stage" ${state.buildStageIdx === 0 ? "disabled" : ""}>← Prev Stage</button>
+              <button type="button" class="btn primary" id="btn-next-stage" ${state.buildStageIdx >= stages.length - 1 ? "disabled" : ""}>Next Stage →</button>
+            </div>
+          </div>
+
+          <div class="stage-pills" role="group" aria-label="Build guide stages">
+            ${stages.map((s, i) => `<button type="button" class="chip stage-jump-btn" data-idx="${i}" aria-pressed="${i === state.buildStageIdx ? "true" : "false"}">${s.stage_num}. ${esc(s.stage_id)}</button>`).join("")}
+          </div>
+
+          <div class="two-col">
+            <div>
+              <div class="mono" style="font-size:11px;color:var(--muted);font-weight:700;margin-block-end:6px;">ACTIVE SUBASSEMBLIES &amp; SHOP INSTRUCTIONS</div>
+              <div class="tag-list" style="margin-block-end:8px;">
+                ${(stg.active_parts || []).map((p) => `<span class="pill accent">Active: ${esc(p)}</span>`).join("")}
+                ${(stg.dxf_plates || []).map((p) => `<span class="pill">DXF: ${esc(p)}</span>`).join("")}
+                ${(stg.printable_parts || []).map((p) => `<span class="pill violet">FDM: ${esc(p)}</span>`).join("")}
+              </div>
+              <ol class="step-list">
+                ${(stg.instructions || []).map((line) => `<li>${esc(line)}</li>`).join("")}
+              </ol>
+            </div>
+            <div>
+              <div class="mono" style="font-size:11px;color:var(--muted);font-weight:700;margin-block-end:6px;">STAGE TORQUE &amp; TOLERANCE CALLOUTS</div>
+              ${(stg.fastener_joints || []).length ? `
+                <div class="spec-grid" style="margin-block-end:10px;">
+                  ${stg.fastener_joints.map((fj) => `<div class="spec-item"><dt>${esc(fj.joint_id)} (${fj.qty}×)</dt><dd>${fmtNum(fj.recommended_torque_nm, 1)} N·m</dd><div style="font-size:11px;color:var(--muted);margin-block-start:2px;">${esc(fj.fastener_callout)}</div></div>`).join("")}
+                </div>
+              ` : `<p style="font-size:12px;color:var(--muted);margin:0 0 10px;">No torque joints assigned to this stage.</p>`}
+              ${(stg.tolerance_checks || []).length ? `
+                <div class="spec-grid">
+                  ${stg.tolerance_checks.map((tc) => `<div class="spec-item"><dt>${esc(tc.stack_id)} · ${esc(tc.title)}</dt><dd>Nom ${fmtNum(tc.nominal_mm, 2)} mm (WC ${tc.wc_range_mm.map((n) => fmtNum(n, 2)).join("..")} mm)</dd></div>`).join("")}
+                </div>
+              ` : ""}
+              ${(bg.pre_power_safety_gates || []).length ? `
+                <div style="margin-block-start:12px;padding:10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);">
+                  <div class="mono" style="font-size:11px;color:var(--warn);font-weight:700;margin-block-end:5px;">PRE-POWER SAFETY GATES (${bg.pre_power_safety_gates.length})</div>
+                  <ul style="margin:0;padding-inline-start:18px;font-size:12px;display:flex;flex-direction:column;gap:4px;">
+                    ${bg.pre_power_safety_gates.map((g) => `<li><strong>${esc(g.gate_id || "")}</strong> ${esc(typeof g === "string" ? g : (g.check || g.title || g.criteria || JSON.stringify(g)))}</li>`).join("")}
+                  </ul>
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Vector Manufacturing &amp; Wiring Sheets (${esc(m.code)})</h3>
+              <p class="card-sub">Click any diagram to inspect at full vector resolution in the lightbox.</p>
+            </div>
+          </div>
+          <div class="views-grid">
+            ${vectorCards.map((vc) => `
+              <button type="button" class="view-card" data-lightbox="${esc(vc.path)}" data-lightbox-title="${esc(vc.title)}">
+                <div class="view-img-box"><img src="${esc(safeRel(vc.path))}" alt="${esc(vc.title)}" loading="lazy"></div>
+                <div class="view-cap"><strong>${esc(vc.title)}</strong><span>${esc(vc.cap)}</span></div>
+              </button>
+            `).join("")}
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">1D Tolerance Stack-Ups (${bp.tolerance_stackups.length})</h3>
+                <p class="card-sub">Worst-Case (WC) &amp; 3-sigma RSS analytical bounds (<code>hardware_status: unmeasured</code>).</p>
+              </div>
+            </div>
+            <div class="table-wrapper" tabindex="0" role="region" aria-label="Tolerance stack-ups">
+              <table class="data-table">
+                <thead><tr><th>ID</th><th>Stack-Up</th><th class="num">Nom (mm)</th><th class="num">WC Range</th><th class="num">3σ RSS</th><th>Status</th></tr></thead>
+                <tbody>
+                  ${bp.tolerance_stackups.map((ts) => `
+                    <tr>
+                      <td class="mono">${esc(ts.stack_id)}</td>
+                      <td><strong>${esc(ts.title)}</strong><div style="font-size:11.5px;color:var(--muted);">${esc(ts.mitigation || "")}</div></td>
+                      <td class="num">${fmtNum(ts.nominal_mm, 2)}</td>
+                      <td class="num">${ts.wc_range_mm.map((x) => fmtNum(x, 2)).join(" – ")}</td>
+                      <td class="num">${ts.rss_range_mm.map((x) => fmtNum(x, 2)).join(" – ")}</td>
+                      <td><span class="pill ${ts.status === "pass" ? "ok" : "warn"}">${esc(String(ts.status).toUpperCase())}</span></td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Fastener Joint Schedule (${bp.fastener_joints.length})</h3>
+                <p class="card-sub">Analytical proof safety factors &amp; shop torque values.</p>
+              </div>
+            </div>
+            <div class="table-wrapper" tabindex="0" role="region" aria-label="Fastener joint torque schedule">
+              <table class="data-table">
+                <thead><tr><th>ID</th><th>Location &amp; Callout</th><th class="num">Qty</th><th class="num">Torque (N·m)</th><th class="num">Proof SF</th></tr></thead>
+                <tbody>
+                  ${bp.fastener_joints.map((fj) => `
+                    <tr>
+                      <td class="mono">${esc(fj.joint_id)}</td>
+                      <td><strong>${esc(fj.location)}</strong><div style="font-size:11.5px;color:var(--muted);">${esc(fj.fastener_callout)}</div></td>
+                      <td class="num">${fj.qty}</td>
+                      <td class="num">${fmtNum(fj.recommended_torque_nm, 1)}</td>
+                      <td class="num">${fmtNum(fj.analytical_proof_sf, 1)}×</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </article>
+      `;
+
+      bindPackEvents(box);
+    }
+
+    function bindPackEvents(box) {
+      box.querySelectorAll(".pack-machine-btn").forEach((btn) => {
+        btn.addEventListener("click", () => selectItem(btn.dataset.mid));
+      });
+      box.querySelectorAll(".stage-jump-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.buildStageIdx = Number(btn.dataset.idx);
+          renderPackTab();
+        });
+      });
+      const prev = box.querySelector("#btn-prev-stage");
+      const next = box.querySelector("#btn-next-stage");
+      if (prev) prev.addEventListener("click", () => { state.buildStageIdx = Math.max(0, state.buildStageIdx - 1); renderPackTab(); });
+      if (next) next.addEventListener("click", () => { state.buildStageIdx += 1; renderPackTab(); });
+      box.querySelectorAll("[data-lightbox]").forEach((btn) => {
+        btn.addEventListener("click", () => openLightbox(btn.dataset.lightbox, btn.dataset.lightboxTitle));
+      });
+    }
+
+    // --- TAB 3: SAFETY, FMEA & 1 ms HIL CONSOLE ---
+    function renderHilSvg(sc, sampleIdx) {
+      const W = 760;
+      const H = 250;
+      const padL = 56;
+      const padR = 54;
+      const padT = 22;
+      const padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const samples = sc.trace_samples || [];
+      const xKey = sc.trace_x_key || "t_ms";
+      const xVals = samples.map((s) => Number(s[xKey] ?? 0));
+      const xMin = xVals.length ? Math.min(...xVals) : 0;
+      const xMax = xVals.length ? Math.max(...xVals) : 1;
+      const xSpan = Math.max(xMax - xMin, 1e-6);
+
+      const xPx = (v) => padL + ((v - xMin) / xSpan) * plotW;
+
+      const gridLines = [];
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH * i) / 4;
+        gridLines.push(`<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#243247" stroke-width="1"/>`);
+      }
+      for (let i = 0; i <= 5; i++) {
+        const xv = xMin + (xSpan * i) / 5;
+        const x = xPx(xv);
+        gridLines.push(`<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${H - padB}" stroke="#1c2738" stroke-width="1"/>`);
+        gridLines.push(`<text x="${x.toFixed(1)}" y="${H - 12}" fill="#94a3b8" font-size="11" font-family="monospace" text-anchor="middle">${xv.toFixed(xv < 10 ? 2 : 0)} ${esc(sc.trace_x_unit || "")}</text>`);
+      }
+
+      const onsetX = xPx(Number(sc.fault_onset_x ?? xMin));
+      const onsetLine = `
+        <line x1="${onsetX.toFixed(1)}" y1="${padT}" x2="${onsetX.toFixed(1)}" y2="${H - padB}" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <rect x="${Math.min(onsetX + 4, W - padR - 86).toFixed(1)}" y="${padT + 2}" width="84" height="17" rx="3" fill="#7f1d1d"/>
+        <text x="${Math.min(onsetX + 46, W - padR - 44).toFixed(1)}" y="${padT + 14}" fill="#fecaca" font-size="10" font-family="monospace" text-anchor="middle">Fault Onset</text>
+      `;
+
+      const channelSvgs = [];
+      (sc.trace_channels || []).forEach((ch, idx) => {
+        const cMin = Number(ch.min_val ?? 0);
+        const cMax = Number(ch.max_val ?? 1);
+        const cSpan = Math.max(cMax - cMin, 1e-6);
+        const yPx = (val) => padT + plotH - ((val - cMin) / cSpan) * plotH;
+
+        const pts = samples
+          .map((s) => `${xPx(Number(s[xKey] ?? 0)).toFixed(1)},${yPx(Number(s[ch.key] ?? cMin)).toFixed(1)}`)
+          .join(" ");
+
+        channelSvgs.push(`<polyline fill="none" stroke="${esc(ch.color_hex || "#38bdf8")}" stroke-width="2.3" stroke-linejoin="round" points="${pts}"/>`);
+
+        // Axis ticks on left for ch 0, right for ch 1
+        const axX = idx === 0 ? padL - 6 : W - padR + 6;
+        const anchor = idx === 0 ? "end" : "start";
+        channelSvgs.push(`<text x="${axX}" y="${padT + 9}" fill="${esc(ch.color_hex)}" font-size="10.5" font-family="monospace" text-anchor="${anchor}">${cMax}${esc(ch.unit)}</text>`);
+        channelSvgs.push(`<text x="${axX}" y="${H - padB}" fill="${esc(ch.color_hex)}" font-size="10.5" font-family="monospace" text-anchor="${anchor}">${cMin}${esc(ch.unit)}</text>`);
+
+        if (ch.limit_label) {
+          const ly = yPx(Number(ch.limit_val ?? cMin));
+          channelSvgs.push(`<line x1="${padL}" y1="${ly.toFixed(1)}" x2="${W - padR}" y2="${ly.toFixed(1)}" stroke="${esc(ch.color_hex)}" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.8"/>`);
+          const lx = W - padR - 4;
+          const labelY = Math.max(padT + 14, Math.min(H - padB - 4, ly - 4));
+          channelSvgs.push(`<text x="${lx}" y="${labelY.toFixed(1)}" fill="${esc(ch.color_hex)}" font-size="10.5" font-family="monospace" text-anchor="end">${esc(ch.limit_label)}</text>`);
+        }
+      });
+
+      // Cursor vertical marker
+      const clampedIdx = Math.max(0, Math.min(sampleIdx, Math.max(0, samples.length - 1)));
+      let cursorSvg = "";
+      if (samples.length) {
+        const s = samples[clampedIdx];
+        const cx = xPx(Number(s[xKey] ?? xMin));
+        cursorSvg += `<line x1="${cx.toFixed(1)}" y1="${padT}" x2="${cx.toFixed(1)}" y2="${H - padB}" stroke="#f8fafc" stroke-width="1.25" opacity="0.85"/>`;
+        (sc.trace_channels || []).forEach((ch) => {
+          const cMin = Number(ch.min_val ?? 0);
+          const cMax = Number(ch.max_val ?? 1);
+          const cSpan = Math.max(cMax - cMin, 1e-6);
+          const cy = padT + plotH - ((Number(s[ch.key] ?? cMin) - cMin) / cSpan) * plotH;
+          cursorSvg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.2" fill="${esc(ch.color_hex)}" stroke="#0f172a" stroke-width="1.5"/>`;
+        });
+      }
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="1 ms Safety HIL oscilloscope plot for ${esc(sc.scenario_id)}">
+          ${gridLines.join("")}
+          ${onsetLine}
+          ${channelSvgs.join("")}
+          ${cursorSvg}
+        </svg>
+      `;
+    }
+
+    function renderSafetyTab() {
+      const box = document.getElementById("safety-content");
+      const m = getMachine(state.lastMachineId);
+      const sw = m.safety;
+      const hilAll = state.manifest.safety_hil.scenarios || [];
+      const hilVisible = state.hilScopeMode === "machine"
+        ? hilAll.filter((s) => s.machine_id === m.machine_id)
+        : hilAll;
+      const effectiveList = hilVisible.length ? hilVisible : hilAll;
+      let sc = effectiveList.find((s) => s.scenario_id === state.selectedHilId) || effectiveList[0];
+      state.selectedHilId = sc.scenario_id;
+      const samples = sc.trace_samples || [];
+      if (state.hilSampleIdx >= samples.length) state.hilSampleIdx = 0;
+      const curSample = samples[state.hilSampleIdx] || {};
+
+      const rig = state.manifest.ctp_test_rig;
+
+      box.innerHTML = `
+        <div class="two-col">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">${esc(m.code)} Zero-Software Hardware Safety Schematic</h3>
+                <p class="card-sub">Architecture: <code>${esc(sw.architecture_class)}</code> · Click diagram to zoom.</p>
+              </div>
+              <span class="pill warn">HARDWARE STATUS: ${esc(sw.hardware_status.toUpperCase())}</span>
+            </div>
+            <button type="button" class="view-card" style="inline-size:100%;" data-lightbox="${esc(sw.schematic_svg)}" data-lightbox-title="${esc(m.code)} Zero-Software Hardware Safety Schematic">
+              <div class="view-img-box" style="aspect-ratio:16/9;">
+                <img src="${esc(safeRel(sw.schematic_svg))}" alt="${esc(m.code)} hardware safety schematic SVG">
+              </div>
+              <div class="view-cap">
+                <strong>Open Full-Resolution Vector Schematic (${esc(m.code)})</strong>
+                <span>${sw.power_domains.length} power domains · ${sw.components.length} safety-tracked components</span>
+              </div>
+            </button>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">${esc(m.code)} Isolated Power &amp; Safety Domains (${sw.power_domains.length})</h3>
+                <p class="card-sub">Hardware-enforced domain isolation; non-safety <code>MCU1</code> has zero override path into <code>KSAFE1</code> or thermal cutoffs.</p>
+              </div>
+            </div>
+            <div class="tag-list" style="margin-block-end:12px;">
+              ${sw.power_domains.map((d) => `<span class="pill ${d.safety_isolated ? "ok" : ""}">${esc(d.domain_id)}: ${esc(d.nominal_rating)}</span>`).join("")}
+            </div>
+            <dl class="spec-grid">
+              ${sw.power_domains.map((d) => `<div class="spec-item"><dt>${esc(d.domain_id)} · ${d.safety_isolated ? "Safety-Isolated" : "Standard"}</dt><dd style="font-family:var(--font-sans);font-size:12px;font-weight:600;">${esc(d.name)}</dd></div>`).join("")}
+            </dl>
+          </article>
+        </div>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">${esc(m.code)} Single-Fault FMEA (${sw.single_fault_fmea.length} Fault Modes)</h3>
+              <p class="card-sub">All single-fault mitigations rely on hardware cutoffs / mechanical locks (<code>hardware_status: unmeasured</code>).</p>
+            </div>
+          </div>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Single-fault FMEA table">
+            <table class="data-table">
+              <thead><tr><th>Fault ID</th><th>Scenario</th><th>Hardware Mitigation</th><th>Residual Risk</th></tr></thead>
+              <tbody>
+                ${sw.single_fault_fmea.map((f) => `
+                  <tr>
+                    <td class="mono">${esc(f.fault_id)}</td>
+                    <td>${esc(f.scenario)}</td>
+                    <td>${esc(f.hardware_mitigation)}</td>
+                    <td style="font-size:12px;color:var(--muted);">${esc(f.residual_risk)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Interactive 1 ms Safety HIL Fault-Injection Console (${state.manifest.safety_hil.passed_count}/${state.manifest.safety_hil.scenario_count} Simulated PASS)</h3>
+              <p class="card-sub">Deterministic <code>${state.manifest.safety_hil.tick_resolution_ms} ms</code> simulation traces from <code>godot/data/catalog.json</code> (<code>simulation_only: true</code>, <code>hardware_status: unmeasured</code>).</p>
+            </div>
+            <div class="filter-chips" role="group" aria-label="Filter HIL scenarios">
+              <button type="button" class="chip hil-mode-btn" data-mode="machine" aria-pressed="${state.hilScopeMode === "machine" ? "true" : "false"}">${esc(m.code)} Only (${hilAll.filter((s) => s.machine_id === m.machine_id).length})</button>
+              <button type="button" class="chip hil-mode-btn" data-mode="all" aria-pressed="${state.hilScopeMode === "all" ? "true" : "false"}">All 17 Scenarios</button>
+            </div>
+          </div>
+
+          <div class="filter-chips" style="margin-block-end:12px;" role="group" aria-label="Select HIL scenario">
+            ${effectiveList.map((s) => `<button type="button" class="chip hil-pick-btn" data-hid="${esc(s.scenario_id)}" aria-pressed="${s.scenario_id === sc.scenario_id ? "true" : "false"}">${esc(s.scenario_id)} (${esc(s.machine_id.toUpperCase())})</button>`).join("")}
+          </div>
+
+          <div class="two-col" style="margin-block-end:12px;">
+            <div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-block-end:6px;">
+                <span class="pill ok">${esc(sc.scenario_id)} · SIM PASS</span>
+                <span class="pill accent">${esc(sc.machine_id.toUpperCase())}</span>
+                <span class="pill">${esc(sc.fmea_ref)}</span>
+                <span class="pill">${esc(sc.ctp_ref)}</span>
+              </div>
+              <h4 style="margin:4px 0;font-size:14px;">${esc(sc.title)}</h4>
+              <p style="margin:4px 0;font-size:12.5px;color:var(--muted);"><strong>Fault Injected:</strong> ${esc(sc.fault_injected)}</p>
+              <p style="margin:4px 0;font-size:12.5px;color:var(--muted);"><strong>Expected Safe Behavior:</strong> ${esc(sc.expected_safe_behavior)}</p>
+            </div>
+            <div>
+              <div class="mono" style="font-size:11px;color:var(--muted);font-weight:700;margin-block-end:6px;">MEASURED SIMULATION METRICS (UNMEASURED ON HARDWARE)</div>
+              <dl class="spec-grid">
+                ${Object.entries(sc.measured_sim_metrics || {}).map(([k, v]) => `<div class="spec-item"><dt>${esc(humanizeKey(k))}</dt><dd>${typeof v === "number" ? fmtNum(v, 3) : esc(v)}</dd></div>`).join("")}
+              </dl>
+            </div>
+          </div>
+
+          <div class="scope-wrap">
+            <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-block-end:6px;font-family:var(--font-mono);font-size:11.5px;">
+              <div>
+                ${(sc.trace_channels || []).map((ch) => `<span style="margin-inline-end:12px;color:${esc(ch.color_hex)};">● ${esc(ch.label)}: <strong>${fmtNum(curSample[ch.key], 2)} ${esc(ch.unit)}</strong></span>`).join("")}
+              </div>
+              <span style="color:#94a3b8;">Cursor: ${fmtNum(curSample[sc.trace_x_key], 2)} ${esc(sc.trace_x_unit)} (sample ${state.hilSampleIdx + 1}/${samples.length})</span>
+            </div>
+            ${renderHilSvg(sc, state.hilSampleIdx)}
+            <div class="scope-controls">
+              <label for="hil-scrub" class="mono" style="font-size:11px;color:#94a3b8;">SCRUB TRACE</label>
+              <input id="hil-scrub" class="scope-slider" type="range" min="0" max="${Math.max(0, samples.length - 1)}" value="${state.hilSampleIdx}">
+              ${m.assets.hil_svg ? `<button type="button" class="btn" data-lightbox="${esc(m.assets.hil_svg)}" data-lightbox-title="${esc(m.code)} Full 1 ms HIL Timing Diagram">Open Full ${esc(m.code)} HIL SVG</button>` : ""}
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Zero-Live-Dog CTP-01..06 Bench Qualification Matrix</h3>
+              <p class="card-sub">All six protocols remain <code>hardware_status: unmeasured</code> with <code>bench_measurements: []</code> until physical bench testing.</p>
+            </div>
+            <button type="button" class="btn primary" id="btn-load-rig-3d">Inspect CTP Test Rig in 3D</button>
+          </div>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="CTP qualification protocol matrix">
+            <table class="data-table">
+              <thead><tr><th>Protocol</th><th>Fixtures Used</th><th>D02 Automated Criteria</th><th>D05 0 W Passive Criteria</th><th>Status</th></tr></thead>
+              <tbody>
+                ${rig.ctp_protocol_matrix.map((row) => `
+                  <tr>
+                    <td class="mono"><strong>${esc(row.test_id)}</strong></td>
+                    <td class="mono" style="font-size:11.5px;">${row.fixtures.map((f) => esc(f)).join("<br>")}</td>
+                    <td>${esc(row.d02_criteria)}</td>
+                    <td>${esc(row.d05_criteria)}</td>
+                    <td><span class="pill warn">${esc(row.hardware_status.toUpperCase())}</span></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </article>
+      `;
+
+      box.querySelectorAll(".hil-mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.hilScopeMode = btn.dataset.mode;
+          state.hilSampleIdx = 0;
+          renderSafetyTab();
+        });
+      });
+      box.querySelectorAll(".hil-pick-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedHilId = btn.dataset.hid;
+          state.hilSampleIdx = 0;
+          renderSafetyTab();
+        });
+      });
+      const scrub = box.querySelector("#hil-scrub");
+      if (scrub) {
+        scrub.addEventListener("input", (e) => {
+          state.hilSampleIdx = Number(e.target.value);
+          renderSafetyTab();
+          const refreshed = box.querySelector("#hil-scrub");
+          if (refreshed) refreshed.focus();
+        });
+      }
+      const rigBtn = box.querySelector("#btn-load-rig-3d");
+      if (rigBtn) {
+        rigBtn.addEventListener("click", () => {
+          selectItem("ctp_test_rig");
+          activateTab("tab-cad", false);
+        });
+      }
+      box.querySelectorAll("[data-lightbox]").forEach((btn) => {
+        btn.addEventListener("click", () => openLightbox(btn.dataset.lightbox, btn.dataset.lightboxTitle));
+      });
+    }
+
+    // --- TAB 4: COMPARE ALL 6, FDM PRINT KIT & 22-RENDER GALLERY ---
+    function renderGalleryTab() {
+      const box = document.getElementById("gallery-content");
+      const kit = state.manifest.printable_kit;
+      const renders = state.manifest.renders || [];
+      const filteredRenders = renders.filter((r) => state.galleryCategory === "all" || r.category === state.galleryCategory);
+      const filteredParts = kit.parts.filter((p) => state.printMachineFilter === "all" || p.machine_id === state.printMachineFilter);
+
+      const catChips = [
+        { id: "all", label: `All (${renders.length})` },
+        { id: "cad", label: `OpenSCAD CAD (${renders.filter((r) => r.category === "cad").length})` },
+        { id: "godot_sim", label: `Godot Showroom & Sim (${renders.filter((r) => r.category === "godot_sim").length})` },
+        { id: "build_guide", label: `Build Guides (${renders.filter((r) => r.category === "build_guide").length})` },
+        { id: "rig_hil", label: `Test Rig & HIL (${renders.filter((r) => r.category === "rig_hil").length})` },
+      ];
+
+      box.innerHTML = `
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Side-by-Side Comparison Matrix (D01–D06)</h3>
+              <p class="card-sub">Click any row to load that machine's 3D CAD assembly and specifications.</p>
+            </div>
+          </div>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Six machine comparison table">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Machine</th>
+                  <th>Tier</th>
+                  <th class="num">Doorway (mm)</th>
+                  <th class="num">Area (m²)</th>
+                  <th class="num">Mass (kg)</th>
+                  <th class="num">Overhead (kg)</th>
+                  <th class="num">Noise (dBA)</th>
+                  <th class="num">Odor Fan</th>
+                  <th>Power</th>
+                  <th>Dog Sizes</th>
+                  <th>Bench Pack</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.manifest.machines.map((m) => `
+                  <tr class="clickable ${state.selectedId === m.machine_id ? "selected" : ""}" data-jump-machine="${esc(m.machine_id)}">
+                    <td><strong>${esc(m.code)}</strong> · ${esc(m.short_name)}</td>
+                    <td><span class="pill ${tierPillClass(m.home_fit_tier)}">${esc(m.home_fit_tier)}</span></td>
+                    <td class="num"><span class="pill ${m.doorway_pass ? "ok" : "bad"}">${Math.round(m.doorway_min_mm)}</span></td>
+                    <td class="num">${fmtNum(m.deployed_area_m2, 2)}</td>
+                    <td class="num">${fmtNum(m.estimated_mass_kg, 1)}</td>
+                    <td class="num">${fmtNum(m.overhead_moving_mass_kg, 2)}</td>
+                    <td class="num">${Math.round(m.estimated_noise_dba)}</td>
+                    <td class="num">${Math.round(m.negative_pressure_fan_cfm)} CFM</td>
+                    <td>${m.electronics_required ? esc(humanizeKey(m.power_class)) : `<span class="pill violet">0 W Passive</span>`}</td>
+                    <td>${esc(m.supported_dog_sizes.join(", "))}</td>
+                    <td>${m.bench_pack ? `<span class="pill ok">${esc(m.bench_pack.cad_revision.toUpperCase())}</span>` : "—"}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Engineering &amp; Godot 4.7.2 Render Gallery (${filteredRenders.length}/${renders.length})</h3>
+              <p class="card-sub">All ${renders.length} tracked repository renders. Click any thumbnail for full-resolution lightbox inspection.</p>
+            </div>
+            <div class="filter-chips" role="group" aria-label="Filter render gallery">
+              ${catChips.map((c) => `<button type="button" class="chip gal-cat-btn" data-cat="${esc(c.id)}" aria-pressed="${state.galleryCategory === c.id ? "true" : "false"}">${esc(c.label)}</button>`).join("")}
+            </div>
+          </div>
+          <div class="views-grid">
+            ${filteredRenders.map((r) => `
+              <button type="button" class="view-card" data-lightbox="${esc(r.path)}" data-lightbox-title="${esc(r.title)}">
+                <div class="view-img-box ${r.filename.startsWith("godot_") ? "dark-frame" : ""}">
+                  <img src="${esc(safeRel(r.path))}" alt="${esc(r.title)}" loading="lazy">
+                </div>
+                <div class="view-cap">
+                  <strong>${esc(r.title)}</strong>
+                  <span>${esc(r.caption)}</span>
+                </div>
+              </button>
+            `).join("")}
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">20-Part Desktop-FDM Printable STL Kit (D01–D05)</h3>
+              <p class="card-sub">${kit.total_triangles.toLocaleString()} triangles · 0 degenerate triangles · Max build envelope ${kit.fdm_build_volume_mm.join(" × ")} mm.</p>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <div class="filter-chips" role="group" aria-label="Filter FDM parts by machine">
+                ${["all", "d01", "d02", "d03", "d04", "d05"].map((id) => `<button type="button" class="chip print-m-btn" data-pm="${esc(id)}" aria-pressed="${state.printMachineFilter === id ? "true" : "false"}">${id === "all" ? "All 20" : id.toUpperCase()}</button>`).join("")}
+              </div>
+              <button type="button" class="btn primary" id="btn-load-kit-3d">Inspect 3D Platter</button>
+            </div>
+          </div>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="20-part desktop FDM printable kit">
+            <table class="data-table">
+              <thead><tr><th>Machine</th><th>Part</th><th>Material</th><th class="num">Size (mm)</th><th class="num">Qty</th><th class="num">Triangles</th><th>Profile</th></tr></thead>
+              <tbody>
+                ${filteredParts.map((p) => `
+                  <tr>
+                    <td><span class="pill accent">${esc(p.machine_id.toUpperCase())}</span></td>
+                    <td><strong>${esc(p.title)}</strong><div style="font-size:11.5px;color:var(--muted);">${esc(p.purpose)}</div></td>
+                    <td class="mono">${esc(p.material)}</td>
+                    <td class="num">${Math.round(p.bounds_mm.size_x)}×${Math.round(p.bounds_mm.size_y)}×${Math.round(p.bounds_mm.size_z)}</td>
+                    <td class="num">${p.qty_per_unit}</td>
+                    <td class="num">${p.triangle_count.toLocaleString()}</td>
+                    <td class="mono" style="font-size:11.5px;">${p.print_profile.layer_height_mm} mm · ${p.print_profile.infill_pct}% · ${p.print_profile.supports_required ? "supports" : "support-free"}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </article>
+      `;
+
+      box.querySelectorAll("[data-jump-machine]").forEach((row) => {
+        row.addEventListener("click", () => {
+          selectItem(row.dataset.jumpMachine);
+          activateTab("tab-cad", false);
+        });
+      });
+      box.querySelectorAll(".gal-cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.galleryCategory = btn.dataset.cat;
+          renderGalleryTab();
+        });
+      });
+      box.querySelectorAll(".print-m-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.printMachineFilter = btn.dataset.pm;
+          renderGalleryTab();
+        });
+      });
+      const kitBtn = box.querySelector("#btn-load-kit-3d");
+      if (kitBtn) {
+        kitBtn.addEventListener("click", () => {
+          selectItem("printable_kit");
+          activateTab("tab-cad", false);
+        });
+      }
+      box.querySelectorAll("[data-lightbox]").forEach((btn) => {
+        btn.addEventListener("click", () => openLightbox(btn.dataset.lightbox, btn.dataset.lightboxTitle));
+      });
+    }
+
+    // --- Boot ---
+    async function boot() {
+      try {
+        const resp = await fetch("explorer-manifest.json", { cache: "no-cache" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status} loading explorer-manifest.json`);
+        state.manifest = await resp.json();
+
+        document.getElementById("hdr-pack-pill").textContent = `${state.manifest.bench_pack_machine_ids.length} REV C BENCH PACKS`;
+        document.getElementById("hdr-hil-pill").textContent = `${state.manifest.safety_hil.passed_count}/${state.manifest.safety_hil.scenario_count} SIMULATED HIL`;
+        document.getElementById("tab-hil-badge").textContent = `${state.manifest.safety_hil.scenario_count} HIL`;
+        document.getElementById("tab-gallery-badge").textContent = `${state.manifest.render_count} PNGs`;
+
+        renderFilterChips();
+        renderSidebarList();
+        renderHero();
+        syncViewerStage();
+        renderActiveTab();
+      } catch (err) {
+        document.getElementById("hero-title").textContent = "Failed to load explorer-manifest.json";
+        document.getElementById("hero-tagline").textContent = String(err);
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>
