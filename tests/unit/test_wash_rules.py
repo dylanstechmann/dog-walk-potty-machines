@@ -248,6 +248,10 @@ class TestWashRules(unittest.TestCase):
         # One valid tick decays bad_ms by 1 (not instant reset), keeping owed intact.
         st, out = step(rules, st, Seen(True, True, kest1_nc=False, ksafe1_nc=False))
         self.assertEqual((st.bad_ms, st.wire_fault, st.owed), (SKEW_MS - 2, False, True))
+        # Zero or negative bad_ms always clamps at 0 on a valid tick (never decrements negative).
+        for bad_in in (0, -1):
+            clamped, _ = step(rules, State(armed=True, bad_ms=bad_in), Seen(True, True, kest1_nc=False, ksafe1_nc=False))
+            self.assertEqual(clamped.bad_ms, 0)
         # Chattering fault (2 more bad ticks after 1 good tick) hits SKEW_MS and latches wire_fault, wiping owed.
         st, out = step(rules, st, Seen(True, True, kest1_nc=False, ksafe1_nc=True))
         self.assertEqual((st.bad_ms, st.wire_fault, out), (SKEW_MS - 1, False, NOTHING))

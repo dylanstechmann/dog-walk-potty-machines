@@ -392,9 +392,9 @@ def _mcu_gate(gate_id: str, wires: list[dict[str, Any]]) -> dict[str, Any]:
         "title": "MCU1 Can Read the Relays but Not Switch Them",
         "instrument": "Multimeter continuity at TB2, TB3 and the relay terminals",
         "check_procedure": (
-            f"With F4 removed (so the 24 V logic supply cannot bridge closed NC status contacts back to KEST1:13 through PSU1), "
+            "With F4 removed (so the 24 V logic supply cannot bridge closed NC status contacts back to KEST1:13 through PSU1), "
             f"read each MCU1 signal terminal ({on}) against all of TB3, then against the safety contacts of {names}. "
-            f"Leave out {supplies}, which belong to the 24 V supply."
+            f"Leave out {supplies}, which belong to the 24 V supply. Re-seat F4 afterward."
         ),
         "pass_criterion": f"No direct connection (> 1 kOhm) anywhere. The Y32 and NC aux status outputs reach MCU1 at {outputs} and go nowhere else.",
     }
@@ -435,7 +435,7 @@ def _relay_gate(code: str, wires: list[dict[str, Any]]) -> dict[str, Any]:
         aux_specs.append(("KWALK1", "41", "42"))
     aux_pairs = ", ".join(f"{p} ({_pair_text(wires, p, e, l)})" for p, e, l in aux_specs)
     checks.append(
-        f"With F4 temporarily removed (so PSU1:+24V and F5 cannot bridge the NC auxiliary supply terminals to the relay rails driving TB3), "
+        "With F4 temporarily removed (so PSU1:+24V and F5 cannot bridge the NC auxiliary supply terminals to the relay rails driving TB3), "
         f"read the complementary NC auxiliary contacts of {aux_pairs} unpowered and against TB3, then re-seat F4."
     )
     passes.append(
@@ -506,12 +506,18 @@ PRESS_CORNERS = (
 def _occupancy_check(machine_id: str, then: str, *, no_pair: str = "") -> str:
     pieces = " and the ".join(piece.name for piece in deck_switches.PIECES[machine_id])
     if machine_id == "d03":
-        closed = f"Confirm < 1.0 Ohm at each NC pair and > 1 MOhm (open) at STOW1:AUX_NO ({no_pair}) with the deck empty and floor-latched."
+        closed = (
+            "With F4 temporarily removed for the TB2 STOW1 auxiliary checks, confirm < 1.0 Ohm at each NC pair and open at "
+            f"STOW1:AUX_NO ({no_pair}: > 1 kOhm landed at TB2, where optocouplers and the buck input return to 0 V; "
+            "> 1 MOhm with its TB2 wires lifted) with the deck empty and floor-latched."
+        )
+        end = ", one at a time, then re-seat F4."
     else:
         closed = "Confirm < 1.0 Ohm at each pair with the deck empty."
+        end = ", one at a time."
     return (
         f"{closed} Then press each "
-        f"corner of the {pieces} down on its own (OCC1, {deck_switches.switch_count(machine_id)} corners){then}, one at a time."
+        f"corner of the {pieces} down on its own (OCC1, {deck_switches.switch_count(machine_id)} corners){then}{end}"
     )
 
 
@@ -1875,7 +1881,11 @@ def _build_d03_manual(ctx: dict[str, Any]) -> dict[str, Any]:
                 ", trigger the apron and the E-stop (PAW1), and lift the deck 10 mm (STOW1)",
                 no_pair=_pair_text(wiring_harness, "STOW1", "AUX_NO_IN", "AUX_NO_OUT"),
             ),
-            "pass_criterion": "Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm). Lifting the deck 10 mm opens STOW1:AUX_NC (> 1 MOhm) and closes STOW1:AUX_NO (< 1.0 Ohm), telling MCU1 the deck state as a complementary pair.",
+            "pass_criterion": (
+                "Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm). "
+                "Lifting the deck 10 mm opens STOW1:AUX_NC (> 1 kOhm landed at TB2; > 1 MOhm with its TB2 wires lifted) "
+                "and closes STOW1:AUX_NO (< 1.0 Ohm), telling MCU1 the deck state as a complementary pair."
+            ),
         },
         {
             "gate_id": "PPG-D03-04",

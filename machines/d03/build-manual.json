@@ -1506,8 +1506,8 @@
       "gate_id": "PPG-D03-03",
       "title": "Dual-Channel OCC1, PAW1 and STOW1 Open-on-Trip Check",
       "instrument": "Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, for PAW1 at TB3:10-11 and TB3:12-13, and for STOW1 at TB3:16 to 3, TB3:17 to 6, TB2:17 to 30 and TB2:18 to 31",
-      "check_procedure": "Confirm < 1.0 Ohm at each NC pair and > 1 MOhm (open) at STOW1:AUX_NO (TB2:18 to 31) with the deck empty and floor-latched. Then press each corner of the potty dock and the belt down on its own (OCC1, 8 corners), trigger the apron and the E-stop (PAW1), and lift the deck 10 mm (STOW1), one at a time.",
-      "pass_criterion": "Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm). Lifting the deck 10 mm opens STOW1:AUX_NC (> 1 MOhm) and closes STOW1:AUX_NO (< 1.0 Ohm), telling MCU1 the deck state as a complementary pair."
+      "check_procedure": "With F4 temporarily removed for the TB2 STOW1 auxiliary checks, confirm < 1.0 Ohm at each NC pair and open at STOW1:AUX_NO (TB2:18 to 31: > 1 kOhm landed at TB2, where optocouplers and the buck input return to 0 V; > 1 MOhm with its TB2 wires lifted) with the deck empty and floor-latched. Then press each corner of the potty dock and the belt down on its own (OCC1, 8 corners), trigger the apron and the E-stop (PAW1), and lift the deck 10 mm (STOW1), one at a time, then re-seat F4.",
+      "pass_criterion": "Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm). Lifting the deck 10 mm opens STOW1:AUX_NC (> 1 kOhm landed at TB2; > 1 MOhm with its TB2 wires lifted) and closes STOW1:AUX_NO (< 1.0 Ohm), telling MCU1 the deck state as a complementary pair."
     },
     {
       "gate_id": "PPG-D03-04",
@@ -1534,7 +1534,7 @@
       "gate_id": "PPG-D03-07",
       "title": "MCU1 Can Read the Relays but Not Switch Them",
       "instrument": "Multimeter continuity at TB2, TB3 and the relay terminals",
-      "check_procedure": "With F4 removed (so the 24 V logic supply cannot bridge closed NC status contacts back to KEST1:13 through PSU1), read each MCU1 signal terminal (TB2:9-13, 21-31) against all of TB3, then against the safety contacts of KEST1 and KSAFE1. Leave out TB2:7-8, 32, which belong to the 24 V supply.",
+      "check_procedure": "With F4 removed (so the 24 V logic supply cannot bridge closed NC status contacts back to KEST1:13 through PSU1), read each MCU1 signal terminal (TB2:9-13, 21-31) against all of TB3, then against the safety contacts of KEST1 and KSAFE1. Leave out TB2:7-8, 32, which belong to the 24 V supply. Re-seat F4 afterward.",
       "pass_criterion": "No direct connection (> 1 kOhm) anywhere. The Y32 and NC aux status outputs reach MCU1 at TB2:26-29 and go nowhere else."
     }
   ],

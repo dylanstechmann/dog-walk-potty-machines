@@ -60,7 +60,7 @@ STATUS_PARTS: dict[str, tuple[str, str]] = {
     "TEMP1": ("Heater Thermistor", "Tells MCU1 how hot the rinse heater is, so it can switch the heater off at 36 C. TFUSE1 works without it"),
     "DP1": ("Filter Pressure Switch", "Tells MCU1 when the carbon filter is clogged. Its trip pressure has to be set on the bench"),
     "DIAL1": ("Walk Speed Dial", "Sets the walking speed. MCU1 starts the belt only after the dial has been at zero with the walk key in"),
-    "LED1": ("Fault Light", "MCU1 lights it on a status-wire fault (and on D01 a stopped blower; on D02 a stopped blower or clogged filter)"),
+    "LED1": ("Fault Light", "MCU1 lights it on a status-wire fault"),
 }
 # The net each one uses. A blower with a speed output reports too, and so do the relays and D03's fold switch.
 STATUS_NETS: dict[str, tuple[str, str]] = {
@@ -218,8 +218,22 @@ def _powered_blueprint(
         components.append(
             {"id": aid, "label": alabel, "domain": "DOM-ACT", "safety_role": "actuator", "spec": aspec, "hardware_status": "unmeasured"}
         )
+    led_spec = (
+        "MCU1 lights it on a stopped blower, clogged filter or status-wire fault"
+        if {"FAN1", "DP1"} <= set(reports)
+        else "MCU1 lights it on a stopped blower or status-wire fault"
+        if "FAN1" in reports
+        else STATUS_PARTS["LED1"][1]
+    )
     status_parts = [
-        {"id": pid, "label": label, "domain": "DOM-LOGIC", "safety_role": "logic_non_safety", "spec": spec, "hardware_status": "unmeasured"}
+        {
+            "id": pid,
+            "label": label,
+            "domain": "DOM-LOGIC",
+            "safety_role": "logic_non_safety",
+            "spec": led_spec if pid == "LED1" else spec,
+            "hardware_status": "unmeasured",
+        }
         for pid, (label, spec) in STATUS_PARTS.items() if pid in reports
     ]
     components.extend(

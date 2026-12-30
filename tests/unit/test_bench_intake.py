@@ -337,6 +337,7 @@ class TestBenchIntake(unittest.TestCase):
         import json
         import tempfile
         from contextlib import redirect_stdout
+
         from dog_machines.bench_intake import main as intake_main
 
         with tempfile.TemporaryDirectory() as tmp:

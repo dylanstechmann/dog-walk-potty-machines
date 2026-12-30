@@ -159,6 +159,14 @@ class TestSafetyWiring(unittest.TestCase):
                 self.assertNotIn("open_design_gap", {row["residual_risk"] for row in nl["single_fault_fmea"]})
                 self.assertEqual(components["KCMD1"]["safety_role"], "logic_non_safety")
                 self.assertEqual(components["KCMD2"]["safety_role"], "logic_non_safety")
+                if "LED1" in components:
+                    expected_led_spec = {
+                        "d01": "MCU1 lights it on a stopped blower or status-wire fault",
+                        "d02": "MCU1 lights it on a stopped blower, clogged filter or status-wire fault",
+                        "d03": "MCU1 lights it on a status-wire fault",
+                        "d04": "MCU1 lights it on a status-wire fault",
+                    }[mid]
+                    self.assertEqual(components["LED1"]["spec"], expected_led_spec)
 
     def test_sensors_and_brake_are_wired_where_the_fault_table_needs_them(self) -> None:
         netlists = validate_all_safety_wiring(REPO_ROOT)

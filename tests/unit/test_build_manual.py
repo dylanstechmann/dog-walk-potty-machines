@@ -608,12 +608,17 @@ class TestBuildManual(unittest.TestCase):
                     at[kind].add(int(number))
             with self.subTest(machine=machine_id):
                 self.assertIn("With F4 removed", gate["check_procedure"])
+                self.assertIn("Re-seat F4 afterward.", gate["check_procedure"])
                 self.assertEqual((listed(read), listed(left_out), listed(status)), (at["signal"] | at["status"], at["supply"], at["status"]))
                 self.assertEqual(set(re.findall(r"\w+1\b", relays)), {"KEST1", "KSAFE1"} | ({"KWALK1"} if machine_id == "d02" else set()))
-        # D03 PPG-D03-03 must require STOW1:AUX_NO to read open (> 1 MOhm) while floor-latched, not < 1.0 Ohm.
+        # D03 PPG-D03-03 must remove/re-seat F4 for TB2 STOW1 aux checks and distinguish landed (>1 kOhm) vs lifted (>1 MOhm).
         d03_manual = build_machine_manual("d03", REPO_ROOT, ctx=self.ctx)
         [ppg03] = [g for g in d03_manual["pre_power_safety_gates"] if g["gate_id"] == "PPG-D03-03"]
-        self.assertIn("> 1 MOhm (open) at STOW1:AUX_NO (TB2:18 to 31)", ppg03["check_procedure"])
+        self.assertIn("With F4 temporarily removed for the TB2 STOW1 auxiliary checks", ppg03["check_procedure"])
+        self.assertIn("STOW1:AUX_NO (TB2:18 to 31: > 1 kOhm landed at TB2", ppg03["check_procedure"])
+        self.assertIn("> 1 MOhm with its TB2 wires lifted", ppg03["check_procedure"])
+        self.assertIn("re-seat F4", ppg03["check_procedure"])
+        self.assertIn("opens STOW1:AUX_NC (> 1 kOhm landed at TB2; > 1 MOhm with its TB2 wires lifted)", ppg03["pass_criterion"])
         self.assertIn("closes STOW1:AUX_NO (< 1.0 Ohm)", ppg03["pass_criterion"])
 
     def test_relay_gate_removes_f4_and_d03_stow_linkage_matches_harness(self) -> None:

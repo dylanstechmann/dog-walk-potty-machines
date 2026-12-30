@@ -100,7 +100,7 @@ def step(rules: Rules, was: State, seen: Seen) -> tuple[State, frozenset[str]]:
             return State(was.armed, 0, 0, False, 0, False, bad_ms, False), NOTHING
         return State(was.armed, was.open_ms, was.clear_ms, was.owed, was.run_ms, False, bad_ms, False), NOTHING
 
-    bad_ms = was.bad_ms - 1 if was.bad_ms else 0
+    bad_ms = was.bad_ms - 1 if was.bad_ms > 0 else 0
     if not seen.kest1:  # It feeds the other relays, so they must read open too
         return State(not (seen.ksafe1 or seen.kwalk1), 0, 0, False, 0, False, bad_ms, False), NOTHING
     if not (was.armed and seen.deck_down):

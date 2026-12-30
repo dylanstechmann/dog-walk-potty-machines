@@ -1344,7 +1344,7 @@
       "gate_id": "PPG-D04-02",
       "title": "MCU1 Can Read the Relays but Not Switch Them",
       "instrument": "Multimeter continuity at TB2, TB3 and the relay terminals",
-      "check_procedure": "With F4 removed (so the 24 V logic supply cannot bridge closed NC status contacts back to KEST1:13 through PSU1), read each MCU1 signal terminal (TB2:9-13, 19-27) against all of TB3, then against the safety contacts of KEST1 and KSAFE1. Leave out TB2:7-8, 28, which belong to the 24 V supply.",
+      "check_procedure": "With F4 removed (so the 24 V logic supply cannot bridge closed NC status contacts back to KEST1:13 through PSU1), read each MCU1 signal terminal (TB2:9-13, 19-27) against all of TB3, then against the safety contacts of KEST1 and KSAFE1. Leave out TB2:7-8, 28, which belong to the 24 V supply. Re-seat F4 afterward.",
       "pass_criterion": "No direct connection (> 1 kOhm) anywhere. The Y32 and NC aux status outputs reach MCU1 at TB2:24-27 and go nowhere else."
     },
     {
