@@ -112,6 +112,8 @@ var _bg_next_btn: Button
 var _bg_machine_buttons: Dictionary = {}
 var _live_controls: VBoxContainer
 var _hil_machine_buttons: Dictionary = {}
+var _hil_cases_hdr: Label
+var _hil_cases_scroll: ScrollContainer
 var _hil_case_buttons: Array[Button] = []
 var _hil_machine_ids: Array[String] = []
 var _hil_events: Array[VBoxContainer] = []
@@ -249,12 +251,18 @@ func build_ui(machines: Array, hil_scenarios: Array, rig_data: Dictionary) -> vo
 
 	var left_scroll := ScrollContainer.new()
 	left_scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
+	left_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	left_panel.add_child(left_scroll)
+
+	var left_pad := MarginContainer.new()
+	left_pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left_pad.add_theme_constant_override("margin_right", 8)
+	left_scroll.add_child(left_pad)
 
 	var left_v := VBoxContainer.new()
 	left_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left_v.add_theme_constant_override("separation", 2)
-	left_scroll.add_child(left_v)
+	left_pad.add_child(left_v)
 
 	_build_rig_picker(left_v, rig_data)
 
@@ -326,12 +334,15 @@ func build_ui(machines: Array, hil_scenarios: Array, rig_data: Dictionary) -> vo
 	bg_m_row.add_theme_constant_override("h_separation", 4)
 	bg_m_row.add_theme_constant_override("v_separation", 3)
 	_build_guide_box.add_child(bg_m_row)
-	for bpair in [["d01", "D01 (7)"], ["d02", "D02 (8)"], ["d03", "D03 (7)"], ["d04", "D04 (7)"], ["d05", "D05 (7)"], ["d06", "D06 (6)"]]:
-		var bmid: String = bpair[0]
-		var bmbtn := Button.new()
-		bmbtn.text = bpair[1]
+	for m in machines:
+		var bmid: String = str(m["machine_id"])
+		var bg_m: Dictionary = m.get("build_guide", {})
+		var scnt: int = int(bg_m.get("stage_count", 0))
+		if scnt <= 0:
+			continue
+		var bmbtn := _picker_button("%s (%d)" % [str(m["code"]), scnt])
+		bmbtn.tooltip_text = str(m["display_name"])
 		bmbtn.add_theme_font_size_override("font_size", 11)
-		bmbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		bmbtn.pressed.connect(func(): build_guide_machine_selected.emit(bmid))
 		bg_m_row.add_child(bmbtn)
 		_bg_machine_buttons[bmid] = bmbtn
@@ -900,13 +911,27 @@ func _build_hil_picker(machines: Array, scenarios: Array) -> void:
 				_hil_machine_buttons[mid] = btn
 				break
 
-	_hil_controls_box.add_child(_section_hdr("Fault scenarios"))
+	_hil_cases_hdr = _section_hdr("Fault scenarios")
+	_hil_controls_box.add_child(_hil_cases_hdr)
+	_hil_cases_scroll = ScrollContainer.new()
+	_hil_cases_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_hil_cases_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_hil_cases_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hil_controls_box.add_child(_hil_cases_scroll)
+	var hil_cases_pad := MarginContainer.new()
+	hil_cases_pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hil_cases_pad.add_theme_constant_override("margin_right", 6)
+	_hil_cases_scroll.add_child(hil_cases_pad)
+	var hil_cases_box := VBoxContainer.new()
+	hil_cases_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hil_cases_box.add_theme_constant_override("separation", 3)
+	hil_cases_pad.add_child(hil_cases_box)
 	for i in range(scenarios.size()):
 		var sc: Dictionary = scenarios[i]
 		var btn := _picker_button("%s   ·   %s" % [sc["scenario_id"], sc["short_title"]])
 		btn.tooltip_text = sc["title"]
 		btn.pressed.connect(func(): hil_scenario_selected.emit(i))
-		_hil_controls_box.add_child(btn)
+		hil_cases_box.add_child(btn)
 		_hil_case_buttons.append(btn)
 		_hil_machine_ids.append(sc["machine_id"])
 
@@ -924,17 +949,21 @@ func _build_hil_picker(machines: Array, scenarios: Array) -> void:
 		var start := float(samples[0][axis])
 		var end := float(samples[-1][axis])
 		var onset := float(sc["fault_onset_x"])
-		var markers := {"Start": start}
+		var onset_lbl: String = str(sc.get("fault_onset_label", "Fault injected")).strip_edges()
+		if onset_lbl.is_empty():
+			onset_lbl = "Fault injected"
+		var markers: Dictionary = {"Start": start}
 		if onset > start:
-			markers["Fault injected"] = onset
+			markers[onset_lbl] = onset
 		var extra: Dictionary = sc.get("events", {})
 		for label in extra:
-			markers[label] = extra[label]
+			markers[str(label)] = float(extra[label])
 		markers["End"] = end
 		for label in markers:
-			var stamp: float = markers[label]
+			var stamp: float = float(markers[label])
 			var progress := (stamp - start) / maxf(end - start, 1e-9)
 			var btn := _picker_button("%s    ·    %s %s" % [label, stamp, sc["trace_x_unit"]])
+			btn.tooltip_text = btn.text
 			btn.pressed.connect(func():
 				hil_play_toggled.emit(false)
 				hil_progress_changed.emit(progress)
@@ -953,6 +982,7 @@ func _picker_button(label: String) -> Button:
 	var btn := Button.new()
 	btn.text = label
 	btn.clip_text = true
+	btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	btn.custom_minimum_size = Vector2(0, 25)
 	btn.add_theme_color_override("font_disabled_color", Color(0.42, 0.88, 1.0))
 	var active := StyleBoxFlat.new()
@@ -970,10 +1000,21 @@ func _sync_hil_picker(idx: int, mid: String) -> void:
 	_hil_visible_index = idx
 	for key in _hil_machine_buttons:
 		_hil_machine_buttons[key].disabled = key == mid
+	var visible_cases := 0
 	for i in range(_hil_case_buttons.size()):
-		_hil_case_buttons[i].visible = _hil_machine_ids[i] == mid
+		var show_case := _hil_machine_ids[i] == mid
+		_hil_case_buttons[i].visible = show_case
 		_hil_case_buttons[i].disabled = i == idx
 		_hil_events[i].visible = i == idx
+		if show_case:
+			visible_cases += 1
+	if _hil_cases_hdr != null:
+		_hil_cases_hdr.text = "Fault scenarios (%d)" % visible_cases
+	if _hil_cases_scroll != null:
+		# Cap Fault scenarios at 5 rows (140 px) so 7-event cases + Exit console stay above the fold at 1280x720.
+		_hil_cases_scroll.custom_minimum_size = Vector2(0, mini(visible_cases * 28, 140))
+		if idx >= 0 and idx < _hil_case_buttons.size():
+			_hil_cases_scroll.call_deferred("ensure_control_visible", _hil_case_buttons[idx])
 
 
 func _make_panel(bg: Color) -> PanelContainer:
@@ -1401,24 +1442,31 @@ func update_inspector_build_guide(stage_info: Dictionary, bg_meta: Dictionary, m
 	_inspector_clear_btn.visible = false
 	if stage_info.is_empty():
 		_inspector_title.text = "Interactive Build Guide (%s)" % machine_code
-		_inspector_body.text = "No build manual for %s. Switch to D01 (7), D02 (8), D03 (7), D04 (7), or D05 (7)." % machine_code
+		_inspector_body.text = "No build manual for %s. Select a machine (D01–D06) from the Build Guide stepper." % machine_code
 		return
 
 	var snum: int = int(stage_info.get("stage_num", 1))
 	var scnt: int = int(bg_meta.get("stage_count", 1))
 	var sid: String = str(stage_info.get("stage_id", ""))
+	var has_dxf: bool = bool(bg_meta.get("has_dxf_pack", str(bg_meta.get("cad_revision", "")) != "concept_v1"))
+	var has_kit: bool = bool(bg_meta.get("has_printable_kit", str(bg_meta.get("cad_revision", "")) != "concept_v1"))
 	_inspector_title.text = "Stage %d/%d · %s (%s)" % [snum, scnt, sid, machine_code]
 
 	var lines: Array[String] = []
 	lines.append("[%s] %s" % [sid, str(stage_info.get("title", ""))])
+	var warn: String = str(bg_meta.get("mains_safety_warning", "")).strip_edges()
+	if not warn.is_empty():
+		lines.append("Safety Warning: " + warn)
 	var active: Array = stage_info.get("active_parts", [])
 	lines.append("Highlighted 3D Parts: %s" % ", ".join(active))
 
 	var dxfs: Array = stage_info.get("dxf_plates", [])
-	lines.append("DXF Plates: %s" % ("None (wiring / check stage)" if dxfs.is_empty() else ", ".join(dxfs)))
+	var empty_dxf: String = "None (wiring / check stage)" if has_dxf else "None (commercial concept; no residential DXF pack)"
+	lines.append("DXF Plates: %s" % (empty_dxf if dxfs.is_empty() else ", ".join(dxfs)))
 
 	var stls: Array = stage_info.get("printable_parts", [])
-	lines.append("Desktop-FDM STLs: %s" % ("None" if stls.is_empty() else ", ".join(stls)))
+	var empty_stl: String = "None" if has_kit else "None (commercial concept; no desktop-FDM kit)"
+	lines.append("Desktop-FDM STLs: %s" % (empty_stl if stls.is_empty() else ", ".join(stls)))
 
 	var joints: Array = stage_info.get("fastener_joints", [])
 	if not joints.is_empty():

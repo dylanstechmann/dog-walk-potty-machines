@@ -27,6 +27,7 @@ from typing import Any
 from dog_machines import belts, deck_switches, fold_deck, splash_wing
 from dog_machines.bench_intake import build_blank_intake_template, grade_bench_record
 from dog_machines.bench_pack import GRATES, validate_all_bench_packs
+from dog_machines.home_fit import MACHINE_POWER_PROFILES_W
 from dog_machines.ledger import (
     humanize_criteria_text,
     loads_strict_json,
@@ -36,6 +37,7 @@ from dog_machines.ledger import (
     write_json_clean,
 )
 from dog_machines.printable_stls import validate_tracked_printable_pack
+from dog_machines.safety_relay import RELAY_DROP_MS
 from dog_machines.safety_wiring import BRAKE_GRIP_MS, STATUS_PARTS
 from dog_machines.schemas import (
     BUILD_MANUAL_SCHEMA,
@@ -51,6 +53,36 @@ from dog_machines.wash_controller import DIAL_SOUND_V, DIAL_TURN_V, RULES, SKEW_
 
 RESIDENTIAL_MANUAL_MACHINES: tuple[str, ...] = ("d01", "d02", "d03", "d04", "d05")
 BUILD_MANUAL_MACHINES: tuple[str, ...] = ("d01", "d02", "d03", "d04", "d05", "d06")
+EXPECTED_SOURCE_ARTIFACT_KEYS: frozenset[str] = frozenset(
+    {
+        "sub_bom",
+        "safety_wiring",
+        "dxf_pack",
+        "bench_pack",
+        "printable_stl_pack",
+        "ctp_template",
+        "dxf_plate_ids",
+        "printable_part_names",
+        "cad_part_count",
+        "safety_net_count",
+    }
+)
+# Explicit D06 48 V DC conveyor rail endpoints (strictly isolated from 24 V DC / 5 V LPS / 240 V AC).
+D06_48V_ENDS: frozenset[str] = frozenset(
+    {
+        "PSU1:+48V",
+        "PSU1:0V_48V",
+        "CONV_M:+48V",
+        "CONV_M:0V_48V",
+        "TB4:0V_48V_RETURN",
+        "KEST1:13",
+        "KEST1:14",
+        "KSAFE1:13",
+        "KSAFE1:14",
+        "KWALK1:13",
+        "KWALK1:14",
+    }
+)
 
 # Conservative UL 1015 / UL 2464 enclosed chassis-wiring ampacity (A) at 40 C ambient
 AWG_AMPACITY_A: dict[int, float] = {
@@ -171,19 +203,24 @@ def _add_relay_wires(
     has_walk_key: bool = False,
     has_fold_switch: bool = False,
 ) -> None:
-    """Append the relay wires, a command wire for each load after the first, D02's brake wires, then what ``reports`` needs.
+    """Append the relay wires, extra load commands, walk-belt brake wires, status wires, and D06's isolated 48 V TB2 bank.
 
     Each new wire gets a new terminal unless it names one. Sizes, currents and fuses are copied from the wires that
     already feed KSAFE1, its loops and the first command.
     """
+    is_d06 = code == "D06"
     by_id = {w["wire_id"]: w for w in wiring_harness}
     feed, coil, coil_0v, loop = (by_id[f"W-{code}-{n}"] for n in ("03", "05", "06", "09"))
     logic = wiring_harness[-1]
+    f4_label = f"{logic['fuse_rating_a']:g} A"
     status, signal = ({**logic, "circuit_max_current_a": amps} for amps in (0.02, 0.01))
     plus, zero = coil["from_terminal"], coil_0v["to_terminal"]
     logic_plus = next(w["from_terminal"] for w in wiring_harness if w["to_terminal"] == "5V_BUCK_IN")
     logic_zero = next(w["to_terminal"] for w in wiring_harness if w["from_terminal"] == "5V_BUCK_0V")
-    commons = "13/23/33/43" if has_walk_key else "13/23"
+    belt_name = "CONV_M" if is_d06 else "BELT_M"
+    belt_plus = "+48V" if is_d06 else "+24V"
+    kest_24v_out = "44" if is_d06 else "14"
+    commons = "23/33/43" if is_d06 else ("13/23/33/43" if has_walk_key else "13/23")
     # net, from, terminal block, to, size and fuse, color, terminal label, routing note
     rows: list[tuple[str, str, str, str, dict[str, Any], str, str, str]] = [
         ("SENSE", "MCU1:CMD_ANY", "TB2", "KCMD1:A1", logic, "Slate/Yellow (Command Sense 1)",
@@ -200,8 +237,10 @@ def _add_relay_wires(
          "KSAFE1 Start Loop Mid-Series (KCMD1:12 -> KCMD2:11 NC)", "Series link from KCMD1 into KCMD2 so a single welded NC contact still blocks restart"),
         ("INH1B", "KCMD2:12", "TB3", "KSAFE1:Y2", loop, "Pink/Gray (KSAFE1 Start Loop Ret)",
          "KSAFE1 Start Loop Return (KCMD2:12 -> KSAFE1:Y2)", "KSAFE1 can close only while both KCMD1 and KCMD2 NC contacts are closed"),
-        ("EFEED1", "KEST1:14", "TB2", f"KSAFE1:{commons}", feed, "Amber/Black (+24 V After KEST1)",
-         "+24 V Main Feed After KEST1", "Feeds the KSAFE1 NO commons. Dead whenever KEST1 is open"),
+        ("EFEED1", f"KEST1:{kest_24v_out}", "TB2", f"KSAFE1:{commons}", feed,
+         "Amber/Black (+24 V Wash/Brake After KEST1)" if is_d06 else "Amber/Black (+24 V After KEST1)",
+         "+24 V Wash, Macerator & Brake Feed After KEST1 (via F2 15 A)" if is_d06 else "+24 V Main Feed After KEST1",
+         "Feeds KSAFE1 24 V NO commons (23/33/43). Dead whenever KEST1 is open" if is_d06 else "Feeds the KSAFE1 NO commons. Dead whenever KEST1 is open"),
         ("PWR", f"PSU1:{plus}", "TB2", "KEST1:A1", coil, "Amber/Red (KEST1 Supply)",
          "+24 V KEST1 Supply A1 (via F5 1 A DIN fuse)", "Shares F5 with the KSAFE1 coil"),
         ("PWR", "KEST1:A2", "TB2", f"PSU1:{zero}", coil_0v, "Blue/Black (KEST1 Supply 0 V)",
@@ -214,11 +253,25 @@ def _add_relay_wires(
          f"E-Stop Ch2 Out (KEST1:S21 -> {estop_id}:CH2_NC_IN)", f"E-stop Ch2 out to the second {estop_id} contact"),
         ("INT2", f"{estop_id}:CH2_NC_OUT", "TB3", "KEST1:S22", loop, "Yellow/Blue (E-Stop Ch2 Ret)",
          f"E-Stop Ch2 Return ({estop_id}:CH2_NC_OUT -> KEST1:S22)", "E-stop Ch2 return, cross-fault monitored"),
-        ("RST", "KEST1:S33", "TB3", "RST1:NO_IN", loop, "Pink/Black (Reset Loop)",
-         "Reset Loop Out (KEST1:S33 -> RST1:NO_IN)", "Monitored reset. KEST1 closes as RST1 is let go, not as it is pressed"),
-        ("RST", "RST1:NO_OUT", "TB3", "KEST1:S34", loop, "Pink/Blue (Reset Loop Ret)",
-         "Reset Loop Return (RST1:NO_OUT -> KEST1:S34)", "Mount RST1 where the whole deck is in view"),
     ]
+    if is_d06:
+        rows += [
+            ("RST", "KEST1:S33", "TB3", "RST1:CH1_NO_IN", loop, "Pink/Black (KEST1 Reset Loop)",
+             "KEST1 Reset Loop Out (KEST1:S33 -> RST1:CH1_NO_IN)", "Isolated RST1 Block 1; KEST1 closes on button release"),
+            ("RST", "RST1:CH1_NO_OUT", "TB3", "KEST1:S34", loop, "Pink/Blue (KEST1 Reset Loop Ret)",
+             "KEST1 Reset Loop Return (RST1:CH1_NO_OUT -> KEST1:S34)", "Mount RST1 where the full tunnel interior is in view"),
+            ("RST2", "KSAFE1:S33", "TB3", "RST1:CH2_NO_IN", loop, "Violet/Black (KSAFE1 Tunnel-Clear Reset)",
+             "KSAFE1 Reset Loop Out (KSAFE1:S33 -> RST1:CH2_NO_IN)", "Isolated RST1 Block 2; second press on clear tunnel closes KSAFE1"),
+            ("RST2", "RST1:CH2_NO_OUT", "TB3", "KSAFE1:S34", loop, "Violet/White (KSAFE1 Tunnel-Clear Ret)",
+             "KSAFE1 Reset Loop Return (RST1:CH2_NO_OUT -> KSAFE1:S34)", "Galvanically isolated from RST1 Block 1"),
+        ]
+    else:
+        rows += [
+            ("RST", "KEST1:S33", "TB3", "RST1:NO_IN", loop, "Pink/Black (Reset Loop)",
+             "Reset Loop Out (KEST1:S33 -> RST1:NO_IN)", "Monitored reset. KEST1 closes as RST1 is let go, not as it is pressed"),
+            ("RST", "RST1:NO_OUT", "TB3", "KEST1:S34", loop, "Pink/Blue (Reset Loop Ret)",
+             "Reset Loop Return (RST1:NO_OUT -> KEST1:S34)", "Mount RST1 where the whole deck is in view"),
+        ]
     if has_fold_switch:
         hinge = {**loop, "termination": "Bootlace ferrule + hinge flex loop"}
         rows += [
@@ -227,24 +280,35 @@ def _add_relay_wires(
             ("EFEED1", "KEST1:34", "TB3", "STOW1:CH2_NC_IN", hinge, "Red/Gray (Fold Switch Ch2)",
              "STO Ch2 Fold Switch Link (KEST1:34 -> STOW1:CH2_NC_IN)", "Second channel of the same fold interlock"),
             ("DECK", f"PSU1:{logic_plus}", "TB2", "STOW1:AUX_NC_IN", {**signal, "termination": hinge["termination"]}, "Gray/Red (Deck Signal +24 V)",
-             "+24 V for the Deck Signal (via F4 0.5 A)", "Feeds the third (NC) STOW1 contact alone"),
+             f"+24 V for the Deck Signal (via F4 {f4_label})", "Feeds the third (NC) STOW1 contact alone"),
             ("DECK", f"PSU1:{logic_plus}", "TB2", "STOW1:AUX_NO_IN", {**signal, "termination": hinge["termination"]}, "Gray/Brown (Deck Up Signal +24 V)",
-             "+24 V for the Deck-Up Signal (via F4 0.5 A)", "Feeds the fourth (NO) STOW1 contact alone"),
+             f"+24 V for the Deck-Up Signal (via F4 {f4_label})", "Feeds the fourth (NO) STOW1 contact alone"),
         ]
     if has_walk_key:
         belt = by_id[f"W-{code}-15"]
-        release = {**loop, "circuit_max_current_a": 1.25, "fuse_id": "F10", "fuse_rating_a": 2.0,
-                   "termination": "0.5 mm^2 insulated ferrule + IP67 2-pin"}
-        walk_feed = {**feed, "circuit_max_current_a": belt["circuit_max_current_a"] + release["circuit_max_current_a"]}
+        release = {
+            **loop,
+            "circuit_max_current_a": 1.5 if is_d06 else 1.25,
+            "fuse_id": "F10",
+            "fuse_rating_a": 3.0 if is_d06 else 2.0,
+            "termination": "0.5 mm^2 insulated ferrule + IP67 2-pin",
+        }
+        walk_feed = (
+            {**feed, "circuit_max_current_a": release["circuit_max_current_a"]}
+            if is_d06
+            else {**feed, "circuit_max_current_a": belt["circuit_max_current_a"] + release["circuit_max_current_a"]}
+        )
         walk_coil, walk_loop = {**coil, "fuse_id": "F9"}, {**loop, "fuse_id": "F9"}
         rows += [
             ("EFEED1", "KEST1:24", "TB3", "WKEY1:CH1_NC_IN", loop, "Red/Brown (Walk Key NC Ch1)",
              "STO Ch1 Walk Key Link (KEST1:24 -> WKEY1:CH1_NC_IN)", "WKEY1 opens this loop while the walk key is in, so KSAFE1 cannot run a wash"),
             ("EFEED1", "KEST1:34", "TB3", "WKEY1:CH2_NC_IN", loop, "Red/Gray (Walk Key NC Ch2)",
              "STO Ch2 Walk Key Link (KEST1:34 -> WKEY1:CH2_NC_IN)", "Second channel of the same walk key interlock"),
-            ("EFEED2", "KEST1:14", "TB2", "KWALK1:13/23", walk_feed, "Amber/Blue (+24 V Walk Feed)",
-             "+24 V KWALK1 Belt and Brake Feed After KEST1", "Belt and brake feed for walk mode. Dead whenever KEST1 is open"),
-            ("EFEED2", "KEST1:14", "TB2", "KWALK1:A1", walk_coil, "Amber/Yellow (KWALK1 Supply)",
+            ("EFEED2", f"KEST1:{kest_24v_out}", "TB2", "KWALK1:23" if is_d06 else "KWALK1:13/23", walk_feed,
+             "Amber/Blue (+24 V Walk Brake Feed)" if is_d06 else "Amber/Blue (+24 V Walk Feed)",
+             "+24 V KWALK1 Brake Feed After KEST1 (via F2 15 A)" if is_d06 else "+24 V KWALK1 Belt and Brake Feed After KEST1",
+             "24 V walk-mode feed to KWALK1:23 for SPR_BRK only; separate from 48 V" if is_d06 else "Belt and brake feed for walk mode. Dead whenever KEST1 is open"),
+            ("EFEED2", f"KEST1:{kest_24v_out}", "TB2", "KWALK1:A1", walk_coil, "Amber/Yellow (KWALK1 Supply)",
              "+24 V KWALK1 Supply A1 After KEST1 (via F9 1 A DIN fuse)", "KWALK1 loses its supply as KEST1 opens, so the E-stop also stops the belt in walk mode"),
             ("PWR", "KWALK1:A2", "TB2", f"PSU1:{zero}", walk_coil, "Blue/Yellow (KWALK1 Supply 0 V)",
              "0 V KWALK1 Supply Return A2", "KWALK1 supply return"),
@@ -256,8 +320,9 @@ def _add_relay_wires(
              "Walk Key Ch2 Out (KWALK1:S21 -> WKEY1:CH2_NO_IN)", "Second walk key channel"),
             ("WKEY2", "WKEY1:CH2_NO_OUT", "TB3", "KWALK1:S22", walk_loop, "Tan/Blue (Walk Key Ch2 Ret)",
              "Walk Key Ch2 Return (WKEY1:CH2_NO_OUT -> KWALK1:S22)", "Second walk key channel, cross-fault monitored"),
-            ("WALK", "KWALK1:14", "TB4:1", "BELT_M:+24V", belt, "Sky Blue/White (Walk-Mode Belt)",
-             "", "Joins the KSAFE1 belt feed at TB4:1, ahead of F6. Feeds no other actuator"),
+            ("WALK", "KWALK1:14", "TB4:1", f"{belt_name}:{belt_plus}", belt,
+             "Sky Blue/White (Walk-Mode 48 V Conveyor)" if is_d06 else "Sky Blue/White (Walk-Mode Belt)",
+             "", "Joins the KSAFE1 48 V conveyor feed at TB4:1, ahead of F6. Feeds no 24 V load" if is_d06 else "Joins the KSAFE1 belt feed at TB4:1, ahead of F6. Feeds no other actuator"),
             ("INH2", "KWALK1:Y1", "TB3", "KCMD1:21", walk_loop, "Pink/Red (KWALK1 Start Loop)",
              "KWALK1 Start Loop Out (KWALK1:Y1 -> KCMD1:21 NC)", "KCMD1 opens this start loop while any command is on"),
             ("INH2", "KCMD1:22", "TB3", "KCMD2:21", walk_loop, "Pink/Yellow (KWALK1 Start Loop Mid)",
@@ -272,16 +337,16 @@ def _add_relay_wires(
         signals.append(("KWALK1", {**relay_signal, "fuse_id": "F9"}, "Tan"))
     for relay, _like, color in signals:
         name = relay[:-1]
-        nc_in, nc_out = ("51", "52") if (relay == "KSAFE1" and has_walk_key) else ("41", "42")
+        nc_in, nc_out = ("51", "52") if ((relay == "KSAFE1" and has_walk_key) or (relay == "KEST1" and is_d06)) else ("41", "42")
         rows.append(
             (name, f"PSU1:{logic_plus}", "TB2", f"{relay}:{nc_in}", signal, f"Gray/{color}/Red ({relay} NC Aux +24 V)",
-             f"+24 V for {relay} NC Aux {nc_in} (via F4 0.5 A)",
+             f"+24 V for {relay} NC Aux {nc_in} (via F4 {f4_label})",
              f"Feeds the potential-free {relay}:{nc_in}-{nc_out} NC auxiliary contact alone (separate from safety contacts)")
         )
     for kcmd, net_edm, color in (("KCMD1", "EDM1", "Slate/Red"), ("KCMD2", "EDM2", "Slate/White")):
         rows.append(
             (net_edm, f"PSU1:{logic_plus}", "TB2", f"{kcmd}:33", signal, f"{color} ({kcmd} EDM NO +24 V)",
-             f"+24 V for {kcmd} Forcibly-Guided NO EDM 33 (via F4 0.5 A)",
+             f"+24 V for {kcmd} Forcibly-Guided NO EDM 33 (via F4 {f4_label})",
              f"Feeds the mechanically linked {kcmd}:33-34 NO EDM contact alone (separate from TB3 start-loop NC contacts)")
         )
     for idx, (load, color) in enumerate(zip(more_commands, ("Violet/Yellow", "Violet/Blue")), start=2):
@@ -291,15 +356,25 @@ def _add_relay_wires(
              f"Optocoupled non-safety enable to {load}. KCMD1 and KCMD2 sense this command too")
         )
     if has_walk_key:
+        f10_label = f"{release['fuse_rating_a']:g} A"
         rows += [
             ("BRAKE1", "KSAFE1:44", "TB4", "SPR_BRK:+24V", release, "Sky Blue/Red (Brake Release)",
-             "Switched Brake Release +24 V (via F10 2 A DIN fuse)",
-             "The brake has its own contact, so charge left in BELT_M cannot hold it open. Fit its varistor at the coil"),
+             f"Switched Brake Release +24 V (via F10 {f10_label} DIN fuse)",
+             f"The brake has its own contact, so charge left in {belt_name} cannot hold it open. Fit its varistor at the coil"),
             ("BRAKE2", "KWALK1:24", "TB4:8", "SPR_BRK:+24V", release, "Sky Blue/Yellow (Walk-Mode Brake Release)",
              "", "Joins the KSAFE1 brake feed at TB4:8, ahead of F10. Never bridge TB4:8 to TB4:1"),
-            ("BRAKE3", "SPR_BRK:0V", "TB4", "BELT_M:BRK_OUT", release, "Dark Blue/Red (Brake 0 V Side)",
-             "Brake 0 V Side, Switched by BELT_M", "BELT_M closes this only while it runs, so the brake also grips when the belt command goes off"),
+            ("BRAKE3", "SPR_BRK:0V", "TB4", f"{belt_name}:BRK_OUT", release, "Dark Blue/Red (Brake 0 V Side)",
+             f"Brake 0 V Side, Switched by {'Isolated CONV_M:BRK_OUT' if is_d06 else 'BELT_M'}",
+             "Isolated 24 V dry-contact output on CONV_M closes only while running (returns via TB4:10 to TB4 24 V 0 V bar)"
+             if is_d06
+             else "BELT_M closes this only while it runs, so the brake also grips when the belt command goes off"),
         ]
+        if is_d06:
+            rows.append(
+                ("BRAKE3", "CONV_M:BRK_OUT_0V", "TB4", "TB4:0V_24V_COMB_BAR", release, "Dark Blue/White (Brake 24 V 0 V Return)",
+                 "Brake 24 V 0 V Return (CONV_M:BRK_OUT_0V -> TB4 24 V 0 V Bar)",
+                 "Completes the isolated 24 V SPR_BRK return loop from CONV_M:BRK_OUT_0V back to TB4 24 V 0 V comb bar (never tie to 48 V 0 V)")
+            )
     status_rows = {
         "TEMP1": [
             ("TEMP", "TEMP1:SIG", "TB2", "MCU1:TEMP_IN", status, "White/Red (Heater Temperature)",
@@ -309,7 +384,7 @@ def _add_relay_wires(
         ],
         "FAN1": [
             ("TACH", f"PSU1:{logic_plus}", "TB2", "MCU1:TACH_24V", status, "White/Orange (Fan Speed +24 V)",
-             "+24 V for the Fan Speed Optocoupler (via F4 0.5 A)", "Powers only the optocoupler input, which keeps the MCU1 0 V apart from the fan's"),
+             f"+24 V for the Fan Speed Optocoupler (via F4 {f4_label})", "Powers only the optocoupler input, which keeps the MCU1 0 V apart from the fan's"),
             ("TACH", "FAN1:TACH", "TB2", "MCU1:TACH_IN", status, "White/Green (Fan Speed)",
              "Fan Speed Pulses", "Open-collector output. No pulses means the blower has stopped or this wire has come off"),
         ],
@@ -325,9 +400,9 @@ def _add_relay_wires(
             ("FAULT", "LED1:0V", "TB2", "MCU1:LED_0V", status, "White/Black (Fault Light 0 V)", "Fault Light 0 V", "Fault light return"),
         ],
         "DIAL1": [
-            ("CMD", "MCU1:SPEED_TX", "TB2", "BELT_M:SPEED_IN", logic, "Slate/White (Belt Speed)",
-             "Isolated Optocoupled MCU1 -> BELT_M Speed Signal Pair (non-safety)",
-             "A pulsed signal that sets the speed alone. BELT_M runs only while its steady EN command is on too"),
+            ("CMD", "MCU1:SPEED_TX", "TB2", f"{belt_name}:SPEED_IN", logic, "Slate/White (Belt Speed)",
+             f"Isolated Optocoupled MCU1 -> {belt_name} Speed Signal Pair (non-safety)",
+             f"A pulsed signal that sets the speed alone. {belt_name} runs only while its steady EN command is on too"),
             ("DIAL", "DIAL1:TOP", "TB2", "MCU1:DIAL_5V", signal, "Brown/Red (Dial 5 V)",
              "Walk Speed Dial 5 V", "Fit a 1.2 kOhm resistor in series at the dial"),
             ("DIAL", "DIAL1:WIPER", "TB2", "MCU1:DIAL_IN", signal, "Brown/White (Dial Wiper)",
@@ -347,7 +422,7 @@ def _add_relay_wires(
         )
     for relay, _like, color in signals:
         name = relay[:-1]
-        nc_out = "52" if (relay == "KSAFE1" and has_walk_key) else "42"
+        nc_out = "52" if ((relay == "KSAFE1" and has_walk_key) or (relay == "KEST1" and is_d06)) else "42"
         rows.append(
             (name, f"{relay}:{nc_out}", "TB2", f"MCU1:{name}_NC_IN", signal, f"Gray/{color}/Black ({relay} NC Aux)",
              f"{relay} Complementary NC Status",
@@ -370,8 +445,26 @@ def _add_relay_wires(
     returned = {**relay_signal, "circuit_max_current_a": 0.01 * (2 * len(signals) + 2 * has_fold_switch + 2)}
     rows.append(
         ("KEST", "MCU1:STAT_0V", "TB2", f"PSU1:{logic_zero}", returned, "Gray/Black (Status 0 V)",
-         "0 V Return of the Status Optocouplers", "Joins the 24 V side only. The MCU1 5 V side stays isolated from it")
+         "0 V Return of the Status Optocouplers",
+         "Joins the 24 V side only. Isolated from MCU1 5 V and 48 V conveyor return" if is_d06 else "Joins the 24 V side only. The MCU1 5 V side stays isolated from it")
     )
+    if is_d06:
+        # Keep all four D06 48 V DC conveyor terminals grouped contiguously behind a DIN partition plate at TB2:46-49.
+        feed48 = {**belt, "fuse_id": "F11", "fuse_rating_a": 10.0, "termination": "1.5 mm^2 insulated ferrule"}
+        rows += [
+            ("PWR", "PSU1:+48V", "TB2", "KEST1:13", feed48, "Amber/Orange (+48 V Conveyor Bus)",
+             "+48 V Main Conveyor Power Bus (via F11 10 A DIN fuse)",
+             "Dedicated 48 V DC conveyor feeder into KEST1:13 behind DIN partition plate (strictly isolated from 24 V TB2:1-45)"),
+            ("PWR", "TB4:0V_48V_RETURN", "TB2", "PSU1:0V_48V", feed48, "Blue/Orange (48 V 0 V Trunk)",
+             "0 V 48 V Conveyor Return Trunk (isolated from 24 V 0 V bar)",
+             "Dedicated 16 AWG 48 V return trunk from TB4:2 back to PSU1:0V_48V (never bridged to 24 V 0 V)"),
+            ("EFEED1", "KEST1:14", "TB2", "KSAFE1:13", feed48, "Amber/Orange (+48 V Conveyor After KEST1)",
+             "+48 V Conveyor Feed After KEST1 (via F11 10 A)",
+             "Feeds KSAFE1:13 (48 V wash-mode conveyor pole only). Separate from 24 V bus"),
+            ("EFEED2", "KEST1:14", "TB2", "KWALK1:13", feed48, "Amber/Sky (+48 V Walk Conveyor Feed)",
+             "+48 V KWALK1 Conveyor Feed After KEST1 (via F11 10 A)",
+             "48 V walk-mode feed to KWALK1:13 only; dead when KEST1 opens"),
+        ]
     terminals = {tb["block_id"]: tb["terminals"] for tb in terminal_blocks}
     for net, start, block, end, like, color, label, note in rows:
         wire_id = f"W-{code}-{len(wiring_harness) + 1:02d}"
@@ -405,6 +498,11 @@ def _mcu_gate(gate_id: str, wires: list[dict[str, Any]]) -> dict[str, Any]:
     shared = [w for w in wires if {w["from_component"], w["to_component"]} == {"MCU1", "PSU1"}]
     status = [w for w in wires if w["to_component"] == "MCU1" and w["from_terminal"] in ("Y32", "42", "52", "34")]
     signals = [w for w in wires if "MCU1" in (w["from_component"], w["to_component"]) and w not in shared]
+    kest_24v = next(
+        f"KEST1:{w['to_terminal']}"
+        for w in wires
+        if w["from_component"] == "PSU1" and w["from_terminal"] == "+24V" and w["to_component"] == "KEST1"
+    )
     on, supplies, outputs = (
         "TB2:" + _terminal_ranges({int(w["via_terminal_block"][4:]) for w in group}).replace(" ", ", ") for group in (signals, shared, status)
     )
@@ -414,7 +512,7 @@ def _mcu_gate(gate_id: str, wires: list[dict[str, Any]]) -> dict[str, Any]:
         "title": "MCU1 Can Read the Relays but Not Switch Them",
         "instrument": "Multimeter continuity at TB2, TB3 and the relay terminals",
         "check_procedure": (
-            "With F4 removed (so the 24 V logic supply cannot bridge closed NC status contacts back to KEST1:13 through PSU1), "
+            f"With F4 removed (so the 24 V logic supply cannot bridge closed NC status contacts back to {kest_24v} through PSU1), "
             f"read each MCU1 signal terminal ({on}) against all of TB3, then against the safety contacts of {names}. "
             f"Leave out {supplies}, which belong to the 24 V supply. Re-seat F4 afterward."
         ),
@@ -570,8 +668,8 @@ def _linkage(
     to_component: str,
     mechanism: str,
     preload_or_clearance: str,
-    tolerance_ref: str,
-    fastener_ref: str,
+    tolerance_ref: str | None,
+    fastener_ref: str | None,
     verification_note: str,
 ) -> dict[str, Any]:
     return {
@@ -655,6 +753,7 @@ def _load_shared_context(repo_root: Path) -> dict[str, Any]:
 
 def _build_d06_shop_checklist_data(safety: dict[str, Any]) -> list[dict[str, Any]]:
     """Commercial Tier C unmanned CTP-01..CTP-06 checklist derived from machines/d06/safety-wiring.json."""
+    walk_est_mm = belts.brake_stop_mm(belts.D06_WALK_MPS, belts.D06_BRAKE_MPS2, RELAY_DROP_MS + BRAKE_GRIP_MS)
     commercial_metrics: dict[str, list[dict[str, Any]]] = {
         "CTP-01": [
             {"metric_id": "sto_drop_time_ms", "label": "KSAFE1 drop time under 5.0 kg pad or light-curtain trip", "kind": "max", "unit": "ms", "limit": 25.0},
@@ -664,25 +763,31 @@ def _build_d06_shop_checklist_data(safety: dict[str, Any]) -> list[dict[str, Any
             {"metric_id": "kcmd_edm_fault_latches_off", "label": "Blocked or shorted KCMD1/KCMD2 33-34 NO EDM readback latches LED1 and cuts loads within 50 ms", "kind": "bool_true", "unit": "bool", "limit": True},
         ],
         "CTP-02": [
-            {"metric_id": "slat_gap_mm", "label": "Max conveyor slat gap passes 3.0 mm gauge", "kind": "max", "unit": "mm", "limit": 3.0},
+            {"metric_id": "max_slat_gap_mm", "label": "Max conveyor slat gap passes 3.0 mm gauge", "kind": "max", "unit": "mm", "limit": 3.0},
+            {"metric_id": "roller_apron_probe_blocked", "label": "Covered roller aprons block 12 mm probe spine at both conveyor ends", "kind": "bool_true", "unit": "bool", "limit": True},
             {"metric_id": "pull_cord_trips_kest1", "label": "Both tunnel-end PULL1 cords open KEST1 and stay latched until RST1", "kind": "bool_true", "unit": "bool", "limit": True},
         ],
         "CTP-03": [
-            {"metric_id": "wash_index_stop_mm", "label": "SPR_BRK conveyor stop from 0.45 m/s wash speed on mains/PULL1 cut", "kind": "max", "unit": "mm", "limit": 50.0},
-            {"metric_id": "walk_key_stop_mm", "label": "SPR_BRK conveyor stop from 2.2 m/s walk speed on WKEY1 pull (analytical ~292 mm; unmeasured)", "kind": "max", "unit": "mm", "limit": 350.0},
+            {"metric_id": "sto_stopping_distance_mm", "label": f"SPR_BRK conveyor stop from {belts.D06_WASH_MPS:g} m/s wash speed on mains/PULL1 cut", "kind": "max", "unit": "mm", "limit": belts.D06_WASH_STOP_LIMIT_MM},
+            {"metric_id": "walk_key_stopping_distance_mm", "label": f"SPR_BRK conveyor stop from {belts.D06_WALK_MPS:g} m/s walk speed on WKEY1 pull (analytical ~{walk_est_mm:.1f} mm; unmeasured)", "kind": "max", "unit": "mm", "limit": belts.D06_WALK_STOP_LIMIT_MM},
+            {"metric_id": "brake_grip_time_ms", "label": f"Optical-timer SPR_BRK shaft grip delay after 24 V drop (assumed <= {BRAKE_GRIP_MS} ms; unmeasured)", "kind": "max", "unit": "ms", "limit": float(BRAKE_GRIP_MS)},
+            {"metric_id": "uv_shutter_close_time_ms", "label": "Optical-timer UV_SH opaque shutter full closure time on mains/OCC1 drop (assumed <= 120 ms; unmeasured)", "kind": "max", "unit": "ms", "limit": 120.0},
+            {"metric_id": "rail_zero_until_reset", "label": "TB4 stays at 0 V after mains returns and after PULL1 release until RST1 is pressed and let go", "kind": "bool_true", "unit": "bool", "limit": True},
+            {"metric_id": "walk_key_wash_rail_zero", "label": "Inserting WKEY1 holds KSAFE1 wash/macerator/UV-C rail (TB4:3-6) at 0 V", "kind": "bool_true", "unit": "bool", "limit": True},
             {"metric_id": "uv_shutter_fails_closed", "label": "UV_SH opaque shutter snaps fully closed on mains loss or OCC1 trip", "kind": "bool_true", "unit": "bool", "limit": True},
             {"metric_id": "dial_zero_required_walk", "label": "Inserting WKEY1 with DIAL1 turned up holds CONV_M at 0 V until DIAL1 returns to zero", "kind": "bool_true", "unit": "bool", "limit": True},
         ],
         "CTP-04": [
             {"metric_id": "thermal_cutoff_trip_c", "label": "Series mechanical TFUSE1 opens UVC_H heater branch by 40.0 C", "kind": "max", "unit": "C", "limit": 40.0},
-            {"metric_id": "enclosure_dry", "label": "Zero liquid ingress into IP65 electrical bay during commercial washdown test", "kind": "bool_true", "unit": "bool", "limit": True},
+            {"metric_id": "psu_bay_liquid_ingress_zero", "label": "Zero liquid ingress into IP65 electrical bay during commercial washdown test", "kind": "bool_true", "unit": "bool", "limit": True},
         ],
         "CTP-05": [
-            {"metric_id": "inward_smoke_capture", "label": "120 CFM exhaust maintains inward smoke draw at tunnel portals", "kind": "bool_true", "unit": "bool", "limit": True},
+            {"metric_id": "inward_face_velocity_mps", "label": "Anemometer inward portal face velocity under 120 CFM commercial exhaust", "kind": "min", "unit": "m/s", "limit": 0.25},
+            {"metric_id": "smoke_backflow_zero", "label": "120 CFM exhaust maintains inward smoke draw at tunnel portals", "kind": "bool_true", "unit": "bool", "limit": True},
             {"metric_id": "fan_tach_fault_blocks_wash", "label": "Stopped FAN1 tach lights LED1 and prevents new wash cycles", "kind": "bool_true", "unit": "bool", "limit": True},
         ],
         "CTP-06": [
-            {"metric_id": "proof_load_tilt_deg", "label": "Tunnel tilt under 97.5 kg (1.5x 65 kg) static deck proof load on M12 concrete anchors", "kind": "max", "unit": "deg", "limit": 3.0},
+            {"metric_id": "tilt_angle_deg", "label": "Tunnel tilt under 97.5 kg (1.5x 65 kg) static deck proof load on M12 concrete anchors", "kind": "max", "unit": "deg", "limit": 2.99},
         ],
     }
     out: list[dict[str, Any]] = []
@@ -2756,192 +2861,6 @@ def _build_d04_manual(ctx: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _add_d06_relay_wires(
-    terminal_blocks: list[dict[str, Any]],
-    wiring_harness: list[dict[str, Any]],
-) -> None:
-    """Append D06 dual-rail (48 V conveyor + 24 V wash/brake/control) relay, command, brake and status wires."""
-    by_id = {w["wire_id"]: w for w in wiring_harness}
-    feed24, feed48, coil, coil_0v, loop = (by_id[f"W-D06-{n}"] for n in ("03", "25", "05", "06", "09"))
-    belt = by_id["W-D06-15"]
-    logic = by_id["W-D06-24"]
-    status, signal = ({**logic, "circuit_max_current_a": amps} for amps in (0.02, 0.01))
-    relay_signal = {**signal, "fuse_id": coil["fuse_id"], "fuse_rating_a": coil["fuse_rating_a"]}
-    walk_coil, walk_loop = {**coil, "fuse_id": "F9"}, {**loop, "fuse_id": "F9"}
-    release = {
-        **loop,
-        "circuit_max_current_a": 1.5,
-        "fuse_id": "F10",
-        "fuse_rating_a": 3.0,
-        "termination": "0.5 mm^2 insulated ferrule + IP67 2-pin",
-    }
-    walk_brake_feed = {
-        **feed24,
-        "awg": 18,
-        "circuit_max_current_a": 1.5,
-        "fuse_id": "F2",
-        "fuse_rating_a": 15.0,
-    }
-    # Keep wire ampacity >= F2 (15 A) on 24 V bus feeds ahead of branch fuses.
-    walk_brake_feed["awg"] = 14
-    rows: list[tuple[str, str, str, str, dict[str, Any], str, str, str]] = [
-        # KCMD1 & KCMD2 command-sense coils + series NC start loop for KSAFE1
-        ("SENSE", "MCU1:CMD_ANY", "TB2", "KCMD1:A1", logic, "Slate/Yellow (Command Sense 1)",
-         "KCMD1 Coil Supply, On While Any MCU1 Command Is On", "Diode-OR 1 of every MCU1 command output, taken after the drivers"),
-        ("SENSE", "KCMD1:A2", "TB2", "MCU1:CMD_0V", logic, "Slate/Blue (Command Sense 1 0 V)",
-         "KCMD1 Coil Return", "The KCMD1 coil stays isolated from its contacts on TB3"),
-        ("SENSE2", "MCU1:CMD_ANY2", "TB2", "KCMD2:A1", logic, "Slate/Orange (Command Sense 2)",
-         "KCMD2 Coil Supply, On While Any MCU1 Command Is On", "Independent diode-OR 2 of every MCU1 command output, taken after the drivers"),
-        ("SENSE2", "KCMD2:A2", "TB2", "MCU1:CMD_0V2", logic, "Slate/Green (Command Sense 2 0 V)",
-         "KCMD2 Coil Return", "The KCMD2 coil stays isolated from its contacts on TB3"),
-        ("INH1", "KSAFE1:Y1", "TB3", "KCMD1:11", loop, "Pink (KSAFE1 Start Loop)",
-         "KSAFE1 Start Loop Out (KSAFE1:Y1 -> KCMD1:11 NC)", "KCMD1 opens this start loop while any command is on"),
-        ("INH1", "KCMD1:12", "TB3", "KCMD2:11", loop, "Pink/White (KSAFE1 Start Loop Mid)",
-         "KSAFE1 Start Loop Mid-Series (KCMD1:12 -> KCMD2:11 NC)", "Series link from KCMD1 into KCMD2 so a single welded NC contact still blocks restart"),
-        ("INH1B", "KCMD2:12", "TB3", "KSAFE1:Y2", loop, "Pink/Gray (KSAFE1 Start Loop Ret)",
-         "KSAFE1 Start Loop Return (KCMD2:12 -> KSAFE1:Y2)", "KSAFE1 can close only while both KCMD1 and KCMD2 NC contacts are closed"),
-        # Dual-rail KEST1 feeds to KSAFE1 (separate 48 V pole 13-14 and 24 V pole 43-44)
-        ("EFEED1", "KEST1:14", "TB2", "KSAFE1:13", feed48, "Amber/Orange (+48 V Conveyor After KEST1)",
-         "+48 V Conveyor Feed After KEST1 (via F11 10 A)", "Feeds KSAFE1:13 (48 V wash-mode conveyor pole only). Separate from 24 V bus"),
-        ("EFEED1", "KEST1:44", "TB2", "KSAFE1:23/33/43", feed24, "Amber/Black (+24 V Wash/Brake After KEST1)",
-         "+24 V Wash, Macerator & Brake Feed After KEST1 (via F2 15 A)", "Feeds KSAFE1 24 V NO commons (23/33/43). Dead whenever KEST1 is open"),
-        ("PWR", "PSU1:+24V_BUS", "TB2", "KEST1:A1", coil, "Amber/Red (KEST1 Supply)",
-         "+24 V KEST1 Supply A1 (via F5 1 A DIN fuse)", "Shares F5 with the KSAFE1 coil"),
-        ("PWR", "KEST1:A2", "TB2", "PSU1:0V_BUS", coil_0v, "Blue/Black (KEST1 Supply 0 V)",
-         "0 V KEST1 Supply Return A2", "KEST1 supply return"),
-        # Dual-end PULL1 E-stop cords & dual-NO RST1 (Block 1 -> KEST1, Block 2 -> KSAFE1)
-        ("INT2", "KEST1:S11", "TB3", "PULL1:CH1_NC_IN", loop, "Yellow (Pull-Cord Ch1)",
-         "Pull-Cord E-Stop Ch1 Out (KEST1:S11 -> PULL1:CH1_NC_IN)", "Series entry/exit pull-cord Ch1"),
-        ("INT2", "PULL1:CH1_NC_OUT", "TB3", "KEST1:S12", loop, "Yellow/White (Pull-Cord Ch1 Ret)",
-         "Pull-Cord E-Stop Ch1 Return (PULL1:CH1_NC_OUT -> KEST1:S12)", "Pull-cord Ch1 return, with no MCU1 tap"),
-        ("INT2", "KEST1:S21", "TB3", "PULL1:CH2_NC_IN", loop, "Yellow/Black (Pull-Cord Ch2)",
-         "Pull-Cord E-Stop Ch2 Out (KEST1:S21 -> PULL1:CH2_NC_IN)", "Series entry/exit pull-cord Ch2"),
-        ("INT2", "PULL1:CH2_NC_OUT", "TB3", "KEST1:S22", loop, "Yellow/Blue (Pull-Cord Ch2 Ret)",
-         "Pull-Cord E-Stop Ch2 Return (PULL1:CH2_NC_OUT -> KEST1:S22)", "Pull-cord Ch2 return, cross-fault monitored"),
-        ("RST", "KEST1:S33", "TB3", "RST1:CH1_NO_IN", loop, "Pink/Black (KEST1 Reset Loop)",
-         "KEST1 Reset Loop Out (KEST1:S33 -> RST1:CH1_NO_IN)", "Isolated RST1 Block 1; KEST1 closes on button release"),
-        ("RST", "RST1:CH1_NO_OUT", "TB3", "KEST1:S34", loop, "Pink/Blue (KEST1 Reset Loop Ret)",
-         "KEST1 Reset Loop Return (RST1:CH1_NO_OUT -> KEST1:S34)", "Mount RST1 where the full tunnel interior is in view"),
-        ("RST2", "KSAFE1:S33", "TB3", "RST1:CH2_NO_IN", loop, "Violet/Black (KSAFE1 Tunnel-Clear Reset)",
-         "KSAFE1 Reset Loop Out (KSAFE1:S33 -> RST1:CH2_NO_IN)", "Isolated RST1 Block 2; second press on clear tunnel closes KSAFE1"),
-        ("RST2", "RST1:CH2_NO_OUT", "TB3", "KSAFE1:S34", loop, "Violet/White (KSAFE1 Tunnel-Clear Ret)",
-         "KSAFE1 Reset Loop Return (RST1:CH2_NO_OUT -> KSAFE1:S34)", "Galvanically isolated from RST1 Block 1"),
-        # WKEY1 NC interlock into KSAFE1 + KWALK1 dual-rail feeds, NO loops & start-inhibit loop
-        ("EFEED1", "KEST1:24", "TB3", "WKEY1:CH1_NC_IN", loop, "Red/Brown (Walk Key NC Ch1)",
-         "STO Ch1 Walk Key Link (KEST1:24 -> WKEY1:CH1_NC_IN)", "WKEY1 opens KSAFE1 while the walk key is in"),
-        ("EFEED1", "KEST1:34", "TB3", "WKEY1:CH2_NC_IN", loop, "Red/Gray (Walk Key NC Ch2)",
-         "STO Ch2 Walk Key Link (KEST1:34 -> WKEY1:CH2_NC_IN)", "Second channel of walk-key lockout on KSAFE1"),
-        ("EFEED2", "KEST1:14", "TB2", "KWALK1:13", feed48, "Amber/Sky (+48 V Walk Conveyor Feed)",
-         "+48 V KWALK1 Conveyor Feed After KEST1 (via F11 10 A)", "48 V walk-mode feed to KWALK1:13 only; dead when KEST1 opens"),
-        ("EFEED2", "KEST1:44", "TB2", "KWALK1:23", walk_brake_feed, "Amber/Blue (+24 V Walk Brake Feed)",
-         "+24 V KWALK1 Brake Feed After KEST1 (via F2 15 A)", "24 V walk-mode feed to KWALK1:23 for SPR_BRK only; separate from 48 V"),
-        ("EFEED2", "KEST1:44", "TB2", "KWALK1:A1", walk_coil, "Amber/Yellow (KWALK1 Supply)",
-         "+24 V KWALK1 Supply A1 After KEST1 (via F9 1 A DIN fuse)", "KWALK1 loses its supply as KEST1 opens, so PULL1 stops walk mode too"),
-        ("PWR", "KWALK1:A2", "TB2", "PSU1:0V_BUS", walk_coil, "Blue/Yellow (KWALK1 Supply 0 V)",
-         "0 V KWALK1 Supply Return A2", "KWALK1 supply return"),
-        ("WKEY2", "KWALK1:S11", "TB3", "WKEY1:CH1_NO_IN", walk_loop, "Tan (Walk Key Ch1)",
-         "Walk Key Ch1 Out (KWALK1:S11 -> WKEY1:CH1_NO_IN)", "Closed only while the walk key is in"),
-        ("WKEY2", "WKEY1:CH1_NO_OUT", "TB3", "KWALK1:S12", walk_loop, "Tan/White (Walk Key Ch1 Ret)",
-         "Walk Key Ch1 Return (WKEY1:CH1_NO_OUT -> KWALK1:S12)", "Pulling the key opens this channel and stops CONV_M"),
-        ("WKEY2", "KWALK1:S21", "TB3", "WKEY1:CH2_NO_IN", walk_loop, "Tan/Black (Walk Key Ch2)",
-         "Walk Key Ch2 Out (KWALK1:S21 -> WKEY1:CH2_NO_IN)", "Second walk key channel"),
-        ("WKEY2", "WKEY1:CH2_NO_OUT", "TB3", "KWALK1:S22", walk_loop, "Tan/Blue (Walk Key Ch2 Ret)",
-         "Walk Key Ch2 Return (WKEY1:CH2_NO_OUT -> KWALK1:S22)", "Second walk key channel, cross-fault monitored"),
-        ("WALK", "KWALK1:14", "TB4:1", "CONV_M:+48V", belt, "Sky Blue/White (Walk-Mode 48 V Conveyor)",
-         "", "Joins the KSAFE1 48 V conveyor feed at TB4:1, ahead of F6. Feeds no 24 V load"),
-        ("INH2", "KWALK1:Y1", "TB3", "KCMD1:21", walk_loop, "Pink/Red (KWALK1 Start Loop)",
-         "KWALK1 Start Loop Out (KWALK1:Y1 -> KCMD1:21 NC)", "KCMD1 opens this start loop while any command is on"),
-        ("INH2", "KCMD1:22", "TB3", "KCMD2:21", walk_loop, "Pink/Yellow (KWALK1 Start Loop Mid)",
-         "KWALK1 Start Loop Mid-Series (KCMD1:22 -> KCMD2:21 NC)", "Series link from KCMD1 into KCMD2 so a single welded NC contact still blocks walk restart"),
-        ("INH2B", "KCMD2:22", "TB3", "KWALK1:Y2", walk_loop, "Pink/Green (KWALK1 Start Loop Ret)",
-         "KWALK1 Start Loop Return (KCMD2:22 -> KWALK1:Y2)", "KWALK1 can close only while both KCMD1 and KCMD2 NC contacts are closed"),
-        # +24 V dry-contact supply feeds for paired NC aux and KCMD1/KCMD2 NO EDM contacts (grouped on TB2 supply bank)
-        ("KEST", "PSU1:+24V_LPS", "TB2", "KEST1:51", signal, "Gray/Yellow/Red (KEST1 NC Aux +24 V)",
-         "+24 V for KEST1 NC Aux 51 (via F4 1 A)", "Feeds potential-free KEST1:51-52 NC auxiliary contact alone"),
-        ("KSAFE", "PSU1:+24V_LPS", "TB2", "KSAFE1:51", signal, "Gray/Pink/Red (KSAFE1 NC Aux +24 V)",
-         "+24 V for KSAFE1 NC Aux 51 (via F4 1 A)", "Feeds potential-free KSAFE1:51-52 NC auxiliary contact alone"),
-        ("KWALK", "PSU1:+24V_LPS", "TB2", "KWALK1:41", signal, "Gray/Tan/Red (KWALK1 NC Aux +24 V)",
-         "+24 V for KWALK1 NC Aux 41 (via F4 1 A)", "Feeds potential-free KWALK1:41-42 NC auxiliary contact alone"),
-        ("EDM1", "PSU1:+24V_LPS", "TB2", "KCMD1:33", signal, "Slate/Red (KCMD1 EDM NO +24 V)",
-         "+24 V for KCMD1 Forcibly-Guided NO EDM 33 (via F4 1 A)", "Feeds mechanically linked KCMD1:33-34 NO EDM contact alone"),
-        ("EDM2", "PSU1:+24V_LPS", "TB2", "KCMD2:33", signal, "Slate/White (KCMD2 EDM NO +24 V)",
-         "+24 V for KCMD2 Forcibly-Guided NO EDM 33 (via F4 1 A)", "Feeds mechanically linked KCMD2:33-34 NO EDM contact alone"),
-        # Remaining optocoupled non-safety actuator enable signals
-        ("CMD2", "MCU1:OPTO_TX2", "TB2", "MAC_P:EN", logic, "Violet/Yellow (Opto Non-Safety 2)",
-         "Isolated Optocoupled MCU1 -> MAC_P EN Signal Pair (non-safety)", "Optocoupled non-safety enable to MAC_P. KCMD1 and KCMD2 sense this command too"),
-        ("CMD3", "MCU1:OPTO_TX3", "TB2", "UVC_H:EN", logic, "Violet/Blue (Opto Non-Safety 3)",
-         "Isolated Optocoupled MCU1 -> UVC_H EN Signal Pair (non-safety)", "Optocoupled non-safety enable to UVC_H. KCMD1 and KCMD2 sense this command too"),
-        # Dedicated 24 V SPR_BRK contacts (isolated from 48 V CONV_M rail at TB4:1)
-        ("BRAKE1", "KSAFE1:44", "TB4", "SPR_BRK:+24V", release, "Sky Blue/Red (24 V Brake Release)",
-         "Switched 24 V Brake Release (via F10 3 A DIN fuse)", "Dedicated 24 V contact so stored 48 V motor charge cannot hold SPR_BRK open. Fit varistor at coil"),
-        ("BRAKE2", "KWALK1:24", "TB4:8", "SPR_BRK:+24V", release, "Sky Blue/Yellow (Walk-Mode 24 V Brake Release)",
-         "", "Joins KSAFE1 24 V brake feed at TB4:8 ahead of F10. Never bridge TB4:8 to 48 V TB4:1"),
-        ("BRAKE3", "SPR_BRK:0V", "TB4", "CONV_M:BRK_OUT", release, "Dark Blue/Red (Brake 0 V Side)",
-         "Brake 24 V 0 V Side, Switched by Isolated CONV_M:BRK_OUT", "Isolated 24 V dry-contact output on CONV_M returns SPR_BRK:0V to 24 V 0 V only while running"),
-        # Status sensors & panel fault light
-        ("TEMP", "TEMP1:SIG", "TB2", "MCU1:TEMP_IN", status, "White/Red (Heater Temperature)",
-         "Rinse Heater Temperature", "MCU1 must switch UVC_H heater off at 36 C or if open/shorted"),
-        ("TEMP", "TEMP1:0V", "TB2", "MCU1:TEMP_0V", status, "White/Blue (Heater Temperature 0 V)",
-         "Rinse Heater Temperature 0 V", "TEMP1 and TFUSE1 share no wire, so either still works if the other fails"),
-        ("TACH", "PSU1:+24V_LPS", "TB2", "MCU1:TACH_24V", status, "White/Orange (Fan Speed +24 V)",
-         "+24 V for the Fan Speed Optocoupler (via F4 1 A)", "Powers only the optocoupler input, isolating MCU1 0 V from FAN1"),
-        ("TACH", "FAN1:TACH", "TB2", "MCU1:TACH_IN", status, "White/Green (Fan Speed)",
-         "Fan Speed Pulses", "Open-collector output. No pulses lights LED1 and prevents new washes"),
-        ("CMD", "MCU1:SPEED_TX", "TB2", "CONV_M:SPEED_IN", logic, "Slate/White (Conveyor Speed)",
-         "Isolated Optocoupled MCU1 -> CONV_M Speed Signal Pair (non-safety)", "PWM speed reference alone; CONV_M runs only while its steady EN command is on too"),
-        ("DIAL", "DIAL1:TOP", "TB2", "MCU1:DIAL_5V", signal, "Brown/Red (Dial 5 V)",
-         "Walk Speed Dial 5 V", "Fit a 1.2 kOhm resistor in series at the dial"),
-        ("DIAL", "DIAL1:WIPER", "TB2", "MCU1:DIAL_IN", signal, "Brown/White (Dial Wiper)",
-         "Walk Speed Dial Wiper", "Reads about 0.5 to 4.5 V while all three wires are sound. Fit 470 kOhm from this input to 0 V, so a break reads outside that range"),
-        ("DIAL", "DIAL1:BOTTOM", "TB2", "MCU1:DIAL_0V", signal, "Brown/Blue (Dial 0 V)",
-         "Walk Speed Dial 0 V", "Fit a 1.2 kOhm resistor in series at the dial"),
-        ("FAULT", "MCU1:LED_OUT", "TB2", "LED1:+5V", status, "White/Violet (Fault Light)",
-         "Fault Light +5 V", "Drives LED1 only. Neither KCMD1 nor KCMD2 senses it, so a lit fault light cannot block a restart"),
-        ("FAULT", "LED1:0V", "TB2", "MCU1:LED_0V", status, "White/Black (Fault Light 0 V)", "Fault Light 0 V", "Fault light return"),
-        # Paired relay Y32 + NC aux + KCMD1/KCMD2 NO EDM readbacks into MCU1
-        ("KEST", "KEST1:Y32", "TB2", "MCU1:KEST_IN", relay_signal, "Gray/Yellow (KEST1 Status)", "KEST1 Status",
-         "On while KEST1 is closed. Not a safety contact; broken wire reads open"),
-        ("KSAFE", "KSAFE1:Y32", "TB2", "MCU1:KSAFE_IN", relay_signal, "Gray/Pink (KSAFE1 Status)", "KSAFE1 Status",
-         "On while KSAFE1 is closed. Not a safety contact; broken wire reads open"),
-        ("KWALK", "KWALK1:Y32", "TB2", "MCU1:KWALK_IN", {**relay_signal, "fuse_id": "F9"}, "Gray/Tan (KWALK1 Status)", "KWALK1 Status",
-         "On while KWALK1 is closed. Not a safety contact; broken wire reads open"),
-        ("KEST", "KEST1:52", "TB2", "MCU1:KEST_NC_IN", signal, "Gray/Yellow/Black (KEST1 NC Aux)", "KEST1 Complementary NC Status",
-         "On while KEST1 is open. Must stay opposite KEST1:Y32; broken or +24 V shorted wire latches fault"),
-        ("KSAFE", "KSAFE1:52", "TB2", "MCU1:KSAFE_NC_IN", signal, "Gray/Pink/Black (KSAFE1 NC Aux)", "KSAFE1 Complementary NC Status",
-         "On while KSAFE1 is open. Must stay opposite KSAFE1:Y32; broken or +24 V shorted wire latches fault"),
-        ("KWALK", "KWALK1:42", "TB2", "MCU1:KWALK_NC_IN", signal, "Gray/Tan/Black (KWALK1 NC Aux)", "KWALK1 Complementary NC Status",
-         "On while KWALK1 is open. Must stay opposite KWALK1:Y32; broken or +24 V shorted wire latches fault"),
-        ("EDM1", "KCMD1:34", "TB2", "MCU1:KCMD1_NO_IN", signal, "Gray/Slate (KCMD1 EDM NO)", "KCMD1 Forcibly-Guided NO EDM Readback",
-         f"High while KCMD1 is energized; welded NC blocks 33-34 and latches LED1 within {SKEW_MS} ms"),
-        ("EDM2", "KCMD2:34", "TB2", "MCU1:KCMD2_NO_IN", signal, "Gray/Slate/Black (KCMD2 EDM NO)", "KCMD2 Forcibly-Guided NO EDM Readback",
-         f"High while KCMD2 is energized; welded NC blocks 33-34 and latches LED1 within {SKEW_MS} ms"),
-        ("KEST", "MCU1:STAT_0V", "TB2", "PSU1:0V_BUS", {**relay_signal, "circuit_max_current_a": 0.08}, "Gray/Black (Status 0 V)",
-         "0 V Return of the Status Optocouplers", "Joins the 24 V side only. Isolated from MCU1 5 V and 48 V conveyor return"),
-    ]
-    terminals = {tb["block_id"]: tb["terminals"] for tb in terminal_blocks}
-    for net, start, block, end, like, color, label, note in rows:
-        wire_id = f"W-D06-{len(wiring_harness) + 1:02d}"
-        block_id, _, position = block.partition(":")
-        if position:
-            terminals[block_id][int(position) - 1]["connected_wires"].append(wire_id)
-        else:
-            position = str(len(terminals[block_id]) + 1)
-            terminals[block_id].append(
-                {"terminal": f"{block_id}:{position}", "signal": label, "connected_wires": [wire_id]}
-            )
-        (from_component, from_terminal), (to_component, to_terminal) = start.split(":"), end.split(":")
-        wiring_harness.append(
-            _wire(
-                wire_id=wire_id, net_id=f"NET-D06-{net}",
-                from_component=from_component, from_terminal=from_terminal,
-                via_terminal_block=f"{block_id}:{position}",
-                to_component=to_component, to_terminal=to_terminal,
-                insulation_color=color, routing_note=note,
-                **{k: like[k] for k in ("awg", "circuit_max_current_a", "fuse_id", "fuse_rating_a", "termination")},
-            )
-        )
-
-
 def _build_d06_manual(ctx: dict[str, Any]) -> dict[str, Any]:
     profile = ctx["profiles"]["d06"]
     safety = ctx["safety_all"]["d06"]
@@ -2961,10 +2880,10 @@ def _build_d06_manual(ctx: dict[str, Any]) -> dict[str, Any]:
         },
         {
             "block_id": "TB2",
-            "title": "Isolated 48 V DC Conveyor Bus (TB2:10-11, 16, 20), 24 V DC Wash/Brake/Odor Bus & 5 V LPS Logic",
+            "title": "24 V DC Wash/Brake/Odor Bus & 5 V LPS Logic (TB2:1-45) | Isolated 48 V DC Conveyor Bus (TB2:46-49)",
             "domain_id": "DOM-SUPPLY",
-            "voltage_rating": "Isolated 48 V DC 10 A (480 W) conveyor rail + 24 V DC 20 A (480 W) wash/brake/exhaust rail (960 W combined) + isolated 5 V LPS buck",
-            "color_code": "Amber/Orange (+48 V) / Amber (+24 V) / Blue (0 V Star-Point) / Slate (5 V LPS)",
+            "voltage_rating": "Isolated 48 V DC 10 A (480 W, TB2:46-49 behind DIN barrier) + 24 V DC 20 A (480 W, TB2:1-45) rail (960 W combined) + isolated 5 V LPS buck",
+            "color_code": "Amber (+24 V) / Blue (0 V Star-Point) / Slate (5 V LPS) / Amber-Orange (+48 V Barriered)",
             "terminals": [
                 {"terminal": "TB2:1", "signal": "+24 V Main Wash/Brake Bus (via F2 15 A DIN fuse)", "connected_wires": ["W-D06-03"]},
                 {"terminal": "TB2:2", "signal": "0 V 24 V Star-Point Bus (14 AWG trunk from TB4 24 V 0 V bar)", "connected_wires": ["W-D06-04"]},
@@ -2975,8 +2894,6 @@ def _build_d06_manual(ctx: dict[str, Any]) -> dict[str, Any]:
                 {"terminal": "TB2:7", "signal": "+24 V -> 5 V UL Class 2 / LPS Buck Supply In (via F4 1 A)", "connected_wires": ["W-D06-22"]},
                 {"terminal": "TB2:8", "signal": "0 V Isolated 5 V LPS Buck Return", "connected_wires": ["W-D06-23"]},
                 {"terminal": "TB2:9", "signal": "Isolated Optocoupled MCU1 -> CONV_M EN Signal Pair (non-safety)", "connected_wires": ["W-D06-24"]},
-                {"terminal": "TB2:10", "signal": "+48 V Main Conveyor Power Bus (via F11 10 A DIN fuse)", "connected_wires": ["W-D06-25"]},
-                {"terminal": "TB2:11", "signal": "0 V 48 V Conveyor Return Trunk (isolated from 24 V 0 V bar)", "connected_wires": ["W-D06-26"]},
             ],
         },
         {
@@ -2996,13 +2913,13 @@ def _build_d06_manual(ctx: dict[str, Any]) -> dict[str, Any]:
         },
         {
             "block_id": "TB4",
-            "title": "Switched 48 V Conveyor (TB4:1-2), 24 V Macerator, Separate TFUSE1 UV-C/Rinse (TB4:5-6) & 24 V Brake (TB4:8-9)",
+            "title": "Switched 48 V Conveyor (TB4:1-2), 24 V Macerator, Separate TFUSE1 UV-C/Rinse (TB4:5-6) & 24 V Brake (TB4:8-10)",
             "domain_id": "DOM-ACT",
-            "voltage_rating": "48 V DC conveyor (TB4:1-2, isolated 0 V) + 24 V DC wash/macerator/brake (TB4:3-9, 24 V 0 V bar on TB4:4/7). All dead when KEST1 opens",
+            "voltage_rating": "48 V DC conveyor (TB4:1-2, isolated 0 V) + 24 V DC wash/macerator/brake (TB4:3-10, 24 V 0 V bar on TB4:4/7/10). All dead when KEST1 opens",
             "color_code": "Sky Blue (+48 V / +24 V Switched) / Crimson (TFUSE1) / Dark Blue (0 V)",
             "terminals": [
                 {"terminal": "TB4:1", "signal": "Switched 48 V Conveyor Feed (via F6 10 A DIN fuse)", "connected_wires": ["W-D06-15"]},
-                {"terminal": "TB4:2", "signal": "48 V Conveyor 0 V Return (isolated from 24 V 0 V bar -> TB2:11)", "connected_wires": ["W-D06-16"]},
+                {"terminal": "TB4:2", "signal": "48 V Conveyor 0 V Return (isolated from 24 V 0 V bar -> TB2:47)", "connected_wires": ["W-D06-16"]},
                 {"terminal": "TB4:3", "signal": "Switched 24 V Macerator & Flush Feed (via F7 15 A DIN fuse)", "connected_wires": ["W-D06-17"]},
                 {"terminal": "TB4:4", "signal": "Macerator 24 V 0 V Return (bridged to TB4 24 V 0 V comb bar)", "connected_wires": ["W-D06-18"]},
                 {"terminal": "TB4:5", "signal": "Switched 24 V UV-C/Rinse Feed Upstream of TFUSE1 ONLY (via F8 15 A)", "connected_wires": ["W-D06-19"]},
@@ -3043,7 +2960,7 @@ def _build_d06_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             to_component="PSU1", to_terminal="0V",
             awg=14, circuit_max_current_a=12.0, fuse_id="F2", fuse_rating_a=15.0,
             insulation_color="Blue (24 V 0 V Star Trunk)", termination="2.5 mm^2 insulated ferrule + DIN bridge bar",
-            routing_note="Dedicated 14 AWG 24 V star-point 0 V trunk linking TB4:4/7 returns back to PSU1:0V (never bridged to 48 V 0 V).",
+            routing_note="Dedicated 14 AWG 24 V star-point 0 V trunk linking TB4:4/7/10 returns back to PSU1:0V (never bridged to 48 V 0 V).",
         ),
         _wire(
             wire_id="W-D06-05", net_id="NET-D06-PWR",
@@ -3139,7 +3056,7 @@ def _build_d06_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             to_component="TB4", to_terminal="0V_48V_RETURN",
             awg=16, circuit_max_current_a=7.5, fuse_id="F6", fuse_rating_a=10.0,
             insulation_color="Dark Blue/Orange (48 V Conveyor 0 V)", termination="1.5 mm^2 insulated ferrule",
-            routing_note="Twisted with W-D06-15; returns strictly to isolated 48 V trunk TB2:11 (never bridged to 24 V 0 V bar).",
+            routing_note="Twisted with W-D06-15; returns strictly to isolated 48 V trunk TB2:47 (never bridged to 24 V 0 V bar).",
         ),
         _wire(
             wire_id="W-D06-17", net_id="NET-D06-ACT2",
@@ -3205,26 +3122,53 @@ def _build_d06_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             insulation_color="Slate Gray (Shielded Twisted Pair)", termination="0.34 mm^2 insulated ferrule + JST-XH",
             routing_note="Separate non-safety optocoupled enable to CONV_M (dedicated TB2:9); zero connection to KSAFE1 or TB3.",
         ),
-        _wire(
-            wire_id="W-D06-25", net_id="NET-D06-PWR",
-            from_component="PSU1", from_terminal="+48V", via_terminal_block="TB2:10",
-            to_component="KEST1", to_terminal="13",
-            awg=16, circuit_max_current_a=7.5, fuse_id="F11", fuse_rating_a=10.0,
-            insulation_color="Amber/Orange (+48 V Conveyor Bus)", termination="1.5 mm^2 insulated ferrule",
-            routing_note="Dedicated 48 V DC conveyor feeder into KEST1:13 (strictly isolated from 24 V bus on TB2:1 / KEST1:43).",
-        ),
-        _wire(
-            wire_id="W-D06-26", net_id="NET-D06-PWR",
-            from_component="TB4", from_terminal="0V_48V_RETURN", via_terminal_block="TB2:11",
-            to_component="PSU1", to_terminal="0V_48V",
-            awg=16, circuit_max_current_a=7.5, fuse_id="F11", fuse_rating_a=10.0,
-            insulation_color="Blue/Orange (48 V 0 V Trunk)", termination="1.5 mm^2 insulated ferrule",
-            routing_note="Dedicated 16 AWG 48 V return trunk from TB4:2 back to PSU1:0V_48V (never bridged to 24 V 0 V).",
-        ),
     ]
 
-    _add_d06_relay_wires(terminal_blocks, wiring_harness)
+    _add_relay_wires(
+        "D06",
+        terminal_blocks,
+        wiring_harness,
+        estop_id="PULL1",
+        more_commands=("MAC_P", "UVC_H"),
+        reports=("TEMP1", "FAN1", "DIAL1", "LED1"),
+        has_walk_key=True,
+    )
 
+    tb2_48v_nums = {
+        int(w["via_terminal_block"].split(":")[1])
+        for w in wiring_harness
+        if w["via_terminal_block"].startswith("TB2:") and all(end in D06_48V_ENDS for end in _ends(w))
+    }
+    tb2_24v_nums = {
+        int(w["via_terminal_block"].split(":")[1])
+        for w in wiring_harness
+        if w["via_terminal_block"].startswith("TB2:")
+    } - tb2_48v_nums
+    tb4_48v_nums = {
+        int(w["via_terminal_block"].split(":")[1])
+        for w in wiring_harness
+        if w["via_terminal_block"].startswith("TB4:") and all(end in D06_48V_ENDS for end in _ends(w))
+    }
+    tb4_24v_nums = {
+        int(w["via_terminal_block"].split(":")[1])
+        for w in wiring_harness
+        if w["via_terminal_block"].startswith("TB4:")
+    } - tb4_48v_nums
+    tb2_24v_rng = f"TB2:{_terminal_ranges(tb2_24v_nums)}"
+    tb2_48v_rng = f"TB2:{_terminal_ranges(tb2_48v_nums)}"
+    tb4_48v_rng = f"TB4:{_terminal_ranges(tb4_48v_nums)}"
+    tb4_24v_rng = f"TB4:{_terminal_ranges(tb4_24v_nums)}"
+    tb2_48v_plus = next(w["via_terminal_block"] for w in wiring_harness if (w["from_component"], w["from_terminal"]) == ("PSU1", "+48V"))
+    tb2_48v_ret = next(w["via_terminal_block"] for w in wiring_harness if (w["to_component"], w["to_terminal"]) == ("PSU1", "0V_48V"))
+    tb2_meta = next(tb for tb in terminal_blocks if tb["block_id"] == "TB2")
+    tb2_meta["title"] = f"24 V DC Wash/Brake/Odor Bus & 5 V LPS Logic ({tb2_24v_rng}) | Isolated 48 V DC Conveyor Bus ({tb2_48v_rng})"
+    tb2_meta["voltage_rating"] = (
+        f"Isolated 48 V DC 10 A (480 W, {tb2_48v_rng} behind DIN barrier) + "
+        f"24 V DC 20 A (480 W, {tb2_24v_rng}) rail (960 W combined) + isolated 5 V LPS buck"
+    )
+
+    wash_stop_mm = belts.brake_stop_mm(belts.D06_WASH_MPS, belts.D06_BRAKE_MPS2, RELAY_DROP_MS + BRAKE_GRIP_MS)
+    walk_stop_mm = belts.brake_stop_mm(belts.D06_WALK_MPS, belts.D06_BRAKE_MPS2, RELAY_DROP_MS + BRAKE_GRIP_MS)
     mechanical_linkages = [
         _linkage(
             linkage_id="LK-D06-01",
@@ -3233,8 +3177,8 @@ def _build_d06_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             to_component="UV_SH",
             mechanism="Spring-loaded opaque stainless UV-C shutter mechanically coupled to overhead sanitize hood",
             preload_or_clearance="Fails CLOSED passively whenever KSAFE1 opens or mains fails (120 ms illustrative travel assumption; UV exposure unmeasured)",
-            tolerance_ref="COMM-TOL-UVSH",
-            fastener_ref="COMM-FAST-HOOD",
+            tolerance_ref=None,
+            fastener_ref=None,
             verification_note="Verify shutter seats flush with zero light-leak gap on power cut and OCC1 light-curtain trip (CTP-03).",
         ),
         _linkage(
@@ -3243,10 +3187,10 @@ def _build_d06_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             from_component="CONV_M",
             to_component="SPR_BRK",
             mechanism=f"{belts.D06_BRAKE_NM:g} N*m electromagnetic spring-applied conveyor brake keyed onto drive roller shaft ({belts.D06_BELT_KG:.2f} kg moving belt+rollers, {belts.D06_BRAKE_MPS2:.3f} m/s^2)",
-            preload_or_clearance=f"Grips ~{BRAKE_GRIP_MS} ms after 24 V drop (unmeasured assumption); analytical stop ~28.3 mm from 0.45 m/s wash and ~292.1 mm from 2.2 m/s walk",
-            tolerance_ref="COMM-TOL-BRK",
-            fastener_ref="COMM-FAST-DRV",
-            verification_note="Verify shaft locks solid at 0 V, stops <= 50 mm from 0.45 m/s, and stops cleanly on WKEY1 pull (CTP-03).",
+            preload_or_clearance=f"Grips ~{BRAKE_GRIP_MS} ms after 24 V drop (unmeasured assumption); analytical stop ~{wash_stop_mm:.1f} mm from {belts.D06_WASH_MPS:g} m/s wash and ~{walk_stop_mm:.1f} mm from {belts.D06_WALK_MPS:g} m/s walk",
+            tolerance_ref=None,
+            fastener_ref=None,
+            verification_note=f"Verify shaft locks solid at 0 V, stops <= {belts.D06_WASH_STOP_LIMIT_MM:g} mm from {belts.D06_WASH_MPS:g} m/s, and stops <= {belts.D06_WALK_STOP_LIMIT_MM:g} mm on WKEY1 pull (CTP-03).",
         ),
     ]
 
@@ -3255,7 +3199,7 @@ def _build_d06_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "gate_id": "PPG-D06-01",
             "title": "240 V AC Mains-to-DC, 48 V-to-24 V & Chassis Isolation Check (Power OFF)",
             "instrument": "Calibrated multimeter / insulation tester (240 V GFCI breaker locked OFF)",
-            "check_procedure": "Measure resistance between TB1:1/TB1:2 (240 V AC) and TB2:1/TB2:2 (24 V), TB2:10/TB2:11 (48 V), and stainless frame; also check TB2:10-11 (48 V) against TB2:1-2 (24 V) and TB4:1-2 against TB4:3-9.",
+            "check_procedure": f"Measure resistance between TB1:1/TB1:2 (240 V AC) and {tb2_24v_rng} (24 V/logic), {tb2_48v_rng} (48 V), and stainless frame; also check {tb2_48v_rng} (48 V) against {tb2_24v_rng} (24 V/logic) and {tb4_48v_rng} (48 V) against {tb4_24v_rng} (24 V).",
             "pass_criterion": "Open circuit (> 10 MOhm) between 240 V AC and DC/frame, and > 1 MOhm between isolated 48 V and 24 V buses.",
         },
         _mcu_gate("PPG-D06-02", wiring_harness),
@@ -3287,7 +3231,7 @@ def _build_d06_manual(ctx: dict[str, Any]) -> dict[str, Any]:
         _relay_gate("D06", wiring_harness),
     ]
 
-    brake_wires = [w["wire_id"] for w in wiring_harness if "SPR_BRK" in (w["from_component"], w["to_component"])]
+    brake_wires = [w["wire_id"] for w in wiring_harness if w["net_id"].startswith("NET-D06-BRAKE")]
     assembly_stages = [
         {
             "stage_num": 1,
@@ -3306,14 +3250,14 @@ def _build_d06_manual(ctx: dict[str, Any]) -> dict[str, Any]:
         {
             "stage_num": 2,
             "stage_id": "STG-D06-02",
-            "title": "Heavy Conveyor Deck, 64 Perforated POM-C Slats & 16 N*m SPR_BRK Brake",
+            "title": f"Heavy Conveyor Deck, {belts.BELTS['d06'].slats} Perforated POM-C Slats & {belts.D06_BRAKE_NM:g} N*m SPR_BRK Brake",
             "dxf_plates": [],
             "printable_parts": [],
             "fastener_joints": [],
             "tolerance_checks": [],
             "instructions": [
-                "Install commercial_conveyor_rollers_motor (48 V washdown gearmotor + stainless drum rollers) and mount the 16.0 N*m 24 V spring-applied brake SPR_BRK (LK-D06-02) with its coil varistor.",
-                "Assemble all 64 heavy_perforated_conveyor_slats (3.0 mm nominal anti-pinch gap, rated <= 65 kg dogs), commercial_rotary_flush_baffle, and commercial_heavy_relief_grate.",
+                f"Install commercial_conveyor_rollers_motor (48 V washdown gearmotor + stainless drum rollers) and mount the {belts.D06_BRAKE_NM:.1f} N*m 24 V spring-applied brake SPR_BRK (LK-D06-02) with its coil varistor.",
+                f"Assemble all {belts.BELTS['d06'].slats} heavy_perforated_conveyor_slats ({belts.BELTS['d06'].gap_mm:.1f} mm nominal anti-pinch gap, rated <= 65 kg dogs), commercial_rotary_flush_baffle, and commercial_heavy_relief_grate.",
                 "Seat dual IP67 floor weight pads (OCC1) cleanly beneath entry and exit tunnel zones and confirm smooth hand-free conveyor lock at 0 V.",
             ],
         },
@@ -3354,10 +3298,10 @@ def _build_d06_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "fastener_joints": [],
             "tolerance_checks": [],
             "instructions": [
-                "Mount IP65 stainless electrical enclosure clear of spray jets with touch-safe 240 V AC barrier on TB1 and separate 48 V (TB2:10-11, TB4:1-2) and 24 V (TB2:1-9, TB4:3-9) DIN sections.",
+                f"Mount IP65 stainless electrical enclosure clear of spray jets with touch-safe 240 V AC barrier on TB1 and DIN-partitioned 48 V ({tb2_48v_rng}, {tb4_48v_rng}) and 24 V/logic ({tb2_24v_rng}, {tb4_24v_rng}) sections.",
                 "Install isolated 48 V 10 A + 24 V 20 A PSU1, KEST1 (4 NO + 1 NC), KSAFE1 (4 NO + 1 NC), KWALK1 (2 NO + 1 NC), and series force-guided KCMD1/KCMD2 on the DIN rail. Mount RST1, WKEY1, DIAL1 (with a 1.2 kOhm resistor at each end), and LED1 on the operator control panel with full sightline into the tunnel.",
-                f"Terminate W-D06-01 through {wiring_harness[-1]['wire_id']} with bootlace ferrules (high-temp PTFE on W-D06-19..21), wiring dedicated SPR_BRK feeds ({', '.join(brake_wires)}) strictly on TB4:8-9 separated from 48 V TB4:1-2.",
-                f"Verify MCU1 lands strictly on TB2:{_mcu_terminals(wiring_harness)} with zero wires to TB3 or 48 V terminals, and only Y32, NC aux, and KCMD1/KCMD2 33-34 NO EDM readbacks reaching MCU1.",
+                f"Terminate W-D06-01 through {wiring_harness[-1]['wire_id']} with bootlace ferrules (high-temp PTFE on W-D06-19..21), wiring dedicated 24 V SPR_BRK feeds & isolated return ({', '.join(brake_wires)}) strictly on TB4:8-10 separated from 48 V {tb4_48v_rng}.",
+                f"Verify MCU1 lands strictly on TB2:{_mcu_terminals(wiring_harness)} with zero wires to TB3 or 48 V terminals ({tb2_48v_rng}), and only Y32, NC aux, and KCMD1/KCMD2 33-34 NO EDM readbacks reaching MCU1.",
             ],
         },
         {
@@ -3370,7 +3314,7 @@ def _build_d06_manual(ctx: dict[str, Any]) -> dict[str, Any]:
             "tolerance_checks": [],
             "instructions": [
                 "With the 240 V AC commercial GFCI breaker locked OFF, pass all 6 Pre-Power Safety Gates (PPG-D06-01 through PPG-D06-06) and log every continuity/isolation reading.",
-                "Energize 240 V AC only under qualified commercial electrician supervision; verify 48.0 V on TB2:10, 24.0 V on TB2:1, and 0.0 V on TB4 until RST1 is pressed and let go once (KEST1) and a second time with the tunnel clear (KSAFE1).",
+                f"Energize 240 V AC only under qualified commercial electrician supervision; verify 48.0 V across {tb2_48v_plus} to {tb2_48v_ret} (isolated 48 V return), 24.0 V across TB2:1 to TB2:2 (isolated 24 V return), and 0.0 V across {tb4_48v_rng} (48 V) and TB4:3/5/6/8 to TB4:4 (24 V) until RST1 is pressed and let go once (KEST1) and a second time with the tunnel clear (KSAFE1).",
                 "Verify WKEY1 + DIAL1 zero-start, SPR_BRK stop distance on PULL1/WKEY1 trip, UV_SH closure, and paired-status / KCMD EDM LED1 fault latching per docs/D06_SHOP_CHECKLIST.md (zero live dogs).",
             ],
         },
@@ -3392,9 +3336,12 @@ def _build_d06_manual(ctx: dict[str, Any]) -> dict[str, Any]:
         "hardware_status": "unmeasured",
         "bench_measurements": [],
         "source_artifacts": {
-            "profile": "machines/d06/profile.json",
             "sub_bom": "machines/d06/sub-bom.json",
             "safety_wiring": "machines/d06/safety-wiring.json",
+            "dxf_pack": None,
+            "bench_pack": None,
+            "printable_stl_pack": None,
+            "ctp_template": None,
             "dxf_plate_ids": [],
             "printable_part_names": [],
             "cad_part_count": int(sub_bom["cad_bom_totals"]["part_count"]),
@@ -3428,21 +3375,25 @@ def _ends(wire: dict[str, Any]) -> tuple[str, str]:
     return f"{wire['from_component']}:{wire['from_terminal']}", f"{wire['to_component']}:{wire['to_terminal']}"
 
 
-def _joined_to(wires: list[dict[str, Any]], terminal: str) -> list[str]:
-    """The far end of every wire on a terminal. Current runs both ways, so a wire listed backwards counts too."""
-    return [far for a, b in map(_ends, wires) for near, far in ((a, b), (b, a)) if near == terminal]
+def _adjacency(wires: list[dict[str, Any]]) -> dict[str, list[str]]:
+    """Precompute O(W) undirected terminal adjacency for loop tracing and feed checks."""
+    adj: dict[str, list[str]] = {}
+    for a, b in map(_ends, wires):
+        adj.setdefault(a, []).append(b)
+        adj.setdefault(b, []).append(a)
+    return adj
 
 
-def _trace_loop(wires: list[dict[str, Any]], start: str) -> list[str]:
+def _trace_loop(adj: dict[str, list[str]], start: str) -> list[str]:
     """List each contact a relay loop enters, ending where the loop stops, breaks or meets a second wire."""
     path: list[str] = []
     terminal: str | None = start
     while terminal and len(path) < 8:
-        joined = _joined_to(wires, terminal)
+        joined = adj.get(terminal, [])
         if not joined:
             return [*path, "open"]
         path.append(joined[0])
-        if len(joined) > 1 or len(_joined_to(wires, joined[0])) > 1:
+        if len(joined) > 1 or len(adj.get(joined[0], [])) > 1:
             return [*path, "branch"]
         terminal = _contact_exit(joined[0])
     return path
@@ -3563,13 +3514,25 @@ def _status_links(machine_id: str) -> dict[str, set[str]]:
 
 
 def _check_wiring(machine_id: str, wires: list[dict[str, Any]], src: str) -> None:
-    """Account for every wire: the relay loops, then the feeds, commands and status, then the 0 V returns and mains."""
-    accounted: set[str] = set()
+    """Account for every wire: loops, feeds, commands, status, 0 V returns, mains, rail isolation & DIN strip boundaries."""
+    for w in wires:
+        a, b = _ends(w)
+        if a == b:
+            raise SchemaValidationError(f"{src}.{w['wire_id']}: self-looping wire on {a}")
+        if machine_id == "d06":
+            in_48 = (a in D06_48V_ENDS, b in D06_48V_ENDS)
+            if any(in_48) and not all(in_48):
+                raise SchemaValidationError(
+                    f"{src}.{w['wire_id']}: D06 wire mixes 48 V conveyor rail with non-48 V endpoint ({a} -> {b})"
+                )
+    adj = _adjacency(wires)
+    loop_terminals: set[str] = set()
     for start, expected in _required_loops(machine_id).items():
-        path = _trace_loop(wires, start)
+        path = _trace_loop(adj, start)
         if path != expected:
             raise SchemaValidationError(f"{src}: loop {start} must run {' -> '.join(expected)} (got {' -> '.join(path)})")
-        accounted.update({start, *expected}, filter(None, map(_contact_exit, expected)))
+        loop_terminals.update({start, *expected}, filter(None, map(_contact_exit, expected)))
+    accounted: set[str] = set(loop_terminals)
     feeds = {**_required_feeds(machine_id), **_status_links(machine_id)}
     fed_by: dict[str, set[str]] = {}
     for source, loads in feeds.items():
@@ -3577,18 +3540,130 @@ def _check_wiring(machine_id: str, wires: list[dict[str, Any]], src: str) -> Non
             fed_by.setdefault(load, set()).add(source)
     for verb, rule in (("be fed by", fed_by), ("feed", feeds)):
         for terminal, allowed in rule.items():
-            joined = sorted(_joined_to(wires, terminal))
+            joined = sorted(adj.get(terminal, []))
             if joined != sorted(allowed):
                 raise SchemaValidationError(f"{src}: {terminal} must {verb} {sorted(allowed)} alone (got {joined})")
         accounted.update(rule)
-    if not any(end.startswith("PSU1:0V") for end in _joined_to(wires, "MCU1:STAT_0V")):
-        raise SchemaValidationError(f"{src}: MCU1:STAT_0V must return to PSU1 0 V, or MCU1 reads no relay")
+    expected_stat_0v = "PSU1:0V_BUS" if machine_id in ("d02", "d06") else "PSU1:0V"
+    expected_tb4_0v = {"d02": "TB4:0V_COMB_BAR", "d06": "TB4:0V_24V_COMB_BAR"}.get(machine_id, "TB4:0V_BAR")
+    if adj.get("MCU1:STAT_0V", []) != [expected_stat_0v]:
+        raise SchemaValidationError(
+            f"{src}: MCU1:STAT_0V must return solely to {expected_stat_0v} (got {adj.get('MCU1:STAT_0V', [])})"
+        )
+    if "PSU1:0V" not in adj.get(expected_tb4_0v, []):
+        raise SchemaValidationError(
+            f"{src}: {expected_tb4_0v} must connect back to PSU1:0V (got {adj.get(expected_tb4_0v, [])})"
+        )
+    if machine_id == "d06":
+        if adj.get("CONV_M:BRK_OUT_0V", []) != ["TB4:0V_24V_COMB_BAR"]:
+            raise SchemaValidationError(
+                f"{src}: CONV_M:BRK_OUT_0V must return solely to TB4:0V_24V_COMB_BAR to close the isolated 24 V SPR_BRK loop (got {adj.get('CONV_M:BRK_OUT_0V', [])})"
+            )
+        if adj.get("CONV_M:0V_48V", []) != ["TB4:0V_48V_RETURN"]:
+            raise SchemaValidationError(
+                f"{src}: CONV_M:0V_48V must return solely to TB4:0V_48V_RETURN (got {adj.get('CONV_M:0V_48V', [])})"
+            )
+        if sorted(adj.get("TB4:0V_48V_RETURN", [])) != ["CONV_M:0V_48V", "PSU1:0V_48V"]:
+            raise SchemaValidationError(
+                f"{src}: TB4:0V_48V_RETURN must connect CONV_M:0V_48V and PSU1:0V_48V alone (got {sorted(adj.get('TB4:0V_48V_RETURN', []))})"
+            )
+    # Exact AC mains pairs and explicit 0 V / A2 return topology (forbids AC->SELV bridges or cross-coupled A2/0V returns).
+    ac_sep = "-" if machine_id in ("d02", "d06") else "_"
+    expected_mains_pairs = {
+        frozenset(("AC_GFCI:L", f"PSU1:AC{ac_sep}L")),
+        frozenset(("AC_GFCI:N", f"PSU1:AC{ac_sep}N")),
+    }
+    expected_return_pairs: set[frozenset[str]] = {
+        frozenset(("KEST1:A2", expected_stat_0v)),
+        frozenset(("KSAFE1:A2", expected_stat_0v)),
+        frozenset(("FAN1:0V", expected_stat_0v)),
+        frozenset(("MCU1:5V_BUCK_0V", expected_stat_0v)),
+        frozenset(("MCU1:STAT_0V", expected_stat_0v)),
+        frozenset(("KCMD1:A2", "MCU1:CMD_0V")),
+        frozenset(("KCMD2:A2", "MCU1:CMD_0V2")),
+        frozenset((expected_tb4_0v, "PSU1:0V")),
+    }
+    if machine_id in ("d01", "d04"):
+        expected_return_pairs |= {frozenset(("GATE_M:0V", expected_tb4_0v)), frozenset(("WASH_V:0V", expected_tb4_0v))}
+    elif machine_id == "d03":
+        expected_return_pairs |= {frozenset(("GATE_M:0V", expected_tb4_0v)), frozenset(("MIST_V:0V", expected_tb4_0v))}
+    elif machine_id == "d02":
+        expected_return_pairs |= {
+            frozenset(("KWALK1:A2", expected_stat_0v)),
+            frozenset(("BELT_M:0V", expected_tb4_0v)),
+            frozenset(("SCRP_M:0V", expected_tb4_0v)),
+            frozenset(("WASH_V:0V", expected_tb4_0v)),
+        }
+    elif machine_id == "d06":
+        expected_return_pairs |= {
+            frozenset(("KWALK1:A2", expected_stat_0v)),
+            frozenset(("MAC_P:0V", expected_tb4_0v)),
+            frozenset(("UVC_H:0V", expected_tb4_0v)),
+            frozenset(("CONV_M:BRK_OUT_0V", expected_tb4_0v)),
+            frozenset(("CONV_M:0V_48V", "TB4:0V_48V_RETURN")),
+            frozenset(("TB4:0V_48V_RETURN", "PSU1:0V_48V")),
+        }
+    seen_mains_pairs: set[frozenset[str]] = set()
+    seen_return_pairs: set[frozenset[str]] = set()
+    switched_load_parts = {
+        "BELT_M", "SCRP_M", "WASH_V", "GATE_M", "MIST_V", "CONV_M", "MAC_P", "UVC_H", "SPR_BRK", "TFUSE1",
+    }
     for w in wires:
         ends = _ends(w)
-        is_return = all("0V" in end or end.endswith(":A2") for end in ends)
-        is_mains = {end.split(":")[0] for end in ends} == {"AC_GFCI", "PSU1"} and not any("24V" in end or "48V" in end for end in ends)
+        pair = frozenset(ends)
+        via_blk = str(w["via_terminal_block"]).partition(":")[0]
+        fid = str(w["fuse_id"])
+        is_loop = bool(loop_terminals & set(ends))
+        is_mains = pair in expected_mains_pairs
+        is_return = pair in expected_return_pairs
+        if is_mains:
+            if pair in seen_mains_pairs:
+                raise SchemaValidationError(f"{src}.{w['wire_id']}: duplicate AC mains wire on {ends[0]} <-> {ends[1]}")
+            seen_mains_pairs.add(pair)
+        if is_return:
+            if pair in seen_return_pairs:
+                raise SchemaValidationError(f"{src}.{w['wire_id']}: duplicate 0 V / coil return wire on {ends[0]} <-> {ends[1]}")
+            seen_return_pairs.add(pair)
+        comps = {w["from_component"], w["to_component"]}
+        is_switched_load = bool(switched_load_parts & comps) and not ({"MCU1", "PSU1"} & comps)
         if not (accounted & set(ends) or is_return or is_mains):
             raise SchemaValidationError(f"{src}.{w['wire_id']}: nothing calls for a wire from {ends[0]} to {ends[1]}")
+        # Strict mains F1 and DIN strip boundaries across all powered machines.
+        if (fid == "F1") != is_mains:
+            raise SchemaValidationError(
+                f"{src}.{w['wire_id']}: fuse F1 must cover AC_GFCI<->PSU1 mains wires exclusively (got {ends[0]}->{ends[1]} on {fid})"
+            )
+        if (via_blk == "TB1") != is_mains:
+            raise SchemaValidationError(
+                f"{src}.{w['wire_id']}: TB1 must hold AC mains wires exclusively (got {ends[0]}->{ends[1]} via {w['via_terminal_block']})"
+            )
+        if (via_blk == "TB3") != is_loop:
+            raise SchemaValidationError(
+                f"{src}.{w['wire_id']}: TB3 must hold dual-channel safety loops exclusively (got {ends[0]}->{ends[1]} via {w['via_terminal_block']})"
+            )
+        if "MCU1" in comps and via_blk != "TB2":
+            raise SchemaValidationError(
+                f"{src}.{w['wire_id']}: MCU1 wires must land strictly on TB2 (got {w['via_terminal_block']})"
+            )
+        if (via_blk == "TB4") != is_switched_load:
+            raise SchemaValidationError(
+                f"{src}.{w['wire_id']}: TB4 must hold STO-switched actuator/TFUSE1/SPR_BRK wires exclusively (got {ends[0]}->{ends[1]} via {w['via_terminal_block']})"
+            )
+        # Strict 48 V / 24 V branch-fuse isolation on D06.
+        if machine_id == "d06":
+            is_48v = all(end in D06_48V_ENDS for end in ends)
+            if (fid in ("F6", "F11")) != is_48v:
+                raise SchemaValidationError(
+                    f"{src}.{w['wire_id']}: D06 fuses F6/F11 must bind exclusively to 48 V conveyor wires (got {ends[0]}->{ends[1]} on {fid})"
+                )
+    if seen_mains_pairs != expected_mains_pairs:
+        raise SchemaValidationError(
+            f"{src}: AC mains wiring missing required pairs {sorted(sorted(p) for p in expected_mains_pairs - seen_mains_pairs)}"
+        )
+    if seen_return_pairs != expected_return_pairs:
+        raise SchemaValidationError(
+            f"{src}: 0 V / coil return wiring missing required pairs {sorted(sorted(p) for p in expected_return_pairs - seen_return_pairs)}"
+        )
 
     # A terminal joins every wire on it, so wires may share one only where they already meet at the same part.
     by_block: dict[str, list[dict[str, Any]]] = {}
@@ -3613,13 +3688,18 @@ def _harness_needs(machine_id: str, manual: dict[str, Any], psu_w: float) -> dic
     for wire in wires:
         for end in _ends(wire):
             most[end] = max(most.get(end, 0.0), float(wire["circuit_max_current_a"]))
-    fuses = {w["fuse_id"]: float(w["fuse_rating_a"]) for w in wires}
+    fuses = {str(w["fuse_id"]): float(w["fuse_rating_a"]) for w in wires}
     blocks = {tb["block_id"]: len(tb["terminals"]) for tb in manual["terminal_blocks"]}
     needs: dict[str, dict[str, Any]] = {end.partition(":")[0]: {} for end in most}
     needs.update({fuse: {"fuse_a": fuses} for fuse in fuses}, **{block: {"terminals": blocks} for block in blocks})
     if machine_id == "d06":
         needs["AC_GFCI"] = {"min_a": fuses["F1"], "at": "240 V AC"}
-        needs["PSU1"] = {"min_a": 20.0, "min_48v_a": 10.0}
+        min_24v_a, min_48v_a = 20.0, 10.0
+        if abs(24.0 * min_24v_a + 48.0 * min_48v_a - psu_w) > 1e-6:
+            raise SchemaValidationError(
+                f"d06: PSU dual-rail power (24 V * {min_24v_a} A + 48 V * {min_48v_a} A) != psu_w ({psu_w} W)"
+            )
+        needs["PSU1"] = {"min_a": min_24v_a, "min_48v_a": min_48v_a}
     else:
         needs["AC_GFCI"] = {"min_a": fuses["F1"], "at": "120 V AC"}
         needs["PSU1"] = {"min_a": psu_w / 24.0}
@@ -3628,22 +3708,32 @@ def _harness_needs(machine_id: str, manual: dict[str, Any], psu_w: float) -> dic
         kind = _contact_kind(terminal)
         if kind:
             needs[part][kind] = needs[part].get(kind, 0) + 1
+    contact_rails: dict[str, dict[str, str]] = {}
     for source, loads in _required_feeds(machine_id).items():
         part, _, terminal = source.partition(":")
         carried = math.ceil(round(most[source] * 12.5, 6)) / 10  # 1.25x, rounded up to 0.1 A
+        rail_v = "48 V DC" if (machine_id == "d06" and source in D06_48V_ENDS) else "24 V DC"
         if part == "TFUSE1":
             needs[part]["min_a"] = carried
         elif terminal == "0V":  # The part this returns to does the switching, so its output carries the current.
-            for part, _, output in (load.partition(":") for load in loads):
-                needs[part].setdefault("contacts_a", {})[output] = carried
+            for lpart, _, output in (load.partition(":") for load in loads):
+                needs[lpart].setdefault("contacts_a", {})[output] = carried
+                contact_rails.setdefault(lpart, {})[output] = rail_v
         elif part not in {"PSU1", "MCU1"}:
-            needs[part].setdefault("contacts_a", {})[f"{int(terminal) - 1}-{terminal}"] = carried
+            cname = f"{int(terminal) - 1}-{terminal}"
+            needs[part].setdefault("contacts_a", {})[cname] = carried
+            contact_rails.setdefault(part, {})[cname] = rail_v
         for load in loads:
-            part, _, terminal = load.partition(":")
-            if terminal.startswith(("+24V", "+48V", "5V_BUCK")):
-                needs[part]["max_a"] = most[load]
-                if terminal.startswith("+48V"):
-                    needs[part]["at"] = "48 V DC"
+            lpart, _, lterm = load.partition(":")
+            if lterm.startswith(("+24V", "+48V", "5V_BUCK")):
+                needs[lpart]["max_a"] = most[load]
+                if lterm.startswith("+48V"):
+                    needs[lpart]["at"] = "48 V DC"
+    for part, rails in contact_rails.items():
+        default_at = needs[part].get("at", "24 V DC")
+        overrides = {cname: v for cname, v in rails.items() if v != default_at}
+        if overrides:
+            needs[part]["contacts_at"] = overrides
     if "LED1" in needs:
         needs["LED1"] = {"max_a": most["LED1:+5V"], "at": "5 V DC"}
     if machine_id in deck_switches.PIECES:
@@ -3739,6 +3829,17 @@ def validate_build_manual(
     if payload.get("cad_revision") != expected_rev:
         raise SchemaValidationError(f"{src}: cad_revision drifted from expected {expected_rev!r}")
 
+    src_arts = payload.get("source_artifacts")
+    if not isinstance(src_arts, dict) or set(src_arts.keys()) != EXPECTED_SOURCE_ARTIFACT_KEYS:
+        raise SchemaValidationError(
+            f"{src}: source_artifacts keys must match {sorted(EXPECTED_SOURCE_ARTIFACT_KEYS)}"
+        )
+    for res_key in ("dxf_pack", "bench_pack", "printable_stl_pack", "ctp_template"):
+        if is_commercial and src_arts[res_key] is not None:
+            raise SchemaValidationError(f"{src}: commercial D06 source_artifacts[{res_key!r}] must be None")
+        if not is_commercial and not str(src_arts[res_key] or "").strip():
+            raise SchemaValidationError(f"{src}: residential source_artifacts[{res_key!r}] must be a non-empty path")
+
     wire_count = require_strict_int(payload.get("electrical_wire_count"), f"{src}.electrical_wire_count")
     wires = payload.get("wiring_harness")
     tbs = payload.get("terminal_blocks")
@@ -3793,6 +3894,7 @@ def validate_build_manual(
                 tb_wire_map[tname] = [str(x) for x in cw]
 
         seen_wire_ids: set[str] = set()
+        seen_fuses: dict[str, float] = {}
         wire_tb_map: dict[str, list[str]] = {}
         tfuse_in_tbs: set[str] = set()
         tfuse_out_tbs: set[str] = set()
@@ -3880,9 +3982,15 @@ def validate_build_manual(
                     f"{src}.{wid}: ampacity_a {amp} does not match AWG {awg} rating {AWG_AMPACITY_A[awg]}"
                 )
             imax = require_finite_num(w.get("circuit_max_current_a"), f"{src}.{wid}.circuit_max_current_a")
+            fuse_id = str(w.get("fuse_id", "")).strip()
             fuse_a = require_finite_num(w.get("fuse_rating_a"), f"{src}.{wid}.fuse_rating_a")
-            if imax <= 0.0 or fuse_a <= 0.0:
-                raise SchemaValidationError(f"{src}.{wid}: current and fuse ratings must be > 0")
+            if not fuse_id or imax <= 0.0 or fuse_a <= 0.0:
+                raise SchemaValidationError(f"{src}.{wid}: fuse_id, current, and fuse ratings must be non-empty and > 0")
+            if fuse_id in seen_fuses and abs(seen_fuses[fuse_id] - fuse_a) > 1e-6:
+                raise SchemaValidationError(
+                    f"{src}.{wid}: fuse {fuse_id} rating {fuse_a} A conflicts with earlier {seen_fuses[fuse_id]} A"
+                )
+            seen_fuses[fuse_id] = fuse_a
             if imax > fuse_a + 1e-6:
                 raise SchemaValidationError(
                     f"{src}.{wid}: circuit_max_current_a ({imax} A) exceeds branch fuse ({fuse_a} A)"
@@ -3911,15 +4019,29 @@ def validate_build_manual(
             )
 
         if is_commercial:
-            # D06 enforces strict galvanic terminal separation between 48 V conveyor wires (F6/F11) and 24 V/mains wires.
-            tb_48v = {str(w["via_terminal_block"]) for w in wires if w["fuse_id"] in ("F6", "F11")}
-            tb_24v = {str(w["via_terminal_block"]) for w in wires if w["fuse_id"] not in ("F1", "F6", "F11")}
-            if tb_48v & tb_24v:
+            # D06 enforces strict galvanic terminal separation between 48 V and non-48 V wires.
+            tb_48v = {str(w["via_terminal_block"]) for w in wires if all(end in D06_48V_ENDS for end in _ends(w))}
+            tb_non_48v = {str(w["via_terminal_block"]) for w in wires if not any(end in D06_48V_ENDS for end in _ends(w))}
+            if tb_48v & tb_non_48v:
                 raise SchemaValidationError(
-                    f"{src}: D06 48 V conveyor terminals {sorted(tb_48v & tb_24v)} must stay isolated from 24 V terminals"
+                    f"{src}: D06 48 V conveyor terminals {sorted(tb_48v & tb_non_48v)} must stay isolated from 24 V / mains terminals"
                 )
         _check_wiring(expected_machine_id, wires, src)
-        psu_w = 960.0 if is_commercial else float(pack["drive_and_safety_screening"]["psu_rated_power_w"])
+        if is_commercial:
+            for blk, above in (("TB2", True), ("TB4", False)):
+                p48 = sorted(int(t.split(":")[1]) for t in tb_48v if t.startswith(f"{blk}:"))
+                p24 = sorted(int(t.split(":")[1]) for t in tb_non_48v if t.startswith(f"{blk}:"))
+                contiguous = bool(p48) and p48 == list(range(p48[0], p48[-1] + 1))
+                separated = bool(p24) and ((p48[0] > p24[-1]) if above else (p48[-1] < p24[0]))
+                if not (contiguous and separated):
+                    raise SchemaValidationError(
+                        f"{src}: D06 {blk} 48 V terminals {p48} must form a contiguous DIN-barriered bank separate from 24 V/logic {p24}"
+                    )
+        psu_w = (
+            float(MACHINE_POWER_PROFILES_W[expected_machine_id]["psu_rated_w"])
+            if is_commercial
+            else float(pack["drive_and_safety_screening"]["psu_rated_power_w"])
+        )
         needs = _harness_needs(expected_machine_id, payload, psu_w)
         _check_parts_rated(needs, {c["id"] for c in safety["components"]}, shared["sub_boms"][expected_machine_id], src)
 
@@ -3960,8 +4082,8 @@ def validate_build_manual(
         if not fcomp or not tcomp:
             raise SchemaValidationError(f"{src}.{lid}: mechanical_linkages requires non-empty from/to components")
         if is_commercial:
-            if not str(lk.get("tolerance_ref", "")).strip() or not str(lk.get("fastener_ref", "")).strip():
-                raise SchemaValidationError(f"{src}.{lid}: commercial mechanical linkage needs non-empty tolerance_ref/fastener_ref")
+            if lk.get("tolerance_ref") is not None or lk.get("fastener_ref") is not None:
+                raise SchemaValidationError(f"{src}.{lid}: commercial mechanical linkage tolerance_ref/fastener_ref must be None")
         else:
             if str(lk.get("tolerance_ref", "")) not in pack_stacks:
                 raise SchemaValidationError(f"{src}.{lid}: unknown tolerance_ref {lk.get('tolerance_ref')!r}")
@@ -4079,7 +4201,7 @@ def _svg_node_box(
         f'<rect data-role="node-box" data-id="{html.escape(node_id)}" x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="8" fill="{fill}" stroke="{stroke}" stroke-width="2.0"{dash}/>',
         f'<text x="{cx:.1f}" y="{y + 22:.1f}" text-anchor="middle" fill="{stroke}" font-family="ui-monospace,monospace" font-size="11" font-weight="700">{html.escape(node_id)}</text>',
         f'<text x="{cx:.1f}" y="{y + 42:.1f}" text-anchor="middle" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" font-weight="700">{html.escape(title)}</text>',
-        f'<text x="{cx:.1f}" y="{y + 60:.1f}" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="{7.5 if len(sub1) > 40 else 9.5}">{html.escape(sub1)}</text>',
+        f'<text x="{cx:.1f}" y="{y + 60:.1f}" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="{9.0 if len(sub1) > 40 else 9.5}">{html.escape(sub1)}</text>',
         f'<text x="{cx:.1f}" y="{y + 76:.1f}" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9">{html.escape(sub2)}</text>',
     ]
 
@@ -4263,24 +4385,24 @@ _HARNESS_DIAGRAMS: dict[str, dict[str, Any]] = {
         "boxes": [
             ("AC_GFCI", 1, 1, "supply", "240 V AC GFCI + TB1 (F1 10A)", "W-D06-01/02 | 16 AWG (16A)", "IP65 Commercial Mains Input"),
             ("PSU1", 1, 2, "supply", "Dual-Rail 48V 10A + 24V 20A", "960 W Isolated Industrial PSU", "Peak Load 510 W (53.1%) | Wash 486 W"),
-            ("TB2", 1, 3, "supply", "DIN Strip TB2 (48V/24V/Logic)", "{supply} Supply | {logic} Logic", "48V TB2:10-11 | 24V TB2:1-2"),
+            ("TB2", 1, 3, "supply", "DIN Strip TB2 (24V/Logic | 48V)", "24V {supply} | MCU {logic}", "48V TB2:{rail48} (Barrier) | 14/16AWG"),
             ("FAN1", 1, 4, "passive", "120 CFM Rooftop Carbon Bank", "W-D06-07/08 | 18 AWG (12A)", "Continuous 96 W | 3.2 kg Bed"),
-            ("PULL1", 2, 1, "safety", "Dual-End E-Stop Pull Cords", "Ch1 W-D06-38/39 | Ch2 W-D06-40/41", "Dual-Ch, Opens KEST1"),
-            ("RST1", 2, 2, "reset", "Dual-NO Manual Reset (2 NO)", "KEST1 W-D06-42/43 | KSAFE1 44/45", "1st Press KEST1 | 2nd KSAFE1"),
-            ("WKEY1", 2, 3, "safety", "Tethered Walk Key", "NC W-D06-46/47 | NO W-D06-52..55", "In: Belt Only | Out: Wash Only"),
+            ("PULL1", 2, 1, "safety", "Dual-End E-Stop Pull Cords", "Ch1 W-D06-35/36 | Ch2 W-D06-37/38", "Dual-Ch, Opens KEST1"),
+            ("RST1", 2, 2, "reset", "Dual-NO Manual Reset (2 NO)", "KEST1 W-D06-39/40 | KSAFE1 41/42", "1st Press KEST1 | 2nd KSAFE1"),
+            ("WKEY1", 2, 3, "safety", "Tethered Walk Key", "NC W-D06-43/44 | NO W-D06-48..51", "In: Belt Only | Out: Wash Only"),
             ("OCC1", 2, 4, "safety", "Dual Curtains + Floor Pads", "Ch1 W-D06-09/10 | Ch2 W-D06-12/13", "IP67 Entry/Exit STO Interlock"),
-            ("MCU1", 2, 5, "logic", "Non-Safety 5 V LPS Cycle MCU", "W-D06-22/23 Buck | W-D06-24/65/66", "Reads NO/NC + EDM, Cannot Switch"),
-            ("KEST1", 3, 1, "safety", "E-Stop Relay (4NO + 1NC)", "48V W-D06-25->34/48 | 24V 03->35/49", "Separate 48V/24V Poles, <=25 ms"),
+            ("MCU1", 2, 5, "logic", "Non-Safety 5 V LPS Cycle MCU", "W-D06-22/23 Buck | W-D06-24/61/62 Opto", "Reads NO/NC + EDM, Cannot Switch"),
+            ("KEST1", 3, 1, "safety", "E-Stop Relay (4NO + 1NC)", "48V W-D06-86->88/89 | 24V 03->32/45", "Separate 48V/24V Poles, <=25 ms"),
             ("KSAFE1", 3, 3, "safety", "STO Relay (2nd RST1 Reset)", "A1/A2 Coil | S11-S12, S21-S22, S33-34", "4NO+1NC: 48V/24V, Drop <=25 ms"),
-            ("KCMD1", 3, 4, "logic", "Command-Off Relay 1 (FG)", "Coil W-D06-27/28 | NC 31/32, 57/58", "IEC 61810-3 Series + 33-34 EDM"),
-            ("KCMD2", 3, 5, "logic", "Command-Off Relay 2 (FG)", "Coil W-D06-29/30 | NC 32/33, 58/59", "IEC 61810-3 Series + 33-34 EDM"),
-            ("KWALK1", 4, 2, "safety", "Walk-Mode Belt Relay", "48V W-D06-48->56 | 24V 49->68", "Closed Only With the Key In"),
-            ("TB4", 4, 4, "load", "DIN Strip TB4 (48V & 24V)", "48V TB4:1-2 | 24V TB4:3-9", "TB4:5 IN / TB4:6 OUT | TB4:8-9 Brk"),
+            ("KCMD1", 3, 4, "logic", "Command-Off Relay 1 (FG)", "Coil W-D06-25/26 | NC 29/30, 53/54", "IEC 61810-3 Series + 33-34 EDM"),
+            ("KCMD2", 3, 5, "logic", "Command-Off Relay 2 (FG)", "Coil W-D06-27/28 | NC 30/31, 54/55", "IEC 61810-3 Series + 33-34 EDM"),
+            ("KWALK1", 4, 2, "safety", "Walk-Mode Belt Relay", "48V W-D06-89->52 | 24V 45->64", "Closed Only With the Key In"),
+            ("TB4", 4, 4, "load", "DIN Strip TB4 (48V & 24V)", "48V TB4:1-2 | 24V TB4:3-10", "TB4:5/6 TFUSE | TB4:8-10 W-D06-66"),
             ("TFUSE1", 4, 5, "safety", "40 C Mechanical Thermal Fuse", "TB4:5 W-D06-19 -> TB4:6 W-D06-20", "Isolated Terminals (No Bridge)"),
-            ("CONV_M", 5, 1, "load", "48 V Washdown Conveyor Drive", "W-D06-15/16/56 | 16 AWG (16A)", "EN W-D06-24/74 | 7.5 A Walk (48V)"),
-            ("SPR_BRK", 5, 2, "passive", "16 N*m 24 V Spring Brake", "W-D06-67..69 | 20 AWG (7.5A)", f"LK-D06-02 | ~{BRAKE_GRIP_MS} ms (Assumed)"),
-            ("MAC_P", 5, 3, "load", "Plumbed Macerator & Flush", "W-D06-17/18 | 14 AWG (20A)", "EN W-D06-65 | 10 A (240 W), STO"),
-            ("UVC_H", 5, 4, "load", "UV-C Hood & Hot-Rinse Rail", "W-D06-20/21 | 14 AWG PTFE", "EN W-D06-66 | 10 A, Downstream TB4:6"),
+            ("CONV_M", 5, 1, "load", "48 V Washdown Conveyor Drive", "W-D06-15/16/52 | 16 AWG (16A)", "EN W-D06-24/71 | 7.5 A Walk (48V)"),
+            ("SPR_BRK", 5, 2, "passive", "16 N*m 24 V Spring Brake", "W-D06-63..65 | 20 AWG (7.5A)", f"LK-D06-02 | ~{BRAKE_GRIP_MS} ms (Assumed)"),
+            ("MAC_P", 5, 3, "load", "Plumbed Macerator & Flush", "W-D06-17/18 | 14 AWG (20A)", "EN W-D06-61 | 10 A (240 W), STO"),
+            ("UVC_H", 5, 4, "load", "UV-C Hood & Hot-Rinse Rail", "W-D06-20/21 | 14 AWG PTFE", "EN W-D06-62 | 10 A, Downstream TB4:6"),
             ("UV_SH", 5, 5, "passive", "Fail-Closed UV-C Shutter", "LK-D06-01 | 120 ms (Assumed)", "Opaque Mechanical Shield (Unmeasured)"),
         ],
         "mechanical": [("CONV_M", "SPR_BRK", "LK-D06-02 16 N*m Brake"), ("UVC_H", "UV_SH", "LK-D06-01 Fail-Closed")],
@@ -4457,9 +4579,17 @@ def _draw_harness(svg: list[str], manual: dict[str, Any], width: int) -> None:
             cleats = next(lk for lk in manual["mechanical_linkages"] if lk["linkage_id"] == "LK-D03-04")
             sub2 = sub2.format(pullout=cleats["preload_or_clearance"].rpartition("(")[2].partition(" ")[0])
         if bid == "TB2":
-            on_tb2 = {logic: {int(w["via_terminal_block"][4:]) for w in wires if w["via_terminal_block"].startswith("TB2:")
-                              and ("MCU1" in (w["from_component"], w["to_component"])) == logic} for logic in (True, False)}
-            sub1 = sub1.format(**{name: _terminal_ranges(on_tb2[name == "logic"]).replace(" ", ", ") for name in ("supply", "logic")})
+            tb2_wires = [w for w in wires if w["via_terminal_block"].startswith("TB2:")]
+            rail48 = {int(w["via_terminal_block"][4:]) for w in tb2_wires if mid == "d06" and all(end in D06_48V_ENDS for end in _ends(w))}
+            logic_t = {int(w["via_terminal_block"][4:]) for w in tb2_wires if "MCU1" in (w["from_component"], w["to_component"])}
+            supply_t = {int(w["via_terminal_block"][4:]) for w in tb2_wires} - logic_t - rail48
+            fmt_args = {
+                "supply": _terminal_ranges(supply_t).replace(" ", ", "),
+                "logic": _terminal_ranges(logic_t).replace(" ", ", "),
+                "rail48": _terminal_ranges(rail48).replace(" ", ", "),
+            }
+            sub1 = sub1.format(**fmt_args)
+            sub2 = sub2.format(**fmt_args)
         fill, stroke = _BOX_STYLES[style]
         x, y = boxes[bid]
         svg.extend(_svg_node_box(node_id=bid, x=x, y=y, w=_BOX_W, h=_BOX_H, title=title, sub1=sub1, sub2=sub2, fill=fill, stroke=stroke, dashed=style == "logic"))
@@ -4467,19 +4597,43 @@ def _draw_harness(svg: list[str], manual: dict[str, Any], width: int) -> None:
     svg.append(f'<rect data-role="node-box" data-id="TB3" x="{_STRIP_X}" y="{rows[0]}" width="{_STRIP_W}" height="{strip_bottom - rows[0]}" rx="6" fill="#2c161b" stroke="#ef4444" stroke-width="2.0"/>')
     text(_STRIP_X + _STRIP_W / 2, rows[0] + 16, "TB3", 11, "#ef4444", bold=True, anchor="middle")
     for lx, ly, label, color, anchor in labels:
-        text(lx, ly, label, 7.5 if len(label) > 14 else 9.5, color, bold=True, anchor=anchor)
+        if len(label) > 13 and " " in label:
+            parts = label.split(" ")
+            mid_idx = max(1, len(parts) // 2)
+            text(lx, ly - 5, " ".join(parts[:mid_idx]), 9.0, color, bold=True, anchor=anchor)
+            text(lx, ly + 6, " ".join(parts[mid_idx:]), 9.0, color, bold=True, anchor=anchor)
+        else:
+            text(lx, ly, label, 9.5, color, bold=True, anchor=anchor)
 
-    thermal, trunk, feed = wire_between("KSAFE1", "TFUSE1"), wire_between("PSU1", "KEST1"), wire_between("KEST1", "KSAFE1", "TB2")
+    thermal = wire_between("KSAFE1", "TFUSE1")
+    psu_kest = [
+        w for w in wires
+        if (w["from_component"], w["to_component"]) == ("PSU1", "KEST1")
+        and w["from_terminal"] in ("+24V", "+48V")
+        and w["to_terminal"] in ("13", "43")
+    ]
+    kest_ksafe = [w for w in wires if (w["from_component"], w["to_component"]) == ("KEST1", "KSAFE1") and w["via_terminal_block"].startswith("TB2")]
+    trunk, feed = psu_kest[0], kest_ksafe[0]
+    if len(psu_kest) > 1:
+        ret48 = next(w for w in wires if (w["from_component"], w["to_component"]) == ("TB4", "PSU1") and w["to_terminal"] == "0V_48V")
+        w03_text = f"24V W-{code}-03/04 | 48V {psu_kest[1]['wire_id']}/{ret48['wire_id'][-2:]}"
+    else:
+        w03_text = f"W-{code}-03/04 ({trunk['awg']}AWG)"
+    if len(kest_ksafe) > 1:
+        feed_ids = "/".join(w["wire_id"] if i == 0 else w["wire_id"][-2:] for i, w in enumerate(kest_ksafe))
+        feed_text = f"{feed_ids} 24V/48V After KEST1"
+    else:
+        feed_text = f"{feed['wire_id']} Feed After KEST1"
     command_ids, tb4_x = "/".join(w["wire_id"][-2:] for w in commands), boxes["TB4"][0] + _BOX_W / 2
     supply_x, relay_x, gap = boxes["PSU1"][0] + _BOX_W / 2, boxes["KSAFE1"][0] + _BOX_W / 2, (rows[1] - rows[0] - _BOX_H) / 2
     tags = [
         ("TAG-W01", supply_x, rows[1] - gap, f"W-{code}-01/02 (16AWG)", "#f59e0b"),
-        ("TAG-W03", supply_x, rows[2] - gap, f"W-{code}-03/04 ({trunk['awg']}AWG)", "#f59e0b"),
+        ("TAG-W03", supply_x, rows[2] - gap, w03_text, "#f59e0b"),
         ("TAG-W07", supply_x, boxes["FAN1"][1] - gap, f"W-{code}-07/08 (18AWG)", "#22c55e"),
         ("TAG-TB23", kx + 72, pulse_y, f"W-{code}-09/12 KSAFE1->TB3", "#ef4444"),
         ("TAG-THERM", tb4_x, boxes["TFUSE1"][1] - gap, f"{thermal['via_terminal_block']} {thermal['wire_id']} ({thermal['awg']}AWG)", "#ef4444"),
         ("TAG-OPTO", relay_x, bottom - 14, f"W-{code}-{command_ids} ({commands[0]['awg']}AWG Opto Non-Safety)", "#94a3b8"),
-        ("TAG-FEED", relay_x, boxes["KEST1"][1] + _BOX_H + 50, f"{feed['wire_id']} Feed After KEST1", "#f59e0b"),
+        ("TAG-FEED", relay_x, boxes["KEST1"][1] + _BOX_H + 50, feed_text, "#f59e0b"),
     ]
     if "KWALK1" in boxes:
         walk = wire_between("KWALK1", motor)
@@ -4792,9 +4946,14 @@ def render_build_manual_markdown(manual: dict[str, Any], electrical_parts: list[
         ]
     )
     for lk in manual["mechanical_linkages"]:
+        ref_cell = (
+            f"`{lk['tolerance_ref']}` / `{lk['fastener_ref']}`"
+            if lk["tolerance_ref"] is not None or lk["fastener_ref"] is not None
+            else "Unmodeled (commercial concept)"
+        )
         lines.append(
             f"| `{lk['linkage_id']}` | `{lk['net_id']}` | `{lk['from_component']} -> {lk['to_component']}` | {lk['mechanism']} | "
-            f"{lk['preload_or_clearance']} | `{lk['tolerance_ref']}` / `{lk['fastener_ref']}` | {lk['verification_note']} |"
+            f"{lk['preload_or_clearance']} | {ref_cell} | {lk['verification_note']} |"
         )
 
     sec_ppg = "4" if is_powered else "3"
@@ -4887,6 +5046,13 @@ def render_shop_checklist_markdown(manual: dict[str, Any]) -> str:
         "",
         "- [ ] **Zero live dogs present** in test area (`zero_live_dogs_confirmed: true`)",
         f"- [ ] All Pre-{'Power Multimeter' if is_powered else 'Test Mechanical'} Safety Gates passed (`{manual['pre_power_safety_gates'][0]['gate_id']}`..`{manual['pre_power_safety_gates'][-1]['gate_id']}`)",
+        *(
+            [
+                "- [ ] **Qualified commercial electrician pre-energization sign-off** (240 V AC GFCI washdown feed, 48 V/24 V isolation, & UV-C containment): `____________________` (License/ID)"
+            ]
+            if is_commercial
+            else []
+        ),
         "- **Operator ID:** `____________________` · **Date (UTC):** `____-__-__` · **Build Serial:** `____________`",
         "- **Calibrated Instruments Used:** `____________________________________________________________`",
         "",

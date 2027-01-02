@@ -99,7 +99,7 @@
       "label": "Press-and-Release Reset",
       "domain": "DOM-ESTOP",
       "safety_role": "manual_reset",
-      "spec": "NO button in the KEST1 start loop, mounted where the whole deck is in view. KEST1 acts as the button is let go, so a held or shorted button cannot reset it. A second press with the tunnel clear closes KSAFE1.",
+      "spec": "Dual-NO (2 isolated NO blocks) button mounted where the whole tunnel is in view: Block 1 resets KEST1 as it is let go (so a held or shorted button cannot reset it), and Block 2 closes KSAFE1 on a second press with the tunnel clear.",
       "hardware_status": "unmeasured"
     },
     {
@@ -522,9 +522,10 @@
       "affected_components": [
         "PSU1",
         "KEST1",
-        "UV_SH"
+        "UV_SH",
+        "SPR_BRK"
       ],
-      "hardware_mitigation": "KEST1 drops open passively; Fail-Closed UV-C Shutter engages mechanical safe state with zero stored downward crush hazard. When power returns, KEST1 stays open until RST1 is pressed and let go.",
+      "hardware_mitigation": "KEST1 drops open passively; Fail-Closed UV-C Shutter and Zero-Power Conveyor Brake (SPR_BRK) engage mechanical safe state with zero stored downward crush hazard. When power returns, KEST1 stays open until RST1 is pressed and let go.",
       "residual_risk": "low_pending_bench_proof",
       "hardware_status": "unmeasured"
     },
@@ -632,7 +633,7 @@
         "KSAFE1",
         "KWALK1"
       ],
-      "hardware_mitigation": "Software only. MCU1 starts a wash only after KSAFE1 has closed once and then stayed open for 5 s with KEST1 closed. Each relay reports a complementary NO/NC pair; any broken or shorted-to-24V wire makes the pair disagree, wiping the visit, lighting LED1 and latching washes off within 50 ms until power is cycled. A dog on the deck still opens KSAFE1.",
+      "hardware_mitigation": "Software only. MCU1 starts a wash only after KSAFE1 or KWALK1 has closed once and then KSAFE1 has stayed open for 5 s with KEST1 closed. Each relay reports a complementary NO/NC pair; any broken or shorted-to-24V wire makes the pair disagree, wiping the visit, lighting LED1 and latching washes off within 50 ms until power is cycled. A dog on the deck still opens KSAFE1.",
       "residual_risk": "medium_software_only",
       "hardware_status": "unmeasured"
     },
@@ -693,6 +694,7 @@
       "verified_components": [
         "PSU1",
         "UV_SH",
+        "SPR_BRK",
         "KEST1",
         "RST1",
         "WKEY1",

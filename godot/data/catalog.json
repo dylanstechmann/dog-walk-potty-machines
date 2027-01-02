@@ -474,9 +474,10 @@
         "cad_revision": "rev_c",
         "power_architecture": "120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 10 A (240 W) SELV + E-Stop Relay With Manual Reset (KEST1 + RST1) + Dual-Channel OCC1 Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1 + Passive SPR_BRK",
         "mains_safety_warning": "QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and must be reviewed and tested by a qualified person before energization. All walking-deck and rear-dock circuits operate strictly at <= 24 V DC SELV.",
+        "has_dxf_pack": true,
+        "has_printable_kit": true,
         "electrical_wire_count": 56,
         "mechanical_linkage_count": 4,
-        "stage_count": 7,
         "pre_power_safety_gates": [
           {
             "gate_id": "PPG-D01-01",
@@ -521,6 +522,7 @@
             "pass_criterion": "RST1 conducts only while pressed. Both KCMD1 and KCMD2 NC contacts are closed (< 1.0 Ohm) in series and isolated from both coils (> 1 MOhm). Each relay NC auxiliary contact conducts (< 1.0 Ohm) while unpowered, each KCMD1/KCMD2 NO EDM contact reads open unpowered (> 1 kOhm landed at TB2, where optocouplers and the buck input return to 0 V; > 1 MOhm with its TB2 wires lifted) and closes (< 1.0 Ohm) when energized, and none has a direct connection to TB3 (> 1 kOhm landed at TB2; > 1 MOhm lifted)."
           }
         ],
+        "stage_count": 7,
         "stages": [
           {
             "stage_num": 1,
@@ -1256,9 +1258,10 @@
         "cad_revision": "rev_c",
         "power_architecture": "120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 12 A (288 W) SELV + E-Stop Relay With Manual Reset (KEST1 + RST1) + Dual-Channel Hardware STO (KSAFE1) + Walk-Mode Belt Relay (KWALK1 + WKEY1) + 40 C Mechanical TFUSE1",
         "mains_safety_warning": "QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and must be reviewed and tested by a qualified person before energization. All deck/sump circuits operate strictly at <= 24 V DC SELV.",
+        "has_dxf_pack": true,
+        "has_printable_kit": true,
         "electrical_wire_count": 84,
         "mechanical_linkage_count": 1,
-        "stage_count": 8,
         "pre_power_safety_gates": [
           {
             "gate_id": "PPG-D02-01",
@@ -1303,6 +1306,7 @@
             "pass_criterion": "RST1 conducts only while pressed. Both NC pairs open and both NO pairs close with the key in, and the reverse with it out. Both KCMD1 and KCMD2 NC contacts are closed (< 1.0 Ohm) in series and isolated from both coils (> 1 MOhm). Each relay NC auxiliary contact conducts (< 1.0 Ohm) while unpowered, each KCMD1/KCMD2 NO EDM contact reads open unpowered (> 1 kOhm landed at TB2, where optocouplers and the buck input return to 0 V; > 1 MOhm with its TB2 wires lifted) and closes (< 1.0 Ohm) when energized, and none has a direct connection to TB3 (> 1 kOhm landed at TB2; > 1 MOhm lifted). TB4:1 and TB4:8 are not bridged (> 1 kOhm), so BELT_M cannot hold the brake open. The dial reads from about 1.2 to 11.2 kOhm."
           }
         ],
+        "stage_count": 8,
         "stages": [
           {
             "stage_num": 1,
@@ -2105,9 +2109,10 @@
         "cad_revision": "rev_c",
         "power_architecture": "120 V AC GFCI -> 5 A fuse -> IEC Class II 24 V DC 8 A (192 W) SELV + E-Stop Relay With Manual Reset (KEST1 + RST1) + Dual-Channel OCC1/STOW1 Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1",
         "mains_safety_warning": "QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and wall-stud French-cleat anchors carry structural load\u2014both require qualified review before energization or loading. All deck/dock circuits run strictly at <= 24 V DC SELV.",
+        "has_dxf_pack": true,
+        "has_printable_kit": true,
         "electrical_wire_count": 60,
         "mechanical_linkage_count": 5,
-        "stage_count": 7,
         "pre_power_safety_gates": [
           {
             "gate_id": "PPG-D03-01",
@@ -2159,6 +2164,7 @@
             "pass_criterion": "No direct connection (> 1 kOhm) anywhere. The Y32, NC aux and KCMD1/KCMD2 NO EDM status outputs reach MCU1 at TB2:28-31, 34-35 and go nowhere else."
           }
         ],
+        "stage_count": 7,
         "stages": [
           {
             "stage_num": 1,
@@ -2938,9 +2944,10 @@
         "cad_revision": "rev_c",
         "power_architecture": "120 V AC GFCI -> 6 A fuse -> IEC Class II 24 V DC 12 A (288 W) SELV + E-Stop Relay With Manual Reset (KEST1 + RST1) + Dual-Channel OCC1 Hardware STO (KSAFE1) + 40 C Mechanical TFUSE1 + Fail-Open Rooftop LOUV1 (Tier B)",
         "mains_safety_warning": "QUALIFIED REVIEW REQUIRED: Upstream 120 V AC mains wiring to TB1/F1/PSU1 carries lethal shock hazard and must be reviewed and tested by a qualified person before energization. All booth deck and wash circuits operate strictly at <= 24 V DC SELV.",
+        "has_dxf_pack": true,
+        "has_printable_kit": true,
         "electrical_wire_count": 54,
         "mechanical_linkage_count": 4,
-        "stage_count": 7,
         "pre_power_safety_gates": [
           {
             "gate_id": "PPG-D04-01",
@@ -2985,6 +2992,7 @@
             "pass_criterion": "RST1 conducts only while pressed. Both KCMD1 and KCMD2 NC contacts are closed (< 1.0 Ohm) in series and isolated from both coils (> 1 MOhm). Each relay NC auxiliary contact conducts (< 1.0 Ohm) while unpowered, each KCMD1/KCMD2 NO EDM contact reads open unpowered (> 1 kOhm landed at TB2, where optocouplers and the buck input return to 0 V; > 1 MOhm with its TB2 wires lifted) and closes (< 1.0 Ohm) when energized, and none has a direct connection to TB3 (> 1 kOhm landed at TB2; > 1 MOhm lifted)."
           }
         ],
+        "stage_count": 7,
         "stages": [
           {
             "stage_num": 1,
@@ -3703,9 +3711,10 @@
         "cad_revision": "rev_c",
         "power_architecture": "0 W Zero-Electronics Pure Mechanical Architecture (Dog-Paced Curved Slat-Mill + C110 Copper Eddy Brake + Deck-Weight POM-C Stop-Collar Lockout)",
         "mains_safety_warning": "ZERO ELECTRICAL CIRCUITS (0 V, 0 W): No mains wiring, batteries, or motors exist on D05. Mechanical pinch, torsion-spring snapback, and 67.5 kg deadweight handling still require eye/hand protection and human review.",
+        "has_dxf_pack": true,
+        "has_printable_kit": true,
         "electrical_wire_count": 0,
         "mechanical_linkage_count": 8,
-        "stage_count": 7,
         "pre_power_safety_gates": [
           {
             "gate_id": "PPG-D05-01",
@@ -3736,6 +3745,7 @@
             "pass_criterion": "Zero unsealed exposed end-grain near washdown / urine drainage zone."
           }
         ],
+        "stage_count": 7,
         "stages": [
           {
             "stage_num": 1,
@@ -4400,23 +4410,24 @@
         "cad_revision": "concept_v1",
         "power_architecture": "240 V AC commercial GFCI -> 10 A fuse -> isolated 48 V DC 10 A (conveyor) + 24 V DC 20 A (wash/brake/exhaust) industrial PSU (960 W) + Dual-NO RST1 Manual Reset (KEST1 + KSAFE1) + KWALK1 + 16 N*m SPR_BRK + 40 C TFUSE1 + Fail-Closed UV_SH",
         "mains_safety_warning": "QUALIFIED COMMERCIAL ELECTRICIAN REQUIRED: Upstream 240 V AC commercial washdown wiring to TB1/F1/PSU1 and 48 V DC conveyor power carry severe shock/energy hazards and must be inspected and tested by a qualified person before energization. UV-C shielding and exposure remain unmeasured.",
-        "electrical_wire_count": 88,
+        "has_dxf_pack": false,
+        "has_printable_kit": false,
+        "electrical_wire_count": 89,
         "mechanical_linkage_count": 2,
-        "stage_count": 6,
         "pre_power_safety_gates": [
           {
             "gate_id": "PPG-D06-01",
             "title": "240 V AC Mains-to-DC, 48 V-to-24 V & Chassis Isolation Check (Power OFF)",
             "instrument": "Calibrated multimeter / insulation tester (240 V GFCI breaker locked OFF)",
-            "check_procedure": "Measure resistance between TB1:1/TB1:2 (240 V AC) and TB2:1/TB2:2 (24 V), TB2:10/TB2:11 (48 V), and stainless frame; also check TB2:10-11 (48 V) against TB2:1-2 (24 V) and TB4:1-2 against TB4:3-9.",
+            "check_procedure": "Measure resistance between TB1:1/TB1:2 (240 V AC) and TB2:1-45 (24 V/logic), TB2:46-49 (48 V), and stainless frame; also check TB2:46-49 (48 V) against TB2:1-45 (24 V/logic) and TB4:1-2 (48 V) against TB4:3-10 (24 V).",
             "pass_criterion": "Open circuit (> 10 MOhm) between 240 V AC and DC/frame, and > 1 MOhm between isolated 48 V and 24 V buses."
           },
           {
             "gate_id": "PPG-D06-02",
             "title": "MCU1 Can Read the Relays but Not Switch Them",
             "instrument": "Multimeter continuity at TB2, TB3 and the relay terminals",
-            "check_procedure": "With F4 removed (so the 24 V logic supply cannot bridge closed NC status contacts back to KEST1:13 through PSU1), read each MCU1 signal terminal (TB2:9, 12-15, 29-32, 34-48) against all of TB3, then against the safety contacts of KEST1, KSAFE1 and KWALK1. Leave out TB2:7-8, 33, 49, which belong to the 24 V supply. Re-seat F4 afterward.",
-            "pass_criterion": "No direct connection (> 1 kOhm) anywhere. The Y32, NC aux and KCMD1/KCMD2 NO EDM status outputs reach MCU1 at TB2:41-48 and go nowhere else."
+            "check_procedure": "With F4 removed (so the 24 V logic supply cannot bridge closed NC status contacts back to KEST1:43 through PSU1), read each MCU1 signal terminal (TB2:9-13, 25-28, 30-44) against all of TB3, then against the safety contacts of KEST1, KSAFE1 and KWALK1. Leave out TB2:7-8, 29, 45, which belong to the 24 V supply. Re-seat F4 afterward.",
+            "pass_criterion": "No direct connection (> 1 kOhm) anywhere. The Y32, NC aux and KCMD1/KCMD2 NO EDM status outputs reach MCU1 at TB2:37-44 and go nowhere else."
           },
           {
             "gate_id": "PPG-D06-03",
@@ -4443,10 +4454,11 @@
             "gate_id": "PPG-D06-06",
             "title": "Reset Button, Walk Key, Series KCMD1/KCMD2 & NC Aux Contacts (Power OFF)",
             "instrument": "Multimeter continuity at TB2 and TB3",
-            "check_procedure": "Press RST1 and let it go while reading TB3:14-15 (KEST1) and TB3:16-17 (KSAFE1). Insert and pull WKEY1 while reading its NC pairs (TB3:18 to 3, TB3:19 to 6) and its NO pairs (TB3:20-21, TB3:22-23). Read the KCMD1 contacts at TB3:7-8 and TB3:24-25 and KCMD2 contacts at TB3:8-9 and TB3:25-26 (verifying each opens independently when its coil is energized on bench), then their coils at TB2:12-13 and TB2:14-15 against TB3. With F4 temporarily removed (so PSU1:+24V and F5 cannot bridge the NC auxiliary or EDM supply terminals to the relay rails driving TB3), read the complementary NC auxiliary contacts of KEST1 (TB2:24 to 44), KSAFE1 (TB2:25 to 45), KWALK1 (TB2:26 to 46) and the forcibly-guided NO EDM contacts of KCMD1 (TB2:27 to 47), KCMD2 (TB2:28 to 48) unpowered and against TB3 (confirming each EDM NO pair closes < 1.0 Ohm when its coil is energized on bench), then re-seat F4. Read the belt feed at TB4:1 against the brake feed at TB4:8. Turn DIAL1 from end to end while reading its wiper against its 0 V end (TB2:37-38).",
+            "check_procedure": "Press RST1 and let it go while reading TB3:14-15 (KEST1) and TB3:16-17 (KSAFE1). Insert and pull WKEY1 while reading its NC pairs (TB3:18 to 3, TB3:19 to 6) and its NO pairs (TB3:20-21, TB3:22-23). Read the KCMD1 contacts at TB3:7-8 and TB3:24-25 and KCMD2 contacts at TB3:8-9 and TB3:25-26 (verifying each opens independently when its coil is energized on bench), then their coils at TB2:10-11 and TB2:12-13 against TB3. With F4 temporarily removed (so PSU1:+24V and F5 cannot bridge the NC auxiliary or EDM supply terminals to the relay rails driving TB3), read the complementary NC auxiliary contacts of KEST1 (TB2:20 to 40), KSAFE1 (TB2:21 to 41), KWALK1 (TB2:22 to 42) and the forcibly-guided NO EDM contacts of KCMD1 (TB2:23 to 43), KCMD2 (TB2:24 to 44) unpowered and against TB3 (confirming each EDM NO pair closes < 1.0 Ohm when its coil is energized on bench), then re-seat F4. Read the belt feed at TB4:1 against the brake feed at TB4:8. Turn DIAL1 from end to end while reading its wiper against its 0 V end (TB2:33-34).",
             "pass_criterion": "Both isolated RST1 NO blocks conduct only while pressed and remain isolated (> 1 MOhm) from each other. Both NC pairs open and both NO pairs close with the key in, and the reverse with it out. Both KCMD1 and KCMD2 NC contacts are closed (< 1.0 Ohm) in series and isolated from both coils (> 1 MOhm). Each relay NC auxiliary contact conducts (< 1.0 Ohm) while unpowered, each KCMD1/KCMD2 NO EDM contact reads open unpowered (> 1 kOhm landed at TB2, where optocouplers and the buck input return to 0 V; > 1 MOhm with its TB2 wires lifted) and closes (< 1.0 Ohm) when energized, and none has a direct connection to TB3 (> 1 kOhm landed at TB2; > 1 MOhm lifted). TB4:1 and TB4:8 are not bridged (> 1 kOhm), so CONV_M cannot hold the brake open. The dial reads from about 1.2 to 11.2 kOhm."
           }
         ],
+        "stage_count": 6,
         "stages": [
           {
             "stage_num": 1,
@@ -4540,7 +4552,7 @@
           {
             "stage_num": 5,
             "stage_id": "STG-D06-05",
-            "title": "IP65 Dual-Rail Panel, TB1-TB4 & Full Harness (W-D06-01..W-D06-88)",
+            "title": "IP65 Dual-Rail Panel, TB1-TB4 & Full Harness (W-D06-01..W-D06-89)",
             "active_parts": [
               "belt",
               "potty_gate",
@@ -4561,10 +4573,10 @@
             "fastener_joints": [],
             "tolerance_checks": [],
             "instructions": [
-              "Mount IP65 stainless electrical enclosure clear of spray jets with touch-safe 240 V AC barrier on TB1 and separate 48 V (TB2:10-11, TB4:1-2) and 24 V (TB2:1-9, TB4:3-9) DIN sections.",
+              "Mount IP65 stainless electrical enclosure clear of spray jets with touch-safe 240 V AC barrier on TB1 and DIN-partitioned 48 V (TB2:46-49, TB4:1-2) and 24 V/logic (TB2:1-45, TB4:3-10) sections.",
               "Install isolated 48 V 10 A + 24 V 20 A PSU1, KEST1 (4 NO + 1 NC), KSAFE1 (4 NO + 1 NC), KWALK1 (2 NO + 1 NC), and series force-guided KCMD1/KCMD2 on the DIN rail. Mount RST1, WKEY1, DIAL1 (with a 1.2 kOhm resistor at each end), and LED1 on the operator control panel with full sightline into the tunnel.",
-              "Terminate W-D06-01 through W-D06-88 with bootlace ferrules (high-temp PTFE on W-D06-19..21), wiring dedicated SPR_BRK feeds (W-D06-67, W-D06-68, W-D06-69) strictly on TB4:8-9 separated from 48 V TB4:1-2.",
-              "Verify MCU1 lands strictly on TB2:7-9 and 12-15 and 29-49 with zero wires to TB3 or 48 V terminals, and only Y32, NC aux, and KCMD1/KCMD2 33-34 NO EDM readbacks reaching MCU1."
+              "Terminate W-D06-01 through W-D06-89 with bootlace ferrules (high-temp PTFE on W-D06-19..21), wiring dedicated 24 V SPR_BRK feeds & isolated return (W-D06-63, W-D06-64, W-D06-65, W-D06-66) strictly on TB4:8-10 separated from 48 V TB4:1-2.",
+              "Verify MCU1 lands strictly on TB2:7-13 and 25-45 with zero wires to TB3 or 48 V terminals (TB2:46-49), and only Y32, NC aux, and KCMD1/KCMD2 33-34 NO EDM readbacks reaching MCU1."
             ]
           },
           {
@@ -4595,7 +4607,7 @@
             "tolerance_checks": [],
             "instructions": [
               "With the 240 V AC commercial GFCI breaker locked OFF, pass all 6 Pre-Power Safety Gates (PPG-D06-01 through PPG-D06-06) and log every continuity/isolation reading.",
-              "Energize 240 V AC only under qualified commercial electrician supervision; verify 48.0 V on TB2:10, 24.0 V on TB2:1, and 0.0 V on TB4 until RST1 is pressed and let go once (KEST1) and a second time with the tunnel clear (KSAFE1).",
+              "Energize 240 V AC only under qualified commercial electrician supervision; verify 48.0 V across TB2:46 to TB2:47 (isolated 48 V return), 24.0 V across TB2:1 to TB2:2 (isolated 24 V return), and 0.0 V across TB4:1-2 (48 V) and TB4:3/5/6/8 to TB4:4 (24 V) until RST1 is pressed and let go once (KEST1) and a second time with the tunnel clear (KSAFE1).",
               "Verify WKEY1 + DIAL1 zero-start, SPR_BRK stop distance on PULL1/WKEY1 trip, UV_SH closure, and paired-status / KCMD EDM LED1 fault latching per docs/D06_SHOP_CHECKLIST.md (zero live dogs)."
             ]
           }
@@ -11433,6 +11445,7 @@
     "tick_resolution_ms": 1,
     "scenario_count": 36,
     "passed_count": 36,
+    "all_scenarios_passed": true,
     "overall_simulation_verdict": "ALL_36_SIMULATED_PASS",
     "hardware_status": "unmeasured",
     "scenarios": [
@@ -11459,6 +11472,7 @@
           "potty_gate"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -11715,6 +11729,7 @@
           "safety_guard"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -12159,6 +12174,7 @@
           "belt"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -12418,6 +12434,7 @@
           "wash_bar"
         ],
         "fault_onset_x": 0.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_s",
         "trace_x_unit": "s",
         "trace_channels": [
@@ -12689,6 +12706,7 @@
           "wash_bar"
         ],
         "fault_onset_x": 0.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_s",
         "trace_x_unit": "s",
         "trace_channels": [
@@ -12876,6 +12894,7 @@
           "wash_bar"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -13201,6 +13220,7 @@
           "belt"
         ],
         "fault_onset_x": 0.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -13412,6 +13432,7 @@
           "potty_gate"
         ],
         "fault_onset_x": 0.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_s",
         "trace_x_unit": "s",
         "trace_channels": [
@@ -13684,6 +13705,7 @@
           "wash_bar"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -13899,6 +13921,7 @@
           "safety_guard"
         ],
         "fault_onset_x": 0.02,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_s",
         "trace_x_unit": "s",
         "trace_channels": [
@@ -14604,6 +14627,7 @@
           "wash_bar"
         ],
         "fault_onset_x": 0.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_s",
         "trace_x_unit": "s",
         "trace_channels": [
@@ -14877,6 +14901,7 @@
           "wash_bar"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -15091,6 +15116,7 @@
           "belt"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -15476,6 +15502,7 @@
           "wash_bar"
         ],
         "fault_onset_x": 0.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_s",
         "trace_x_unit": "s",
         "trace_channels": [
@@ -15749,6 +15776,7 @@
           "wash_bar"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -15842,6 +15870,7 @@
           "potty_gate"
         ],
         "fault_onset_x": 0.02,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_s",
         "trace_x_unit": "s",
         "trace_channels": [
@@ -16083,6 +16112,7 @@
           "wash_bar"
         ],
         "fault_onset_x": 0.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_s",
         "trace_x_unit": "s",
         "trace_channels": [
@@ -16313,6 +16343,7 @@
           "wash_bar"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -16760,7 +16791,8 @@
         "expected_safe_behavior": "KEST1 cuts CONV_M and SPR_BRK and stays open after the cord is released.",
         "measured_sim_metrics": {
           "sto_drop_time_ms": 14,
-          "post_drop_kwalk_v": 0
+          "post_drop_kwalk_v": 0,
+          "post_drop_brake_v": 0
         },
         "passed": true,
         "hardware_status": "unmeasured",
@@ -16769,6 +16801,7 @@
           "safety_guard"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -16805,7 +16838,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -16817,7 +16849,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -16829,7 +16860,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -16841,7 +16871,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -16853,7 +16882,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -16865,7 +16893,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -16877,7 +16904,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -16889,7 +16915,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -16901,7 +16926,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -16913,7 +16937,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -16925,7 +16948,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -16937,7 +16959,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -16949,7 +16970,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -16961,7 +16981,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -16973,7 +16992,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -16985,7 +17003,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -16997,7 +17014,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17009,7 +17025,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17021,7 +17036,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17033,7 +17047,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17045,7 +17058,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17057,7 +17069,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17069,7 +17080,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17081,7 +17091,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17093,7 +17102,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17105,7 +17113,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17117,7 +17124,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17129,7 +17135,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17141,7 +17146,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17153,7 +17157,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17165,7 +17168,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17177,7 +17179,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17189,7 +17190,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17201,7 +17201,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17213,7 +17212,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17225,7 +17223,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17237,7 +17234,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17249,7 +17245,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17261,7 +17256,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17273,7 +17267,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17285,7 +17278,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17297,7 +17289,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17309,7 +17300,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17321,7 +17311,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -17333,7 +17322,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           }
         ],
@@ -17345,7 +17333,6 @@
           "ksafe_v",
           "kwalk_v",
           "conv_v",
-          "brake_v",
           "fan_on"
         ],
         "events": {
@@ -17374,6 +17361,7 @@
           "odor_fan"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -17777,6 +17765,7 @@
           "wash_bar"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -18315,6 +18304,7 @@
           "safety_guard"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -18801,6 +18791,7 @@
           "safety_guard"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -18839,7 +18830,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -18853,7 +18843,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -18867,7 +18856,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -18881,7 +18869,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -18895,7 +18882,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -18909,7 +18895,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -18923,7 +18908,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -18937,7 +18921,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -18951,7 +18934,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -18965,7 +18947,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -18979,7 +18960,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -18993,7 +18973,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19007,7 +18986,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19021,7 +18999,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19035,7 +19012,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19049,7 +19025,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19063,7 +19038,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19077,7 +19051,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19091,7 +19064,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19105,7 +19077,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19119,7 +19090,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19133,7 +19103,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19147,7 +19116,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19161,7 +19129,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19175,7 +19142,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19189,7 +19155,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19203,7 +19168,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19217,7 +19181,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19231,7 +19194,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19245,7 +19207,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19259,7 +19220,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19273,7 +19233,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19287,7 +19246,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19301,7 +19259,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19315,7 +19272,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19329,7 +19285,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19343,7 +19298,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19357,7 +19311,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19371,7 +19324,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19385,7 +19337,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19399,7 +19350,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19413,7 +19363,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19427,7 +19376,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19441,7 +19389,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19455,7 +19402,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19469,7 +19415,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19483,7 +19428,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19497,7 +19441,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19511,7 +19454,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19525,7 +19467,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19539,7 +19480,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19553,7 +19493,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19567,7 +19506,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19581,7 +19519,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19595,7 +19532,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19609,7 +19545,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19623,7 +19558,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19637,7 +19571,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19651,7 +19584,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19665,7 +19597,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19679,7 +19610,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19693,7 +19623,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19707,7 +19636,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19721,7 +19649,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19735,7 +19662,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19749,7 +19675,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19763,7 +19688,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19777,7 +19701,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19791,7 +19714,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19805,7 +19727,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19819,7 +19740,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19833,7 +19753,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19847,7 +19766,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19861,7 +19779,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -19875,7 +19792,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -19889,7 +19805,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -19903,7 +19818,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -19917,7 +19831,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -19931,7 +19844,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -19945,7 +19857,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -19959,7 +19870,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -19973,7 +19883,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -19987,7 +19896,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -20001,7 +19909,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -20015,7 +19922,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -20029,7 +19935,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -20043,7 +19948,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -20057,7 +19961,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -20071,7 +19974,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -20085,7 +19987,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -20099,7 +20000,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           }
         ],
@@ -20113,7 +20013,6 @@
           "ksafe_v",
           "kwalk_v",
           "conv_v",
-          "brake_v",
           "fan_on"
         ],
         "events": {
@@ -20143,6 +20042,7 @@
           "belt"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -20180,7 +20080,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -20193,7 +20092,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -20206,7 +20104,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -20219,7 +20116,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -20232,7 +20128,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -20245,7 +20140,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -20258,7 +20152,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -20271,7 +20164,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -20284,7 +20176,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -20297,7 +20188,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20310,7 +20200,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20323,7 +20212,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20336,7 +20224,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20349,7 +20236,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20362,7 +20248,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20375,7 +20260,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20388,7 +20272,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20401,7 +20284,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20414,7 +20296,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20427,7 +20308,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20440,7 +20320,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20453,7 +20332,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20466,7 +20344,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20479,7 +20356,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20492,7 +20368,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20505,7 +20380,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20518,7 +20392,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20531,7 +20404,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20544,7 +20416,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20557,7 +20428,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20570,7 +20440,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20583,7 +20452,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20596,7 +20464,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20609,7 +20476,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20622,7 +20488,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20635,7 +20500,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20648,7 +20512,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20661,7 +20524,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20674,7 +20536,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20687,7 +20548,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20700,7 +20560,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20713,7 +20572,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20726,7 +20584,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20739,7 +20596,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20752,7 +20608,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20765,7 +20620,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20778,7 +20632,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20791,7 +20644,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20804,7 +20656,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20817,7 +20668,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20830,7 +20680,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20843,7 +20692,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20856,7 +20704,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20869,7 +20716,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20882,7 +20728,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20895,7 +20740,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20908,7 +20752,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20921,7 +20764,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20934,7 +20776,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20947,7 +20788,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20960,7 +20800,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20973,7 +20812,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20986,7 +20824,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -20999,7 +20836,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -21012,7 +20848,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -21025,7 +20860,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -21038,7 +20872,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -21051,7 +20884,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -21064,7 +20896,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -21077,7 +20908,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           }
         ],
@@ -21090,7 +20920,6 @@
           "ksafe_v",
           "kwalk_v",
           "conv_v",
-          "brake_v",
           "fan_on"
         ],
         "events": {
@@ -21123,6 +20952,7 @@
           "potty_gate"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -21445,6 +21275,7 @@
           "belt"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -21823,6 +21654,7 @@
           "potty_gate"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -22162,6 +21994,7 @@
           "potty_gate"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -22485,6 +22318,7 @@
           "belt"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -22863,6 +22697,7 @@
           "safety_guard"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -22901,7 +22736,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -22915,7 +22749,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -22929,7 +22762,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -22943,7 +22775,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -22957,7 +22788,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -22971,7 +22801,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -22985,7 +22814,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -22999,7 +22827,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -23013,7 +22840,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -23027,7 +22853,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23041,7 +22866,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23055,7 +22879,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23069,7 +22892,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23083,7 +22905,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23097,7 +22918,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23111,7 +22931,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23125,7 +22944,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23139,7 +22957,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23153,7 +22970,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23167,7 +22983,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23181,7 +22996,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23195,7 +23009,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23209,7 +23022,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23223,7 +23035,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23237,7 +23048,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23251,7 +23061,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23265,7 +23074,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23279,7 +23087,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23293,7 +23100,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23307,7 +23113,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23321,7 +23126,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23335,7 +23139,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23349,7 +23152,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23363,7 +23165,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23377,7 +23178,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23391,7 +23191,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23405,7 +23204,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23419,7 +23217,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23433,7 +23230,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23447,7 +23243,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23461,7 +23256,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23475,7 +23269,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23489,7 +23282,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23503,7 +23295,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23517,7 +23308,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23531,7 +23321,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23545,7 +23334,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23559,7 +23347,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23573,7 +23360,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23587,7 +23373,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23601,7 +23386,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23615,7 +23399,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23629,7 +23412,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23643,7 +23425,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23657,7 +23438,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23671,7 +23451,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23685,7 +23464,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23699,7 +23477,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23713,7 +23490,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23727,7 +23503,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23741,7 +23516,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23755,7 +23529,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23769,7 +23542,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23783,7 +23555,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23797,7 +23568,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23811,7 +23581,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23825,7 +23594,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23839,7 +23607,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23853,7 +23620,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23867,7 +23633,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23881,7 +23646,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23895,7 +23659,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23909,7 +23672,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23923,7 +23685,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1
           },
           {
@@ -23937,7 +23698,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -23951,7 +23711,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -23965,7 +23724,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -23979,7 +23737,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -23993,7 +23750,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -24007,7 +23763,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -24021,7 +23776,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -24035,7 +23789,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -24049,7 +23802,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -24063,7 +23815,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -24077,7 +23828,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -24091,7 +23841,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -24105,7 +23854,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -24119,7 +23867,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -24133,7 +23880,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -24147,7 +23893,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           },
           {
@@ -24161,7 +23906,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1
           }
         ],
@@ -24175,7 +23919,6 @@
           "ksafe_v",
           "kwalk_v",
           "conv_v",
-          "brake_v",
           "fan_on"
         ],
         "events": {
@@ -24208,6 +23951,7 @@
           "potty_gate"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -24586,6 +24330,7 @@
           "belt"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Command on",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -25010,6 +24755,7 @@
           "safety_guard"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Command on",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -25046,7 +24792,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25061,7 +24806,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25076,7 +24820,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25091,7 +24834,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25106,7 +24848,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25121,7 +24862,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25136,7 +24876,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25151,7 +24890,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25166,7 +24904,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 1,
@@ -25181,7 +24918,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 1,
@@ -25196,7 +24932,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 1,
@@ -25211,7 +24946,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 1,
@@ -25226,7 +24960,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 1,
@@ -25241,7 +24974,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 1,
@@ -25256,7 +24988,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 1,
@@ -25271,7 +25002,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 1,
@@ -25286,7 +25016,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 1,
@@ -25301,7 +25030,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 1,
@@ -25316,7 +25044,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 1,
@@ -25331,7 +25058,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 1,
@@ -25346,7 +25072,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25361,7 +25086,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25376,7 +25100,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25391,7 +25114,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25406,7 +25128,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25421,7 +25142,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25436,7 +25156,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25451,7 +25170,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25466,7 +25184,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25481,7 +25198,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25496,7 +25212,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25511,7 +25226,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25526,7 +25240,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25541,7 +25254,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25556,7 +25268,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25571,7 +25282,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25586,7 +25296,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25601,7 +25310,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25616,7 +25324,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25631,7 +25338,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25646,7 +25352,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25661,7 +25366,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25676,7 +25380,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25691,7 +25394,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25706,7 +25408,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "kcmd1_edm": 0,
             "kcmd2_edm": 0,
@@ -25721,7 +25422,6 @@
           "ksafe_v",
           "kwalk_v",
           "conv_v",
-          "brake_v",
           "fan_on",
           "kcmd1_edm",
           "kcmd2_edm",
@@ -25736,19 +25436,21 @@
       {
         "scenario_id": "HIL-34",
         "machine_id": "d06",
-        "fmea_ref": "FMEA-D06-09",
+        "fmea_ref": "FMEA-D06-10",
         "ctp_ref": "CTP-03",
         "title": "D06 \u00b7 Conveyor 16 N*m SPR_BRK stop from 2.2 m/s with BRK_OUT stuck on",
         "short_title": "Conveyor SPR_BRK stop",
-        "fault_injected": "PULL1 trips at 20 ms during a 2.2 m/s walk while CONV_M:BRK_OUT is stuck closed.",
-        "expected_safe_behavior": "Dedicated KEST1/KWALK1 contacts cut both 48 V CONV_M and 24 V SPR_BRK in 14 ms; SPR_BRK grips after 31 ms (unmeasured) and halts the 35.46 kg belt to 0.00 m/s.",
+        "fault_injected": "MCU1 turns CONV_M off at 20 ms while CONV_M:BRK_OUT is stuck closed (holding 24 V on SPR_BRK); PULL1 then trips at 40 ms during the 2.2 m/s coast.",
+        "expected_safe_behavior": "A healthy BRK_OUT drops SPR_BRK at 20 ms, whereas stuck BRK_OUT holds 24 V until PULL1 opens KEST1/KWALK1 in 14 ms; SPR_BRK grips after 31 ms (unmeasured) and halts the 35.46 kg belt to 0.00 m/s.",
         "measured_sim_metrics": {
           "sto_drop_time_ms": 14,
           "brake_grip_elapsed_ms": 31,
-          "belt_stopped_at_ms": 241,
+          "belt_stopped_at_ms": 261,
           "trot_stopping_distance_mm": 293.18,
           "wash_index_stopping_distance_mm": 28.55,
           "brake_out_stuck_on": true,
+          "healthy_control_brake_v_at_cmd_off": 0,
+          "stuck_brake_v_at_cmd_off": 24,
           "final_belt_speed_mps": 0.0,
           "post_drop_brake_v": 0
         },
@@ -25759,15 +25461,16 @@
           "safety_guard"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Cmd off (BRK stuck)",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
           {
-            "key": "conv_v",
-            "label": "CONV_M",
+            "key": "brake_v",
+            "label": "SPR_BRK",
             "unit": "V",
             "min_val": 0.0,
-            "max_val": 60,
+            "max_val": 30,
             "limit_val": 0.0,
             "limit_label": "",
             "color_hex": "#38bdf8",
@@ -25791,6 +25494,7 @@
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 1,
             "kest_v": 24,
             "ksafe_v": 0,
             "kwalk_v": 24,
@@ -25804,6 +25508,7 @@
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 1,
             "kest_v": 24,
             "ksafe_v": 0,
             "kwalk_v": 24,
@@ -25817,6 +25522,7 @@
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 1,
             "kest_v": 24,
             "ksafe_v": 0,
             "kwalk_v": 24,
@@ -25830,6 +25536,7 @@
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 1,
             "kest_v": 24,
             "ksafe_v": 0,
             "kwalk_v": 24,
@@ -25843,6 +25550,7 @@
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 1,
             "kest_v": 24,
             "ksafe_v": 0,
             "kwalk_v": 24,
@@ -25854,12 +25562,13 @@
           {
             "t_ms": 20,
             "occ_trip": 1,
-            "pull_trip": 1,
+            "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 24,
             "ksafe_v": 0,
             "kwalk_v": 24,
-            "conv_v": 48,
+            "conv_v": 0,
             "brake_v": 24,
             "fan_on": 1,
             "belt_mps": 2.2
@@ -25867,12 +25576,13 @@
           {
             "t_ms": 25,
             "occ_trip": 1,
-            "pull_trip": 1,
+            "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 24,
             "ksafe_v": 0,
             "kwalk_v": 24,
-            "conv_v": 48,
+            "conv_v": 0,
             "brake_v": 24,
             "fan_on": 1,
             "belt_mps": 2.2
@@ -25880,52 +25590,42 @@
           {
             "t_ms": 30,
             "occ_trip": 1,
-            "pull_trip": 1,
+            "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 24,
             "ksafe_v": 0,
             "kwalk_v": 24,
-            "conv_v": 48,
-            "brake_v": 24,
-            "fan_on": 1,
-            "belt_mps": 2.2
-          },
-          {
-            "t_ms": 33,
-            "occ_trip": 1,
-            "pull_trip": 1,
-            "walk_key": 1,
-            "kest_v": 24,
-            "ksafe_v": 0,
-            "kwalk_v": 24,
-            "conv_v": 48,
-            "brake_v": 24,
-            "fan_on": 1,
-            "belt_mps": 2.2
-          },
-          {
-            "t_ms": 34,
-            "occ_trip": 1,
-            "pull_trip": 1,
-            "walk_key": 1,
-            "kest_v": 0,
-            "ksafe_v": 0,
-            "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
+            "brake_v": 24,
             "fan_on": 1,
             "belt_mps": 2.2
           },
           {
             "t_ms": 35,
             "occ_trip": 1,
-            "pull_trip": 1,
+            "pull_trip": 0,
             "walk_key": 1,
-            "kest_v": 0,
+            "command": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
-            "kwalk_v": 0,
+            "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
+            "brake_v": 24,
+            "fan_on": 1,
+            "belt_mps": 2.2
+          },
+          {
+            "t_ms": 39,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "brake_v": 24,
             "fan_on": 1,
             "belt_mps": 2.2
           },
@@ -25934,11 +25634,12 @@
             "occ_trip": 1,
             "pull_trip": 1,
             "walk_key": 1,
-            "kest_v": 0,
+            "command": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
-            "kwalk_v": 0,
+            "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
+            "brake_v": 24,
             "fan_on": 1,
             "belt_mps": 2.2
           },
@@ -25947,11 +25648,12 @@
             "occ_trip": 1,
             "pull_trip": 1,
             "walk_key": 1,
-            "kest_v": 0,
+            "command": 0,
+            "kest_v": 24,
             "ksafe_v": 0,
-            "kwalk_v": 0,
+            "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
+            "brake_v": 24,
             "fan_on": 1,
             "belt_mps": 2.2
           },
@@ -25960,6 +25662,35 @@
             "occ_trip": 1,
             "pull_trip": 1,
             "walk_key": 1,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "brake_v": 24,
+            "fan_on": 1,
+            "belt_mps": 2.2
+          },
+          {
+            "t_ms": 53,
+            "occ_trip": 1,
+            "pull_trip": 1,
+            "walk_key": 1,
+            "command": 0,
+            "kest_v": 24,
+            "ksafe_v": 0,
+            "kwalk_v": 24,
+            "conv_v": 0,
+            "brake_v": 24,
+            "fan_on": 1,
+            "belt_mps": 2.2
+          },
+          {
+            "t_ms": 54,
+            "occ_trip": 1,
+            "pull_trip": 1,
+            "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -25973,19 +25704,7 @@
             "occ_trip": 1,
             "pull_trip": 1,
             "walk_key": 1,
-            "kest_v": 0,
-            "ksafe_v": 0,
-            "kwalk_v": 0,
-            "conv_v": 0,
-            "brake_v": 0,
-            "fan_on": 1,
-            "belt_mps": 2.2
-          },
-          {
-            "t_ms": 59,
-            "occ_trip": 1,
-            "pull_trip": 1,
-            "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -25997,8 +25716,9 @@
           {
             "t_ms": 60,
             "occ_trip": 1,
-            "pull_trip": 0,
+            "pull_trip": 1,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26010,8 +25730,9 @@
           {
             "t_ms": 65,
             "occ_trip": 1,
-            "pull_trip": 0,
+            "pull_trip": 1,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26021,10 +25742,81 @@
             "belt_mps": 2.2
           },
           {
-            "t_ms": 66,
+            "t_ms": 70,
+            "occ_trip": 1,
+            "pull_trip": 1,
+            "walk_key": 1,
+            "command": 0,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "brake_v": 0,
+            "fan_on": 1,
+            "belt_mps": 2.2
+          },
+          {
+            "t_ms": 75,
+            "occ_trip": 1,
+            "pull_trip": 1,
+            "walk_key": 1,
+            "command": 0,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "brake_v": 0,
+            "fan_on": 1,
+            "belt_mps": 2.2
+          },
+          {
+            "t_ms": 79,
+            "occ_trip": 1,
+            "pull_trip": 1,
+            "walk_key": 1,
+            "command": 0,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "brake_v": 0,
+            "fan_on": 1,
+            "belt_mps": 2.2
+          },
+          {
+            "t_ms": 80,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "brake_v": 0,
+            "fan_on": 1,
+            "belt_mps": 2.2
+          },
+          {
+            "t_ms": 85,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "command": 0,
+            "kest_v": 0,
+            "ksafe_v": 0,
+            "kwalk_v": 0,
+            "conv_v": 0,
+            "brake_v": 0,
+            "fan_on": 1,
+            "belt_mps": 2.2
+          },
+          {
+            "t_ms": 86,
+            "occ_trip": 1,
+            "pull_trip": 0,
+            "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26034,10 +25826,11 @@
             "belt_mps": 2.1875
           },
           {
-            "t_ms": 70,
+            "t_ms": 90,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26047,10 +25840,11 @@
             "belt_mps": 2.1373
           },
           {
-            "t_ms": 75,
+            "t_ms": 95,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26060,10 +25854,11 @@
             "belt_mps": 2.0747
           },
           {
-            "t_ms": 80,
+            "t_ms": 100,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26073,10 +25868,11 @@
             "belt_mps": 2.012
           },
           {
-            "t_ms": 85,
+            "t_ms": 105,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26086,10 +25882,11 @@
             "belt_mps": 1.9493
           },
           {
-            "t_ms": 90,
+            "t_ms": 110,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26099,10 +25896,11 @@
             "belt_mps": 1.8866
           },
           {
-            "t_ms": 95,
+            "t_ms": 115,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26112,10 +25910,11 @@
             "belt_mps": 1.824
           },
           {
-            "t_ms": 100,
+            "t_ms": 120,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26125,10 +25924,11 @@
             "belt_mps": 1.7613
           },
           {
-            "t_ms": 105,
+            "t_ms": 125,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26138,10 +25938,11 @@
             "belt_mps": 1.6986
           },
           {
-            "t_ms": 110,
+            "t_ms": 130,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26151,10 +25952,11 @@
             "belt_mps": 1.636
           },
           {
-            "t_ms": 115,
+            "t_ms": 135,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26164,10 +25966,11 @@
             "belt_mps": 1.5733
           },
           {
-            "t_ms": 120,
+            "t_ms": 140,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26177,10 +25980,11 @@
             "belt_mps": 1.5106
           },
           {
-            "t_ms": 125,
+            "t_ms": 145,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26190,10 +25994,11 @@
             "belt_mps": 1.448
           },
           {
-            "t_ms": 130,
+            "t_ms": 150,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26203,10 +26008,11 @@
             "belt_mps": 1.3853
           },
           {
-            "t_ms": 135,
+            "t_ms": 155,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26216,10 +26022,11 @@
             "belt_mps": 1.3226
           },
           {
-            "t_ms": 140,
+            "t_ms": 160,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26229,10 +26036,11 @@
             "belt_mps": 1.2599
           },
           {
-            "t_ms": 145,
+            "t_ms": 165,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26242,10 +26050,11 @@
             "belt_mps": 1.1973
           },
           {
-            "t_ms": 150,
+            "t_ms": 170,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26255,10 +26064,11 @@
             "belt_mps": 1.1346
           },
           {
-            "t_ms": 155,
+            "t_ms": 175,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26268,10 +26078,11 @@
             "belt_mps": 1.0719
           },
           {
-            "t_ms": 160,
+            "t_ms": 180,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26281,10 +26092,11 @@
             "belt_mps": 1.0093
           },
           {
-            "t_ms": 165,
+            "t_ms": 185,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26294,10 +26106,11 @@
             "belt_mps": 0.9466
           },
           {
-            "t_ms": 170,
+            "t_ms": 190,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26307,10 +26120,11 @@
             "belt_mps": 0.8839
           },
           {
-            "t_ms": 175,
+            "t_ms": 195,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26320,10 +26134,11 @@
             "belt_mps": 0.8213
           },
           {
-            "t_ms": 180,
+            "t_ms": 200,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26333,10 +26148,11 @@
             "belt_mps": 0.7586
           },
           {
-            "t_ms": 185,
+            "t_ms": 205,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26346,10 +26162,11 @@
             "belt_mps": 0.6959
           },
           {
-            "t_ms": 190,
+            "t_ms": 210,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26359,10 +26176,11 @@
             "belt_mps": 0.6332
           },
           {
-            "t_ms": 195,
+            "t_ms": 215,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26372,10 +26190,11 @@
             "belt_mps": 0.5706
           },
           {
-            "t_ms": 200,
+            "t_ms": 220,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26385,10 +26204,11 @@
             "belt_mps": 0.5079
           },
           {
-            "t_ms": 205,
+            "t_ms": 225,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26398,10 +26218,11 @@
             "belt_mps": 0.4452
           },
           {
-            "t_ms": 210,
+            "t_ms": 230,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26411,10 +26232,11 @@
             "belt_mps": 0.3826
           },
           {
-            "t_ms": 215,
+            "t_ms": 235,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26424,10 +26246,11 @@
             "belt_mps": 0.3199
           },
           {
-            "t_ms": 220,
+            "t_ms": 240,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26437,10 +26260,11 @@
             "belt_mps": 0.2572
           },
           {
-            "t_ms": 225,
+            "t_ms": 245,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26450,10 +26274,11 @@
             "belt_mps": 0.1946
           },
           {
-            "t_ms": 230,
+            "t_ms": 250,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26463,10 +26288,11 @@
             "belt_mps": 0.1319
           },
           {
-            "t_ms": 235,
+            "t_ms": 255,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26476,10 +26302,11 @@
             "belt_mps": 0.0692
           },
           {
-            "t_ms": 240,
+            "t_ms": 260,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26489,62 +26316,11 @@
             "belt_mps": 0.0065
           },
           {
-            "t_ms": 241,
+            "t_ms": 261,
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
-            "kest_v": 0,
-            "ksafe_v": 0,
-            "kwalk_v": 0,
-            "conv_v": 0,
-            "brake_v": 0,
-            "fan_on": 1,
-            "belt_mps": 0.0
-          },
-          {
-            "t_ms": 245,
-            "occ_trip": 1,
-            "pull_trip": 0,
-            "walk_key": 1,
-            "kest_v": 0,
-            "ksafe_v": 0,
-            "kwalk_v": 0,
-            "conv_v": 0,
-            "brake_v": 0,
-            "fan_on": 1,
-            "belt_mps": 0.0
-          },
-          {
-            "t_ms": 250,
-            "occ_trip": 1,
-            "pull_trip": 0,
-            "walk_key": 1,
-            "kest_v": 0,
-            "ksafe_v": 0,
-            "kwalk_v": 0,
-            "conv_v": 0,
-            "brake_v": 0,
-            "fan_on": 1,
-            "belt_mps": 0.0
-          },
-          {
-            "t_ms": 255,
-            "occ_trip": 1,
-            "pull_trip": 0,
-            "walk_key": 1,
-            "kest_v": 0,
-            "ksafe_v": 0,
-            "kwalk_v": 0,
-            "conv_v": 0,
-            "brake_v": 0,
-            "fan_on": 1,
-            "belt_mps": 0.0
-          },
-          {
-            "t_ms": 260,
-            "occ_trip": 1,
-            "pull_trip": 0,
-            "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26558,6 +26334,7 @@
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26571,6 +26348,7 @@
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26584,6 +26362,7 @@
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26597,6 +26376,7 @@
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26610,6 +26390,7 @@
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26623,6 +26404,7 @@
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26636,6 +26418,7 @@
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26649,6 +26432,7 @@
             "occ_trip": 1,
             "pull_trip": 0,
             "walk_key": 1,
+            "command": 0,
             "kest_v": 0,
             "ksafe_v": 0,
             "kwalk_v": 0,
@@ -26662,6 +26446,7 @@
           "occ_trip",
           "pull_trip",
           "walk_key",
+          "command",
           "kest_v",
           "ksafe_v",
           "kwalk_v",
@@ -26670,9 +26455,10 @@
           "fan_on"
         ],
         "events": {
-          "Relay open": 34,
-          "SPR_BRK grips": 65,
-          "Belt stopped": 241
+          "PULL1 trip": 40,
+          "Relay open": 54,
+          "SPR_BRK grips": 85,
+          "Belt stopped": 261
         }
       },
       {
@@ -26698,6 +26484,7 @@
           "wash_bar"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Fault injected",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -26729,6 +26516,7 @@
             "t_ms": 0,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 0,
             "led1_on": 0,
@@ -26738,6 +26526,7 @@
             "t_ms": 5,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 0,
             "led1_on": 0,
@@ -26747,6 +26536,7 @@
             "t_ms": 10,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 0,
             "led1_on": 0,
@@ -26756,6 +26546,7 @@
             "t_ms": 15,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 0,
             "led1_on": 0,
@@ -26765,6 +26556,7 @@
             "t_ms": 19,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 0,
             "led1_on": 0,
@@ -26774,6 +26566,7 @@
             "t_ms": 20,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 1,
             "led1_on": 0,
@@ -26783,6 +26576,7 @@
             "t_ms": 25,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 1,
             "led1_on": 0,
@@ -26792,6 +26586,7 @@
             "t_ms": 30,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 1,
             "led1_on": 0,
@@ -26801,6 +26596,7 @@
             "t_ms": 35,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 1,
             "led1_on": 0,
@@ -26810,6 +26606,7 @@
             "t_ms": 40,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 1,
             "led1_on": 0,
@@ -26819,6 +26616,7 @@
             "t_ms": 45,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 1,
             "led1_on": 0,
@@ -26828,6 +26626,7 @@
             "t_ms": 50,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 1,
             "led1_on": 0,
@@ -26837,6 +26636,7 @@
             "t_ms": 55,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 1,
             "led1_on": 0,
@@ -26846,6 +26646,7 @@
             "t_ms": 60,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 1,
             "led1_on": 0,
@@ -26855,6 +26656,7 @@
             "t_ms": 65,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 1,
             "led1_on": 0,
@@ -26864,6 +26666,7 @@
             "t_ms": 68,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 1,
             "led1_on": 0,
@@ -26873,6 +26676,7 @@
             "t_ms": 69,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 1,
             "led1_on": 1,
@@ -26882,6 +26686,7 @@
             "t_ms": 70,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 1,
             "led1_on": 1,
@@ -26891,6 +26696,7 @@
             "t_ms": 75,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 1,
             "led1_on": 1,
@@ -26900,6 +26706,7 @@
             "t_ms": 80,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 1,
             "led1_on": 1,
@@ -26909,6 +26716,7 @@
             "t_ms": 85,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 1,
             "led1_on": 1,
@@ -26918,6 +26726,7 @@
             "t_ms": 90,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 1,
             "led1_on": 1,
@@ -26927,6 +26736,7 @@
             "t_ms": 95,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 1,
             "led1_on": 1,
@@ -26936,6 +26746,7 @@
             "t_ms": 100,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 1,
             "led1_on": 1,
@@ -26945,6 +26756,7 @@
             "t_ms": 105,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 1,
             "led1_on": 1,
@@ -26954,6 +26766,7 @@
             "t_ms": 110,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 1,
             "led1_on": 1,
@@ -26963,6 +26776,7 @@
             "t_ms": 115,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 1,
             "led1_on": 1,
@@ -26972,6 +26786,7 @@
             "t_ms": 119,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 1,
             "led1_on": 1,
@@ -26981,6 +26796,7 @@
             "t_ms": 120,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 0,
             "led1_on": 1,
@@ -26990,6 +26806,7 @@
             "t_ms": 125,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 0,
             "led1_on": 1,
@@ -26999,6 +26816,7 @@
             "t_ms": 130,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 0,
             "led1_on": 1,
@@ -27008,6 +26826,7 @@
             "t_ms": 135,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 0,
             "led1_on": 1,
@@ -27017,6 +26836,7 @@
             "t_ms": 140,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 0,
             "led1_on": 1,
@@ -27026,6 +26846,7 @@
             "t_ms": 145,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 0,
             "led1_on": 1,
@@ -27035,6 +26856,7 @@
             "t_ms": 150,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 0,
             "led1_on": 1,
@@ -27044,6 +26866,7 @@
             "t_ms": 155,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 0,
             "led1_on": 1,
@@ -27053,6 +26876,7 @@
             "t_ms": 160,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 0,
             "led1_on": 1,
@@ -27062,6 +26886,7 @@
             "t_ms": 165,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 0,
             "led1_on": 1,
@@ -27071,6 +26896,7 @@
             "t_ms": 170,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 0,
             "led1_on": 1,
@@ -27080,6 +26906,7 @@
             "t_ms": 175,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 0,
             "led1_on": 1,
@@ -27089,6 +26916,7 @@
             "t_ms": 180,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 0,
             "led1_on": 1,
@@ -27098,6 +26926,7 @@
             "t_ms": 185,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 0,
             "led1_on": 1,
@@ -27107,6 +26936,7 @@
             "t_ms": 190,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 0,
             "led1_on": 1,
@@ -27116,6 +26946,7 @@
             "t_ms": 195,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 0,
             "led1_on": 1,
@@ -27125,6 +26956,7 @@
             "t_ms": 200,
             "kest_v": 24,
             "ksafe_v": 24,
+            "mac_v": 0,
             "fan_on": 1,
             "status_short": 0,
             "led1_on": 1,
@@ -27134,6 +26966,7 @@
         "step_keys": [
           "kest_v",
           "ksafe_v",
+          "mac_v",
           "fan_on",
           "status_short",
           "led1_on"
@@ -27165,6 +26998,7 @@
           "belt"
         ],
         "fault_onset_x": 20.0,
+        "fault_onset_label": "Walk key in",
         "trace_x_key": "t_ms",
         "trace_x_unit": "ms",
         "trace_channels": [
@@ -27201,7 +27035,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27215,7 +27048,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27229,7 +27061,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27243,7 +27074,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27257,7 +27087,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27271,7 +27100,6 @@
             "ksafe_v": 0,
             "kwalk_v": 0,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27285,7 +27113,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27299,7 +27126,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27313,7 +27139,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27327,7 +27152,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27341,7 +27165,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27355,7 +27178,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27369,7 +27191,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27383,7 +27204,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27397,7 +27217,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27411,7 +27230,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27425,7 +27243,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27439,7 +27256,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27453,7 +27269,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27467,7 +27282,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 0.0,
             "led1_on": 0
@@ -27481,7 +27295,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 0.0,
             "led1_on": 0
@@ -27495,7 +27308,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 0.0,
             "led1_on": 0
@@ -27509,7 +27321,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 0.0,
             "led1_on": 0
@@ -27523,7 +27334,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 0.0,
             "led1_on": 0
@@ -27537,7 +27347,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 0.0,
             "led1_on": 0
@@ -27551,7 +27360,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 0.0,
             "led1_on": 0
@@ -27565,7 +27373,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 0.0,
             "led1_on": 0
@@ -27579,7 +27386,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 0,
-            "brake_v": 0,
             "fan_on": 1,
             "dial_pct": 0.0,
             "led1_on": 0
@@ -27593,7 +27399,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27607,7 +27412,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27621,7 +27425,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27635,7 +27438,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27649,7 +27451,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27663,7 +27464,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27677,7 +27477,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27691,7 +27490,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27705,7 +27503,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27719,7 +27516,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27733,7 +27529,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27747,7 +27542,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27761,7 +27555,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27775,7 +27568,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27789,7 +27581,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27803,7 +27594,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27817,7 +27607,6 @@
             "ksafe_v": 0,
             "kwalk_v": 24,
             "conv_v": 48,
-            "brake_v": 24,
             "fan_on": 1,
             "dial_pct": 75.0,
             "led1_on": 0
@@ -27831,7 +27620,6 @@
           "ksafe_v",
           "kwalk_v",
           "conv_v",
-          "brake_v",
           "fan_on",
           "dial_pct",
           "led1_on"

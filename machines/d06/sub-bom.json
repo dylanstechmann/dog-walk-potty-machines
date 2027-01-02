@@ -126,7 +126,7 @@
           "est_mass_kg": 9.8,
           "moving": true,
           "cad_modeled": true,
-          "description": "240 V / 48 V industrial washdown gearmotor, 16 N*m spring-applied brake, and stainless drum rollers"
+          "description": "48 V DC industrial washdown gearmotor, 16 N*m 24 V spring-applied brake, and stainless drum rollers"
         },
         {
           "name": "plumbed_macerator_sump_cassette",
@@ -262,13 +262,13 @@
         "TB4"
       ],
       "item": "DIN-rail terminals, plus a 24 V 0 V bridge bar for TB4 (separate from the 48 V 0 V conveyor return)",
-      "qty_est": 86,
+      "qty_est": 87,
       "rating": {
         "terminals": {
           "TB1": 2,
           "TB2": 49,
           "TB3": 26,
-          "TB4": 9
+          "TB4": 10
         }
       },
       "counted_in": null
@@ -285,6 +285,9 @@
         "contacts_a": {
           "13-14": 9.4,
           "43-44": 15.0
+        },
+        "contacts_at": {
+          "13-14": "48 V DC"
         },
         "status_a": 0.01
       },
@@ -316,6 +319,9 @@
           "33-34": 12.5,
           "43-44": 1.9
         },
+        "contacts_at": {
+          "13-14": "48 V DC"
+        },
         "status_a": 0.01
       },
       "counted_in": null
@@ -332,6 +338,9 @@
         "contacts_a": {
           "13-14": 9.4,
           "23-24": 1.9
+        },
+        "contacts_at": {
+          "13-14": "48 V DC"
         },
         "status_a": 0.01
       },
@@ -429,13 +438,16 @@
       "ids": [
         "CONV_M"
       ],
-      "item": "48 V washdown conveyor gearmotor with an enable input, a PWM speed input and an output that releases the brake while it runs",
+      "item": "48 V washdown conveyor gearmotor with an enable input, a PWM speed input and an isolated 24 V dry-contact output that releases the brake while it runs",
       "qty_est": 1,
       "rating": {
         "max_a": 7.5,
         "at": "48 V DC",
         "contacts_a": {
           "BRK_OUT": 1.9
+        },
+        "contacts_at": {
+          "BRK_OUT": "24 V DC"
         }
       },
       "counted_in": "commercial_conveyor_rollers_motor"

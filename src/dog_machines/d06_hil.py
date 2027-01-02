@@ -12,9 +12,17 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from dog_machines.belts import D06_BRAKE_MPS2
+from dog_machines.belts import (
+    D06_BELT_KG,
+    D06_BRAKE_MPS2,
+    D06_BRAKE_NM,
+    D06_WALK_MPS,
+    D06_WALK_STOP_LIMIT_MM,
+    D06_WASH_MPS,
+    D06_WASH_STOP_LIMIT_MM,
+)
 from dog_machines.ledger import loads_strict_json, validate_machine_profile
-from dog_machines.safety_relay import RELAY_DROP_MS, SafetyRelay
+from dog_machines.safety_relay import KCMD_SWITCH_MS, RELAY_DROP_MS, SafetyRelay
 from dog_machines.safety_wiring import (
     BRAKE_GRIP_MS,
     OCCUPANCY_TEST_KG,
@@ -23,11 +31,12 @@ from dog_machines.safety_wiring import (
     build_safety_wiring,
 )
 from dog_machines.schemas import SchemaValidationError
-from dog_machines.wash_controller import NOTHING, RULES, SKEW_MS, Rules, Seen, State, read_dial, step as wash_step
+from dog_machines.wash_controller import RULES, SKEW_MS, Rules, Seen, State, read_dial, step as wash_step
 
 CONTINUOUS_KEYS = {"t_ms", "temp_c", "shutter_pct", "belt_mps", "fault_timer_ms"}
 FAULT_MS = 20
 RELEASE_MS = 60
+BRAKE_PULL_MS, BRAKE_RELEASE_MS = 40, 80
 # HIL-23 and HIL-24 try to restart the conveyor while its command is stuck on.
 RESET_PRESS_MS, RESET_LET_GO_MS = 120, 160
 KEY_RETURN_MS = 210
@@ -35,14 +44,10 @@ COMMAND_OFF_MS, COMMAND_ON_MS = 260, 320
 EDM_RETRY_MS = 140
 STATUS_CLEAR_MS = 120
 DIAL_ZERO_MS, DIAL_WALK_MS = 80, 120
-# Assumed force-guided command-relay (KCMD1/KCMD2) operate/release time in ms (Omron G7SA ~10-20 ms; unmeasured).
-KCMD_SWITCH_MS = 10
 # Illustrative plant parameters, distinct from the netlist's acceptance targets.
 SHUTTER_TRAVEL_MS = 120
 FUSE_TRIP_MC = 39_600
 RAMP_MC_PER_MS = 5
-D06_WALK_MPS = 2.2
-D06_WASH_MPS = 0.45
 
 Sample = dict[str, int | float]
 
@@ -136,12 +141,14 @@ CASES = {
         edm_monitor=True,
     ),
     "HIL-34": TunnelCase(
-        "FMEA-D06-09", "CTP-03", "Conveyor SPR_BRK stop",
-        "D06 · Conveyor 16 N*m SPR_BRK stop from 2.2 m/s with BRK_OUT stuck on",
-        f"PULL1 trips at {FAULT_MS} ms during a 2.2 m/s walk while CONV_M:BRK_OUT is stuck closed.",
-        f"Dedicated KEST1/KWALK1 contacts cut both 48 V CONV_M and 24 V SPR_BRK in {RELAY_DROP_MS} ms; "
-        f"SPR_BRK grips after {BRAKE_GRIP_MS} ms (unmeasured) and halts the 35.46 kg belt to 0.00 m/s.",
+        "FMEA-D06-10", "CTP-03", "Conveyor SPR_BRK stop",
+        f"D06 · Conveyor {D06_BRAKE_NM:g} N*m SPR_BRK stop from {D06_WALK_MPS:g} m/s with BRK_OUT stuck on",
+        f"MCU1 turns CONV_M off at {FAULT_MS} ms while CONV_M:BRK_OUT is stuck closed (holding 24 V on SPR_BRK); "
+        f"PULL1 then trips at {BRAKE_PULL_MS} ms during the {D06_WALK_MPS:g} m/s coast.",
+        f"A healthy BRK_OUT drops SPR_BRK at {FAULT_MS} ms, whereas stuck BRK_OUT holds 24 V until PULL1 opens "
+        f"KEST1/KWALK1 in {RELAY_DROP_MS} ms; SPR_BRK grips after {BRAKE_GRIP_MS} ms (unmeasured) and halts the {D06_BELT_KG:.2f} kg belt to 0.00 m/s.",
         "conveyor", "brake",
+        ((BRAKE_PULL_MS, "PULL1 trip"),),
         brake_output_stuck_on=True,
     ),
     "HIL-35": TunnelCase(
@@ -172,8 +179,6 @@ class D06PlantSim:
     relay_delay_ms: int = RELAY_DROP_MS
     shutter_travel_ms: int = SHUTTER_TRAVEL_MS
     fuse_trip_mc: int = FUSE_TRIP_MC
-    brake_grip_ms: int = BRAKE_GRIP_MS
-    target_belt_mps: float = D06_WALK_MPS
     mains_ok: bool = True
     pads: tuple[bool, bool] = (False, False)
     curtains: tuple[bool, bool] = (False, False)
@@ -185,7 +190,9 @@ class D06PlantSim:
     kcmd1_welded_closed: bool = False
     kcmd2_welded_closed: bool = False
     edm_monitor: bool = False
-    brake_output_stuck_on: bool = False
+    brake_grip_ms: int = field(default=BRAKE_GRIP_MS, kw_only=True)
+    target_belt_mps: float = field(default=D06_WALK_MPS, kw_only=True)
+    brake_output_stuck_on: bool = field(default=False, kw_only=True)
     t_ms: int = 0
     shutter_open_ms: int = 0
     temp_mc: int = 36_000
@@ -203,7 +210,6 @@ class D06PlantSim:
     _edm_bad_ms: int = 0
     edm_fault_latched: bool = False
     belt_speed_mps: float = 0.0
-    belt_travel_mm: float = 0.0
     _brake_drop_ms: int = 0
 
     def __post_init__(self) -> None:
@@ -260,6 +266,13 @@ class D06PlantSim:
         self.kwalk1.step(self.walk_key_in, self.walk_key_in, start=start_ok,
                          supply_ok=powered, supply_lost=not powered)
 
+    def step_relays_1ms(self) -> None:
+        """Advance relays and KCMD1/KCMD2 NO EDM contacts by 1 ms without Sample allocation (for external controllers)."""
+        if self.edm_monitor:
+            raise ValueError("step_relays_1ms() does not run internal edm_monitor; use step_1ms() or an external controller")
+        self._step_relays(any(self.pads) or any(self.curtains), any(self.pull_cords), self.command_on)
+        self.t_ms += 1
+
     def step_1ms(self) -> Sample:
         """Apply inputs at t, sample outputs at t, then advance to the next tick."""
         t = self.t_ms
@@ -299,16 +312,15 @@ class D06PlantSim:
 
         conveyor_on = (ksafe_on or kwalk_on) and self.mode == "conveyor" and effective_cmd
         brake_on = (ksafe_on or kwalk_on) and self.mode == "conveyor" and (effective_cmd or self.brake_output_stuck_on)
-        belt_mps_now = round(self.belt_speed_mps, 4)
         if conveyor_on:
-            self._brake_drop_ms = 0
             self.belt_speed_mps = self.target_belt_mps
-            belt_mps_now = round(self.belt_speed_mps, 4)
-        elif not brake_on:
+        belt_mps_now = round(self.belt_speed_mps, 4)
+        if brake_on:
+            self._brake_drop_ms = 0
+        else:
             if self._brake_drop_ms >= self.brake_grip_ms:
                 self.belt_speed_mps = max(0.0, self.belt_speed_mps - D06_BRAKE_MPS2 / 1000.0)
             self._brake_drop_ms += 1
-        self.belt_travel_mm += self.belt_speed_mps  # m/s * 1 ms = mm
 
         self._step_relays(occ, pull, effective_cmd)
         self.t_ms += 1
@@ -354,7 +366,7 @@ def _inputs(case: TunnelCase, t: int) -> dict[str, Any]:
     return {
         "pads": (walking and not (kind == "key" and t >= RELEASE_MS) or kind == "pad" and faulted, False),
         "curtains": (kind == "curtain" and pulse, False),
-        "pull_cords": (False, kind in ("pull", "reset", "brake") and pulse),
+        "pull_cords": (False, kind in ("pull", "reset") and pulse),
         "mains_ok": not (kind == "mains" and faulted),
         "heater_shorted": kind == "short" and faulted,
         "walk_key_in": walking and not (kind == "key" and FAULT_MS <= t < KEY_RETURN_MS),
@@ -429,8 +441,8 @@ def _simulate_dial_high() -> list[Sample]:
     return ticks
 
 
-def _simulate_brake_run(initial_mps: float, *, brake_output_stuck_on: bool = True) -> tuple[list[Sample], float]:
-    """Run a 1 ms D06 PULL1 brake-stop trace at the given initial conveyor speed."""
+def _simulate_brake_run(initial_mps: float, *, brake_output_stuck_on: bool = True) -> list[Sample]:
+    """Run a 1 ms D06 brake-stop trace: MCU1 turns CONV_M off at FAULT_MS, then PULL1 trips at BRAKE_PULL_MS."""
     plant = D06PlantSim(
         "conveyor",
         pads=(initial_mps > D06_WASH_MPS, False),
@@ -440,19 +452,16 @@ def _simulate_brake_run(initial_mps: float, *, brake_output_stuck_on: bool = Tru
         brake_output_stuck_on=brake_output_stuck_on,
     )
     ticks: list[Sample] = []
-    travel_at_trip = 0.0
     for t in range(301):
-        if t == FAULT_MS:
-            travel_at_trip = plant.belt_travel_mm
-        plant.pull_cords = (False, FAULT_MS <= t < RELEASE_MS)
+        plant.command_on = t < FAULT_MS
+        plant.pull_cords = (False, BRAKE_PULL_MS <= t < BRAKE_RELEASE_MS)
         ticks.append(plant.step_1ms())
-    return ticks, round(plant.belt_travel_mm - travel_at_trip, 2)
+    return ticks
 
 
 def _simulate(case: TunnelCase) -> list[Sample]:
     if case.stimulus == "brake":
-        ticks, _ = _simulate_brake_run(D06_WALK_MPS, brake_output_stuck_on=case.brake_output_stuck_on)
-        return ticks
+        return _simulate_brake_run(D06_WALK_MPS, brake_output_stuck_on=case.brake_output_stuck_on)
     if case.stimulus == "status_short":
         return _simulate_status_short(inject_short=True)
     if case.stimulus == "dial_high":
@@ -465,7 +474,6 @@ def _simulate(case: TunnelCase) -> list[Sample]:
         command_on=start["command_on"],
         kcmd1_welded_closed=case.kcmd1_welded_closed,
         edm_monitor=case.edm_monitor,
-        brake_output_stuck_on=case.brake_output_stuck_on,
     )
     ticks = []
     # HIL-24 stops before the new command, which may run the conveyor.
@@ -512,14 +520,30 @@ def _evaluate(case: TunnelCase, ticks: list[Sample]) -> dict[str, int | float | 
         }
 
     if case.stimulus == "brake":
-        drop = next((i for i, s in enumerate(ticks) if s["conv_v"] == 0), None)
-        if drop is None or not FAULT_MS <= drop <= FAULT_MS + STO_DROP_LIMIT_MS:
-            raise SchemaValidationError(f"{case.fmea}: missing or late conveyor relay drop")
-        check(all(s["conv_v"] == 48 and s["brake_v"] == 24 and s["belt_mps"] == D06_WALK_MPS for s in ticks[:drop]),
-              "missing energized 2.2 m/s conveyor & brake baseline")
+        healthy_control = _simulate_brake_run(D06_WALK_MPS, brake_output_stuck_on=False)
+        check(
+            healthy_control[FAULT_MS]["conv_v"] == 0 and healthy_control[FAULT_MS]["brake_v"] == 0,
+            "healthy BRK_OUT control must drop SPR_BRK immediately when CONV_M command turns off",
+        )
+        drop = next((i for i, s in enumerate(ticks) if s["brake_v"] == 0), None)
+        if drop is None or not BRAKE_PULL_MS <= drop <= BRAKE_PULL_MS + STO_DROP_LIMIT_MS:
+            raise SchemaValidationError(f"{case.fmea}: missing or late brake relay drop")
+        check(
+            all(s["conv_v"] == 48 and s["brake_v"] == 24 and s["belt_mps"] == D06_WALK_MPS for s in ticks[:FAULT_MS]),
+            "missing energized 2.2 m/s conveyor & brake baseline",
+        )
+        stuck_held = all(
+            s["conv_v"] == 0 and s["brake_v"] == 24 and s["belt_mps"] == D06_WALK_MPS
+            for s in ticks[FAULT_MS:drop]
+        )
+        check(
+            stuck_held,
+            "stuck CONV_M:BRK_OUT must hold 24 V on SPR_BRK after command off until PULL1 opens KEST1/KWALK1",
+        )
         check(all(s["conv_v"] == 0 and s["brake_v"] == 0 and s["kwalk_v"] == 0 for s in ticks[drop:]),
               "dedicated relay contacts must keep both CONV_M and SPR_BRK de-energized despite BRK_OUT stuck on")
         grip_tick = drop + BRAKE_GRIP_MS
+        check(grip_tick + 1 < len(ticks), "trace too short to verify SPR_BRK grip deceleration")
         check(all(s["belt_mps"] == D06_WALK_MPS for s in ticks[drop : grip_tick + 1]),
               "belt decelerated before SPR_BRK grip delay elapsed")
         check(ticks[grip_tick + 1]["belt_mps"] < D06_WALK_MPS,
@@ -528,20 +552,29 @@ def _evaluate(case: TunnelCase, ticks: list[Sample]) -> dict[str, int | float | 
         if stopped is None:
             raise SchemaValidationError(f"{case.fmea}: conveyor did not reach 0.0 m/s")
         check(all(s["belt_mps"] == 0.0 for s in ticks[stopped:]), "belt crept after full brake stop")
-        trot_stop_mm = round(sum(float(s["belt_mps"]) for s in ticks[FAULT_MS:stopped]), 2)
-        wash_ticks, _ = _simulate_brake_run(D06_WASH_MPS, brake_output_stuck_on=True)
-        wash_stopped = next((i for i in range(FAULT_MS, len(wash_ticks)) if wash_ticks[i]["belt_mps"] == 0.0), None)
+        trot_stop_mm = round(sum(float(s["belt_mps"]) for s in ticks[BRAKE_PULL_MS:stopped]), 2)
+        check(
+            trot_stop_mm <= D06_WALK_STOP_LIMIT_MM,
+            f"{D06_WALK_MPS:g} m/s walk stop {trot_stop_mm} mm exceeds {D06_WALK_STOP_LIMIT_MM:g} mm limit",
+        )
+        wash_ticks = _simulate_brake_run(D06_WASH_MPS, brake_output_stuck_on=True)
+        wash_stopped = next((i for i in range(BRAKE_PULL_MS, len(wash_ticks)) if wash_ticks[i]["belt_mps"] == 0.0), None)
         if wash_stopped is None:
-            raise SchemaValidationError(f"{case.fmea}: 0.45 m/s wash-index belt did not stop")
-        wash_stop_mm = round(sum(float(s["belt_mps"]) for s in wash_ticks[FAULT_MS:wash_stopped]), 2)
-        check(wash_stop_mm <= 50.0, f"0.45 m/s wash-index stop {wash_stop_mm} mm exceeds 50 mm limit")
+            raise SchemaValidationError(f"{case.fmea}: {D06_WASH_MPS:g} m/s wash-index belt did not stop")
+        wash_stop_mm = round(sum(float(s["belt_mps"]) for s in wash_ticks[BRAKE_PULL_MS:wash_stopped]), 2)
+        check(
+            wash_stop_mm <= D06_WASH_STOP_LIMIT_MM,
+            f"{D06_WASH_MPS:g} m/s wash-index stop {wash_stop_mm} mm exceeds {D06_WASH_STOP_LIMIT_MM:g} mm limit",
+        )
         return {
-            "sto_drop_time_ms": drop - FAULT_MS,
+            "sto_drop_time_ms": drop - BRAKE_PULL_MS,
             "brake_grip_elapsed_ms": BRAKE_GRIP_MS,
             "belt_stopped_at_ms": stopped,
             "trot_stopping_distance_mm": trot_stop_mm,
             "wash_index_stopping_distance_mm": wash_stop_mm,
-            "brake_out_stuck_on": True,
+            "brake_out_stuck_on": stuck_held,
+            "healthy_control_brake_v_at_cmd_off": int(healthy_control[FAULT_MS]["brake_v"]),
+            "stuck_brake_v_at_cmd_off": int(ticks[FAULT_MS]["brake_v"]),
             "final_belt_speed_mps": float(ticks[-1]["belt_mps"]),
             "post_drop_brake_v": max(int(s["brake_v"]) for s in ticks[drop:]),
         }
@@ -633,7 +666,7 @@ def _evaluate(case: TunnelCase, ticks: list[Sample]) -> dict[str, int | float | 
     if case.stimulus == "mains":
         check(drop == FAULT_MS, "mains loss must remove supply immediately")
     check(all(s[k] > 0 for s in ticks[:drop] for k in loaded), "premature actuator cutoff")
-    outputs = ("ksafe_v", "conv_v", "mac_v", "rinse_v", "hood_v", "heater_on")
+    outputs = ("ksafe_v", "conv_v", "mac_v", "rinse_v", "hood_v", "heater_on", "brake_v")
     # Only a command given after the reset may start a load again.
     restart = COMMAND_ON_MS if case.stimulus == "reset" else len(ticks)
     check(all(s[k] == 0 for s in ticks[drop:restart] for k in outputs), "actuator powered after trip")
@@ -658,6 +691,8 @@ def _evaluate(case: TunnelCase, ticks: list[Sample]) -> dict[str, int | float | 
         return metrics
     check(all(s[relay] == 0 for s in ticks[drop:]), "relay closed again without a reset")
     metrics = {"sto_drop_time_ms": drop - FAULT_MS, f"post_drop_{relay}": ticks[-1][relay]}
+    if case.mode == "conveyor":
+        metrics["post_drop_brake_v"] = ticks[-1]["brake_v"]
     if case.mode == "hood":
         positions = [s["shutter_pct"] for s in ticks]
         check(all(s["hood_v"] == 24 and s["shutter_pct"] == 100 for s in ticks[:drop]),
@@ -683,12 +718,14 @@ def _plot_samples(ticks: list[Sample], *, include_belt_mps: bool = False) -> lis
             or (include_belt_mps and a["belt_mps"] == D06_WALK_MPS and b["belt_mps"] < D06_WALK_MPS)
         ):
             keep.update((i, i + 1))
-    # Keep the active inputs and loads plus common rail signals. Omit idle channels.
+    # Keep the active inputs and loads plus common rail signals. Omit idle channels (and brake_v outside HIL-34).
     keys = {"t_ms", "ksafe_v", "fan_on"}
     keys.update(k for k in discrete if any(s[k] for s in ticks))
-    for k in ("kcmd1_edm", "conv_v", "mac_v", "led1_on", "status_short", "dial_pct"):
-        if k in ticks[0] and (k == "kcmd1_edm" or k in ("led1_on", "status_short", "dial_pct") or any(s[k] for s in ticks)):
-            keys.add(k)
+    if not include_belt_mps:
+        keys.discard("brake_v")
+    keys.update(k for k in ("kcmd1_edm", "led1_on", "status_short", "dial_pct") if k in ticks[0])
+    if "status_short" in ticks[0] and "mac_v" in ticks[0]:
+        keys.add("mac_v")
     if all(s["command"] for s in ticks):
         keys.discard("command")
     keys.update(k for k in ("shutter_pct", "temp_c", "fault_timer_ms") if k in ticks[0] and ticks[0][k] != ticks[-1][k])
@@ -701,6 +738,10 @@ def run_d06_scenarios(root: Path) -> list[dict[str, Any]]:
     folder = root / "machines" / "d06"
     profile = loads_strict_json(folder / "profile.json")
     validate_machine_profile(profile, "d06", "machines/d06/profile.json")
+    if abs(float(profile["mechanics"]["max_belt_speed_mps"]) - D06_WALK_MPS) > 1e-6:
+        raise SchemaValidationError(
+            f"D06 profile max_belt_speed_mps ({profile['mechanics']['max_belt_speed_mps']}) != belts.D06_WALK_MPS ({D06_WALK_MPS})"
+        )
     wiring = loads_strict_json(folder / "safety-wiring.json")
     if wiring != build_safety_wiring("d06", profile):
         raise SchemaValidationError("D06 HIL requires the tracked D06 netlist and FMEA to match the blueprint")
@@ -754,17 +795,20 @@ def d06_console_meta() -> dict[str, dict[str, Any]]:
         "HIL-24": (["belt"], conveyor, _channel("walk_key", "Walk key", "", 1.1, amber)),
         "HIL-30": (["belt", "safety_guard"], conveyor, _channel("command", "Command", "", 1.1, amber)),
         "HIL-33": (["belt", "safety_guard"], conveyor, _channel("led1_on", "LED1 fault", "", 1.1, red)),
-        "HIL-34": (["belt", "safety_guard"], conveyor, _channel("belt_mps", "Belt speed", "m/s", 2.5, green)),
+        "HIL-34": (["belt", "safety_guard"], _channel("brake_v", "SPR_BRK", "V", 30, blue),
+                   _channel("belt_mps", "Belt speed", "m/s", 2.5, green)),
         "HIL-35": (["potty_gate", "wash_bar"],
                    _channel("fault_timer_ms", "Fault timer", "ms", 75, amber, limit_val=float(SKEW_MS), limit_label=f"{SKEW_MS} ms SKEW_MS"),
                    _channel("led1_on", "LED1 fault", "", 1.1, red)),
         "HIL-36": (["belt"], conveyor, _channel("dial_pct", "DIAL1", "%", 110, amber)),
     }
+    onset_labels = {"HIL-33": "Command on", "HIL-34": "Cmd off (BRK stuck)", "HIL-36": "Walk key in"}
     return {
         sid: {
             "short_title": CASES[sid].short_title,
             "highlight_parts": parts,
             "fault_onset_x": FAULT_MS,
+            "fault_onset_label": onset_labels.get(sid, "Fault injected"),
             "trace_x_key": "t_ms",
             "trace_x_unit": "ms",
             "trace_channels": [first, second],
@@ -776,16 +820,61 @@ def d06_console_meta() -> dict[str, dict[str, Any]]:
 def playback_markers(sid: str, metrics: dict[str, int | float | bool]) -> dict[str, float]:
     """Absolute event times in ms, relative to the first sample of the trace."""
     events: dict[str, float] = {}
+    if "brake_grip_elapsed_ms" in metrics:
+        events.update((label, t) for t, label in CASES[sid].marks)
+        events["Relay open"] = BRAKE_PULL_MS + metrics["sto_drop_time_ms"]
+        events["SPR_BRK grips"] = BRAKE_PULL_MS + metrics["sto_drop_time_ms"] + metrics["brake_grip_elapsed_ms"]
+        events["Belt stopped"] = metrics["belt_stopped_at_ms"]
+        return events
     if "trip_elapsed_ms" in metrics:
         events["Thermal cutoff"] = FAULT_MS + metrics["trip_elapsed_ms"]
     elif "sto_drop_time_ms" in metrics and metrics["sto_drop_time_ms"] > 0:
         events["Relay open"] = FAULT_MS + metrics["sto_drop_time_ms"]
-    if "brake_grip_elapsed_ms" in metrics:
-        events["SPR_BRK grips"] = FAULT_MS + metrics["sto_drop_time_ms"] + metrics["brake_grip_elapsed_ms"]
-        events["Belt stopped"] = metrics["belt_stopped_at_ms"]
     if "shutter_travel_ms" in metrics:
         closed = FAULT_MS + metrics["fault_to_closed_ms"]
         events["Shutter halfway"] = closed - metrics["shutter_travel_ms"] / 2
         events["Shutter closed"] = closed
     events.update((label, t) for t, label in CASES[sid].marks)
     return events
+
+
+def d06_diagram_marks(sid: str, metrics: dict[str, int | float | bool]) -> list[tuple[float, str, int | None]]:
+    """Diagram event markers `(t_ms, label, y_offset_override)` derived from CASES and playback_markers."""
+    if "brake_grip_elapsed_ms" in metrics:
+        pb = playback_markers(sid, metrics)
+        return [
+            (pb["PULL1 trip"], "PULL1 trip", None),
+            (pb["SPR_BRK grips"], "SPR_BRK grips", None),
+            (pb["Belt stopped"], "Belt stopped", 38),
+        ]
+    return [(float(t), label, None) for t, label in CASES[sid].marks]
+
+
+def d06_diagram_summary(metrics: dict[str, int | float | bool]) -> tuple[tuple[str, int, str], tuple[str, int, str]]:
+    """Two right-column summary lines `((text, font_size, color), ...)` for one D06 timing panel."""
+    if "trip_elapsed_ms" in metrics:
+        return (f'TFUSE1 at {metrics["thermal_cutoff_trip_c"]} °C', 16, "#e2e8f0"), (
+            f'{metrics["trip_elapsed_ms"]} ms after short', 14, "#e2e8f0",
+        )
+    if "edm_latch_elapsed_ms" in metrics:
+        return (f'EDM latch in {metrics["edm_latch_elapsed_ms"]} ms', 16, "#e2e8f0"), (
+            "LED1 on · retry blocked", 14, "#34d399",
+        )
+    if "trot_stopping_distance_mm" in metrics:
+        return (f'Stop {metrics["trot_stopping_distance_mm"]} mm ({D06_WALK_MPS:g} m/s)', 15, "#e2e8f0"), (
+            f'Wash {metrics["wash_index_stopping_distance_mm"]} mm · SPR_BRK', 14, "#34d399",
+        )
+    if "fault_latch_elapsed_ms" in metrics:
+        return (f'Status latch in {metrics["fault_latch_elapsed_ms"]} ms', 15, "#e2e8f0"), (
+            "LED1 on · wash blocked", 14, "#34d399",
+        )
+    if "walk_started_at_ms" in metrics:
+        return (f'Blocked until {metrics["dial_zeroed_at_ms"]} ms', 15, "#e2e8f0"), (
+            f'Walks at {metrics["walk_started_at_ms"]} ms (48 V)', 14, "#34d399",
+        )
+    first = (f'Power off in {metrics["sto_drop_time_ms"]} ms', 16, "#e2e8f0")
+    if "fault_to_closed_ms" in metrics:
+        return first, (f'Closed in {metrics["fault_to_closed_ms"]} ms', 14, "#34d399")
+    if "stuck_command_max_conv_v" in metrics:
+        return first, ("Stuck command cannot restart it", 14, "#34d399")
+    return first, ("FAN1 stays on", 14, "#e2e8f0")

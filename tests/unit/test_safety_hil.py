@@ -272,7 +272,7 @@ class TestSafetyHil(unittest.TestCase):
         self.assertTrue(m33["retry_blocked"])
         # Wave 33: D06 16 N*m SPR_BRK stop (HIL-34), paired status-wire short (HIL-35), and DIAL1 zero-start guard (HIL-36)
         m34 = by_id["HIL-34"]["measured_sim_metrics"]
-        self.assertEqual((m34["sto_drop_time_ms"], m34["brake_grip_elapsed_ms"], m34["belt_stopped_at_ms"]), (14, 31, 241))
+        self.assertEqual((m34["sto_drop_time_ms"], m34["brake_grip_elapsed_ms"], m34["belt_stopped_at_ms"]), (14, 31, 261))
         self.assertAlmostEqual(m34["trot_stopping_distance_mm"], 293.18, delta=0.5)
         self.assertAlmostEqual(m34["wash_index_stopping_distance_mm"], 28.55, delta=0.5)
         self.assertLessEqual(m34["wash_index_stopping_distance_mm"], 50.0)
@@ -548,12 +548,18 @@ class TestSafetyHil(unittest.TestCase):
         self.assertEqual(plant2.dom_act_voltage_v, 0.0)
 
     def test_hil_validator_fails_closed_on_tamper(self) -> None:
+        from dog_machines.d06_hil import run_d06_scenarios
+        from dog_machines.safety_hil import _load_hil_thresholds
+
         base = run_all_hil_scenarios(REPO_ROOT)
+        thresholds = _load_hil_thresholds(REPO_ROOT)
+        d06_scenarios = run_d06_scenarios(REPO_ROOT)
 
         for mutate in (
             lambda d: d["status_boundary"].__setitem__("physical_operation_authorized", True),
             lambda d: d.__setitem__("hardware_status", "measured"),
             lambda d: d.__setitem__("bench_measurements", [{"id": "fake"}]),
+            lambda d: d.__setitem__("all_scenarios_passed", False),
             lambda d: d["scenarios"][0].__setitem__("passed", False),
             lambda d: d["scenarios"][0]["measured_sim_metrics"].__setitem__("sto_drop_time_ms", 99.0),
             lambda d: d["scenarios"][3]["measured_sim_metrics"].__setitem__("thermal_cutoff_trip_c", 52.0),
@@ -621,6 +627,7 @@ class TestSafetyHil(unittest.TestCase):
             lambda d: d["scenarios"][32]["measured_sim_metrics"].__setitem__("post_latch_conv_v", 48),
             lambda d: d["scenarios"][32]["measured_sim_metrics"].__setitem__("retry_blocked", False),
             # Wave 33 HIL-34..36 fail-closed tamper checks:
+            lambda d: d["scenarios"][33]["measured_sim_metrics"].__setitem__("trot_stopping_distance_mm", 360.0),
             lambda d: d["scenarios"][33]["measured_sim_metrics"].__setitem__("wash_index_stopping_distance_mm", 55.0),
             lambda d: d["scenarios"][33]["measured_sim_metrics"].__setitem__("post_drop_brake_v", 24),
             lambda d: d["scenarios"][34]["measured_sim_metrics"].__setitem__("fault_latch_elapsed_ms", 60),
@@ -648,7 +655,7 @@ class TestSafetyHil(unittest.TestCase):
             bad = copy.deepcopy(base)
             mutate(bad)
             with self.assertRaises(SchemaValidationError):
-                validate_hil_report(bad, REPO_ROOT)
+                validate_hil_report(bad, REPO_ROOT, thresholds=thresholds, d06_scenarios=d06_scenarios)
 
     def test_svg_step_polyline_and_exact_1ms_switching_edges(self) -> None:
         # 1. _svg_polyline_points emits vertical-hold staircase corner when step=True and straight diagonal when step=False

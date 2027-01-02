@@ -86,9 +86,9 @@ def _check_svg_no_box_overlap(svg_text: str) -> tuple[int, int]:
 
 
 def _wire_numbers(line: str) -> set[int]:
-    """Expand 'W-D02-43..46' or 'Coil W-D02-25/26 | NC 27/28, 48/49' into wire numbers."""
+    """Expand 'W-D02-43..46', 'Coil W-D02-25/26 | NC 27/28, 48/49', or D06 shorthand '24V 03->32/45' into wire numbers."""
     numbers: set[int] = set()
-    for run in re.findall(r"(?:W-D0\d-|NC |, )(\d\d(?:(?:/|\.\.)\d\d)*)", line):
+    for run in re.findall(r"(?:W-D0\d-|NC |, |->|24V |KSAFE1 )(\d\d(?:(?:/|\.\.)\d\d)*)", line):
         if ".." in run:
             first, last = run.split("..")
             numbers.update(range(int(first), int(last) + 1))
@@ -172,15 +172,38 @@ def _check_harness_drawing(svg_text: str, manual: dict[str, Any]) -> tuple[int, 
                 if size and wire["awg"] != int(size[1]):
                     raise AssertionError(f"{name} prints {size[1]} AWG for {wire['wire_id']} ({wire['awg']} AWG)")
 
-    ranges = next(re.search(r"^([\d, -]+) Supply \| ([\d, -]+) Logic$", line) for _, _, line in lines if " Supply | " in line)
-    printed = [
-        {n for run in group.split(", ") for n in range(int(run.split("-")[0]), int(run.split("-")[-1]) + 1)}
-        for group in ranges.groups()
-    ]
+    tb2_match = next(
+        (
+            m
+            for _, _, line in lines
+            if (m := re.search(r"^(?:24V )?([\d, -]+) (?:Supply \| |\| MCU )([\d, -]+)(?: Logic)?$", line))
+        ),
+        None,
+    )
+    if tb2_match is None:
+        raise AssertionError("TB2 box is missing its Supply/Logic terminal range line")
+    def _expand(group: str) -> set[int]:
+        return {n for run in group.split(", ") for n in range(int(run.split("-")[0]), int(run.split("-")[-1]) + 1)}
+
+    printed_supply, printed_logic = (_expand(g) for g in tb2_match.groups())
+    tb2_48v_match = next(
+        (m for _, _, line in lines if (m := re.search(r"^48V TB2:([\d, -]+) \(Barrier\)", line))),
+        None,
+    )
+    printed_48v = _expand(tb2_48v_match[1]) if tb2_48v_match is not None else set()
+    from dog_machines.build_manual import D06_48V_ENDS, _ends
     logic = {int(w["via_terminal_block"][4:]) for w in wires if w["via_terminal_block"].startswith("TB2:") and "MCU1" in touched(w)}
-    supply = {int(w["via_terminal_block"][4:]) for w in wires if w["via_terminal_block"].startswith("TB2:")} - logic
-    if printed != [supply, logic]:
-        raise AssertionError(f"TB2 prints {ranges[0]!r}, but the wire list has {sorted(supply)} and {sorted(logic)}")
+    rail_48v = (
+        {int(w["via_terminal_block"][4:]) for w in wires if w["via_terminal_block"].startswith("TB2:") and all(e in D06_48V_ENDS for e in _ends(w))}
+        if manual["machine_id"] == "d06"
+        else set()
+    )
+    supply = {int(w["via_terminal_block"][4:]) for w in wires if w["via_terminal_block"].startswith("TB2:")} - logic - rail_48v
+    if (printed_supply, printed_logic, printed_48v) != (supply, logic, rail_48v):
+        raise AssertionError(
+            f"TB2 prints ({sorted(printed_supply)}, {sorted(printed_logic)}, {sorted(printed_48v)}), "
+            f"but the wire list has ({sorted(supply)}, {sorted(logic)}, {sorted(rail_48v)})"
+        )
     return len(routes), checked
 
 
@@ -358,12 +381,15 @@ class TestBuildManual(unittest.TestCase):
         self.assertEqual(d06["cad_revision"], "concept_v1")
         self.assertEqual(d06["hardware_status"], "unmeasured")
         self.assertEqual(d06["bench_measurements"], [])
-        self.assertEqual(d06["electrical_wire_count"], 88)
-        self.assertEqual(len(d06["wiring_harness"]), 88)
+        self.assertEqual(d06["electrical_wire_count"], 89)
+        self.assertEqual(len(d06["wiring_harness"]), 89)
         self.assertEqual(len(d06["terminal_blocks"]), 4)
         self.assertEqual(len(d06["mechanical_linkages"]), 2)
         self.assertEqual(len(d06["assembly_stages"]), 6)
         self.assertEqual(len(d06["pre_power_safety_gates"]), 6)
+        ppg02 = next(g for g in d06["pre_power_safety_gates"] if g["gate_id"] == "PPG-D06-02")
+        self.assertIn("KEST1:43", ppg02["check_procedure"])
+        self.assertNotIn("KEST1:13", ppg02["check_procedure"])
         d06_tf_in = {w["via_terminal_block"] for w in d06["wiring_harness"] if w["to_component"] == "TFUSE1"}
         d06_tf_out = {w["via_terminal_block"] for w in d06["wiring_harness"] if w["from_component"] == "TFUSE1"}
         self.assertEqual(d06_tf_in, {"TB4:5"})
@@ -374,6 +400,10 @@ class TestBuildManual(unittest.TestCase):
         self.assertEqual({(w["to_component"], w["to_terminal"]) for w in d06_pull_out}, {("KEST1", "S12"), ("KEST1", "S22")})
         d06_rst_out = [w for w in d06["wiring_harness"] if w["from_component"] == "RST1"]
         self.assertEqual({(w["to_component"], w["to_terminal"]) for w in d06_rst_out}, {("KEST1", "S34"), ("KSAFE1", "S34")})
+        # Symmetric 10-key source_artifacts across D01-D06 (None for omitted residential packs on D06)
+        self.assertEqual(set(d06["source_artifacts"].keys()), set(d01["source_artifacts"].keys()))
+        for res_k in ("dxf_pack", "bench_pack", "printable_stl_pack", "ctp_template"):
+            self.assertIsNone(d06["source_artifacts"][res_k])
 
         for mid, manual in manuals.items():
             svg_path = REPO_ROOT / manual["diagram_svg_path"]
@@ -424,7 +454,7 @@ class TestBuildManual(unittest.TestCase):
                     self.assertIn("LK-D06-02 16 N*m Brake", svg_txt)
                     self.assertIn("LK-D06-01 Fail-Closed", svg_txt)
                     d06_md = md_path.read_text(encoding="utf-8")
-                    self.assertIn("W-D06-88", d06_md)
+                    self.assertIn("W-D06-89", d06_md)
                     self.assertIn("`UVC_H` strictly downstream of `TFUSE1`", d06_md)
                     self.assertNotIn("Class-II", d06_md)
                     self.assertNotIn("household mains", d06_md)
@@ -600,6 +630,19 @@ class TestBuildManual(unittest.TestCase):
                 self.assertEqual(svg.count(old), 1, old)
                 with self.assertRaisesRegex(AssertionError, re.escape(message)):
                     _check_harness_drawing(svg.replace(old, new), manual)
+
+        d06_manual = build_machine_manual("d06", REPO_ROOT, ctx=self.ctx)
+        d06_svg = render_harness_or_linkage_svg(d06_manual)
+        for old, new, message in (
+            ("24V 03-&gt;32/45", "24V 03-&gt;32/01", "KEST1 box lists W-D06-01"),
+            ("24V 03-&gt;32/45", "24V 01-&gt;32/45", "KEST1 box lists W-D06-01"),
+            ("24V 45-&gt;64", "24V 01-&gt;64", "KWALK1 box lists W-D06-01"),
+            ("KSAFE1 41/42", "KSAFE1 41/01", "RST1 box lists W-D06-01"),
+        ):
+            with self.subTest(machine="d06", message=message, old=old, new=new):
+                self.assertEqual(d06_svg.count(old), 1, old)
+                with self.assertRaisesRegex(AssertionError, re.escape(message)):
+                    _check_harness_drawing(d06_svg.replace(old, new), d06_manual)
 
     def test_power_off_checks_name_the_terminals_of_each_contact(self) -> None:
         # Someone would follow these with a meter, so every terminal pair has to match the wire list.
@@ -824,7 +867,7 @@ class TestBuildManual(unittest.TestCase):
             ("MCU1:KWALK_NC_IN must be fed by ['KWALK1:42'] alone (got ['KEST1:42'])", {"W-D02-81": {"from": "KEST1:42"}}),
             ("MCU1:KCMD1_NO_IN must be fed by ['KCMD1:34'] alone (got ['KCMD2:34'])", {"W-D02-82": {"from": "KCMD2:34"}}),
             ("MCU1:KCMD2_NO_IN must be fed by ['KCMD2:34'] alone (got ['KCMD1:34'])", {"W-D02-83": {"from": "KCMD1:34"}}),
-            ("MCU1:STAT_0V must return to PSU1 0 V, or MCU1 reads no relay", {"W-D02-84": {"from": "MCU1:SPARE_0V"}}),
+            ("MCU1:STAT_0V must return solely to PSU1:0V_BUS", {"W-D02-84": {"from": "MCU1:SPARE_0V"}}),
             # The pulsed speed signal lands on the steady enable input, and the dial's wires are swapped.
             ("BELT_M:EN must be fed by ['MCU1:OPTO_TX_PAIR'] alone (got ['MCU1:SPEED_TX'])",
              {"W-D02-24": {"to": "BELT_M:SPEED_IN"}, "W-D02-70": {"to": "BELT_M:EN"}}),
@@ -835,7 +878,7 @@ class TestBuildManual(unittest.TestCase):
                 self.assert_wires_rejected(d02, message, changes)
 
         # The machines without a walk key. D03 has its fold switch in the KSAFE1 loop.
-        for machine_id, message, changes in (
+        cases = (
             ("d01", "loop KEST1:S11 must run", {"W-D01-33": {"to": "KEST1:S12"}}),
             ("d01", "loop KSAFE1:S11 must run", {"W-D01-10": {"to": "KSAFE1:S12"}}),
             ("d01", "KSAFE1:13/23 must be fed by ['KEST1:14'] alone", {"W-D01-30": {"from": "PSU1:+24V"}}),
@@ -866,69 +909,156 @@ class TestBuildManual(unittest.TestCase):
              {"W-D03-56": {"from": "STOW1:CH1_NC_OUT"}}),
             ("d03", "MCU1:STOW_UP_IN must be fed by ['STOW1:AUX_NO_OUT'] alone (got ['STOW1:AUX_NC_OUT'])",
              {"W-D03-57": {"from": "STOW1:AUX_NC_OUT"}}),
-            ("d01", "MCU1:STAT_0V must return to PSU1 0 V, or MCU1 reads no relay", {"W-D01-56": {"from": "MCU1:SPARE_0V"}}),
+            ("d01", "MCU1:STAT_0V must return solely to PSU1:0V", {"W-D01-56": {"from": "MCU1:SPARE_0V"}}),
             ("d04", "MCU1:TEMP_0V must be fed by ['TEMP1:0V'] alone (got [])", {"W-D04-45": {"to": "MCU1:SPARE"}}),
             ("d04", "WASH_V:EN must be fed by ['MCU1:OPTO_TX2'] alone", {"W-D04-43": {"from": "MCU1:OPTO_TX"}}),
             ("d04", "MCU1:KCMD1_NO_IN must be fed by ['KCMD1:34'] alone (got ['KCMD2:34'])", {"W-D04-52": {"from": "KCMD2:34"}}),
             # D06 dual-rail 48 V / 24 V commercial tunnel fail-closed harness checks:
-            ("d06", "loop KEST1:S11 must run", {"W-D06-38": {"to": "KEST1:S12"}}),
-            ("d06", "loop KEST1:S33 must run", {"W-D06-42": {"to": "KEST1:S34"}}),
-            ("d06", "loop KSAFE1:S33 must run", {"W-D06-44": {"to": "KSAFE1:S34"}}),
-            ("d06", "loop KSAFE1:Y1 must run", {"W-D06-32": {"to": "KSAFE1:Y2"}}),
-            ("d06", "loop KWALK1:Y1 must run", {"W-D06-58": {"to": "KWALK1:Y2"}}),
-            ("d06", "SPR_BRK:+24V must be fed by ['KSAFE1:44', 'KWALK1:24'] alone", {"W-D06-67": {"from": "KSAFE1:14"}}),
-            ("d06", "must stay isolated from 24 V terminals", {"W-D06-67": {"via": "TB4:1"}}),
-            ("d06", "CONV_M:BRK_OUT must be fed by ['SPR_BRK:0V'] alone (got [])", {"W-D06-69": {"to": "TB4:0V_24V_COMB_BAR"}}),
+            ("d06", "loop KEST1:S11 must run", {"W-D06-35": {"to": "KEST1:S12"}}),
+            ("d06", "loop KEST1:S33 must run", {"W-D06-39": {"to": "KEST1:S34"}}),
+            ("d06", "loop KSAFE1:S33 must run", {"W-D06-41": {"to": "KSAFE1:S34"}}),
+            # RST1 Block 1 / Block 2 cross-coupling must fail closed:
+            ("d06", "loop KEST1:S33 must run RST1:CH1_NO_IN -> KEST1:S34", {"W-D06-39": {"to": "RST1:CH2_NO_IN"}}),
+            ("d06", "loop KSAFE1:Y1 must run", {"W-D06-30": {"to": "KSAFE1:Y2"}}),
+            ("d06", "loop KWALK1:Y1 must run", {"W-D06-54": {"to": "KWALK1:Y2"}}),
+            # KEST1 48 V / 24 V pole swap & galvanic rail mixing must fail closed:
+            ("d06", "mixes 48 V conveyor rail with non-48 V endpoint", {"W-D06-03": {"to": "KEST1:13"}}),
+            ("d06", "mixes 48 V conveyor rail with non-48 V endpoint", {"W-D06-87": {"from": "TB4:0V_24V_COMB_BAR"}}),
+            ("d06", "MCU1:STAT_0V must return solely to PSU1:0V_BUS", {"W-D06-85": {"to": "PSU1:0V"}}),
+            # Open-circuited 24 V SPR_BRK return loop & shared 48 V/24 V brake terminal must fail closed:
+            ("d06", "SPR_BRK:+24V must be fed by ['KSAFE1:44', 'KWALK1:24'] alone", {"W-D06-63": {"from": "KSAFE1:24"}}),
+            ("d06", "must stay isolated from 24 V / mains terminals", {"W-D06-63": {"via": "TB4:1"}}),
+            ("d06", "CONV_M:BRK_OUT must be fed by ['SPR_BRK:0V'] alone (got [])", {"W-D06-65": {"to": "TB4:0V_24V_COMB_BAR"}}),
+            ("d06", "CONV_M:BRK_OUT_0V must return solely to TB4:0V_24V_COMB_BAR", {"W-D06-66": {"to": "PSU1:0V"}}),
             ("d06", "W-D06-24: MCU1 wire MUST NOT connect to KSAFE1/STO components or TB3", {"W-D06-24": {"via": "TB3:1"}}),
             ("d06", "W-D06-24: MCU1 wire MUST NOT connect to KSAFE1/STO components or TB3", {"W-D06-24": {"to": "KSAFE1:A1"}}),
-            ("d06", "MCU1:KSAFE_NC_IN must be fed by ['KSAFE1:52'] alone (got ['KWALK1:42'])", {"W-D06-84": {"from": "KWALK1:42"}}),
-            ("d06", "MCU1:KCMD1_NO_IN must be fed by ['KCMD1:34'] alone (got ['KCMD2:34'])", {"W-D06-86": {"from": "KCMD2:34"}}),
+            ("d06", "MCU1 wires must land strictly on TB2", {"W-D06-24": {"via": "TB4:10"}}),
+            ("d06", "TB1 must hold AC mains wires exclusively", {"W-D06-03": {"via": "TB1:1"}}),
+            ("d06", "TB3 must hold dual-channel safety loops exclusively", {"W-D06-05": {"via": "TB3:1"}}),
+            ("d06", "MCU1:KSAFE_NC_IN must be fed by ['KSAFE1:52'] alone (got ['KWALK1:42'])", {"W-D06-81": {"from": "KWALK1:42"}}),
+            ("d06", "MCU1:KCMD1_NO_IN must be fed by ['KCMD1:34'] alone (got ['KCMD2:34'])", {"W-D06-83": {"from": "KCMD2:34"}}),
             ("d06", "CONV_M:EN must be fed by ['MCU1:OPTO_TX_PAIR'] alone (got ['MCU1:SPEED_TX'])",
-             {"W-D06-24": {"to": "CONV_M:SPEED_IN"}, "W-D06-74": {"to": "CONV_M:EN"}}),
+             {"W-D06-24": {"to": "CONV_M:SPEED_IN"}, "W-D06-71": {"to": "CONV_M:EN"}}),
             ("d06", "MCU1:DIAL_5V must be fed by ['DIAL1:TOP'] alone (got ['DIAL1:WIPER'])",
-             {"W-D06-75": {"to": "MCU1:DIAL_IN"}, "W-D06-76": {"to": "MCU1:DIAL_5V"}}),
+             {"W-D06-72": {"to": "MCU1:DIAL_IN"}, "W-D06-73": {"to": "MCU1:DIAL_5V"}}),
             ("d06", "UVC_H power feed MUST originate strictly downstream of TFUSE1", {"W-D06-20": {"from": "KSAFE1:34"}}),
-            ("d06", "must stay isolated from 24 V terminals", {"W-D06-15": {"via": "TB4:3"}}),
-            ("d06", "must stay isolated from 24 V terminals", {"W-D06-25": {"via": "TB2:1"}}),
-        ):
+            ("d06", "TFUSE1 upstream (['TB4:5']) and downstream (['TB4:5']) terminals must be non-empty and disjoint",
+             {"W-D06-20": {"via": "TB4:5"}}),
+            ("d06", "must stay isolated from 24 V / mains terminals", {"W-D06-15": {"via": "TB4:3"}}),
+            ("d06", "must stay isolated from 24 V / mains terminals", {"W-D06-86": {"via": "TB2:1"}}),
+            ("d06", "must form a contiguous DIN-barriered bank separate from 24 V/logic",
+             {"W-D06-86": {"via": "TB2:10"}, "W-D06-25": {"via": "TB2:46"}}),
+            ("d06", "TB4 must hold STO-switched actuator/TFUSE1/SPR_BRK wires exclusively",
+             {"W-D06-03": {"via": "TB4:10"}, "W-D06-66": {"via": "TB2:1"}}),
+            ("d06", "self-looping wire on PSU1:0V_48V", {"W-D06-87": {"from": "PSU1:0V_48V"}}),
+            ("d06", "CONV_M:0V_48V must return solely to TB4:0V_48V_RETURN",
+             {"W-D06-16": {"from": "TB4:0V_48V_RETURN", "to": "PSU1:0V_48V"}}),
+            ("d06", "TB4:0V_24V_COMB_BAR must connect back to PSU1:0V",
+             {"W-D06-04": {"from": "PSU1:0V_BUS", "to": "PSU1:0V"}}),
+            # Exact AC mains & coil-return topology must reject AC->SELV bridge, misrouting, and duplicates:
+            ("d06", "nothing calls for a wire from AC_GFCI:L to PSU1:0V",
+             {"W-D06-01": {"to": "PSU1:0V"}}),
+            ("d06", "nothing calls for a wire from KCMD1:A2 to PSU1:0V_BUS",
+             {"W-D06-26": {"to": "PSU1:0V_BUS"}}),
+            ("d06", "duplicate AC mains wire",
+             {"W-D06-01": {"from": "AC_GFCI:N", "to": "PSU1:AC-N"}}),
+            ("d06", "duplicate 0 V / coil return wire",
+             {"W-D06-26": {"from": "KCMD2:A2", "to": "MCU1:CMD_0V2"}}),
+        )
+        manuals = {mid: build_machine_manual(mid, REPO_ROOT, ctx=self.ctx) for mid in ("d01", "d03", "d04", "d06")}
+        for machine_id, message, changes in cases:
             with self.subTest(machine=machine_id, message=message):
-                self.assert_wires_rejected(build_machine_manual(machine_id, REPO_ROOT, ctx=self.ctx), message, changes)
+                self.assert_wires_rejected(manuals[machine_id], message, changes)
+
+        # Shared fuse_id conflict, fuse-domain exclusivity, source_artifacts, commercial stage & checklist checks must fail closed.
+        d06_base = manuals["d06"]
+        bad_fuse = copy.deepcopy(d06_base)
+        bad_fuse["wiring_harness"][1]["fuse_rating_a"] = 8.0
+        with self.assertRaisesRegex(SchemaValidationError, "conflicts with earlier"):
+            validate_build_manual(bad_fuse, "d06", REPO_ROOT, ctx=self.ctx)
+        bad_48v_fuse = copy.deepcopy(d06_base)
+        w86 = next(w for w in bad_48v_fuse["wiring_harness"] if w["wire_id"] == "W-D06-86")
+        w86["fuse_id"], w86["fuse_rating_a"] = "F2", 15.0
+        with self.assertRaisesRegex(SchemaValidationError, "fuses F6/F11 must bind exclusively to 48 V conveyor wires"):
+            validate_build_manual(bad_48v_fuse, "d06", REPO_ROOT, ctx=self.ctx)
+        bad_f1_fuse = copy.deepcopy(d06_base)
+        w07 = next(w for w in bad_f1_fuse["wiring_harness"] if w["wire_id"] == "W-D06-07")
+        w07["fuse_id"], w07["fuse_rating_a"] = "F1", 10.0
+        with self.assertRaisesRegex(SchemaValidationError, "fuse F1 must cover AC_GFCI<->PSU1 mains wires exclusively"):
+            validate_build_manual(bad_f1_fuse, "d06", REPO_ROOT, ctx=self.ctx)
+        bad_src = copy.deepcopy(d06_base)
+        bad_src["source_artifacts"]["profile"] = "machines/d06/profile.json"
+        with self.assertRaisesRegex(SchemaValidationError, "source_artifacts keys"):
+            validate_build_manual(bad_src, "d06", REPO_ROOT, ctx=self.ctx)
+        bad_res = copy.deepcopy(d06_base)
+        bad_res["source_artifacts"]["dxf_pack"] = "machines/d06/dxf-pack.json"
+        with self.assertRaisesRegex(SchemaValidationError, "must be None"):
+            validate_build_manual(bad_res, "d06", REPO_ROOT, ctx=self.ctx)
+        bad_dxf_stg = copy.deepcopy(d06_base)
+        bad_dxf_stg["assembly_stages"][0]["dxf_plates"] = ["d02_belt_side_plate"]
+        with self.assertRaisesRegex(SchemaValidationError, "must not declare residential DXF/STL plates"):
+            validate_build_manual(bad_dxf_stg, "d06", REPO_ROOT, ctx=self.ctx)
+        bad_chk = copy.deepcopy(d06_base)
+        bad_chk["shop_checklist"][0]["metrics"][0]["limit"] = 40.0
+        with self.assertRaisesRegex(SchemaValidationError, "D06 shop_checklist drifted"):
+            validate_build_manual(bad_chk, "d06", REPO_ROOT, ctx=self.ctx)
+        bad_d06_bom = copy.deepcopy(self.ctx["sub_boms"]["d06"])
+        kest_row = next(r for r in bad_d06_bom["electrical_parts"] if "KEST1" in r["ids"])
+        kest_row["rating"]["contacts_at"]["13-14"] = "24 V DC"
+        with self.assertRaisesRegex(SchemaValidationError, "the harness needs KEST1 rated"):
+            validate_build_manual(d06_base, "d06", REPO_ROOT, ctx={**self.ctx, "sub_boms": {**self.ctx["sub_boms"], "d06": bad_d06_bom}})
 
     def test_parts_list_must_carry_what_the_harness_needs(self) -> None:
-        def assert_rejected(manual: dict[str, Any], bom: dict[str, Any], message: str) -> None:
-            ctx = {**self.ctx, "sub_boms": {manual["machine_id"]: bom}}
-            with self.subTest(machine=manual["machine_id"], message=message):
+        from dog_machines.build_manual import _check_parts_rated, _harness_needs
+
+        def assert_rejected(
+            needs: dict[str, dict[str, Any]],
+            drawn: set[str],
+            bom: dict[str, Any],
+            machine_id: str,
+            message: str,
+        ) -> None:
+            with self.subTest(machine=machine_id, message=message):
                 with self.assertRaisesRegex(SchemaValidationError, re.escape(message)):
-                    validate_build_manual(manual, manual["machine_id"], REPO_ROOT, ctx=ctx)
+                    _check_parts_rated(needs, drawn, bom, f"machines/{machine_id}/build-manual.json")
 
         nudged = 0
         for machine_id in ("d01", "d02", "d03", "d04", "d06"):
             manual = build_machine_manual(machine_id, REPO_ROOT, ctx=self.ctx)
+            psu_w = (
+                float(MACHINE_POWER_PROFILES_W[machine_id]["psu_rated_w"])
+                if machine_id == "d06"
+                else float(self.ctx["packs_all"][machine_id]["drive_and_safety_screening"]["psu_rated_power_w"])
+            )
+            needs = _harness_needs(machine_id, manual, psu_w)
+            drawn = {c["id"] for c in self.ctx["safety_all"][machine_id]["components"]}
             bom = self.ctx["sub_boms"][machine_id]
             for n, row in enumerate(bom["electrical_parts"]):
                 short = copy.deepcopy(bom)
                 del short["electrical_parts"][n]
-                assert_rejected(manual, short, f"the parts list leaves out {sorted(row['ids'])}")
-                # A change of 0.1 to any figure has to be caught. safety_wiring checks these three limits.
+                assert_rejected(needs, drawn, short, machine_id, f"the parts list leaves out {sorted(row['ids'])}")
+                # A change to any rating figure or voltage rail has to be caught. safety_wiring checks these three limits.
                 for key in row["rating"].keys() - {"start_delay_ms", "trip_c", "grip_ms"}:
                     for name in row["rating"][key] if isinstance(row["rating"][key], dict) else [key]:
                         bad = copy.deepcopy(bom)
                         rating = bad["electrical_parts"][n]["rating"]
                         figures = rating[key] if isinstance(rating[key], dict) else rating
-                        figures[name] = "12 V DC" if name == "at" else figures[name] + 0.1
-                        assert_rejected(manual, bad, f"the harness needs {part_label(row['ids'])} rated")
+                        figures[name] = "12 V DC" if (name == "at" or key == "contacts_at") else figures[name] + 0.1
+                        assert_rejected(needs, drawn, bad, machine_id, f"the harness needs {part_label(row['ids'])} rated")
                         nudged += 1
-        self.assertEqual(nudged, 37 + 52 + 39 + 37 + 54)  # figures on the D01, D02, D03, D04 and D06 lists
+        self.assertEqual(nudged, 37 + 52 + 39 + 37 + 58)  # figures & per-contact voltage rails across D01-D04 and D06
 
-        # A part nobody wired, and a harness that changes under the list.
+        # A part nobody wired, and a harness that changes under the list (full validate_build_manual check).
         d02 = build_machine_manual("d02", REPO_ROOT, ctx=self.ctx)
         extra = copy.deepcopy(self.ctx["sub_boms"]["d02"])
         extra["electrical_parts"][5]["ids"].append("KEST2")
-        assert_rejected(d02, extra, "the parts list has no use for ['KEST2']")
+        with self.assertRaisesRegex(SchemaValidationError, re.escape("the parts list has no use for ['KEST2']")):
+            validate_build_manual(d02, "d02", REPO_ROOT, ctx={**self.ctx, "sub_boms": {"d02": extra}})
         for wire in d02["wiring_harness"]:
             if "SCRP_M" in (wire["from_component"], wire["to_component"]) and wire["circuit_max_current_a"] == 2.5:
                 wire["circuit_max_current_a"] = 3.0
-        assert_rejected(d02, self.ctx["sub_boms"]["d02"], "the harness needs KSAFE1 rated")
+        with self.assertRaisesRegex(SchemaValidationError, re.escape("the harness needs KSAFE1 rated")):
+            validate_build_manual(d02, "d02", REPO_ROOT, ctx=self.ctx)
 
     def test_manuals_print_the_electrical_parts_list(self) -> None:
         for machine_id, lines in (
@@ -951,7 +1081,9 @@ class TestBuildManual(unittest.TestCase):
                      "2 NC contacts; opens within 1 mm of travel at 0.4 kg (potty dock) or 0.6 kg (belt) more than the deck's own weight | 1 |",)),
             ("d06", (
                 "| `PSU1` | 240 V AC industrial safety PSU with isolated 48 V DC and 24 V DC outputs | at least 20 A at 24 V DC and 10 A at 48 V DC | 1 |",
+                "| `KEST1` | Dual-channel force-guided E-stop relay with a monitored manual start | 4 NO + 1 NC contacts; at least 9.4 A on 13-14 at 48 V DC, 15 A on 43-44 at 24 V DC; status output for 0.01 A, on while the contacts are closed | 1 |",
                 "| `RST1` | Dual-NO reset button that springs back when released (separate contact blocks for KEST1 and KSAFE1) | 2 NO contacts | 1 |",
+                "| `CONV_M` | 48 V washdown conveyor gearmotor with an enable input, a PWM speed input and an isolated 24 V dry-contact output that releases the brake while it runs | at least 1.9 A on BRK_OUT at 24 V DC; draws at most 7.5 A at 48 V DC | 1 |",
                 "| `SPR_BRK` | Spring-applied 16 N·m conveyor brake that needs 24 V to release, with a varistor across its coil | "
                 "draws at most 1.5 A at 24 V DC; grips within 31 ms of losing power | 1 |",
             )),
@@ -993,9 +1125,12 @@ class TestBuildManual(unittest.TestCase):
                 self.assertAlmostEqual(printed[0][1], 100.0 * peak / drive["psu_rated_power_w"], delta=0.6)
         d06_svg = (REPO_ROOT / "docs" / "manuals" / "d06_harness_diagram.svg").read_text(encoding="utf-8")
         d06_printed = [(float(w), float(p)) for w, p in re.findall(r"Peak Load (\d+) W \(([\d.]+)%\)", d06_svg)]
+        d06_wash_printed = [float(w) for w in re.findall(r"Wash (\d+) W", d06_svg)]
         d06_pwr = MACHINE_POWER_PROFILES_W["d06"]
         d06_peak = d06_pwr["standby_w"] + d06_pwr["fan_w"] + d06_pwr["walk_max_w"] + d06_pwr["belt_brake_w"]
+        d06_wash = d06_pwr["standby_w"] + d06_pwr["fan_w"] + d06_pwr["wash_and_dry_w"]
         self.assertEqual([w for w, _ in d06_printed], [d06_peak])
+        self.assertEqual(d06_wash_printed, [d06_wash])
         self.assertAlmostEqual(d06_printed[0][1], 100.0 * d06_peak / d06_pwr["psu_rated_w"], delta=0.2)
 
     def test_every_table_row_in_the_docs_fits_its_header(self) -> None:

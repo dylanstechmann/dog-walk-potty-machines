@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-# Simulated behavior. The 25 ms drop limit is a bench target (CTP-01).
+# Simulated behavior. The 25 ms drop limit is a bench target (CTP-01); 10 ms KCMD switch time is unmeasured.
 RELAY_DROP_MS = 14
 CROSS_FAULT_DETECT_MS = 2
+KCMD_SWITCH_MS = 10
 
 
 @dataclass

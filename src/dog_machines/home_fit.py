@@ -31,8 +31,10 @@ from dog_machines.safety_hil import (
 from dog_machines.test_rig import validate_ctp_test_rig
 from dog_machines.scad_pipeline import REQUIRED_PART_NAMES, get_machine_explode_offsets_m
 from dog_machines.schemas import (
+    BUILD_MANUAL_SCHEMA,
     GODOT_CATALOG_SCHEMA,
     HOME_FIT_SCHEMA,
+    PRINTABLE_STL_PACK_SCHEMA,
     REQUIRED_STATUS_BOUNDARY,
     SchemaValidationError,
     validate_status_boundary,
@@ -558,9 +560,19 @@ def _build_part_inspector(
 
 def _build_machine_build_guide(mid: str, root: Path) -> dict[str, Any]:
     manual_path = root / "machines" / mid / "build-manual.json"
+    src = f"machines/{mid}/build-manual.json"
     if not manual_path.exists():
-        return {}
+        raise SchemaValidationError(f"missing required build manual: {src}")
     manual = loads_strict_json(manual_path)
+    if manual.get("schema") != BUILD_MANUAL_SCHEMA or manual.get("machine_id") != mid:
+        raise SchemaValidationError(f"{src}: unexpected schema or machine_id")
+    validate_status_boundary(manual.get("status_boundary"), src)
+    if manual.get("hardware_status") != "unmeasured":
+        raise SchemaValidationError(f"{src}: hardware_status must remain 'unmeasured'")
+    if manual.get("bench_measurements") != []:
+        raise SchemaValidationError(f"{src}: bench_measurements must remain [] until bench tests exist")
+    validate_no_host_paths(manual, src)
+    validate_no_currency(manual, src)
     stage_map = BUILD_GUIDE_STAGE_PARTS.get(mid, {})
     stages_out: list[dict[str, Any]] = []
     for stg in manual.get("assembly_stages", []):
@@ -580,14 +592,17 @@ def _build_machine_build_guide(mid: str, root: Path) -> dict[str, Any]:
                 "instructions": list(stg.get("instructions", [])),
             }
         )
+    src_artifacts = manual.get("source_artifacts", {})
     return {
         "cad_revision": str(manual.get("cad_revision", "")),
         "power_architecture": str(manual.get("power_architecture", "")),
         "mains_safety_warning": str(manual.get("mains_safety_warning", "")),
+        "has_dxf_pack": src_artifacts.get("dxf_pack") is not None,
+        "has_printable_kit": src_artifacts.get("printable_stl_pack") is not None,
         "electrical_wire_count": int(manual.get("electrical_wire_count", 0)),
         "mechanical_linkage_count": len(manual.get("mechanical_linkages", [])),
-        "stage_count": len(stages_out),
         "pre_power_safety_gates": list(manual.get("pre_power_safety_gates", [])),
+        "stage_count": len(stages_out),
         "stages": stages_out,
         "hardware_status": "unmeasured",
     }
@@ -632,6 +647,7 @@ def _build_safety_hil_catalog(root: Path) -> dict[str, Any]:
                 "hardware_status": "unmeasured",
                 "highlight_parts": list(meta["highlight_parts"]),
                 "fault_onset_x": float(meta["fault_onset_x"]),
+                "fault_onset_label": str(meta.get("fault_onset_label", "Fault injected")),
                 "trace_x_key": str(meta["trace_x_key"]),
                 "trace_x_unit": str(meta["trace_x_unit"]),
                 "trace_channels": channels,
@@ -644,6 +660,7 @@ def _build_safety_hil_catalog(root: Path) -> dict[str, Any]:
         "tick_resolution_ms": int(raw["tick_resolution_ms"]),
         "scenario_count": int(raw["scenario_count"]),
         "passed_count": int(raw["passed_count"]),
+        "all_scenarios_passed": bool(raw["all_scenarios_passed"]),
         "overall_simulation_verdict": str(raw["overall_simulation_verdict"]),
         "hardware_status": "unmeasured",
         "scenarios": scenarios_out,
@@ -651,9 +668,21 @@ def _build_safety_hil_catalog(root: Path) -> dict[str, Any]:
 
 
 def _build_printable_kit_catalog(root: Path) -> dict[str, Any]:
+    pack_src = "machines/printable-stl-pack.json"
     pack = loads_strict_json(root / "machines" / "printable-stl-pack.json")
+    if pack.get("schema") != PRINTABLE_STL_PACK_SCHEMA:
+        raise SchemaValidationError(f"{pack_src}: unexpected schema {pack.get('schema')!r}")
+    validate_status_boundary(pack.get("status_boundary"), pack_src)
+    if pack.get("hardware_status") != "unmeasured":
+        raise SchemaValidationError(f"{pack_src}: hardware_status must remain 'unmeasured'")
+    validate_no_host_paths(pack, pack_src)
+    validate_no_currency(pack, pack_src)
     parts_out: list[dict[str, Any]] = []
     for p in pack.get("parts", []):
+        if p.get("hardware_status") != "unmeasured":
+            raise SchemaValidationError(f"{pack_src}.{p.get('part_name')!r}: hardware_status must remain 'unmeasured'")
+        if p.get("machine_id") not in EXPECTED_MACHINE_IDS:
+            raise SchemaValidationError(f"{pack_src}.{p.get('part_name')!r}: invalid machine_id {p.get('machine_id')!r}")
         parts_out.append(
             {
                 "part_name": str(p["part_name"]),
@@ -672,6 +701,8 @@ def _build_printable_kit_catalog(root: Path) -> dict[str, Any]:
                 "hardware_status": "unmeasured",
             }
         )
+    if int(pack["part_count"]) != len(parts_out):
+        raise SchemaValidationError(f"{pack_src}: part_count ({pack['part_count']}) != len(parts) ({len(parts_out)})")
     return {
         "model_res_path": "res://assets/models/printable_stls_kit.glb",
         "fdm_build_volume_mm": list(pack["fdm_build_volume_mm"]),
@@ -700,10 +731,52 @@ def build_godot_catalog(
     for mid in EXPECTED_MACHINE_IDS:
         p = profiles[mid]
         row = summary_by_id[mid]
+        sub_bom_src = f"machines/{mid}/sub-bom.json"
         sub_bom = loads_strict_json(root / "machines" / mid / "sub-bom.json")
+        if sub_bom.get("schema") != "dog-walk-potty-machines/machine-sub-bom/1" or sub_bom.get("machine_id") != mid:
+            raise SchemaValidationError(f"{sub_bom_src}: unexpected schema or machine_id")
+        validate_status_boundary(sub_bom.get("status_boundary"), sub_bom_src)
+        if sub_bom.get("hardware_status") != "unmeasured":
+            raise SchemaValidationError(f"{sub_bom_src}: hardware_status must remain 'unmeasured'")
+        validate_no_host_paths(sub_bom, sub_bom_src)
+        validate_no_currency(sub_bom, sub_bom_src)
+        safety_src = f"machines/{mid}/safety-wiring.json"
         safety = loads_strict_json(root / "machines" / mid / "safety-wiring.json")
+        if safety.get("schema") != "dog-walk-potty-machines/safety-wiring-netlist/1" or safety.get("machine_id") != mid:
+            raise SchemaValidationError(f"{safety_src}: unexpected schema or machine_id")
+        validate_status_boundary(safety.get("status_boundary"), safety_src)
+        if safety.get("hardware_status") != "unmeasured":
+            raise SchemaValidationError(f"{safety_src}: hardware_status must remain 'unmeasured'")
+        validate_no_host_paths(safety, safety_src)
+        validate_no_currency(safety, safety_src)
         dxf_path = root / "machines" / mid / "dxf-pack.json"
-        dxf_pack = loads_strict_json(dxf_path) if dxf_path.exists() else None
+        dxf_src = f"machines/{mid}/dxf-pack.json"
+        if mid == "d06":
+            if dxf_path.exists():
+                raise SchemaValidationError(f"{dxf_src}: commercial D06 concept must not include a residential DXF pack")
+            dxf_pack = None
+        else:
+            if not dxf_path.exists():
+                raise SchemaValidationError(f"missing required residential DXF pack: {dxf_src}")
+            dxf_pack = loads_strict_json(dxf_path)
+            if dxf_pack.get("schema") != "dog-walk-potty-machines/dxf-fabrication-pack/1" or dxf_pack.get("machine_id") != mid:
+                raise SchemaValidationError(f"{dxf_src}: unexpected schema or machine_id")
+            validate_status_boundary(dxf_pack.get("status_boundary"), dxf_src)
+            if dxf_pack.get("hardware_status") != "unmeasured":
+                raise SchemaValidationError(f"{dxf_src}: hardware_status must remain 'unmeasured'")
+            validate_no_host_paths(dxf_pack, dxf_src)
+            validate_no_currency(dxf_pack, dxf_src)
+        if row["electronics_required"]:
+            psu_row = next((r for r in sub_bom.get("electrical_parts", []) if "PSU1" in r.get("ids", [])), None)
+            if psu_row is None:
+                raise SchemaValidationError(f"{sub_bom_src}: powered machine missing PSU1 electrical_parts row")
+            psu_rating = psu_row["rating"]
+            bom_psu_w = 24.0 * float(psu_rating["min_a"]) + 48.0 * float(psu_rating.get("min_48v_a", 0.0))
+            prof_psu_w = float(MACHINE_POWER_PROFILES_W[mid]["psu_rated_w"])
+            if abs(bom_psu_w - prof_psu_w) > 1e-6:
+                raise SchemaValidationError(
+                    f"{sub_bom_src}: PSU1 rated power ({bom_psu_w:g} W) != home_fit psu_rated_w ({prof_psu_w:g} W)"
+                )
         reset_relays = {n["to_id"] for n in safety["nets"] if n["signal_type"] == "manual_reset"}
 
         machines_out.append(
@@ -788,6 +861,8 @@ def write_home_fit_artifacts(repo_root: Path | None = None) -> dict[str, Any]:
 
     write_json_clean(root / "machines" / "home-fit-summary.json", summary)
     md = render_home_fit_markdown(summary)
+    validate_no_host_paths(md, "docs/HOME_FIT.md")
+    validate_no_currency(md, "docs/HOME_FIT.md")
     (root / "docs").mkdir(parents=True, exist_ok=True)
     (root / "docs" / "HOME_FIT.md").write_text(md, encoding="utf-8")
 
@@ -816,6 +891,8 @@ def validate_home_fit_artifacts(repo_root: Path | None = None) -> dict[str, Any]
 
     actual_summary = loads_strict_json(summary_path)
     validate_status_boundary(actual_summary.get("status_boundary"), "machines/home-fit-summary.json")
+    validate_no_host_paths(actual_summary, "machines/home-fit-summary.json")
+    validate_no_currency(actual_summary, "machines/home-fit-summary.json")
     if json.dumps(actual_summary, sort_keys=True) != json.dumps(expected_summary, sort_keys=True):
         detail = first_json_mismatch(actual_summary, expected_summary, "home_fit")
         raise SchemaValidationError(
@@ -823,6 +900,8 @@ def validate_home_fit_artifacts(repo_root: Path | None = None) -> dict[str, Any]
         )
 
     actual_md = md_path.read_text(encoding="utf-8")
+    validate_no_host_paths(actual_md, "docs/HOME_FIT.md")
+    validate_no_currency(actual_md, "docs/HOME_FIT.md")
     if actual_md != expected_md:
         raise SchemaValidationError(
             "docs/HOME_FIT.md is out of sync; run `PYTHONPATH=src python3 -m dog_machines.home_fit`"
@@ -830,6 +909,8 @@ def validate_home_fit_artifacts(repo_root: Path | None = None) -> dict[str, Any]
 
     actual_catalog = loads_strict_json(catalog_path)
     validate_status_boundary(actual_catalog.get("status_boundary"), "godot/data/catalog.json")
+    validate_no_host_paths(actual_catalog, "godot/data/catalog.json")
+    validate_no_currency(actual_catalog, "godot/data/catalog.json")
     if json.dumps(actual_catalog, sort_keys=True) != json.dumps(expected_catalog, sort_keys=True):
         detail = first_json_mismatch(actual_catalog, expected_catalog, "catalog")
         raise SchemaValidationError(

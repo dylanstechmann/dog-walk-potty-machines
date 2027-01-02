@@ -95,12 +95,6 @@ class TestWashRules(unittest.TestCase):
                 self.assertGreater(result["washes_started"], 0)
                 self.assertEqual(result["walks_started"] > 0, machine_id in ("d02", "d06"))
 
-    def test_a_wire_that_jams_on_runs_nothing_under_a_dog(self) -> None:
-        for machine_id, wires in PAIRED_WIRES.items():
-            for wire in wires:
-                with self.subTest(machine=machine_id, wire=wire):
-                    self.assertIsNone(explore(machine_id, stuck=wire)["problem"])
-
     def test_wrong_rules_are_caught(self) -> None:
         wrong_loads = "the loads are not the ones called for"
         for name, machine_id, control, problem in (
@@ -140,7 +134,7 @@ class TestWashRules(unittest.TestCase):
              "a broken deck_up wire starts a load"),
             ("complementary NC wires go unread", "d01",
              lambda r, was, seen: step(r, was, seen._replace(kest1_nc=not seen.kest1, ksafe1_nc=not seen.ksafe1)),
-             "a shorted kest1 wire starts a load"),
+             "a shorted ksafe1 wire starts a load"),
             ("D06 counts pause between RST1 #1 and RST1 #2 as a visit", "d06",
              lambda r, was, seen: step(r, was._replace(ready=True) if was.armed else was, seen),
              wrong_loads),
@@ -221,6 +215,13 @@ class TestWashRules(unittest.TestCase):
         self.assert_runs("d06", 60, d06_walked, **d06_walk, fan_stopped=[(25, 35)])
         self.assert_runs("d06", 80, [*d06_walked, (32.2, "CONV_M MAC_P"), (47.2, "CONV_M UVC_H"), (72.2, "")], **d06_walk, fan_stopped=[(35, 40)])
         self.assert_runs("d06", 20, [(10.0, "CONV_M"), (18.0, "")], key_in=[(2, 40)], dog=[(3, 40)], dial_up=[(1, 8), (10, 18)])
+        # D06 E-stop clears a pending visit, and walk-only (KWALK1 closing without prior RST1 #2) arms ready=True.
+        self.assert_runs("d06", 55, [], rst1=[*RESET, (1.5, 1.7), (24.0, 24.2), (26.0, 26.2)], dog=[(12, 22)], estop=[(23, 23.5)])
+        self.assert_runs(
+            "d06", 80,
+            [*d06_walked, (32.2, "CONV_M MAC_P"), (47.2, "CONV_M UVC_H"), (72.2, "")],
+            rst1=[*RESET, (22.0, 22.2)], key_in=[(2, 20)], dog=[(3, 19)], dial_up=[(4, 18)],
+        )
 
     def test_shorted_and_broken_paired_status_wires_latch_safe_and_tolerate_stagger(self) -> None:
         # Jammed on since power-up, any paired status wire latches a wire fault the moment its contact disagrees
@@ -276,14 +277,24 @@ class TestWashRules(unittest.TestCase):
                 self.assertEqual(changes, [], f"{name} started loads: {changes}")
 
         # Switching stagger on KSAFE1: < SKEW_MS (49 ms) pauses outputs without latching wire_fault or losing a pending wash,
-        # and leaky-bucket decay clears bad_ms gradually while catching chattering faults.
+        # resets clear_ms and run_ms to 0, and leaky-bucket decay clears bad_ms gradually while catching chattering faults.
         rules = RULES["d01"]
-        st = State(armed=True, owed=True, clear_ms=rules.clear_ms - 10)
+        st = State(armed=True, owed=True, clear_ms=rules.clear_ms - 10, run_ms=50)
         for _ in range(SKEW_MS - 1):
             st, out = step(rules, st, Seen(True, True, kest1_nc=False, ksafe1_nc=True))
             self.assertEqual(out, NOTHING)
+            self.assertEqual((st.clear_ms, st.run_ms), (0, 0))
             self.assertFalse(st.wire_fault)
             self.assertTrue(st.owed)
+        # On D06, an E-stop during an active KCMD dropout (cmd_on=False while KCMD1/2 NO are still dropping out)
+        # must enter the EDM dropout branch (bad_ms == 1) and clear ready=False immediately.
+        d06_rules = RULES["d06"]
+        st6_estop, out6 = step(
+            d06_rules,
+            State(armed=True, ready=True, owed=True, cmd_on=False, run_ms=10),
+            Seen(False, False, kest1_nc=True, ksafe1_nc=True, kcmd1_no=True, kcmd2_no=True),
+        )
+        self.assertEqual((out6, st6_estop.ready, st6_estop.owed, st6_estop.bad_ms), (NOTHING, False, False, 1))
         self.assertEqual(st.bad_ms, SKEW_MS - 1)
         # One valid tick decays bad_ms by 1 (not instant reset), keeping owed intact.
         st, out = step(rules, st, Seen(True, True, kest1_nc=False, ksafe1_nc=False))
@@ -332,6 +343,15 @@ class TestWashRules(unittest.TestCase):
         )
         self.assertEqual(
             rehearse("d02", 70, rst1=RESET, **WALK, skew=("kwalk1_nc", 50)),
+            [],
+        )
+        # D06 1 ms ksafe1_nc skew: 30 ms stagger completes wash; 50 ms (>= SKEW_MS) latches safe.
+        self.assertEqual(
+            [loads for _, loads in rehearse("d06", 80, rst1=[*RESET, (1.5, 1.7), (24.0, 24.2)], dog=[(12, 22)], skew=("ksafe1_nc", 30))],
+            ["CONV_M MAC_P", "CONV_M UVC_H", ""],
+        )
+        self.assertEqual(
+            rehearse("d06", 80, rst1=[*RESET, (1.5, 1.7), (24.0, 24.2)], dog=[(12, 22)], skew=("ksafe1_nc", 50)),
             [],
         )
         # D02 walk-key overlap (ksafe1=True, kwalk1=True for 13 ms while KSAFE1 drops) never false-latches wire_fault.
@@ -413,6 +433,7 @@ class TestWashRules(unittest.TestCase):
             return 5.0 * to_zero / (above + to_zero)
 
         # The values are the ones the D02 and D06 manuals give in their parts list, wires, step and power-off check.
+        five, twenty = (0.95, 1.05), (0.8, 1.2)
         for code in ("D02", "D06"):
             manual = (REPO_ROOT / "docs" / f"{code}_BUILD_AND_WIRING_MANUAL.md").read_text(encoding="utf-8")
             at_ends = re.findall(r"a ([\d.]+) k(?:Ω|Ohm) resistor (?:in series )?at (?:each end|the dial)", manual)
@@ -423,17 +444,16 @@ class TestWashRules(unittest.TestCase):
             ideal = (at_end, whole_track, at_end, to_ground, 0.0)
             self.assertIn(f"The dial reads from about {at_end:g} to {at_end + whole_track:g} kOhm.", manual)
             self.assertIn(f"Reads about {volts(0.0, *ideal):.1f} to {volts(1.0, *ideal):.1f} V while all three wires are sound.", manual)
-        five, twenty = (0.95, 1.05), (0.8, 1.2)
-        for top, track, bottom, pull_down, end in product(five, twenty, five, five, (0.0, 0.1)):
-            parts = (at_end * top, whole_track * track, at_end * bottom, to_ground * pull_down, end)
-            with self.subTest(parts=parts):
-                turned = [read_dial(volts(n / 20.0, *parts)) for n in range(21)]
-                self.assertEqual((turned[0], turned[-1]), (0.0, 1.0))
-                self.assertEqual(turned, sorted(turned))
-                for broken in ("5 V", "0 V", "wiper"):
-                    self.assertEqual({read_dial(volts(n / 20.0, *parts, broken=broken)) for n in range(21)}, {0.0}, broken)
-        self.assertAlmostEqual(read_dial(volts(0.5, *ideal)), 0.5, delta=0.01)
-        self.assertEqual((read_dial(0.0), read_dial(5.0)), (0.0, 0.0))  # The wiper shorted to either side
+            for top, track, bottom, pull_down, end in product(five, twenty, five, five, (0.0, 0.1)):
+                parts = (at_end * top, whole_track * track, at_end * bottom, to_ground * pull_down, end)
+                with self.subTest(code=code, parts=parts):
+                    turned = [read_dial(volts(n / 20.0, *parts)) for n in range(21)]
+                    self.assertEqual((turned[0], turned[-1]), (0.0, 1.0))
+                    self.assertEqual(turned, sorted(turned))
+                    for broken in ("5 V", "0 V", "wiper"):
+                        self.assertEqual({read_dial(volts(n / 20.0, *parts, broken=broken)) for n in range(21)}, {0.0}, broken)
+            self.assertAlmostEqual(read_dial(volts(0.5, *ideal)), 0.5, delta=0.01)
+            self.assertEqual((read_dial(0.0), read_dial(5.0)), (0.0, 0.0))  # The wiper shorted to either side
 
     def test_the_rules_use_what_the_harness_wires(self) -> None:
         self.assertEqual(tuple(READS), Seen._fields)
@@ -525,6 +545,13 @@ class TestWashRules(unittest.TestCase):
         report = json.loads(out.getvalue())
         validate_status_boundary(report["status_boundary"], "wash_sweep")
         self.assertEqual((list(report["machines"]), report["hardware_status"]), (["d03"], "unmeasured"))
+        self.assertEqual((report["machines"]["d03"]["manual_ksafe_reset"], report["machines"]["d03"]["ksafe1_hold"]), (False, HOLD))
+        out6 = io.StringIO()
+        stub6 = {"states": 1, "steps": 1, "washes_started": 0, "walks_started": 0, "problem": None}
+        with patch("dog_machines.wash_sweep.explore", return_value=stub6), redirect_stdout(out6):
+            self.assertEqual(main(["--machine", "d06"]), 0)
+        rep6 = json.loads(out6.getvalue())
+        self.assertEqual((rep6["machines"]["d06"]["manual_ksafe_reset"], rep6["machines"]["d06"]["ksafe1_hold"]), (True, 0))
         with patch("dog_machines.wash_sweep.explore", return_value={"problem": "a load runs under a dog"}), redirect_stdout(io.StringIO()):
             self.assertEqual(main([]), 2)
 

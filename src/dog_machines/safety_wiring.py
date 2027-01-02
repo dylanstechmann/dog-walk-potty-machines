@@ -79,6 +79,7 @@ STATUS_NETS: dict[str, tuple[str, str]] = {
 # How the fault table names a part, and words that mean one was left unnamed. An unnamed part can be missing unnoticed.
 PART_ID = re.compile(r"\b(?:[A-Z]{2,}\d|[A-Z]{3,}_[A-Z]+)\b")
 UNNAMED_PART = re.compile(r"thermistor|\btach|\bLED\b|\bsensor|pressure switch|differential pressure", re.IGNORECASE)
+NET_ID_RE = re.compile(r"^NET-D0[1-6]-[A-Z0-9_]+$")
 
 VALID_SAFETY_ROLES: tuple[str, ...] = (
     "power_source",
@@ -98,6 +99,11 @@ ROLE_COLORS: dict[str, tuple[str, str]] = {
     "actuator": ("#132a44", "#38bdf8"),
     "logic_non_safety": ("#242933", "#94a3b8"),
     "test_point": ("#2d1f47", "#c084fc"),
+}
+
+# Lightened role-caption colors where the border color falls below WCAG AA on the dark box fill.
+ROLE_TEXT_COLORS: dict[str, str] = {
+    "hardware_cutoff": "#fca5a5",
 }
 
 
@@ -194,14 +200,19 @@ def _powered_blueprint(
         },
     ]
 
-    second_press = " A second press with the tunnel clear closes KSAFE1." if is_commercial else ""
+    rst1_spec = (
+        "Dual-NO (2 isolated NO blocks) button mounted where the whole tunnel is in view: Block 1 resets KEST1 as it is let go "
+        "(so a held or shorted button cannot reset it), and Block 2 closes KSAFE1 on a second press with the tunnel clear."
+        if is_commercial
+        else "NO button in the KEST1 start loop, mounted where the whole deck is in view. KEST1 acts as the button is let go, so a held or shorted button cannot reset it."
+    )
     components: list[dict[str, Any]] = [
         {"id": "PSU1", "label": psu_label, "domain": "DOM-SUPPLY", "safety_role": "power_source", "spec": supply_spec, "hardware_status": "unmeasured"},
         {"id": "OCC1", "label": "Dual-NC Occupancy Pad" if is_commercial else "Dual-NC Deck Switches", "domain": "DOM-STO", "safety_role": "hardware_cutoff", "spec": occupancy_spec, "hardware_status": "unmeasured"},
         {"id": guard_id, "label": guard_label, "domain": "DOM-ESTOP", "safety_role": "hardware_cutoff", "spec": guard_spec, "hardware_status": "unmeasured"},
         {"id": "KSAFE1", "label": "Force-Guided STO Relay", "domain": "DOM-STO", "safety_role": "hardware_cutoff", "spec": f"Dual-channel redundant NO contactors cutting actuator bus independently of MCU{relay_restart}", "hardware_status": "unmeasured"},
         {"id": "KEST1", "label": "E-Stop Relay, Manual Start", "domain": "DOM-ESTOP", "safety_role": "hardware_cutoff", "spec": f"Dual-channel force-guided relay. Its contacts carry the feed to {load_relays}, so the E-stop cuts every actuator. It re-closes only when RST1 is pressed and let go with both channels healthy", "hardware_status": "unmeasured"},
-        {"id": "RST1", "label": "Press-and-Release Reset", "domain": "DOM-ESTOP", "safety_role": "manual_reset", "spec": f"NO button in the KEST1 start loop, mounted where the whole deck is in view. KEST1 acts as the button is let go, so a held or shorted button cannot reset it.{second_press}", "hardware_status": "unmeasured"},
+        {"id": "RST1", "label": "Press-and-Release Reset", "domain": "DOM-ESTOP", "safety_role": "manual_reset", "spec": rst1_spec, "hardware_status": "unmeasured"},
     ]
     if fold_switch:
         # It opens KSAFE1 directly. Only the E-stop needs the reset.
@@ -331,8 +342,12 @@ def _powered_blueprint(
         {
             "fault_id": f"FMEA-{code}-03",
             "scenario": mains_loss_scenario,
-            "affected_components": ["PSU1", "KEST1", passive_element[0]],
-            "hardware_mitigation": f"KEST1 drops open passively; {passive_element[1]} engages mechanical safe state with zero stored downward crush hazard. When power returns, KEST1 stays open until RST1 is pressed and let go.",
+            "affected_components": ["PSU1", "KEST1", passive_element[0], *([belt_brake_element[0]] if belt_brake_element is not None else [])],
+            "hardware_mitigation": (
+                f"KEST1 drops open passively; {passive_element[1]} and {belt_brake_element[1]} ({belt_brake_element[0]}) engage mechanical safe state with zero stored downward crush hazard. "
+                if belt_brake_element is not None
+                else f"KEST1 drops open passively; {passive_element[1]} engages mechanical safe state with zero stored downward crush hazard. "
+            ) + "When power returns, KEST1 stays open until RST1 is pressed and let go.",
             "residual_risk": "low_pending_bench_proof",
             "hardware_status": "unmeasured",
         },
@@ -407,7 +422,7 @@ def _powered_blueprint(
     rule_faults: list[tuple[str, list[str], str]] = []
     if switches:
         visit_clause = (
-            f"after KSAFE1 has closed once and then stayed open for {VISIT_MS // 1000} s with KEST1 closed"
+            f"after KSAFE1 or KWALK1 has closed once and then KSAFE1 has stayed open for {VISIT_MS // 1000} s with KEST1 closed"
             if is_commercial
             else f"after KSAFE1 has been open for {VISIT_MS // 1000} s with KEST1 closed{' and STOW1 showing the deck down' if fold_switch else ''}"
         )
@@ -472,7 +487,7 @@ def _powered_blueprint(
         "Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns "
         "and after the E-stop is released, until RST1 is pressed and let go"
     )
-    ctp03_parts = ["PSU1", passive_element[0], "KEST1", "RST1"]
+    ctp03_parts = ["PSU1", passive_element[0], *([belt_brake_element[0]] if belt_brake_element is not None else []), "KEST1", "RST1"]
     if belt_id:
         ctp03_criteria += "; pulling the walk key stops the belt"
         ctp03_parts += ["WKEY1", "KWALK1"]
@@ -709,7 +724,9 @@ def _validate_relays(
     nets: list[dict[str, Any]],
     *,
     washes: bool,
+    is_commercial: bool = False,
     fmea: list[dict[str, Any]] = (),
+    domain_by_id: dict[str, dict[str, Any]] | None = None,
 ) -> None:
     """Check what feeds, opens, resets and inhibits each relay of a powered machine. `washes` if it has wash rules."""
 
@@ -725,14 +742,58 @@ def _validate_relays(
     load_relays = {"KSAFE1", "KWALK1"} if belts else {"KSAFE1"}
     require(load_relays <= comp_by_id.keys(), f"needs {sorted(load_relays)}")
     require(bool(estops) and "KEST1" in comp_by_id, "an E-stop needs KEST1, and a powered machine needs both")
-    require({n["to_id"] for n in nets if n["from_id"] == "PSU1"} == {"KEST1", "FAN1"},
-            "PSU1 may feed only KEST1 and FAN1")
+    require("RST1" in comp_by_id, "a powered machine requires RST1 manual reset")
+    cutoff_parts = {"KEST1", "KSAFE1", "OCC1", "TFUSE1", *estops, *({"KWALK1", "WKEY1"} if belts else set()), *({"STOW1"} & comp_by_id.keys())}
+    for cid in sorted(cutoff_parts):
+        require(
+            cid in comp_by_id and comp_by_id[cid]["safety_role"] == "hardware_cutoff",
+            f"safety-chain component {cid!r} must have safety_role='hardware_cutoff'",
+        )
+    require(
+        comp_by_id["RST1"]["safety_role"] == "manual_reset"
+        and (domain_by_id is None or bool(domain_by_id[comp_by_id["RST1"]["domain"]].get("safety_isolated"))),
+        "RST1 must have safety_role='manual_reset' inside a safety_isolated domain",
+    )
+    require(
+        {cid for cid, c in comp_by_id.items() if c["safety_role"] == "power_source"} == {"PSU1"},
+        "powered machine must declare PSU1 as its sole power_source",
+    )
+    require(
+        {n["from_id"] for n in nets if n["signal_type"] == "power_supply"} == {"PSU1"},
+        "only PSU1 may emit power_supply nets",
+    )
+    require(
+        {(n["to_id"], n["signal_type"]) for n in nets if n["from_id"] == "PSU1"}
+        == {("KEST1", "power_supply"), ("FAN1", "power_supply")},
+        "PSU1 may feed only KEST1 and FAN1",
+    )
     for switch in ["OCC1", *({"STOW1"} & comp_by_id.keys())]:
         require(switch in sources("KSAFE1", "safety_sto"), f"{switch} must open KSAFE1")
 
     # Releasing an E-stop must not restart anything, so each one needs a relay with a manual reset.
     require(sources("KEST1", "safety_sto") == estops, f"KEST1 must be opened by {sorted(estops)} alone")
+    require(
+        {(n["to_id"], n["signal_type"]) for n in nets if n["from_id"] == "KEST1" and n["signal_type"] != "status_signal"}
+        == {(relay, "safety_sto") for relay in load_relays},
+        f"KEST1 non-status outputs must feed {sorted(load_relays)} via safety_sto alone",
+    )
+    expected_rst_targets = {"KEST1", "KSAFE1"} if is_commercial else {"KEST1"}
+    require(
+        {(n["to_id"], n["signal_type"]) for n in nets if n["from_id"] == "RST1"}
+        == {(relay, "manual_reset") for relay in expected_rst_targets},
+        f"RST1 must connect exclusively to {sorted(expected_rst_targets)} via manual_reset",
+    )
+    require(
+        {(n["from_id"], n["signal_type"]) for n in nets if n["to_id"] == "RST1"} == set(),
+        "RST1 must have no incoming nets",
+    )
     require(sources("KEST1", "manual_reset") == {"RST1"}, "KEST1 must be reset by RST1 alone")
+    require(
+        sources("KSAFE1", "manual_reset") == ({"RST1"} if is_commercial else set()),
+        "commercial KSAFE1 must require manual_reset from RST1 alone"
+        if is_commercial
+        else "auto-dwell KSAFE1 must not require manual_reset",
+    )
     require(all("KEST1" in sources(relay, "safety_sto") for relay in load_relays),
             f"KEST1 must feed {sorted(load_relays)}")
 
@@ -740,14 +801,76 @@ def _validate_relays(
     kcmds = {"KCMD1", "KCMD2"}
     require(kcmds <= comp_by_id.keys(), "both KCMD1 and KCMD2 are required in series for single-fault command sensing")
     for kcmd in sorted(kcmds):
-        require({n["to_id"] for n in nets if n["from_id"] == kcmd and n["signal_type"] == "start_inhibit"} == load_relays,
-                f"{kcmd} must block the start of {sorted(load_relays)} alone")
+        require(
+            {(n["to_id"], n["signal_type"]) for n in nets if n["from_id"] == kcmd and n["signal_type"] != "status_signal"}
+            == {(relay, "start_inhibit") for relay in load_relays},
+            f"{kcmd} must block the start of {sorted(load_relays)} alone",
+        )
         require(sources(kcmd, "non_safety_cmd") == {"MCU1"}, f"{kcmd} must sense the MCU1 commands")
     require({n["from_id"] for n in nets if n["signal_type"] == "start_inhibit"} == kcmds,
             "only KCMD1 and KCMD2 may carry start_inhibit")
+    # Exact incoming net sets on KEST1, KSAFE1, and (if present) KWALK1.
+    expected_kest_in = {(e, "safety_sto") for e in estops} | {("PSU1", "power_supply"), ("RST1", "manual_reset")}
+    require(
+        {(n["from_id"], n["signal_type"]) for n in nets if n["to_id"] == "KEST1"} == expected_kest_in,
+        f"KEST1 incoming nets must be {sorted(expected_kest_in)} alone",
+    )
+    expected_ksafe_in = (
+        {("KEST1", "safety_sto"), ("OCC1", "safety_sto"), ("KCMD1", "start_inhibit"), ("KCMD2", "start_inhibit")}
+        | ({("WKEY1", "safety_sto")} if belts else set())
+        | ({("STOW1", "safety_sto")} if "STOW1" in comp_by_id else set())
+        | ({("RST1", "manual_reset")} if is_commercial else set())
+    )
+    require(
+        {(n["from_id"], n["signal_type"]) for n in nets if n["to_id"] == "KSAFE1"} == expected_ksafe_in,
+        f"KSAFE1 incoming nets must be {sorted(expected_ksafe_in)} alone",
+    )
+    if belts:
+        expected_kwalk_in = {
+            ("KEST1", "safety_sto"), ("WKEY1", "safety_sto"), ("KCMD1", "start_inhibit"), ("KCMD2", "start_inhibit"),
+        }
+        require(
+            {(n["from_id"], n["signal_type"]) for n in nets if n["to_id"] == "KWALK1"} == expected_kwalk_in,
+            f"KWALK1 incoming nets must be {sorted(expected_kwalk_in)} alone",
+        )
     actuators = {cid for cid, c in comp_by_id.items() if c["domain"] == "DOM-ACT" and c["safety_role"] == "actuator"}
     require({n["to_id"] for n in nets if n["from_id"] == "MCU1" and n["signal_type"] != "status_signal"} == actuators | kcmds,
             "MCU1 must drive every actuator, KCMD1 and KCMD2, and nothing else")
+
+    # Series mechanical thermal cutoff must gate the rinse/heater actuator exclusively (no parallel bypass of any signal type).
+    require("TFUSE1" in comp_by_id, "powered machine requires TFUSE1 mechanical thermal cutoff")
+    require(
+        {(n["from_id"], n["signal_type"]) for n in nets if n["to_id"] == "TFUSE1"} == {("KSAFE1", "safety_sto")},
+        "TFUSE1 must be fed exclusively by KSAFE1 via safety_sto",
+    )
+    tfuse_out = {(n["to_id"], n["signal_type"]) for n in nets if n["from_id"] == "TFUSE1"}
+    tfuse_loads = {tid for tid, stype in tfuse_out if stype == "switched_actuator"}
+    require(
+        len(tfuse_out) == 1 and len(tfuse_loads) == 1 and tfuse_loads <= actuators,
+        f"TFUSE1 must feed exactly one DOM-ACT thermal actuator via switched_actuator alone (got {sorted(tfuse_out)})",
+    )
+    for act in sorted(actuators):
+        all_in = {(n["from_id"], n["signal_type"]) for n in nets if n["to_id"] == act}
+        if act in tfuse_loads:
+            expected_in = {("TFUSE1", "switched_actuator"), ("MCU1", "non_safety_cmd")}
+        elif act in belts:
+            expected_in = {("KSAFE1", "switched_actuator"), ("KWALK1", "switched_actuator"), ("MCU1", "non_safety_cmd")}
+        else:
+            expected_in = {("KSAFE1", "switched_actuator"), ("MCU1", "non_safety_cmd")}
+        require(
+            all_in == expected_in,
+            f"{act} power feeds must be {sorted(expected_in)} alone (got {sorted(all_in)})",
+        )
+    expected_ksafe_out = (
+        {("TFUSE1", "safety_sto")}
+        | {(act, "switched_actuator") for act in (actuators - tfuse_loads)}
+        | ({("SPR_BRK", "switched_actuator")} if belts else set())
+    )
+    require(
+        {(n["to_id"], n["signal_type"]) for n in nets if n["from_id"] == "KSAFE1" and n["signal_type"] != "status_signal"}
+        == expected_ksafe_out,
+        f"KSAFE1 non-status outputs must be {sorted(expected_ksafe_out)} alone",
+    )
 
     # The fault table counts on these, so each has to reach MCU1 and do nothing else.
     reporters = STATUS_PARTS.keys() & comp_by_id.keys()
@@ -781,6 +904,14 @@ def _validate_relays(
         fed = {n["to_id"] for n in nets if n["from_id"] == "KWALK1" and n["signal_type"] != "status_signal"}
         require(fed == belts | brakes, "KWALK1 may feed only the belt and its brake")
         require(sources("KWALK1", "safety_sto") == {"KEST1", "WKEY1"}, "KWALK1 must depend on KEST1 and WKEY1 alone")
+        require(sources("KWALK1", "manual_reset") == set(), "KWALK1 must not accept manual_reset")
+        require(
+            {(n["from_id"], n["signal_type"]) for n in nets if n["to_id"] == "SPR_BRK"}
+            == {(r, "switched_actuator") for r in load_relays}
+            | {(b, "mechanical_link") for b in belts}
+            | {(b, "non_safety_cmd") for b in belts},
+            "SPR_BRK incoming nets must be KSAFE1/KWALK1 switched_actuator plus belt mechanical_link and non_safety_cmd alone",
+        )
         require("WKEY1" in sources("KSAFE1", "safety_sto"), "an inserted walk key must open KSAFE1")
 
 
@@ -844,10 +975,25 @@ def validate_safety_wiring(
         if "logic_non_safety" in roles:
             raise SchemaValidationError(f"{src}: passive 0 W machine must not contain MCU logic_non_safety")
 
+    valid_signal_types = {
+        "manual_reset",
+        "mechanical_link",
+        "non_safety_cmd",
+        "power_supply",
+        "safety_sto",
+        "start_inhibit",
+        "status_signal",
+        "switched_actuator",
+    }
     nets = payload.get("nets", [])
     if not nets:
         raise SchemaValidationError(f"{src}: nets cannot be empty")
     for n in nets:
+        nid = str(n.get("net_id", ""))
+        if not NET_ID_RE.fullmatch(nid):
+            raise SchemaValidationError(f"{src}: invalid net_id format {nid!r}")
+        if n.get("signal_type") not in valid_signal_types:
+            raise SchemaValidationError(f"{src}: net {nid!r} has invalid signal_type {n.get('signal_type')!r}")
         if n["from_id"] not in comp_ids or n["to_id"] not in comp_ids:
             raise SchemaValidationError(
                 f"{src}: net {n['net_id']!r} references unknown component ({n['from_id']} -> {n['to_id']})"
@@ -857,11 +1003,27 @@ def validate_safety_wiring(
         # Review Focus #3: MCU logic cannot drive hardware_cutoff; every DOM-ACT actuator
         # must be gated by a hardware_cutoff without any direct power_source bypass.
         for n in nets:
-            src_role = comp_by_id[n["from_id"]]["safety_role"]
+            src_comp = comp_by_id[n["from_id"]]
+            src_role = src_comp["safety_role"]
+            src_non_isolated = not domain_by_id[src_comp["domain"]].get("safety_isolated")
             dst_comp = comp_by_id[n["to_id"]]
-            # KCMD1 and KCMD2 can keep a relay from closing. No other logic may reach one.
-            inhibit_only = n["from_id"] in {"KCMD1", "KCMD2"} and n["signal_type"] == "start_inhibit"
-            if src_role == "logic_non_safety" and dst_comp["safety_role"] == "hardware_cutoff" and not inhibit_only:
+            dst_isolated = bool(domain_by_id[dst_comp["domain"]].get("safety_isolated"))
+            # Non-isolated/logic components may reach safety-isolated components ONLY for MCU1->DOM-ACT non_safety_cmd
+            # or KCMD1/KCMD2->KSAFE1/KWALK1 start_inhibit.
+            allowed_cross_domain = (
+                (
+                    n["from_id"] == "MCU1"
+                    and dst_comp["domain"] == "DOM-ACT"
+                    and dst_comp["safety_role"] == "actuator"
+                    and n["signal_type"] == "non_safety_cmd"
+                )
+                or (
+                    n["from_id"] in {"KCMD1", "KCMD2"}
+                    and n["to_id"] in {"KSAFE1", "KWALK1"}
+                    and n["signal_type"] == "start_inhibit"
+                )
+            )
+            if (src_role == "logic_non_safety" or src_non_isolated) and dst_isolated and not allowed_cross_domain:
                 raise SchemaValidationError(
                     f"{src}: net {n['net_id']!r} illegally links non-safety logic to hardware_cutoff"
                 )
@@ -886,7 +1048,9 @@ def validate_safety_wiring(
             comp_by_id,
             nets,
             washes=expected_machine_id in RULES,
+            is_commercial="commercial" in str(profile["mechanics"]["power_class"]).lower(),
             fmea=payload.get("single_fault_fmea") or [],
+            domain_by_id=domain_by_id,
         )
 
     fmea = payload.get("single_fault_fmea", [])
@@ -966,12 +1130,15 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
         by_dom[c["domain"]].append(c)
 
     top_margin = 84.0
-    usable_h = max(560.0, 124.0 * len(domains))
+    dense_nets = len(nets) >= 30
+    band_h = 136.0 if dense_nets else 124.0
+    usable_h = max(560.0, band_h * len(domains))
+    bottom_extra = 42.0 if dense_nets else 0.0
     # Nets that skip a row run down the right edge, 10 px apart. Widen the page when they would reach the boxes.
     row_of = {c["id"]: [d["domain_id"] for d in domains].index(c["domain"]) for c in components}
     skips = sum(abs(row_of[n["to_id"]] - row_of[n["from_id"]]) > 1 for n in nets)
     board_w = max(96 + 4 * 392, 96 + 281 * max(4, *(len(row) for row in by_dom.values())))
-    width, height = max(board_w, board_w - 44 + 10 * skips), int(usable_h) + 220
+    width, height = max(board_w, board_w - 44 + 10 * skips), int(usable_h + bottom_extra) + 220
     row_h = usable_h / max(1, len(domains))
     box_w, box_h = 248.0, 56.0
 
@@ -1002,8 +1169,9 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
         iso = bool(d["safety_isolated"])
         stroke = "#1e3a5f" if iso else "#475569"
         dash = "" if iso else ' stroke-dasharray="6 4"'
+        band_rect_h = (row_h - 8.0) + (bottom_extra if idx == len(domains) - 1 else 0.0)
         svg.append(
-            f'<rect x="16" y="{y0 + 3:.1f}" width="{width - 32}" height="{row_h - 8:.1f}" rx="8" fill="#101826" stroke="{stroke}" stroke-width="1.2"{dash}/>'
+            f'<rect x="16" y="{y0 + 3:.1f}" width="{width - 32}" height="{band_rect_h:.1f}" rx="8" fill="#101826" stroke="{stroke}" stroke-width="1.2"{dash}/>'
         )
         titles.append(
             f'<text x="28" y="{y0 + 19:.1f}" fill="#38bdf8" stroke="#101826" stroke-width="5" paint-order="stroke" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">{html.escape(d["domain_id"])}: {html.escape(d["name"])}</text>'
@@ -1064,11 +1232,13 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
         for k, (_other_x, n_idx) in enumerate(sorted(users)):
             port_xy[cid, n_idx] = (coords[cid][0] + (k - (len(users) - 1) / 2) * 24.0, coords[cid][1] + side * box_h / 2)
     lane_ys: dict[tuple[int, str], float] = {}
+    lane_spread = 42.0 if dense_nets else 30.0
     for gap, runs in lanes.items():
         runs.sort(key=lambda run: dom_row_idx[nets[run[0]]["from_id"]] > gap)  # Lines from above take the upper lanes.
-        pitch = min(8.0, 30.0 / max(1, len(runs) - 1))
+        pitch = min(8.0, lane_spread / max(1, len(runs) - 1))
+        center_offset = -2.0 if (dense_nets and gap == len(domains) - 1) else (-12.0 if dense_nets else -9.0)
         for k, run in enumerate(runs):
-            lane_ys[run] = top_margin + (gap + 1) * row_h - 9.0 + (k - (len(runs) - 1) / 2) * pitch
+            lane_ys[run] = top_margin + (gap + 1) * row_h + center_offset + (k - (len(runs) - 1) / 2) * pitch
 
     # Lines that leave one box run side by side, so their labels aim for different parts of the run.
     leaving: dict[str, list[float]] = {}
@@ -1103,13 +1273,14 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
             points.append((ex, ey))
             net_labels.append((runs, n["label"], col, n["net_id"]))
         path = " L ".join(f"{x:.1f} {y:.1f}" for x, y in points)
-        svg.append(f'<path data-net="{n["net_id"]}" d="M {path}" fill="none" stroke="{col}" stroke-width="{sw}"{dash} marker-end="{marker}"/>')
+        svg.append(f'<path data-net="{html.escape(n["net_id"], quote=True)}" d="M {path}" fill="none" stroke="{col}" stroke-width="{sw}"{dash} marker-end="{marker}"/>')
     svg.extend(titles)
 
     # Component blocks (drawn above wire channels, 3 crisp non-overflowing lines)
     for c in components:
         cx, cy = coords[c["id"]]
         fill, stroke = ROLE_COLORS[c["safety_role"]]
+        role_text_col = ROLE_TEXT_COLORS.get(c["safety_role"], stroke)
         dash = ' stroke-dasharray="4 3"' if c["safety_role"] == "logic_non_safety" else ""
         short_lbl = _word_truncate(str(c["label"]), 30)
         svg.append(
@@ -1122,7 +1293,7 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
             f'<text x="{cx:.1f}" y="{cy + 3:.1f}" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">{html.escape(short_lbl)}</text>'
         )
         svg.append(
-            f'<text x="{cx:.1f}" y="{cy + 19:.1f}" text-anchor="middle" fill="{stroke}" font-family="ui-monospace,monospace" font-size="9">{html.escape(c["safety_role"].upper())}</text>'
+            f'<text x="{cx:.1f}" y="{cy + 19:.1f}" text-anchor="middle" fill="{role_text_col}" font-family="ui-monospace,monospace" font-size="9">{html.escape(c["safety_role"].upper())}</text>'
         )
 
     # Top layer: one label per net, on its own line. The shortest lines have the least room, so they go first.
@@ -1145,14 +1316,14 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
         x, y = clear[0] if clear else (runs[0][2], runs[0][3])
         placed.append((x - pw / 2, y - 10, x + pw / 2, y + 5))
         svg.append(
-            f'<rect data-role="net-pill" data-net="{net_id}" x="{x - pw / 2:.1f}" y="{y - 10:.1f}" width="{pw:.1f}" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="{col}" stroke-width="0.8"/>'
+            f'<rect data-role="net-pill" data-net="{html.escape(net_id, quote=True)}" x="{x - pw / 2:.1f}" y="{y - 10:.1f}" width="{pw:.1f}" height="15" rx="4" fill="#0b1018" fill-opacity="0.94" stroke="{col}" stroke-width="0.8"/>'
         )
         svg.append(
             f'<text x="{x:.1f}" y="{y + 1:.1f}" text-anchor="middle" fill="{col}" font-family="ui-monospace,monospace" font-size="9.5">{html.escape(label)}</text>'
         )
 
     # Legend & FMEA summary footer
-    fy = top_margin + usable_h + 14.0
+    fy = top_margin + usable_h + bottom_extra + 14.0
     svg.append(
         f'<rect x="16" y="{fy:.1f}" width="{width - 32}" height="106" rx="8" fill="#131c2a" stroke="#334155" stroke-width="1.2"/>'
     )
@@ -1217,8 +1388,9 @@ def _buying_section(boms: dict[str, dict[str, Any]]) -> list[str]:
         "PNOZ s4 is rated for [6 A per contact](https://www.pilz.com/download/open/PNOZ_s4_Operat_Man_21396-EN-16.pdf) (it does include "
         "both `Y32` and `41-42`). The "
         "[PNOZ s10 contact block](https://www.pilz.com/download/open/PNOZ_s10_Operat_Man_21402-EN-16.pdf) carries 12 A (with 4 NO + 1 NC "
-        f"aux `51-52`), which is still too little for `KEST1` on {weak} (and `KSAFE1` on D06 needs `12.5 A` on `MAC_P`/`UVC_H`). For motors and other inductive loads its limit drops to 7.5 A. The "
-        f"belt brake gives D02's and D06's `KSAFE1` a fourth contact, and a PNOZ s4 has three. A "
+        f"aux `51-52`), which is still too little for `KEST1` on {weak} (and `KSAFE1` on D06 needs `{max(rated['D06']['KSAFE1']['contacts_a'].values()):g} A` on `MAC_P`/`UVC_H`). "
+        f"For motors and other inductive loads its limit drops to 7.5 A; on D06, the `13-14` conveyor poles on `KEST1`, `KSAFE1`, and `KWALK1` must switch `{rated['D06']['KEST1']['contacts_a']['13-14']:g} A` inductive motor current at `48 V DC` (where `24 V DC` contact ratings do not transfer directly). The "
+        f"belt brake gives D02's and D06's `KSAFE1` a fourth NO contact (and separate `48 V`/`24 V` poles also require a fourth NO contact on D06's `KEST1`), whereas a PNOZ s4 has three. A "
         "[PNOZ s7 expansion](https://www.pilz.com/download/open/PNOZ_s7_Operat_Man_21399-EN-10.pdf) adds four, but they can take "
         f"30 ms to open, and this design allows `{STO_DROP_LIMIT_MS} ms`.",
         "- **Command-off relays (`KCMD1`, `KCMD2`).** Both sit in series in every load relay's start loop and must be independent "
@@ -1234,13 +1406,13 @@ def _buying_section(boms: dict[str, dict[str, Any]]) -> list[str]:
         "that figure, and expect some brakes to be slower. The "
         "[D02 engineering pack](D02_BENCH_PROTOTYPE.md) gives the slowest brake that still stops in time. Put a varistor across the coil. "
         "With a plain diode instead, a brake can take [6 to 10 times longer](https://mayr.com.sg/wp-content/uploads/2025/03/IO_b.8.8.en_.pdf).",
-        "- **Main fuse.** The harness gives `F2` a size but not a type. The PNOZ s10 allows a quick-acting fuse of up to 16 A "
-        f"ahead of its contacts, but a slow one of only 10 A. A slow `F2` would be too big on {', '.join(others)} and {last}.",
+        "- **Main fuse.** The harness gives `F2` (and D06's `48 V DC` main fuse `F11`, `10 A`) a size but not a type. The PNOZ s10 allows a quick-acting fuse of up to 16 A "
+        f"ahead of its contacts, but a slow one of only 10 A. A slow `F2` would be too big on {', '.join(others)} and {last}, and `F11` also requires DC-rated fuse-type coordination for `48 V DC`.",
         "- **Thermal cutoff.** The simulated controller turns the heater off at 36 °C. `TFUSE1` must open by "
         f"`{THERMAL_CUTOFF_LIMIT_C} °C` and stay open until someone resets it. That means a manual-reset part set to 38 °C and "
         "accurate to 2 °C. The [KSD301](http://www.mantech.co.za/Datasheets/Products/KSD301-H31-SERIES.pdf) and "
         "[AT-T24](https://www.alpha-therm.com/wp-content/uploads/2023/02/AT-T24-Series.pdf) datasheets offer 3 °C at best, but "
-        "the AT-T24's maker takes custom orders. The AT-T24 was lab-tested at 10 A and 24 V DC (D06 needs 12.5 A or a pilot-duty safety contactor). The KSD301 datasheet lists no DC rating.",
+        f"the AT-T24's maker takes custom orders. The AT-T24 was lab-tested at 10 A and 24 V DC (D06 needs {rated['D06']['TFUSE1']['min_a']:g} A or a pilot-duty safety contactor). The KSD301 datasheet lists no DC rating.",
         f"- **Start delay.** `KSAFE1` on D01–D04 must wait at least `{RESTART_DWELL_MS} ms`. A timer can close before its setting, so set it "
         "longer. If a part inside it fails, a [PNOZ s9](https://www.pilz.com/download/open/PNOZ_s9_Operat_Man_21401-EN-16.pdf) "
         "can close 15% plus 20 ms early. Its 1 s setting then guarantees only 0.83 s, and its 1.5 s setting 1.25 s.",

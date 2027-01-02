@@ -20,15 +20,18 @@
   "hardware_status": "unmeasured",
   "bench_measurements": [],
   "source_artifacts": {
-    "profile": "machines/d06/profile.json",
     "sub_bom": "machines/d06/sub-bom.json",
     "safety_wiring": "machines/d06/safety-wiring.json",
+    "dxf_pack": null,
+    "bench_pack": null,
+    "printable_stl_pack": null,
+    "ctp_template": null,
     "dxf_plate_ids": [],
     "printable_part_names": [],
     "cad_part_count": 76,
     "safety_net_count": 38
   },
-  "electrical_wire_count": 88,
+  "electrical_wire_count": 89,
   "terminal_blocks": [
     {
       "block_id": "TB1",
@@ -55,10 +58,10 @@
     },
     {
       "block_id": "TB2",
-      "title": "Isolated 48 V DC Conveyor Bus (TB2:10-11, 16, 20), 24 V DC Wash/Brake/Odor Bus & 5 V LPS Logic",
+      "title": "24 V DC Wash/Brake/Odor Bus & 5 V LPS Logic (TB2:1-45) | Isolated 48 V DC Conveyor Bus (TB2:46-49)",
       "domain_id": "DOM-SUPPLY",
-      "voltage_rating": "Isolated 48 V DC 10 A (480 W) conveyor rail + 24 V DC 20 A (480 W) wash/brake/exhaust rail (960 W combined) + isolated 5 V LPS buck",
-      "color_code": "Amber/Orange (+48 V) / Amber (+24 V) / Blue (0 V Star-Point) / Slate (5 V LPS)",
+      "voltage_rating": "Isolated 48 V DC 10 A (480 W, TB2:46-49 behind DIN barrier) + 24 V DC 20 A (480 W, TB2:1-45) rail (960 W combined) + isolated 5 V LPS buck",
+      "color_code": "Amber (+24 V) / Blue (0 V Star-Point) / Slate (5 V LPS) / Amber-Orange (+48 V Barriered)",
       "terminals": [
         {
           "terminal": "TB2:1",
@@ -125,282 +128,282 @@
         },
         {
           "terminal": "TB2:10",
-          "signal": "+48 V Main Conveyor Power Bus (via F11 10 A DIN fuse)",
+          "signal": "KCMD1 Coil Supply, On While Any MCU1 Command Is On",
           "connected_wires": [
             "W-D06-25"
           ]
         },
         {
           "terminal": "TB2:11",
-          "signal": "0 V 48 V Conveyor Return Trunk (isolated from 24 V 0 V bar)",
+          "signal": "KCMD1 Coil Return",
           "connected_wires": [
             "W-D06-26"
           ]
         },
         {
           "terminal": "TB2:12",
-          "signal": "KCMD1 Coil Supply, On While Any MCU1 Command Is On",
+          "signal": "KCMD2 Coil Supply, On While Any MCU1 Command Is On",
           "connected_wires": [
             "W-D06-27"
           ]
         },
         {
           "terminal": "TB2:13",
-          "signal": "KCMD1 Coil Return",
+          "signal": "KCMD2 Coil Return",
           "connected_wires": [
             "W-D06-28"
           ]
         },
         {
           "terminal": "TB2:14",
-          "signal": "KCMD2 Coil Supply, On While Any MCU1 Command Is On",
+          "signal": "+24 V Wash, Macerator & Brake Feed After KEST1 (via F2 15 A)",
           "connected_wires": [
-            "W-D06-29"
+            "W-D06-32"
           ]
         },
         {
           "terminal": "TB2:15",
-          "signal": "KCMD2 Coil Return",
+          "signal": "+24 V KEST1 Supply A1 (via F5 1 A DIN fuse)",
           "connected_wires": [
-            "W-D06-30"
+            "W-D06-33"
           ]
         },
         {
           "terminal": "TB2:16",
-          "signal": "+48 V Conveyor Feed After KEST1 (via F11 10 A)",
+          "signal": "0 V KEST1 Supply Return A2",
           "connected_wires": [
             "W-D06-34"
           ]
         },
         {
           "terminal": "TB2:17",
-          "signal": "+24 V Wash, Macerator & Brake Feed After KEST1 (via F2 15 A)",
+          "signal": "+24 V KWALK1 Brake Feed After KEST1 (via F2 15 A)",
           "connected_wires": [
-            "W-D06-35"
+            "W-D06-45"
           ]
         },
         {
           "terminal": "TB2:18",
-          "signal": "+24 V KEST1 Supply A1 (via F5 1 A DIN fuse)",
+          "signal": "+24 V KWALK1 Supply A1 After KEST1 (via F9 1 A DIN fuse)",
           "connected_wires": [
-            "W-D06-36"
+            "W-D06-46"
           ]
         },
         {
           "terminal": "TB2:19",
-          "signal": "0 V KEST1 Supply Return A2",
+          "signal": "0 V KWALK1 Supply Return A2",
           "connected_wires": [
-            "W-D06-37"
+            "W-D06-47"
           ]
         },
         {
           "terminal": "TB2:20",
-          "signal": "+48 V KWALK1 Conveyor Feed After KEST1 (via F11 10 A)",
+          "signal": "+24 V for KEST1 NC Aux 51 (via F4 1 A)",
           "connected_wires": [
-            "W-D06-48"
+            "W-D06-56"
           ]
         },
         {
           "terminal": "TB2:21",
-          "signal": "+24 V KWALK1 Brake Feed After KEST1 (via F2 15 A)",
+          "signal": "+24 V for KSAFE1 NC Aux 51 (via F4 1 A)",
           "connected_wires": [
-            "W-D06-49"
+            "W-D06-57"
           ]
         },
         {
           "terminal": "TB2:22",
-          "signal": "+24 V KWALK1 Supply A1 After KEST1 (via F9 1 A DIN fuse)",
+          "signal": "+24 V for KWALK1 NC Aux 41 (via F4 1 A)",
           "connected_wires": [
-            "W-D06-50"
+            "W-D06-58"
           ]
         },
         {
           "terminal": "TB2:23",
-          "signal": "0 V KWALK1 Supply Return A2",
+          "signal": "+24 V for KCMD1 Forcibly-Guided NO EDM 33 (via F4 1 A)",
           "connected_wires": [
-            "W-D06-51"
+            "W-D06-59"
           ]
         },
         {
           "terminal": "TB2:24",
-          "signal": "+24 V for KEST1 NC Aux 51 (via F4 1 A)",
+          "signal": "+24 V for KCMD2 Forcibly-Guided NO EDM 33 (via F4 1 A)",
           "connected_wires": [
             "W-D06-60"
           ]
         },
         {
           "terminal": "TB2:25",
-          "signal": "+24 V for KSAFE1 NC Aux 51 (via F4 1 A)",
+          "signal": "Isolated Optocoupled MCU1 -> MAC_P EN Signal Pair (non-safety)",
           "connected_wires": [
             "W-D06-61"
           ]
         },
         {
           "terminal": "TB2:26",
-          "signal": "+24 V for KWALK1 NC Aux 41 (via F4 1 A)",
+          "signal": "Isolated Optocoupled MCU1 -> UVC_H EN Signal Pair (non-safety)",
           "connected_wires": [
             "W-D06-62"
           ]
         },
         {
           "terminal": "TB2:27",
-          "signal": "+24 V for KCMD1 Forcibly-Guided NO EDM 33 (via F4 1 A)",
+          "signal": "Rinse Heater Temperature",
           "connected_wires": [
-            "W-D06-63"
+            "W-D06-67"
           ]
         },
         {
           "terminal": "TB2:28",
-          "signal": "+24 V for KCMD2 Forcibly-Guided NO EDM 33 (via F4 1 A)",
+          "signal": "Rinse Heater Temperature 0 V",
           "connected_wires": [
-            "W-D06-64"
+            "W-D06-68"
           ]
         },
         {
           "terminal": "TB2:29",
-          "signal": "Isolated Optocoupled MCU1 -> MAC_P EN Signal Pair (non-safety)",
+          "signal": "+24 V for the Fan Speed Optocoupler (via F4 1 A)",
           "connected_wires": [
-            "W-D06-65"
+            "W-D06-69"
           ]
         },
         {
           "terminal": "TB2:30",
-          "signal": "Isolated Optocoupled MCU1 -> UVC_H EN Signal Pair (non-safety)",
-          "connected_wires": [
-            "W-D06-66"
-          ]
-        },
-        {
-          "terminal": "TB2:31",
-          "signal": "Rinse Heater Temperature",
+          "signal": "Fan Speed Pulses",
           "connected_wires": [
             "W-D06-70"
           ]
         },
         {
-          "terminal": "TB2:32",
-          "signal": "Rinse Heater Temperature 0 V",
+          "terminal": "TB2:31",
+          "signal": "Isolated Optocoupled MCU1 -> CONV_M Speed Signal Pair (non-safety)",
           "connected_wires": [
             "W-D06-71"
           ]
         },
         {
-          "terminal": "TB2:33",
-          "signal": "+24 V for the Fan Speed Optocoupler (via F4 1 A)",
+          "terminal": "TB2:32",
+          "signal": "Walk Speed Dial 5 V",
           "connected_wires": [
             "W-D06-72"
           ]
         },
         {
-          "terminal": "TB2:34",
-          "signal": "Fan Speed Pulses",
+          "terminal": "TB2:33",
+          "signal": "Walk Speed Dial Wiper",
           "connected_wires": [
             "W-D06-73"
           ]
         },
         {
-          "terminal": "TB2:35",
-          "signal": "Isolated Optocoupled MCU1 -> CONV_M Speed Signal Pair (non-safety)",
+          "terminal": "TB2:34",
+          "signal": "Walk Speed Dial 0 V",
           "connected_wires": [
             "W-D06-74"
           ]
         },
         {
-          "terminal": "TB2:36",
-          "signal": "Walk Speed Dial 5 V",
+          "terminal": "TB2:35",
+          "signal": "Fault Light +5 V",
           "connected_wires": [
             "W-D06-75"
           ]
         },
         {
-          "terminal": "TB2:37",
-          "signal": "Walk Speed Dial Wiper",
+          "terminal": "TB2:36",
+          "signal": "Fault Light 0 V",
           "connected_wires": [
             "W-D06-76"
           ]
         },
         {
-          "terminal": "TB2:38",
-          "signal": "Walk Speed Dial 0 V",
+          "terminal": "TB2:37",
+          "signal": "KEST1 Status",
           "connected_wires": [
             "W-D06-77"
           ]
         },
         {
-          "terminal": "TB2:39",
-          "signal": "Fault Light +5 V",
+          "terminal": "TB2:38",
+          "signal": "KSAFE1 Status",
           "connected_wires": [
             "W-D06-78"
           ]
         },
         {
-          "terminal": "TB2:40",
-          "signal": "Fault Light 0 V",
+          "terminal": "TB2:39",
+          "signal": "KWALK1 Status",
           "connected_wires": [
             "W-D06-79"
           ]
         },
         {
-          "terminal": "TB2:41",
-          "signal": "KEST1 Status",
+          "terminal": "TB2:40",
+          "signal": "KEST1 Complementary NC Status",
           "connected_wires": [
             "W-D06-80"
           ]
         },
         {
-          "terminal": "TB2:42",
-          "signal": "KSAFE1 Status",
+          "terminal": "TB2:41",
+          "signal": "KSAFE1 Complementary NC Status",
           "connected_wires": [
             "W-D06-81"
           ]
         },
         {
-          "terminal": "TB2:43",
-          "signal": "KWALK1 Status",
+          "terminal": "TB2:42",
+          "signal": "KWALK1 Complementary NC Status",
           "connected_wires": [
             "W-D06-82"
           ]
         },
         {
-          "terminal": "TB2:44",
-          "signal": "KEST1 Complementary NC Status",
+          "terminal": "TB2:43",
+          "signal": "KCMD1 Forcibly-Guided NO EDM Readback",
           "connected_wires": [
             "W-D06-83"
           ]
         },
         {
-          "terminal": "TB2:45",
-          "signal": "KSAFE1 Complementary NC Status",
+          "terminal": "TB2:44",
+          "signal": "KCMD2 Forcibly-Guided NO EDM Readback",
           "connected_wires": [
             "W-D06-84"
           ]
         },
         {
-          "terminal": "TB2:46",
-          "signal": "KWALK1 Complementary NC Status",
+          "terminal": "TB2:45",
+          "signal": "0 V Return of the Status Optocouplers",
           "connected_wires": [
             "W-D06-85"
           ]
         },
         {
-          "terminal": "TB2:47",
-          "signal": "KCMD1 Forcibly-Guided NO EDM Readback",
+          "terminal": "TB2:46",
+          "signal": "+48 V Main Conveyor Power Bus (via F11 10 A DIN fuse)",
           "connected_wires": [
             "W-D06-86"
           ]
         },
         {
-          "terminal": "TB2:48",
-          "signal": "KCMD2 Forcibly-Guided NO EDM Readback",
+          "terminal": "TB2:47",
+          "signal": "0 V 48 V Conveyor Return Trunk (isolated from 24 V 0 V bar)",
           "connected_wires": [
             "W-D06-87"
           ]
         },
         {
-          "terminal": "TB2:49",
-          "signal": "0 V Return of the Status Optocouplers",
+          "terminal": "TB2:48",
+          "signal": "+48 V Conveyor Feed After KEST1 (via F11 10 A)",
           "connected_wires": [
             "W-D06-88"
+          ]
+        },
+        {
+          "terminal": "TB2:49",
+          "signal": "+48 V KWALK1 Conveyor Feed After KEST1 (via F11 10 A)",
+          "connected_wires": [
+            "W-D06-89"
           ]
         }
       ]
@@ -458,149 +461,149 @@
           "terminal": "TB3:7",
           "signal": "KSAFE1 Start Loop Out (KSAFE1:Y1 -> KCMD1:11 NC)",
           "connected_wires": [
-            "W-D06-31"
+            "W-D06-29"
           ]
         },
         {
           "terminal": "TB3:8",
           "signal": "KSAFE1 Start Loop Mid-Series (KCMD1:12 -> KCMD2:11 NC)",
           "connected_wires": [
-            "W-D06-32"
+            "W-D06-30"
           ]
         },
         {
           "terminal": "TB3:9",
           "signal": "KSAFE1 Start Loop Return (KCMD2:12 -> KSAFE1:Y2)",
           "connected_wires": [
-            "W-D06-33"
+            "W-D06-31"
           ]
         },
         {
           "terminal": "TB3:10",
-          "signal": "Pull-Cord E-Stop Ch1 Out (KEST1:S11 -> PULL1:CH1_NC_IN)",
+          "signal": "E-Stop Ch1 Out (KEST1:S11 -> PULL1:CH1_NC_IN)",
           "connected_wires": [
-            "W-D06-38"
+            "W-D06-35"
           ]
         },
         {
           "terminal": "TB3:11",
-          "signal": "Pull-Cord E-Stop Ch1 Return (PULL1:CH1_NC_OUT -> KEST1:S12)",
+          "signal": "E-Stop Ch1 Return (PULL1:CH1_NC_OUT -> KEST1:S12)",
           "connected_wires": [
-            "W-D06-39"
+            "W-D06-36"
           ]
         },
         {
           "terminal": "TB3:12",
-          "signal": "Pull-Cord E-Stop Ch2 Out (KEST1:S21 -> PULL1:CH2_NC_IN)",
+          "signal": "E-Stop Ch2 Out (KEST1:S21 -> PULL1:CH2_NC_IN)",
           "connected_wires": [
-            "W-D06-40"
+            "W-D06-37"
           ]
         },
         {
           "terminal": "TB3:13",
-          "signal": "Pull-Cord E-Stop Ch2 Return (PULL1:CH2_NC_OUT -> KEST1:S22)",
+          "signal": "E-Stop Ch2 Return (PULL1:CH2_NC_OUT -> KEST1:S22)",
           "connected_wires": [
-            "W-D06-41"
+            "W-D06-38"
           ]
         },
         {
           "terminal": "TB3:14",
           "signal": "KEST1 Reset Loop Out (KEST1:S33 -> RST1:CH1_NO_IN)",
           "connected_wires": [
-            "W-D06-42"
+            "W-D06-39"
           ]
         },
         {
           "terminal": "TB3:15",
           "signal": "KEST1 Reset Loop Return (RST1:CH1_NO_OUT -> KEST1:S34)",
           "connected_wires": [
-            "W-D06-43"
+            "W-D06-40"
           ]
         },
         {
           "terminal": "TB3:16",
           "signal": "KSAFE1 Reset Loop Out (KSAFE1:S33 -> RST1:CH2_NO_IN)",
           "connected_wires": [
-            "W-D06-44"
+            "W-D06-41"
           ]
         },
         {
           "terminal": "TB3:17",
           "signal": "KSAFE1 Reset Loop Return (RST1:CH2_NO_OUT -> KSAFE1:S34)",
           "connected_wires": [
-            "W-D06-45"
+            "W-D06-42"
           ]
         },
         {
           "terminal": "TB3:18",
           "signal": "STO Ch1 Walk Key Link (KEST1:24 -> WKEY1:CH1_NC_IN)",
           "connected_wires": [
-            "W-D06-46"
+            "W-D06-43"
           ]
         },
         {
           "terminal": "TB3:19",
           "signal": "STO Ch2 Walk Key Link (KEST1:34 -> WKEY1:CH2_NC_IN)",
           "connected_wires": [
-            "W-D06-47"
+            "W-D06-44"
           ]
         },
         {
           "terminal": "TB3:20",
           "signal": "Walk Key Ch1 Out (KWALK1:S11 -> WKEY1:CH1_NO_IN)",
           "connected_wires": [
-            "W-D06-52"
+            "W-D06-48"
           ]
         },
         {
           "terminal": "TB3:21",
           "signal": "Walk Key Ch1 Return (WKEY1:CH1_NO_OUT -> KWALK1:S12)",
           "connected_wires": [
-            "W-D06-53"
+            "W-D06-49"
           ]
         },
         {
           "terminal": "TB3:22",
           "signal": "Walk Key Ch2 Out (KWALK1:S21 -> WKEY1:CH2_NO_IN)",
           "connected_wires": [
-            "W-D06-54"
+            "W-D06-50"
           ]
         },
         {
           "terminal": "TB3:23",
           "signal": "Walk Key Ch2 Return (WKEY1:CH2_NO_OUT -> KWALK1:S22)",
           "connected_wires": [
-            "W-D06-55"
+            "W-D06-51"
           ]
         },
         {
           "terminal": "TB3:24",
           "signal": "KWALK1 Start Loop Out (KWALK1:Y1 -> KCMD1:21 NC)",
           "connected_wires": [
-            "W-D06-57"
+            "W-D06-53"
           ]
         },
         {
           "terminal": "TB3:25",
           "signal": "KWALK1 Start Loop Mid-Series (KCMD1:22 -> KCMD2:21 NC)",
           "connected_wires": [
-            "W-D06-58"
+            "W-D06-54"
           ]
         },
         {
           "terminal": "TB3:26",
           "signal": "KWALK1 Start Loop Return (KCMD2:22 -> KWALK1:Y2)",
           "connected_wires": [
-            "W-D06-59"
+            "W-D06-55"
           ]
         }
       ]
     },
     {
       "block_id": "TB4",
-      "title": "Switched 48 V Conveyor (TB4:1-2), 24 V Macerator, Separate TFUSE1 UV-C/Rinse (TB4:5-6) & 24 V Brake (TB4:8-9)",
+      "title": "Switched 48 V Conveyor (TB4:1-2), 24 V Macerator, Separate TFUSE1 UV-C/Rinse (TB4:5-6) & 24 V Brake (TB4:8-10)",
       "domain_id": "DOM-ACT",
-      "voltage_rating": "48 V DC conveyor (TB4:1-2, isolated 0 V) + 24 V DC wash/macerator/brake (TB4:3-9, 24 V 0 V bar on TB4:4/7). All dead when KEST1 opens",
+      "voltage_rating": "48 V DC conveyor (TB4:1-2, isolated 0 V) + 24 V DC wash/macerator/brake (TB4:3-10, 24 V 0 V bar on TB4:4/7/10). All dead when KEST1 opens",
       "color_code": "Sky Blue (+48 V / +24 V Switched) / Crimson (TFUSE1) / Dark Blue (0 V)",
       "terminals": [
         {
@@ -608,12 +611,12 @@
           "signal": "Switched 48 V Conveyor Feed (via F6 10 A DIN fuse)",
           "connected_wires": [
             "W-D06-15",
-            "W-D06-56"
+            "W-D06-52"
           ]
         },
         {
           "terminal": "TB4:2",
-          "signal": "48 V Conveyor 0 V Return (isolated from 24 V 0 V bar -> TB2:11)",
+          "signal": "48 V Conveyor 0 V Return (isolated from 24 V 0 V bar -> TB2:47)",
           "connected_wires": [
             "W-D06-16"
           ]
@@ -655,17 +658,24 @@
         },
         {
           "terminal": "TB4:8",
-          "signal": "Switched 24 V Brake Release (via F10 3 A DIN fuse)",
+          "signal": "Switched Brake Release +24 V (via F10 3 A DIN fuse)",
           "connected_wires": [
-            "W-D06-67",
-            "W-D06-68"
+            "W-D06-63",
+            "W-D06-64"
           ]
         },
         {
           "terminal": "TB4:9",
-          "signal": "Brake 24 V 0 V Side, Switched by Isolated CONV_M:BRK_OUT",
+          "signal": "Brake 0 V Side, Switched by Isolated CONV_M:BRK_OUT",
           "connected_wires": [
-            "W-D06-69"
+            "W-D06-65"
+          ]
+        },
+        {
+          "terminal": "TB4:10",
+          "signal": "Brake 24 V 0 V Return (CONV_M:BRK_OUT_0V -> TB4 24 V 0 V Bar)",
+          "connected_wires": [
+            "W-D06-66"
           ]
         }
       ]
@@ -738,7 +748,7 @@
       "fuse_rating_a": 15.0,
       "insulation_color": "Blue (24 V 0 V Star Trunk)",
       "termination": "2.5 mm^2 insulated ferrule + DIN bridge bar",
-      "routing_note": "Dedicated 14 AWG 24 V star-point 0 V trunk linking TB4:4/7 returns back to PSU1:0V (never bridged to 48 V 0 V)."
+      "routing_note": "Dedicated 14 AWG 24 V star-point 0 V trunk linking TB4:4/7/10 returns back to PSU1:0V (never bridged to 48 V 0 V)."
     },
     {
       "wire_id": "W-D06-05",
@@ -942,7 +952,7 @@
       "fuse_rating_a": 10.0,
       "insulation_color": "Dark Blue/Orange (48 V Conveyor 0 V)",
       "termination": "1.5 mm^2 insulated ferrule",
-      "routing_note": "Twisted with W-D06-15; returns strictly to isolated 48 V trunk TB2:11 (never bridged to 24 V 0 V bar)."
+      "routing_note": "Twisted with W-D06-15; returns strictly to isolated 48 V trunk TB2:47 (never bridged to 24 V 0 V bar)."
     },
     {
       "wire_id": "W-D06-17",
@@ -1082,44 +1092,10 @@
     },
     {
       "wire_id": "W-D06-25",
-      "net_id": "NET-D06-PWR",
-      "from_component": "PSU1",
-      "from_terminal": "+48V",
-      "via_terminal_block": "TB2:10",
-      "to_component": "KEST1",
-      "to_terminal": "13",
-      "awg": 16,
-      "ampacity_a": 16.0,
-      "circuit_max_current_a": 7.5,
-      "fuse_id": "F11",
-      "fuse_rating_a": 10.0,
-      "insulation_color": "Amber/Orange (+48 V Conveyor Bus)",
-      "termination": "1.5 mm^2 insulated ferrule",
-      "routing_note": "Dedicated 48 V DC conveyor feeder into KEST1:13 (strictly isolated from 24 V bus on TB2:1 / KEST1:43)."
-    },
-    {
-      "wire_id": "W-D06-26",
-      "net_id": "NET-D06-PWR",
-      "from_component": "TB4",
-      "from_terminal": "0V_48V_RETURN",
-      "via_terminal_block": "TB2:11",
-      "to_component": "PSU1",
-      "to_terminal": "0V_48V",
-      "awg": 16,
-      "ampacity_a": 16.0,
-      "circuit_max_current_a": 7.5,
-      "fuse_id": "F11",
-      "fuse_rating_a": 10.0,
-      "insulation_color": "Blue/Orange (48 V 0 V Trunk)",
-      "termination": "1.5 mm^2 insulated ferrule",
-      "routing_note": "Dedicated 16 AWG 48 V return trunk from TB4:2 back to PSU1:0V_48V (never bridged to 24 V 0 V)."
-    },
-    {
-      "wire_id": "W-D06-27",
       "net_id": "NET-D06-SENSE",
       "from_component": "MCU1",
       "from_terminal": "CMD_ANY",
-      "via_terminal_block": "TB2:12",
+      "via_terminal_block": "TB2:10",
       "to_component": "KCMD1",
       "to_terminal": "A1",
       "awg": 22,
@@ -1132,11 +1108,11 @@
       "routing_note": "Diode-OR 1 of every MCU1 command output, taken after the drivers"
     },
     {
-      "wire_id": "W-D06-28",
+      "wire_id": "W-D06-26",
       "net_id": "NET-D06-SENSE",
       "from_component": "KCMD1",
       "from_terminal": "A2",
-      "via_terminal_block": "TB2:13",
+      "via_terminal_block": "TB2:11",
       "to_component": "MCU1",
       "to_terminal": "CMD_0V",
       "awg": 22,
@@ -1149,11 +1125,11 @@
       "routing_note": "The KCMD1 coil stays isolated from its contacts on TB3"
     },
     {
-      "wire_id": "W-D06-29",
+      "wire_id": "W-D06-27",
       "net_id": "NET-D06-SENSE2",
       "from_component": "MCU1",
       "from_terminal": "CMD_ANY2",
-      "via_terminal_block": "TB2:14",
+      "via_terminal_block": "TB2:12",
       "to_component": "KCMD2",
       "to_terminal": "A1",
       "awg": 22,
@@ -1166,11 +1142,11 @@
       "routing_note": "Independent diode-OR 2 of every MCU1 command output, taken after the drivers"
     },
     {
-      "wire_id": "W-D06-30",
+      "wire_id": "W-D06-28",
       "net_id": "NET-D06-SENSE2",
       "from_component": "KCMD2",
       "from_terminal": "A2",
-      "via_terminal_block": "TB2:15",
+      "via_terminal_block": "TB2:13",
       "to_component": "MCU1",
       "to_terminal": "CMD_0V2",
       "awg": 22,
@@ -1183,7 +1159,7 @@
       "routing_note": "The KCMD2 coil stays isolated from its contacts on TB3"
     },
     {
-      "wire_id": "W-D06-31",
+      "wire_id": "W-D06-29",
       "net_id": "NET-D06-INH1",
       "from_component": "KSAFE1",
       "from_terminal": "Y1",
@@ -1200,7 +1176,7 @@
       "routing_note": "KCMD1 opens this start loop while any command is on"
     },
     {
-      "wire_id": "W-D06-32",
+      "wire_id": "W-D06-30",
       "net_id": "NET-D06-INH1",
       "from_component": "KCMD1",
       "from_terminal": "12",
@@ -1217,7 +1193,7 @@
       "routing_note": "Series link from KCMD1 into KCMD2 so a single welded NC contact still blocks restart"
     },
     {
-      "wire_id": "W-D06-33",
+      "wire_id": "W-D06-31",
       "net_id": "NET-D06-INH1B",
       "from_component": "KCMD2",
       "from_terminal": "12",
@@ -1234,28 +1210,11 @@
       "routing_note": "KSAFE1 can close only while both KCMD1 and KCMD2 NC contacts are closed"
     },
     {
-      "wire_id": "W-D06-34",
-      "net_id": "NET-D06-EFEED1",
-      "from_component": "KEST1",
-      "from_terminal": "14",
-      "via_terminal_block": "TB2:16",
-      "to_component": "KSAFE1",
-      "to_terminal": "13",
-      "awg": 16,
-      "ampacity_a": 16.0,
-      "circuit_max_current_a": 7.5,
-      "fuse_id": "F11",
-      "fuse_rating_a": 10.0,
-      "insulation_color": "Amber/Orange (+48 V Conveyor After KEST1)",
-      "termination": "1.5 mm^2 insulated ferrule",
-      "routing_note": "Feeds KSAFE1:13 (48 V wash-mode conveyor pole only). Separate from 24 V bus"
-    },
-    {
-      "wire_id": "W-D06-35",
+      "wire_id": "W-D06-32",
       "net_id": "NET-D06-EFEED1",
       "from_component": "KEST1",
       "from_terminal": "44",
-      "via_terminal_block": "TB2:17",
+      "via_terminal_block": "TB2:14",
       "to_component": "KSAFE1",
       "to_terminal": "23/33/43",
       "awg": 14,
@@ -1268,11 +1227,11 @@
       "routing_note": "Feeds KSAFE1 24 V NO commons (23/33/43). Dead whenever KEST1 is open"
     },
     {
-      "wire_id": "W-D06-36",
+      "wire_id": "W-D06-33",
       "net_id": "NET-D06-PWR",
       "from_component": "PSU1",
       "from_terminal": "+24V_BUS",
-      "via_terminal_block": "TB2:18",
+      "via_terminal_block": "TB2:15",
       "to_component": "KEST1",
       "to_terminal": "A1",
       "awg": 20,
@@ -1285,11 +1244,11 @@
       "routing_note": "Shares F5 with the KSAFE1 coil"
     },
     {
-      "wire_id": "W-D06-37",
+      "wire_id": "W-D06-34",
       "net_id": "NET-D06-PWR",
       "from_component": "KEST1",
       "from_terminal": "A2",
-      "via_terminal_block": "TB2:19",
+      "via_terminal_block": "TB2:16",
       "to_component": "PSU1",
       "to_terminal": "0V_BUS",
       "awg": 20,
@@ -1302,7 +1261,7 @@
       "routing_note": "KEST1 supply return"
     },
     {
-      "wire_id": "W-D06-38",
+      "wire_id": "W-D06-35",
       "net_id": "NET-D06-INT2",
       "from_component": "KEST1",
       "from_terminal": "S11",
@@ -1314,12 +1273,12 @@
       "circuit_max_current_a": 0.1,
       "fuse_id": "F5",
       "fuse_rating_a": 1.0,
-      "insulation_color": "Yellow (Pull-Cord Ch1)",
+      "insulation_color": "Yellow (E-Stop Ch1)",
       "termination": "0.5 mm^2 insulated ferrule + IP67 M12",
-      "routing_note": "Series entry/exit pull-cord Ch1"
+      "routing_note": "E-stop Ch1 out to PULL1"
     },
     {
-      "wire_id": "W-D06-39",
+      "wire_id": "W-D06-36",
       "net_id": "NET-D06-INT2",
       "from_component": "PULL1",
       "from_terminal": "CH1_NC_OUT",
@@ -1331,12 +1290,12 @@
       "circuit_max_current_a": 0.1,
       "fuse_id": "F5",
       "fuse_rating_a": 1.0,
-      "insulation_color": "Yellow/White (Pull-Cord Ch1 Ret)",
+      "insulation_color": "Yellow/White (E-Stop Ch1 Ret)",
       "termination": "0.5 mm^2 insulated ferrule + IP67 M12",
-      "routing_note": "Pull-cord Ch1 return, with no MCU1 tap"
+      "routing_note": "E-stop Ch1 return, with no MCU1 tap"
     },
     {
-      "wire_id": "W-D06-40",
+      "wire_id": "W-D06-37",
       "net_id": "NET-D06-INT2",
       "from_component": "KEST1",
       "from_terminal": "S21",
@@ -1348,12 +1307,12 @@
       "circuit_max_current_a": 0.1,
       "fuse_id": "F5",
       "fuse_rating_a": 1.0,
-      "insulation_color": "Yellow/Black (Pull-Cord Ch2)",
+      "insulation_color": "Yellow/Black (E-Stop Ch2)",
       "termination": "0.5 mm^2 insulated ferrule + IP67 M12",
-      "routing_note": "Series entry/exit pull-cord Ch2"
+      "routing_note": "E-stop Ch2 out to the second PULL1 contact"
     },
     {
-      "wire_id": "W-D06-41",
+      "wire_id": "W-D06-38",
       "net_id": "NET-D06-INT2",
       "from_component": "PULL1",
       "from_terminal": "CH2_NC_OUT",
@@ -1365,12 +1324,12 @@
       "circuit_max_current_a": 0.1,
       "fuse_id": "F5",
       "fuse_rating_a": 1.0,
-      "insulation_color": "Yellow/Blue (Pull-Cord Ch2 Ret)",
+      "insulation_color": "Yellow/Blue (E-Stop Ch2 Ret)",
       "termination": "0.5 mm^2 insulated ferrule + IP67 M12",
-      "routing_note": "Pull-cord Ch2 return, cross-fault monitored"
+      "routing_note": "E-stop Ch2 return, cross-fault monitored"
     },
     {
-      "wire_id": "W-D06-42",
+      "wire_id": "W-D06-39",
       "net_id": "NET-D06-RST",
       "from_component": "KEST1",
       "from_terminal": "S33",
@@ -1387,7 +1346,7 @@
       "routing_note": "Isolated RST1 Block 1; KEST1 closes on button release"
     },
     {
-      "wire_id": "W-D06-43",
+      "wire_id": "W-D06-40",
       "net_id": "NET-D06-RST",
       "from_component": "RST1",
       "from_terminal": "CH1_NO_OUT",
@@ -1404,7 +1363,7 @@
       "routing_note": "Mount RST1 where the full tunnel interior is in view"
     },
     {
-      "wire_id": "W-D06-44",
+      "wire_id": "W-D06-41",
       "net_id": "NET-D06-RST2",
       "from_component": "KSAFE1",
       "from_terminal": "S33",
@@ -1421,7 +1380,7 @@
       "routing_note": "Isolated RST1 Block 2; second press on clear tunnel closes KSAFE1"
     },
     {
-      "wire_id": "W-D06-45",
+      "wire_id": "W-D06-42",
       "net_id": "NET-D06-RST2",
       "from_component": "RST1",
       "from_terminal": "CH2_NO_OUT",
@@ -1438,7 +1397,7 @@
       "routing_note": "Galvanically isolated from RST1 Block 1"
     },
     {
-      "wire_id": "W-D06-46",
+      "wire_id": "W-D06-43",
       "net_id": "NET-D06-EFEED1",
       "from_component": "KEST1",
       "from_terminal": "24",
@@ -1452,10 +1411,10 @@
       "fuse_rating_a": 1.0,
       "insulation_color": "Red/Brown (Walk Key NC Ch1)",
       "termination": "0.5 mm^2 insulated ferrule + IP67 M12",
-      "routing_note": "WKEY1 opens KSAFE1 while the walk key is in"
+      "routing_note": "WKEY1 opens this loop while the walk key is in, so KSAFE1 cannot run a wash"
     },
     {
-      "wire_id": "W-D06-47",
+      "wire_id": "W-D06-44",
       "net_id": "NET-D06-EFEED1",
       "from_component": "KEST1",
       "from_terminal": "34",
@@ -1469,31 +1428,14 @@
       "fuse_rating_a": 1.0,
       "insulation_color": "Red/Gray (Walk Key NC Ch2)",
       "termination": "0.5 mm^2 insulated ferrule + IP67 M12",
-      "routing_note": "Second channel of walk-key lockout on KSAFE1"
+      "routing_note": "Second channel of the same walk key interlock"
     },
     {
-      "wire_id": "W-D06-48",
-      "net_id": "NET-D06-EFEED2",
-      "from_component": "KEST1",
-      "from_terminal": "14",
-      "via_terminal_block": "TB2:20",
-      "to_component": "KWALK1",
-      "to_terminal": "13",
-      "awg": 16,
-      "ampacity_a": 16.0,
-      "circuit_max_current_a": 7.5,
-      "fuse_id": "F11",
-      "fuse_rating_a": 10.0,
-      "insulation_color": "Amber/Sky (+48 V Walk Conveyor Feed)",
-      "termination": "1.5 mm^2 insulated ferrule",
-      "routing_note": "48 V walk-mode feed to KWALK1:13 only; dead when KEST1 opens"
-    },
-    {
-      "wire_id": "W-D06-49",
+      "wire_id": "W-D06-45",
       "net_id": "NET-D06-EFEED2",
       "from_component": "KEST1",
       "from_terminal": "44",
-      "via_terminal_block": "TB2:21",
+      "via_terminal_block": "TB2:17",
       "to_component": "KWALK1",
       "to_terminal": "23",
       "awg": 14,
@@ -1506,11 +1448,11 @@
       "routing_note": "24 V walk-mode feed to KWALK1:23 for SPR_BRK only; separate from 48 V"
     },
     {
-      "wire_id": "W-D06-50",
+      "wire_id": "W-D06-46",
       "net_id": "NET-D06-EFEED2",
       "from_component": "KEST1",
       "from_terminal": "44",
-      "via_terminal_block": "TB2:22",
+      "via_terminal_block": "TB2:18",
       "to_component": "KWALK1",
       "to_terminal": "A1",
       "awg": 20,
@@ -1520,14 +1462,14 @@
       "fuse_rating_a": 1.0,
       "insulation_color": "Amber/Yellow (KWALK1 Supply)",
       "termination": "0.5 mm^2 insulated ferrule",
-      "routing_note": "KWALK1 loses its supply as KEST1 opens, so PULL1 stops walk mode too"
+      "routing_note": "KWALK1 loses its supply as KEST1 opens, so the E-stop also stops the belt in walk mode"
     },
     {
-      "wire_id": "W-D06-51",
+      "wire_id": "W-D06-47",
       "net_id": "NET-D06-PWR",
       "from_component": "KWALK1",
       "from_terminal": "A2",
-      "via_terminal_block": "TB2:23",
+      "via_terminal_block": "TB2:19",
       "to_component": "PSU1",
       "to_terminal": "0V_BUS",
       "awg": 20,
@@ -1540,7 +1482,7 @@
       "routing_note": "KWALK1 supply return"
     },
     {
-      "wire_id": "W-D06-52",
+      "wire_id": "W-D06-48",
       "net_id": "NET-D06-WKEY2",
       "from_component": "KWALK1",
       "from_terminal": "S11",
@@ -1557,7 +1499,7 @@
       "routing_note": "Closed only while the walk key is in"
     },
     {
-      "wire_id": "W-D06-53",
+      "wire_id": "W-D06-49",
       "net_id": "NET-D06-WKEY2",
       "from_component": "WKEY1",
       "from_terminal": "CH1_NO_OUT",
@@ -1571,10 +1513,10 @@
       "fuse_rating_a": 1.0,
       "insulation_color": "Tan/White (Walk Key Ch1 Ret)",
       "termination": "0.5 mm^2 insulated ferrule + IP67 M12",
-      "routing_note": "Pulling the key opens this channel and stops CONV_M"
+      "routing_note": "Pulling the key opens this channel and stops the belt"
     },
     {
-      "wire_id": "W-D06-54",
+      "wire_id": "W-D06-50",
       "net_id": "NET-D06-WKEY2",
       "from_component": "KWALK1",
       "from_terminal": "S21",
@@ -1591,7 +1533,7 @@
       "routing_note": "Second walk key channel"
     },
     {
-      "wire_id": "W-D06-55",
+      "wire_id": "W-D06-51",
       "net_id": "NET-D06-WKEY2",
       "from_component": "WKEY1",
       "from_terminal": "CH2_NO_OUT",
@@ -1608,7 +1550,7 @@
       "routing_note": "Second walk key channel, cross-fault monitored"
     },
     {
-      "wire_id": "W-D06-56",
+      "wire_id": "W-D06-52",
       "net_id": "NET-D06-WALK",
       "from_component": "KWALK1",
       "from_terminal": "14",
@@ -1625,7 +1567,7 @@
       "routing_note": "Joins the KSAFE1 48 V conveyor feed at TB4:1, ahead of F6. Feeds no 24 V load"
     },
     {
-      "wire_id": "W-D06-57",
+      "wire_id": "W-D06-53",
       "net_id": "NET-D06-INH2",
       "from_component": "KWALK1",
       "from_terminal": "Y1",
@@ -1642,7 +1584,7 @@
       "routing_note": "KCMD1 opens this start loop while any command is on"
     },
     {
-      "wire_id": "W-D06-58",
+      "wire_id": "W-D06-54",
       "net_id": "NET-D06-INH2",
       "from_component": "KCMD1",
       "from_terminal": "22",
@@ -1659,7 +1601,7 @@
       "routing_note": "Series link from KCMD1 into KCMD2 so a single welded NC contact still blocks walk restart"
     },
     {
-      "wire_id": "W-D06-59",
+      "wire_id": "W-D06-55",
       "net_id": "NET-D06-INH2B",
       "from_component": "KCMD2",
       "from_terminal": "22",
@@ -1676,11 +1618,11 @@
       "routing_note": "KWALK1 can close only while both KCMD1 and KCMD2 NC contacts are closed"
     },
     {
-      "wire_id": "W-D06-60",
+      "wire_id": "W-D06-56",
       "net_id": "NET-D06-KEST",
       "from_component": "PSU1",
       "from_terminal": "+24V_LPS",
-      "via_terminal_block": "TB2:24",
+      "via_terminal_block": "TB2:20",
       "to_component": "KEST1",
       "to_terminal": "51",
       "awg": 22,
@@ -1690,14 +1632,14 @@
       "fuse_rating_a": 1.0,
       "insulation_color": "Gray/Yellow/Red (KEST1 NC Aux +24 V)",
       "termination": "0.34 mm^2 insulated ferrule + JST-XH",
-      "routing_note": "Feeds potential-free KEST1:51-52 NC auxiliary contact alone"
+      "routing_note": "Feeds the potential-free KEST1:51-52 NC auxiliary contact alone (separate from safety contacts)"
     },
     {
-      "wire_id": "W-D06-61",
+      "wire_id": "W-D06-57",
       "net_id": "NET-D06-KSAFE",
       "from_component": "PSU1",
       "from_terminal": "+24V_LPS",
-      "via_terminal_block": "TB2:25",
+      "via_terminal_block": "TB2:21",
       "to_component": "KSAFE1",
       "to_terminal": "51",
       "awg": 22,
@@ -1707,14 +1649,14 @@
       "fuse_rating_a": 1.0,
       "insulation_color": "Gray/Pink/Red (KSAFE1 NC Aux +24 V)",
       "termination": "0.34 mm^2 insulated ferrule + JST-XH",
-      "routing_note": "Feeds potential-free KSAFE1:51-52 NC auxiliary contact alone"
+      "routing_note": "Feeds the potential-free KSAFE1:51-52 NC auxiliary contact alone (separate from safety contacts)"
     },
     {
-      "wire_id": "W-D06-62",
+      "wire_id": "W-D06-58",
       "net_id": "NET-D06-KWALK",
       "from_component": "PSU1",
       "from_terminal": "+24V_LPS",
-      "via_terminal_block": "TB2:26",
+      "via_terminal_block": "TB2:22",
       "to_component": "KWALK1",
       "to_terminal": "41",
       "awg": 22,
@@ -1724,14 +1666,14 @@
       "fuse_rating_a": 1.0,
       "insulation_color": "Gray/Tan/Red (KWALK1 NC Aux +24 V)",
       "termination": "0.34 mm^2 insulated ferrule + JST-XH",
-      "routing_note": "Feeds potential-free KWALK1:41-42 NC auxiliary contact alone"
+      "routing_note": "Feeds the potential-free KWALK1:41-42 NC auxiliary contact alone (separate from safety contacts)"
     },
     {
-      "wire_id": "W-D06-63",
+      "wire_id": "W-D06-59",
       "net_id": "NET-D06-EDM1",
       "from_component": "PSU1",
       "from_terminal": "+24V_LPS",
-      "via_terminal_block": "TB2:27",
+      "via_terminal_block": "TB2:23",
       "to_component": "KCMD1",
       "to_terminal": "33",
       "awg": 22,
@@ -1741,14 +1683,14 @@
       "fuse_rating_a": 1.0,
       "insulation_color": "Slate/Red (KCMD1 EDM NO +24 V)",
       "termination": "0.34 mm^2 insulated ferrule + JST-XH",
-      "routing_note": "Feeds mechanically linked KCMD1:33-34 NO EDM contact alone"
+      "routing_note": "Feeds the mechanically linked KCMD1:33-34 NO EDM contact alone (separate from TB3 start-loop NC contacts)"
     },
     {
-      "wire_id": "W-D06-64",
+      "wire_id": "W-D06-60",
       "net_id": "NET-D06-EDM2",
       "from_component": "PSU1",
       "from_terminal": "+24V_LPS",
-      "via_terminal_block": "TB2:28",
+      "via_terminal_block": "TB2:24",
       "to_component": "KCMD2",
       "to_terminal": "33",
       "awg": 22,
@@ -1758,14 +1700,14 @@
       "fuse_rating_a": 1.0,
       "insulation_color": "Slate/White (KCMD2 EDM NO +24 V)",
       "termination": "0.34 mm^2 insulated ferrule + JST-XH",
-      "routing_note": "Feeds mechanically linked KCMD2:33-34 NO EDM contact alone"
+      "routing_note": "Feeds the mechanically linked KCMD2:33-34 NO EDM contact alone (separate from TB3 start-loop NC contacts)"
     },
     {
-      "wire_id": "W-D06-65",
+      "wire_id": "W-D06-61",
       "net_id": "NET-D06-CMD2",
       "from_component": "MCU1",
       "from_terminal": "OPTO_TX2",
-      "via_terminal_block": "TB2:29",
+      "via_terminal_block": "TB2:25",
       "to_component": "MAC_P",
       "to_terminal": "EN",
       "awg": 22,
@@ -1778,11 +1720,11 @@
       "routing_note": "Optocoupled non-safety enable to MAC_P. KCMD1 and KCMD2 sense this command too"
     },
     {
-      "wire_id": "W-D06-66",
+      "wire_id": "W-D06-62",
       "net_id": "NET-D06-CMD3",
       "from_component": "MCU1",
       "from_terminal": "OPTO_TX3",
-      "via_terminal_block": "TB2:30",
+      "via_terminal_block": "TB2:26",
       "to_component": "UVC_H",
       "to_terminal": "EN",
       "awg": 22,
@@ -1795,7 +1737,7 @@
       "routing_note": "Optocoupled non-safety enable to UVC_H. KCMD1 and KCMD2 sense this command too"
     },
     {
-      "wire_id": "W-D06-67",
+      "wire_id": "W-D06-63",
       "net_id": "NET-D06-BRAKE1",
       "from_component": "KSAFE1",
       "from_terminal": "44",
@@ -1807,12 +1749,12 @@
       "circuit_max_current_a": 1.5,
       "fuse_id": "F10",
       "fuse_rating_a": 3.0,
-      "insulation_color": "Sky Blue/Red (24 V Brake Release)",
+      "insulation_color": "Sky Blue/Red (Brake Release)",
       "termination": "0.5 mm^2 insulated ferrule + IP67 2-pin",
-      "routing_note": "Dedicated 24 V contact so stored 48 V motor charge cannot hold SPR_BRK open. Fit varistor at coil"
+      "routing_note": "The brake has its own contact, so charge left in CONV_M cannot hold it open. Fit its varistor at the coil"
     },
     {
-      "wire_id": "W-D06-68",
+      "wire_id": "W-D06-64",
       "net_id": "NET-D06-BRAKE2",
       "from_component": "KWALK1",
       "from_terminal": "24",
@@ -1824,12 +1766,12 @@
       "circuit_max_current_a": 1.5,
       "fuse_id": "F10",
       "fuse_rating_a": 3.0,
-      "insulation_color": "Sky Blue/Yellow (Walk-Mode 24 V Brake Release)",
+      "insulation_color": "Sky Blue/Yellow (Walk-Mode Brake Release)",
       "termination": "0.5 mm^2 insulated ferrule + IP67 2-pin",
-      "routing_note": "Joins KSAFE1 24 V brake feed at TB4:8 ahead of F10. Never bridge TB4:8 to 48 V TB4:1"
+      "routing_note": "Joins the KSAFE1 brake feed at TB4:8, ahead of F10. Never bridge TB4:8 to TB4:1"
     },
     {
-      "wire_id": "W-D06-69",
+      "wire_id": "W-D06-65",
       "net_id": "NET-D06-BRAKE3",
       "from_component": "SPR_BRK",
       "from_terminal": "0V",
@@ -1843,14 +1785,31 @@
       "fuse_rating_a": 3.0,
       "insulation_color": "Dark Blue/Red (Brake 0 V Side)",
       "termination": "0.5 mm^2 insulated ferrule + IP67 2-pin",
-      "routing_note": "Isolated 24 V dry-contact output on CONV_M returns SPR_BRK:0V to 24 V 0 V only while running"
+      "routing_note": "Isolated 24 V dry-contact output on CONV_M closes only while running (returns via TB4:10 to TB4 24 V 0 V bar)"
     },
     {
-      "wire_id": "W-D06-70",
+      "wire_id": "W-D06-66",
+      "net_id": "NET-D06-BRAKE3",
+      "from_component": "CONV_M",
+      "from_terminal": "BRK_OUT_0V",
+      "via_terminal_block": "TB4:10",
+      "to_component": "TB4",
+      "to_terminal": "0V_24V_COMB_BAR",
+      "awg": 20,
+      "ampacity_a": 7.5,
+      "circuit_max_current_a": 1.5,
+      "fuse_id": "F10",
+      "fuse_rating_a": 3.0,
+      "insulation_color": "Dark Blue/White (Brake 24 V 0 V Return)",
+      "termination": "0.5 mm^2 insulated ferrule + IP67 2-pin",
+      "routing_note": "Completes the isolated 24 V SPR_BRK return loop from CONV_M:BRK_OUT_0V back to TB4 24 V 0 V comb bar (never tie to 48 V 0 V)"
+    },
+    {
+      "wire_id": "W-D06-67",
       "net_id": "NET-D06-TEMP",
       "from_component": "TEMP1",
       "from_terminal": "SIG",
-      "via_terminal_block": "TB2:31",
+      "via_terminal_block": "TB2:27",
       "to_component": "MCU1",
       "to_terminal": "TEMP_IN",
       "awg": 22,
@@ -1860,14 +1819,14 @@
       "fuse_rating_a": 1.0,
       "insulation_color": "White/Red (Heater Temperature)",
       "termination": "0.34 mm^2 insulated ferrule + JST-XH",
-      "routing_note": "MCU1 must switch UVC_H heater off at 36 C or if open/shorted"
+      "routing_note": "MCU1 must switch the heater off if this reads open or shorted"
     },
     {
-      "wire_id": "W-D06-71",
+      "wire_id": "W-D06-68",
       "net_id": "NET-D06-TEMP",
       "from_component": "TEMP1",
       "from_terminal": "0V",
-      "via_terminal_block": "TB2:32",
+      "via_terminal_block": "TB2:28",
       "to_component": "MCU1",
       "to_terminal": "TEMP_0V",
       "awg": 22,
@@ -1880,11 +1839,11 @@
       "routing_note": "TEMP1 and TFUSE1 share no wire, so either still works if the other fails"
     },
     {
-      "wire_id": "W-D06-72",
+      "wire_id": "W-D06-69",
       "net_id": "NET-D06-TACH",
       "from_component": "PSU1",
       "from_terminal": "+24V_LPS",
-      "via_terminal_block": "TB2:33",
+      "via_terminal_block": "TB2:29",
       "to_component": "MCU1",
       "to_terminal": "TACH_24V",
       "awg": 22,
@@ -1894,14 +1853,14 @@
       "fuse_rating_a": 1.0,
       "insulation_color": "White/Orange (Fan Speed +24 V)",
       "termination": "0.34 mm^2 insulated ferrule + JST-XH",
-      "routing_note": "Powers only the optocoupler input, isolating MCU1 0 V from FAN1"
+      "routing_note": "Powers only the optocoupler input, which keeps the MCU1 0 V apart from the fan's"
     },
     {
-      "wire_id": "W-D06-73",
+      "wire_id": "W-D06-70",
       "net_id": "NET-D06-TACH",
       "from_component": "FAN1",
       "from_terminal": "TACH",
-      "via_terminal_block": "TB2:34",
+      "via_terminal_block": "TB2:30",
       "to_component": "MCU1",
       "to_terminal": "TACH_IN",
       "awg": 22,
@@ -1911,14 +1870,14 @@
       "fuse_rating_a": 1.0,
       "insulation_color": "White/Green (Fan Speed)",
       "termination": "0.34 mm^2 insulated ferrule + JST-XH",
-      "routing_note": "Open-collector output. No pulses lights LED1 and prevents new washes"
+      "routing_note": "Open-collector output. No pulses means the blower has stopped or this wire has come off"
     },
     {
-      "wire_id": "W-D06-74",
+      "wire_id": "W-D06-71",
       "net_id": "NET-D06-CMD",
       "from_component": "MCU1",
       "from_terminal": "SPEED_TX",
-      "via_terminal_block": "TB2:35",
+      "via_terminal_block": "TB2:31",
       "to_component": "CONV_M",
       "to_terminal": "SPEED_IN",
       "awg": 22,
@@ -1926,16 +1885,16 @@
       "circuit_max_current_a": 0.05,
       "fuse_id": "F4",
       "fuse_rating_a": 1.0,
-      "insulation_color": "Slate/White (Conveyor Speed)",
+      "insulation_color": "Slate/White (Belt Speed)",
       "termination": "0.34 mm^2 insulated ferrule + JST-XH",
-      "routing_note": "PWM speed reference alone; CONV_M runs only while its steady EN command is on too"
+      "routing_note": "A pulsed signal that sets the speed alone. CONV_M runs only while its steady EN command is on too"
     },
     {
-      "wire_id": "W-D06-75",
+      "wire_id": "W-D06-72",
       "net_id": "NET-D06-DIAL",
       "from_component": "DIAL1",
       "from_terminal": "TOP",
-      "via_terminal_block": "TB2:36",
+      "via_terminal_block": "TB2:32",
       "to_component": "MCU1",
       "to_terminal": "DIAL_5V",
       "awg": 22,
@@ -1948,11 +1907,11 @@
       "routing_note": "Fit a 1.2 kOhm resistor in series at the dial"
     },
     {
-      "wire_id": "W-D06-76",
+      "wire_id": "W-D06-73",
       "net_id": "NET-D06-DIAL",
       "from_component": "DIAL1",
       "from_terminal": "WIPER",
-      "via_terminal_block": "TB2:37",
+      "via_terminal_block": "TB2:33",
       "to_component": "MCU1",
       "to_terminal": "DIAL_IN",
       "awg": 22,
@@ -1965,11 +1924,11 @@
       "routing_note": "Reads about 0.5 to 4.5 V while all three wires are sound. Fit 470 kOhm from this input to 0 V, so a break reads outside that range"
     },
     {
-      "wire_id": "W-D06-77",
+      "wire_id": "W-D06-74",
       "net_id": "NET-D06-DIAL",
       "from_component": "DIAL1",
       "from_terminal": "BOTTOM",
-      "via_terminal_block": "TB2:38",
+      "via_terminal_block": "TB2:34",
       "to_component": "MCU1",
       "to_terminal": "DIAL_0V",
       "awg": 22,
@@ -1982,11 +1941,11 @@
       "routing_note": "Fit a 1.2 kOhm resistor in series at the dial"
     },
     {
-      "wire_id": "W-D06-78",
+      "wire_id": "W-D06-75",
       "net_id": "NET-D06-FAULT",
       "from_component": "MCU1",
       "from_terminal": "LED_OUT",
-      "via_terminal_block": "TB2:39",
+      "via_terminal_block": "TB2:35",
       "to_component": "LED1",
       "to_terminal": "+5V",
       "awg": 22,
@@ -1996,14 +1955,14 @@
       "fuse_rating_a": 1.0,
       "insulation_color": "White/Violet (Fault Light)",
       "termination": "0.34 mm^2 insulated ferrule + JST-XH",
-      "routing_note": "Drives LED1 only. Neither KCMD1 nor KCMD2 senses it, so a lit fault light cannot block a restart"
+      "routing_note": "Drives the light only. Neither KCMD1 nor KCMD2 senses it, so a lit fault light cannot block a restart"
     },
     {
-      "wire_id": "W-D06-79",
+      "wire_id": "W-D06-76",
       "net_id": "NET-D06-FAULT",
       "from_component": "LED1",
       "from_terminal": "0V",
-      "via_terminal_block": "TB2:40",
+      "via_terminal_block": "TB2:36",
       "to_component": "MCU1",
       "to_terminal": "LED_0V",
       "awg": 22,
@@ -2016,11 +1975,11 @@
       "routing_note": "Fault light return"
     },
     {
-      "wire_id": "W-D06-80",
+      "wire_id": "W-D06-77",
       "net_id": "NET-D06-KEST",
       "from_component": "KEST1",
       "from_terminal": "Y32",
-      "via_terminal_block": "TB2:41",
+      "via_terminal_block": "TB2:37",
       "to_component": "MCU1",
       "to_terminal": "KEST_IN",
       "awg": 22,
@@ -2030,14 +1989,14 @@
       "fuse_rating_a": 1.0,
       "insulation_color": "Gray/Yellow (KEST1 Status)",
       "termination": "0.34 mm^2 insulated ferrule + JST-XH",
-      "routing_note": "On while KEST1 is closed. Not a safety contact; broken wire reads open"
+      "routing_note": "On while KEST1 is closed. This output is not a safety contact, and a broken wire reads as an open relay"
     },
     {
-      "wire_id": "W-D06-81",
+      "wire_id": "W-D06-78",
       "net_id": "NET-D06-KSAFE",
       "from_component": "KSAFE1",
       "from_terminal": "Y32",
-      "via_terminal_block": "TB2:42",
+      "via_terminal_block": "TB2:38",
       "to_component": "MCU1",
       "to_terminal": "KSAFE_IN",
       "awg": 22,
@@ -2047,14 +2006,14 @@
       "fuse_rating_a": 1.0,
       "insulation_color": "Gray/Pink (KSAFE1 Status)",
       "termination": "0.34 mm^2 insulated ferrule + JST-XH",
-      "routing_note": "On while KSAFE1 is closed. Not a safety contact; broken wire reads open"
+      "routing_note": "On while KSAFE1 is closed. This output is not a safety contact, and a broken wire reads as an open relay"
     },
     {
-      "wire_id": "W-D06-82",
+      "wire_id": "W-D06-79",
       "net_id": "NET-D06-KWALK",
       "from_component": "KWALK1",
       "from_terminal": "Y32",
-      "via_terminal_block": "TB2:43",
+      "via_terminal_block": "TB2:39",
       "to_component": "MCU1",
       "to_terminal": "KWALK_IN",
       "awg": 22,
@@ -2064,14 +2023,14 @@
       "fuse_rating_a": 1.0,
       "insulation_color": "Gray/Tan (KWALK1 Status)",
       "termination": "0.34 mm^2 insulated ferrule + JST-XH",
-      "routing_note": "On while KWALK1 is closed. Not a safety contact; broken wire reads open"
+      "routing_note": "On while KWALK1 is closed. This output is not a safety contact, and a broken wire reads as an open relay"
     },
     {
-      "wire_id": "W-D06-83",
+      "wire_id": "W-D06-80",
       "net_id": "NET-D06-KEST",
       "from_component": "KEST1",
       "from_terminal": "52",
-      "via_terminal_block": "TB2:44",
+      "via_terminal_block": "TB2:40",
       "to_component": "MCU1",
       "to_terminal": "KEST_NC_IN",
       "awg": 22,
@@ -2081,14 +2040,14 @@
       "fuse_rating_a": 1.0,
       "insulation_color": "Gray/Yellow/Black (KEST1 NC Aux)",
       "termination": "0.34 mm^2 insulated ferrule + JST-XH",
-      "routing_note": "On while KEST1 is open. Must stay opposite KEST1:Y32; broken or +24 V shorted wire latches fault"
+      "routing_note": "On while KEST1 is open. Must stay opposite KEST1:Y32; a broken or +24 V shorted wire disagrees and latches a fault"
     },
     {
-      "wire_id": "W-D06-84",
+      "wire_id": "W-D06-81",
       "net_id": "NET-D06-KSAFE",
       "from_component": "KSAFE1",
       "from_terminal": "52",
-      "via_terminal_block": "TB2:45",
+      "via_terminal_block": "TB2:41",
       "to_component": "MCU1",
       "to_terminal": "KSAFE_NC_IN",
       "awg": 22,
@@ -2098,14 +2057,14 @@
       "fuse_rating_a": 1.0,
       "insulation_color": "Gray/Pink/Black (KSAFE1 NC Aux)",
       "termination": "0.34 mm^2 insulated ferrule + JST-XH",
-      "routing_note": "On while KSAFE1 is open. Must stay opposite KSAFE1:Y32; broken or +24 V shorted wire latches fault"
+      "routing_note": "On while KSAFE1 is open. Must stay opposite KSAFE1:Y32; a broken or +24 V shorted wire disagrees and latches a fault"
     },
     {
-      "wire_id": "W-D06-85",
+      "wire_id": "W-D06-82",
       "net_id": "NET-D06-KWALK",
       "from_component": "KWALK1",
       "from_terminal": "42",
-      "via_terminal_block": "TB2:46",
+      "via_terminal_block": "TB2:42",
       "to_component": "MCU1",
       "to_terminal": "KWALK_NC_IN",
       "awg": 22,
@@ -2115,14 +2074,14 @@
       "fuse_rating_a": 1.0,
       "insulation_color": "Gray/Tan/Black (KWALK1 NC Aux)",
       "termination": "0.34 mm^2 insulated ferrule + JST-XH",
-      "routing_note": "On while KWALK1 is open. Must stay opposite KWALK1:Y32; broken or +24 V shorted wire latches fault"
+      "routing_note": "On while KWALK1 is open. Must stay opposite KWALK1:Y32; a broken or +24 V shorted wire disagrees and latches a fault"
     },
     {
-      "wire_id": "W-D06-86",
+      "wire_id": "W-D06-83",
       "net_id": "NET-D06-EDM1",
       "from_component": "KCMD1",
       "from_terminal": "34",
-      "via_terminal_block": "TB2:47",
+      "via_terminal_block": "TB2:43",
       "to_component": "MCU1",
       "to_terminal": "KCMD1_NO_IN",
       "awg": 22,
@@ -2132,14 +2091,14 @@
       "fuse_rating_a": 1.0,
       "insulation_color": "Gray/Slate (KCMD1 EDM NO)",
       "termination": "0.34 mm^2 insulated ferrule + JST-XH",
-      "routing_note": "High while KCMD1 is energized; welded NC blocks 33-34 and latches LED1 within 50 ms"
+      "routing_note": "High while KCMD1 is energized. Mechanically linked to its NC start-loop contacts; if an NC contact welds shut, 33-34 cannot close and MCU1 latches LED1 within 50 ms"
     },
     {
-      "wire_id": "W-D06-87",
+      "wire_id": "W-D06-84",
       "net_id": "NET-D06-EDM2",
       "from_component": "KCMD2",
       "from_terminal": "34",
-      "via_terminal_block": "TB2:48",
+      "via_terminal_block": "TB2:44",
       "to_component": "MCU1",
       "to_terminal": "KCMD2_NO_IN",
       "awg": 22,
@@ -2149,14 +2108,14 @@
       "fuse_rating_a": 1.0,
       "insulation_color": "Gray/Slate/Black (KCMD2 EDM NO)",
       "termination": "0.34 mm^2 insulated ferrule + JST-XH",
-      "routing_note": "High while KCMD2 is energized; welded NC blocks 33-34 and latches LED1 within 50 ms"
+      "routing_note": "High while KCMD2 is energized. Mechanically linked to its NC start-loop contacts; if an NC contact welds shut, 33-34 cannot close and MCU1 latches LED1 within 50 ms"
     },
     {
-      "wire_id": "W-D06-88",
+      "wire_id": "W-D06-85",
       "net_id": "NET-D06-KEST",
       "from_component": "MCU1",
       "from_terminal": "STAT_0V",
-      "via_terminal_block": "TB2:49",
+      "via_terminal_block": "TB2:45",
       "to_component": "PSU1",
       "to_terminal": "0V_BUS",
       "awg": 22,
@@ -2167,6 +2126,74 @@
       "insulation_color": "Gray/Black (Status 0 V)",
       "termination": "0.34 mm^2 insulated ferrule + JST-XH",
       "routing_note": "Joins the 24 V side only. Isolated from MCU1 5 V and 48 V conveyor return"
+    },
+    {
+      "wire_id": "W-D06-86",
+      "net_id": "NET-D06-PWR",
+      "from_component": "PSU1",
+      "from_terminal": "+48V",
+      "via_terminal_block": "TB2:46",
+      "to_component": "KEST1",
+      "to_terminal": "13",
+      "awg": 16,
+      "ampacity_a": 16.0,
+      "circuit_max_current_a": 7.5,
+      "fuse_id": "F11",
+      "fuse_rating_a": 10.0,
+      "insulation_color": "Amber/Orange (+48 V Conveyor Bus)",
+      "termination": "1.5 mm^2 insulated ferrule",
+      "routing_note": "Dedicated 48 V DC conveyor feeder into KEST1:13 behind DIN partition plate (strictly isolated from 24 V TB2:1-45)"
+    },
+    {
+      "wire_id": "W-D06-87",
+      "net_id": "NET-D06-PWR",
+      "from_component": "TB4",
+      "from_terminal": "0V_48V_RETURN",
+      "via_terminal_block": "TB2:47",
+      "to_component": "PSU1",
+      "to_terminal": "0V_48V",
+      "awg": 16,
+      "ampacity_a": 16.0,
+      "circuit_max_current_a": 7.5,
+      "fuse_id": "F11",
+      "fuse_rating_a": 10.0,
+      "insulation_color": "Blue/Orange (48 V 0 V Trunk)",
+      "termination": "1.5 mm^2 insulated ferrule",
+      "routing_note": "Dedicated 16 AWG 48 V return trunk from TB4:2 back to PSU1:0V_48V (never bridged to 24 V 0 V)"
+    },
+    {
+      "wire_id": "W-D06-88",
+      "net_id": "NET-D06-EFEED1",
+      "from_component": "KEST1",
+      "from_terminal": "14",
+      "via_terminal_block": "TB2:48",
+      "to_component": "KSAFE1",
+      "to_terminal": "13",
+      "awg": 16,
+      "ampacity_a": 16.0,
+      "circuit_max_current_a": 7.5,
+      "fuse_id": "F11",
+      "fuse_rating_a": 10.0,
+      "insulation_color": "Amber/Orange (+48 V Conveyor After KEST1)",
+      "termination": "1.5 mm^2 insulated ferrule",
+      "routing_note": "Feeds KSAFE1:13 (48 V wash-mode conveyor pole only). Separate from 24 V bus"
+    },
+    {
+      "wire_id": "W-D06-89",
+      "net_id": "NET-D06-EFEED2",
+      "from_component": "KEST1",
+      "from_terminal": "14",
+      "via_terminal_block": "TB2:49",
+      "to_component": "KWALK1",
+      "to_terminal": "13",
+      "awg": 16,
+      "ampacity_a": 16.0,
+      "circuit_max_current_a": 7.5,
+      "fuse_id": "F11",
+      "fuse_rating_a": 10.0,
+      "insulation_color": "Amber/Sky (+48 V Walk Conveyor Feed)",
+      "termination": "1.5 mm^2 insulated ferrule",
+      "routing_note": "48 V walk-mode feed to KWALK1:13 only; dead when KEST1 opens"
     }
   ],
   "mechanical_linkages": [
@@ -2177,8 +2204,8 @@
       "to_component": "UV_SH",
       "mechanism": "Spring-loaded opaque stainless UV-C shutter mechanically coupled to overhead sanitize hood",
       "preload_or_clearance": "Fails CLOSED passively whenever KSAFE1 opens or mains fails (120 ms illustrative travel assumption; UV exposure unmeasured)",
-      "tolerance_ref": "COMM-TOL-UVSH",
-      "fastener_ref": "COMM-FAST-HOOD",
+      "tolerance_ref": null,
+      "fastener_ref": null,
       "verification_note": "Verify shutter seats flush with zero light-leak gap on power cut and OCC1 light-curtain trip (CTP-03)."
     },
     {
@@ -2188,9 +2215,9 @@
       "to_component": "SPR_BRK",
       "mechanism": "16 N*m electromagnetic spring-applied conveyor brake keyed onto drive roller shaft (35.46 kg moving belt+rollers, 12.534 m/s^2)",
       "preload_or_clearance": "Grips ~31 ms after 24 V drop (unmeasured assumption); analytical stop ~28.3 mm from 0.45 m/s wash and ~292.1 mm from 2.2 m/s walk",
-      "tolerance_ref": "COMM-TOL-BRK",
-      "fastener_ref": "COMM-FAST-DRV",
-      "verification_note": "Verify shaft locks solid at 0 V, stops <= 50 mm from 0.45 m/s, and stops cleanly on WKEY1 pull (CTP-03)."
+      "tolerance_ref": null,
+      "fastener_ref": null,
+      "verification_note": "Verify shaft locks solid at 0 V, stops <= 50 mm from 0.45 m/s, and stops <= 350 mm on WKEY1 pull (CTP-03)."
     }
   ],
   "pre_power_safety_gates": [
@@ -2198,15 +2225,15 @@
       "gate_id": "PPG-D06-01",
       "title": "240 V AC Mains-to-DC, 48 V-to-24 V & Chassis Isolation Check (Power OFF)",
       "instrument": "Calibrated multimeter / insulation tester (240 V GFCI breaker locked OFF)",
-      "check_procedure": "Measure resistance between TB1:1/TB1:2 (240 V AC) and TB2:1/TB2:2 (24 V), TB2:10/TB2:11 (48 V), and stainless frame; also check TB2:10-11 (48 V) against TB2:1-2 (24 V) and TB4:1-2 against TB4:3-9.",
+      "check_procedure": "Measure resistance between TB1:1/TB1:2 (240 V AC) and TB2:1-45 (24 V/logic), TB2:46-49 (48 V), and stainless frame; also check TB2:46-49 (48 V) against TB2:1-45 (24 V/logic) and TB4:1-2 (48 V) against TB4:3-10 (24 V).",
       "pass_criterion": "Open circuit (> 10 MOhm) between 240 V AC and DC/frame, and > 1 MOhm between isolated 48 V and 24 V buses."
     },
     {
       "gate_id": "PPG-D06-02",
       "title": "MCU1 Can Read the Relays but Not Switch Them",
       "instrument": "Multimeter continuity at TB2, TB3 and the relay terminals",
-      "check_procedure": "With F4 removed (so the 24 V logic supply cannot bridge closed NC status contacts back to KEST1:13 through PSU1), read each MCU1 signal terminal (TB2:9, 12-15, 29-32, 34-48) against all of TB3, then against the safety contacts of KEST1, KSAFE1 and KWALK1. Leave out TB2:7-8, 33, 49, which belong to the 24 V supply. Re-seat F4 afterward.",
-      "pass_criterion": "No direct connection (> 1 kOhm) anywhere. The Y32, NC aux and KCMD1/KCMD2 NO EDM status outputs reach MCU1 at TB2:41-48 and go nowhere else."
+      "check_procedure": "With F4 removed (so the 24 V logic supply cannot bridge closed NC status contacts back to KEST1:43 through PSU1), read each MCU1 signal terminal (TB2:9-13, 25-28, 30-44) against all of TB3, then against the safety contacts of KEST1, KSAFE1 and KWALK1. Leave out TB2:7-8, 29, 45, which belong to the 24 V supply. Re-seat F4 afterward.",
+      "pass_criterion": "No direct connection (> 1 kOhm) anywhere. The Y32, NC aux and KCMD1/KCMD2 NO EDM status outputs reach MCU1 at TB2:37-44 and go nowhere else."
     },
     {
       "gate_id": "PPG-D06-03",
@@ -2233,7 +2260,7 @@
       "gate_id": "PPG-D06-06",
       "title": "Reset Button, Walk Key, Series KCMD1/KCMD2 & NC Aux Contacts (Power OFF)",
       "instrument": "Multimeter continuity at TB2 and TB3",
-      "check_procedure": "Press RST1 and let it go while reading TB3:14-15 (KEST1) and TB3:16-17 (KSAFE1). Insert and pull WKEY1 while reading its NC pairs (TB3:18 to 3, TB3:19 to 6) and its NO pairs (TB3:20-21, TB3:22-23). Read the KCMD1 contacts at TB3:7-8 and TB3:24-25 and KCMD2 contacts at TB3:8-9 and TB3:25-26 (verifying each opens independently when its coil is energized on bench), then their coils at TB2:12-13 and TB2:14-15 against TB3. With F4 temporarily removed (so PSU1:+24V and F5 cannot bridge the NC auxiliary or EDM supply terminals to the relay rails driving TB3), read the complementary NC auxiliary contacts of KEST1 (TB2:24 to 44), KSAFE1 (TB2:25 to 45), KWALK1 (TB2:26 to 46) and the forcibly-guided NO EDM contacts of KCMD1 (TB2:27 to 47), KCMD2 (TB2:28 to 48) unpowered and against TB3 (confirming each EDM NO pair closes < 1.0 Ohm when its coil is energized on bench), then re-seat F4. Read the belt feed at TB4:1 against the brake feed at TB4:8. Turn DIAL1 from end to end while reading its wiper against its 0 V end (TB2:37-38).",
+      "check_procedure": "Press RST1 and let it go while reading TB3:14-15 (KEST1) and TB3:16-17 (KSAFE1). Insert and pull WKEY1 while reading its NC pairs (TB3:18 to 3, TB3:19 to 6) and its NO pairs (TB3:20-21, TB3:22-23). Read the KCMD1 contacts at TB3:7-8 and TB3:24-25 and KCMD2 contacts at TB3:8-9 and TB3:25-26 (verifying each opens independently when its coil is energized on bench), then their coils at TB2:10-11 and TB2:12-13 against TB3. With F4 temporarily removed (so PSU1:+24V and F5 cannot bridge the NC auxiliary or EDM supply terminals to the relay rails driving TB3), read the complementary NC auxiliary contacts of KEST1 (TB2:20 to 40), KSAFE1 (TB2:21 to 41), KWALK1 (TB2:22 to 42) and the forcibly-guided NO EDM contacts of KCMD1 (TB2:23 to 43), KCMD2 (TB2:24 to 44) unpowered and against TB3 (confirming each EDM NO pair closes < 1.0 Ohm when its coil is energized on bench), then re-seat F4. Read the belt feed at TB4:1 against the brake feed at TB4:8. Turn DIAL1 from end to end while reading its wiper against its 0 V end (TB2:33-34).",
       "pass_criterion": "Both isolated RST1 NO blocks conduct only while pressed and remain isolated (> 1 MOhm) from each other. Both NC pairs open and both NO pairs close with the key in, and the reverse with it out. Both KCMD1 and KCMD2 NC contacts are closed (< 1.0 Ohm) in series and isolated from both coils (> 1 MOhm). Each relay NC auxiliary contact conducts (< 1.0 Ohm) while unpowered, each KCMD1/KCMD2 NO EDM contact reads open unpowered (> 1 kOhm landed at TB2, where optocouplers and the buck input return to 0 V; > 1 MOhm with its TB2 wires lifted) and closes (< 1.0 Ohm) when energized, and none has a direct connection to TB3 (> 1 kOhm landed at TB2; > 1 MOhm lifted). TB4:1 and TB4:8 are not bridged (> 1 kOhm), so CONV_M cannot hold the brake open. The dial reads from about 1.2 to 11.2 kOhm."
     }
   ],
@@ -2297,16 +2324,16 @@
     {
       "stage_num": 5,
       "stage_id": "STG-D06-05",
-      "title": "IP65 Dual-Rail Panel, TB1-TB4 & Full Harness (W-D06-01..W-D06-88)",
+      "title": "IP65 Dual-Rail Panel, TB1-TB4 & Full Harness (W-D06-01..W-D06-89)",
       "dxf_plates": [],
       "printable_parts": [],
       "fastener_joints": [],
       "tolerance_checks": [],
       "instructions": [
-        "Mount IP65 stainless electrical enclosure clear of spray jets with touch-safe 240 V AC barrier on TB1 and separate 48 V (TB2:10-11, TB4:1-2) and 24 V (TB2:1-9, TB4:3-9) DIN sections.",
+        "Mount IP65 stainless electrical enclosure clear of spray jets with touch-safe 240 V AC barrier on TB1 and DIN-partitioned 48 V (TB2:46-49, TB4:1-2) and 24 V/logic (TB2:1-45, TB4:3-10) sections.",
         "Install isolated 48 V 10 A + 24 V 20 A PSU1, KEST1 (4 NO + 1 NC), KSAFE1 (4 NO + 1 NC), KWALK1 (2 NO + 1 NC), and series force-guided KCMD1/KCMD2 on the DIN rail. Mount RST1, WKEY1, DIAL1 (with a 1.2 kOhm resistor at each end), and LED1 on the operator control panel with full sightline into the tunnel.",
-        "Terminate W-D06-01 through W-D06-88 with bootlace ferrules (high-temp PTFE on W-D06-19..21), wiring dedicated SPR_BRK feeds (W-D06-67, W-D06-68, W-D06-69) strictly on TB4:8-9 separated from 48 V TB4:1-2.",
-        "Verify MCU1 lands strictly on TB2:7-9 and 12-15 and 29-49 with zero wires to TB3 or 48 V terminals, and only Y32, NC aux, and KCMD1/KCMD2 33-34 NO EDM readbacks reaching MCU1."
+        "Terminate W-D06-01 through W-D06-89 with bootlace ferrules (high-temp PTFE on W-D06-19..21), wiring dedicated 24 V SPR_BRK feeds & isolated return (W-D06-63, W-D06-64, W-D06-65, W-D06-66) strictly on TB4:8-10 separated from 48 V TB4:1-2.",
+        "Verify MCU1 lands strictly on TB2:7-13 and 25-45 with zero wires to TB3 or 48 V terminals (TB2:46-49), and only Y32, NC aux, and KCMD1/KCMD2 33-34 NO EDM readbacks reaching MCU1."
       ]
     },
     {
@@ -2319,7 +2346,7 @@
       "tolerance_checks": [],
       "instructions": [
         "With the 240 V AC commercial GFCI breaker locked OFF, pass all 6 Pre-Power Safety Gates (PPG-D06-01 through PPG-D06-06) and log every continuity/isolation reading.",
-        "Energize 240 V AC only under qualified commercial electrician supervision; verify 48.0 V on TB2:10, 24.0 V on TB2:1, and 0.0 V on TB4 until RST1 is pressed and let go once (KEST1) and a second time with the tunnel clear (KSAFE1).",
+        "Energize 240 V AC only under qualified commercial electrician supervision; verify 48.0 V across TB2:46 to TB2:47 (isolated 48 V return), 24.0 V across TB2:1 to TB2:2 (isolated 24 V return), and 0.0 V across TB4:1-2 (48 V) and TB4:3/5/6/8 to TB4:4 (24 V) until RST1 is pressed and let go once (KEST1) and a second time with the tunnel clear (KSAFE1).",
         "Verify WKEY1 + DIAL1 zero-start, SPR_BRK stop distance on PULL1/WKEY1 trip, UV_SH closure, and paired-status / KCMD EDM LED1 fault latching per docs/D06_SHOP_CHECKLIST.md (zero live dogs)."
       ]
     }
@@ -2388,11 +2415,18 @@
       "calibrated_instruments": "Stepped 3.0/3.5/4.0 mm paw-pinch gauge + 12 mm probe spine, feeler gauge set, pull-cord tension gauge",
       "metrics": [
         {
-          "metric_id": "slat_gap_mm",
+          "metric_id": "max_slat_gap_mm",
           "label": "Max conveyor slat gap passes 3.0 mm gauge",
           "kind": "max",
           "unit": "mm",
           "limit": 3.0
+        },
+        {
+          "metric_id": "roller_apron_probe_blocked",
+          "label": "Covered roller aprons block 12 mm probe spine at both conveyor ends",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true
         },
         {
           "metric_id": "pull_cord_trips_kest1",
@@ -2411,6 +2445,7 @@
       "verified_components": [
         "PSU1",
         "UV_SH",
+        "SPR_BRK",
         "KEST1",
         "RST1",
         "WKEY1",
@@ -2421,18 +2456,46 @@
       "calibrated_instruments": "Chalk/tape conveyor-travel scale (1 mm res), high-speed optical timer for SPR_BRK & UV_SH shutter closure, 240 V GFCI disconnect",
       "metrics": [
         {
-          "metric_id": "wash_index_stop_mm",
+          "metric_id": "sto_stopping_distance_mm",
           "label": "SPR_BRK conveyor stop from 0.45 m/s wash speed on mains/PULL1 cut",
           "kind": "max",
           "unit": "mm",
           "limit": 50.0
         },
         {
-          "metric_id": "walk_key_stop_mm",
-          "label": "SPR_BRK conveyor stop from 2.2 m/s walk speed on WKEY1 pull (analytical ~292 mm; unmeasured)",
+          "metric_id": "walk_key_stopping_distance_mm",
+          "label": "SPR_BRK conveyor stop from 2.2 m/s walk speed on WKEY1 pull (analytical ~292.1 mm; unmeasured)",
           "kind": "max",
           "unit": "mm",
           "limit": 350.0
+        },
+        {
+          "metric_id": "brake_grip_time_ms",
+          "label": "Optical-timer SPR_BRK shaft grip delay after 24 V drop (assumed <= 31 ms; unmeasured)",
+          "kind": "max",
+          "unit": "ms",
+          "limit": 31.0
+        },
+        {
+          "metric_id": "uv_shutter_close_time_ms",
+          "label": "Optical-timer UV_SH opaque shutter full closure time on mains/OCC1 drop (assumed <= 120 ms; unmeasured)",
+          "kind": "max",
+          "unit": "ms",
+          "limit": 120.0
+        },
+        {
+          "metric_id": "rail_zero_until_reset",
+          "label": "TB4 stays at 0 V after mains returns and after PULL1 release until RST1 is pressed and let go",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true
+        },
+        {
+          "metric_id": "walk_key_wash_rail_zero",
+          "label": "Inserting WKEY1 holds KSAFE1 wash/macerator/UV-C rail (TB4:3-6) at 0 V",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true
         },
         {
           "metric_id": "uv_shutter_fails_closed",
@@ -2471,7 +2534,7 @@
           "limit": 40.0
         },
         {
-          "metric_id": "enclosure_dry",
+          "metric_id": "psu_bay_liquid_ingress_zero",
           "label": "Zero liquid ingress into IP65 electrical bay during commercial washdown test",
           "kind": "bool_true",
           "unit": "bool",
@@ -2492,7 +2555,14 @@
       "calibrated_instruments": "Calibrated vane/hot-wire anemometer (0.05 m/s res), HVAC smoke pencil across tunnel entry/exit portals",
       "metrics": [
         {
-          "metric_id": "inward_smoke_capture",
+          "metric_id": "inward_face_velocity_mps",
+          "label": "Anemometer inward portal face velocity under 120 CFM commercial exhaust",
+          "kind": "min",
+          "unit": "m/s",
+          "limit": 0.25
+        },
+        {
+          "metric_id": "smoke_backflow_zero",
           "label": "120 CFM exhaust maintains inward smoke draw at tunnel portals",
           "kind": "bool_true",
           "unit": "bool",
@@ -2520,11 +2590,11 @@
       "calibrated_instruments": "Calibrated 97.5 kg deadweights (1.5x 65 kg cap), digital inclinometer (+/- 0.1 deg), concrete-anchor torque wrench (M12x100)",
       "metrics": [
         {
-          "metric_id": "proof_load_tilt_deg",
+          "metric_id": "tilt_angle_deg",
           "label": "Tunnel tilt under 97.5 kg (1.5x 65 kg) static deck proof load on M12 concrete anchors",
           "kind": "max",
           "unit": "deg",
-          "limit": 3.0
+          "limit": 2.99
         }
       ],
       "hardware_status": "unmeasured"

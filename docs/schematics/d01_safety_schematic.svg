@@ -55,19 +55,19 @@
 <rect data-role="comp-box" x="316.0" y="366.0" width="248.0" height="56.0" rx="7" fill="#451219" stroke="#ef4444" stroke-width="1.8"/>
 <text x="440.0" y="381.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">OCC1</text>
 <text x="440.0" y="397.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Dual-NC Deck Switches</text>
-<text x="440.0" y="413.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9">HARDWARE_CUTOFF</text>
+<text x="440.0" y="413.0" text-anchor="middle" fill="#fca5a5" font-family="ui-monospace,monospace" font-size="9">HARDWARE_CUTOFF</text>
 <rect data-role="comp-box" x="185.3" y="242.0" width="248.0" height="56.0" rx="7" fill="#451219" stroke="#ef4444" stroke-width="1.8"/>
 <text x="309.3" y="257.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">PAW1</text>
 <text x="309.3" y="273.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Roller Apron &amp; E-Stop</text>
-<text x="309.3" y="289.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9">HARDWARE_CUTOFF</text>
+<text x="309.3" y="289.0" text-anchor="middle" fill="#fca5a5" font-family="ui-monospace,monospace" font-size="9">HARDWARE_CUTOFF</text>
 <rect data-role="comp-box" x="1100.0" y="366.0" width="248.0" height="56.0" rx="7" fill="#451219" stroke="#ef4444" stroke-width="1.8"/>
 <text x="1224.0" y="381.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">KSAFE1</text>
 <text x="1224.0" y="397.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Force-Guided STO Relay</text>
-<text x="1224.0" y="413.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9">HARDWARE_CUTOFF</text>
+<text x="1224.0" y="413.0" text-anchor="middle" fill="#fca5a5" font-family="ui-monospace,monospace" font-size="9">HARDWARE_CUTOFF</text>
 <rect data-role="comp-box" x="708.0" y="242.0" width="248.0" height="56.0" rx="7" fill="#451219" stroke="#ef4444" stroke-width="1.8"/>
 <text x="832.0" y="257.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">KEST1</text>
 <text x="832.0" y="273.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">E-Stop Relay, Manual Start</text>
-<text x="832.0" y="289.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9">HARDWARE_CUTOFF</text>
+<text x="832.0" y="289.0" text-anchor="middle" fill="#fca5a5" font-family="ui-monospace,monospace" font-size="9">HARDWARE_CUTOFF</text>
 <rect data-role="comp-box" x="1230.7" y="242.0" width="248.0" height="56.0" rx="7" fill="#2d1f47" stroke="#c084fc" stroke-width="1.8"/>
 <text x="1354.7" y="257.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">RST1</text>
 <text x="1354.7" y="273.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Press-and-Release Reset</text>
@@ -75,7 +75,7 @@
 <rect data-role="comp-box" x="185.3" y="490.0" width="248.0" height="56.0" rx="7" fill="#451219" stroke="#ef4444" stroke-width="1.8"/>
 <text x="309.3" y="505.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">TFUSE1</text>
 <text x="309.3" y="521.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">40 C Thermal Cutoff</text>
-<text x="309.3" y="537.0" text-anchor="middle" fill="#ef4444" font-family="ui-monospace,monospace" font-size="9">HARDWARE_CUTOFF</text>
+<text x="309.3" y="537.0" text-anchor="middle" fill="#fca5a5" font-family="ui-monospace,monospace" font-size="9">HARDWARE_CUTOFF</text>
 <rect data-role="comp-box" x="708.0" y="490.0" width="248.0" height="56.0" rx="7" fill="#132a44" stroke="#38bdf8" stroke-width="1.8"/>
 <text x="832.0" y="505.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10" font-weight="700">GATE_M</text>
 <text x="832.0" y="521.0" text-anchor="middle" data-role="comp-label" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" font-weight="700">Rotary Drum Gearmotor</text>

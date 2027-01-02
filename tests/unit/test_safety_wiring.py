@@ -228,7 +228,7 @@ class TestSafetyWiring(unittest.TestCase):
             nets = [n for n in nl["nets"] if (n["from_id"], n["to_id"], n["signal_type"]) not in drop]
             self.assertEqual(len(nl["nets"]) - len(nets), len(drop))
             nl["nets"] = nets + [
-                {"net_id": f"NET-BAD-{i}", "from_id": a, "to_id": b, "signal_type": signal, "label": "Bad"}
+                {"net_id": f"NET-{mid.upper()}-BAD_{i}", "from_id": a, "to_id": b, "signal_type": signal, "label": "Bad"}
                 for i, (a, b, signal) in enumerate(add)
             ]
             nl["components"] = [c for c in nl["components"] if c["id"] not in parts]
@@ -252,39 +252,39 @@ class TestSafetyWiring(unittest.TestCase):
             ("OCC1 must open KSAFE1", (("OCC1", "KSAFE1", sto),), ()),
             ("KEST1 must be opened by ['PAW1'] alone", (("PAW1", "KEST1", sto),), ()),
             ("KEST1 must be opened by ['PAW1'] alone", (), (("OCC1", "KEST1", sto),)),
-            ("KEST1 must be reset by RST1 alone", (("RST1", "KEST1", reset),), ()),
+            ("RST1 must connect exclusively to ['KEST1'] via manual_reset", (("RST1", "KEST1", reset),), ()),
             ("KEST1 must be reset by RST1 alone", (), (("WKEY1", "KEST1", reset),)),
-            ("KEST1 must feed ['KSAFE1', 'KWALK1']", (("KEST1", "KSAFE1", sto),), ()),
-            ("KEST1 must feed ['KSAFE1', 'KWALK1']", (("KEST1", "KWALK1", sto),), ()),
+            ("KEST1 non-status outputs must feed ['KSAFE1', 'KWALK1'] via safety_sto alone", (("KEST1", "KSAFE1", sto),), ()),
+            ("KEST1 non-status outputs must feed ['KSAFE1', 'KWALK1'] via safety_sto alone", (("KEST1", "KWALK1", sto),), ()),
             ("KCMD1 must block the start of ['KSAFE1', 'KWALK1'] alone", (("KCMD1", "KSAFE1", inhibit),), ()),
             ("KCMD1 must block the start of ['KSAFE1', 'KWALK1'] alone", (("KCMD1", "KWALK1", inhibit),), ()),
-            ("KCMD1 must block the start of ['KSAFE1', 'KWALK1'] alone", (), (("KCMD1", "KEST1", inhibit),)),
+            ("illegally links non-safety logic to hardware_cutoff", (), (("KCMD1", "KEST1", inhibit),)),
             ("KCMD2 must block the start of ['KSAFE1', 'KWALK1'] alone", (("KCMD2", "KSAFE1", inhibit),), ()),
             ("KCMD2 must block the start of ['KSAFE1', 'KWALK1'] alone", (("KCMD2", "KWALK1", inhibit),), ()),
-            ("KCMD2 must block the start of ['KSAFE1', 'KWALK1'] alone", (), (("KCMD2", "KEST1", inhibit),)),
+            ("illegally links non-safety logic to hardware_cutoff", (), (("KCMD2", "KEST1", inhibit),)),
             ("KCMD1 must sense the MCU1 commands", (("MCU1", "KCMD1", command),), ()),
             ("KCMD2 must sense the MCU1 commands", (("MCU1", "KCMD2", command),), ()),
             ("MCU1 must drive every actuator, KCMD1 and KCMD2, and nothing else", (("MCU1", "SCRP_M", command),), ()),
             ("MCU1 must drive every actuator, KCMD1 and KCMD2, and nothing else", (("MCU1", "WASH_V", command),), ()),
-            ("MCU1 must drive every actuator, KCMD1 and KCMD2, and nothing else", (), (("MCU1", "FAN1", command),)),
-            ("BELT_M needs a KWALK1 feed", (("KWALK1", "BELT_M", switched),), ()),
-            ("KWALK1 may feed only the belt and its brake", (), (("KWALK1", "SCRP_M", switched),)),
+            ("illegally links non-safety logic to hardware_cutoff", (), (("MCU1", "FAN1", command),)),
+            ("BELT_M power feeds must be [('KSAFE1', 'switched_actuator'), ('KWALK1', 'switched_actuator'), ('MCU1', 'non_safety_cmd')] alone", (("KWALK1", "BELT_M", switched),), ()),
+            ("SCRP_M power feeds must be [('KSAFE1', 'switched_actuator'), ('MCU1', 'non_safety_cmd')] alone", (), (("KWALK1", "SCRP_M", switched),)),
             # The brake on the motor's supply alone, as it was before Wave 26, or on one relay of the two.
-            ("a walking belt needs SPR_BRK with its own KSAFE1 and KWALK1 contacts",
+            ("KSAFE1 non-status outputs must be",
              (("KSAFE1", "SPR_BRK", switched), ("KWALK1", "SPR_BRK", switched)), ()),
-            ("SPR_BRK needs its own contact on each of ['KSAFE1', 'KWALK1']", (("KSAFE1", "SPR_BRK", switched),), ()),
+            ("KSAFE1 non-status outputs must be", (("KSAFE1", "SPR_BRK", switched),), ()),
             ("SPR_BRK needs its own contact on each of ['KSAFE1', 'KWALK1']", (("KWALK1", "SPR_BRK", switched),), ()),
             # A sensor that is cut off, drives something, or has its report replaced by a command.
             *((f"{d02_reports} must each be wired to MCU1 for status alone", ((part, "MCU1", status),), ())
               for part in ("TEMP1", "DP1", "DIAL1", "KEST1", "KSAFE1", "KWALK1", "KCMD1", "KCMD2")),
             (f"{d02_reports} must each be wired to MCU1 for status alone", (("MCU1", "LED1", status),), ()),
-            (f"{d02_reports} must each be wired to MCU1 for status alone", (), (("TEMP1", "SCRP_M", status),)),
-            ("['DIAL1', 'DP1', 'LED1', 'TEMP1'] may carry nothing but status", (), (("DP1", "SCRP_M", command),)),
-            ("['DIAL1', 'DP1', 'LED1', 'TEMP1'] may carry nothing but status", (), (("DIAL1", "BELT_M", command),)),
+            ("illegally links non-safety logic to hardware_cutoff", (), (("TEMP1", "SCRP_M", status),)),
+            ("illegally links non-safety logic to hardware_cutoff", (), (("DP1", "SCRP_M", command),)),
+            ("illegally links non-safety logic to hardware_cutoff", (), (("DIAL1", "BELT_M", command),)),
             ("LED1 shows a stopped blower, so FAN1 must report its speed", (("FAN1", "MCU1", status),), ()),
-            ("KWALK1 must depend on KEST1 and WKEY1 alone", (("WKEY1", "KWALK1", sto),), ()),
-            ("KWALK1 must depend on KEST1 and WKEY1 alone", (), (("OCC1", "KWALK1", sto),)),
-            ("an inserted walk key must open KSAFE1", (("WKEY1", "KSAFE1", sto),), ()),
+            ("KWALK1 incoming nets must be [('KCMD1', 'start_inhibit'), ('KCMD2', 'start_inhibit'), ('KEST1', 'safety_sto'), ('WKEY1', 'safety_sto')] alone", (("WKEY1", "KWALK1", sto),), ()),
+            ("KWALK1 incoming nets must be [('KCMD1', 'start_inhibit'), ('KCMD2', 'start_inhibit'), ('KEST1', 'safety_sto'), ('WKEY1', 'safety_sto')] alone", (), (("OCC1", "KWALK1", sto),)),
+            ("KSAFE1 incoming nets must be [('KCMD1', 'start_inhibit'), ('KCMD2', 'start_inhibit'), ('KEST1', 'safety_sto'), ('OCC1', 'safety_sto'), ('WKEY1', 'safety_sto')] alone", (("WKEY1", "KSAFE1", sto),), ()),
             # Logic may keep a relay from closing. It may do nothing else to one.
             ("illegally links non-safety logic to hardware_cutoff", (), (("KCMD1", "KSAFE1", sto),)),
             ("illegally links non-safety logic to hardware_cutoff", (), (("KCMD2", "KSAFE1", sto),)),
@@ -307,11 +307,11 @@ class TestSafetyWiring(unittest.TestCase):
         # D06 shares the rules (including SPR_BRK, DIAL1, FAN1 tach, and paired relay status) calling its belt CONV_M and E-stop PULL1.
         d06_reports = ["DIAL1", "KCMD1", "KCMD2", "KEST1", "KSAFE1", "KWALK1", "LED1", "TEMP1"]
         assert_rejected("d06", "KEST1 must be opened by ['PULL1'] alone", drop=(("PULL1", "KEST1", sto),))
-        assert_rejected("d06", "CONV_M needs a KWALK1 feed", drop=(("KWALK1", "CONV_M", switched),))
-        assert_rejected("d06", "a walking belt needs SPR_BRK with its own KSAFE1 and KWALK1 contacts",
+        assert_rejected("d06", "CONV_M power feeds must be [('KSAFE1', 'switched_actuator'), ('KWALK1', 'switched_actuator'), ('MCU1', 'non_safety_cmd')] alone", drop=(("KWALK1", "CONV_M", switched),))
+        assert_rejected("d06", "KSAFE1 non-status outputs must be",
                         drop=(("KSAFE1", "SPR_BRK", switched), ("KWALK1", "SPR_BRK", switched)))
-        assert_rejected("d06", "SPR_BRK needs its own contact on each of ['KSAFE1', 'KWALK1']", drop=(("KSAFE1", "SPR_BRK", switched),))
-        assert_rejected("d06", "a walking belt needs SPR_BRK with its own KSAFE1 and KWALK1 contacts", add=(("KSAFE1", "UV_SH", switched),))
+        assert_rejected("d06", "KSAFE1 non-status outputs must be", drop=(("KSAFE1", "SPR_BRK", switched),))
+        assert_rejected("d06", "KSAFE1 non-status outputs must be", add=(("KSAFE1", "UV_SH", switched),))
         assert_rejected("d06", "a walking belt needs DIAL1 to set its speed", parts=("DIAL1",), drop=(("DIAL1", "MCU1", status),))
         assert_rejected("d06", "LED1 shows a stopped blower, so FAN1 must report its speed", drop=(("FAN1", "MCU1", status),))
         for part in ("KCMD1", "KCMD2", "KEST1", "KSAFE1", "KWALK1", "DIAL1"):
@@ -328,6 +328,49 @@ class TestSafetyWiring(unittest.TestCase):
                             parts=("LED1",), drop=(("MCU1", "LED1", status),))
         assert_rejected("d06", "MCU1 must drive every actuator, KCMD1 and KCMD2", drop=(("MCU1", "MAC_P", command),))
         assert_rejected("d06", "KCMD2 must block the start of ['KSAFE1', 'KWALK1'] alone", drop=(("KCMD2", "KWALK1", inhibit),))
+        assert_rejected("d06", "RST1 must connect exclusively to ['KEST1', 'KSAFE1'] via manual_reset", drop=(("RST1", "KSAFE1", reset),))
+        assert_rejected("d02", "RST1 must connect exclusively to ['KEST1'] via manual_reset", add=(("RST1", "KSAFE1", reset),))
+        assert_rejected("d02", "RST1 must connect exclusively to ['KEST1'] via manual_reset", add=(("RST1", "KSAFE1", sto),))
+        assert_rejected("d06", "UVC_H power feeds must be [('MCU1', 'non_safety_cmd'), ('TFUSE1', 'switched_actuator')] alone", add=(("KSAFE1", "UVC_H", switched),))
+        assert_rejected("d06", "only PSU1 may emit power_supply nets", add=(("KSAFE1", "UVC_H", power),))
+        assert_rejected("d06", "UVC_H power feeds must be [('MCU1', 'non_safety_cmd'), ('TFUSE1', 'switched_actuator')] alone", add=(("KSAFE1", "UVC_H", command),))
+        assert_rejected("d02", "WASH_V power feeds must be [('MCU1', 'non_safety_cmd'), ('TFUSE1', 'switched_actuator')] alone", add=(("KSAFE1", "WASH_V", switched),))
+        assert_rejected("d06", "TFUSE1 must be fed exclusively by KSAFE1 via safety_sto", drop=(("KSAFE1", "TFUSE1", sto),))
+        assert_rejected("d06", "only PSU1 may emit power_supply nets", add=(("KSAFE1", "TFUSE1", power),))
+        assert_rejected("d06", "only PSU1 may emit power_supply nets", add=(("KEST1", "TFUSE1", power),))
+        assert_rejected("d06", "TFUSE1 must feed exactly one DOM-ACT thermal actuator", add=(("TFUSE1", "MAC_P", sto),))
+        assert_rejected("d06", "KEST1 non-status outputs must feed ['KSAFE1', 'KWALK1'] via safety_sto alone",
+                        drop=(("KSAFE1", "MAC_P", switched),), add=(("KEST1", "MAC_P", switched),))
+        assert_rejected("d06", "invalid signal_type", add=(("KSAFE1", "UVC_H", "bogus_signal"),))
+        # Extra power_source or non-isolated DOM-LOGIC component driving hardware_cutoff must fail closed.
+        d06_base = build_safety_wiring("d06", profiles["d06"])
+        d06_nl = copy.deepcopy(d06_base)
+        d06_nl["components"].append({
+            "id": "PSU2", "label": "Rogue PSU", "domain": "DOM-SUPPLY",
+            "safety_role": "power_source", "hardware_status": "unmeasured",
+        })
+        with self.assertRaisesRegex(SchemaValidationError, "sole power_source"):
+            validate_safety_wiring(d06_nl, "d06", profiles["d06"])
+        d06_noniso = copy.deepcopy(d06_base)
+        d06_noniso["components"].append({
+            "id": "DBG1", "label": "Debug Tap", "domain": "DOM-LOGIC",
+            "safety_role": "passive_mechanical", "hardware_status": "unmeasured",
+        })
+        d06_noniso["nets"].append({
+            "net_id": "NET-D06-BAD_ISO", "from_id": "DBG1", "to_id": "KSAFE1",
+            "signal_type": sto, "label": "Bad",
+        })
+        with self.assertRaisesRegex(SchemaValidationError, "illegally links non-safety logic to hardware_cutoff"):
+            validate_safety_wiring(d06_noniso, "d06", profiles["d06"])
+        # Moving KWALK1 into non-isolated DOM-LOGIC, KCMD1->RST1 cross-domain, or FAN1->KSAFE1 power_supply must fail closed.
+        d06_kwalk_logic = copy.deepcopy(d06_base)
+        for c in d06_kwalk_logic["components"]:
+            if c["id"] == "KWALK1":
+                c["domain"], c["safety_role"] = "DOM-LOGIC", "logic_non_safety"
+        with self.assertRaisesRegex(SchemaValidationError, "illegally links non-safety logic|safety_role='hardware_cutoff'"):
+            validate_safety_wiring(d06_kwalk_logic, "d06", profiles["d06"])
+        assert_rejected("d06", "illegally links non-safety logic to hardware_cutoff", add=(("KCMD1", "RST1", command),))
+        assert_rejected("d06", "only PSU1 may emit power_supply nets", add=(("FAN1", "KSAFE1", power),))
 
         # D03 as it was before Wave 24, with a fold switch and no E-stop.
         assert_rejected(
@@ -339,7 +382,7 @@ class TestSafetyWiring(unittest.TestCase):
         assert_rejected("d03", "STOW1 must open KSAFE1", drop=(("STOW1", "KSAFE1", sto),))
         assert_rejected("d03", "KEST1 must be opened by ['PAW1'] alone", add=(("STOW1", "KEST1", sto),))
         assert_rejected("d03", "KEST1 must be opened by ['PAW1'] alone", drop=(("PAW1", "KEST1", sto),))
-        assert_rejected("d03", "KEST1 must be reset by RST1 alone", drop=(("RST1", "KEST1", reset),))
+        assert_rejected("d03", "RST1 must connect exclusively to ['KEST1'] via manual_reset", drop=(("RST1", "KEST1", reset),))
         assert_rejected("d03", "PSU1 may feed only KEST1 and FAN1", add=(("PSU1", "KSAFE1", power),))
         assert_rejected("d03", "OCC1 must open KSAFE1", drop=(("OCC1", "KSAFE1", sto),))
         assert_rejected("d03", "KCMD1 must block the start of ['KSAFE1'] alone", drop=(("KCMD1", "KSAFE1", inhibit),))
@@ -400,7 +443,7 @@ class TestSafetyWiring(unittest.TestCase):
         bad_mcu = copy.deepcopy(base)
         bad_mcu["nets"].append(
             {
-                "net_id": "NET-BAD-MCU-STO",
+                "net_id": "NET-D02-BAD_MCU_STO",
                 "from_id": "MCU1",
                 "to_id": "KSAFE1",
                 "signal_type": "non_safety_cmd",
@@ -414,7 +457,7 @@ class TestSafetyWiring(unittest.TestCase):
         bad_bypass = copy.deepcopy(base)
         bad_bypass["nets"].append(
             {
-                "net_id": "NET-BAD-BYPASS",
+                "net_id": "NET-D02-BAD_BYPASS",
                 "from_id": "PSU1",
                 "to_id": "BELT_M",
                 "signal_type": "power_supply",
@@ -437,11 +480,22 @@ class TestSafetyWiring(unittest.TestCase):
             self.assertEqual(len(pass_nets), 1)
             self.assertEqual(pass_nets[0]["from_id"], expected_from)
 
-        # D06 commercial 240 V AC power supply copy must not say Class-II or household mains
+        # D06 commercial 240 V AC power supply copy must not say Class-II or household mains,
+        # and FMEA-D06-03 / CTP-03 must include SPR_BRK alongside UV_SH.
         d06_nl = build_safety_wiring("d06", profiles["d06"])
         d06_blob = str(d06_nl)
         self.assertNotIn("Class-II", d06_blob)
         self.assertNotIn("household mains", d06_blob)
+        fmea03 = next(r for r in d06_nl["single_fault_fmea"] if r["fault_id"] == "FMEA-D06-03")
+        self.assertIn("SPR_BRK", fmea03["affected_components"])
+        ctp03 = next(r for r in d06_nl["ctp_traceability"] if r["test_id"] == "CTP-03")
+        self.assertIn("SPR_BRK", ctp03["verified_components"])
+
+        # Invalid net_id format (including quotes/markup injection) must fail closed.
+        bad_net_id = copy.deepcopy(d06_nl)
+        bad_net_id["nets"][0]["net_id"] = 'NET-D06-BAD" onload="x'
+        with self.assertRaisesRegex(SchemaValidationError, "invalid net_id format"):
+            validate_safety_wiring(bad_net_id, "d06", profiles["d06"])
 
         # SVG visual hygiene: no component title overflows its 248px box & labels render cleanly
         for mid in EXPECTED_MACHINE_IDS:

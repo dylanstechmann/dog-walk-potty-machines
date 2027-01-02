@@ -6,6 +6,7 @@
 
 - [ ] **Zero live dogs present** in test area (`zero_live_dogs_confirmed: true`)
 - [ ] All Pre-Power Multimeter Safety Gates passed (`PPG-D06-01`..`PPG-D06-06`)
+- [ ] **Qualified commercial electrician pre-energization sign-off** (240 V AC GFCI washdown feed, 48 V/24 V isolation, & UV-C containment): `____________________` (License/ID)
 - **Operator ID:** `____________________` · **Date (UTC):** `____-__-__` · **Build Serial:** `____________`
 - **Calibrated Instruments Used:** `____________________________________________________________`
 
@@ -35,20 +36,25 @@
 
 | Check | Metric ID | Rule & Limit | Unit | Measured Value | Pass/Fail |
 |---|---|---|---|---|---|
-| `[ ]` | `slat_gap_mm` (Max conveyor slat gap passes 3.0 mm gauge) | `max` `3.0` | `mm` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `max_slat_gap_mm` (Max conveyor slat gap passes 3.0 mm gauge) | `max` `3.0` | `mm` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `roller_apron_probe_blocked` (Covered roller aprons block 12 mm probe spine at both conveyor ends) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
 | `[ ]` | `pull_cord_trips_kest1` (Both tunnel-end PULL1 cords open KEST1 and stay latched until RST1) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
 
 ### [ ] CTP-03: Mains Power-Loss Safe-Stop Proof
 
 - **Target Criteria:** Zero unintended coast/crush on AC plug pull; passive brake/seal holds; rail stays at 0 V after power returns and after the E-stop is released, until RST1 is pressed and let go; pulling the walk key stops the belt
-- **Verified Components:** `PSU1`, `UV_SH`, `KEST1`, `RST1`, `WKEY1`, `KWALK1`
+- **Verified Components:** `PSU1`, `UV_SH`, `SPR_BRK`, `KEST1`, `RST1`, `WKEY1`, `KWALK1`
 - **OpenSCAD Bench Rig Fixtures:** none. **Commercial Tier C tunnel (940 mm wide, 97.5 kg proof load) exceeds the residential portable CTP rig; qualify with commercial concrete-anchored deadweights and calibrated bench gear.**
 - **Calibrated Instruments:** Chalk/tape conveyor-travel scale (1 mm res), high-speed optical timer for SPR_BRK & UV_SH shutter closure, 240 V GFCI disconnect
 
 | Check | Metric ID | Rule & Limit | Unit | Measured Value | Pass/Fail |
 |---|---|---|---|---|---|
-| `[ ]` | `wash_index_stop_mm` (SPR_BRK conveyor stop from 0.45 m/s wash speed on mains/PULL1 cut) | `max` `50.0` | `mm` | `________` | `[ ] P / [ ] F` |
-| `[ ]` | `walk_key_stop_mm` (SPR_BRK conveyor stop from 2.2 m/s walk speed on WKEY1 pull (analytical ~292 mm; unmeasured)) | `max` `350.0` | `mm` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `sto_stopping_distance_mm` (SPR_BRK conveyor stop from 0.45 m/s wash speed on mains/PULL1 cut) | `max` `50.0` | `mm` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `walk_key_stopping_distance_mm` (SPR_BRK conveyor stop from 2.2 m/s walk speed on WKEY1 pull (analytical ~292.1 mm; unmeasured)) | `max` `350.0` | `mm` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `brake_grip_time_ms` (Optical-timer SPR_BRK shaft grip delay after 24 V drop (assumed <= 31 ms; unmeasured)) | `max` `31.0` | `ms` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `uv_shutter_close_time_ms` (Optical-timer UV_SH opaque shutter full closure time on mains/OCC1 drop (assumed <= 120 ms; unmeasured)) | `max` `120.0` | `ms` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `rail_zero_until_reset` (TB4 stays at 0 V after mains returns and after PULL1 release until RST1 is pressed and let go) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `walk_key_wash_rail_zero` (Inserting WKEY1 holds KSAFE1 wash/macerator/UV-C rail (TB4:3-6) at 0 V) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
 | `[ ]` | `uv_shutter_fails_closed` (UV_SH opaque shutter snaps fully closed on mains loss or OCC1 trip) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
 | `[ ]` | `dial_zero_required_walk` (Inserting WKEY1 with DIAL1 turned up holds CONV_M at 0 V until DIAL1 returns to zero) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
 
@@ -62,7 +68,7 @@
 | Check | Metric ID | Rule & Limit | Unit | Measured Value | Pass/Fail |
 |---|---|---|---|---|---|
 | `[ ]` | `thermal_cutoff_trip_c` (Series mechanical TFUSE1 opens UVC_H heater branch by 40.0 C) | `max` `40.0` | `C` | `________` | `[ ] P / [ ] F` |
-| `[ ]` | `enclosure_dry` (Zero liquid ingress into IP65 electrical bay during commercial washdown test) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `psu_bay_liquid_ingress_zero` (Zero liquid ingress into IP65 electrical bay during commercial washdown test) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
 
 ### [ ] CTP-05: Negative-Pressure Odor Capture Proof
 
@@ -73,7 +79,8 @@
 
 | Check | Metric ID | Rule & Limit | Unit | Measured Value | Pass/Fail |
 |---|---|---|---|---|---|
-| `[ ]` | `inward_smoke_capture` (120 CFM exhaust maintains inward smoke draw at tunnel portals) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `inward_face_velocity_mps` (Anemometer inward portal face velocity under 120 CFM commercial exhaust) | `min` `0.25` | `m/s` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `smoke_backflow_zero` (120 CFM exhaust maintains inward smoke draw at tunnel portals) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
 | `[ ]` | `fan_tach_fault_blocks_wash` (Stopped FAN1 tach lights LED1 and prevents new wash cycles) | `bool_true` `True` | `bool` | `________` | `[ ] P / [ ] F` |
 
 ### [ ] CTP-06: Tip/Slide & Anchor Structural Load Proof
@@ -85,7 +92,7 @@
 
 | Check | Metric ID | Rule & Limit | Unit | Measured Value | Pass/Fail |
 |---|---|---|---|---|---|
-| `[ ]` | `proof_load_tilt_deg` (Tunnel tilt under 97.5 kg (1.5x 65 kg) static deck proof load on M12 concrete anchors) | `max` `3.0` | `deg` | `________` | `[ ] P / [ ] F` |
+| `[ ]` | `tilt_angle_deg` (Tunnel tilt under 97.5 kg (1.5x 65 kg) static deck proof load on M12 concrete anchors) | `max` `2.99` | `deg` | `________` | `[ ] P / [ ] F` |
 
 ## Commercial Qualification Boundary
 

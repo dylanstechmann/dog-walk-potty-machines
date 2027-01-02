@@ -90,3 +90,12 @@ D06_BRAKE_NM = 16.0
 D06_ROLLERS_KG = 9.8
 D06_BELT_KG = round(BELTS["d06"].slats * BELTS["d06"].slat_kg + D06_ROLLERS_KG, 2)
 D06_BRAKE_MPS2 = round(D06_BRAKE_NM / (BELTS["d06"].roller_dia_mm / 2000.0) / D06_BELT_KG, 3)
+D06_WASH_MPS = 0.45
+D06_WALK_MPS = 2.2
+D06_WASH_STOP_LIMIT_MM = 50.0
+D06_WALK_STOP_LIMIT_MM = 350.0
+
+
+def brake_stop_mm(speed_mps: float, decel_mps2: float, delay_ms: int) -> float:
+    """Analytical stopping distance (mm) after ``delay_ms`` free-run plus uniform braking at ``decel_mps2``."""
+    return round((speed_mps * delay_ms / 1000.0 + speed_mps * speed_mps / (2.0 * decel_mps2)) * 1000.0, 1)

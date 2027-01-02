@@ -110,15 +110,15 @@ class TestSubBom(unittest.TestCase):
             ("AC_GFCI", "at least 10 A at 240 V AC"),
             ("PSU1", "at least 20 A at 24 V DC and 10 A at 48 V DC"),
             ("F1-F11", "F1 10 A, F2 15 A, F3 6 A, F4 1 A, F5 1 A, F6 10 A, F7 15 A, F8 15 A, F9 1 A, F10 3 A, F11 10 A"),
-            ("TB1-TB4", "TB1 2, TB2 49, TB3 26, TB4 9"),
-            ("KEST1", "4 NO + 1 NC contacts; at least 9.4 A on 13-14, 15 A on 43-44 at 24 V DC; status output for 0.01 A, on while the contacts are closed"),
+            ("TB1-TB4", "TB1 2, TB2 49, TB3 26, TB4 10"),
+            ("KEST1", "4 NO + 1 NC contacts; at least 9.4 A on 13-14 at 48 V DC, 15 A on 43-44 at 24 V DC; status output for 0.01 A, on while the contacts are closed"),
             ("RST1", "2 NO contacts"),
-            ("KSAFE1", "4 NO + 1 NC contacts; at least 9.4 A on 13-14, 12.5 A on 23-24, 12.5 A on 33-34, 1.9 A on 43-44 at 24 V DC; "
+            ("KSAFE1", "4 NO + 1 NC contacts; at least 9.4 A on 13-14 at 48 V DC, 12.5 A on 23-24 at 24 V DC, 12.5 A on 33-34 at 24 V DC, 1.9 A on 43-44 at 24 V DC; "
                        "status output for 0.01 A, on while the contacts are closed"),
-            ("KWALK1", "2 NO + 1 NC contacts; at least 9.4 A on 13-14, 1.9 A on 23-24 at 24 V DC; "
+            ("KWALK1", "2 NO + 1 NC contacts; at least 9.4 A on 13-14 at 48 V DC, 1.9 A on 23-24 at 24 V DC; "
                        "status output for 0.01 A, on while the contacts are closed"),
             ("TFUSE1", "at least 12.5 A at 24 V DC; opens by 40 °C"),
-            ("CONV_M", "at least 1.9 A on BRK_OUT at 48 V DC; draws at most 7.5 A at 48 V DC"),
+            ("CONV_M", "at least 1.9 A on BRK_OUT at 24 V DC; draws at most 7.5 A at 48 V DC"),
             ("SPR_BRK", "draws at most 1.5 A at 24 V DC; grips within 31 ms of losing power"),
             ("FAN1", "draws at most 4 A at 24 V DC"),
         ):
@@ -173,6 +173,30 @@ class TestSubBom(unittest.TestCase):
         bad_currency["serviceability_notes"] = "Costs $25 per cassette"
         with self.assertRaises(SchemaValidationError):
             validate_sub_bom(bad_currency, "d02", profiles["d02"])
+
+        # D06 dual-rail min_48v_a and contacts_at validation must fail closed
+        d06_bom = build_sub_bom("d06", profiles["d06"])
+        bad_48v = copy.deepcopy(d06_bom)
+        psu_idx = next(i for i, r in enumerate(bad_48v["electrical_parts"]) if "PSU1" in r["ids"])
+        bad_48v["electrical_parts"][psu_idx]["rating"]["min_48v_a"] = 0
+        with self.assertRaisesRegex(SchemaValidationError, "min_48v_a"):
+            validate_sub_bom(bad_48v, "d06", profiles["d06"])
+
+        bad_nan_48v = copy.deepcopy(d06_bom)
+        bad_nan_48v["electrical_parts"][psu_idx]["rating"]["min_48v_a"] = float("nan")
+        with self.assertRaisesRegex(SchemaValidationError, "min_48v_a"):
+            validate_sub_bom(bad_nan_48v, "d06", profiles["d06"])
+
+        bad_unpaired_48v = copy.deepcopy(d06_bom)
+        del bad_unpaired_48v["electrical_parts"][psu_idx]["rating"]["min_a"]
+        with self.assertRaisesRegex(SchemaValidationError, "min_48v_a must be paired"):
+            validate_sub_bom(bad_unpaired_48v, "d06", profiles["d06"])
+
+        bad_cat = copy.deepcopy(d06_bom)
+        kest_idx = next(i for i, r in enumerate(bad_cat["electrical_parts"]) if "KEST1" in r["ids"])
+        bad_cat["electrical_parts"][kest_idx]["rating"]["contacts_at"]["99-100"] = "48 V DC"
+        with self.assertRaisesRegex(SchemaValidationError, "contacts_at"):
+            validate_sub_bom(bad_cat, "d06", profiles["d06"])
 
 
 if __name__ == "__main__":

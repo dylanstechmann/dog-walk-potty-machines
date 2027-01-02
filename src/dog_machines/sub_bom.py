@@ -141,12 +141,23 @@ def part_label(ids: list[str]) -> str:
 
 def describe_rating(rating: dict[str, Any]) -> str:
     """Say what a part must be rated for, as printed in the build manuals and cut schedules."""
-    at = f" at {rating.get('at', '24 V DC')}"
+    at_default = rating.get("at", "24 V DC")
+    at = f" at {at_default}"
     count = rating.get("no", 0) + rating.get("nc", 0)
     kinds = " + ".join(f"{rating[k]} {k.upper()}" for k in ("no", "nc") if k in rating)
     text = [f"{kinds} contact{'s' if count > 1 else ''}"] if kinds else []
     if "contacts_a" in rating:
-        text.append("at least " + ", ".join(f"{amps:g} A on {name}" for name, amps in rating["contacts_a"].items()) + at)
+        contacts_at = rating.get("contacts_at", {})
+        if contacts_at:
+            text.append(
+                "at least "
+                + ", ".join(
+                    f"{amps:g} A on {name} at {contacts_at.get(name, at_default)}"
+                    for name, amps in rating["contacts_a"].items()
+                )
+            )
+        else:
+            text.append("at least " + ", ".join(f"{amps:g} A on {name}" for name, amps in rating["contacts_a"].items()) + at)
     if "opens_kg" in rating:
         kg = " or ".join(f"{kg:g} kg ({name})" for name, kg in rating["opens_kg"].items())
         text.append(f"opens within {OPENS_MM:g} mm of travel at {kg} more than the deck's own weight")
@@ -479,7 +490,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
                 {"name": "rooftop_120cfm_impeller_rotor", "scad_part": "odor_fan", "material": "glass_filled_nylon", "qty": 1, "unit_mass_kg": 1.6, "moving": True, "description": "135 mm radius centrifugal commercial exhaust rotor"},
             ],
             "cots_hardware_and_drive": [
-                {"name": "commercial_conveyor_rollers_motor", "scad_part": "belt", "material": "stainless_copper_assembly", "qty": 1, "unit_mass_kg": D06_ROLLERS_KG, "moving": True, "description": "240 V / 48 V industrial washdown gearmotor, 16 N*m spring-applied brake, and stainless drum rollers"},
+                {"name": "commercial_conveyor_rollers_motor", "scad_part": "belt", "material": "stainless_copper_assembly", "qty": 1, "unit_mass_kg": D06_ROLLERS_KG, "moving": True, "description": "48 V DC industrial washdown gearmotor, 16 N*m 24 V spring-applied brake, and stainless drum rollers"},
                 {"name": "plumbed_macerator_sump_cassette", "scad_part": "waste_drawer", "material": "stainless_316", "qty": 1, "unit_mass_kg": 7.5, "moving": True, "description": "Plumbed macerator hopper and sanitary P-trap drain coupling"},
                 {"name": "hot_rinse_and_interlocked_uvc_hood", "ids": ["UV_SH"], "scad_part": "wash_bar", "material": "stainless_quartz_uvc", "qty": 1, "unit_mass_kg": 4.2, "moving": True, "description": "High-flow hot-rinse rail + overhead fail-closed shuttered UV-C sanitizer bar (4.20 kg overhead moving mass -> Tier C)"},
             ],
@@ -507,19 +518,20 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             _part(
                 "TB1 TB2 TB3 TB4",
                 "DIN-rail terminals, plus a 24 V 0 V bridge bar for TB4 (separate from the 48 V 0 V conveyor return)",
-                86,
-                terminals={"TB1": 2, "TB2": 49, "TB3": 26, "TB4": 9},
+                87,
+                terminals={"TB1": 2, "TB2": 49, "TB3": 26, "TB4": 10},
             ),
-            _part("KEST1", no=4, nc=1, contacts_a={"13-14": 9.4, "43-44": 15.0}, status_a=0.01),
+            _part("KEST1", no=4, nc=1, contacts_a={"13-14": 9.4, "43-44": 15.0}, contacts_at={"13-14": "48 V DC"}, status_a=0.01),
             _part("RST1", "Dual-NO reset button that springs back when released (separate contact blocks for KEST1 and KSAFE1)", no=2),
             _part(
                 "KSAFE1",
                 "Dual-channel force-guided safety relay that a second press of RST1 closes",
                 no=4, nc=1,
                 contacts_a={"13-14": 9.4, "23-24": 12.5, "33-34": 12.5, "43-44": 1.9},
+                contacts_at={"13-14": "48 V DC"},
                 status_a=0.01,
             ),
-            _part("KWALK1", no=2, nc=1, contacts_a={"13-14": 9.4, "23-24": 1.9}, status_a=0.01),
+            _part("KWALK1", no=2, nc=1, contacts_a={"13-14": 9.4, "23-24": 1.9}, contacts_at={"13-14": "48 V DC"}, status_a=0.01),
             _part("WKEY1", no=2, nc=2),
             _part("DIAL1"),
             _part("OCC1", "IP67 light curtain and floor weight pad, one pair for each end of the tunnel", 2, nc=2),
@@ -530,9 +542,9 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             _part("KCMD1 KCMD2", "IEC 61810-3 Class A force-guided relays that sense every command, block restarts in series, and report NO EDM contacts to MCU1", 2, no=1, nc=2),
             _part(
                 "CONV_M",
-                "48 V washdown conveyor gearmotor with an enable input, a PWM speed input and an output that releases the brake while it runs",
+                "48 V washdown conveyor gearmotor with an enable input, a PWM speed input and an isolated 24 V dry-contact output that releases the brake while it runs",
                 counted_in="commercial_conveyor_rollers_motor",
-                max_a=7.5, at="48 V DC", contacts_a={"BRK_OUT": 1.9},
+                max_a=7.5, at="48 V DC", contacts_a={"BRK_OUT": 1.9}, contacts_at={"BRK_OUT": "24 V DC"},
             ),
             _part(
                 "SPR_BRK",
@@ -758,8 +770,24 @@ def _validate_electrical_parts(payload: dict[str, Any], src: str, *, powered: bo
             raise SchemaValidationError(f"{where}: invalid qty_est")
         if row.get("counted_in") is not None and row["counted_in"] not in cad_parts:
             raise SchemaValidationError(f"{where}: counted_in names no CAD part ({row['counted_in']!r})")
-        if not isinstance(row.get("rating"), dict):
+        rating = row.get("rating")
+        if not isinstance(rating, dict):
             raise SchemaValidationError(f"{where}: rating must be an object")
+        if "min_48v_a" in rating:
+            if require_finite_num(rating["min_48v_a"], f"{where}.rating.min_48v_a") <= 0:
+                raise SchemaValidationError(f"{where}: min_48v_a must be > 0")
+            if "min_a" not in rating or require_finite_num(rating["min_a"], f"{where}.rating.min_a") <= 0:
+                raise SchemaValidationError(f"{where}: min_48v_a must be paired with positive finite min_a")
+        if "contacts_at" in rating:
+            cat = rating["contacts_at"]
+            contacts_a = rating.get("contacts_a")
+            if not isinstance(cat, dict) or not cat or not isinstance(contacts_a, dict):
+                raise SchemaValidationError(f"{where}: contacts_at must be a non-empty object paired with contacts_a")
+            for k, v in cat.items():
+                if k not in contacts_a or not isinstance(v, str) or not v.strip():
+                    raise SchemaValidationError(
+                        f"{where}: contacts_at[{k!r}] must name a contacts_a key with a non-empty voltage string"
+                    )
 
 
 def write_all_sub_boms(repo_root: Path | None = None) -> dict[str, dict[str, Any]]:

@@ -22,10 +22,16 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 from dog_machines.bench_intake import _protocol_metric_specs
-from dog_machines import fold_deck
+from dog_machines import belts, fold_deck
 from dog_machines.belts import D02_BRAKE_MPS2
 from dog_machines.bench_pack import D04_PASSIVE_STACK_CONSTANTS, d04_passive_buoyancy_flows
-from dog_machines.d06_hil import CASES as D06_CASES, KCMD_SWITCH_MS, d06_console_meta, run_d06_scenarios
+from dog_machines.d06_hil import (
+    CASES as D06_CASES,
+    d06_console_meta,
+    d06_diagram_marks,
+    d06_diagram_summary,
+    run_d06_scenarios,
+)
 from dog_machines.ledger import (
     first_json_mismatch,
     loads_strict_json,
@@ -34,7 +40,7 @@ from dog_machines.ledger import (
     validate_no_host_paths,
     write_json_clean,
 )
-from dog_machines.safety_relay import RELAY_DROP_MS, SafetyRelay
+from dog_machines.safety_relay import KCMD_SWITCH_MS, RELAY_DROP_MS, SafetyRelay
 from dog_machines.safety_wiring import BRAKE_GRIP_MS, RESTART_DWELL_MS, STO_DROP_LIMIT_MS
 from dog_machines.schemas import (
     REQUIRED_STATUS_BOUNDARY,
@@ -46,7 +52,7 @@ from dog_machines.schemas import (
 )
 from dog_machines.wash_controller import CLEAR_MS, RULES, SKEW_MS, Seen, State, in_words, step as wash_step
 
-EXPECTED_SCENARIO_META: dict[str, tuple[str, str, str]] = {
+_RESIDENTIAL_SCENARIO_META: dict[str, tuple[str, str, str]] = {
     "HIL-01": ("d02", "FMEA-D02-01", "CTP-01"),
     "HIL-02": ("d02", "FMEA-D02-02", "CTP-02 / CTP-03"),
     "HIL-03": ("d02", "FMEA-D02-03", "CTP-03"),
@@ -64,20 +70,29 @@ EXPECTED_SCENARIO_META: dict[str, tuple[str, str, str]] = {
     "HIL-15": ("d04", "FMEA-D04-01", "CTP-01"),
     "HIL-16": ("d04", "FMEA-D04-05", "CTP-03"),
     "HIL-17": ("d04", "FMEA-D04-04", "CTP-04"),
-    **{sid: ("d06", case.fmea, case.ctp) for sid, case in D06_CASES.items() if sid not in ("HIL-30", "HIL-33", "HIL-34", "HIL-35", "HIL-36")},
     "HIL-25": ("d02", "FMEA-D02-07", "CTP-03"),
     "HIL-26": ("d02", "FMEA-D02-08", "CTP-03"),
     "HIL-27": ("d03", "FMEA-D03-07", "CTP-03"),
     "HIL-28": ("d02", "FMEA-D02-11", "CTP-03"),
     "HIL-29": ("d02", "FMEA-D02-11", "CTP-03"),
-    "HIL-30": ("d06", D06_CASES["HIL-30"].fmea, D06_CASES["HIL-30"].ctp),
     "HIL-31": ("d02", "FMEA-D02-12", "CTP-01"),
     "HIL-32": ("d02", "FMEA-D02-11", "CTP-01"),
-    "HIL-33": ("d06", D06_CASES["HIL-33"].fmea, D06_CASES["HIL-33"].ctp),
-    "HIL-34": ("d06", D06_CASES["HIL-34"].fmea, D06_CASES["HIL-34"].ctp),
-    "HIL-35": ("d06", D06_CASES["HIL-35"].fmea, D06_CASES["HIL-35"].ctp),
-    "HIL-36": ("d06", D06_CASES["HIL-36"].fmea, D06_CASES["HIL-36"].ctp),
 }
+
+
+def _hil_num(sid: str) -> int:
+    return int(sid.split("-")[1])
+
+
+EXPECTED_SCENARIO_META: dict[str, tuple[str, str, str]] = dict(
+    sorted(
+        {
+            **_RESIDENTIAL_SCENARIO_META,
+            **{sid: ("d06", case.fmea, case.ctp) for sid, case in D06_CASES.items()},
+        }.items(),
+        key=lambda item: _hil_num(item[0]),
+    )
+)
 EXPECTED_HIL_SCENARIO_IDS = tuple(EXPECTED_SCENARIO_META)
 PASS_VERDICT = f"ALL_{len(EXPECTED_HIL_SCENARIO_IDS)}_SIMULATED_PASS"
 
@@ -2112,17 +2127,19 @@ def _run_hil_32_kcmd1_weld_edm_latch() -> dict[str, Any]:
     }
 
 
-def run_all_hil_scenarios(repo_root: Path | None = None) -> dict[str, Any]:
+def run_all_hil_scenarios(
+    repo_root: Path | None = None,
+    *,
+    thresholds: dict[str, Any] | None = None,
+    d06_scenarios: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     root = repo_root or repo_root_from_module()
-    thresholds = _load_hil_thresholds(root)
+    if thresholds is None:
+        thresholds = _load_hil_thresholds(root)
     d05_pack = thresholds["d05_pack"]
-    d06_scenarios = run_d06_scenarios(root)
-    d06_by_sid = {s["scenario_id"]: s for s in d06_scenarios}
-    d06_base = [s for s in d06_scenarios if s["scenario_id"] not in ("HIL-30", "HIL-33", "HIL-34", "HIL-35", "HIL-36")]
-    d06_hil30 = d06_by_sid["HIL-30"]
-    d06_hil33 = d06_by_sid["HIL-33"]
-    d06_tail = [d06_by_sid["HIL-34"], d06_by_sid["HIL-35"], d06_by_sid["HIL-36"]]
-    scenarios = [
+    if d06_scenarios is None:
+        d06_scenarios = run_d06_scenarios(root)
+    residential_scenarios = [
         _run_hil_01_frozen_mcu_occupancy(thresholds),
         _run_hil_02_paw1_estop_wash_index(thresholds),
         _run_hil_03_mains_loss_mid_trot(thresholds),
@@ -2140,19 +2157,17 @@ def run_all_hil_scenarios(repo_root: Path | None = None) -> dict[str, Any]:
         _run_hil_15_d04_occ1_interlock(thresholds),
         _run_hil_16_d04_ac_fan_loss_louver_and_stack(thresholds),
         _run_hil_17_d04_wash_heater_tfuse1(thresholds),
-        *d06_base,
         _run_hil_25_estop_release(thresholds),
         _run_hil_26_walk_key_pulled(thresholds),
         _run_hil_27_d03_estop_release(thresholds),
         _run_hil_28_kcmd1_weld_estop_release(thresholds),
         _run_hil_29_kcmd1_weld_walk_key_pulled(thresholds),
-        d06_hil30,
         _run_hil_31_paired_status_wire_fault_latch(),
         _run_hil_32_kcmd1_weld_edm_latch(),
-        d06_hil33,
-        *d06_tail,
     ]
+    scenarios = sorted([*residential_scenarios, *d06_scenarios], key=lambda s: _hil_num(s["scenario_id"]))
     passed_cnt = sum(1 for s in scenarios if s["passed"])
+    all_passed = passed_cnt == len(scenarios)
     report: dict[str, Any] = {
         "schema": SAFETY_HIL_SCHEMA,
         "schema_version": 1,
@@ -2168,16 +2183,24 @@ def run_all_hil_scenarios(repo_root: Path | None = None) -> dict[str, Any]:
         "bench_measurements": [],
         "scenario_count": len(scenarios),
         "passed_count": passed_cnt,
-        "overall_simulation_verdict": PASS_VERDICT if passed_cnt == len(scenarios) else "SIMULATION_FAIL",
+        "all_scenarios_passed": all_passed,
+        "overall_simulation_verdict": PASS_VERDICT if all_passed else "SIMULATION_FAIL",
         "scenarios": scenarios,
     }
-    return validate_hil_report(report, root)
+    return validate_hil_report(report, root, thresholds=thresholds, d06_scenarios=d06_scenarios)
 
 
-def validate_hil_report(payload: dict[str, Any], repo_root: Path | None = None) -> dict[str, Any]:
+def validate_hil_report(
+    payload: dict[str, Any],
+    repo_root: Path | None = None,
+    *,
+    thresholds: dict[str, Any] | None = None,
+    d06_scenarios: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     """Fail-closed validation of safety-hil-report.json thresholds & honest boundaries."""
     root = repo_root or repo_root_from_module()
-    thresholds = _load_hil_thresholds(root)
+    if thresholds is None:
+        thresholds = _load_hil_thresholds(root)
     src = "machines/safety-hil-report.json"
     if not isinstance(payload, dict):
         raise SchemaValidationError(f"{src}: payload must be a JSON object")
@@ -2204,6 +2227,8 @@ def validate_hil_report(payload: dict[str, Any], repo_root: Path | None = None) 
         raise SchemaValidationError(f"{src}: scenario_count mismatch")
     if require_strict_int(payload.get("passed_count"), f"{src}.passed_count") != len(EXPECTED_HIL_SCENARIO_IDS):
         raise SchemaValidationError(f"{src}: passed_count must equal {len(EXPECTED_HIL_SCENARIO_IDS)}")
+    if payload.get("all_scenarios_passed") is not True:
+        raise SchemaValidationError(f"{src}: all_scenarios_passed must be True")
     if payload.get("overall_simulation_verdict") != PASS_VERDICT:
         raise SchemaValidationError(f"{src}: unexpected verdict {payload.get('overall_simulation_verdict')!r}")
 
@@ -2229,7 +2254,7 @@ def validate_hil_report(payload: dict[str, Any], repo_root: Path | None = None) 
 
     # D06 has a commercial netlist instead of a residential bench pack. Replay
     # its entire run, including the plotted steps. JSON distinguishes 0 from false.
-    for expected in run_d06_scenarios(root):
+    for expected in (d06_scenarios if d06_scenarios is not None else run_d06_scenarios(root)):
         sid = expected["scenario_id"]
         if json.dumps(by_id[sid], sort_keys=True) != json.dumps(expected, sort_keys=True):
             raise SchemaValidationError(f"{sid}: D06 scenario differs from simulated trace or metrics")
@@ -2743,6 +2768,7 @@ def residential_console_meta() -> dict[str, dict[str, Any]]:
             "short_title": "Welded KCMD1 EDM latch",
             "highlight_parts": ["wash_bar", "potty_gate", "belt"],
             "fault_onset_x": 20.0,
+            "fault_onset_label": "Command on",
             "trace_x_key": "t_ms",
             "trace_x_unit": "ms",
             "trace_channels": [
@@ -3252,12 +3278,15 @@ def render_d06_hil_timing_svg(report: dict[str, Any]) -> str:
         f'<rect width="1200" height="{height}" fill="#0b111b"/>',
     ]
 
-    def text(x: int, y: int, label: str, size: int = 14, color: str = "#e2e8f0", anchor: str = "") -> None:
+    def text(
+        x: int, y: int, label: str, size: int = 14, color: str = "#e2e8f0", anchor: str = "", *, halo: bool = False
+    ) -> None:
         end = f' text-anchor="{anchor}"' if anchor else ""
-        svg.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}"{end}>{html.escape(label)}</text>')
+        stroke = ' stroke="#090f1a" stroke-width="4" paint-order="stroke"' if halo else ""
+        svg.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}"{end}{stroke}>{html.escape(label)}</text>')
 
     text(36, 40, "D06   /   Commercial tunnel interlocks, SPR_BRK & control faults", 24)
-    text(36, 68, "Red marker at 20 ms shows fault onset (command start on HIL-33; walk-key insert on HIL-36).", 15, "#aabdd4")
+    text(36, 68, "Red marker at 20 ms shows fault onset (cmd on HIL-33; cmd off w/ stuck BRK_OUT HIL-34; walk key HIL-36).", 15, "#aabdd4")
     text(917, 40, "SIMULATION ONLY   ·   1 ms ticks", 15, "#fbbf24")
     text(917, 68, "Hardware unmeasured", 14, "#aabdd4")
     for i, (sid, meta) in enumerate(console_meta.items()):
@@ -3281,10 +3310,13 @@ def render_d06_hil_timing_svg(report: dict[str, Any]) -> str:
             key, col = ch["key"], ch["color_hex"]
             low, high = ch["min_val"], ch["max_val"]
             peak = max(s[key] for s in samples)
+            trough = min(s[key] for s in samples)
             if not ch["unit"]:
                 label = f'{ch["label"]}   0 / 1'
             elif samples[0][key] == samples[-1][key] and peak > samples[0][key]:
                 label = f'{ch["label"]}   {samples[0][key]:g} → {peak:g} → {samples[-1][key]:g} {ch["unit"]}'
+            elif samples[0][key] == samples[-1][key] and trough < samples[0][key]:
+                label = f'{ch["label"]}   {samples[0][key]:g} → {trough:g} → {samples[-1][key]:g} {ch["unit"]}'
             else:
                 label = f'{ch["label"]}   {samples[0][key]:g} → {samples[-1][key]:g} {ch["unit"]}'
             text(38, y + 60 + 26 * row, label, 14, col)
@@ -3302,39 +3334,23 @@ def render_d06_hil_timing_svg(report: dict[str, Any]) -> str:
             if ch.get("limit_label"):
                 lim_y = y + 92 - 80 * (ch["limit_val"] - low) / (high - low)
                 svg.append(f'<path d="M296 {lim_y:.1f} h592" stroke="#f59e0b" stroke-dasharray="5 4" stroke-width="1.2"/>')
+                text(884, round(lim_y) - 4, str(ch["limit_label"]), 11, "#f59e0b", "end")
+        marks = d06_diagram_marks(sid, metrics)
         mark_y0, mark_dy = (52, 16) if sid in ("HIL-35", "HIL-36") else (42, 17)
-        for row, (tick, label) in enumerate(D06_CASES[sid].marks):
+        for row, (tick, label, y_override) in enumerate(marks):
             x = 296 + 592 * tick / duration
             svg.append(f'<path d="M{x:.1f} {y+12} v80" stroke="#aabdd4" stroke-dasharray="3 4"/>')
             near_edge = tick > 0.85 * duration
-            text(round(x) + (-5 if near_edge else 5), y + mark_y0 + mark_dy * row, label, 12, "#aabdd4", "end" if near_edge else "")
+            ly = y + (y_override if y_override is not None else mark_y0 + mark_dy * row)
+            text(round(x) + (-5 if near_edge else 5), ly, label, 12, "#aabdd4", "end" if near_edge else "", halo=True)
         text(944, y + 33, sc["fmea_ref"], 13, "#aabdd4")
-        if "trip_elapsed_ms" in metrics:
-            text(944, y + 62, f'TFUSE1 at {metrics["thermal_cutoff_trip_c"]} °C', 16)
-            text(944, y + 87, f'{metrics["trip_elapsed_ms"]} ms after short')
-        elif "edm_latch_elapsed_ms" in metrics:
-            text(944, y + 62, f'EDM latch in {metrics["edm_latch_elapsed_ms"]} ms', 16)
-            text(944, y + 87, "LED1 on · retry blocked", 14, "#34d399")
-        elif "trot_stopping_distance_mm" in metrics:
-            text(944, y + 62, f'Stop {metrics["trot_stopping_distance_mm"]} mm (2.2 m/s)', 15)
-            text(944, y + 87, f'Wash {metrics["wash_index_stopping_distance_mm"]} mm · SPR_BRK', 14, "#34d399")
-        elif "fault_latch_elapsed_ms" in metrics:
-            text(944, y + 62, f'Status latch in {metrics["fault_latch_elapsed_ms"]} ms', 15)
-            text(944, y + 87, "LED1 on · wash blocked", 14, "#34d399")
-        elif "walk_started_at_ms" in metrics:
-            text(944, y + 62, f'Blocked until {metrics["dial_zeroed_at_ms"]} ms', 15)
-            text(944, y + 87, f'Walks at {metrics["walk_started_at_ms"]} ms (48 V)', 14, "#34d399")
-        else:
-            text(944, y + 62, f'Power off in {metrics["sto_drop_time_ms"]} ms', 16)
-            if "fault_to_closed_ms" in metrics:
-                text(944, y + 87, f'Closed in {metrics["fault_to_closed_ms"]} ms', 14, "#34d399")
-            elif "stuck_command_max_conv_v" in metrics:
-                text(944, y + 87, "Stuck command cannot restart it", 14, "#34d399")
-            else:
-                text(944, y + 87, "FAN1 stays on")
+        (line1, sz1, col1), (line2, sz2, col2) = d06_diagram_summary(metrics)
+        text(944, y + 62, line1, sz1, col1)
+        text(944, y + 87, line2, sz2, col2)
     text(36, height - 28, "25 ms relay target; shutter (120 ms), SPR_BRK grip (31 ms), and 50 ms status/EDM skew are unmeasured assumptions. UV exposure not modeled.", 13, "#aabdd4")
     svg.append("</svg>\n")
     out = "\n".join(svg)
+    ET.fromstring(out)
     validate_no_host_paths(out, report["d06_timing_svg_path"])
     validate_no_currency(out, report["d06_timing_svg_path"])
     return out
@@ -3350,6 +3366,10 @@ TIMING_DIAGRAMS = {
 
 
 def render_hil_markdown(report: dict[str, Any]) -> str:
+    by_id = {sc["scenario_id"]: sc for sc in report["scenarios"]}
+    m34 = by_id["HIL-34"]["measured_sim_metrics"]
+    d06_walk_cont_mm = belts.brake_stop_mm(belts.D06_WALK_MPS, belts.D06_BRAKE_MPS2, RELAY_DROP_MS + BRAKE_GRIP_MS)
+    d06_wash_cont_mm = belts.brake_stop_mm(belts.D06_WASH_MPS, belts.D06_BRAKE_MPS2, RELAY_DROP_MS + BRAKE_GRIP_MS)
     lines = [
         "# Deterministic `1 ms` Safety-State & Fault-Injection HIL Verification (`D01`–`D06`)",
         "",
@@ -3370,8 +3390,9 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
         "",
         "## Reading the commercial tunnel traces",
         "",
-        "D06 runs `HIL-18`–`HIL-24`, `HIL-30`, and `HIL-34` start with an energized load and change a single input at `20 ms`; "
+        "D06 runs `HIL-18`–`HIL-24` and `HIL-30` start with an energized load and change a single input at `20 ms`; "
         "`HIL-33` starts idle with `KCMD1` NC welded shut and commands `CONV_M` at `20 ms` to exercise runtime EDM; "
+        "`HIL-34` turns `CONV_M` off at `20 ms` with `CONV_M:BRK_OUT` stuck closed and trips `PULL1` at `40 ms`; "
         "`HIL-35` shorts `KSAFE1:52` NC status to `+24 V` ahead of a queued wash; and `HIL-36` inserts `WKEY1` with `DIAL1` already turned up. "
         "The [D06 netlist](../machines/d06/safety-wiring.json) supplies the `25 ms` relay target "
         "and the `40 °C` thermal limit. The following parameters are simulation assumptions.",
@@ -3385,8 +3406,8 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
         f"- `HIL-33` monitors the forcibly-guided NO EDM contacts (`KCMD1:33-34`, `KCMD2:33-34`) with an assumed `{KCMD_SWITCH_MS} ms` relay switch time. "
         f"When `CONV_M` is commanded at `20 ms` with `KCMD1` NC welded shut, healthy `KCMD2:33-34` closes at `30 ms` while `KCMD1:33-34` stays mechanically open; "
         f"`MCU1` latches an EDM fault and `LED1` at `{SKEW_MS} ms` (`t=70 ms`), cuts `CONV_M` to `0 V`, and blocks a retry at `140 ms`.",
-        f"- `HIL-34` tests the `16.0 N·m` `24 V` `SPR_BRK` conveyor brake (`35.46 kg` belt+rollers, `12.534 m/s²`, assumed `{BRAKE_GRIP_MS} ms` grip delay) with `CONV_M:BRK_OUT` stuck closed; "
-        f"dedicated `KEST1`/`KWALK1` contacts drop both `48 V` `CONV_M` and `24 V` `SPR_BRK` in `{RELAY_DROP_MS} ms`, stopping from `2.2 m/s` in `293.18 mm` (`1 ms` sim; `~292.1 mm` continuous) and from `0.45 m/s` wash speed in `28.55 mm <= 50 mm` (`~28.3 mm` continuous).",
+        f"- `HIL-34` tests the `{belts.D06_BRAKE_NM:.1f} N·m` `24 V` `SPR_BRK` conveyor brake (`{belts.D06_BELT_KG:.2f} kg` belt+rollers, `{belts.D06_BRAKE_MPS2:.3f} m/s²`, assumed `{BRAKE_GRIP_MS} ms` grip delay) with `CONV_M:BRK_OUT` stuck closed (`FMEA-D06-10`): "
+        f"MCU1 turns `CONV_M` off at `20 ms` (healthy control drops `SPR_BRK` to `0 V` at `20 ms`, whereas stuck `BRK_OUT` holds `24 V`); `PULL1` at `{D06_CASES['HIL-34'].marks[0][0]} ms` opens dedicated `KEST1`/`KWALK1` contacts in `{RELAY_DROP_MS} ms`, stopping from `{belts.D06_WALK_MPS:g} m/s` in `{m34['trot_stopping_distance_mm']:.2f} mm <= {belts.D06_WALK_STOP_LIMIT_MM:g} mm` (`1 ms` sim; `~{d06_walk_cont_mm:.1f} mm` continuous) and from `{belts.D06_WASH_MPS:g} m/s` wash speed in `{m34['wash_index_stopping_distance_mm']:.2f} mm <= {belts.D06_WASH_STOP_LIMIT_MM:g} mm` (`~{d06_wash_cont_mm:.1f} mm` continuous).",
         f"- `HIL-35` runs the D06 `wash_controller.step()` rules on `D06PlantSim` and shorts `KSAFE1:52` NC status to `+24 V` at `20 ms` (clearing at `120 ms`); `MCU1` latches `LED1` in `{SKEW_MS} ms` and holds `MAC_P`/`UVC_H` at `0 V` (vs `24 V` in a sound-wire control).",
         "- `HIL-36` inserts `WKEY1` at `20 ms` while `DIAL1` reads `3.4 V` (`75%`); `MCU1` holds `CONV_M` at `0 V` until `DIAL1` returns to `0.5 V` (`0%`) at `80 ms` and turns up again at `120 ms`.",
         "- The heater short drives a linear `5 °C/s` rise from `36 °C` to a modeled `39.6 °C` fuse trip. "
@@ -3451,15 +3472,17 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
         "open-circuit breaks AND `+24 V` shorts on every paired status wire and both `KCMD1`/`KCMD2` EDM wires from every reachable state. "
         "It works out what should run from the events alone. Its ticks are coarse, so it settles the order of things. The unit tests check the times on the 1 ms models.",
         "",
-        "## How far the D02 belt runs on",
+        "## How far the D02 and D06 belts run on",
         "",
-        f"The relay takes `{RELAY_DROP_MS} ms` to open, then SPR_BRK takes `{BRAKE_GRIP_MS} ms` to grip. The model keeps the belt at full speed until then, "
-        "and the sweep fails any case where the belt is not slowing after that. "
-        f"The [engineering pack](D02_BENCH_PROTOTYPE.md) allows the relay its full `{STO_DROP_LIMIT_MS} ms`, so its distances are longer.",
+        f"On both D02 (`{belts.D02_BRAKE_NM:g} N·m`, `{belts.D02_BELT_KG:.2f} kg`, `{D02_BRAKE_MPS2:.3f} m/s²`) and D06 (`{belts.D06_BRAKE_NM:g} N·m`, `{belts.D06_BELT_KG:.2f} kg`, `{belts.D06_BRAKE_MPS2:.3f} m/s²`), "
+        f"the relay takes `{RELAY_DROP_MS} ms` to open, then `SPR_BRK` takes `{BRAKE_GRIP_MS} ms` to grip. The models keep the belt at full speed until then; "
+        f"the residential timing sweep (`hil_sweep.py`, covering `D01`–`D04`, whereas `wash_sweep.py` covers `D01`–`D04` and `D06`) fails any D02 case where the belt is not slowing after that. "
+        f"The [D02 engineering pack](D02_BENCH_PROTOTYPE.md) allows the relay its full `{STO_DROP_LIMIT_MS} ms`, so its distances are longer.",
         "",
-        "`CTP-03` limits the stop from wash speed to `50.0 mm`. Its limit for the stop from `1.8 m/s` is the pack's own estimate, so that limit "
-        f"moves whenever the estimate does. Nothing independent says how far is safe. The `{BRAKE_GRIP_MS} ms` comes from one brake's datasheet, "
-        "where it is an average for a 205 V coil. D02's coil is 24 V.",
+        f"`CTP-03` limits the stop from `{belts.D06_WASH_MPS:g} m/s` wash speed to `{belts.D06_WASH_STOP_LIMIT_MM:.1f} mm` on both D02 and D06, and sets D06's `{belts.D06_WALK_MPS:g} m/s` walk-speed target at `{belts.D06_WALK_STOP_LIMIT_MM:.1f} mm` (`HIL-34` simulates `{m34['trot_stopping_distance_mm']:.2f} mm`; analytical continuous `~{d06_walk_cont_mm:.1f} mm`). "
+        "On D02, the limit for `1.8 m/s` is the pack's own estimate, so that limit moves whenever the estimate does. "
+        f"Nothing independent says how far is safe. The `{BRAKE_GRIP_MS} ms` comes from one `8 N·m` brake's datasheet, "
+        "where it is an average for a 205 V coil. Both D02's and D06's coils are 24 V (and a larger 16 N·m brake can grip slower), so physical grip timing remains unmeasured.",
         "",
         "## Gaps in the model",
         "",
@@ -3467,7 +3490,7 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
         "Nothing warns a person before a wash starts.",
         "- **Remaining status-wire edge cases.** Complementary NO/NC pairs now catch every single open circuit or `+24 V` short on `KEST1`, `KSAFE1`, `KWALK1` and `STOW1` "
         "(and `DIAL1`'s end resistors catch open/short dial wires), but a short-to-`0 V` across `DP1` can still mask a clogged filter, and simultaneous double faults across both wires of a pair are not modeled.",
-        "- **D06 commercial boundaries.** D06 now has a complete 88-wire dual-rail (`48 V` / `24 V`) harness manual, `16 N·m` `SPR_BRK` conveyor brake model (`HIL-34`), paired NO/NC status monitoring (`HIL-35`), `DIAL1` zero-start guard (`HIL-36`), and bounded `wash_sweep` verification, but UV-C shielding/exposure, commercial plumbing/macerator flow, and physical brake grip timing remain unmeasured and D06 has no residential DXF/bench-intake pack.",
+        "- **D06 commercial boundaries.** D06 has a complete dual-rail (`48 V` / `24 V`) harness manual, `16 N·m` `SPR_BRK` conveyor brake model (`HIL-34`), paired NO/NC status monitoring (`HIL-35`), `DIAL1` zero-start guard (`HIL-36`), and bounded `wash_sweep` verification, but `hil_sweep.py` covers residential `D01`–`D04` only, UV-C shielding/exposure, commercial plumbing/macerator flow, and physical brake grip timing remain unmeasured, and D06 has no residential DXF/bench-intake pack.",
         f"- **Command-relay EDM timing assumptions.** `KCMD1` and `KCMD2` are independent IEC 61810-3 Class A force-guided relays in series, so any single welded NC contact still blocks restart even if `MCU1` is frozen (`HIL-28`–`HIL-30` and `kcmd_weld`), and runtime EDM on `33-34` NO now latches `LED1` and cuts every command within `{SKEW_MS} ms` on a dormant weld, open diode-OR coil feed, or shorted EDM wire (`HIL-32`, `HIL-33`, and `wash_sweep.py`). "
         f"Both the `{KCMD_SWITCH_MS} ms` relay operate/release time and `{SKEW_MS} ms` EDM window are unmeasured simulation assumptions pending physical bench testing (`PPG-*-06` and `CTP-01` `kcmd_edm_fault_latches_off`), and a simultaneous double weld across both relays is outside single-fault scope.",
         "- **Relay choice.** A stock safety relay may switch on sooner than the hold allows. The [Pilz PNOZ s4](https://www.pilz.com/download/open/PNOZ_s4_Operat_Man_21396-EN-16.pdf) "
@@ -3521,8 +3544,12 @@ def validate_tracked_hil_report(repo_root: Path | None = None) -> dict[str, Any]
     jpath = root / "machines" / "safety-hil-report.json"
     if not jpath.exists():
         raise SchemaValidationError("Missing machines/safety-hil-report.json")
-    actual = validate_hil_report(loads_strict_json(jpath), root)
-    expected = run_all_hil_scenarios(root)
+    thresholds = _load_hil_thresholds(root)
+    d06_scenarios = run_d06_scenarios(root)
+    actual = validate_hil_report(
+        loads_strict_json(jpath), root, thresholds=thresholds, d06_scenarios=d06_scenarios
+    )
+    expected = run_all_hil_scenarios(root, thresholds=thresholds, d06_scenarios=d06_scenarios)
     if json.dumps(actual, sort_keys=True) != json.dumps(expected, sort_keys=True):
         detail = first_json_mismatch(actual, expected, "safety_hil")
         raise SchemaValidationError(

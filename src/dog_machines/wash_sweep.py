@@ -51,7 +51,6 @@ OWN_EVENTS = {
     "d03": ("deck_up",),
     "d06": ("key_in", "dial_up", "fan_stopped"),
 }
-WALK = frozenset({"BELT_M"})
 
 
 class Events(NamedTuple):
@@ -378,22 +377,167 @@ def explore(machine_id: str, *, control: Any = step, stuck: str | None = None) -
 
     start_key = (0, 0, 0, 0, 0)
     came_from: dict[tuple[int, int, int, int, int], tuple[tuple[int, int, int, int, int], int] | None] = {start_key: None}
-    todo: deque[tuple[int, int, int, int, int]] = deque([start_key])
+    # Phase 1 drains all unfaulted (bad_idx == 0) transitions first so unfaulted rule bugs fail fast without fault-space blowup.
+    todo_clean: deque[tuple[int, int, int, int, int]] = deque([start_key])
+    todo_fault: deque[tuple[int, int, int, int, int]] = deque()
+    clean_states: list[tuple[int, int, int, int, int]] = []
     states = steps = washes_started = walks_started = 0
     control_get = control_memo.get
     expect_get = expect_table.get
     came_from_contains = came_from.__contains__
-    todo_append = todo.append
+    clean_append = todo_clean.append
+    fault_append = todo_fault.append
 
-    while todo:
-        here_key = todo.popleft()
+    def step_transition(
+        here_key: tuple[int, int, int, int, int],
+        c_idx: int,
+        was_empty: bool,
+        now_dog: bool,
+        now_mains_off: bool,
+        state_off: int,
+        in_sid: int,
+        next_rid: int,
+        kest1: bool,
+        ksafe1: bool,
+        kwalk1: bool,
+        next_wid: int,
+        wanted: frozenset[str],
+        ksafe1_stuck: bool,
+        fault_idx: int,
+        seen_id: int,
+    ) -> dict[str, Any] | None:
+        nonlocal steps, washes_started, walks_started
+        steps += 1
+        if now_mains_off:
+            next_sid = next_oid = 0
+            on = NOTHING
+            non_paired_jam = fault_non_paired[fault_idx]
+            if not non_paired_jam:
+                if fault_idx == 0 and wanted:
+                    return fail_report(
+                        here_key, c_idx, "the loads are not the ones called for", on, wanted, fault_idx,
+                        states, steps, washes_started, walks_started,
+                    )
+                if ksafe1_stuck:
+                    return fail_report(
+                        here_key, c_idx, "KSAFE1 stays open on a clear deck", on, wanted, fault_idx,
+                        states, steps, washes_started, walks_started,
+                    )
+        else:
+            ckey = state_off + seen_id
+            ctrl = control_get(ckey)
+            if ctrl is None:
+                ctrl = step_control(ckey, in_sid, seen_id)
+            next_sid, next_oid, on, on_walk = ctrl
+            non_paired_jam = fault_non_paired[fault_idx]
+            if next_oid == 0:
+                if not non_paired_jam:
+                    if fault_idx == 0 and wanted:
+                        return fail_report(
+                            here_key, c_idx, "the loads are not the ones called for", on, wanted, fault_idx,
+                            states, steps, washes_started, walks_started,
+                        )
+                    if ksafe1_stuck:
+                        return fail_report(
+                            here_key, c_idx, "KSAFE1 stays open on a clear deck", on, wanted, fault_idx,
+                            states, steps, washes_started, walks_started,
+                        )
+            else:
+                fed = on if ksafe1 else (on_walk if kwalk1 else NOTHING)
+                if now_dog and fed and not fed <= wanted:
+                    problem: str | None = "a load runs under a dog"
+                elif not kwalk1 and fed == walk_load:
+                    problem = "the belt walks with the key out"
+                elif non_paired_jam:
+                    problem = None
+                elif fault_idx == 0 and on != wanted:
+                    problem = "the loads are not the ones called for"
+                elif fault_idx != 0 and not on <= wanted:
+                    problem = fault_msgs[fault_idx]
+                elif ksafe1_stuck:
+                    problem = "KSAFE1 stays open on a clear deck"
+                else:
+                    problem = None
+                if problem is not None:
+                    return fail_report(
+                        here_key, c_idx, problem, on, wanted, fault_idx,
+                        states, steps, washes_started, walks_started,
+                    )
+                if was_empty and fed:
+                    if ksafe1:
+                        washes_started += 1
+                    if kwalk1:
+                        walks_started += 1
+        after = (next_rid, next_sid, next_wid, next_oid, fault_idx)
+        if not came_from_contains(after):
+            came_from[after] = (here_key, c_idx)
+            (clean_append if fault_idx == 0 else fault_append)(after)
+        return None
+
+    # Phase 1: unfaulted BFS only (fault_idx == 0).
+    while todo_clean:
+        here_key = todo_clean.popleft()
+        clean_states.append(here_key)
+        relay_id, state_id, watch_id, on_id, _ = here_key
+        states += 1
+        was_empty = on_id == 0
+        relay_row = get_relay_row(relay_id, not was_empty)
+        watch_shift = watch_id << (3 if is_d06 else 2)
+        base_state_off = state_id * n_seen
+        for c_idx, f_idx, exp_idx, sound_idx, now_dog, now_mains_off, now_reset in choice_rows:
+            next_rid, relay_base, kw_bits, kest1, ksafe1, kwalk1 = relay_row[f_idx]
+            ekey = watch_shift | kw_bits
+            exp_row = expect_get(ekey)
+            if exp_row is None:
+                exp_row = get_expect_row(ekey, watch_id, kest1, ksafe1, kwalk1)
+            next_wid, wanted, quiet_ge_hold = exp_row[exp_idx]
+            ksafe1_stuck = quiet_ge_hold and not ksafe1
+            state_off = 0 if now_reset else base_state_off
+            in_sid = 0 if now_reset else state_id
+            kcmd_off = 0 if (was_empty or now_reset) else n_sound_ev
+            fault_idx, seen_id = options_by_fault[relay_base + kcmd_off + sound_idx][0][0]
+            failed = step_transition(
+                here_key, c_idx, was_empty, now_dog, now_mains_off, state_off, in_sid,
+                next_rid, kest1, ksafe1, kwalk1, next_wid, wanted, ksafe1_stuck, fault_idx, seen_id,
+            )
+            if failed is not None:
+                return failed
+
+    # Phase 2a: seed single-fault transitions out of every clean state (no extra state count).
+    for here_key in clean_states:
+        relay_id, state_id, watch_id, on_id, _ = here_key
+        was_empty = on_id == 0
+        relay_row = get_relay_row(relay_id, not was_empty)
+        watch_shift = watch_id << (3 if is_d06 else 2)
+        base_state_off = state_id * n_seen
+        for c_idx, f_idx, exp_idx, sound_idx, now_dog, now_mains_off, now_reset in choice_rows:
+            next_rid, relay_base, kw_bits, kest1, ksafe1, kwalk1 = relay_row[f_idx]
+            ekey = watch_shift | kw_bits
+            exp_row = expect_get(ekey)
+            if exp_row is None:
+                exp_row = get_expect_row(ekey, watch_id, kest1, ksafe1, kwalk1)
+            next_wid, wanted, quiet_ge_hold = exp_row[exp_idx]
+            ksafe1_stuck = quiet_ge_hold and not ksafe1
+            state_off = 0 if now_reset else base_state_off
+            in_sid = 0 if now_reset else state_id
+            kcmd_off = 0 if (was_empty or now_reset) else n_sound_ev
+            for fault_idx, seen_id in options_by_fault[relay_base + kcmd_off + sound_idx][0][1:]:
+                failed = step_transition(
+                    here_key, c_idx, was_empty, now_dog, now_mains_off, state_off, in_sid,
+                    next_rid, kest1, ksafe1, kwalk1, next_wid, wanted, ksafe1_stuck, fault_idx, seen_id,
+                )
+                if failed is not None:
+                    return failed
+
+    # Phase 2b: drain reachable faulted states (bad_idx > 0).
+    while todo_fault:
+        here_key = todo_fault.popleft()
         relay_id, state_id, watch_id, on_id, bad_idx = here_key
         states += 1
         was_empty = on_id == 0
         relay_row = get_relay_row(relay_id, not was_empty)
         watch_shift = watch_id << (3 if is_d06 else 2)
         base_state_off = state_id * n_seen
-
         for c_idx, f_idx, exp_idx, sound_idx, now_dog, now_mains_off, now_reset in choice_rows:
             next_rid, relay_base, kw_bits, kest1, ksafe1, kwalk1 = relay_row[f_idx]
             ekey = watch_shift | kw_bits
@@ -406,71 +550,12 @@ def explore(machine_id: str, *, control: Any = step, stuck: str | None = None) -
             in_sid = 0 if now_reset else state_id
             kcmd_off = 0 if (was_empty or now_reset) else n_sound_ev
             for fault_idx, seen_id in options_by_fault[relay_base + kcmd_off + sound_idx][bad_idx]:
-                steps += 1
-                if now_mains_off:
-                    next_sid = next_oid = 0
-                    on = NOTHING
-                    non_paired_jam = fault_non_paired[fault_idx]
-                    if not non_paired_jam:
-                        if fault_idx == 0 and wanted:
-                            return fail_report(
-                                here_key, c_idx, "the loads are not the ones called for", on, wanted, fault_idx,
-                                states, steps, washes_started, walks_started,
-                            )
-                        if ksafe1_stuck:
-                            return fail_report(
-                                here_key, c_idx, "KSAFE1 stays open on a clear deck", on, wanted, fault_idx,
-                                states, steps, washes_started, walks_started,
-                            )
-                else:
-                    ckey = state_off + seen_id
-                    ctrl = control_get(ckey)
-                    if ctrl is None:
-                        ctrl = step_control(ckey, in_sid, seen_id)
-                    next_sid, next_oid, on, on_walk = ctrl
-                    non_paired_jam = fault_non_paired[fault_idx]
-                    if next_oid == 0:
-                        if not non_paired_jam:
-                            if fault_idx == 0 and wanted:
-                                return fail_report(
-                                    here_key, c_idx, "the loads are not the ones called for", on, wanted, fault_idx,
-                                    states, steps, washes_started, walks_started,
-                                )
-                            if ksafe1_stuck:
-                                return fail_report(
-                                    here_key, c_idx, "KSAFE1 stays open on a clear deck", on, wanted, fault_idx,
-                                    states, steps, washes_started, walks_started,
-                                )
-                    else:
-                        fed = on if ksafe1 else (on_walk if kwalk1 else NOTHING)
-                        if now_dog and fed and not fed <= wanted:
-                            problem: str | None = "a load runs under a dog"
-                        elif not kwalk1 and fed == walk_load:
-                            problem = "the belt walks with the key out"
-                        elif non_paired_jam:
-                            problem = None
-                        elif fault_idx == 0 and on != wanted:
-                            problem = "the loads are not the ones called for"
-                        elif fault_idx != 0 and not on <= wanted:
-                            problem = fault_msgs[fault_idx]
-                        elif ksafe1_stuck:
-                            problem = "KSAFE1 stays open on a clear deck"
-                        else:
-                            problem = None
-                        if problem is not None:
-                            return fail_report(
-                                here_key, c_idx, problem, on, wanted, fault_idx,
-                                states, steps, washes_started, walks_started,
-                            )
-                        if was_empty and fed:
-                            if ksafe1:
-                                washes_started += 1
-                            if kwalk1:
-                                walks_started += 1
-                after = (next_rid, next_sid, next_wid, next_oid, fault_idx)
-                if not came_from_contains(after):
-                    came_from[after] = (here_key, c_idx)
-                    todo_append(after)
+                failed = step_transition(
+                    here_key, c_idx, was_empty, now_dog, now_mains_off, state_off, in_sid,
+                    next_rid, kest1, ksafe1, kwalk1, next_wid, wanted, ksafe1_stuck, fault_idx, seen_id,
+                )
+                if failed is not None:
+                    return failed
     return {
         "states": states,
         "steps": steps,
@@ -516,9 +601,6 @@ def rehearse(
             kcmd1_welded_closed=kcmd1_welded_closed,
             kcmd2_welded_closed=kcmd2_welded_closed,
         )
-        plant.kest1 = SafetyRelay(closed=False)
-        plant.ksafe1 = SafetyRelay(closed=False)
-        plant.kwalk1 = SafetyRelay(closed=False)
         estop_attr, fold_attr = "", ""
         plant_commands: tuple[tuple[str, str], ...] = ()
     else:
@@ -553,7 +635,7 @@ def rehearse(
         edges.add(ceil(jam_ms))
     if break_idx >= 0:
         edges.add(ceil(break_ms))
-    step_plant = plant.step_1ms
+    step_plant = plant.step_relays_1ms if is_d06 else plant.step_1ms
     kest1_relay, ksafe1_relay = plant.kest1, plant.ksafe1
     kwalk1_relay = plant.kwalk1 if (is_d02 or is_d06) else None
     seen_make = Seen._make
@@ -658,7 +740,14 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--machine", choices=(*WIRES, "all"), default="all", help="Machine to check (default: all).")
     args = parser.parse_args(argv)
-    machines = {mid: explore(mid) for mid in (WIRES if args.machine == "all" else (args.machine,))}
+    machines = {
+        mid: {
+            **explore(mid),
+            "manual_ksafe_reset": RULES[mid].manual_ksafe_reset,
+            "ksafe1_hold": 0 if RULES[mid].manual_ksafe_reset else HOLD,
+        }
+        for mid in (WIRES if args.machine == "all" else (args.machine,))
+    }
     report = {
         "schema": SCHEMA, "status_boundary": dict(REQUIRED_STATUS_BOUNDARY), "hardware_status": "unmeasured",
         "ticks": {"ksafe1_hold": HOLD, "visit": VISIT, "clear_deck": CLEAR, "skew": SKEW}, "machines": machines,

@@ -155,6 +155,13 @@ class TestSchemasAndHomeFit(unittest.TestCase):
             510.0,
             places=1,
         )
+        self.assertAlmostEqual(float(d06_pwr["waste_capture_w"]), 372.0, places=1)
+        self.assertAlmostEqual(float(d06_pwr["wash_and_dry_w"]), 372.0, places=1)
+        self.assertAlmostEqual(
+            float(d06_pwr["standby_w"]) + float(d06_pwr["fan_w"]) + float(d06_pwr["wash_and_dry_w"]),
+            486.0,
+            places=1,
+        )
         self.assertAlmostEqual(
             float(d02_pwr["standby_w"]) + float(d02_pwr["fan_w"]) + float(d02_pwr["wash_and_dry_w"]),
             float(d02_pack["drive_and_safety_screening"]["concurrent_peak_power_w"]),
@@ -225,12 +232,15 @@ class TestSchemasAndHomeFit(unittest.TestCase):
             ("d03", 7, 60),
             ("d04", 7, 54),
             ("d05", 7, 0),
-            ("d06", 6, 88),
+            ("d06", 6, 89),
         ):
             bg = by_id[mid].get("build_guide", {})
             self.assertEqual(bg.get("stage_count"), expected_stages)
             self.assertEqual(bg.get("electrical_wire_count"), expected_wires)
             self.assertEqual(len(bg.get("stages", [])), expected_stages)
+            self.assertIsInstance(bg.get("pre_power_safety_gates"), list)
+            self.assertEqual(bg.get("has_dxf_pack"), mid != "d06")
+            self.assertEqual(bg.get("has_printable_kit"), mid != "d06")
             for stg in bg["stages"]:
                 active = stg.get("active_parts", [])
                 completed = stg.get("completed_parts", [])
@@ -249,6 +259,7 @@ class TestSchemasAndHomeFit(unittest.TestCase):
         shil = cat["safety_hil"]
         self.assertEqual(shil.get("scenario_count"), 36)
         self.assertEqual(shil.get("passed_count"), 36)
+        self.assertIs(shil.get("all_scenarios_passed"), True)
         self.assertEqual(shil.get("overall_simulation_verdict"), "ALL_36_SIMULATED_PASS")
         self.assertEqual(shil.get("hardware_status"), "unmeasured")
         scenarios = shil.get("scenarios", [])
@@ -283,7 +294,7 @@ class TestSchemasAndHomeFit(unittest.TestCase):
         self.assertEqual(by_sid["HIL-31"]["events"], {"Fault latched (LED1)": 69.0, "Short cleared": 120.0})
         self.assertEqual(by_sid["HIL-32"]["events"], {"KCMD2 EDM closed": 30.0, "EDM fault (LED1)": 70.0, "KCMD2 EDM open": 80.0})
         self.assertEqual(by_sid["HIL-33"]["events"], {"KCMD2 EDM closed": 30, "EDM fault (LED1)": 70, "Retry blocked": 140})
-        self.assertEqual(by_sid["HIL-34"]["events"], {"Relay open": 34, "SPR_BRK grips": 65, "Belt stopped": 241})
+        self.assertEqual(by_sid["HIL-34"]["events"], {"PULL1 trip": 40, "Relay open": 54, "SPR_BRK grips": 85, "Belt stopped": 261})
         self.assertEqual(by_sid["HIL-35"]["events"], {"Fault latched (LED1)": 69, "Short cleared": 120})
         self.assertEqual(by_sid["HIL-36"]["events"], {"KWALK1 closed": 21, "DIAL1 zeroed": 80, "Walk started": 120})
         self.assertIn("Reset let go", by_sid["HIL-28"]["events"])
@@ -487,6 +498,26 @@ class TestSchemasAndHomeFit(unittest.TestCase):
         bad["status_boundary"]["physical_operation_authorized"] = True
         with self.assertRaises(SchemaValidationError):
             validate_status_boundary(bad["status_boundary"], "tampered_d02")
+
+    def test_build_machine_build_guide_rejects_unhygienic_manual(self) -> None:
+        import tempfile
+        from dog_machines.home_fit import _build_machine_build_guide
+
+        src = json.loads((REPO_ROOT / "machines" / "d06" / "build-manual.json").read_text(encoding="utf-8"))
+        for mutate in (
+            lambda d: d["status_boundary"].__setitem__("simulation_only", False),
+            lambda d: d.__setitem__("hardware_status", "measured"),
+            lambda d: d.__setitem__("mains_safety_warning", "Costs $500"),
+            lambda d: d.__setitem__("mains_safety_warning", "Read /home/vscode/secret"),
+        ):
+            bad = copy.deepcopy(src)
+            mutate(bad)
+            with tempfile.TemporaryDirectory() as tmp:
+                p = Path(tmp) / "machines" / "d06"
+                p.mkdir(parents=True)
+                (p / "build-manual.json").write_text(json.dumps(bad), encoding="utf-8")
+                with self.assertRaises(SchemaValidationError):
+                    _build_machine_build_guide("d06", Path(tmp))
 
 
 if __name__ == "__main__":

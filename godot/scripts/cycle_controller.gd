@@ -353,7 +353,8 @@ func _load_blocked(occupied_reason: String) -> bool:
 		_block(occupied_reason)
 	elif not ksafe1_closed and clear_deck_reset:
 		reset_needed = true
-		_block("RESET NEEDED: KSAFE1 is open. Check the tunnel is clear, then press Reset")
+		var wait_note: String = " (a real machine then waits %.0f s to wash)" % wash_wait_s if wash_wait_s > 0.0 else ""
+		_block("RESET NEEDED: KSAFE1 is open. Check the tunnel is clear, then press Reset" + wait_note)
 	elif not ksafe1_closed:
 		restart_held = true
 		_block("RESTART HOLD: KSAFE1 re-closes after %.0f s with the deck clear. A real machine then waits %.0f s more to wash" % [restart_dwell_s, wash_wait_s])
