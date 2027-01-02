@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 1324" width="1320" height="1324">
-<rect width="1320" height="1324" fill="#0b111b"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 1616" width="1320" height="1616">
+<rect width="1320" height="1616" fill="#0b111b"/>
 <rect x="16" y="14" width="1288" height="60" rx="10" fill="#131c2c" stroke="#334155" stroke-width="1.4"/>
-<text x="32" y="39" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="17" font-weight="700">D02 Deterministic 1 ms Safety-Interlock &amp; Fault-Injection Waveforms (HIL-01, 02, 04, 06, 25, 26, 28, 29)</text>
-<text x="32" y="60" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">All 30/30 HIL scenarios SIMULATED PASS | Simulation model only (hardware_status=unmeasured, physical_operation_authorized=false)</text>
+<text x="32" y="39" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="17" font-weight="700">D02 Deterministic 1 ms Safety-Interlock &amp; Fault-Injection Waveforms (HIL-01, 02, 04, 06, 25, 26, 28, 29, 31, 32)</text>
+<text x="32" y="60" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">All 33/33 HIL scenarios SIMULATED PASS | Simulation model only (hardware_status=unmeasured, physical_operation_authorized=false)</text>
 <rect data-role="hil-panel" data-id="HIL-01" x="24" y="92" width="626" height="272" rx="8" fill="#111927" stroke="#334155" stroke-width="1.3"/>
 <text x="38" y="116" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="700">HIL-01: Frozen MCU Wash + 5 kg Dog Entry (t=20 ms)</text>
 <text x="38" y="134" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="10">OCC1 trip -&gt; 14 ms KSAFE1 drop (&lt;= 25 ms spec)</text>
@@ -125,7 +125,41 @@
 <text x="726.0" y="1216.0" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">0</text>
 <text x="1274.0" y="1216.0" text-anchor="end" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">1800 ms</text>
 <text x="1000.0" y="1216.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">Belt Speed (0-2.0 m/s)</text>
-<rect x="16" y="1256" width="1288" height="52" rx="8" fill="#131c2c" stroke="#334155" stroke-width="1.2"/>
-<text x="32" y="1278" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10.5">Deterministic 1 ms discrete-time Python stdlib model (src/dog_machines/safety_hil.py) | Includes redundant KCMD1/KCMD2 single-weld fault runs.</text>
-<text x="32" y="1298" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">STATUS BOUNDARY: simulation_only=true | physical_operation_authorized=false | manufacturing_release=false | veterinary_or_animal_tested=false | hardware_status=unmeasured</text>
+<rect data-role="hil-panel" data-id="HIL-31" x="24" y="1260" width="626" height="272" rx="8" fill="#111927" stroke="#334155" stroke-width="1.3"/>
+<text x="38" y="1284" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="700">HIL-31: Shorted KSAFE1 NC Status Wire (50 ms Latch)</text>
+<text x="38" y="1302" fill="#f59e0b" font-family="ui-monospace,monospace" font-size="10">Short @ 20 ms -&gt; LED1 latches in 50 ms; wash stays 0 W</text>
+<rect x="80.0" y="1318.0" width="548.0" height="174.0" fill="#0a0f18" stroke="#243044" stroke-width="1"/>
+<line x1="80.0" y1="1361.5" x2="628.0" y2="1361.5" stroke="#1e293b" stroke-dasharray="3 3" stroke-width="0.8"/>
+<line x1="80.0" y1="1405.0" x2="628.0" y2="1405.0" stroke="#1e293b" stroke-dasharray="3 3" stroke-width="0.8"/>
+<line x1="80.0" y1="1448.5" x2="628.0" y2="1448.5" stroke="#1e293b" stroke-dasharray="3 3" stroke-width="0.8"/>
+<line x1="80.0" y1="1376.0" x2="628.0" y2="1376.0" stroke="#fbbf24" stroke-dasharray="5 3" stroke-width="1.2"/>
+<text x="622.0" y="1372.0" text-anchor="end" fill="#fbbf24" font-family="ui-monospace,monospace" font-size="9">50 ms SKEW_MS</text>
+<polyline points="80.0,1492.0 93.7,1492.0 107.4,1492.0 121.1,1492.0 132.1,1492.0 134.8,1489.7 148.5,1478.1 162.2,1466.5 175.9,1454.9 189.6,1443.3 203.3,1431.7 217.0,1420.1 230.7,1408.5 244.4,1396.9 258.1,1385.3 266.3,1378.3 269.1,1376.0 271.8,1376.0 285.5,1376.0 299.2,1376.0 312.9,1376.0 326.6,1376.0 340.3,1376.0 354.0,1376.0 367.7,1376.0 381.4,1376.0 395.1,1376.0 406.1,1376.0 408.8,1376.0 422.5,1376.0 436.2,1376.0 449.9,1376.0 463.6,1376.0 477.3,1376.0 491.0,1376.0 504.7,1376.0 518.4,1376.0 532.1,1376.0 545.8,1376.0 559.5,1376.0 573.2,1376.0 586.9,1376.0 600.6,1376.0 614.3,1376.0 628.0,1376.0" fill="none" stroke="#f59e0b" stroke-width="2.4"/>
+<path d="M 269.1 1318.0 V 1492.0" stroke="#fbbf24" stroke-dasharray="3 4" stroke-width="1"/>
+<text x="274.1" y="1330.0" text-anchor="start" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">Fault latched (LED1)</text>
+<path d="M 408.8 1336.0 V 1492.0" stroke="#fbbf24" stroke-dasharray="3 4" stroke-width="1"/>
+<text x="413.8" y="1348.0" text-anchor="start" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">Short cleared</text>
+<text x="80.0" y="1508.0" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">0</text>
+<text x="628.0" y="1508.0" text-anchor="end" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">200 ms</text>
+<text x="354.0" y="1508.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">Fault Timer (0-75 ms)</text>
+<rect data-role="hil-panel" data-id="HIL-32" x="670" y="1260" width="626" height="272" rx="8" fill="#111927" stroke="#334155" stroke-width="1.3"/>
+<text x="684" y="1284" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12.5" font-weight="700">HIL-32: Welded KCMD1 NC Detected via 33-34 NO EDM</text>
+<text x="684" y="1302" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="10">KCMD2 EDM +10 ms; welded KCMD1 latches LED1 &amp; cuts load @ +50 ms</text>
+<rect x="726.0" y="1318.0" width="548.0" height="174.0" fill="#0a0f18" stroke="#243044" stroke-width="1"/>
+<line x1="726.0" y1="1361.5" x2="1274.0" y2="1361.5" stroke="#1e293b" stroke-dasharray="3 3" stroke-width="0.8"/>
+<line x1="726.0" y1="1405.0" x2="1274.0" y2="1405.0" stroke="#1e293b" stroke-dasharray="3 3" stroke-width="0.8"/>
+<line x1="726.0" y1="1448.5" x2="1274.0" y2="1448.5" stroke="#1e293b" stroke-dasharray="3 3" stroke-width="0.8"/>
+<polyline points="726.0,1492.0 739.7,1492.0 753.4,1492.0 767.1,1492.0 778.1,1492.0 780.8,1492.0 780.8,1391.5 794.5,1391.5 805.5,1391.5 808.2,1391.5 821.9,1391.5 835.6,1391.5 849.3,1391.5 863.0,1391.5 876.7,1391.5 890.4,1391.5 904.1,1391.5 915.1,1391.5 917.8,1391.5 917.8,1492.0 931.5,1492.0 942.5,1492.0 945.2,1492.0 958.9,1492.0 972.6,1492.0 986.3,1492.0 1000.0,1492.0 1013.7,1492.0 1027.4,1492.0 1041.1,1492.0 1054.8,1492.0 1068.5,1492.0 1082.2,1492.0 1095.9,1492.0 1109.6,1492.0 1123.3,1492.0 1137.0,1492.0 1150.7,1492.0 1164.4,1492.0 1178.1,1492.0 1191.8,1492.0 1205.5,1492.0 1219.2,1492.0 1232.9,1492.0 1246.6,1492.0 1260.3,1492.0 1274.0,1492.0" fill="none" stroke="#38bdf8" stroke-width="2.4"/>
+<path d="M 808.2 1318.0 V 1492.0" stroke="#fbbf24" stroke-dasharray="3 4" stroke-width="1"/>
+<text x="813.2" y="1330.0" text-anchor="start" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">KCMD2 EDM closed</text>
+<path d="M 917.8 1336.0 V 1492.0" stroke="#fbbf24" stroke-dasharray="3 4" stroke-width="1"/>
+<text x="922.8" y="1348.0" text-anchor="start" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">EDM fault (LED1)</text>
+<path d="M 945.2 1354.0 V 1492.0" stroke="#fbbf24" stroke-dasharray="3 4" stroke-width="1"/>
+<text x="950.2" y="1366.0" text-anchor="start" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">KCMD2 EDM open</text>
+<text x="726.0" y="1508.0" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">0</text>
+<text x="1274.0" y="1508.0" text-anchor="end" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">200 ms</text>
+<text x="1000.0" y="1508.0" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="9.5">Commanded Load Power (0-90 W)</text>
+<rect x="16" y="1548" width="1288" height="52" rx="8" fill="#131c2c" stroke="#334155" stroke-width="1.2"/>
+<text x="32" y="1570" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="10.5">Deterministic 1 ms discrete-time Python stdlib model (src/dog_machines/safety_hil.py) | Includes redundant KCMD1/KCMD2 single-weld, paired-status &amp; EDM fault runs.</text>
+<text x="32" y="1590" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10">STATUS BOUNDARY: simulation_only=true | physical_operation_authorized=false | manufacturing_release=false | veterinary_or_animal_tested=false | hardware_status=unmeasured</text>
 </svg>

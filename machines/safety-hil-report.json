@@ -17,9 +17,9 @@
   },
   "hardware_status": "unmeasured",
   "bench_measurements": [],
-  "scenario_count": 30,
-  "passed_count": 30,
-  "overall_simulation_verdict": "ALL_30_SIMULATED_PASS",
+  "scenario_count": 33,
+  "passed_count": 33,
+  "overall_simulation_verdict": "ALL_33_SIMULATED_PASS",
   "scenarios": [
     {
       "scenario_id": "HIL-01",
@@ -11273,6 +11273,1372 @@
           "kwalk_v": 24,
           "conv_v": 48,
           "fan_on": 1
+        }
+      ],
+      "passed": true,
+      "hardware_status": "unmeasured"
+    },
+    {
+      "scenario_id": "HIL-31",
+      "machine_id": "d02",
+      "fmea_ref": "FMEA-D02-12",
+      "ctp_ref": "CTP-01",
+      "title": "Paired KSAFE1 NC Status-Wire +24 V Short Fault Latch",
+      "fault_injected": "KSAFE1 NC status wire shorts to +24 V at t=20 ms (before wash due at 80 ms) and clears at 120 ms",
+      "expected_safe_behavior": "MCU1 detects NO/NC pair disagreement, latches wire_fault and LED1 after 50 ms, wipes the queued wash, and keeps actuators at 0 W even after the short clears",
+      "measured_sim_metrics": {
+        "control_wash_power_w": 52.0,
+        "fault_latch_elapsed_ms": 50.0,
+        "led1_fault_latched": true,
+        "blocked_wash_power_w": 0.0,
+        "post_clear_wash_power_w": 0.0
+      },
+      "passed": true,
+      "hardware_status": "unmeasured",
+      "trace_samples": [
+        {
+          "t_ms": 0.0,
+          "fault_timer_ms": 0.0,
+          "led1_on": 0.0,
+          "status_short": 0.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 5.0,
+          "fault_timer_ms": 0.0,
+          "led1_on": 0.0,
+          "status_short": 0.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 10.0,
+          "fault_timer_ms": 0.0,
+          "led1_on": 0.0,
+          "status_short": 0.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 15.0,
+          "fault_timer_ms": 0.0,
+          "led1_on": 0.0,
+          "status_short": 0.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 19.0,
+          "fault_timer_ms": 0.0,
+          "led1_on": 0.0,
+          "status_short": 0.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 20.0,
+          "fault_timer_ms": 1.0,
+          "led1_on": 0.0,
+          "status_short": 1.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 25.0,
+          "fault_timer_ms": 6.0,
+          "led1_on": 0.0,
+          "status_short": 1.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 30.0,
+          "fault_timer_ms": 11.0,
+          "led1_on": 0.0,
+          "status_short": 1.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 35.0,
+          "fault_timer_ms": 16.0,
+          "led1_on": 0.0,
+          "status_short": 1.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 40.0,
+          "fault_timer_ms": 21.0,
+          "led1_on": 0.0,
+          "status_short": 1.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 45.0,
+          "fault_timer_ms": 26.0,
+          "led1_on": 0.0,
+          "status_short": 1.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 50.0,
+          "fault_timer_ms": 31.0,
+          "led1_on": 0.0,
+          "status_short": 1.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 55.0,
+          "fault_timer_ms": 36.0,
+          "led1_on": 0.0,
+          "status_short": 1.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 60.0,
+          "fault_timer_ms": 41.0,
+          "led1_on": 0.0,
+          "status_short": 1.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 65.0,
+          "fault_timer_ms": 46.0,
+          "led1_on": 0.0,
+          "status_short": 1.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 68.0,
+          "fault_timer_ms": 49.0,
+          "led1_on": 0.0,
+          "status_short": 1.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 69.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 1.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 70.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 1.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 75.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 1.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 80.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 1.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 85.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 1.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 90.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 1.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 95.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 1.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 100.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 1.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 105.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 1.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 110.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 1.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 115.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 1.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 119.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 1.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 120.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 0.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 125.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 0.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 130.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 0.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 135.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 0.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 140.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 0.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 145.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 0.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 150.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 0.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 155.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 0.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 160.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 0.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 165.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 0.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 170.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 0.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 175.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 0.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 180.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 0.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 185.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 0.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 190.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 0.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 195.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 0.0,
+          "wash_w": 0.0
+        },
+        {
+          "t_ms": 200.0,
+          "fault_timer_ms": 50.0,
+          "led1_on": 1.0,
+          "status_short": 0.0,
+          "wash_w": 0.0
+        }
+      ]
+    },
+    {
+      "scenario_id": "HIL-32",
+      "machine_id": "d02",
+      "fmea_ref": "FMEA-D02-11",
+      "ctp_ref": "CTP-01",
+      "title": "Dormant KCMD1 NC Weld Detected via 33-34 NO Runtime EDM",
+      "fault_injected": "KCMD1 NC is welded closed while idle; a queued wash starts at t=20 ms (mechanically blocking KCMD1:33-34 NO)",
+      "expected_safe_behavior": "Healthy KCMD2:33-34 closes in 10 ms while welded KCMD1:33-34 stays open; MCU1 latches wire_fault and LED1 at 50 ms and cuts every load to 0 W",
+      "measured_sim_metrics": {
+        "kcmd1_welded_closed": true,
+        "control_wash_completed_without_fault": true,
+        "kcmd2_edm_close_ms": 10.0,
+        "edm_latch_elapsed_ms": 50.0,
+        "led1_fault_latched": true,
+        "post_latch_actuator_power_w": 0.0
+      },
+      "passed": true,
+      "hardware_status": "unmeasured",
+      "trace_samples": [
+        {
+          "t_ms": 0.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 0.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 5.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 0.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 10.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 0.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 15.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 0.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 19.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 0.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 20.0,
+          "command": 1.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 0.0,
+          "actuator_w": 52.0
+        },
+        {
+          "t_ms": 25.0,
+          "command": 1.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 0.0,
+          "actuator_w": 52.0
+        },
+        {
+          "t_ms": 29.0,
+          "command": 1.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 0.0,
+          "actuator_w": 52.0
+        },
+        {
+          "t_ms": 30.0,
+          "command": 1.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 1.0,
+          "led1_on": 0.0,
+          "actuator_w": 52.0
+        },
+        {
+          "t_ms": 35.0,
+          "command": 1.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 1.0,
+          "led1_on": 0.0,
+          "actuator_w": 52.0
+        },
+        {
+          "t_ms": 40.0,
+          "command": 1.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 1.0,
+          "led1_on": 0.0,
+          "actuator_w": 52.0
+        },
+        {
+          "t_ms": 45.0,
+          "command": 1.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 1.0,
+          "led1_on": 0.0,
+          "actuator_w": 52.0
+        },
+        {
+          "t_ms": 50.0,
+          "command": 1.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 1.0,
+          "led1_on": 0.0,
+          "actuator_w": 52.0
+        },
+        {
+          "t_ms": 55.0,
+          "command": 1.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 1.0,
+          "led1_on": 0.0,
+          "actuator_w": 52.0
+        },
+        {
+          "t_ms": 60.0,
+          "command": 1.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 1.0,
+          "led1_on": 0.0,
+          "actuator_w": 52.0
+        },
+        {
+          "t_ms": 65.0,
+          "command": 1.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 1.0,
+          "led1_on": 0.0,
+          "actuator_w": 52.0
+        },
+        {
+          "t_ms": 69.0,
+          "command": 1.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 1.0,
+          "led1_on": 0.0,
+          "actuator_w": 52.0
+        },
+        {
+          "t_ms": 70.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 1.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 75.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 1.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 79.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 1.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 80.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 85.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 90.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 95.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 100.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 105.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 110.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 115.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 120.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 125.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 130.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 135.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 140.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 145.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 150.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 155.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 160.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 165.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 170.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 175.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 180.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 185.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 190.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 195.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        },
+        {
+          "t_ms": 200.0,
+          "command": 0.0,
+          "kcmd1_edm": 0.0,
+          "kcmd2_edm": 0.0,
+          "led1_on": 1.0,
+          "actuator_w": 0.0
+        }
+      ]
+    },
+    {
+      "scenario_id": "HIL-33",
+      "machine_id": "d06",
+      "fmea_ref": "FMEA-D06-08",
+      "ctp_ref": "CTP-01",
+      "title": "D06 \u00b7 Dormant KCMD1 NC weld detected via 33-34 NO EDM readback",
+      "fault_injected": "KCMD1 NC is welded closed while idle; MCU1 commands CONV_M on at 20 ms and retries at 140 ms.",
+      "expected_safe_behavior": "Healthy KCMD2:33-34 closes in 10 ms while welded KCMD1:33-34 stays open. MCU1 latches an EDM fault at 50 ms, lights LED1, cuts CONV_M to 0 V, and blocks retries until power-cycled.",
+      "measured_sim_metrics": {
+        "kcmd1_welded_closed": true,
+        "kcmd2_edm_close_ms": 10,
+        "edm_latch_elapsed_ms": 50,
+        "post_latch_conv_v": 0,
+        "retry_blocked": true
+      },
+      "trace_samples": [
+        {
+          "t_ms": 0,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 0
+        },
+        {
+          "t_ms": 5,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 0
+        },
+        {
+          "t_ms": 10,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 0
+        },
+        {
+          "t_ms": 15,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 0
+        },
+        {
+          "t_ms": 19,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 0
+        },
+        {
+          "t_ms": 20,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 0
+        },
+        {
+          "t_ms": 25,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 0
+        },
+        {
+          "t_ms": 29,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 0
+        },
+        {
+          "t_ms": 30,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 1,
+          "led1_on": 0
+        },
+        {
+          "t_ms": 35,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 1,
+          "led1_on": 0
+        },
+        {
+          "t_ms": 40,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 1,
+          "led1_on": 0
+        },
+        {
+          "t_ms": 45,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 1,
+          "led1_on": 0
+        },
+        {
+          "t_ms": 50,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 1,
+          "led1_on": 0
+        },
+        {
+          "t_ms": 55,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 1,
+          "led1_on": 0
+        },
+        {
+          "t_ms": 60,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 1,
+          "led1_on": 0
+        },
+        {
+          "t_ms": 65,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 1,
+          "led1_on": 0
+        },
+        {
+          "t_ms": 69,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 1,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 48,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 1,
+          "led1_on": 0
+        },
+        {
+          "t_ms": 70,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 1,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 75,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 1,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 79,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 1,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 80,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 85,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 90,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 95,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 100,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 105,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 110,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 115,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 120,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 125,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 130,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 135,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 140,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 145,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 150,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 155,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 160,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 165,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 170,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 175,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 180,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 185,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 190,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 195,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
+        },
+        {
+          "t_ms": 200,
+          "occ_trip": 1,
+          "walk_key": 1,
+          "command": 0,
+          "kest_v": 24,
+          "ksafe_v": 0,
+          "kwalk_v": 24,
+          "conv_v": 0,
+          "fan_on": 1,
+          "kcmd1_edm": 0,
+          "kcmd2_edm": 0,
+          "led1_on": 1
         }
       ],
       "passed": true,

@@ -504,7 +504,7 @@ func _init() -> void:
 		root.add_child(hp)
 		var shil: Dictionary = catalog.get("safety_hil", {})
 		var scs: Array = shil.get("scenarios", [])
-		_assert_true(scs.size() == 30, "catalog safety_hil must provide 30 scenarios, got %d" % scs.size())
+		_assert_true(scs.size() == 33, "catalog safety_hil must provide 33 scenarios, got %d" % scs.size())
 		for sc in scs:
 			hp.set_scenario(sc, 0.5)
 			_assert_true(hp.progress >= 0.0 and hp.progress <= 1.0, "HILConsolePanel progress in [0,1]")
@@ -922,7 +922,7 @@ func _process(_dt: float) -> bool:
 			_assert_true(tunnel._d06_shutter.visible and not tunnel._d06_supply_indicator.emission_enabled, "HIL-20 mains loss")
 			_assert_true(is_equal_approx(tunnel._d06_leaves[1].position.x, 0.048), "HIL-20 halfway closed at 80 ms")
 
-			# Verify ALL 30 HIL scenarios (HIL-01..HIL-30) have valid step_keys,
+			# Verify ALL 33 HIL scenarios (HIL-01..HIL-33) have valid step_keys,
 			# monotonic in-bounds semantic events, event jump buttons, and discrete edge holding.
 			for sc_i in range(_main_node._hil_scenarios.size()):
 				var sc_d: Dictionary = _main_node._hil_scenarios[sc_i]
@@ -1038,7 +1038,29 @@ func _process(_dt: float) -> bool:
 			_main_node.select_hil_scenario(29, true) # HIL-30
 			hud._hil_events[29].get_node("Reset let go").pressed.emit()
 			_assert_true(float(hud._hil_panel.get_interpolated_sample()["conv_v"]) == 0.0, "HIL-30 holds D06 CONV_M at 0 V at reset with KCMD1 welded")
-			print("HIL-01..HIL-30 · all 30 scenarios verified with step_keys & semantic event jumps")
+			# Wave 32: verify paired status-wire short (HIL-31) and runtime KCMD1 EDM weld detection (HIL-32 D02, HIL-33 D06)
+			_main_node.select_hil_scenario(30, true) # HIL-31
+			hud._hil_events[30].get_node("Fault latched (LED1)").pressed.emit()
+			var h31_latch: Dictionary = hud._hil_panel.get_interpolated_sample()
+			_assert_true(float(h31_latch["led1_on"]) == 1.0 and float(h31_latch["wash_w"]) == 0.0, "HIL-31 latches LED1 and blocks wash at 50 ms short")
+			hud._hil_events[30].get_node("Short cleared").pressed.emit()
+			var h31_clr: Dictionary = hud._hil_panel.get_interpolated_sample()
+			_assert_true(float(h31_clr["led1_on"]) == 1.0 and float(h31_clr["status_short"]) == 0.0 and float(h31_clr["wash_w"]) == 0.0, "HIL-31 stays latched after short clears")
+			_main_node.select_hil_scenario(31, true) # HIL-32
+			hud._hil_events[31].get_node("KCMD2 EDM closed").pressed.emit()
+			var h32_k2: Dictionary = hud._hil_panel.get_interpolated_sample()
+			_assert_true(float(h32_k2["kcmd2_edm"]) == 1.0 and float(h32_k2["kcmd1_edm"]) == 0.0 and float(h32_k2["led1_on"]) == 0.0, "HIL-32 shows KCMD2 EDM closed while welded KCMD1 stays open")
+			hud._hil_events[31].get_node("EDM fault (LED1)").pressed.emit()
+			var h32_latch: Dictionary = hud._hil_panel.get_interpolated_sample()
+			_assert_true(float(h32_latch["led1_on"]) == 1.0 and float(h32_latch["command"]) == 0.0 and float(h32_latch["actuator_w"]) == 0.0, "HIL-32 latches LED1 and cuts wash command at 50 ms")
+			_main_node.select_hil_scenario(32, true) # HIL-33
+			hud._hil_events[32].get_node("EDM fault (LED1)").pressed.emit()
+			var h33_latch: Dictionary = hud._hil_panel.get_interpolated_sample()
+			_assert_true(float(h33_latch["led1_on"]) == 1.0 and float(h33_latch["conv_v"]) == 0.0, "HIL-33 latches D06 LED1 and cuts CONV_M at 50 ms")
+			hud._hil_events[32].get_node("Retry blocked").pressed.emit()
+			var h33_retry: Dictionary = hud._hil_panel.get_interpolated_sample()
+			_assert_true(float(h33_retry["led1_on"]) == 1.0 and float(h33_retry["conv_v"]) == 0.0, "HIL-33 keeps D06 CONV_M blocked on retry")
+			print("HIL-01..HIL-33 · all 33 scenarios verified with step_keys & semantic event jumps")
 
 			# Exit HIL Console -> resets D03 fold to 0 deg, resets D04 LOUV1 to 10 deg, restores pre-HIL machine_id ("d02"), and restores saved live cycle
 			_main_node.set_hil_console_mode(false, 0, true)

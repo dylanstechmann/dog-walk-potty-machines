@@ -24,18 +24,21 @@ from dog_machines.wash_controller import NOTHING, RULES, Rules, Seen, State, ste
 SCHEMA = "dog-walk-potty-machines/wash-sweep/1"
 # Ticks. As on the machines, KSAFE1's hold is well short of a visit, and SKEW = 2 exercises the < skew_ms window.
 HOLD, VISIT, CLEAR, SKEW = 2, 4, 3, 2
-# The status wires of each machine, by the reading they carry, then the complementary pairs and machine-specific events.
+# The status wires of each machine, by the reading they carry, then monitored (paired & EDM) wires and machine events.
 WIRES = {
-    "d01": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc"),
-    "d02": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc", "kwalk1", "kwalk1_nc", "dial", "fan_turns", "filter_clear"),
-    "d03": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc", "deck_down", "deck_up"),
-    "d04": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc"),
+    "d01": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc", "kcmd1_no", "kcmd2_no"),
+    "d02": (
+        "kest1", "kest1_nc", "ksafe1", "ksafe1_nc", "kwalk1", "kwalk1_nc",
+        "kcmd1_no", "kcmd2_no", "dial", "fan_turns", "filter_clear",
+    ),
+    "d03": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc", "deck_down", "deck_up", "kcmd1_no", "kcmd2_no"),
+    "d04": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc", "kcmd1_no", "kcmd2_no"),
 }
 PAIRED_WIRES = {
-    "d01": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc"),
-    "d02": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc", "kwalk1", "kwalk1_nc"),
-    "d03": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc", "deck_down", "deck_up"),
-    "d04": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc"),
+    "d01": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc", "kcmd1_no", "kcmd2_no"),
+    "d02": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc", "kwalk1", "kwalk1_nc", "kcmd1_no", "kcmd2_no"),
+    "d03": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc", "deck_down", "deck_up", "kcmd1_no", "kcmd2_no"),
+    "d04": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc", "kcmd1_no", "kcmd2_no"),
 }
 OWN_EVENTS = {"d02": ("key_in", "dial_up", "fan_stopped", "filter_clogged"), "d03": ("deck_up",)}
 WALK = frozenset({"BELT_M"})
@@ -173,16 +176,19 @@ def explore(machine_id: str, *, control: Any = step, stuck: str | None = None) -
         return sid
 
     n_sound_ev = len(sound_ev_keys)
-    # Per base_sound_id, index 0 holds unfaulted transitions; index f_i holds the single-element tuple ((f_i, seen_id),).
+    # Per base_sound_id (relay_bits << 1 | kcmd_live), index 0 holds unfaulted transitions;
+    # index f_i holds the single-element tuple ((f_i, seen_id),).
     options_by_fault: list[tuple[tuple[tuple[int, int], ...], ...]] = []
-    for relay_bits in range(8):
-        kest1_b = bool(relay_bits & 4)
-        ksafe1_b = bool(relay_bits & 2)
-        kwalk1_b = bool(relay_bits & 1)
+    for relay_cmd_bits in range(16):
+        kest1_b = bool(relay_cmd_bits & 8)
+        ksafe1_b = bool(relay_cmd_bits & 4)
+        kwalk1_b = bool(relay_cmd_bits & 2)
+        kcmd_b = bool(relay_cmd_bits & 1)
         for dial_up, deck_up, fan_stopped, filter_clogged in sound_ev_keys:
             sound = Seen(
                 kest1_b, ksafe1_b, not kest1_b, not ksafe1_b, kwalk1_b, not kwalk1_b,
                 float(dial_up), not deck_up, deck_up, not fan_stopped, not filter_clogged,
+                kcmd_b, kcmd_b,
             )
             sound_sid = intern_seen(sound)
             unfaulted = [(0, sound_sid)]
@@ -242,7 +248,7 @@ def explore(machine_id: str, *, control: Any = step, stuck: str | None = None) -
             kest1_r = relays[0].closed
             ksafe1_r = relays[1].closed
             kwalk1_r = is_d02 and relays[2].closed
-            relay_base = ((kest1_r << 2) | (ksafe1_r << 1) | kwalk1_r) * n_sound_ev
+            relay_base = ((kest1_r << 3) | (ksafe1_r << 2) | (kwalk1_r << 1)) * n_sound_ev
             kw_bits = (kest1_r << 1) | kwalk1_r
             entries.append((next_rid, relay_base, kw_bits, kest1_r, ksafe1_r, kwalk1_r))
         row = tuple(entries)
@@ -347,7 +353,8 @@ def explore(machine_id: str, *, control: Any = step, stuck: str | None = None) -
             ksafe1_stuck = quiet_ge_hold and not ksafe1
             state_off = 0 if now_reset else base_state_off
             in_sid = 0 if now_reset else state_id
-            for fault_idx, seen_id in options_by_fault[relay_base + sound_idx][bad_idx]:
+            kcmd_off = 0 if (was_empty or now_reset) else n_sound_ev
+            for fault_idx, seen_id in options_by_fault[relay_base + kcmd_off + sound_idx][bad_idx]:
                 steps += 1
                 if now_mains_off:
                     next_sid = next_oid = 0
@@ -436,16 +443,24 @@ def rehearse(
     jam: tuple[str, float] = ("", 0.0),
     break_wire: tuple[str, float] = ("", 0.0),
     skew: tuple[str, int] = ("", 0),
+    kcmd1_welded_closed: bool = False,
+    kcmd2_welded_closed: bool = False,
     **spans: list[tuple[float, float]],
 ) -> list[tuple[float, str]]:
     """Run the machine's own rules on its 1 ms plant from power-up. ``spans`` says when each event lasts, in seconds.
 
     ``jam`` names a status wire that shorts on (+24 V), and when; ``break_wire`` names one that opens (0 V), and when.
     ``skew`` delays one wire's edges by that many milliseconds to test mechanical-vs-semiconductor switching stagger.
+    ``kcmd1_welded_closed`` / ``kcmd2_welded_closed`` simulate a welded NC contact mechanically blocking that relay's NO EDM contact.
     Returns the time of every change in which loads run.
     """
     rules, machine = RULES[machine_id], MACHINES[machine_id]
-    plant = machine.plant(kest1=SafetyRelay(closed=False), ksafe1=SafetyRelay(closed=False, start_delay_ms=RESTART_DWELL_MS))
+    plant = machine.plant(
+        kest1=SafetyRelay(closed=False),
+        ksafe1=SafetyRelay(closed=False, start_delay_ms=RESTART_DWELL_MS),
+        kcmd1_welded_closed=kcmd1_welded_closed,
+        kcmd2_welded_closed=kcmd2_welded_closed,
+    )
     memory, prev_on, prev_fed, changes, now = _EMPTY_STATE, NOTHING, NOTHING, [], Events()
     is_d02 = machine_id == "d02"
     estop_attr, fold_attr = machine.estop, machine.fold
@@ -464,7 +479,12 @@ def rehearse(
     break_val: Any = 0.0 if break_wire_name == "dial" else False
 
     has_override = skew_idx >= 0 or jam_idx >= 0 or break_idx >= 0
+    can_power_cycle = bool(spans.get("mains_off") or spans.get("restart"))
     edges = {1, *(ceil(at * 1000) for times in spans.values() for span in times for at in span)}
+    if jam_idx >= 0:
+        edges.add(ceil(jam_ms))
+    if break_idx >= 0:
+        edges.add(ceil(break_ms))
     step_plant = plant.step_1ms
     kest1_relay, ksafe1_relay = plant.kest1, plant.ksafe1
     kwalk1_relay = plant.kwalk1 if is_d02 else None
@@ -472,6 +492,8 @@ def rehearse(
 
     dial_val = 0.0
     deck_down, deck_up, fan_turns, filter_clear, restarting = True, False, True, True, False
+    last_raw: tuple[bool, bool, bool, bool, bool] | None = None
+    seen = Seen(False, False, True, True)
     for ms in range(1, round(seconds * 1000) + 1):
         if ms in edges:
             now = Events(**{name: any(start * 1000 <= ms < end * 1000 for start, end in times) for name, times in spans.items()})
@@ -490,33 +512,54 @@ def rehearse(
             fan_turns = not now.fan_stopped
             filter_clear = not now.filter_clogged
             restarting = now.restart
+            last_raw = None
         step_plant()
+        if memory.wire_fault and not can_power_cycle and not prev_on and not prev_fed:
+            # wire_fault is a permanent sink state until mains loss or MCU restart; no further load can run.
+            break
         kest1 = kest1_relay.closed
         ksafe1 = ksafe1_relay.closed
         kwalk1 = kwalk1_relay.closed if kwalk1_relay is not None else False
-        if not has_override:
-            seen = Seen(
-                kest1, ksafe1, not kest1, not ksafe1, kwalk1, not kwalk1,
-                dial_val, deck_down, deck_up, fan_turns, filter_clear,
-            )
-        else:
+        kcmd1_no = plant.kcmd1_edm_no
+        kcmd2_no = plant.kcmd2_edm_no
+        raw = (kest1, ksafe1, kwalk1, kcmd1_no, kcmd2_no)
+        if skew_idx >= 0:
             vals = [
                 kest1, ksafe1, not kest1, not ksafe1, kwalk1, not kwalk1,
                 dial_val, deck_down, deck_up, fan_turns, filter_clear,
+                kcmd1_no, kcmd2_no,
             ]
-            if skew_idx >= 0:
-                val = vals[skew_idx]
-                skew_buf.append(val)
-                if len(skew_buf) > skew_ms:
-                    val = skew_buf.popleft()
-                else:
-                    val = skew_buf[0]
-                vals[skew_idx] = val
+            val = vals[skew_idx]
+            skew_buf.append(val)
+            if len(skew_buf) > skew_ms:
+                val = skew_buf.popleft()
+            else:
+                val = skew_buf[0]
+            vals[skew_idx] = val
             if jam_idx >= 0 and ms >= jam_ms:
                 vals[jam_idx] = jam_val
             if break_idx >= 0 and ms >= break_ms:
                 vals[break_idx] = break_val
             seen = seen_make(vals)
+        elif raw != last_raw:
+            last_raw = raw
+            if not has_override:
+                seen = Seen(
+                    kest1, ksafe1, not kest1, not ksafe1, kwalk1, not kwalk1,
+                    dial_val, deck_down, deck_up, fan_turns, filter_clear,
+                    kcmd1_no, kcmd2_no,
+                )
+            else:
+                vals = [
+                    kest1, ksafe1, not kest1, not ksafe1, kwalk1, not kwalk1,
+                    dial_val, deck_down, deck_up, fan_turns, filter_clear,
+                    kcmd1_no, kcmd2_no,
+                ]
+                if jam_idx >= 0 and ms >= jam_ms:
+                    vals[jam_idx] = jam_val
+                if break_idx >= 0 and ms >= break_ms:
+                    vals[break_idx] = break_val
+                seen = seen_make(vals)
         if plant.psu_voltage_v >= 12.0 and not restarting:
             memory, on = step(rules, memory, seen)
         else:

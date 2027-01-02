@@ -60,7 +60,7 @@ STATUS_PARTS: dict[str, tuple[str, str]] = {
     "TEMP1": ("Heater Thermistor", "Tells MCU1 how hot the rinse heater is, so it can switch the heater off at 36 C. TFUSE1 works without it"),
     "DP1": ("Filter Pressure Switch", "Tells MCU1 when the carbon filter is clogged. Its trip pressure has to be set on the bench"),
     "DIAL1": ("Walk Speed Dial", "Sets the walking speed. MCU1 starts the belt only after the dial has been at zero with the walk key in"),
-    "LED1": ("Fault Light", "MCU1 lights it on a status-wire fault"),
+    "LED1": ("Fault Light", "MCU1 lights it on a status-wire or EDM fault"),
 }
 # The net each one uses. A blower with a speed output reports too, and so do the relays and D03's fold switch.
 STATUS_NETS: dict[str, tuple[str, str]] = {
@@ -73,6 +73,8 @@ STATUS_NETS: dict[str, tuple[str, str]] = {
     "KSAFE1": ("KSAFE", "Loads Powered (NO/NC)"),
     "KWALK1": ("KWALK", "Belt Powered (NO/NC)"),
     "STOW1": ("DECK", "Deck Down (NC/NO)"),
+    "KCMD1": ("EDM1", "KCMD1 EDM (NO)"),
+    "KCMD2": ("EDM2", "KCMD2 EDM (NO)"),
 }
 # How the fault table names a part, and words that mean one was left unnamed. An unnamed part can be missing unnoticed.
 PART_ID = re.compile(r"\b(?:[A-Z]{2,}\d|[A-Z]{3,}_[A-Z]+)\b")
@@ -124,9 +126,9 @@ def _powered_blueprint(
     belt_id = actuators[0][0] if actuators[0][0] in WALK_BELTS else None
     load_relays = "KSAFE1 and KWALK1" if belt_id else "KSAFE1"
     walk_loads = f"{belt_id} and its brake" if belt_brake else belt_id
-    # The wash rules need to know what each relay is doing, and LED1 flags a status-wire fault on D01-D04.
+    # The wash rules need to know what each relay is doing; every powered machine monitors KCMD1/KCMD2 EDM and lights LED1.
     switches = ("KEST1", "KSAFE1", *(("KWALK1",) if belt_id else ()), *(("STOW1",) if fold_switch else ())) if mid in RULES else ()
-    reports = ("TEMP1", *reports, *(("LED1",) if mid in RULES and "LED1" not in reports else ()), *switches)
+    reports = ("TEMP1", *reports, *(("LED1",) if "LED1" not in reports else ()), *switches, "KCMD1", "KCMD2")
     # D01-D04 restart by themselves after a hold. D06 needs a second press of RST1.
     if is_commercial:
         sto_targets = f"<= {STO_DROP_LIMIT_MS} ms target, unmeasured"
@@ -219,9 +221,11 @@ def _powered_blueprint(
             {"id": aid, "label": alabel, "domain": "DOM-ACT", "safety_role": "actuator", "spec": aspec, "hardware_status": "unmeasured"}
         )
     led_spec = (
-        "MCU1 lights it on a stopped blower, clogged filter or status-wire fault"
+        "MCU1 lights it on a command-relay EDM fault"
+        if is_commercial
+        else "MCU1 lights it on a stopped blower, clogged filter, status-wire or EDM fault"
         if {"FAN1", "DP1"} <= set(reports)
-        else "MCU1 lights it on a stopped blower or status-wire fault"
+        else "MCU1 lights it on a stopped blower, status-wire or EDM fault"
         if "FAN1" in reports
         else STATUS_PARTS["LED1"][1]
     )
@@ -241,8 +245,8 @@ def _powered_blueprint(
             {"id": "FAN1", "label": "Carbon Plenum Blower", "domain": "DOM-PASSIVE", "safety_role": "actuator", "spec": odor_blower_spec, "hardware_status": "unmeasured"},
             {"id": passive_element[0], "label": passive_element[1], "domain": "DOM-PASSIVE", "safety_role": "passive_mechanical", "spec": passive_element[2], "hardware_status": "unmeasured"},
             {"id": "MCU1", "label": "Non-Safety Cycle MCU", "domain": "DOM-LOGIC", "safety_role": "logic_non_safety", "spec": "Phase sequencing & telemetry only; zero override authority over KSAFE1", "hardware_status": "unmeasured"},
-            {"id": "KCMD1", "label": "Command-Off Relay 1 (FG)", "domain": "DOM-LOGIC", "safety_role": "logic_non_safety", "spec": f"IEC 61810-3 force-guided relay 1 on an isolated diode-OR of every MCU1 command output, with an NC contact in series with KCMD2 in each start loop. While a command is on, {load_relays} cannot close. It cannot close a relay or hold one closed. Commands are steady, since a relay could miss a pulsed one", "hardware_status": "unmeasured"},
-            {"id": "KCMD2", "label": "Command-Off Relay 2 (FG)", "domain": "DOM-LOGIC", "safety_role": "logic_non_safety", "spec": f"Second independent IEC 61810-3 force-guided relay on its own diode-OR of every MCU1 command output, with its NC contact in series with KCMD1 in each start loop. If either KCMD1 or KCMD2 welds shut, the other still blocks {load_relays} from restarting", "hardware_status": "unmeasured"},
+            {"id": "KCMD1", "label": "Command-Off Relay 1 (FG)", "domain": "DOM-LOGIC", "safety_role": "logic_non_safety", "spec": f"IEC 61810-3 force-guided relay 1 on an isolated diode-OR of every MCU1 command output, with an NC contact in series with KCMD2 in each start loop and a forcibly-guided NO EDM contact (33-34) read by MCU1. While a command is on, {load_relays} cannot close. It cannot close a relay or hold one closed. Commands are steady, since a relay could miss a pulsed one", "hardware_status": "unmeasured"},
+            {"id": "KCMD2", "label": "Command-Off Relay 2 (FG)", "domain": "DOM-LOGIC", "safety_role": "logic_non_safety", "spec": f"Second independent IEC 61810-3 force-guided relay on its own diode-OR of every MCU1 command output, with its NC contact in series with KCMD1 in each start loop and a forcibly-guided NO EDM contact (33-34) read by MCU1. If either KCMD1 or KCMD2 welds shut, the other still blocks {load_relays} from restarting while MCU1 latches LED1 within {SKEW_MS} ms", "hardware_status": "unmeasured"},
             *status_parts,
         ]
     )
@@ -382,8 +386,8 @@ def _powered_blueprint(
     more_faults.append(
         (
             "One of KCMD1 or KCMD2 welds its NC contact shut while an actuator command is stuck on",
-            ["KCMD1", "KCMD2", "KSAFE1", *(("KWALK1",) if belt_id else ())],
-            f"KCMD1 and KCMD2 are independent IEC 61810-3 force-guided relays with NC contacts in series in every start loop. If either welds shut, the other still holds {load_relays} open until the stuck command goes off.",
+            ["KCMD1", "KCMD2", "KSAFE1", *(("KWALK1",) if belt_id else ()), "MCU1", "LED1"],
+            f"KCMD1 and KCMD2 are independent IEC 61810-3 force-guided relays with NC contacts in series in every start loop. If either welds shut, the other still holds {load_relays} open until the stuck command goes off, and the welded relay's mechanically linked NO EDM contact (33-34) cannot close so MCU1 latches LED1 and cuts commands within {SKEW_MS} ms.",
         )
     )
     # Only the wash rules stand between these faults and a load that starts by itself. A relay still stops it.
@@ -718,10 +722,10 @@ def _validate_relays(
     reporters = STATUS_PARTS.keys() & comp_by_id.keys()
     require("TEMP1" in reporters, "MCU1 needs TEMP1 to know how hot the rinse heater is")
     reported = {(n["from_id"], n["to_id"]) for n in nets if n["signal_type"] == "status_signal"}
-    # The wash rules start from what the relays and the fold switch are doing.
+    # The wash rules start from what the relays and the fold switch are doing; KCMD1/KCMD2 EDM runs on every powered machine.
     switches = {"KEST1", *load_relays, *({"STOW1"} & comp_by_id.keys())} if washes else set()
-    wanted = {("MCU1", pid) if pid == "LED1" else (pid, "MCU1") for pid in reporters | switches}
-    require(wanted <= reported <= wanted | {("FAN1", "MCU1")}, f"{sorted(reporters | switches)} must each be wired to MCU1 for status alone")
+    wanted = {("MCU1", pid) if pid == "LED1" else (pid, "MCU1") for pid in reporters | switches | kcmds}
+    require(wanted <= reported <= wanted | {("FAN1", "MCU1")}, f"{sorted(reporters | switches | kcmds)} must each be wired to MCU1 for status alone")
     require(not washes or bool(belts) == ("DIAL1" in reporters), "a walking belt needs DIAL1 to set its speed")
     require(not any(reporters & {n["from_id"], n["to_id"]} for n in nets if n["signal_type"] != "status_signal"),
             f"{sorted(reporters)} may carry nothing but status")
@@ -732,7 +736,7 @@ def _validate_relays(
     )
     require(not blower_fault_led or ("FAN1", "MCU1") in reported, "LED1 shows a stopped blower, so FAN1 must report its speed")
     require("DP1" not in reporters or "LED1" in reporters, "MCU1 holds back washes when DP1 shows a clogged filter, so LED1 must say so")
-    require(not washes or "LED1" in reporters, "MCU1 latches a status-wire fault, so LED1 must say so")
+    require("LED1" in reporters, "MCU1 latches a KCMD EDM or status-wire fault, so LED1 must say so")
 
     # A dog stands on a walking belt, so OCC1 cannot be in the circuit that lets it run.
     for belt in belts:
@@ -999,11 +1003,21 @@ def render_safety_schematic_svg(netlist: dict[str, Any]) -> str:
     ports: dict[tuple[str, int], list[tuple[float, int]]] = {}
     lanes: dict[int, list[tuple[int, str]]] = {}
     gutters: dict[int, float] = {}
+    pair_counts: dict[tuple[str, str], int] = {}
+    for n in nets:
+        pair = (n["from_id"], n["to_id"]) if n["from_id"] <= n["to_id"] else (n["to_id"], n["from_id"])
+        pair_counts[pair] = pair_counts.get(pair, 0) + 1
     for n_idx, n in enumerate(nets):
         fid, tid = n["from_id"], n["to_id"]
         r1, r2 = dom_row_idx[fid], dom_row_idx[tid]
         pw = max(68.0, len(n["label"]) * 6.0 + 12.0)
-        if r1 == r2 and abs(dom_col_idx[tid] - dom_col_idx[fid]) == 1 and abs(coords[tid][0] - coords[fid][0]) - box_w >= pw + 8.0:
+        pair = (fid, tid) if fid <= tid else (tid, fid)
+        if (
+            pair_counts[pair] == 1
+            and r1 == r2
+            and abs(dom_col_idx[tid] - dom_col_idx[fid]) == 1
+            and abs(coords[tid][0] - coords[fid][0]) - box_w >= pw + 8.0
+        ):
             continue
         out_side = 1 if r2 >= r1 else -1  # 1 leaves through the bottom edge, -1 through the top.
         in_side = -1 if r2 > r1 else 1
@@ -1178,7 +1192,8 @@ def _buying_section(boms: dict[str, dict[str, Any]]) -> list[str]:
         f"30 ms to open, and this design allows `{STO_DROP_LIMIT_MS} ms`.",
         "- **Command-off relays (`KCMD1`, `KCMD2`).** Both sit in series in every load relay's start loop and must be independent "
         "IEC 61810-3 Class A force-guided relays (such as the Omron G7SA-2A2B, 24 V DC coil ~15 mA, 2 NO + 2 NC forcibly guided) "
-        "driven by separate diode-OR feeds from `MCU1` so no single welded contact or broken diode-OR wire defeats the restart inhibit.",
+        "driven by separate diode-OR feeds from `MCU1`, with one forcibly-guided NO contact (`33-34`) on each wired back to `MCU1` "
+        "for runtime EDM weld detection so no single welded NC contact, broken diode-OR wire, or stuck driver goes unnoticed.",
         "- **D03 fold switch (`STOW1`).** Needs **3 NC + 1 NO** slow-action positive-opening contacts (2 NC for dual-channel STO, plus "
         "complementary `AUX_NC` + `AUX_NO` for `MCU1`). Compact 3-pole bodies like the Omron D4N stop at 2 NC + 1 NO; a 4-pole safety "
         "interlock switching element (such as Euchner `3131H`, 3 NC + 1 NO) or two mechanically linked switches is needed.",
@@ -1254,7 +1269,8 @@ def render_safety_and_sub_bom_markdown(
             "`MCU1` has a separate command for every actuator. Two independent IEC 61810-3 force-guided relays, `KCMD1` and "
             "`KCMD2`, each sense every command via separate diode-OR feeds and wire their NC contacts in series in the `KSAFE1` "
             "and `KWALK1` start loops. Neither can close a relay or hold one closed, and if one welds shut the other still blocks "
-            "a restart. Every command is a steady signal, because a relay could miss a pulsed one.",
+            "a restart while the welded relay's mechanically linked NO EDM contact (`33-34`) fails to close and causes `MCU1` to "
+            f"latch `LED1` and cut every command within `{SKEW_MS} ms`. Every command is a steady signal, because a relay could miss a pulsed one.",
             "",
             "On D01–D04, `MCU1` reads a complementary NO/NC status pair from each relay (`Y32` plus the isolated NC aux contact) "
             "and from D03's `STOW1` (`AUX_NC` plus `AUX_NO`), which is how it knows when to wash and detects any broken or "

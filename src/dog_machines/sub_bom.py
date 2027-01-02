@@ -53,11 +53,11 @@ SHARED_ITEMS: dict[str, str] = {
     "WKEY1": "Walk key on a cord, and the socket it plugs into",
     "TFUSE1": "Bimetallic thermal cutoff that stays open after a trip",
     "MCU1": "Controller board with an isolated 24 V to 5 V converter, and an optocoupler for every signal to or from the 24 V side",
-    "KCMD1": "IEC 61810-3 Class A force-guided relay that senses every command and blocks a restart in series with KCMD2",
+    "KCMD1": "IEC 61810-3 Class A force-guided relay that senses every command, blocks restarts in series with KCMD2, and reports NO EDM to MCU1",
     "TEMP1": "10 kΩ NTC thermistor on the rinse heater, accurate to 0.5 °C at 36 °C",
     "DP1": "Adjustable pressure switch across the carbon filter, with a contact that opens as the filter clogs",
     "DIAL1": "Walk speed dial, a 10 kΩ linear potentiometer with a 1.2 kΩ resistor at each end",
-    "LED1": "LED panel light for a status-wire fault",
+    "LED1": "LED panel light for a status-wire or EDM fault",
 }
 
 
@@ -129,7 +129,7 @@ def _electrical_parts(
         _part("TFUSE1", counted_in=cutoff_in, min_a=safety_a[-1], trip_c=40),
         _part("TEMP1"),
         _part("MCU1", max_a=0.25),
-        _part("KCMD1 KCMD2", "IEC 61810-3 Class A force-guided relays that sense every command and block restarts in series", 2, nc=start_loops),
+        _part("KCMD1 KCMD2", "IEC 61810-3 Class A force-guided relays that sense every command, block restarts in series, and report NO EDM contacts to MCU1", 2, no=1, nc=start_loops),
         *loads,
     ]
 
@@ -209,7 +209,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         ],
         "electrical_parts": _electrical_parts(
             power_unit="brushless_45cfm_blower_motor_and_psu",
-            psu_a=10.0, fuse_a=[5.0, 12.0, 3.0, 0.5, 1.0, 5.0, 10.0], terminals=[2, 30, 15, 5],
+            psu_a=10.0, fuse_a=[5.0, 12.0, 3.0, 0.5, 1.0, 5.0, 10.0], terminals=[2, 34, 15, 5],
             estop_a=10.0, safety_a=[2.3, 8.3],
             switches=[
                 _deck_switches("d01"),
@@ -219,7 +219,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
                 _part("GATE_M", "Rotary drum gearmotor with an enable input", counted_in="rotary_gate_24v_gearmotor_and_brake", max_a=1.8),
                 _part("WASH_V", "Normally closed rinse valve and its heater, switched by an enable input", max_a=6.6),
                 _part("FAN1", "45 CFM brushless blower with an open-collector speed output", counted_in="brushless_45cfm_blower_motor_and_psu", max_a=1.0),
-                _part("LED1", "LED panel light for a stopped blower or status-wire fault", max_a=0.02, at="5 V DC"),
+                _part("LED1", "LED panel light for a stopped blower, status-wire or EDM fault", max_a=0.02, at="5 V DC"),
             ],
         ),
         "assembly_sequence": [
@@ -265,7 +265,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         ],
         "electrical_parts": _electrical_parts(
             power_unit="safety_sto_psu_and_blower_drive",
-            psu_a=12.0, fuse_a=[5.0, 15.0, 3.0, 0.5, 1.0, 10.0, 5.0, 10.0, 1.0, 2.0], terminals=[2, 43, 24, 9],
+            psu_a=12.0, fuse_a=[5.0, 15.0, 3.0, 0.5, 1.0, 10.0, 5.0, 10.0, 1.0, 2.0], terminals=[2, 47, 24, 9],
             estop_a=15.0, safety_a=[7.5, 3.2, 8.2], brake_a=1.6, start_loops=2, cutoff_in="underdeck_warm_rinse_airknife_bar",
             switches=[
                 _part("KWALK1", no=2, nc=1, contacts_a={"13-14": 7.5, "23-24": 1.6}, status_a=0.01),
@@ -279,7 +279,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
                       counted_in="soft_start_belt_rollers_and_drive", max_a=6.0, contacts_a={"BRK_OUT": 1.6}),
                 _part("SPR_BRK", "Spring-applied 8 N·m belt brake that needs power to release, with a varistor across its coil",
                       counted_in="soft_start_belt_rollers_and_drive", max_a=1.25, grip_ms=31),
-                _part("LED1", "LED panel light for a stopped blower, clogged filter or status-wire fault", max_a=0.02, at="5 V DC"),
+                _part("LED1", "LED panel light for a stopped blower, clogged filter, status-wire or EDM fault", max_a=0.02, at="5 V DC"),
                 _part("SCRP_M", "Scraper gearmotor with an enable input", max_a=2.5),
                 _part("WASH_V", "Normally closed rinse valve and its heater, switched by an enable input", max_a=6.5),
                 _part("FAN1", "55 CFM brushless blower with an open-collector speed output", counted_in="safety_sto_psu_and_blower_drive", max_a=1.2),
@@ -338,7 +338,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         ],
         "electrical_parts": _electrical_parts(
             power_unit="wall_cabinet_psu_sto_and_blower",
-            psu_a=8.0, fuse_a=[5.0, 10.0, 3.0, 0.5, 1.0, 5.0, 8.0], terminals=[2, 32, 17, 5],
+            psu_a=8.0, fuse_a=[5.0, 10.0, 3.0, 0.5, 1.0, 5.0, 8.0], terminals=[2, 36, 17, 5],
             estop_a=10.0, safety_a=[1.9, 6.3],
             switches=[
                 _deck_switches("d03"),
@@ -399,7 +399,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
         ],
         "electrical_parts": _electrical_parts(
             power_unit="high_flow_80cfm_drive_and_sto_psu",
-            psu_a=12.0, fuse_a=[6.0, 15.0, 4.0, 0.5, 1.0, 5.0, 10.0], terminals=[2, 28, 15, 5],
+            psu_a=12.0, fuse_a=[6.0, 15.0, 4.0, 0.5, 1.0, 5.0, 10.0], terminals=[2, 32, 15, 5],
             estop_a=12.5, safety_a=[2.3, 9.4],
             switches=[
                 _deck_switches("d04", "and one portal light beam with two safety outputs"),
@@ -501,7 +501,8 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             _part("TFUSE1", trip_c=40),
             _part("TEMP1"),
             _part("MCU1"),
-            _part("KCMD1 KCMD2", "IEC 61810-3 Class A force-guided relays that sense every command and block restarts in series", 2),
+            _part("KCMD1 KCMD2", "IEC 61810-3 Class A force-guided relays that sense every command, block restarts in series, and report NO EDM contacts to MCU1", 2),
+            _part("LED1", "LED panel light for a command-relay EDM fault"),
             _part("CONV_M", "48 V washdown conveyor gearmotor", counted_in="commercial_conveyor_rollers_motor"),
             _part("MAC_P", "Macerator pump and flush valve", counted_in="plumbed_macerator_sump_cassette"),
             _part("UVC_H", "UV-C lamp hood, and the hot-rinse valve and its heater", counted_in="hot_rinse_and_interlocked_uvc_hood"),

@@ -43,9 +43,9 @@
       "d03_fold_latch_detent_housing"
     ],
     "cad_part_count": 63,
-    "safety_net_count": 22
+    "safety_net_count": 24
   },
-  "electrical_wire_count": 56,
+  "electrical_wire_count": 60,
   "terminal_blocks": [
     {
       "block_id": "TB1",
@@ -219,86 +219,114 @@
         },
         {
           "terminal": "TB2:21",
-          "signal": "Isolated Optocoupled MCU1 -> MIST_V EN Signal Pair (non-safety)",
+          "signal": "+24 V for KCMD1 Forcibly-Guided NO EDM 33 (via F4 0.5 A)",
           "connected_wires": [
             "W-D03-45"
           ]
         },
         {
           "terminal": "TB2:22",
-          "signal": "Rinse Heater Temperature",
+          "signal": "+24 V for KCMD2 Forcibly-Guided NO EDM 33 (via F4 0.5 A)",
           "connected_wires": [
             "W-D03-46"
           ]
         },
         {
           "terminal": "TB2:23",
-          "signal": "Rinse Heater Temperature 0 V",
+          "signal": "Isolated Optocoupled MCU1 -> MIST_V EN Signal Pair (non-safety)",
           "connected_wires": [
             "W-D03-47"
           ]
         },
         {
           "terminal": "TB2:24",
-          "signal": "Fault Light +5 V",
+          "signal": "Rinse Heater Temperature",
           "connected_wires": [
             "W-D03-48"
           ]
         },
         {
           "terminal": "TB2:25",
-          "signal": "Fault Light 0 V",
+          "signal": "Rinse Heater Temperature 0 V",
           "connected_wires": [
             "W-D03-49"
           ]
         },
         {
           "terminal": "TB2:26",
-          "signal": "KEST1 Status",
+          "signal": "Fault Light +5 V",
           "connected_wires": [
             "W-D03-50"
           ]
         },
         {
           "terminal": "TB2:27",
-          "signal": "KSAFE1 Status",
+          "signal": "Fault Light 0 V",
           "connected_wires": [
             "W-D03-51"
           ]
         },
         {
           "terminal": "TB2:28",
-          "signal": "KEST1 Complementary NC Status",
+          "signal": "KEST1 Status",
           "connected_wires": [
             "W-D03-52"
           ]
         },
         {
           "terminal": "TB2:29",
-          "signal": "KSAFE1 Complementary NC Status",
+          "signal": "KSAFE1 Status",
           "connected_wires": [
             "W-D03-53"
           ]
         },
         {
           "terminal": "TB2:30",
-          "signal": "Deck Is Down",
+          "signal": "KEST1 Complementary NC Status",
           "connected_wires": [
             "W-D03-54"
           ]
         },
         {
           "terminal": "TB2:31",
-          "signal": "Deck Is Up (Complementary NO)",
+          "signal": "KSAFE1 Complementary NC Status",
           "connected_wires": [
             "W-D03-55"
           ]
         },
         {
           "terminal": "TB2:32",
-          "signal": "0 V Return of the Status Optocouplers",
+          "signal": "Deck Is Down",
           "connected_wires": [
             "W-D03-56"
+          ]
+        },
+        {
+          "terminal": "TB2:33",
+          "signal": "Deck Is Up (Complementary NO)",
+          "connected_wires": [
+            "W-D03-57"
+          ]
+        },
+        {
+          "terminal": "TB2:34",
+          "signal": "KCMD1 Forcibly-Guided NO EDM Readback",
+          "connected_wires": [
+            "W-D03-58"
+          ]
+        },
+        {
+          "terminal": "TB2:35",
+          "signal": "KCMD2 Forcibly-Guided NO EDM Readback",
+          "connected_wires": [
+            "W-D03-59"
+          ]
+        },
+        {
+          "terminal": "TB2:36",
+          "signal": "0 V Return of the Status Optocouplers",
+          "connected_wires": [
+            "W-D03-60"
           ]
         }
       ]
@@ -1227,10 +1255,44 @@
     },
     {
       "wire_id": "W-D03-45",
+      "net_id": "NET-D03-EDM1",
+      "from_component": "PSU1",
+      "from_terminal": "+24V",
+      "via_terminal_block": "TB2:21",
+      "to_component": "KCMD1",
+      "to_terminal": "33",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.01,
+      "fuse_id": "F4",
+      "fuse_rating_a": 0.5,
+      "insulation_color": "Slate/Red (KCMD1 EDM NO +24 V)",
+      "termination": "Shielded twisted pair + ferrule",
+      "routing_note": "Feeds the mechanically linked KCMD1:33-34 NO EDM contact alone (separate from TB3 start-loop NC contacts)"
+    },
+    {
+      "wire_id": "W-D03-46",
+      "net_id": "NET-D03-EDM2",
+      "from_component": "PSU1",
+      "from_terminal": "+24V",
+      "via_terminal_block": "TB2:22",
+      "to_component": "KCMD2",
+      "to_terminal": "33",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.01,
+      "fuse_id": "F4",
+      "fuse_rating_a": 0.5,
+      "insulation_color": "Slate/White (KCMD2 EDM NO +24 V)",
+      "termination": "Shielded twisted pair + ferrule",
+      "routing_note": "Feeds the mechanically linked KCMD2:33-34 NO EDM contact alone (separate from TB3 start-loop NC contacts)"
+    },
+    {
+      "wire_id": "W-D03-47",
       "net_id": "NET-D03-CMD2",
       "from_component": "MCU1",
       "from_terminal": "OPTO_TX2",
-      "via_terminal_block": "TB2:21",
+      "via_terminal_block": "TB2:23",
       "to_component": "MIST_V",
       "to_terminal": "EN",
       "awg": 22,
@@ -1243,11 +1305,11 @@
       "routing_note": "Optocoupled non-safety enable to MIST_V. KCMD1 and KCMD2 sense this command too"
     },
     {
-      "wire_id": "W-D03-46",
+      "wire_id": "W-D03-48",
       "net_id": "NET-D03-TEMP",
       "from_component": "TEMP1",
       "from_terminal": "SIG",
-      "via_terminal_block": "TB2:22",
+      "via_terminal_block": "TB2:24",
       "to_component": "MCU1",
       "to_terminal": "TEMP_IN",
       "awg": 22,
@@ -1260,11 +1322,11 @@
       "routing_note": "MCU1 must switch the heater off if this reads open or shorted"
     },
     {
-      "wire_id": "W-D03-47",
+      "wire_id": "W-D03-49",
       "net_id": "NET-D03-TEMP",
       "from_component": "TEMP1",
       "from_terminal": "0V",
-      "via_terminal_block": "TB2:23",
+      "via_terminal_block": "TB2:25",
       "to_component": "MCU1",
       "to_terminal": "TEMP_0V",
       "awg": 22,
@@ -1277,11 +1339,11 @@
       "routing_note": "TEMP1 and TFUSE1 share no wire, so either still works if the other fails"
     },
     {
-      "wire_id": "W-D03-48",
+      "wire_id": "W-D03-50",
       "net_id": "NET-D03-FAULT",
       "from_component": "MCU1",
       "from_terminal": "LED_OUT",
-      "via_terminal_block": "TB2:24",
+      "via_terminal_block": "TB2:26",
       "to_component": "LED1",
       "to_terminal": "+5V",
       "awg": 22,
@@ -1294,11 +1356,11 @@
       "routing_note": "Drives the light only. Neither KCMD1 nor KCMD2 senses it, so a lit fault light cannot block a restart"
     },
     {
-      "wire_id": "W-D03-49",
+      "wire_id": "W-D03-51",
       "net_id": "NET-D03-FAULT",
       "from_component": "LED1",
       "from_terminal": "0V",
-      "via_terminal_block": "TB2:25",
+      "via_terminal_block": "TB2:27",
       "to_component": "MCU1",
       "to_terminal": "LED_0V",
       "awg": 22,
@@ -1311,11 +1373,11 @@
       "routing_note": "Fault light return"
     },
     {
-      "wire_id": "W-D03-50",
+      "wire_id": "W-D03-52",
       "net_id": "NET-D03-KEST",
       "from_component": "KEST1",
       "from_terminal": "Y32",
-      "via_terminal_block": "TB2:26",
+      "via_terminal_block": "TB2:28",
       "to_component": "MCU1",
       "to_terminal": "KEST_IN",
       "awg": 22,
@@ -1328,11 +1390,11 @@
       "routing_note": "On while KEST1 is closed. This output is not a safety contact, and a broken wire reads as an open relay"
     },
     {
-      "wire_id": "W-D03-51",
+      "wire_id": "W-D03-53",
       "net_id": "NET-D03-KSAFE",
       "from_component": "KSAFE1",
       "from_terminal": "Y32",
-      "via_terminal_block": "TB2:27",
+      "via_terminal_block": "TB2:29",
       "to_component": "MCU1",
       "to_terminal": "KSAFE_IN",
       "awg": 22,
@@ -1345,11 +1407,11 @@
       "routing_note": "On while KSAFE1 is closed. This output is not a safety contact, and a broken wire reads as an open relay"
     },
     {
-      "wire_id": "W-D03-52",
+      "wire_id": "W-D03-54",
       "net_id": "NET-D03-KEST",
       "from_component": "KEST1",
       "from_terminal": "42",
-      "via_terminal_block": "TB2:28",
+      "via_terminal_block": "TB2:30",
       "to_component": "MCU1",
       "to_terminal": "KEST_NC_IN",
       "awg": 22,
@@ -1362,11 +1424,11 @@
       "routing_note": "On while KEST1 is open. Must stay opposite KEST1:Y32; a broken or +24 V shorted wire disagrees and latches a fault"
     },
     {
-      "wire_id": "W-D03-53",
+      "wire_id": "W-D03-55",
       "net_id": "NET-D03-KSAFE",
       "from_component": "KSAFE1",
       "from_terminal": "42",
-      "via_terminal_block": "TB2:29",
+      "via_terminal_block": "TB2:31",
       "to_component": "MCU1",
       "to_terminal": "KSAFE_NC_IN",
       "awg": 22,
@@ -1379,11 +1441,11 @@
       "routing_note": "On while KSAFE1 is open. Must stay opposite KSAFE1:Y32; a broken or +24 V shorted wire disagrees and latches a fault"
     },
     {
-      "wire_id": "W-D03-54",
+      "wire_id": "W-D03-56",
       "net_id": "NET-D03-DECK",
       "from_component": "STOW1",
       "from_terminal": "AUX_NC_OUT",
-      "via_terminal_block": "TB2:30",
+      "via_terminal_block": "TB2:32",
       "to_component": "MCU1",
       "to_terminal": "STOW_IN",
       "awg": 22,
@@ -1396,11 +1458,11 @@
       "routing_note": "The contact opens as the deck lifts, so a broken wire reads as a lifted deck"
     },
     {
-      "wire_id": "W-D03-55",
+      "wire_id": "W-D03-57",
       "net_id": "NET-D03-DECK",
       "from_component": "STOW1",
       "from_terminal": "AUX_NO_OUT",
-      "via_terminal_block": "TB2:31",
+      "via_terminal_block": "TB2:33",
       "to_component": "MCU1",
       "to_terminal": "STOW_UP_IN",
       "awg": 22,
@@ -1413,16 +1475,50 @@
       "routing_note": "Closes as the deck lifts. Must stay opposite STOW1:AUX_NC_OUT; a broken or +24 V shorted wire disagrees and latches a fault"
     },
     {
-      "wire_id": "W-D03-56",
+      "wire_id": "W-D03-58",
+      "net_id": "NET-D03-EDM1",
+      "from_component": "KCMD1",
+      "from_terminal": "34",
+      "via_terminal_block": "TB2:34",
+      "to_component": "MCU1",
+      "to_terminal": "KCMD1_NO_IN",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.01,
+      "fuse_id": "F4",
+      "fuse_rating_a": 0.5,
+      "insulation_color": "Gray/Slate (KCMD1 EDM NO)",
+      "termination": "Shielded twisted pair + ferrule",
+      "routing_note": "High while KCMD1 is energized. Mechanically linked to its NC start-loop contacts; if an NC contact welds shut, 33-34 cannot close and MCU1 latches LED1 within 50 ms"
+    },
+    {
+      "wire_id": "W-D03-59",
+      "net_id": "NET-D03-EDM2",
+      "from_component": "KCMD2",
+      "from_terminal": "34",
+      "via_terminal_block": "TB2:35",
+      "to_component": "MCU1",
+      "to_terminal": "KCMD2_NO_IN",
+      "awg": 22,
+      "ampacity_a": 5.0,
+      "circuit_max_current_a": 0.01,
+      "fuse_id": "F4",
+      "fuse_rating_a": 0.5,
+      "insulation_color": "Gray/Slate/Black (KCMD2 EDM NO)",
+      "termination": "Shielded twisted pair + ferrule",
+      "routing_note": "High while KCMD2 is energized. Mechanically linked to its NC start-loop contacts; if an NC contact welds shut, 33-34 cannot close and MCU1 latches LED1 within 50 ms"
+    },
+    {
+      "wire_id": "W-D03-60",
       "net_id": "NET-D03-KEST",
       "from_component": "MCU1",
       "from_terminal": "STAT_0V",
-      "via_terminal_block": "TB2:32",
+      "via_terminal_block": "TB2:36",
       "to_component": "PSU1",
       "to_terminal": "0V",
       "awg": 22,
       "ampacity_a": 5.0,
-      "circuit_max_current_a": 0.06,
+      "circuit_max_current_a": 0.08,
       "fuse_id": "F5",
       "fuse_rating_a": 1.0,
       "insulation_color": "Gray/Black (Status 0 V)",
@@ -1505,8 +1601,8 @@
     {
       "gate_id": "PPG-D03-03",
       "title": "Dual-Channel OCC1, PAW1 and STOW1 Open-on-Trip Check",
-      "instrument": "Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, for PAW1 at TB3:10-11 and TB3:12-13, and for STOW1 at TB3:16 to 3, TB3:17 to 6, TB2:17 to 30 and TB2:18 to 31",
-      "check_procedure": "With F4 temporarily removed for the TB2 STOW1 auxiliary checks, confirm < 1.0 Ohm at each NC pair and open at STOW1:AUX_NO (TB2:18 to 31: > 1 kOhm landed at TB2, where optocouplers and the buck input return to 0 V; > 1 MOhm with its TB2 wires lifted) with the deck empty and floor-latched. Then press each corner of the potty dock and the belt down on its own (OCC1, 8 corners), trigger the apron and the E-stop (PAW1), and lift the deck 10 mm (STOW1), one at a time, then re-seat F4.",
+      "instrument": "Multimeter continuity for OCC1 at TB3:1-2 and TB3:4-5, for PAW1 at TB3:10-11 and TB3:12-13, and for STOW1 at TB3:16 to 3, TB3:17 to 6, TB2:17 to 32 and TB2:18 to 33",
+      "check_procedure": "With F4 temporarily removed for the TB2 STOW1 auxiliary checks, confirm < 1.0 Ohm at each NC pair and open at STOW1:AUX_NO (TB2:18 to 33: > 1 kOhm landed at TB2, where optocouplers and the buck input return to 0 V; > 1 MOhm with its TB2 wires lifted) with the deck empty and floor-latched. Then press each corner of the potty dock and the belt down on its own (OCC1, 8 corners), trigger the apron and the E-stop (PAW1), and lift the deck 10 mm (STOW1), one at a time, then re-seat F4.",
       "pass_criterion": "Each trip opens BOTH channels of its own switch cleanly (> 1 MOhm). Lifting the deck 10 mm opens STOW1:AUX_NC (> 1 kOhm landed at TB2; > 1 MOhm with its TB2 wires lifted) and closes STOW1:AUX_NO (< 1.0 Ohm), telling MCU1 the deck state as a complementary pair."
     },
     {
@@ -1527,15 +1623,15 @@
       "gate_id": "PPG-D03-06",
       "title": "Reset Button, Series KCMD1/KCMD2 & NC Aux Contacts (Power OFF)",
       "instrument": "Multimeter continuity at TB2 and TB3",
-      "check_procedure": "Press RST1 and let it go while reading TB3:14-15. Read the KCMD1 contacts at TB3:7-8 and KCMD2 contacts at TB3:8-9 (verifying each opens independently when its coil is energized on bench), then their coils at TB2:10-11 and TB2:12-13 against TB3. With F4 temporarily removed (so PSU1:+24V and F5 cannot bridge the NC auxiliary supply terminals to the relay rails driving TB3), read the complementary NC auxiliary contacts of KEST1 (TB2:19 to 28), KSAFE1 (TB2:20 to 29) unpowered and against TB3, then re-seat F4.",
-      "pass_criterion": "RST1 conducts only while pressed. Both KCMD1 and KCMD2 NC contacts are closed (< 1.0 Ohm) in series and isolated from both coils (> 1 MOhm). Each relay NC auxiliary contact conducts (< 1.0 Ohm) while unpowered and shows no direct connection to TB3 (> 1 kOhm landed at TB2, where optocouplers and the buck input return to 0 V; > 1 MOhm with its TB2 wires lifted)."
+      "check_procedure": "Press RST1 and let it go while reading TB3:14-15. Read the KCMD1 contacts at TB3:7-8 and KCMD2 contacts at TB3:8-9 (verifying each opens independently when its coil is energized on bench), then their coils at TB2:10-11 and TB2:12-13 against TB3. With F4 temporarily removed (so PSU1:+24V and F5 cannot bridge the NC auxiliary or EDM supply terminals to the relay rails driving TB3), read the complementary NC auxiliary contacts of KEST1 (TB2:19 to 30), KSAFE1 (TB2:20 to 31) and the forcibly-guided NO EDM contacts of KCMD1 (TB2:21 to 34), KCMD2 (TB2:22 to 35) unpowered and against TB3 (confirming each EDM NO pair closes < 1.0 Ohm when its coil is energized on bench), then re-seat F4.",
+      "pass_criterion": "RST1 conducts only while pressed. Both KCMD1 and KCMD2 NC contacts are closed (< 1.0 Ohm) in series and isolated from both coils (> 1 MOhm). Each relay NC auxiliary contact conducts (< 1.0 Ohm) while unpowered, each KCMD1/KCMD2 NO EDM contact reads open unpowered (> 1 kOhm landed at TB2, where optocouplers and the buck input return to 0 V; > 1 MOhm with its TB2 wires lifted) and closes (< 1.0 Ohm) when energized, and none has a direct connection to TB3 (> 1 kOhm landed at TB2; > 1 MOhm lifted)."
     },
     {
       "gate_id": "PPG-D03-07",
       "title": "MCU1 Can Read the Relays but Not Switch Them",
       "instrument": "Multimeter continuity at TB2, TB3 and the relay terminals",
-      "check_procedure": "With F4 removed (so the 24 V logic supply cannot bridge closed NC status contacts back to KEST1:13 through PSU1), read each MCU1 signal terminal (TB2:9-13, 21-31) against all of TB3, then against the safety contacts of KEST1 and KSAFE1. Leave out TB2:7-8, 32, which belong to the 24 V supply. Re-seat F4 afterward.",
-      "pass_criterion": "No direct connection (> 1 kOhm) anywhere. The Y32 and NC aux status outputs reach MCU1 at TB2:26-29 and go nowhere else."
+      "check_procedure": "With F4 removed (so the 24 V logic supply cannot bridge closed NC status contacts back to KEST1:13 through PSU1), read each MCU1 signal terminal (TB2:9-13, 23-35) against all of TB3, then against the safety contacts of KEST1 and KSAFE1. Leave out TB2:7-8, 36, which belong to the 24 V supply. Re-seat F4 afterward.",
+      "pass_criterion": "No direct connection (> 1 kOhm) anywhere. The Y32, NC aux and KCMD1/KCMD2 NO EDM status outputs reach MCU1 at TB2:28-31, 34-35 and go nowhere else."
     }
   ],
   "assembly_stages": [
@@ -1790,7 +1886,7 @@
     {
       "stage_num": 6,
       "stage_id": "STG-D03-06",
-      "title": "Upper Cabinet IP54 DIN Rail (TB1-TB4), 192 W SELV PSU & 56-Wire Harness",
+      "title": "Upper Cabinet IP54 DIN Rail (TB1-TB4), 192 W SELV PSU & 60-Wire Harness",
       "dxf_plates": [],
       "printable_parts": [],
       "fastener_joints": [],
@@ -1800,8 +1896,8 @@
         "Mount the PAW1 E-stop button on the outside of a cabinet side panel, clear of the folded deck, and RST1 where the whole deck is in view, with LED1 beside it.",
         "Wire the eight deck switches in series: one contact of each between TB3:1 and TB3:2, the other between TB3:4 and TB3:5.",
         "Shim the deck switches until nothing rocks. With the deck clean and dry, stand 0.4 kg on each corner of the potty dock and 0.6 kg on each corner of the belt, one corner at a time. Turn that corner's spring until its switch just opens, after 1 mm of travel at most. It must close again when the weight comes off.",
-        "Terminate all 56 UL 1015/2464 wires (W-D03-01..W-D03-56) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7-13 and 21-32) and TFUSE1 isolated across TB4:3/4.",
-        "Route the eight STOW1 hinge wires (W-D03-11, 14, 39, 40, 41, 42, 54 and 55) and the cable from the belt's four deck switches with generous bend radius (> 8x cable OD) clear of the \u00d812 mm pivot shaft pinch zone."
+        "Terminate all 60 UL 1015/2464 wires (W-D03-01..W-D03-60) with ferrules and perform 20 N tug tests, keeping every TB3 safety loop isolated from MCU1 (TB2:7-13 and 23-36) and TFUSE1 isolated across TB4:3/4.",
+        "Route the eight STOW1 hinge wires (W-D03-11, 14, 39, 40, 41, 42, 56 and 57) and the cable from the belt's four deck switches with generous bend radius (> 8x cable OD) clear of the \u00d812 mm pivot shaft pinch zone."
       ]
     },
     {
@@ -1911,6 +2007,13 @@
         {
           "metric_id": "paired_status_fault_latches_off",
           "label": "Breaking or shorting any one paired status wire to +24 V lights LED1 and holds every wash load off until power is cycled",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true
+        },
+        {
+          "metric_id": "kcmd_edm_fault_latches_off",
+          "label": "Blocking or opening KCMD1:33-34 or KCMD2:33-34 NO EDM readback (or shorting it to +24 V) lights LED1 and latches every wash load off within 50 ms until power is cycled",
           "kind": "bool_true",
           "unit": "bool",
           "limit": true

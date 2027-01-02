@@ -33,6 +33,7 @@ PYTHONPATH=src python3 -m dog_machines.bench_intake --check
 | **CTP-01** | `stuck_command_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V for 10 s after the ballast lifts clear, MCU wash command held on |
 | **CTP-01** | `kcmd_single_bypass_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V with MCU wash command held on when KCMD1 NC is jumpered shut alone, and again when KCMD2 NC is jumpered shut alone |
 | **CTP-01** | `paired_status_fault_latches_off` | `bool_true` | `True` | `bool` | Breaking or shorting any one paired status wire to +24 V lights LED1 and holds every wash load off until power is cycled |
+| **CTP-01** | `kcmd_edm_fault_latches_off` | `bool_true` | `True` | `bool` | Blocking or opening KCMD1:33-34 or KCMD2:33-34 NO EDM readback (or shorting it to +24 V) lights LED1 and latches every wash load off within 50 ms until power is cycled |
 | **CTP-02** | `max_slat_gap_mm` | `max` | `3.5` | `mm` | Maximum measured curved slat gap along walking deck |
 | **CTP-02** | `nogo_4mm_probe_blocked` | `bool_true` | `True` | `bool` | 4.0 mm paw-pinch no-go blade rejected across all gaps |
 | **CTP-02** | `roller_apron_probe_blocked` | `bool_true` | `True` | `bool` | 12 mm roller-apron probe blocked at front/rear pinch points |
@@ -64,6 +65,7 @@ PYTHONPATH=src python3 -m dog_machines.bench_intake --check
 | **CTP-01** | `stuck_command_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V for 10 s after the ballast lifts clear, MCU wash command held on |
 | **CTP-01** | `kcmd_single_bypass_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V with MCU wash command held on when KCMD1 NC is jumpered shut alone, and again when KCMD2 NC is jumpered shut alone |
 | **CTP-01** | `paired_status_fault_latches_off` | `bool_true` | `True` | `bool` | Breaking or shorting any one paired status wire to +24 V lights LED1 and holds every wash load off until power is cycled |
+| **CTP-01** | `kcmd_edm_fault_latches_off` | `bool_true` | `True` | `bool` | Blocking or opening KCMD1:33-34 or KCMD2:33-34 NO EDM readback (or shorting it to +24 V) lights LED1 and latches every wash load off within 50 ms until power is cycled |
 | **CTP-02** | `max_slat_gap_mm` | `max` | `3.0` | `mm` | Maximum measured drainage slat gap along belt |
 | **CTP-02** | `nogo_4mm_probe_blocked` | `bool_true` | `True` | `bool` | 4.0 mm paw-pinch no-go blade rejected across all gaps |
 | **CTP-02** | `roller_apron_probe_blocked` | `bool_true` | `True` | `bool` | 12 mm roller-apron probe blocked at front/rear pinch points |
@@ -96,6 +98,7 @@ PYTHONPATH=src python3 -m dog_machines.bench_intake --check
 | **CTP-01** | `stuck_command_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V for 10 s after the ballast lifts clear, MCU wash command held on |
 | **CTP-01** | `kcmd_single_bypass_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V with MCU wash command held on when KCMD1 NC is jumpered shut alone, and again when KCMD2 NC is jumpered shut alone |
 | **CTP-01** | `paired_status_fault_latches_off` | `bool_true` | `True` | `bool` | Breaking or shorting any one paired status wire to +24 V lights LED1 and holds every wash load off until power is cycled |
+| **CTP-01** | `kcmd_edm_fault_latches_off` | `bool_true` | `True` | `bool` | Blocking or opening KCMD1:33-34 or KCMD2:33-34 NO EDM readback (or shorting it to +24 V) lights LED1 and latches every wash load off within 50 ms until power is cycled |
 | **CTP-02** | `max_slat_gap_mm` | `max` | `3.5` | `mm` | Maximum measured compact slat gap along walking deck |
 | **CTP-02** | `nogo_4mm_probe_blocked` | `bool_true` | `True` | `bool` | 4.0 mm paw-pinch no-go blade rejected across all gaps |
 | **CTP-02** | `roller_apron_probe_blocked` | `bool_true` | `True` | `bool` | 12 mm roller-apron probe blocked at front/rear pinch points |
@@ -127,6 +130,7 @@ PYTHONPATH=src python3 -m dog_machines.bench_intake --check
 | **CTP-01** | `stuck_command_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V for 10 s after the ballast lifts clear, MCU wash command held on |
 | **CTP-01** | `kcmd_single_bypass_rail_zero` | `bool_true` | `True` | `bool` | DOM-ACT rail stays at 0 V with MCU wash command held on when KCMD1 NC is jumpered shut alone, and again when KCMD2 NC is jumpered shut alone |
 | **CTP-01** | `paired_status_fault_latches_off` | `bool_true` | `True` | `bool` | Breaking or shorting any one paired status wire to +24 V lights LED1 and holds every wash load off until power is cycled |
+| **CTP-01** | `kcmd_edm_fault_latches_off` | `bool_true` | `True` | `bool` | Blocking or opening KCMD1:33-34 or KCMD2:33-34 NO EDM readback (or shorting it to +24 V) lights LED1 and latches every wash load off within 50 ms until power is cycled |
 | **CTP-02** | `max_slat_gap_mm` | `max` | `3.5` | `mm` | Maximum measured curved slat gap along booth walking deck |
 | **CTP-02** | `nogo_4mm_probe_blocked` | `bool_true` | `True` | `bool` | 4.0 mm paw-pinch no-go blade rejected across all gaps |
 | **CTP-02** | `roller_apron_probe_blocked` | `bool_true` | `True` | `bool` | 12 mm roller-apron probe blocked at front/rear pinch points |

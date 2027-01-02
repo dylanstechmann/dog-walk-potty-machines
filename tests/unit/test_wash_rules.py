@@ -32,6 +32,7 @@ READS = {
     "dial": "DIAL1",
     "deck_down": "STOW1", "deck_up": "STOW1",
     "fan_turns": "FAN1", "filter_clear": "DP1",
+    "kcmd1_no": "KCMD1", "kcmd2_no": "KCMD2",
 }
 
 Control = Callable[[Rules, State, Seen], tuple[State, frozenset[str]]]
@@ -86,7 +87,7 @@ def on_deck(now: State, seen: Seen) -> bool:
 class TestWashRules(unittest.TestCase):
     def test_every_order_of_events_runs_what_it_should(self) -> None:
         # The counts are here so that a check that starts skipping events shows up (with skew_ms=2).
-        for machine_id, states in (("d01", 1761), ("d02", 9876), ("d03", 3050), ("d04", 1761)):
+        for machine_id, states in (("d01", 2393), ("d02", 12296), ("d03", 3738), ("d04", 2393)):
             with self.subTest(machine=machine_id):
                 result = explore(machine_id)
                 self.assertIsNone(result["problem"], result)
@@ -301,6 +302,62 @@ class TestWashRules(unittest.TestCase):
             st2, out2 = step(d02_rules, st2, Seen(True, True, kest1_nc=False, ksafe1_nc=False, kwalk1=True, kwalk1_nc=False))
             self.assertEqual((out2, st2.wire_fault), (NOTHING, False))
 
+    def test_kcmd_edm_runtime_monitoring_catches_welds_and_shorts(self) -> None:
+        # Negative control: explore() starts unfaulted then injects a stuck EDM wire from every reachable state;
+        # real step() latches wire_fault after the fault (bounding washes/walks to pre-fault states only),
+        # whereas a mutant that ignores kcmd1_no/kcmd2_no keeps starting loads after the fault too.
+        ignore_edm: Control = lambda r, was, seen: step(
+            r, was, seen._replace(kcmd1_no=was.cmd_on, kcmd2_no=was.cmd_on)
+        )
+        for mid in ("d01", "d02"):
+            for wire in ("kcmd1_no", "kcmd2_no"):
+                with self.subTest(phase="explore_edm", machine=mid, wire=wire):
+                    real_res = explore(mid, stuck=wire)
+                    self.assertIsNone(real_res["problem"])
+                    mutant_res = explore(mid, stuck=wire, control=ignore_edm)
+                    self.assertGreater(mutant_res["washes_started"], real_res["washes_started"])
+                    if mid == "d02":
+                        self.assertGreater(mutant_res["walks_started"], real_res["walks_started"])
+            # Direct step() check: stuck-high EDM wire while idle latches wire_fault at SKEW_MS, whereas ignore_edm starts loads.
+            rules = RULES[mid]
+            real_st = State(armed=True, owed=True, clear_ms=rules.clear_ms - SKEW_MS - 5)
+            mut_st = real_st
+            mut_ran = False
+            for _ in range(SKEW_MS + 10):
+                seen_stuck = Seen(True, True, kest1_nc=False, ksafe1_nc=False, kcmd1_no=True, kcmd2_no=False)
+                real_st, real_out = step(rules, real_st, seen_stuck)
+                self.assertEqual(real_out, NOTHING)
+                mut_st, mut_out = ignore_edm(rules, mut_st, seen_stuck)
+                mut_ran = mut_ran or bool(mut_out)
+            self.assertTrue(real_st.wire_fault)
+            self.assertTrue(mut_ran and not mut_st.wire_fault)
+
+        # 1 ms rehearse(): idle shorted EDM wire starts nothing.
+        for wire in ("kcmd1_no", "kcmd2_no"):
+            self.assertEqual(rehearse("d01", 55, rst1=RESET, dog=[(3, 15)], jam=(wire, 1.0)), [])
+            self.assertEqual(rehearse("d02", 70, rst1=RESET, **WALK, jam=(wire, 1.0)), [])
+
+        # 1 ms rehearse(): dormant KCMD1 or KCMD2 NC weld blocks its 33-34 NO EDM contact, latching off at SKEW_MS (50 ms)
+        # and blocking all subsequent visits until power is cycled.
+        for weld in ({"kcmd1_welded_closed": True}, {"kcmd2_welded_closed": True}):
+            with self.subTest(phase="rehearse_d01_weld", weld=weld):
+                found = rehearse("d01", 75, rst1=RESET, dog=[(3, 15), (30, 40)], **weld)
+                self.assertEqual([loads for _, loads in found], ["GATE_M", ""])
+                self.assertAlmostEqual(found[0][0], 26.0, delta=0.005)
+                self.assertAlmostEqual(found[1][0] - found[0][0], SKEW_MS / 1000.0, delta=0.002)
+            with self.subTest(phase="rehearse_d02_weld", weld=weld):
+                found2 = rehearse("d02", 70, rst1=RESET, **WALK, **weld)
+                self.assertEqual([loads for _, loads in found2], ["BELT_M", ""])
+                self.assertAlmostEqual(found2[0][0], 4.0, delta=0.005)
+                self.assertAlmostEqual(found2[1][0] - found2[0][0], SKEW_MS / 1000.0, delta=0.002)
+
+        # A dog stepping back onto the deck during the < 50 ms EDM pickup window cuts outputs immediately on KSAFE1 drop.
+        drop = RELAY_DROP_MS / 1000.0
+        early_dog = rehearse("d01", 32, rst1=RESET, dog=[(3, 15), (26.005, 29)], kcmd1_welded_closed=True)
+        self.assertEqual([loads for _, loads in early_dog], ["GATE_M", ""])
+        self.assertAlmostEqual(early_dog[1][0], 26.005 + drop, delta=0.005)
+        self.assertLess(early_dog[1][0] - early_dog[0][0], SKEW_MS / 1000.0)
+
     def test_a_dial_reads_zero_at_its_stop_and_with_a_broken_wire(self) -> None:
         def volts(turn: float, top: float, track: float, bottom: float, pull_down: float, end: float, *, broken: str = "") -> float:
             """DIAL1 between two resistors on 5 V, and the resistor from its wiper to 0 V at MCU1. All in kOhm."""
@@ -364,6 +421,7 @@ class TestWashRules(unittest.TestCase):
             parts = {
                 "Power-up": {"KEST1", "KSAFE1", "RST1"},
                 "Paired status wires": {"Y32", "KEST1", "KSAFE1", "LED1"},
+                "Command-relay EDM": {"KCMD1", "KCMD2", "LED1"},
                 "Visit": {"KEST1", "KSAFE1"},
                 "Wash": {"KSAFE1"}.union(*(loads for _, loads in RULES[machine_id].steps)),
                 "Interruption": {"KSAFE1"}, "No surprise washes": {"KEST1"}, "Heater": {"TEMP1"},

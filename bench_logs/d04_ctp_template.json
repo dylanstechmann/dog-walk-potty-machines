@@ -119,6 +119,14 @@
           "unit": "bool",
           "limit": true,
           "measured_value": null
+        },
+        {
+          "metric_id": "kcmd_edm_fault_latches_off",
+          "label": "Blocking or opening KCMD1:33-34 or KCMD2:33-34 NO EDM readback (or shorting it to +24 V) lights LED1 and latches every wash load off within 50 ms until power is cycled",
+          "kind": "bool_true",
+          "unit": "bool",
+          "limit": true,
+          "measured_value": null
         }
       ],
       "notes": ""

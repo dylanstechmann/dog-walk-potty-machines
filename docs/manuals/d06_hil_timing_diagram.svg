@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1206" viewBox="0 0 1200 1206" font-family="system-ui,sans-serif">
-<title>D06 commercial tunnel · 8 simulated interlock events</title>
-<rect width="1200" height="1206" fill="#0b111b"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1338" viewBox="0 0 1200 1338" font-family="system-ui,sans-serif">
+<title>D06 commercial tunnel · 9 simulated interlock events</title>
+<rect width="1200" height="1338" fill="#0b111b"/>
 <text x="36" y="40" font-size="24" fill="#e2e8f0">D06   /   Commercial tunnel interlocks</text>
-<text x="36" y="68" font-size="15" fill="#aabdd4">Each trace starts under load. The red marker shows the fault at 20 ms.</text>
+<text x="36" y="68" font-size="15" fill="#aabdd4">Red marker at 20 ms shows fault onset (or command start exposing a dormant KCMD1 weld on HIL-33).</text>
 <text x="917" y="40" font-size="15" fill="#fbbf24">SIMULATION ONLY   ·   1 ms ticks</text>
 <text x="917" y="68" font-size="14" fill="#aabdd4">Hardware unmeasured</text>
 <rect data-role="hil-panel" data-id="HIL-18" x="20" y="90" width="1160" height="120" rx="8" fill="#131d2d" stroke="#28374b"/>
@@ -199,5 +199,33 @@
 <text x="944" y="1047" font-size="13" fill="#aabdd4">FMEA-D06-08</text>
 <text x="944" y="1076" font-size="16" fill="#e2e8f0">Power off in 14 ms</text>
 <text x="944" y="1101" font-size="14" fill="#34d399">Stuck command cannot restart it</text>
-<text x="36" y="1178" font-size="14" fill="#aabdd4">The 25 ms target applies to the relay. Shutter travel is an illustrative 120 ms. No UV exposure or belt coast is modeled.</text>
+<rect data-role="hil-panel" data-id="HIL-33" x="20" y="1146" width="1160" height="120" rx="8" fill="#131d2d" stroke="#28374b"/>
+<text x="38" y="1175" font-size="16" fill="#e2e8f0">HIL-33   /   Welded KCMD1 EDM latch</text>
+<rect x="296" y="1158" width="592" height="80" fill="#090f1a"/>
+<path d="M296 1158 v80" stroke="#26364c"/>
+<text x="292" y="1255" font-size="11" fill="#aabdd4">0</text>
+<path d="M444 1158 v80" stroke="#26364c"/>
+<text x="440" y="1255" font-size="11" fill="#aabdd4">50</text>
+<path d="M592 1158 v80" stroke="#26364c"/>
+<text x="588" y="1255" font-size="11" fill="#aabdd4">100</text>
+<path d="M740 1158 v80" stroke="#26364c"/>
+<text x="736" y="1255" font-size="11" fill="#aabdd4">150</text>
+<path d="M888 1158 v80" stroke="#26364c"/>
+<text x="884" y="1255" font-size="11" fill="#aabdd4">200 ms</text>
+<path d="M355.2 1158 v80" stroke="#f87171" stroke-width="2"/>
+<path d="M350.2 1151 h10 l-5 8 Z" fill="#f87171"/>
+<text x="38" y="1206" font-size="14" fill="#38bdf8">CONV_M   0 → 48 → 0 V</text>
+<polyline data-channel="conv_v" points="296.0,1238.0 310.8,1238.0 325.6,1238.0 340.4,1238.0 352.2,1238.0 355.2,1238.0 355.2,1174.0 370.0,1174.0 381.8,1174.0 384.8,1174.0 399.6,1174.0 414.4,1174.0 429.2,1174.0 444.0,1174.0 458.8,1174.0 473.6,1174.0 488.4,1174.0 500.2,1174.0 503.2,1174.0 503.2,1238.0 518.0,1238.0 529.8,1238.0 532.8,1238.0 547.6,1238.0 562.4,1238.0 577.2,1238.0 592.0,1238.0 606.8,1238.0 621.6,1238.0 636.4,1238.0 651.2,1238.0 666.0,1238.0 680.8,1238.0 695.6,1238.0 710.4,1238.0 725.2,1238.0 740.0,1238.0 754.8,1238.0 769.6,1238.0 784.4,1238.0 799.2,1238.0 814.0,1238.0 828.8,1238.0 843.6,1238.0 858.4,1238.0 873.2,1238.0 888.0,1238.0" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+<text x="38" y="1232" font-size="14" fill="#ef4444">LED1 fault   0 / 1</text>
+<polyline data-channel="led1_on" points="296.0,1238.0 310.8,1238.0 325.6,1238.0 340.4,1238.0 352.2,1238.0 355.2,1238.0 370.0,1238.0 381.8,1238.0 384.8,1238.0 399.6,1238.0 414.4,1238.0 429.2,1238.0 444.0,1238.0 458.8,1238.0 473.6,1238.0 488.4,1238.0 500.2,1238.0 503.2,1238.0 503.2,1165.3 518.0,1165.3 529.8,1165.3 532.8,1165.3 547.6,1165.3 562.4,1165.3 577.2,1165.3 592.0,1165.3 606.8,1165.3 621.6,1165.3 636.4,1165.3 651.2,1165.3 666.0,1165.3 680.8,1165.3 695.6,1165.3 710.4,1165.3 725.2,1165.3 740.0,1165.3 754.8,1165.3 769.6,1165.3 784.4,1165.3 799.2,1165.3 814.0,1165.3 828.8,1165.3 843.6,1165.3 858.4,1165.3 873.2,1165.3 888.0,1165.3" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+<path d="M384.8 1158 v80" stroke="#aabdd4" stroke-dasharray="3 4"/>
+<text x="390" y="1188" font-size="12" fill="#aabdd4">KCMD2 EDM closed</text>
+<path d="M503.2 1158 v80" stroke="#aabdd4" stroke-dasharray="3 4"/>
+<text x="508" y="1205" font-size="12" fill="#aabdd4">EDM fault (LED1)</text>
+<path d="M710.4 1158 v80" stroke="#aabdd4" stroke-dasharray="3 4"/>
+<text x="715" y="1222" font-size="12" fill="#aabdd4">Retry blocked</text>
+<text x="944" y="1179" font-size="13" fill="#aabdd4">FMEA-D06-08</text>
+<text x="944" y="1208" font-size="16" fill="#e2e8f0">EDM latch in 50 ms</text>
+<text x="944" y="1233" font-size="14" fill="#34d399">LED1 on · retry blocked</text>
+<text x="36" y="1310" font-size="14" fill="#aabdd4">The 25 ms target applies to the relay. Shutter travel is an illustrative 120 ms. No UV exposure or belt coast is modeled.</text>
 </svg>

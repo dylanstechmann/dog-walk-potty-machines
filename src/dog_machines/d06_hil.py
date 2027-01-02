@@ -19,6 +19,7 @@ from dog_machines.safety_wiring import (
     build_safety_wiring,
 )
 from dog_machines.schemas import SchemaValidationError
+from dog_machines.wash_controller import SKEW_MS
 
 CONTINUOUS_KEYS = {"t_ms", "temp_c", "shutter_pct"}
 FAULT_MS = 20
@@ -27,6 +28,9 @@ RELEASE_MS = 60
 RESET_PRESS_MS, RESET_LET_GO_MS = 120, 160
 KEY_RETURN_MS = 210
 COMMAND_OFF_MS, COMMAND_ON_MS = 260, 320
+EDM_RETRY_MS = 140
+# Assumed force-guided command-relay (KCMD1/KCMD2) operate/release time in ms (Omron G7SA ~10-20 ms; unmeasured).
+KCMD_SWITCH_MS = 10
 # Illustrative plant parameters, distinct from the netlist's acceptance targets.
 SHUTTER_TRAVEL_MS = 120
 FUSE_TRIP_MC = 39_600
@@ -47,6 +51,7 @@ class TunnelCase:
     stimulus: str
     marks: tuple[tuple[int, str], ...] = ()  # Labels for the inputs that change after the fault.
     kcmd1_welded_closed: bool = False
+    edm_monitor: bool = False
 
 
 CASES = {
@@ -110,6 +115,17 @@ CASES = {
         ((RESET_LET_GO_MS, "Reset let go"), (COMMAND_OFF_MS, "Command off"), (COMMAND_ON_MS, "New command")),
         kcmd1_welded_closed=True,
     ),
+    "HIL-33": TunnelCase(
+        "FMEA-D06-08", "CTP-01", "Welded KCMD1 EDM latch",
+        "D06 · Dormant KCMD1 NC weld detected via 33-34 NO EDM readback",
+        f"KCMD1 NC is welded closed while idle; MCU1 commands CONV_M on at {FAULT_MS} ms and retries at {EDM_RETRY_MS} ms.",
+        f"Healthy KCMD2:33-34 closes in {KCMD_SWITCH_MS} ms while welded KCMD1:33-34 stays open. "
+        f"MCU1 latches an EDM fault at {SKEW_MS} ms, lights LED1, cuts CONV_M to 0 V, and blocks retries until power-cycled.",
+        "conveyor", "edm",
+        ((FAULT_MS + KCMD_SWITCH_MS, "KCMD2 EDM closed"), (FAULT_MS + SKEW_MS, "EDM fault (LED1)"), (EDM_RETRY_MS, "Retry blocked")),
+        kcmd1_welded_closed=True,
+        edm_monitor=True,
+    ),
 }
 
 
@@ -131,6 +147,7 @@ class D06PlantSim:
     command_on: bool = True  # The MCU1 command for `mode`.
     kcmd1_welded_closed: bool = False
     kcmd2_welded_closed: bool = False
+    edm_monitor: bool = False
     t_ms: int = 0
     shutter_open_ms: int = 0
     temp_mc: int = 36_000
@@ -140,6 +157,13 @@ class D06PlantSim:
     ksafe1: SafetyRelay = field(init=False)
     kwalk1: SafetyRelay = field(init=False)
     _rst1_was_pressed: bool = False
+    kcmd1_edm_no: bool = False
+    kcmd2_edm_no: bool = False
+    _kcmd1_wait_ms: int = 0
+    _kcmd2_wait_ms: int = 0
+    _edm_was_cmd: bool = False
+    _edm_bad_ms: int = 0
+    edm_fault_latched: bool = False
 
     def __post_init__(self) -> None:
         """An input that is open at startup keeps its relay from starting closed."""
@@ -148,18 +172,42 @@ class D06PlantSim:
         self.kest1 = SafetyRelay(estop_ok, self.relay_delay_ms)
         self.ksafe1 = SafetyRelay(estop_ok and not occupied and not self.walk_key_in, self.relay_delay_ms)
         self.kwalk1 = SafetyRelay(estop_ok and self.walk_key_in, self.relay_delay_ms)
+        if not self.edm_monitor and self.command_on and self.mains_ok:
+            self.kcmd1_edm_no = not self.kcmd1_welded_closed
+            self.kcmd2_edm_no = not self.kcmd2_welded_closed
+            self._edm_was_cmd = True
 
-    def _start_loop_closed(self) -> bool:
+    @staticmethod
+    def _step_kcmd_edm(target: bool, current: bool, wait: int, welded: bool, supply_lost: bool) -> tuple[bool, int]:
+        """Advance one IEC 61810-3 Class A forcibly-guided NO EDM contact (33-34) by 1 ms."""
+        if welded or supply_lost:
+            return False, 0
+        if target == current:
+            return current, 0
+        wait += 1
+        if wait >= KCMD_SWITCH_MS:
+            return target, 0
+        return current, wait
+
+    def _start_loop_closed(self, cmd_on: bool) -> bool:
         """Both KCMD1 and KCMD2 NC contacts sit in series in each start loop."""
-        return (self.kcmd1_welded_closed or not self.command_on) and (self.kcmd2_welded_closed or not self.command_on)
+        return (self.kcmd1_welded_closed or not cmd_on) and (self.kcmd2_welded_closed or not cmd_on)
 
-    def _step_relays(self, occupied: bool, pulled: bool) -> None:
+    def _step_relays(self, occupied: bool, pulled: bool, cmd_on: bool) -> None:
         """Advance every relay by 1 ms. KEST1 goes last, so one press of RST1 cannot also close KSAFE1."""
         released = self._rst1_was_pressed and not self.rst1_pressed
         self._rst1_was_pressed = self.rst1_pressed
+        kcmd_target = cmd_on and self.mains_ok
+        self.kcmd1_edm_no, self._kcmd1_wait_ms = self._step_kcmd_edm(
+            kcmd_target, self.kcmd1_edm_no, self._kcmd1_wait_ms, self.kcmd1_welded_closed, not self.mains_ok,
+        )
+        self.kcmd2_edm_no, self._kcmd2_wait_ms = self._step_kcmd_edm(
+            kcmd_target, self.kcmd2_edm_no, self._kcmd2_wait_ms, self.kcmd2_welded_closed, not self.mains_ok,
+        )
+        self._edm_was_cmd = cmd_on
         powered = self.mains_ok and self.kest1.closed
         clear = not occupied and not self.walk_key_in and powered
-        start_ok = self._start_loop_closed()
+        start_ok = self._start_loop_closed(cmd_on)
         self.ksafe1.step(clear, clear, start=released and start_ok,
                          supply_ok=self.mains_ok, supply_lost=not self.mains_ok)
         self.kwalk1.step(self.walk_key_in, self.walk_key_in, start=start_ok,
@@ -172,6 +220,15 @@ class D06PlantSim:
         t = self.t_ms
         occ = any(self.pads) or any(self.curtains)
         pull = any(self.pull_cords)
+        kcmd1_now, kcmd2_now = self.kcmd1_edm_no, self.kcmd2_edm_no
+        if self.edm_monitor and not self.edm_fault_latched:
+            if kcmd1_now != self._edm_was_cmd or kcmd2_now != self._edm_was_cmd:
+                self._edm_bad_ms += 1
+                if self._edm_bad_ms >= SKEW_MS:
+                    self.edm_fault_latched = True
+            elif self._edm_bad_ms > 0:
+                self._edm_bad_ms -= 1
+        effective_cmd = self.command_on and not (self.edm_monitor and self.edm_fault_latched)
         # KEST1 is upstream of both load relays.
         kest_on = self.mains_ok and self.kest1.closed
         ksafe_on = kest_on and self.ksafe1.closed
@@ -182,7 +239,7 @@ class D06PlantSim:
             self.temp_mc += RAMP_MC_PER_MS
         if self.temp_mc >= self.fuse_trip_mc:
             self.tfuse_closed = False
-        branch_on = ksafe_on and self.tfuse_closed and self.command_on
+        branch_on = ksafe_on and self.tfuse_closed and effective_cmd
         rinse_on = branch_on and self.mode in ("wash_flush", "rinse")
         self.heating = rinse_on and (self.heater_shorted or self.temp_mc < 36_000)
         hood_on = branch_on and self.mode == "hood"
@@ -195,21 +252,21 @@ class D06PlantSim:
         if not hood_on:
             self.shutter_open_ms = max(0, self.shutter_open_ms - 1)
 
-        conveyor_on = (ksafe_on or kwalk_on) and self.mode == "conveyor" and self.command_on
-        self._step_relays(occ, pull)
+        conveyor_on = (ksafe_on or kwalk_on) and self.mode == "conveyor" and effective_cmd
+        self._step_relays(occ, pull, effective_cmd)
         self.t_ms += 1
-        return {
+        sample: Sample = {
             "t_ms": t,
             "occ_trip": int(occ),
             "pull_trip": int(pull),
             "walk_key": int(self.walk_key_in),
             "reset": int(self.rst1_pressed),
-            "command": int(self.command_on),
+            "command": int(effective_cmd),
             "kest_v": 24 * int(kest_on),
             "ksafe_v": 24 * int(ksafe_on),
             "kwalk_v": 24 * int(kwalk_on),
             "conv_v": 48 * int(conveyor_on),
-            "mac_v": 24 * int(ksafe_on and self.mode == "wash_flush" and self.command_on),
+            "mac_v": 24 * int(ksafe_on and self.mode == "wash_flush" and effective_cmd),
             "rinse_v": 24 * int(rinse_on),
             "hood_v": 24 * int(hood_on),
             "fan_on": int(self.mains_ok),
@@ -217,6 +274,11 @@ class D06PlantSim:
             "temp_c": self.temp_mc / 1000,
             "shutter_pct": shutter_pct,
         }
+        if self.edm_monitor:
+            sample["kcmd1_edm"] = int(kcmd1_now)
+            sample["kcmd2_edm"] = int(kcmd2_now)
+            sample["led1_on"] = int(self.edm_fault_latched)
+        return sample
 
 
 def _inputs(case: TunnelCase, t: int) -> dict[str, Any]:
@@ -226,6 +288,10 @@ def _inputs(case: TunnelCase, t: int) -> dict[str, Any]:
     faulted = t >= FAULT_MS
     pulse = FAULT_MS <= t < RELEASE_MS
     retried = kind in ("reset", "key")
+    if kind == "edm":
+        command_on = (FAULT_MS <= t < 100) or (t >= EDM_RETRY_MS)
+    else:
+        command_on = not (retried and COMMAND_OFF_MS <= t < COMMAND_ON_MS)
     return {
         "pads": (walking and not (kind == "key" and t >= RELEASE_MS) or kind == "pad" and faulted, False),
         "curtains": (kind == "curtain" and pulse, False),
@@ -234,7 +300,7 @@ def _inputs(case: TunnelCase, t: int) -> dict[str, Any]:
         "heater_shorted": kind == "short" and faulted,
         "walk_key_in": walking and not (kind == "key" and FAULT_MS <= t < KEY_RETURN_MS),
         "rst1_pressed": retried and RESET_PRESS_MS <= t < RESET_LET_GO_MS,
-        "command_on": not (retried and COMMAND_OFF_MS <= t < COMMAND_ON_MS),
+        "command_on": command_on,
     }
 
 
@@ -244,7 +310,9 @@ def _simulate(case: TunnelCase) -> list[Sample]:
         case.mode,
         pads=start["pads"],
         walk_key_in=start["walk_key_in"],
+        command_on=start["command_on"],
         kcmd1_welded_closed=case.kcmd1_welded_closed,
+        edm_monitor=case.edm_monitor,
     )
     ticks = []
     # HIL-24 stops before the new command, which may run the conveyor.
@@ -256,7 +324,7 @@ def _simulate(case: TunnelCase) -> list[Sample]:
     return ticks
 
 
-def _evaluate(case: TunnelCase, ticks: list[Sample]) -> dict[str, int | float]:
+def _evaluate(case: TunnelCase, ticks: list[Sample]) -> dict[str, int | float | bool]:
     """Check the complete 1 ms run before retaining any downsampled plot points."""
     def check(ok: bool, detail: str) -> None:
         if not ok:
@@ -264,6 +332,32 @@ def _evaluate(case: TunnelCase, ticks: list[Sample]) -> dict[str, int | float]:
 
     check(len(ticks) > FAULT_MS and all(s["t_ms"] == i for i, s in enumerate(ticks)),
           "incomplete tick sequence")
+    if case.stimulus == "edm":
+        latch = next((i for i, s in enumerate(ticks) if s["led1_on"] == 1), None)
+        kcmd2_close = next((i for i, s in enumerate(ticks) if s["kcmd2_edm"] == 1), None)
+        if latch is None or kcmd2_close is None:
+            raise SchemaValidationError(f"{case.fmea}: missing EDM close or latch transition")
+        check(kcmd2_close - FAULT_MS == KCMD_SWITCH_MS, "KCMD2 EDM close timing mismatch")
+        check(latch - FAULT_MS == SKEW_MS, "EDM fault latch timing mismatch")
+        check(all(s["kest_v"] == 24 and s["kwalk_v"] == 24 and s["fan_on"] == 1 for s in ticks),
+              "unexpected relay or fan drop during EDM run")
+        check(all(s["conv_v"] == 0 and s["command"] == 0 and s["led1_on"] == 0 for s in ticks[:FAULT_MS]),
+              "EDM run must begin idle")
+        check(all(s["conv_v"] == 48 and s["command"] == 1 and s["led1_on"] == 0 for s in ticks[FAULT_MS:latch]),
+              "conveyor must run until EDM window expires")
+        check(all(s["kcmd1_edm"] == 0 for s in ticks), "welded KCMD1 NO contact must stay open")
+        check(all(s["kcmd2_edm"] == int(kcmd2_close <= int(s["t_ms"]) < latch + KCMD_SWITCH_MS) for s in ticks),
+              "healthy KCMD2 NO EDM contact transition mismatch")
+        check(all(s["led1_on"] == 1 and s["command"] == 0 and s["conv_v"] == 0 for s in ticks[latch:]),
+              "EDM fault must keep CONV_M cut and LED1 lit across retries")
+        return {
+            "kcmd1_welded_closed": True,
+            "kcmd2_edm_close_ms": kcmd2_close - FAULT_MS,
+            "edm_latch_elapsed_ms": latch - FAULT_MS,
+            "post_latch_conv_v": max(s["conv_v"] for s in ticks[latch:]),
+            "retry_blocked": all(s["conv_v"] == 0 and s["led1_on"] == 1 for s in ticks[EDM_RETRY_MS:]),
+        }
+
     loaded = {
         "wash_flush": ("mac_v", "rinse_v"),
         "conveyor": ("conv_v",),
@@ -355,6 +449,8 @@ def _plot_samples(ticks: list[Sample]) -> list[Sample]:
     # Keep the active inputs and loads plus common rail signals. Omit idle channels.
     keys = {"t_ms", "ksafe_v", "fan_on"}
     keys.update(k for k in discrete if any(s[k] for s in ticks))
+    if "kcmd1_edm" in ticks[0]:
+        keys.add("kcmd1_edm")
     if all(s["command"] for s in ticks):
         keys.discard("command")
     keys.update(k for k in ("shutter_pct", "temp_c") if ticks[0][k] != ticks[-1][k])
@@ -409,6 +505,7 @@ def d06_console_meta() -> dict[str, dict[str, Any]]:
         "HIL-23": (["belt", "safety_guard"], conveyor, _channel("command", "Command", "", 1.1, amber)),
         "HIL-24": (["belt"], conveyor, _channel("walk_key", "Walk key", "", 1.1, amber)),
         "HIL-30": (["belt", "safety_guard"], conveyor, _channel("command", "Command", "", 1.1, amber)),
+        "HIL-33": (["belt", "safety_guard"], conveyor, _channel("led1_on", "LED1 fault", "", 1.1, "#ef4444")),
     }
     return {
         sid: {
@@ -423,12 +520,12 @@ def d06_console_meta() -> dict[str, dict[str, Any]]:
     }
 
 
-def playback_markers(sid: str, metrics: dict[str, int | float]) -> dict[str, float]:
+def playback_markers(sid: str, metrics: dict[str, int | float | bool]) -> dict[str, float]:
     """Absolute event times in ms, relative to the first sample of the trace."""
     events: dict[str, float] = {}
     if "trip_elapsed_ms" in metrics:
         events["Thermal cutoff"] = FAULT_MS + metrics["trip_elapsed_ms"]
-    elif metrics["sto_drop_time_ms"] > 0:
+    elif "edm_latch_elapsed_ms" not in metrics and metrics["sto_drop_time_ms"] > 0:
         events["Relay open"] = FAULT_MS + metrics["sto_drop_time_ms"]
     if "shutter_travel_ms" in metrics:
         closed = FAULT_MS + metrics["fault_to_closed_ms"]

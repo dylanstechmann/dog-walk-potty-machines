@@ -5,9 +5,11 @@ wipes the visit, so nothing a person does to the machine can set it off. One thi
 DIAL1 leaving zero with the walk key already in.
 
 MCU1 reads only what the harness wires to it. Each relay and D03's fold switch report a complementary pair (NO and NC),
-so any single status wire that breaks OR shorts to +24 V makes the pair disagree. Brief contact stagger (< 50 ms) pauses
-commands without losing the visit; a discrepancy lasting 50 ms latches a wire fault until power is cycled. The relays
-cut the loads by themselves, whatever this code does. It has never run on hardware.
+so any single status wire that breaks OR shorts to +24 V makes the pair disagree. Each command-off relay (KCMD1, KCMD2)
+also reports its mechanically linked NO contact (33-34) for External Device Monitoring (EDM) against MCU1's commanded
+state, catching dormant NC welds, broken coils/diode-OR feeds, or stuck-ON drivers. Brief contact stagger or relay
+switching (< 50 ms) is tolerated without nuisance trips; a discrepancy lasting 50 ms latches a wire fault until power
+is cycled. The relays cut the loads by themselves, whatever this code does. It has never run on hardware.
 """
 
 from __future__ import annotations
@@ -40,6 +42,8 @@ class Seen(NamedTuple):
     deck_up: bool = False  # STOW1:AUX_NO. High while D03's deck is folded up
     fan_turns: bool = True  # FAN1:TACH
     filter_clear: bool = True  # DP1
+    kcmd1_no: bool = False  # KCMD1:33-34 forcibly-guided NO EDM contact. High while KCMD1 is energized
+    kcmd2_no: bool = False  # KCMD2:33-34 forcibly-guided NO EDM contact. High while KCMD2 is energized
 
 
 def read_dial(volts: float) -> float:
@@ -72,8 +76,9 @@ class State(NamedTuple):
     owed: bool = False  # Someone has been on the deck since the last wash
     run_ms: int = 0  # How far the wash has got
     dial_zeroed: bool = False  # DIAL1 has been at zero since KWALK1 closed
-    bad_ms: int = 0  # Leaky-bucket fault counter for complementary status pair disagreements (+1 bad, -1 good)
+    bad_ms: int = 0  # Leaky-bucket fault counter for status-pair & KCMD EDM disagreements (+1 bad, -1 good)
     wire_fault: bool = False  # Latched once bad_ms reaches skew_ms; lights LED1 and holds every load off until restart
+    cmd_on: bool = False  # Whether MCU1 drove any load command on the previous tick (expected KCMD1/KCMD2 NO state)
 
 
 _EMPTY_STATE = State()
@@ -97,23 +102,40 @@ def step(rules: Rules, was: State, seen: Seen) -> tuple[State, frozenset[str]]:
             return _WIRE_FAULT_STATE, NOTHING
         # Any E-stop or deck-fold disagreement wipes pending visits immediately so a brief bounce cannot preserve owed.
         if not seen.kest1 or seen.kest1_nc or not seen.deck_down or seen.deck_up:
-            return State(was.armed, 0, 0, False, 0, False, bad_ms, False), NOTHING
-        return State(was.armed, was.open_ms, was.clear_ms, was.owed, was.run_ms, False, bad_ms, False), NOTHING
+            return State(was.armed, 0, 0, False, 0, False, bad_ms, False, False), NOTHING
+        return State(was.armed, was.open_ms, was.clear_ms, was.owed, was.run_ms, False, bad_ms, False, False), NOTHING
 
-    bad_ms = was.bad_ms - 1 if was.bad_ms > 0 else 0
+    if seen.kcmd1_no != was.cmd_on or seen.kcmd2_no != was.cmd_on:
+        bad_ms = was.bad_ms + 1
+        if bad_ms >= rules.skew_ms:
+            return _WIRE_FAULT_STATE, NOTHING
+        if not was.cmd_on:
+            # Relays still dropping out (< skew_ms) or shorted EDM / stuck driver: hold off starting any load.
+            if not seen.kest1:
+                return State(not (seen.ksafe1 or seen.kwalk1), 0, 0, False, 0, False, bad_ms, False, False), NOTHING
+            if not (was.armed and seen.deck_down):
+                return State(was.armed, 0, 0, False, 0, False, bad_ms, False, False), NOTHING
+            if not seen.ksafe1:
+                return State(True, was.open_ms, 0, was.owed, 0, False, bad_ms, False, False), NOTHING
+            return State(was.armed, was.open_ms, was.clear_ms, was.owed, was.run_ms, False, bad_ms, False, False), NOTHING
+        # was.cmd_on is True: relays may still be picking up (< skew_ms); fall through so healthy relays finish
+        # picking up while any dog entry, E-stop, or deck fold still cuts outputs immediately.
+    else:
+        bad_ms = was.bad_ms - 1 if was.bad_ms > 0 else 0
+
     if not seen.kest1:  # It feeds the other relays, so they must read open too
-        return State(not (seen.ksafe1 or seen.kwalk1), 0, 0, False, 0, False, bad_ms, False), NOTHING
+        return State(not (seen.ksafe1 or seen.kwalk1), 0, 0, False, 0, False, bad_ms, False, False), NOTHING
     if not (was.armed and seen.deck_down):
-        return State(was.armed, 0, 0, False, 0, False, bad_ms, False), NOTHING
+        return State(was.armed, 0, 0, False, 0, False, bad_ms, False, False), NOTHING
 
     if seen.ksafe1 and seen.kwalk1:  # The walk key opens one as it closes the other; wait for KSAFE1 to finish dropping
-        return State(was.armed, was.open_ms, was.clear_ms, was.owed, was.run_ms, False, bad_ms, False), NOTHING
+        return State(was.armed, was.open_ms, was.clear_ms, was.owed, was.run_ms, False, bad_ms, False, False), NOTHING
 
     if not seen.ksafe1:  # Someone is on the deck or has just left it, or the walk key is in
         open_ms = was.open_ms + 1 if was.open_ms < rules.visit_ms else rules.visit_ms
         dial_zeroed = seen.kwalk1 and (was.dial_zeroed or seen.dial == 0.0)
         walking = dial_zeroed and seen.dial > 0.0
-        now = State(True, open_ms, 0, was.owed or open_ms == rules.visit_ms, 0, dial_zeroed, bad_ms, False)
+        now = State(True, open_ms, 0, was.owed or open_ms == rules.visit_ms, 0, dial_zeroed, bad_ms, False, walking)
         return now, _WALK_LOAD if walking else NOTHING
 
     clear_ms = was.clear_ms + 1 if was.clear_ms < rules.clear_ms else rules.clear_ms
@@ -123,9 +145,9 @@ def step(rules: Rules, was: State, seen: Seen) -> tuple[State, frozenset[str]]:
         for length_ms, loads in rules.steps:
             ends_ms += length_ms
             if run_ms <= ends_ms:
-                return State(True, 0, clear_ms, True, run_ms, False, bad_ms, False), loads
+                return State(True, 0, clear_ms, True, run_ms, False, bad_ms, False, True), loads
         owed = False
-    return State(True, 0, clear_ms, owed, 0, False, bad_ms, False), NOTHING
+    return State(True, 0, clear_ms, owed, 0, False, bad_ms, False, False), NOTHING
 
 
 def _steps(*steps: tuple[int, str]) -> tuple[tuple[int, frozenset[str]], ...]:

@@ -1,7 +1,7 @@
 class_name HILConsolePanel
 extends Control
 ## Native vector _draw() multi-channel oscilloscope plotting deterministic 1 ms safety HIL
-## scenarios (HIL-01..HIL-30) from catalog.json with threshold limit lines, fault-onset marker,
+## scenarios (HIL-01..HIL-33) from catalog.json with threshold limit lines, fault-onset marker,
 ## live scrubbed playhead, and interpolated hardware-state readout.
 
 var scenario: Dictionary = {}

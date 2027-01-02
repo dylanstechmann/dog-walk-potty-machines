@@ -87,9 +87,9 @@ class TestSafetyHil(unittest.TestCase):
         self.assertEqual(report["schema"], SAFETY_HIL_SCHEMA)
         self.assertEqual(report["hardware_status"], "unmeasured")
         self.assertEqual(report["bench_measurements"], [])
-        self.assertEqual(report["scenario_count"], 30)
-        self.assertEqual(report["passed_count"], 30)
-        self.assertEqual(report["overall_simulation_verdict"], "ALL_30_SIMULATED_PASS")
+        self.assertEqual(report["scenario_count"], 33)
+        self.assertEqual(report["passed_count"], 33)
+        self.assertEqual(report["overall_simulation_verdict"], "ALL_33_SIMULATED_PASS")
         self.assertEqual(tuple(s["scenario_id"] for s in report["scenarios"]), EXPECTED_HIL_SCENARIO_IDS)
 
         # Every HIL scenario must provide >= 8 waveform trace_samples for Godot HIL Console
@@ -110,11 +110,13 @@ class TestSafetyHil(unittest.TestCase):
         self.assertTrue(svg_path.exists())
         svg_txt = svg_path.read_text(encoding="utf-8")
         panel_cnt = _check_svg_no_overlap(svg_txt)
-        self.assertEqual(panel_cnt, 8)
+        self.assertEqual(panel_cnt, 10)
         self.assertIn("HIL-25: E-Stop Released and Reset", svg_txt)
         self.assertIn("HIL-26: Walk Key Pulled", svg_txt)
         self.assertIn("HIL-28: Welded KCMD1 NC on E-Stop Reset", svg_txt)
         self.assertIn("HIL-29: Welded KCMD1 NC on Walk Key Pull", svg_txt)
+        self.assertIn("HIL-31: Shorted KSAFE1 NC Status Wire", svg_txt)
+        self.assertIn("HIL-32: Welded KCMD1 NC Detected via 33-34 NO EDM", svg_txt)
         self.assertEqual(svg_txt, render_hil_timing_svg(report))
 
         d03_svg_path = REPO_ROOT / report["d03_timing_svg_path"]
@@ -138,11 +140,12 @@ class TestSafetyHil(unittest.TestCase):
         self.assertGreaterEqual(d04_svg_txt.count("<polyline"), 4)
 
         d06_svg = (REPO_ROOT / report["d06_timing_svg_path"]).read_text(encoding="utf-8")
-        self.assertEqual(_check_svg_no_overlap(d06_svg), 8)
+        self.assertEqual(_check_svg_no_overlap(d06_svg), 9)
         self.assertEqual(d06_svg, render_d06_hil_timing_svg(report))
         self.assertEqual(d06_svg.count('data-channel="shutter_pct"'), 2)
         self.assertIn("Closed in 134 ms", d06_svg)
         self.assertIn("Closed in 120 ms", d06_svg)
+        self.assertIn("EDM latch in 50 ms", d06_svg)
 
         # Review Important #2 & #4 + Wave 7A Minor #9: t=0 anchor, inclusive 14.0 ms STO drop, HIL-03 dual regimes, D03 HIL-09..11
         by_id = {s["scenario_id"]: s for s in report["scenarios"]}
@@ -248,6 +251,22 @@ class TestSafetyHil(unittest.TestCase):
         m30 = by_id["HIL-30"]["measured_sim_metrics"]
         self.assertEqual((m30["sto_drop_time_ms"], m30["stuck_command_max_conv_v"], m30["new_command_conv_v"]), (14, 0, 48))
         self.assertTrue(m30["kcmd1_welded_closed"])
+        # Wave 32: paired status-wire short (HIL-31) and runtime KCMD1 EDM weld detection (HIL-32 D02, HIL-33 D06)
+        m31 = by_id["HIL-31"]["measured_sim_metrics"]
+        self.assertGreater(m31["control_wash_power_w"], 0.0)
+        self.assertEqual(m31["fault_latch_elapsed_ms"], 50.0)
+        self.assertTrue(m31["led1_fault_latched"])
+        self.assertEqual((m31["blocked_wash_power_w"], m31["post_clear_wash_power_w"]), (0.0, 0.0))
+        m32 = by_id["HIL-32"]["measured_sim_metrics"]
+        self.assertTrue(m32["kcmd1_welded_closed"])
+        self.assertTrue(m32["control_wash_completed_without_fault"])
+        self.assertEqual((m32["kcmd2_edm_close_ms"], m32["edm_latch_elapsed_ms"]), (10.0, 50.0))
+        self.assertTrue(m32["led1_fault_latched"])
+        self.assertEqual(m32["post_latch_actuator_power_w"], 0.0)
+        m33 = by_id["HIL-33"]["measured_sim_metrics"]
+        self.assertTrue(m33["kcmd1_welded_closed"])
+        self.assertEqual((m33["kcmd2_edm_close_ms"], m33["edm_latch_elapsed_ms"], m33["post_latch_conv_v"]), (10, 50, 0))
+        self.assertTrue(m33["retry_blocked"])
 
     def test_series_kcmd1_and_kcmd2_survive_any_single_weld_across_all_plants(self) -> None:
         plants = ((D01PlantSim, "mcu_force_wash_cmd"), (D02PlantSim, "mcu_force_wash_cmd"),
@@ -571,6 +590,20 @@ class TestSafetyHil(unittest.TestCase):
             ),
             lambda d: d["scenarios"][28]["measured_sim_metrics"].__setitem__("kcmd1_welded_closed", False),
             lambda d: d["scenarios"][29]["measured_sim_metrics"].__setitem__("stuck_command_max_conv_v", 48),
+            # Wave 32 HIL-31..33 fail-closed tamper checks:
+            lambda d: d["scenarios"][30]["measured_sim_metrics"].__setitem__("control_wash_power_w", 0.0),
+            lambda d: d["scenarios"][30]["measured_sim_metrics"].__setitem__("fault_latch_elapsed_ms", 60.0),
+            lambda d: d["scenarios"][30]["measured_sim_metrics"].__setitem__("led1_fault_latched", False),
+            lambda d: d["scenarios"][30]["measured_sim_metrics"].__setitem__("blocked_wash_power_w", 52.0),
+            lambda d: d["scenarios"][30]["measured_sim_metrics"].__setitem__("post_clear_wash_power_w", 52.0),
+            lambda d: d["scenarios"][31]["measured_sim_metrics"].__setitem__("kcmd1_welded_closed", False),
+            lambda d: d["scenarios"][31]["measured_sim_metrics"].__setitem__("control_wash_completed_without_fault", False),
+            lambda d: d["scenarios"][31]["measured_sim_metrics"].__setitem__("kcmd2_edm_close_ms", 55.0),
+            lambda d: d["scenarios"][31]["measured_sim_metrics"].__setitem__("edm_latch_elapsed_ms", 60.0),
+            lambda d: d["scenarios"][31]["measured_sim_metrics"].__setitem__("led1_fault_latched", False),
+            lambda d: d["scenarios"][31]["measured_sim_metrics"].__setitem__("post_latch_actuator_power_w", 52.0),
+            lambda d: d["scenarios"][32]["measured_sim_metrics"].__setitem__("post_latch_conv_v", 48),
+            lambda d: d["scenarios"][32]["measured_sim_metrics"].__setitem__("retry_blocked", False),
             # D03 HIL-09..11 tamper checks:
             lambda d: d["scenarios"][8]["measured_sim_metrics"].__setitem__("sto_drop_time_ms", 42.0),
             lambda d: d["scenarios"][9]["measured_sim_metrics"].__setitem__("peak_fold_rate_deg_s", 75.0),
@@ -643,6 +676,14 @@ class TestSafetyHil(unittest.TestCase):
             ("HIL-29", "t_ms", "belt_v", 32.0, 24.0, 33.0, 0.0),
             ("HIL-29", "t_ms", "walk_key", 1399.0, 0.0, 1400.0, 1.0),
             ("HIL-29", "t_ms", "belt_v", 1699.0, 0.0, 1700.0, 24.0),
+            ("HIL-31", "t_ms", "status_short", 19.0, 0.0, 20.0, 1.0),
+            ("HIL-31", "t_ms", "led1_on", 68.0, 0.0, 69.0, 1.0),
+            ("HIL-31", "t_ms", "status_short", 119.0, 1.0, 120.0, 0.0),
+            ("HIL-32", "t_ms", "command", 19.0, 0.0, 20.0, 1.0),
+            ("HIL-32", "t_ms", "kcmd2_edm", 29.0, 0.0, 30.0, 1.0),
+            ("HIL-32", "t_ms", "led1_on", 69.0, 0.0, 70.0, 1.0),
+            ("HIL-32", "t_ms", "command", 69.0, 1.0, 70.0, 0.0),
+            ("HIL-32", "t_ms", "kcmd2_edm", 79.0, 1.0, 80.0, 0.0),
         ]
         for sid, xk, yk, t_pre, v_pre, t_post, v_post in expected_edges:
             with self.subTest(edge=f"{sid}:{yk}"):

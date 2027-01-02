@@ -163,7 +163,7 @@
       "label": "Command-Off Relay 1 (FG)",
       "domain": "DOM-LOGIC",
       "safety_role": "logic_non_safety",
-      "spec": "IEC 61810-3 force-guided relay 1 on an isolated diode-OR of every MCU1 command output, with an NC contact in series with KCMD2 in each start loop. While a command is on, KSAFE1 cannot close. It cannot close a relay or hold one closed. Commands are steady, since a relay could miss a pulsed one",
+      "spec": "IEC 61810-3 force-guided relay 1 on an isolated diode-OR of every MCU1 command output, with an NC contact in series with KCMD2 in each start loop and a forcibly-guided NO EDM contact (33-34) read by MCU1. While a command is on, KSAFE1 cannot close. It cannot close a relay or hold one closed. Commands are steady, since a relay could miss a pulsed one",
       "hardware_status": "unmeasured"
     },
     {
@@ -171,7 +171,7 @@
       "label": "Command-Off Relay 2 (FG)",
       "domain": "DOM-LOGIC",
       "safety_role": "logic_non_safety",
-      "spec": "Second independent IEC 61810-3 force-guided relay on its own diode-OR of every MCU1 command output, with its NC contact in series with KCMD1 in each start loop. If either KCMD1 or KCMD2 welds shut, the other still blocks KSAFE1 from restarting",
+      "spec": "Second independent IEC 61810-3 force-guided relay on its own diode-OR of every MCU1 command output, with its NC contact in series with KCMD1 in each start loop and a forcibly-guided NO EDM contact (33-34) read by MCU1. If either KCMD1 or KCMD2 welds shut, the other still blocks KSAFE1 from restarting while MCU1 latches LED1 within 50 ms",
       "hardware_status": "unmeasured"
     },
     {
@@ -187,7 +187,7 @@
       "label": "Fault Light",
       "domain": "DOM-LOGIC",
       "safety_role": "logic_non_safety",
-      "spec": "MCU1 lights it on a status-wire fault",
+      "spec": "MCU1 lights it on a status-wire or EDM fault",
       "hardware_status": "unmeasured"
     }
   ],
@@ -333,6 +333,20 @@
       "label": "Deck Down (NC/NO)"
     },
     {
+      "net_id": "NET-D03-EDM1",
+      "from_id": "KCMD1",
+      "to_id": "MCU1",
+      "signal_type": "status_signal",
+      "label": "KCMD1 EDM (NO)"
+    },
+    {
+      "net_id": "NET-D03-EDM2",
+      "from_id": "KCMD2",
+      "to_id": "MCU1",
+      "signal_type": "status_signal",
+      "label": "KCMD2 EDM (NO)"
+    },
+    {
       "net_id": "NET-D03-ACT1",
       "from_id": "KSAFE1",
       "to_id": "GATE_M",
@@ -441,9 +455,11 @@
       "affected_components": [
         "KCMD1",
         "KCMD2",
-        "KSAFE1"
+        "KSAFE1",
+        "MCU1",
+        "LED1"
       ],
-      "hardware_mitigation": "KCMD1 and KCMD2 are independent IEC 61810-3 force-guided relays with NC contacts in series in every start loop. If either welds shut, the other still holds KSAFE1 open until the stuck command goes off.",
+      "hardware_mitigation": "KCMD1 and KCMD2 are independent IEC 61810-3 force-guided relays with NC contacts in series in every start loop. If either welds shut, the other still holds KSAFE1 open until the stuck command goes off, and the welded relay's mechanically linked NO EDM contact (33-34) cannot close so MCU1 latches LED1 and cuts commands within 50 ms.",
       "residual_risk": "low_pending_bench_proof",
       "hardware_status": "unmeasured"
     },

@@ -213,10 +213,10 @@ class TestSchemasAndHomeFit(unittest.TestCase):
         valid_rig_parts = set(REQUIRED_PART_NAMES) - {"dog_proxy"}
         by_id = {m["machine_id"]: m for m in cat["machines"]}
         for mid, expected_stages, expected_wires in (
-            ("d01", 7, 52),
-            ("d02", 8, 80),
-            ("d03", 7, 56),
-            ("d04", 7, 50),
+            ("d01", 7, 56),
+            ("d02", 8, 84),
+            ("d03", 7, 60),
+            ("d04", 7, 54),
             ("d05", 7, 0),
         ):
             bg = by_id[mid].get("build_guide", {})
@@ -237,15 +237,15 @@ class TestSchemasAndHomeFit(unittest.TestCase):
                 )
         self.assertEqual(by_id["d06"].get("build_guide", {}), {})
 
-        # catalog.json embeds full 30-scenario safety_hil payload with trace_channels & trace_samples
+        # catalog.json embeds full 33-scenario safety_hil payload with trace_channels & trace_samples
         self.assertIn("safety_hil", cat)
         shil = cat["safety_hil"]
-        self.assertEqual(shil.get("scenario_count"), 30)
-        self.assertEqual(shil.get("passed_count"), 30)
-        self.assertEqual(shil.get("overall_simulation_verdict"), "ALL_30_SIMULATED_PASS")
+        self.assertEqual(shil.get("scenario_count"), 33)
+        self.assertEqual(shil.get("passed_count"), 33)
+        self.assertEqual(shil.get("overall_simulation_verdict"), "ALL_33_SIMULATED_PASS")
         self.assertEqual(shil.get("hardware_status"), "unmeasured")
         scenarios = shil.get("scenarios", [])
-        self.assertEqual(len(scenarios), 30)
+        self.assertEqual(len(scenarios), 33)
         by_sid = {sc["scenario_id"]: sc for sc in scenarios}
         for sc in scenarios:
             self.assertTrue(sc.get("trace_channels"), f"{sc['scenario_id']} missing trace_channels")
@@ -273,6 +273,9 @@ class TestSchemasAndHomeFit(unittest.TestCase):
                          {"Relay open": 34, "Reset let go": 160, "Key back in": 210, "Command off": 260})
         self.assertEqual(by_sid["HIL-30"]["events"],
                          {"Relay open": 34, "Reset let go": 160, "Command off": 260, "New command": 320})
+        self.assertEqual(by_sid["HIL-31"]["events"], {"Fault latched (LED1)": 69.0, "Short cleared": 120.0})
+        self.assertEqual(by_sid["HIL-32"]["events"], {"KCMD2 EDM closed": 30.0, "EDM fault (LED1)": 70.0, "KCMD2 EDM open": 80.0})
+        self.assertEqual(by_sid["HIL-33"]["events"], {"KCMD2 EDM closed": 30, "EDM fault (LED1)": 70, "Retry blocked": 140})
         self.assertIn("Reset let go", by_sid["HIL-28"]["events"])
         self.assertIn("Key back in", by_sid["HIL-29"]["events"])
         hil16_keys = [ch["key"] for ch in by_sid["HIL-16"]["trace_channels"]]
@@ -283,7 +286,7 @@ class TestSchemasAndHomeFit(unittest.TestCase):
 
         cat = loads_strict_json(REPO_ROOT / "godot" / "data" / "catalog.json")
         scenarios = cat["safety_hil"]["scenarios"]
-        self.assertEqual(len(scenarios), 30)
+        self.assertEqual(len(scenarios), 33)
         by_sid = {sc["scenario_id"]: sc for sc in scenarios}
         for sc in scenarios:
             sid = sc["scenario_id"]

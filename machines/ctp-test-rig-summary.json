@@ -5213,6 +5213,12 @@
               "kind": "bool_true",
               "limit": true,
               "unit": "bool"
+            },
+            {
+              "metric_id": "kcmd_edm_fault_latches_off",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
             }
           ]
         },
@@ -5287,6 +5293,12 @@
             },
             {
               "metric_id": "paired_status_fault_latches_off",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            },
+            {
+              "metric_id": "kcmd_edm_fault_latches_off",
               "kind": "bool_true",
               "limit": true,
               "unit": "bool"
@@ -5367,6 +5379,12 @@
               "kind": "bool_true",
               "limit": true,
               "unit": "bool"
+            },
+            {
+              "metric_id": "kcmd_edm_fault_latches_off",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
             }
           ]
         },
@@ -5441,6 +5459,12 @@
             },
             {
               "metric_id": "paired_status_fault_latches_off",
+              "kind": "bool_true",
+              "limit": true,
+              "unit": "bool"
+            },
+            {
+              "metric_id": "kcmd_edm_fault_latches_off",
               "kind": "bool_true",
               "limit": true,
               "unit": "bool"

@@ -226,8 +226,8 @@ class TestBuildManual(unittest.TestCase):
         self.assertEqual(d01["cad_revision"], "rev_c")
         self.assertEqual(d01["hardware_status"], "unmeasured")
         self.assertEqual(d01["bench_measurements"], [])
-        self.assertEqual(d01["electrical_wire_count"], 52)
-        self.assertEqual(len(d01["wiring_harness"]), 52)
+        self.assertEqual(d01["electrical_wire_count"], 56)
+        self.assertEqual(len(d01["wiring_harness"]), 56)
         self.assertEqual(len(d01["terminal_blocks"]), 4)
         self.assertEqual(len(d01["mechanical_linkages"]), 4)
         self.assertEqual(len(d01["assembly_stages"]), 7)
@@ -245,8 +245,8 @@ class TestBuildManual(unittest.TestCase):
         self.assertEqual(d02["schema"], BUILD_MANUAL_SCHEMA)
         self.assertEqual(d02["hardware_status"], "unmeasured")
         self.assertEqual(d02["bench_measurements"], [])
-        self.assertEqual(d02["electrical_wire_count"], 80)
-        self.assertEqual(len(d02["wiring_harness"]), 80)
+        self.assertEqual(d02["electrical_wire_count"], 84)
+        self.assertEqual(len(d02["wiring_harness"]), 84)
         self.assertEqual(len(d02["terminal_blocks"]), 4)
         self.assertEqual(len(d02["assembly_stages"]), 8)
         self.assertEqual(len(d02["pre_power_safety_gates"]), 6)
@@ -270,15 +270,15 @@ class TestBuildManual(unittest.TestCase):
         mcu_pwr_tbs = {w["via_terminal_block"] for w in d02["wiring_harness"] if w["to_component"] == "MCU1"}
         self.assertTrue(mcu_opto_tbs and mcu_pwr_tbs)
         self.assertEqual(mcu_opto_tbs & mcu_pwr_tbs, set(), "MCU1 power rail and OPTO_TX signal must not share a terminal")
-        self.assertIn("W-D02-80", wires_by_id)
+        self.assertIn("W-D02-84", wires_by_id)
 
         d04 = manuals["d04"]
         self.assertEqual(d04["schema"], BUILD_MANUAL_SCHEMA)
         self.assertEqual(d04["cad_revision"], "rev_c")
         self.assertEqual(d04["hardware_status"], "unmeasured")
         self.assertEqual(d04["bench_measurements"], [])
-        self.assertEqual(d04["electrical_wire_count"], 50)
-        self.assertEqual(len(d04["wiring_harness"]), 50)
+        self.assertEqual(d04["electrical_wire_count"], 54)
+        self.assertEqual(len(d04["wiring_harness"]), 54)
         self.assertEqual(len(d04["terminal_blocks"]), 4)
         self.assertEqual(len(d04["mechanical_linkages"]), 4)
         self.assertEqual(len(d04["assembly_stages"]), 7)
@@ -302,8 +302,8 @@ class TestBuildManual(unittest.TestCase):
         self.assertEqual(d03["cad_revision"], "rev_c")
         self.assertEqual(d03["hardware_status"], "unmeasured")
         self.assertEqual(d03["bench_measurements"], [])
-        self.assertEqual(d03["electrical_wire_count"], 56)
-        self.assertEqual(len(d03["wiring_harness"]), 56)
+        self.assertEqual(d03["electrical_wire_count"], 60)
+        self.assertEqual(len(d03["wiring_harness"]), 60)
         self.assertEqual(len(d03["terminal_blocks"]), 4)
         self.assertEqual(len(d03["mechanical_linkages"]), 5)
         self.assertEqual(len(d03["assembly_stages"]), 7)
@@ -327,8 +327,8 @@ class TestBuildManual(unittest.TestCase):
         self.assertEqual(d04["schema"], BUILD_MANUAL_SCHEMA)
         self.assertEqual(d04["hardware_status"], "unmeasured")
         self.assertEqual(d04["bench_measurements"], [])
-        self.assertEqual(d04["electrical_wire_count"], 50)
-        self.assertEqual(len(d04["wiring_harness"]), 50)
+        self.assertEqual(d04["electrical_wire_count"], 54)
+        self.assertEqual(len(d04["wiring_harness"]), 54)
         self.assertEqual(len(d04["terminal_blocks"]), 4)
         self.assertEqual(len(d04["mechanical_linkages"]), 4)
         self.assertEqual(len(d04["assembly_stages"]), 7)
@@ -538,24 +538,26 @@ class TestBuildManual(unittest.TestCase):
              'data-from="MCU1" data-to="TB3" d="M 544 650 L 568 650"', "MCU1->TB3 is drawn, but no wire joins them"),
             ("Ch1 W-D02-35/36 | Ch2 W-D02-37/38", "Ch1 W-D02-34/36 | Ch2 W-D02-37/38", "PAW1 box lists W-D02-34"),
             ("W-D02-39/40 | 20 AWG", "W-D02-39/40 | 18 AWG", "RST1 prints 18 AWG for W-D02-39"),
-            ("1-6, 14-22 Supply | 7-13, 23-43 Logic", "1-6, 14-21 Supply | 7-13, 23-43 Logic", "TB2 prints"),
-            ("1-6, 14-22 Supply | 7-13, 23-43 Logic", "1-6, 14-22 Supply | 7-13, 23-42 Logic", "TB2 prints"),
+            ("1-6, 14-24 Supply | 7-13, 25-47 Logic", "1-6, 14-23 Supply | 7-13, 25-47 Logic", "TB2 prints"),
+            ("1-6, 14-24 Supply | 7-13, 25-47 Logic", "1-6, 14-24 Supply | 7-13, 25-46 Logic", "TB2 prints"),
             # The fan reports to MCU1, but no wire lets MCU1 command it.
             ("</svg>", f"{fan_command}</svg>", "MCU1 must be drawn to ['BELT_M', 'KCMD1', 'KCMD2', 'LED1', 'SCRP_M', 'WASH_V'] alone"),
-            ('data-role="wire-route" data-from="MCU1" data-to="SCRP_M"', 'data-role="note"', "W-D02-57 is not drawn"),
+            ('data-role="wire-route" data-from="MCU1" data-to="SCRP_M"', 'data-role="note"', "W-D02-59 is not drawn"),
             ('data-role="wire-route" data-from="MCU1" data-to="KCMD2"', 'data-role="note"', "W-D02-27 is not drawn"),
             # A brake or sensor wire left off the page. The shaft line between BELT_M and SPR_BRK is not a wire.
-            ('data-role="wire-route" data-from="TB4" data-to="SPR_BRK"', 'data-role="note"', "W-D02-59 is not drawn"),
-            ('data-role="wire-route" data-from="SPR_BRK" data-to="BELT_M"', 'data-role="note"', "W-D02-61 is not drawn"),
-            ('data-role="wire-route" data-from="TEMP1" data-to="MCU1"', 'data-role="note"', "W-D02-62 is not drawn"),
-            ('data-role="wire-route" data-from="FAN1" data-to="MCU1"', 'data-role="note"', "W-D02-65 is not drawn"),
-            ("W-D02-62/63 | 22 AWG", "W-D02-62/64 | 22 AWG", "TEMP1 box lists W-D02-64"),
-            # What the wash rules read.
-            ('data-role="wire-route" data-from="DIAL1" data-to="MCU1"', 'data-role="note"', "W-D02-69 is not drawn"),
-            ('data-role="wire-route" data-from="MCU1" data-to="LED1"', 'data-role="note"', "W-D02-72 is not drawn"),
-            ('data-role="wire-route" data-from="KEST1" data-to="MCU1"', 'data-role="note"', "W-D02-74 is not drawn"),
-            ('data-role="wire-route" data-from="KSAFE1" data-to="MCU1"', 'data-role="note"', "W-D02-75 is not drawn"),
-            ('data-role="wire-route" data-from="KWALK1" data-to="MCU1"', 'data-role="note"', "W-D02-76 is not drawn"),
+            ('data-role="wire-route" data-from="TB4" data-to="SPR_BRK"', 'data-role="note"', "W-D02-61 is not drawn"),
+            ('data-role="wire-route" data-from="SPR_BRK" data-to="BELT_M"', 'data-role="note"', "W-D02-63 is not drawn"),
+            ('data-role="wire-route" data-from="TEMP1" data-to="MCU1"', 'data-role="note"', "W-D02-64 is not drawn"),
+            ('data-role="wire-route" data-from="FAN1" data-to="MCU1"', 'data-role="note"', "W-D02-67 is not drawn"),
+            ("W-D02-64/65 | 22 AWG", "W-D02-64/66 | 22 AWG", "TEMP1 box lists W-D02-66"),
+            # What the wash rules and runtime EDM read.
+            ('data-role="wire-route" data-from="DIAL1" data-to="MCU1"', 'data-role="note"', "W-D02-71 is not drawn"),
+            ('data-role="wire-route" data-from="MCU1" data-to="LED1"', 'data-role="note"', "W-D02-74 is not drawn"),
+            ('data-role="wire-route" data-from="KEST1" data-to="MCU1"', 'data-role="note"', "W-D02-76 is not drawn"),
+            ('data-role="wire-route" data-from="KSAFE1" data-to="MCU1"', 'data-role="note"', "W-D02-77 is not drawn"),
+            ('data-role="wire-route" data-from="KWALK1" data-to="MCU1"', 'data-role="note"', "W-D02-78 is not drawn"),
+            ('data-role="wire-route" data-from="KCMD1" data-to="MCU1"', 'data-role="note"', "W-D02-82 is not drawn"),
+            ('data-role="wire-route" data-from="KCMD2" data-to="MCU1"', 'data-role="note"', "W-D02-83 is not drawn"),
         ):
             with self.subTest(message=message):
                 self.assertEqual(svg.count(old), 1, old)
@@ -565,7 +567,7 @@ class TestBuildManual(unittest.TestCase):
     def test_power_off_checks_name_the_terminals_of_each_contact(self) -> None:
         # Someone would follow these with a meter, so every terminal pair has to match the wire list.
         contacts = [(f"CH{ch}_{kind}_IN", f"CH{ch}_{kind}_OUT") for ch in (1, 2) for kind in ("NC", "NO")]
-        contacts += [("AUX_NC_IN", "AUX_NC_OUT"), ("AUX_NO_IN", "AUX_NO_OUT"), ("NO_IN", "NO_OUT"), ("11", "12"), ("21", "22"), ("A1", "A2")]
+        contacts += [("AUX_NC_IN", "AUX_NC_OUT"), ("AUX_NO_IN", "AUX_NO_OUT"), ("NO_IN", "NO_OUT"), ("11", "12"), ("21", "22"), ("33", "34"), ("A1", "A2")]
         aux_contacts = [("41", "42"), ("51", "52")]
         pairs_checked = {}
         for machine_id, estop in ESTOP_SWITCH.items():
@@ -586,7 +588,7 @@ class TestBuildManual(unittest.TestCase):
                 with self.subTest(machine=machine_id, enter=enter, leave=leave):
                     self.assertRegex(gates, rf"{enter}(-| to ){leave.split(':')[1]}\b")
             pairs_checked[machine_id] = len(pairs)
-        self.assertEqual(pairs_checked, {"d01": 11, "d02": 18, "d03": 15, "d04": 11})
+        self.assertEqual(pairs_checked, {"d01": 13, "d02": 20, "d03": 17, "d04": 13})
 
     def test_the_power_off_check_covers_every_controller_wire(self) -> None:
         def listed(text: str) -> set[int]:
@@ -597,12 +599,15 @@ class TestBuildManual(unittest.TestCase):
             [gate] = [g for g in manual["pre_power_safety_gates"] if g["title"] == "MCU1 Can Read the Relays but Not Switch Them"]
             [(read, relays, left_out)] = re.findall(
                 r"signal terminal \(TB2:([-\d, ]+)\) .* safety contacts of ([\w, ]+)\. Leave out TB2:([-\d, ]+), which", gate["check_procedure"])
-            [status] = re.findall(r"Y32 and NC aux status outputs reach MCU1 at TB2:([-\d, ]+) and", gate["pass_criterion"])
+            [status] = re.findall(r"Y32, NC aux and KCMD1/KCMD2 NO EDM status outputs reach MCU1 at TB2:([-\d, ]+) and", gate["pass_criterion"])
             at: dict[str, set[int]] = {"supply": set(), "status": set(), "signal": set()}
             for wire in manual["wiring_harness"]:
                 ends = {wire["from_component"], wire["to_component"]}
                 if "MCU1" in ends:
-                    kind = "supply" if "PSU1" in ends else "status" if wire["from_terminal"] in ("Y32", "42", "52") else "signal"
+                    is_status = wire["from_terminal"] in ("Y32", "42", "52") or (
+                        wire["from_component"] in ("KCMD1", "KCMD2") and wire["from_terminal"] == "34"
+                    )
+                    kind = "supply" if "PSU1" in ends else "status" if is_status else "signal"
                     block, number = wire["via_terminal_block"].split(":")
                     self.assertEqual(block, "TB2", wire["wire_id"])
                     at[kind].add(int(number))
@@ -615,20 +620,22 @@ class TestBuildManual(unittest.TestCase):
         d03_manual = build_machine_manual("d03", REPO_ROOT, ctx=self.ctx)
         [ppg03] = [g for g in d03_manual["pre_power_safety_gates"] if g["gate_id"] == "PPG-D03-03"]
         self.assertIn("With F4 temporarily removed for the TB2 STOW1 auxiliary checks", ppg03["check_procedure"])
-        self.assertIn("STOW1:AUX_NO (TB2:18 to 31: > 1 kOhm landed at TB2", ppg03["check_procedure"])
+        self.assertIn("STOW1:AUX_NO (TB2:18 to 33: > 1 kOhm landed at TB2", ppg03["check_procedure"])
         self.assertIn("> 1 MOhm with its TB2 wires lifted", ppg03["check_procedure"])
         self.assertIn("re-seat F4", ppg03["check_procedure"])
         self.assertIn("opens STOW1:AUX_NC (> 1 kOhm landed at TB2; > 1 MOhm with its TB2 wires lifted)", ppg03["pass_criterion"])
         self.assertIn("closes STOW1:AUX_NO (< 1.0 Ohm)", ppg03["pass_criterion"])
 
     def test_relay_gate_removes_f4_and_d03_stow_linkage_matches_harness(self) -> None:
-        # PPG-*-06 must instruct removing F4 before checking relay NC aux contacts against TB3 so PSU1:+24V/F5 cannot bridge them.
+        # PPG-*-06 must instruct removing F4 before checking relay NC aux & KCMD NO EDM contacts against TB3.
         for machine_id in ESTOP_SWITCH:
             manual = build_machine_manual(machine_id, REPO_ROOT, ctx=self.ctx)
             [ppg06] = [g for g in manual["pre_power_safety_gates"] if g["gate_id"] == f"PPG-{machine_id.upper()}-06"]
             with self.subTest(machine=machine_id):
                 self.assertIn("With F4 temporarily removed", ppg06["check_procedure"])
                 self.assertIn("re-seat F4", ppg06["check_procedure"])
+                self.assertIn("forcibly-guided NO EDM contacts of KCMD1", ppg06["check_procedure"])
+                self.assertIn("KCMD2", ppg06["check_procedure"])
                 self.assertIn("> 1 kOhm landed at TB2", ppg06["pass_criterion"])
                 self.assertIn("> 1 MOhm with its TB2 wires lifted", ppg06["pass_criterion"])
 
@@ -654,7 +661,12 @@ class TestBuildManual(unittest.TestCase):
                 self.assertEqual(status, {relay: feeds[relay] for relay in status})
                 self.assertAlmostEqual(
                     back["circuit_max_current_a"],
-                    sum(w["circuit_max_current_a"] for w in wires if w["from_terminal"] in ("Y32", "42", "52", "AUX_NC_OUT", "AUX_NO_OUT")),
+                    sum(
+                        w["circuit_max_current_a"]
+                        for w in wires
+                        if w["from_terminal"] in ("Y32", "42", "52", "AUX_NC_OUT", "AUX_NO_OUT")
+                        or (w["from_component"] in ("KCMD1", "KCMD2") and w["from_terminal"] == "34")
+                    ),
                 )
 
     def test_every_panel_part_has_a_mounting_step(self) -> None:
@@ -727,56 +739,60 @@ class TestBuildManual(unittest.TestCase):
             ("BELT_M:+24V must be fed by ['KSAFE1:14', 'KWALK1:14'] alone", {"W-D02-50": {"from": "KEST1:14"}}),
             ("SCRP_M:+24V must be fed by ['KSAFE1:24'] alone", {"W-D02-17": {"from": "PSU1:+24V"}}),
             # An added wire skips a switch or relay while every listed wire stays in place, whichever end is listed first.
-            ("(got PAW1:CH1_NC_IN -> branch)", {"W-D02-81": {"from": "KEST1:S11", "to": "KEST1:S12", "via": "TB3:25"}}),
-            ("(got PAW1:CH1_NC_IN -> branch)", {"W-D02-81": {"from": "KEST1:S12", "to": "KEST1:S11", "via": "TB3:25"}}),
-            ("(got OCC1:CH1_NC_IN -> KEST1:23 -> branch)", {"W-D02-81": {"from": "KSAFE1:S12", "to": "OCC1:CH1_NC_OUT", "via": "TB3:25"}}),
-            ("(got RST1:NO_IN -> KEST1:S34 -> branch)", {"W-D02-81": {"from": "PSU1:+24V_BUS", "to": "KEST1:S34", "via": "TB3:25"}}),
-            ("(got KCMD1:11 -> branch)", {"W-D02-81": {"from": "KSAFE1:Y1", "to": "KCMD2:11", "via": "TB3:25"}}),  # parallel KCMD1/2!
-            ("PSU1:+24V must feed ['KEST1:13'] alone", {"W-D02-81": {"from": "PSU1:+24V", "to": "KSAFE1:14", "via": "TB2:44"}}),
-            ("PSU1:+24V must feed ['KEST1:13'] alone", {"W-D02-81": {"from": "KSAFE1:14", "to": "PSU1:+24V", "via": "TB2:44"}}),
-            ("KEST1:14 must feed", {"W-D02-81": {"from": "KWALK1:14", "to": "KEST1:14", "via": "TB2:44"}}),
+            ("(got PAW1:CH1_NC_IN -> branch)", {"W-D02-85": {"from": "KEST1:S11", "to": "KEST1:S12", "via": "TB3:25"}}),
+            ("(got PAW1:CH1_NC_IN -> branch)", {"W-D02-85": {"from": "KEST1:S12", "to": "KEST1:S11", "via": "TB3:25"}}),
+            ("(got OCC1:CH1_NC_IN -> KEST1:23 -> branch)", {"W-D02-85": {"from": "KSAFE1:S12", "to": "OCC1:CH1_NC_OUT", "via": "TB3:25"}}),
+            ("(got RST1:NO_IN -> KEST1:S34 -> branch)", {"W-D02-85": {"from": "PSU1:+24V_BUS", "to": "KEST1:S34", "via": "TB3:25"}}),
+            ("(got KCMD1:11 -> branch)", {"W-D02-85": {"from": "KSAFE1:Y1", "to": "KCMD2:11", "via": "TB3:25"}}),  # parallel KCMD1/2!
+            ("PSU1:+24V must feed ['KEST1:13'] alone", {"W-D02-85": {"from": "PSU1:+24V", "to": "KSAFE1:14", "via": "TB2:48"}}),
+            ("PSU1:+24V must feed ['KEST1:13'] alone", {"W-D02-85": {"from": "KSAFE1:14", "to": "PSU1:+24V", "via": "TB2:48"}}),
+            ("KEST1:14 must feed", {"W-D02-85": {"from": "KWALK1:14", "to": "KEST1:14", "via": "TB2:48"}}),
             ("nothing calls for a wire from FAN1:PWM to SCRP_M:TACH",
-             {"W-D02-81": {"from": "FAN1:PWM", "to": "SCRP_M:TACH", "via": "TB2:44"}}),
+             {"W-D02-85": {"from": "FAN1:PWM", "to": "SCRP_M:TACH", "via": "TB2:48"}}),
             # Two wires on one terminal are joined, so this shorts out an E-stop contact.
             ("TB3:10 joins separate wires ['W-D02-35', 'W-D02-36']", {"W-D02-36": {"via": "TB3:10"}}),
             # A command is missing, swapped with another, or sent to two loads.
-            ("SCRP_M:EN must be fed by ['MCU1:OPTO_TX2'] alone (got [])", {"W-D02-57": {"to": "SCRP_M:SPARE"}}),
-            ("SCRP_M:EN must be fed by ['MCU1:OPTO_TX2'] alone", {"W-D02-57": {"to": "WASH_V:EN"}, "W-D02-58": {"to": "SCRP_M:EN"}}),
+            ("SCRP_M:EN must be fed by ['MCU1:OPTO_TX2'] alone (got [])", {"W-D02-59": {"to": "SCRP_M:SPARE"}}),
+            ("SCRP_M:EN must be fed by ['MCU1:OPTO_TX2'] alone", {"W-D02-59": {"to": "WASH_V:EN"}, "W-D02-60": {"to": "SCRP_M:EN"}}),
             ("WASH_V:EN must be fed by ['MCU1:OPTO_TX3'] alone",
-             {"W-D02-81": {"from": "MCU1:OPTO_TX2", "to": "WASH_V:EN", "via": "TB2:44"}}),
+             {"W-D02-85": {"from": "MCU1:OPTO_TX2", "to": "WASH_V:EN", "via": "TB2:48"}}),
             # The brake shares the belt's feed, so charge in the motor could hold it open. Listed as a wire, a jumper and a bridge.
-            ("SPR_BRK:+24V must be fed by ['KSAFE1:44', 'KWALK1:24'] alone", {"W-D02-59": {"from": "KSAFE1:14"}}),
-            ("SPR_BRK:+24V must be fed by ['KSAFE1:44', 'KWALK1:24'] alone", {"W-D02-60": {"from": "KWALK1:14"}}),
+            ("SPR_BRK:+24V must be fed by ['KSAFE1:44', 'KWALK1:24'] alone", {"W-D02-61": {"from": "KSAFE1:14"}}),
+            ("SPR_BRK:+24V must be fed by ['KSAFE1:44', 'KWALK1:24'] alone", {"W-D02-62": {"from": "KWALK1:14"}}),
             ("BELT_M:+24V must be fed by ['KSAFE1:14', 'KWALK1:14'] alone",
-             {"W-D02-81": {"from": "BELT_M:+24V", "to": "SPR_BRK:+24V", "via": "TB2:44"}}),
-            ("TB4:1 joins separate wires ['W-D02-15', 'W-D02-50', 'W-D02-59']", {"W-D02-59": {"via": "TB4:1"}}),
+             {"W-D02-85": {"from": "BELT_M:+24V", "to": "SPR_BRK:+24V", "via": "TB2:48"}}),
+            ("TB4:1 joins separate wires ['W-D02-15', 'W-D02-50', 'W-D02-61']", {"W-D02-61": {"via": "TB4:1"}}),
             # The brake skips a relay, or skips BELT_M and stays released while the belt is stopped.
-            ("SPR_BRK:+24V must be fed by ['KSAFE1:44', 'KWALK1:24'] alone", {"W-D02-60": {"from": "KEST1:14"}}),
-            ("SPR_BRK:+24V must be fed by ['KSAFE1:44', 'KWALK1:24'] alone (got ['KSAFE1:44'])", {"W-D02-60": {"to": "SPR_BRK:SPARE"}}),
-            ("BELT_M:BRK_OUT must be fed by ['SPR_BRK:0V'] alone (got [])", {"W-D02-61": {"to": "TB4:0V_COMB_BAR"}}),
+            ("SPR_BRK:+24V must be fed by ['KSAFE1:44', 'KWALK1:24'] alone", {"W-D02-62": {"from": "KEST1:14"}}),
+            ("SPR_BRK:+24V must be fed by ['KSAFE1:44', 'KWALK1:24'] alone (got ['KSAFE1:44'])", {"W-D02-62": {"to": "SPR_BRK:SPARE"}}),
+            ("BELT_M:BRK_OUT must be fed by ['SPR_BRK:0V'] alone (got [])", {"W-D02-63": {"to": "TB4:0V_COMB_BAR"}}),
             # Sensor wires that are missing, swapped, or lead to a relay, a load or the fan's own supply.
-            ("MCU1:TEMP_IN must be fed by ['TEMP1:SIG'] alone (got [])", {"W-D02-62": {"to": "MCU1:SPARE"}}),
+            ("MCU1:TEMP_IN must be fed by ['TEMP1:SIG'] alone (got [])", {"W-D02-64": {"to": "MCU1:SPARE"}}),
             ("MCU1:TEMP_IN must be fed by ['TEMP1:SIG'] alone",
-             {"W-D02-62": {"to": "MCU1:DP_IN"}, "W-D02-67": {"to": "MCU1:TEMP_IN"}}),
-            ("MCU1:TACH_IN must be fed by ['FAN1:TACH'] alone", {"W-D02-65": {"from": "FAN1:0V"}}),
-            ("MCU1:TACH_24V must be fed by ['PSU1:+24V_LPS'] alone", {"W-D02-64": {"from": "PSU1:+24V_BUS"}}),
-            ("MCU1:DP_0V must be fed by ['DP1:NC_IN'] alone", {"W-D02-66": {"from": "PSU1:0V"}}),
-            ("(got KCMD1:11 -> KCMD2:11 -> KSAFE1:Y2 -> branch)", {"W-D02-67": {"to": "KSAFE1:Y2"}}),
-            ("DP1:NC_OUT must feed ['MCU1:DP_IN'] alone", {"W-D02-81": {"from": "DP1:NC_OUT", "to": "SCRP_M:SPARE", "via": "TB2:44"}}),
-            # What the wash rules read: Y32 and complementary NC aux taken from another relay, from a load contact, or with no return.
-            ("MCU1:KEST_IN must be fed by ['KEST1:Y32'] alone (got ['KSAFE1:Y32'])", {"W-D02-74": {"from": "KSAFE1:Y32"}}),
-            ("MCU1:KSAFE_IN must be fed by ['KSAFE1:Y32'] alone (got ['KWALK1:Y32'])", {"W-D02-75": {"from": "KWALK1:Y32"}}),
-            ("W-D02-76: MCU1 wire MUST NOT connect to KSAFE1/STO components or TB3, except to read a status output",
-             {"W-D02-76": {"from": "KWALK1:14"}}),
-            ("MCU1:KEST_NC_IN must be fed by ['KEST1:42'] alone (got ['KSAFE1:52'])", {"W-D02-77": {"from": "KSAFE1:52"}}),
-            ("MCU1:KSAFE_NC_IN must be fed by ['KSAFE1:52'] alone (got ['KWALK1:42'])", {"W-D02-78": {"from": "KWALK1:42"}}),
-            ("MCU1:KWALK_NC_IN must be fed by ['KWALK1:42'] alone (got ['KEST1:42'])", {"W-D02-79": {"from": "KEST1:42"}}),
-            ("MCU1:STAT_0V must return to PSU1 0 V, or MCU1 reads no relay", {"W-D02-80": {"from": "MCU1:SPARE_0V"}}),
+             {"W-D02-64": {"to": "MCU1:DP_IN"}, "W-D02-69": {"to": "MCU1:TEMP_IN"}}),
+            ("MCU1:TACH_IN must be fed by ['FAN1:TACH'] alone", {"W-D02-67": {"from": "FAN1:0V"}}),
+            ("MCU1:TACH_24V must be fed by ['PSU1:+24V_LPS'] alone", {"W-D02-66": {"from": "PSU1:+24V_BUS"}}),
+            ("MCU1:DP_0V must be fed by ['DP1:NC_IN'] alone", {"W-D02-68": {"from": "PSU1:0V"}}),
+            ("(got KCMD1:11 -> KCMD2:11 -> KSAFE1:Y2 -> branch)", {"W-D02-69": {"to": "KSAFE1:Y2"}}),
+            ("DP1:NC_OUT must feed ['MCU1:DP_IN'] alone", {"W-D02-85": {"from": "DP1:NC_OUT", "to": "SCRP_M:SPARE", "via": "TB2:48"}}),
+            # What the wash rules and runtime EDM read: Y32, NC aux, and KCMD1/KCMD2 NO EDM contacts.
+            ("KCMD1:33 must be fed by ['PSU1:+24V_LPS'] alone", {"W-D02-57": {"from": "KEST1:14"}}),
+            ("KCMD2:33 must be fed by ['PSU1:+24V_LPS'] alone", {"W-D02-58": {"from": "KEST1:14"}}),
+            ("MCU1:KEST_IN must be fed by ['KEST1:Y32'] alone (got ['KSAFE1:Y32'])", {"W-D02-76": {"from": "KSAFE1:Y32"}}),
+            ("MCU1:KSAFE_IN must be fed by ['KSAFE1:Y32'] alone (got ['KWALK1:Y32'])", {"W-D02-77": {"from": "KWALK1:Y32"}}),
+            ("W-D02-78: MCU1 wire MUST NOT connect to KSAFE1/STO components or TB3, except to read a status output",
+             {"W-D02-78": {"from": "KWALK1:14"}}),
+            ("MCU1:KEST_NC_IN must be fed by ['KEST1:42'] alone (got ['KSAFE1:52'])", {"W-D02-79": {"from": "KSAFE1:52"}}),
+            ("MCU1:KSAFE_NC_IN must be fed by ['KSAFE1:52'] alone (got ['KWALK1:42'])", {"W-D02-80": {"from": "KWALK1:42"}}),
+            ("MCU1:KWALK_NC_IN must be fed by ['KWALK1:42'] alone (got ['KEST1:42'])", {"W-D02-81": {"from": "KEST1:42"}}),
+            ("MCU1:KCMD1_NO_IN must be fed by ['KCMD1:34'] alone (got ['KCMD2:34'])", {"W-D02-82": {"from": "KCMD2:34"}}),
+            ("MCU1:KCMD2_NO_IN must be fed by ['KCMD2:34'] alone (got ['KCMD1:34'])", {"W-D02-83": {"from": "KCMD1:34"}}),
+            ("MCU1:STAT_0V must return to PSU1 0 V, or MCU1 reads no relay", {"W-D02-84": {"from": "MCU1:SPARE_0V"}}),
             # The pulsed speed signal lands on the steady enable input, and the dial's wires are swapped.
             ("BELT_M:EN must be fed by ['MCU1:OPTO_TX_PAIR'] alone (got ['MCU1:SPEED_TX'])",
-             {"W-D02-24": {"to": "BELT_M:SPEED_IN"}, "W-D02-68": {"to": "BELT_M:EN"}}),
+             {"W-D02-24": {"to": "BELT_M:SPEED_IN"}, "W-D02-70": {"to": "BELT_M:EN"}}),
             ("MCU1:DIAL_5V must be fed by ['DIAL1:TOP'] alone (got ['DIAL1:WIPER'])",
-             {"W-D02-69": {"to": "MCU1:DIAL_IN"}, "W-D02-70": {"to": "MCU1:DIAL_5V"}}),
+             {"W-D02-71": {"to": "MCU1:DIAL_IN"}, "W-D02-72": {"to": "MCU1:DIAL_5V"}}),
         ):
             with self.subTest(message=message, changes=changes):
                 self.assert_wires_rejected(d02, message, changes)
@@ -789,7 +805,7 @@ class TestBuildManual(unittest.TestCase):
             ("d01", "loop KSAFE1:Y1 must run", {"W-D01-28": {"to": "KSAFE1:Y2"}}),
             ("d04", "loop KEST1:S33 must run", {"W-D04-37": {"to": "KEST1:S34"}}),
             ("d04", "loop KSAFE1:Y1 must run", {"W-D04-27": {"to": "KSAFE1:Y2"}}),
-            ("d04", "LED1:+5V must be fed by ['MCU1:LED_OUT'] alone", {"W-D04-44": {"from": "MCU1:CMD_ANY"}}),
+            ("d04", "LED1:+5V must be fed by ['MCU1:LED_OUT'] alone", {"W-D04-46": {"from": "MCU1:CMD_ANY"}}),
             ("d03", "loop KSAFE1:S21 must run", {"W-D03-13": {"to": "KSAFE1:S22"}}),
             ("d03", "loop KSAFE1:Y1 must run", {"W-D03-27": {"to": "KSAFE1:Y2"}}),
             ("d03", "(got OCC1:CH1_NC_IN -> KEST1:23 -> KSAFE1:S12)",
@@ -799,23 +815,24 @@ class TestBuildManual(unittest.TestCase):
             ("d03", "loop KEST1:S11 must run PAW1:CH1_NC_IN -> KEST1:S12", {"W-D03-33": {"to": "KEST1:S12"}}),
             ("d03", "loop KEST1:S33 must run RST1:NO_IN -> KEST1:S34", {"W-D03-37": {"to": "KEST1:S34"}}),
             ("d03", "KSAFE1:13/23 must be fed by ['KEST1:14'] alone", {"W-D03-30": {"from": "PSU1:+24V"}}),
-            ("d03", "GATE_M:EN must be fed by ['MCU1:OPTO_TX'] alone", {"W-D03-45": {"to": "GATE_M:EN"}}),
+            ("d03", "GATE_M:EN must be fed by ['MCU1:OPTO_TX'] alone", {"W-D03-47": {"to": "GATE_M:EN"}}),
             ("d03", "TB3:3 joins separate wires ['W-D03-11', 'W-D03-39']", {"W-D03-39": {"via": "TB3:3"}}),
-            ("d01", "WASH_V:EN must be fed by ['MCU1:OPTO_TX2'] alone", {"W-D01-41": {"from": "MCU1:OPTO_TX"}}),
-            ("d01", "MCU1:TEMP_IN must be fed by ['TEMP1:SIG'] alone (got [])", {"W-D01-42": {"to": "MCU1:SPARE"}}),
-            ("d01", "MCU1:TACH_IN must be fed by ['FAN1:TACH'] alone (got [])", {"W-D01-45": {"to": "MCU1:SPARE"}}),
-            ("d01", "LED1:+5V must be fed by ['MCU1:LED_OUT'] alone", {"W-D01-46": {"from": "MCU1:CMD_ANY"}}),
-            ("d03", "MCU1:TEMP_IN must be fed by ['TEMP1:SIG'] alone (got [])", {"W-D03-46": {"to": "MCU1:SPARE"}}),
+            ("d01", "WASH_V:EN must be fed by ['MCU1:OPTO_TX2'] alone", {"W-D01-43": {"from": "MCU1:OPTO_TX"}}),
+            ("d01", "MCU1:TEMP_IN must be fed by ['TEMP1:SIG'] alone (got [])", {"W-D01-44": {"to": "MCU1:SPARE"}}),
+            ("d01", "MCU1:TACH_IN must be fed by ['FAN1:TACH'] alone (got [])", {"W-D01-47": {"to": "MCU1:SPARE"}}),
+            ("d01", "LED1:+5V must be fed by ['MCU1:LED_OUT'] alone", {"W-D01-48": {"from": "MCU1:CMD_ANY"}}),
+            ("d03", "MCU1:TEMP_IN must be fed by ['TEMP1:SIG'] alone (got [])", {"W-D03-48": {"to": "MCU1:SPARE"}}),
             # D03's third and fourth fold contacts are fed from a relay, swapped, or MCU1 taps a safety channel instead.
             ("d03", "STOW1:AUX_NC_IN must be fed by ['PSU1:+24V'] alone (got ['KEST1:14'])", {"W-D03-41": {"from": "KEST1:14"}}),
             ("d03", "STOW1:AUX_NO_IN must be fed by ['PSU1:+24V'] alone (got ['KEST1:14'])", {"W-D03-42": {"from": "KEST1:14"}}),
-            ("d03", "W-D03-54: MCU1 wire MUST NOT connect to KSAFE1/STO components or TB3, except to read a status output",
-             {"W-D03-54": {"from": "STOW1:CH1_NC_OUT"}}),
+            ("d03", "W-D03-56: MCU1 wire MUST NOT connect to KSAFE1/STO components or TB3, except to read a status output",
+             {"W-D03-56": {"from": "STOW1:CH1_NC_OUT"}}),
             ("d03", "MCU1:STOW_UP_IN must be fed by ['STOW1:AUX_NO_OUT'] alone (got ['STOW1:AUX_NC_OUT'])",
-             {"W-D03-55": {"from": "STOW1:AUX_NC_OUT"}}),
-            ("d01", "MCU1:STAT_0V must return to PSU1 0 V, or MCU1 reads no relay", {"W-D01-52": {"from": "MCU1:SPARE_0V"}}),
-            ("d04", "MCU1:TEMP_0V must be fed by ['TEMP1:0V'] alone (got [])", {"W-D04-43": {"to": "MCU1:SPARE"}}),
-            ("d04", "WASH_V:EN must be fed by ['MCU1:OPTO_TX2'] alone", {"W-D04-41": {"from": "MCU1:OPTO_TX"}}),
+             {"W-D03-57": {"from": "STOW1:AUX_NC_OUT"}}),
+            ("d01", "MCU1:STAT_0V must return to PSU1 0 V, or MCU1 reads no relay", {"W-D01-56": {"from": "MCU1:SPARE_0V"}}),
+            ("d04", "MCU1:TEMP_0V must be fed by ['TEMP1:0V'] alone (got [])", {"W-D04-45": {"to": "MCU1:SPARE"}}),
+            ("d04", "WASH_V:EN must be fed by ['MCU1:OPTO_TX2'] alone", {"W-D04-43": {"from": "MCU1:OPTO_TX"}}),
+            ("d04", "MCU1:KCMD1_NO_IN must be fed by ['KCMD1:34'] alone (got ['KCMD2:34'])", {"W-D04-52": {"from": "KCMD2:34"}}),
         ):
             with self.subTest(machine=machine_id, message=message):
                 self.assert_wires_rejected(build_machine_manual(machine_id, REPO_ROOT, ctx=self.ctx), message, changes)
@@ -844,7 +861,7 @@ class TestBuildManual(unittest.TestCase):
                         figures[name] = "12 V DC" if name == "at" else figures[name] + 0.1
                         assert_rejected(manual, bad, f"the harness needs {part_label(row['ids'])} rated")
                         nudged += 1
-        self.assertEqual(nudged, 36 + 51 + 38 + 36)  # figures on the D01, D02, D03 and D04 lists
+        self.assertEqual(nudged, 37 + 52 + 39 + 37)  # figures on the D01, D02, D03 and D04 lists
 
         # A part nobody wired, and a harness that changes under the list.
         d02 = build_machine_manual("d02", REPO_ROOT, ctx=self.ctx)
@@ -926,8 +943,9 @@ class TestBuildManual(unittest.TestCase):
 
     def test_mcu_reaches_kcmd1_only_at_its_coil(self) -> None:
         d02 = build_machine_manual("d02", REPO_ROOT, ctx=self.ctx)
-        self.assert_wires_rejected(d02, "MCU1 may reach KCMD1 only at its coil", {"W-D02-25": {"to": "KCMD1:11"}})
-        self.assert_wires_rejected(d02, "MCU1 may reach KCMD2 only at its coil", {"W-D02-27": {"to": "KCMD2:11"}})
+        for bad_term in ("11", "12", "21", "22"):
+            self.assert_wires_rejected(d02, "MCU1 may reach KCMD1 only at its coil or EDM NO output", {"W-D02-25": {"to": f"KCMD1:{bad_term}"}})
+            self.assert_wires_rejected(d02, "MCU1 may reach KCMD2 only at its coil or EDM NO output", {"W-D02-27": {"to": f"KCMD2:{bad_term}"}})
         for relay_terminal in ("KEST1:S34", "RST1:NO_OUT", "KWALK1:A1", "WKEY1:CH1_NO_OUT"):
             with self.subTest(relay_terminal=relay_terminal):
                 self.assert_wires_rejected(

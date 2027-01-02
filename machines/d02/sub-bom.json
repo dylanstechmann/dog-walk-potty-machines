@@ -310,11 +310,11 @@
         "TB4"
       ],
       "item": "DIN-rail terminals, plus a 0 V bridge bar for TB4",
-      "qty_est": 78,
+      "qty_est": 82,
       "rating": {
         "terminals": {
           "TB1": 2,
-          "TB2": 43,
+          "TB2": 47,
           "TB3": 24,
           "TB4": 9
         }
@@ -468,9 +468,10 @@
         "KCMD1",
         "KCMD2"
       ],
-      "item": "IEC 61810-3 Class A force-guided relays that sense every command and block restarts in series",
+      "item": "IEC 61810-3 Class A force-guided relays that sense every command, block restarts in series, and report NO EDM contacts to MCU1",
       "qty_est": 2,
       "rating": {
+        "no": 1,
         "nc": 2
       },
       "counted_in": null
@@ -505,7 +506,7 @@
       "ids": [
         "LED1"
       ],
-      "item": "LED panel light for a stopped blower, clogged filter or status-wire fault",
+      "item": "LED panel light for a stopped blower, clogged filter, status-wire or EDM fault",
       "qty_est": 1,
       "rating": {
         "max_a": 0.02,

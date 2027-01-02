@@ -16,9 +16,9 @@ class TestCommercialTunnel(unittest.TestCase):
         wiring = json.loads((ROOT / "machines/d06/safety-wiring.json").read_text())
         scenarios = run_d06_scenarios(ROOT)
         self.assertEqual([s["fmea_ref"] for s in scenarios],
-                         [row["fault_id"] for row in wiring["single_fault_fmea"]])
+                         [row["fault_id"] for row in wiring["single_fault_fmea"]] + ["FMEA-D06-08"])
         self.assertEqual([s["ctp_ref"] for s in scenarios],
-                         ["CTP-01", "CTP-02", "CTP-03", "CTP-04", "CTP-01", "CTP-03", "CTP-03", "CTP-03"])
+                         ["CTP-01", "CTP-02", "CTP-03", "CTP-04", "CTP-01", "CTP-03", "CTP-03", "CTP-03", "CTP-01"])
         traces = {}
         for sc in scenarios:
             samples = sc["trace_samples"]
@@ -72,6 +72,35 @@ class TestCommercialTunnel(unittest.TestCase):
         self.assertEqual((weld[160]["kest_v"], weld[161]["kest_v"]), (0, 24))
         self.assertEqual((weld[260]["kwalk_v"], weld[261]["kwalk_v"]), (0, 24))
         self.assertEqual((weld[319]["conv_v"], weld[320]["conv_v"]), (0, 48))
+        # HIL-33: dormant KCMD1 weld detected via 33-34 NO EDM readback in 50 ms, latching LED1 and blocking retry.
+        edm = traces["HIL-33"]
+        self.assertEqual((edm[19]["conv_v"], edm[20]["conv_v"]), (0, 48))
+        self.assertEqual((edm[29]["kcmd2_edm"], edm[30]["kcmd2_edm"]), (0, 1))
+        self.assertEqual((edm[69]["led1_on"], edm[70]["led1_on"]), (0, 1))
+        self.assertEqual((edm[69]["conv_v"], edm[70]["conv_v"]), (48, 0))
+        self.assertEqual((edm[79]["kcmd2_edm"], edm[80]["kcmd2_edm"]), (1, 0))
+        self.assertEqual((edm[140]["conv_v"], edm[200]["conv_v"], edm[200]["led1_on"]), (0, 0, 1))
+        self.assertEqual({s["kcmd1_edm"] for s in edm.values()}, {0})
+
+    def test_edm_monitor_detects_single_weld_and_allows_healthy_relays(self):
+        # Healthy control: both KCMD1 and KCMD2 close within 10 ms; EDM never latches and CONV_M runs cleanly.
+        healthy = D06PlantSim("conveyor", pads=(True, False), walk_key_in=True, command_on=False, edm_monitor=True)
+        self.run_for(healthy, 20, command_on=False)
+        end = self.run_for(healthy, 100, command_on=True)
+        self.assertEqual((end["conv_v"], end["led1_on"], end["kcmd1_edm"], end["kcmd2_edm"]), (48, 0, 1, 1))
+        self.assertFalse(healthy.edm_fault_latched)
+        # Either welded KCMD1 or welded KCMD2 latches LED1 at 50 ms and blocks retries.
+        for welded in ({"kcmd1_welded_closed": True}, {"kcmd2_welded_closed": True}):
+            with self.subTest(welded=welded):
+                plant = D06PlantSim("conveyor", pads=(True, False), walk_key_in=True, command_on=False, edm_monitor=True, **welded)
+                self.run_for(plant, 20, command_on=False)
+                before = self.run_for(plant, 50, command_on=True)
+                self.assertEqual((before["conv_v"], before["led1_on"]), (48, 0))
+                latched = plant.step_1ms()
+                self.assertEqual((latched["conv_v"], latched["led1_on"]), (0, 1))
+                self.run_for(plant, 30, command_on=False)
+                retry = self.run_for(plant, 50, command_on=True)
+                self.assertEqual((retry["conv_v"], retry["led1_on"]), (0, 1))
 
     def test_single_kcmd_weld_still_blocks_restart_and_double_weld_is_caught(self):
         # Any single welded KCMD1 or KCMD2 NC contact still holds KSAFE1 and KWALK1 open while a command is on.
@@ -214,6 +243,10 @@ class TestCommercialTunnel(unittest.TestCase):
             ("HIL-30", 200, "kwalk_v", 24),
             ("HIL-30", 200, "conv_v", 48),
             ("HIL-30", 400, "conv_v", 0),
+            ("HIL-33", 10, "conv_v", 48),     # Must begin idle.
+            ("HIL-33", 30, "kcmd1_edm", 1),   # Welded KCMD1 cannot close its NO contact.
+            ("HIL-33", 70, "led1_on", 0),     # Missed 50 ms EDM latch.
+            ("HIL-33", 145, "conv_v", 48),    # Retry not blocked.
         ):
             with self.subTest(sid=sid, at=at, key=key):
                 case = CASES[sid]

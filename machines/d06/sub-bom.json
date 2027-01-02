@@ -306,8 +306,17 @@
         "KCMD1",
         "KCMD2"
       ],
-      "item": "IEC 61810-3 Class A force-guided relays that sense every command and block restarts in series",
+      "item": "IEC 61810-3 Class A force-guided relays that sense every command, block restarts in series, and report NO EDM contacts to MCU1",
       "qty_est": 2,
+      "rating": {},
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "LED1"
+      ],
+      "item": "LED panel light for a command-relay EDM fault",
+      "qty_est": 1,
       "rating": {},
       "counted_in": null
     },

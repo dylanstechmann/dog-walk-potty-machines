@@ -25,7 +25,7 @@ from dog_machines.bench_intake import _protocol_metric_specs
 from dog_machines import fold_deck
 from dog_machines.belts import D02_BRAKE_MPS2
 from dog_machines.bench_pack import D04_PASSIVE_STACK_CONSTANTS, d04_passive_buoyancy_flows
-from dog_machines.d06_hil import CASES as D06_CASES, d06_console_meta, run_d06_scenarios
+from dog_machines.d06_hil import CASES as D06_CASES, KCMD_SWITCH_MS, d06_console_meta, run_d06_scenarios
 from dog_machines.ledger import (
     first_json_mismatch,
     loads_strict_json,
@@ -44,7 +44,7 @@ from dog_machines.schemas import (
     require_strict_int,
     validate_status_boundary,
 )
-from dog_machines.wash_controller import CLEAR_MS, RULES, Seen, State, in_words, step as wash_step
+from dog_machines.wash_controller import CLEAR_MS, RULES, SKEW_MS, Seen, State, in_words, step as wash_step
 
 EXPECTED_SCENARIO_META: dict[str, tuple[str, str, str]] = {
     "HIL-01": ("d02", "FMEA-D02-01", "CTP-01"),
@@ -64,13 +64,16 @@ EXPECTED_SCENARIO_META: dict[str, tuple[str, str, str]] = {
     "HIL-15": ("d04", "FMEA-D04-01", "CTP-01"),
     "HIL-16": ("d04", "FMEA-D04-05", "CTP-03"),
     "HIL-17": ("d04", "FMEA-D04-04", "CTP-04"),
-    **{sid: ("d06", case.fmea, case.ctp) for sid, case in D06_CASES.items() if sid != "HIL-30"},
+    **{sid: ("d06", case.fmea, case.ctp) for sid, case in D06_CASES.items() if sid not in ("HIL-30", "HIL-33")},
     "HIL-25": ("d02", "FMEA-D02-07", "CTP-03"),
     "HIL-26": ("d02", "FMEA-D02-08", "CTP-03"),
     "HIL-27": ("d03", "FMEA-D03-07", "CTP-03"),
     "HIL-28": ("d02", "FMEA-D02-11", "CTP-03"),
     "HIL-29": ("d02", "FMEA-D02-11", "CTP-03"),
     "HIL-30": ("d06", D06_CASES["HIL-30"].fmea, D06_CASES["HIL-30"].ctp),
+    "HIL-31": ("d02", "FMEA-D02-12", "CTP-01"),
+    "HIL-32": ("d02", "FMEA-D02-11", "CTP-01"),
+    "HIL-33": ("d06", D06_CASES["HIL-33"].fmea, D06_CASES["HIL-33"].ctp),
 }
 EXPECTED_HIL_SCENARIO_IDS = tuple(EXPECTED_SCENARIO_META)
 PASS_VERDICT = f"ALL_{len(EXPECTED_HIL_SCENARIO_IDS)}_SIMULATED_PASS"
@@ -163,6 +166,10 @@ class RelayPlant:
     kest1: SafetyRelay = field(default_factory=SafetyRelay)
     ksafe1: SafetyRelay = field(default_factory=lambda: SafetyRelay(start_delay_ms=RESTART_DWELL_MS))
     _rst1_was_pressed: bool = False
+    kcmd1_edm_no: bool = False
+    kcmd2_edm_no: bool = False
+    _kcmd1_wait_ms: int = 0
+    _kcmd2_wait_ms: int = 0
 
     def _start_loop_closed(self, command_on: bool) -> bool:
         """KCMD1 and KCMD2 NC contacts sit in series in every start loop (Y1-Y2)."""
@@ -181,6 +188,37 @@ class RelayPlant:
         """
         released = self._rst1_was_pressed and not self.rst1_pressed
         self._rst1_was_pressed = self.rst1_pressed
+        if supply_lost:
+            self.kcmd1_edm_no = False
+            self.kcmd2_edm_no = False
+            self._kcmd1_wait_ms = 0
+            self._kcmd2_wait_ms = 0
+        else:
+            kcmd_target = command_on and supply_ok
+            if self.kcmd1_welded_closed:
+                self.kcmd1_edm_no = False
+                self._kcmd1_wait_ms = 0
+            elif kcmd_target != self.kcmd1_edm_no:
+                w1 = self._kcmd1_wait_ms + 1
+                if w1 >= KCMD_SWITCH_MS:
+                    self.kcmd1_edm_no = kcmd_target
+                    self._kcmd1_wait_ms = 0
+                else:
+                    self._kcmd1_wait_ms = w1
+            elif self._kcmd1_wait_ms:
+                self._kcmd1_wait_ms = 0
+            if self.kcmd2_welded_closed:
+                self.kcmd2_edm_no = False
+                self._kcmd2_wait_ms = 0
+            elif kcmd_target != self.kcmd2_edm_no:
+                w2 = self._kcmd2_wait_ms + 1
+                if w2 >= KCMD_SWITCH_MS:
+                    self.kcmd2_edm_no = kcmd_target
+                    self._kcmd2_wait_ms = 0
+                else:
+                    self._kcmd2_wait_ms = w2
+            elif self._kcmd2_wait_ms:
+                self._kcmd2_wait_ms = 0
         self.kest1.step(not estop_open, not estop_open, start=released, supply_ok=supply_ok, supply_lost=supply_lost)
         guard_open = guard_open or not self.kest1.closed
         self.ksafe1.step(
@@ -897,9 +935,13 @@ def _run_hil_05_blower_stall_odor_fault() -> dict[str, Any]:
                     kest1_nc=not p.kest1.closed,
                     ksafe1_nc=not p.ksafe1.closed,
                     fan_turns=not p.fan_stalled,
+                    kcmd1_no=p.kcmd1_edm_no,
+                    kcmd2_no=p.kcmd2_edm_no,
                 ),
             )
-            p.mcu_force_wash_cmd, p.mcu_force_scraper_cmd = "WASH_V" in loads, "SCRP_M" in loads
+            p.mcu_force_wash_cmd = "WASH_V" in loads
+            p.mcu_force_scraper_cmd = "SCRP_M" in loads
+            p.mcu_force_belt_cmd = "BELT_M" in loads
             p.step_1ms()
             peak_w[fan_stalled] = max(peak_w[fan_stalled], p.wash_power_w + p.scraper_power_w)
             if ms % 200 == 0:
@@ -1902,13 +1944,179 @@ def _run_hil_29_kcmd1_weld_walk_key_pulled(thresholds: dict[str, Any]) -> dict[s
     }
 
 
+def _run_hil_31_paired_status_wire_fault_latch() -> dict[str, Any]:
+    """Short KSAFE1's NC status wire to +24 V at t=20 ms; verify 50 ms latch and permanent wash lockout."""
+    rules = RULES["d02"]
+    short_start_ms, short_clear_ms, wash_due_ms = 20, 120, 80
+    peak_w: dict[bool, float] = {}
+    post_clear_w = 0.0
+    latch_at: int | None = None
+    ticks: list[dict[str, float]] = []
+
+    for inject_short in (False, True):
+        p = D02PlantSim()
+        memory = State(armed=True, owed=True, clear_ms=rules.clear_ms - wash_due_ms)
+        peak_w[inject_short] = 0.0
+        if inject_short:
+            ticks = [{"t_ms": 0.0, "fault_timer_ms": 0.0, "led1_on": 0.0, "status_short": 0.0, "wash_w": 0.0}]
+        for ms in range(1, 201):
+            short_active = inject_short and short_start_ms <= ms < short_clear_ms
+            memory, loads = wash_step(
+                rules,
+                memory,
+                Seen(
+                    p.kest1.closed,
+                    p.ksafe1.closed,
+                    kest1_nc=not p.kest1.closed,
+                    ksafe1_nc=(True if short_active else not p.ksafe1.closed),
+                    kcmd1_no=p.kcmd1_edm_no,
+                    kcmd2_no=p.kcmd2_edm_no,
+                ),
+            )
+            p.mcu_force_wash_cmd = "WASH_V" in loads
+            p.mcu_force_scraper_cmd = "SCRP_M" in loads
+            p.mcu_force_belt_cmd = "BELT_M" in loads
+            p.step_1ms()
+            load_w = p.wash_power_w + p.scraper_power_w
+            peak_w[inject_short] = max(peak_w[inject_short], load_w)
+            if inject_short:
+                if latch_at is None and memory.wire_fault:
+                    latch_at = ms
+                if ms >= short_clear_ms:
+                    post_clear_w = max(post_clear_w, load_w)
+                ticks.append({
+                    "t_ms": float(ms),
+                    "fault_timer_ms": float(SKEW_MS if memory.wire_fault else memory.bad_ms),
+                    "led1_on": float(memory.wire_fault),
+                    "status_short": float(short_active),
+                    "wash_w": round(load_w, 1),
+                })
+
+    assert latch_at is not None
+    latch_elapsed_ms = float((latch_at - short_start_ms) + 1)
+    passed = (
+        peak_w[False] > 0.0
+        and latch_elapsed_ms == float(SKEW_MS)
+        and memory.wire_fault
+        and not memory.owed
+        and peak_w[True] == 0.0
+        and post_clear_w == 0.0
+    )
+    return {
+        "scenario_id": "HIL-31",
+        "machine_id": "d02",
+        "fmea_ref": "FMEA-D02-12",
+        "ctp_ref": "CTP-01",
+        "title": "Paired KSAFE1 NC Status-Wire +24 V Short Fault Latch",
+        "fault_injected": f"KSAFE1 NC status wire shorts to +24 V at t={short_start_ms} ms (before wash due at {wash_due_ms} ms) and clears at {short_clear_ms} ms",
+        "expected_safe_behavior": f"MCU1 detects NO/NC pair disagreement, latches wire_fault and LED1 after {SKEW_MS} ms, wipes the queued wash, and keeps actuators at 0 W even after the short clears",
+        "measured_sim_metrics": {
+            "control_wash_power_w": round(peak_w[False], 2),
+            "fault_latch_elapsed_ms": latch_elapsed_ms,
+            "led1_fault_latched": bool(memory.wire_fault),
+            "blocked_wash_power_w": round(peak_w[True], 2),
+            "post_clear_wash_power_w": round(post_clear_w, 2),
+        },
+        "passed": passed,
+        "hardware_status": "unmeasured",
+        "trace_samples": _thin_trace(ticks, ("led1_on", "status_short", "wash_w"), 5),
+    }
+
+
+def _run_hil_32_kcmd1_weld_edm_latch() -> dict[str, Any]:
+    """Verify healthy 10 ms EDM pickup runs a wash, while welded KCMD1 NC latches LED1 off at 50 ms."""
+    rules = RULES["d02"]
+    cmd_start_ms = 20
+    control_ok = False
+    kcmd2_close_at: int | None = None
+    latch_at: int | None = None
+    post_latch_w = 0.0
+    ticks: list[dict[str, float]] = []
+
+    for welded in (False, True):
+        p = D02PlantSim(kcmd1_welded_closed=welded)
+        memory = State(armed=True, owed=True, clear_ms=rules.clear_ms - cmd_start_ms)
+        peak_load_w = 0.0
+        if welded:
+            ticks = [{"t_ms": 0.0, "command": 0.0, "kcmd1_edm": 0.0, "kcmd2_edm": 0.0, "led1_on": 0.0, "actuator_w": 0.0}]
+        for ms in range(1, 201):
+            k1_edm, k2_edm = p.kcmd1_edm_no, p.kcmd2_edm_no
+            memory, loads = wash_step(
+                rules,
+                memory,
+                Seen(
+                    p.kest1.closed,
+                    p.ksafe1.closed,
+                    kest1_nc=not p.kest1.closed,
+                    ksafe1_nc=not p.ksafe1.closed,
+                    kcmd1_no=k1_edm,
+                    kcmd2_no=k2_edm,
+                ),
+            )
+            p.mcu_force_wash_cmd = "WASH_V" in loads
+            p.mcu_force_scraper_cmd = "SCRP_M" in loads
+            p.mcu_force_belt_cmd = "BELT_M" in loads
+            p.step_1ms()
+            load_w = p.wash_power_w + p.scraper_power_w
+            peak_load_w = max(peak_load_w, load_w)
+            if welded:
+                if kcmd2_close_at is None and k2_edm:
+                    kcmd2_close_at = ms
+                if latch_at is None and memory.wire_fault:
+                    latch_at = ms
+                if latch_at is not None:
+                    post_latch_w = max(post_latch_w, load_w)
+                ticks.append({
+                    "t_ms": float(ms),
+                    "command": float(bool(loads)),
+                    "kcmd1_edm": float(k1_edm),
+                    "kcmd2_edm": float(k2_edm),
+                    "led1_on": float(memory.wire_fault),
+                    "actuator_w": round(load_w, 1),
+                })
+        if not welded:
+            control_ok = peak_load_w > 0.0 and not memory.wire_fault and memory.bad_ms == 0
+
+    assert kcmd2_close_at is not None and latch_at is not None
+    kcmd2_close_ms = float(kcmd2_close_at - cmd_start_ms)
+    edm_latch_ms = float(latch_at - cmd_start_ms)
+    passed = (
+        control_ok
+        and kcmd2_close_ms == float(KCMD_SWITCH_MS)
+        and edm_latch_ms == float(SKEW_MS)
+        and memory.wire_fault
+        and post_latch_w == 0.0
+    )
+    return {
+        "scenario_id": "HIL-32",
+        "machine_id": "d02",
+        "fmea_ref": "FMEA-D02-11",
+        "ctp_ref": "CTP-01",
+        "title": "Dormant KCMD1 NC Weld Detected via 33-34 NO Runtime EDM",
+        "fault_injected": f"KCMD1 NC is welded closed while idle; a queued wash starts at t={cmd_start_ms} ms (mechanically blocking KCMD1:33-34 NO)",
+        "expected_safe_behavior": f"Healthy KCMD2:33-34 closes in {KCMD_SWITCH_MS} ms while welded KCMD1:33-34 stays open; MCU1 latches wire_fault and LED1 at {SKEW_MS} ms and cuts every load to 0 W",
+        "measured_sim_metrics": {
+            "kcmd1_welded_closed": True,
+            "control_wash_completed_without_fault": control_ok,
+            "kcmd2_edm_close_ms": kcmd2_close_ms,
+            "edm_latch_elapsed_ms": edm_latch_ms,
+            "led1_fault_latched": bool(memory.wire_fault),
+            "post_latch_actuator_power_w": round(post_latch_w, 2),
+        },
+        "passed": passed,
+        "hardware_status": "unmeasured",
+        "trace_samples": _thin_trace(ticks, ("command", "kcmd1_edm", "kcmd2_edm", "led1_on", "actuator_w"), 5),
+    }
+
+
 def run_all_hil_scenarios(repo_root: Path | None = None) -> dict[str, Any]:
     root = repo_root or repo_root_from_module()
     thresholds = _load_hil_thresholds(root)
     d05_pack = thresholds["d05_pack"]
     d06_scenarios = run_d06_scenarios(root)
-    d06_base = [s for s in d06_scenarios if s["scenario_id"] != "HIL-30"]
+    d06_base = [s for s in d06_scenarios if s["scenario_id"] not in ("HIL-30", "HIL-33")]
     d06_hil30 = next(s for s in d06_scenarios if s["scenario_id"] == "HIL-30")
+    d06_hil33 = next(s for s in d06_scenarios if s["scenario_id"] == "HIL-33")
     scenarios = [
         _run_hil_01_frozen_mcu_occupancy(thresholds),
         _run_hil_02_paw1_estop_wash_index(thresholds),
@@ -1934,6 +2142,9 @@ def run_all_hil_scenarios(repo_root: Path | None = None) -> dict[str, Any]:
         _run_hil_28_kcmd1_weld_estop_release(thresholds),
         _run_hil_29_kcmd1_weld_walk_key_pulled(thresholds),
         d06_hil30,
+        _run_hil_31_paired_status_wire_fault_latch(),
+        _run_hil_32_kcmd1_weld_edm_latch(),
+        d06_hil33,
     ]
     passed_cnt = sum(1 for s in scenarios if s["passed"])
     report: dict[str, Any] = {
@@ -2222,6 +2433,35 @@ def validate_hil_report(payload: dict[str, Any], repo_root: Path | None = None) 
         if welded and mw.get("kcmd1_welded_closed") is not True:
             raise SchemaValidationError(f"{sid}: kcmd1_welded_closed must be True")
 
+    m31 = by_id["HIL-31"]["measured_sim_metrics"]
+    if require_finite_num(m31.get("control_wash_power_w"), "HIL-31.control_wash_power_w") <= 0.0:
+        raise SchemaValidationError("HIL-31: control wash must start without the status short")
+    latch31 = require_finite_num(m31.get("fault_latch_elapsed_ms"), "HIL-31.fault_latch_elapsed_ms")
+    if not (0.0 < latch31 <= float(SKEW_MS)):
+        raise SchemaValidationError(f"HIL-31: fault_latch_elapsed_ms must be in (0, {SKEW_MS}] ms")
+    if m31.get("led1_fault_latched") is not True:
+        raise SchemaValidationError("HIL-31: led1_fault_latched must be True")
+    if require_finite_num(m31.get("blocked_wash_power_w"), "HIL-31.blocked_wash_power_w") > 0.0:
+        raise SchemaValidationError("HIL-31: wash power non-zero during paired status short")
+    if require_finite_num(m31.get("post_clear_wash_power_w"), "HIL-31.post_clear_wash_power_w") > 0.0:
+        raise SchemaValidationError("HIL-31: wash restarted after status short cleared")
+
+    m32 = by_id["HIL-32"]["measured_sim_metrics"]
+    if m32.get("kcmd1_welded_closed") is not True:
+        raise SchemaValidationError("HIL-32: kcmd1_welded_closed must be True")
+    if m32.get("control_wash_completed_without_fault") is not True:
+        raise SchemaValidationError("HIL-32: sound EDM control wash must run without fault")
+    close32 = require_finite_num(m32.get("kcmd2_edm_close_ms"), "HIL-32.kcmd2_edm_close_ms")
+    if not (0.0 < close32 < float(SKEW_MS)):
+        raise SchemaValidationError(f"HIL-32: kcmd2_edm_close_ms must be in (0, {SKEW_MS}) ms")
+    latch32 = require_finite_num(m32.get("edm_latch_elapsed_ms"), "HIL-32.edm_latch_elapsed_ms")
+    if not (0.0 < latch32 <= float(SKEW_MS)):
+        raise SchemaValidationError(f"HIL-32: edm_latch_elapsed_ms must be in (0, {SKEW_MS}] ms")
+    if m32.get("led1_fault_latched") is not True:
+        raise SchemaValidationError("HIL-32: led1_fault_latched must be True")
+    if require_finite_num(m32.get("post_latch_actuator_power_w"), "HIL-32.post_latch_actuator_power_w") > 0.0:
+        raise SchemaValidationError("HIL-32: actuator power non-zero after EDM fault latch")
+
     res_meta = residential_console_meta()
     for sid, meta in res_meta.items():
         samples = by_id[sid].get("trace_samples")
@@ -2233,7 +2473,11 @@ def validate_hil_report(payload: dict[str, Any], repo_root: Path | None = None) 
 
 
 RESIDENTIAL_ALWAYS_STEP_KEYS: frozenset[str] = frozenset(
-    {"occupied", "cross_fault", "wash_w", "mist_w", "belt_v", "estop", "rst1", "walk_key", "command"}
+    {
+        "occupied", "cross_fault", "wash_w", "mist_w", "actuator_w",
+        "belt_v", "estop", "rst1", "walk_key", "command",
+        "led1_on", "status_short", "kcmd1_edm", "kcmd2_edm",
+    }
 )
 
 
@@ -2478,6 +2722,28 @@ def residential_console_meta() -> dict[str, dict[str, Any]]:
                 {"key": "belt_v", "label": "Belt Feed", "unit": "V", "min_val": 0.0, "max_val": 26.0, "limit_val": 0.5, "limit_label": "0.5 V Safe Cut", "color_hex": "#38bdf8"},
             ],
         },
+        "HIL-31": {
+            "short_title": "Shorted status wire latch",
+            "highlight_parts": ["wash_bar", "potty_gate"],
+            "fault_onset_x": 20.0,
+            "trace_x_key": "t_ms",
+            "trace_x_unit": "ms",
+            "trace_channels": [
+                {"key": "fault_timer_ms", "label": "Fault Timer", "unit": "ms", "min_val": 0.0, "max_val": 65.0, "limit_val": float(SKEW_MS), "limit_label": f"{SKEW_MS} ms SKEW_MS", "color_hex": "#f59e0b"},
+                {"key": "led1_on", "label": "LED1 Fault", "unit": "", "min_val": 0.0, "max_val": 1.1, "limit_val": 0.0, "limit_label": "", "color_hex": "#ef4444"},
+            ],
+        },
+        "HIL-32": {
+            "short_title": "Welded KCMD1 EDM latch",
+            "highlight_parts": ["wash_bar", "potty_gate", "belt"],
+            "fault_onset_x": 20.0,
+            "trace_x_key": "t_ms",
+            "trace_x_unit": "ms",
+            "trace_channels": [
+                {"key": "actuator_w", "label": "Load Power", "unit": "W", "min_val": 0.0, "max_val": 70.0, "limit_val": 0.0, "limit_label": "", "color_hex": "#38bdf8"},
+                {"key": "led1_on", "label": "LED1 EDM Fault", "unit": "", "min_val": 0.0, "max_val": 1.1, "limit_val": 0.0, "limit_label": "", "color_hex": "#ef4444"},
+            ],
+        },
     }
 
 
@@ -2548,13 +2814,26 @@ def residential_playback_markers(
             raw_events.append((t, lbl))
 
     # Inputs that change after the fault, each named for the level it steps to.
-    for key, level, label in (
+    edm_trace = "kcmd2_edm" in keys
+    transitions: list[tuple[str, float, str]] = [
         ("estop", 0.0, "E-stop released"),
         ("rst1", 0.0, "Reset let go"),
         ("walk_key", 1.0, "Key back in"),
-        ("command", 1.0, "Command sticks on"),
-        ("command", 0.0, "Command off"),
-    ):
+        ("status_short", 0.0, "Short cleared"),
+    ]
+    if edm_trace:
+        transitions.extend([
+            ("kcmd2_edm", 1.0, "KCMD2 EDM closed"),
+            ("led1_on", 1.0, "EDM fault (LED1)"),
+            ("kcmd2_edm", 0.0, "KCMD2 EDM open"),
+        ])
+    else:
+        transitions.extend([
+            ("command", 1.0, "Command sticks on"),
+            ("command", 0.0, "Command off"),
+            ("led1_on", 1.0, "Fault latched (LED1)"),
+        ])
+    for key, level, label in transitions:
         if key in keys:
             for before, after in zip(samples, samples[1:]):
                 if float(before[key]) != level and float(after[key]) == level:
@@ -2764,13 +3043,13 @@ def _render_timing_grid(
 
 
 def render_hil_timing_svg(report: dict[str, Any]) -> str:
-    """Render the eight D02 waveforms, HIL-01, 02, 04, 06, 25, 26, 28 and 29."""
+    """Render the ten D02 waveforms, HIL-01, 02, 04, 06, 25, 26, 28, 29, 31 and 32."""
     m = {s["scenario_id"]: s["measured_sim_metrics"] for s in report["scenarios"]}
     volts = "DOM-ACT Voltage (0-24 V)"
     return _render_timing_grid(
         report, "timing_svg_path",
-        "D02 Deterministic 1 ms Safety-Interlock & Fault-Injection Waveforms (HIL-01, 02, 04, 06, 25, 26, 28, 29)", "#94a3b8",
-        "Deterministic 1 ms discrete-time Python stdlib model (src/dog_machines/safety_hil.py) | Includes redundant KCMD1/KCMD2 single-weld fault runs.",
+        "D02 Deterministic 1 ms Safety-Interlock & Fault-Injection Waveforms (HIL-01, 02, 04, 06, 25, 26, 28, 29, 31, 32)", "#94a3b8",
+        "Deterministic 1 ms discrete-time Python stdlib model (src/dog_machines/safety_hil.py) | Includes redundant KCMD1/KCMD2 single-weld, paired-status & EDM fault runs.",
         [
             TimingPanel("HIL-01", "HIL-01: Frozen MCU Wash + 5 kg Dog Entry (t=20 ms)", f"OCC1 trip -> {float(m['HIL-01']['sto_drop_time_ms']):.0f} ms KSAFE1 drop (<= 25 ms spec)", volts, "t_ms", 80.0, "dom_act_v", 0.0, 26.0, "#38bdf8"),
             TimingPanel("HIL-02", "HIL-02: PAW1 E-Stop During 0.45 m/s Wash Index", f"8.0 Nm SPR_BRK stop: {m['HIL-02']['sto_stopping_distance_mm']} mm (<= 50 mm cap)", "Belt Speed (0-0.50 m/s)", "t_ms", 150.0, "belt_mps", 0.0, 0.52, "#22c55e"),
@@ -2780,6 +3059,8 @@ def render_hil_timing_svg(report: dict[str, Any]) -> str:
             TimingPanel("HIL-26", "HIL-26: Walk Key Pulled at 1.8 m/s, Belt Command Stuck On", f"Stops in {m['HIL-26']['walk_key_stopping_distance_mm']} mm and does not restart", "Belt Speed (0-2.0 m/s)", "t_ms", 1800.0, "belt_mps", 0.0, 2.0, "#22c55e", mark_events=True),
             TimingPanel("HIL-28", "HIL-28: Welded KCMD1 NC on E-Stop Reset, Wash Stuck On", "Series KCMD2 holds DOM-ACT at 0 V through reset until command goes off", volts, "t_ms", 2800.0, "dom_act_v", 0.0, 26.0, "#38bdf8", mark_events=True),
             TimingPanel("HIL-29", "HIL-29: Welded KCMD1 NC on Walk Key Pull, Belt Stuck On", f"Stops in {m['HIL-29']['walk_key_stopping_distance_mm']} mm; series KCMD2 blocks restart", "Belt Speed (0-2.0 m/s)", "t_ms", 1800.0, "belt_mps", 0.0, 2.0, "#22c55e", mark_events=True),
+            TimingPanel("HIL-31", "HIL-31: Shorted KSAFE1 NC Status Wire (50 ms Latch)", f"Short @ 20 ms -> LED1 latches in {float(m['HIL-31']['fault_latch_elapsed_ms']):.0f} ms; wash stays 0 W", "Fault Timer (0-75 ms)", "t_ms", 200.0, "fault_timer_ms", 0.0, 75.0, "#f59e0b", limit=(float(SKEW_MS), f"{SKEW_MS} ms SKEW_MS"), mark_events=True),
+            TimingPanel("HIL-32", "HIL-32: Welded KCMD1 NC Detected via 33-34 NO EDM", f"KCMD2 EDM +{float(m['HIL-32']['kcmd2_edm_close_ms']):.0f} ms; welded KCMD1 latches LED1 & cuts load @ +{float(m['HIL-32']['edm_latch_elapsed_ms']):.0f} ms", "Commanded Load Power (0-90 W)", "t_ms", 200.0, "actuator_w", 0.0, 90.0, "#38bdf8", mark_events=True),
         ],
     )
 
@@ -2970,7 +3251,7 @@ def render_d06_hil_timing_svg(report: dict[str, Any]) -> str:
         svg.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}"{end}>{html.escape(label)}</text>')
 
     text(36, 40, "D06   /   Commercial tunnel interlocks", 24)
-    text(36, 68, "Each trace starts under load. The red marker shows the fault at 20 ms.", 15, "#aabdd4")
+    text(36, 68, "Red marker at 20 ms shows fault onset (or command start exposing a dormant KCMD1 weld on HIL-33).", 15, "#aabdd4")
     text(917, 40, "SIMULATION ONLY   ·   1 ms ticks", 15, "#fbbf24")
     text(917, 68, "Hardware unmeasured", 14, "#aabdd4")
     for i, (sid, meta) in enumerate(console_meta.items()):
@@ -2993,9 +3274,13 @@ def render_d06_hil_timing_svg(report: dict[str, Any]) -> str:
         for row, ch in enumerate(meta["trace_channels"]):
             key, col = ch["key"], ch["color_hex"]
             low, high = ch["min_val"], ch["max_val"]
-            label = f'{ch["label"]}   {samples[0][key]:g} → {samples[-1][key]:g} {ch["unit"]}'
+            peak = max(s[key] for s in samples)
             if not ch["unit"]:
                 label = f'{ch["label"]}   0 / 1'
+            elif samples[0][key] == samples[-1][key] and peak > samples[0][key]:
+                label = f'{ch["label"]}   {samples[0][key]:g} → {peak:g} → {samples[-1][key]:g} {ch["unit"]}'
+            else:
+                label = f'{ch["label"]}   {samples[0][key]:g} → {samples[-1][key]:g} {ch["unit"]}'
             text(38, y + 60 + 26 * row, label, 14, col)
             points = []
             prev_y = None
@@ -3017,6 +3302,9 @@ def render_d06_hil_timing_svg(report: dict[str, Any]) -> str:
         if "trip_elapsed_ms" in metrics:
             text(944, y + 62, f'TFUSE1 at {metrics["thermal_cutoff_trip_c"]} °C', 16)
             text(944, y + 87, f'{metrics["trip_elapsed_ms"]} ms after short')
+        elif "edm_latch_elapsed_ms" in metrics:
+            text(944, y + 62, f'EDM latch in {metrics["edm_latch_elapsed_ms"]} ms', 16)
+            text(944, y + 87, "LED1 on · retry blocked", 14, "#34d399")
         else:
             text(944, y + 62, f'Power off in {metrics["sto_drop_time_ms"]} ms', 16)
             if "fault_to_closed_ms" in metrics:
@@ -3063,7 +3351,8 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
         "",
         "## Reading the commercial tunnel traces",
         "",
-        "Each D06 run starts with an energized load. At `20 ms` a single input changes. "
+        "D06 runs `HIL-18`–`HIL-24` and `HIL-30` start with an energized load and change a single input at `20 ms`; "
+        "`HIL-33` starts idle with `KCMD1` NC welded shut and commands `CONV_M` at `20 ms` to exercise runtime EDM. "
         "The [D06 netlist](../machines/d06/safety-wiring.json) supplies the `25 ms` relay target "
         "and the `40 °C` thermal limit. The following parameters are simulation assumptions.",
         "",
@@ -3072,7 +3361,10 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
         "`40 ms` pull or curtain pulse ends. Only mains loss cuts the separate fan rail.",
         "- `HIL-23`, `HIL-24` and `HIL-30` try to restart the conveyor while its command is stuck on. `HIL-23` resets a "
         "pull cord. `HIL-24` pulls the walk key, waits for the dog to leave, presses reset and puts the key back. "
-        "`HIL-30` repeats `HIL-23` with `KCMD1` NC welded shut to verify `KCMD2` in series still holds `KWALK1` open.",
+        "`HIL-30` repeats `HIL-23` with `KCMD1` NC welded shut to verify `KCMD2` in series still holds `KWALK1` open even when `MCU1` is frozen.",
+        f"- `HIL-33` monitors the forcibly-guided NO EDM contacts (`KCMD1:33-34`, `KCMD2:33-34`) with an assumed `{KCMD_SWITCH_MS} ms` relay switch time. "
+        f"When `CONV_M` is commanded at `20 ms` with `KCMD1` NC welded shut, healthy `KCMD2:33-34` closes at `30 ms` while `KCMD1:33-34` stays mechanically open; "
+        f"`MCU1` latches an EDM fault and `LED1` at `{SKEW_MS} ms` (`t=70 ms`), cuts `CONV_M` to `0 V`, and blocks a retry at `140 ms`.",
         "- The heater short drives a linear `5 °C/s` rise from `36 °C` to a modeled `39.6 °C` fuse trip. "
         "Temperature is held after the trip. The model omits residual heat and water flow.",
         "- The spring shutter travels linearly for `120 ms` after hood power drops. "
@@ -3119,10 +3411,11 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
         "## What starts a wash",
         "",
         "On D01–D04, only a visit that ends by itself starts a wash. A reset, a power cut, a lowered deck, a repaired blower, "
-        "or a broken or `+24 V`-shorted status wire starts nothing. "
+        "or a broken or `+24 V`-shorted status or EDM wire starts nothing. "
         "[The wash rules](../src/dog_machines/wash_controller.py) read every relay (`KEST1`, `KSAFE1`, `KWALK1`) and D03's fold switch (`STOW1`) "
-        "as a complementary NO/NC pair with a `50 ms` leaky-bucket switching-stagger tolerance before latching a `wire_fault` and lighting `LED1` "
-        "(any `KEST1` or `STOW1` disagreement wipes pending visits immediately on the first tick). "
+        f"as a complementary NO/NC pair and continuously compare the forcibly-guided `KCMD1:33-34` and `KCMD2:33-34` NO EDM contacts against `MCU1`'s commanded load state, "
+        f"sharing a `{SKEW_MS} ms` leaky-bucket mismatch tolerance before latching a `wire_fault` and lighting `LED1` "
+        "(any `KEST1` or `STOW1` disagreement wipes pending visits immediately on the first tick; `HIL-31` and `HIL-32` trace paired-status and EDM fault latching at `1 ms`). "
         "Section 6 of each build manual puts the rules in words.",
         "",
         f"| Machine | The wash, once the deck has been clear for `{CLEAR_MS / 1000:g} s` |",
@@ -3131,7 +3424,7 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
         "",
         "[The wash sweep](../src/dog_machines/wash_sweep.py) tries the rules on the relay model above. From power-up, it follows every order of "
         "dogs, resets, E-stops, walk key and dial moves, deck folds, power cuts, controller restarts and blower faults, and injects both "
-        "open-circuit breaks AND `+24 V` shorts on every paired status wire from every reachable state. "
+        "open-circuit breaks AND `+24 V` shorts on every paired status wire and both `KCMD1`/`KCMD2` EDM wires from every reachable state. "
         "It works out what should run from the events alone. Its ticks are coarse, so it settles the order of things. The unit tests check the times on the 1 ms models.",
         "",
         "## How far the D02 belt runs on",
@@ -3150,9 +3443,9 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
         "Nothing warns a person before a wash starts.",
         "- **Remaining status-wire edge cases.** Complementary NO/NC pairs now catch every single open circuit or `+24 V` short on `KEST1`, `KSAFE1`, `KWALK1` and `STOW1` "
         "(and `DIAL1`'s end resistors catch open/short dial wires), but a short-to-`0 V` across `DP1` can still mask a clogged filter, and simultaneous double faults across both wires of a pair are not modeled.",
-        "- **D06.** Nothing says what starts its wash or sets its conveyor's speed, and no wire tells its `MCU1` what the relays are doing.",
-        "- **Dormant first command-relay weld.** `KCMD1` and `KCMD2` are independent IEC 61810-3 Class A force-guided relays in series, so any single welded NC contact still blocks restart (`HIL-28`–`HIL-30` and `kcmd_weld`). "
-        "However, no EDM readback wire yet alerts `MCU1` to a silent first weld—detecting a welded `KCMD1` or `KCMD2` still relies on the pre-power/periodic bench checks (`PPG-*-06` and `CTP-01` `kcmd_single_bypass_rail_zero`), and a second simultaneous weld would lose restart blocking.",
+        "- **D06.** `MCU1` now reads `KCMD1:33-34` and `KCMD2:33-34` EDM contacts (`HIL-33`), but nothing yet specifies D06's wash-start rules, conveyor speed control, point-to-point harness, or `KEST1`/`KSAFE1`/`KWALK1` status wires.",
+        f"- **Command-relay EDM timing assumptions.** `KCMD1` and `KCMD2` are independent IEC 61810-3 Class A force-guided relays in series, so any single welded NC contact still blocks restart even if `MCU1` is frozen (`HIL-28`–`HIL-30` and `kcmd_weld`), and runtime EDM on `33-34` NO now latches `LED1` and cuts every command within `{SKEW_MS} ms` on a dormant weld, open diode-OR coil feed, or shorted EDM wire (`HIL-32`, `HIL-33`, and `wash_sweep.py`). "
+        f"Both the `{KCMD_SWITCH_MS} ms` relay operate/release time and `{SKEW_MS} ms` EDM window are unmeasured simulation assumptions pending physical bench testing (`PPG-*-06` and `CTP-01` `kcmd_edm_fault_latches_off`), and a simultaneous double weld across both relays is outside single-fault scope.",
         "- **Relay choice.** A stock safety relay may switch on sooner than the hold allows. The [Pilz PNOZ s4](https://www.pilz.com/download/open/PNOZ_s4_Operat_Man_21396-EN-16.pdf) "
         "switches on within `300 ms` in automatic start mode, so it would need an added delay.",
         "- **Walk key.** Nothing checks that the key is clipped to the dog. A key left in its slot keeps the belt enabled.",

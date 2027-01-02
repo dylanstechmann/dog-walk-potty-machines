@@ -117,6 +117,8 @@ flowchart LR
     MCU1 -->|"Fault Light On"| LED1
     KEST1 -->|"E-Stop Reset (NO/NC)"| MCU1
     KSAFE1 -->|"Loads Powered (NO/NC)"| MCU1
+    KCMD1 -->|"KCMD1 EDM (NO)"| MCU1
+    KCMD2 -->|"KCMD2 EDM (NO)"| MCU1
     KSAFE1 -->|"STO-Gated Power"| GATE_M
     TFUSE1 -->|"STO-Gated Power"| WASH_V
 ```
