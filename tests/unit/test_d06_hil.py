@@ -15,10 +15,18 @@ class TestCommercialTunnel(unittest.TestCase):
     def test_all_faults_link_to_netlist_and_capture_switching_edges(self):
         wiring = json.loads((ROOT / "machines/d06/safety-wiring.json").read_text())
         scenarios = run_d06_scenarios(ROOT)
-        self.assertEqual([s["fmea_ref"] for s in scenarios],
-                         [row["fault_id"] for row in wiring["single_fault_fmea"]] + ["FMEA-D06-08"])
-        self.assertEqual([s["ctp_ref"] for s in scenarios],
-                         ["CTP-01", "CTP-02", "CTP-03", "CTP-04", "CTP-01", "CTP-03", "CTP-03", "CTP-03", "CTP-01"])
+        fmea_ids = {row["fault_id"] for row in wiring["single_fault_fmea"]}
+        self.assertEqual(len(fmea_ids), 13)
+        self.assertEqual([s["fmea_ref"] for s in scenarios], [
+            "FMEA-D06-01", "FMEA-D06-02", "FMEA-D06-03", "FMEA-D06-04", "FMEA-D06-05",
+            "FMEA-D06-06", "FMEA-D06-07", "FMEA-D06-08", "FMEA-D06-08",
+            "FMEA-D06-09", "FMEA-D06-11", "FMEA-D06-12",
+        ])
+        self.assertTrue({s["fmea_ref"] for s in scenarios}.issubset(fmea_ids))
+        self.assertEqual([s["ctp_ref"] for s in scenarios], [
+            "CTP-01", "CTP-02", "CTP-03", "CTP-04", "CTP-01", "CTP-03", "CTP-03", "CTP-03", "CTP-01",
+            "CTP-03", "CTP-01", "CTP-03",
+        ])
         traces = {}
         for sc in scenarios:
             samples = sc["trace_samples"]
@@ -81,6 +89,30 @@ class TestCommercialTunnel(unittest.TestCase):
         self.assertEqual((edm[79]["kcmd2_edm"], edm[80]["kcmd2_edm"]), (1, 0))
         self.assertEqual((edm[140]["conv_v"], edm[200]["conv_v"], edm[200]["led1_on"]), (0, 0, 1))
         self.assertEqual({s["kcmd1_edm"] for s in edm.values()}, {0})
+        # HIL-34: 16 N*m SPR_BRK decelerates 35.46 kg conveyor from 2.2 m/s with CONV_M:BRK_OUT stuck closed.
+        brk = traces["HIL-34"]
+        self.assertEqual((brk[33]["conv_v"], brk[34]["conv_v"]), (48, 0))
+        self.assertEqual((brk[33]["brake_v"], brk[34]["brake_v"]), (24, 0))
+        self.assertEqual(brk[65]["belt_mps"], 2.2)
+        self.assertLess(brk[66]["belt_mps"], 2.2)
+        self.assertEqual(brk[241]["belt_mps"], 0.0)
+        self.assertEqual(brk[300]["belt_mps"], 0.0)
+        # HIL-35: paired KSAFE1:52 NC status +24 V short latches LED1 at 50 ms and blocks wash after short clears.
+        st = traces["HIL-35"]
+        self.assertEqual((st[19]["status_short"], st[20]["status_short"]), (0, 1))
+        self.assertEqual((st[68]["led1_on"], st[69]["led1_on"]), (0, 1))
+        self.assertEqual((st[119]["status_short"], st[120]["status_short"]), (1, 0))
+        self.assertEqual(st[200]["led1_on"], 1)
+        self.assertEqual({s.get("mac_v", 0) for s in st.values()}, {0})
+        hil35_metrics = next(s["measured_sim_metrics"] for s in scenarios if s["scenario_id"] == "HIL-35")
+        self.assertEqual((hil35_metrics["blocked_mac_v"], hil35_metrics["post_clear_mac_v"]), (0, 0))
+        # HIL-36: WKEY1 inserted with DIAL1 high holds CONV_M at 0 V until DIAL1 zeros at 80 ms and rises at 120 ms.
+        dl = traces["HIL-36"]
+        self.assertEqual((dl[20]["kwalk_v"], dl[21]["kwalk_v"]), (0, 24))
+        self.assertEqual(dl[79]["conv_v"], 0)
+        self.assertEqual((dl[79]["dial_pct"], dl[80]["dial_pct"]), (75.0, 0.0))
+        self.assertEqual((dl[119]["conv_v"], dl[120]["conv_v"]), (0, 48))
+        self.assertEqual(dl[200]["conv_v"], 48)
 
     def test_edm_monitor_detects_single_weld_and_allows_healthy_relays(self):
         # Healthy control: both KCMD1 and KCMD2 close within 10 ms; EDM never latches and CONV_M runs cleanly.
@@ -247,6 +279,13 @@ class TestCommercialTunnel(unittest.TestCase):
             ("HIL-33", 30, "kcmd1_edm", 1),   # Welded KCMD1 cannot close its NO contact.
             ("HIL-33", 70, "led1_on", 0),     # Missed 50 ms EDM latch.
             ("HIL-33", 145, "conv_v", 48),    # Retry not blocked.
+            ("HIL-34", 34, "brake_v", 24),    # Brake stayed energized after relay drop.
+            ("HIL-34", 65, "belt_mps", 1.9),  # Decelerated before 31 ms grip delay.
+            ("HIL-34", 260, "belt_mps", 0.1), # Belt crept after full brake stop.
+            ("HIL-35", 69, "led1_on", 0),     # Missed 50 ms status-short latch.
+            ("HIL-35", 150, "mac_v", 24),     # Wash ran after short cleared.
+            ("HIL-36", 50, "conv_v", 48),     # Conveyor started with DIAL1 high.
+            ("HIL-36", 120, "conv_v", 0),     # Conveyor failed to start after DIAL1 zeroed.
         ):
             with self.subTest(sid=sid, at=at, key=key):
                 case = CASES[sid]

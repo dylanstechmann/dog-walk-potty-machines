@@ -118,14 +118,17 @@ def _powered_blueprint(
     fold_switch: tuple[str, str, str] | None = None,
     reports: tuple[str, ...] = (),
     belt_brake: bool = False,
+    belt_brake_element: tuple[str, str, str] | None = None,
 ) -> dict[str, Any]:
     """`reports` lists what tells MCU1 or the owner something, besides TEMP1. `belt_brake` needs power to release."""
     code = profile["code"]
     is_commercial = "commercial" in str(profile["mechanics"]["power_class"]).lower()
     guard_id, guard_label, guard_spec = extra_interlock
     belt_id = actuators[0][0] if actuators[0][0] in WALK_BELTS else None
+    has_brake = belt_brake or belt_brake_element is not None
+    brake_id = belt_brake_element[0] if belt_brake_element is not None else passive_element[0]
     load_relays = "KSAFE1 and KWALK1" if belt_id else "KSAFE1"
-    walk_loads = f"{belt_id} and its brake" if belt_brake else belt_id
+    walk_loads = f"{belt_id} and its brake" if has_brake else belt_id
     # The wash rules need to know what each relay is doing; every powered machine monitors KCMD1/KCMD2 EDM and lights LED1.
     switches = ("KEST1", "KSAFE1", *(("KWALK1",) if belt_id else ()), *(("STOW1",) if fold_switch else ())) if mid in RULES else ()
     reports = ("TEMP1", *reports, *(("LED1",) if "LED1" not in reports else ()), *switches, "KCMD1", "KCMD2")
@@ -221,9 +224,7 @@ def _powered_blueprint(
             {"id": aid, "label": alabel, "domain": "DOM-ACT", "safety_role": "actuator", "spec": aspec, "hardware_status": "unmeasured"}
         )
     led_spec = (
-        "MCU1 lights it on a command-relay EDM fault"
-        if is_commercial
-        else "MCU1 lights it on a stopped blower, clogged filter, status-wire or EDM fault"
+        "MCU1 lights it on a stopped blower, clogged filter, status-wire or EDM fault"
         if {"FAN1", "DP1"} <= set(reports)
         else "MCU1 lights it on a stopped blower, status-wire or EDM fault"
         if "FAN1" in reports
@@ -240,10 +241,16 @@ def _powered_blueprint(
         }
         for pid, (label, spec) in STATUS_PARTS.items() if pid in reports
     ]
+    extra_passive = (
+        [{"id": belt_brake_element[0], "label": belt_brake_element[1], "domain": "DOM-PASSIVE", "safety_role": "passive_mechanical", "spec": belt_brake_element[2], "hardware_status": "unmeasured"}]
+        if belt_brake_element is not None
+        else []
+    )
     components.extend(
         [
             {"id": "FAN1", "label": "Carbon Plenum Blower", "domain": "DOM-PASSIVE", "safety_role": "actuator", "spec": odor_blower_spec, "hardware_status": "unmeasured"},
             {"id": passive_element[0], "label": passive_element[1], "domain": "DOM-PASSIVE", "safety_role": "passive_mechanical", "spec": passive_element[2], "hardware_status": "unmeasured"},
+            *extra_passive,
             {"id": "MCU1", "label": "Non-Safety Cycle MCU", "domain": "DOM-LOGIC", "safety_role": "logic_non_safety", "spec": "Phase sequencing & telemetry only; zero override authority over KSAFE1", "hardware_status": "unmeasured"},
             {"id": "KCMD1", "label": "Command-Off Relay 1 (FG)", "domain": "DOM-LOGIC", "safety_role": "logic_non_safety", "spec": f"IEC 61810-3 force-guided relay 1 on an isolated diode-OR of every MCU1 command output, with an NC contact in series with KCMD2 in each start loop and a forcibly-guided NO EDM contact (33-34) read by MCU1. While a command is on, {load_relays} cannot close. It cannot close a relay or hold one closed. Commands are steady, since a relay could miss a pulsed one", "hardware_status": "unmeasured"},
             {"id": "KCMD2", "label": "Command-Off Relay 2 (FG)", "domain": "DOM-LOGIC", "safety_role": "logic_non_safety", "spec": f"Second independent IEC 61810-3 force-guided relay on its own diode-OR of every MCU1 command output, with its NC contact in series with KCMD1 in each start loop and a forcibly-guided NO EDM contact (33-34) read by MCU1. If either KCMD1 or KCMD2 welds shut, the other still blocks {load_relays} from restarting while MCU1 latches LED1 within {SKEW_MS} ms", "hardware_status": "unmeasured"},
@@ -282,11 +289,13 @@ def _powered_blueprint(
             ("INH2B", "KCMD2", "KWALK1", "start_inhibit", "KCMD2 Blocks Walk"),
             ("WALK", "KWALK1", belt_id, "switched_actuator", "Walk-Mode Power"),
         ]
-    if belt_brake:
+    if has_brake:
+        if belt_brake_element is not None:
+            links.append(("PASS2", belt_id, brake_id, "mechanical_link", "Zero-Power Brake"))
         links += [
-            ("BRAKE1", "KSAFE1", passive_element[0], "switched_actuator", "Brake Release"),
-            ("BRAKE2", "KWALK1", passive_element[0], "switched_actuator", "Walk-Mode Brake Release"),
-            ("BRAKE3", belt_id, passive_element[0], "non_safety_cmd", "Released Only While Running"),
+            ("BRAKE1", "KSAFE1", brake_id, "switched_actuator", "Brake Release"),
+            ("BRAKE2", "KWALK1", brake_id, "switched_actuator", "Walk-Mode Brake Release"),
+            ("BRAKE3", belt_id, brake_id, "non_safety_cmd", "Released Only While Running"),
         ]
     for pid in reports:
         suffix, label = STATUS_NETS[pid]
@@ -368,37 +377,45 @@ def _powered_blueprint(
                 f"Pulling the walk key opens KWALK1 and cuts {belt_id}. KCMD1 and KCMD2 in series keep KSAFE1 and KWALK1 open until the command is off, so neither relay can restart the belt.",
             )
         )
-    if belt_brake:
-        more_faults.append(
+    brake_faults: list[tuple[str, list[str], str]] = []
+    if has_brake:
+        brake_faults = [
             (
                 "Charge stored in the belt motor keeps its supply up after a relay opens",
-                [belt_id, passive_element[0], "KSAFE1", "KWALK1"],
-                f"{passive_element[0]} has its own KSAFE1 and KWALK1 contacts, so {belt_id} cannot hold it open. With a varistor across its coil, it grips about {BRAKE_GRIP_MS} ms after its contact opens. A plain diode there would make it far slower.",
-            )
-        )
-        more_faults.append(
+                [belt_id, brake_id, "KSAFE1", "KWALK1"],
+                f"{brake_id} has its own KSAFE1 and KWALK1 contacts, so {belt_id} cannot hold it open. With a varistor across its coil, it grips about {BRAKE_GRIP_MS} ms after its contact opens. A plain diode there would make it far slower.",
+            ),
             (
                 "The motor's brake output sticks on, so the brake stays released while the belt is stopped",
-                [belt_id, passive_element[0], "OCC1", "WKEY1"],
-                f"{passive_element[0]} still loses power when KSAFE1 and KWALK1 open, so it grips when a dog steps on or the walk key is pulled. With the key in, the stopped belt can roll.",
-            )
-        )
-    more_faults.append(
-        (
-            "One of KCMD1 or KCMD2 welds its NC contact shut while an actuator command is stuck on",
-            ["KCMD1", "KCMD2", "KSAFE1", *(("KWALK1",) if belt_id else ()), "MCU1", "LED1"],
-            f"KCMD1 and KCMD2 are independent IEC 61810-3 force-guided relays with NC contacts in series in every start loop. If either welds shut, the other still holds {load_relays} open until the stuck command goes off, and the welded relay's mechanically linked NO EDM contact (33-34) cannot close so MCU1 latches LED1 and cuts commands within {SKEW_MS} ms.",
-        )
+                [belt_id, brake_id, "OCC1", "WKEY1"],
+                f"{brake_id} still loses power when KSAFE1 and KWALK1 open, so it grips when a dog steps on or the walk key is pulled. With the key in, the stopped belt can roll.",
+            ),
+        ]
+    kcmd_weld_fault = (
+        "One of KCMD1 or KCMD2 welds its NC contact shut while an actuator command is stuck on",
+        ["KCMD1", "KCMD2", "KSAFE1", *(("KWALK1",) if belt_id else ()), "MCU1", "LED1"],
+        f"KCMD1 and KCMD2 are independent IEC 61810-3 force-guided relays with NC contacts in series in every start loop. If either welds shut, the other still holds {load_relays} open until the stuck command goes off, and the welded relay's mechanically linked NO EDM contact (33-34) cannot close so MCU1 latches LED1 and cuts commands within {SKEW_MS} ms.",
     )
+    if is_commercial:
+        # Preserve published FMEA-D06-08 for KCMD1/KCMD2 weld and append D06 brake faults as FMEA-D06-09..10.
+        more_faults.append(kcmd_weld_fault)
+        more_faults.extend(brake_faults)
+    else:
+        more_faults.extend(brake_faults)
+        more_faults.append(kcmd_weld_fault)
     # Only the wash rules stand between these faults and a load that starts by itself. A relay still stops it.
     rule_faults: list[tuple[str, list[str], str]] = []
     if switches:
+        visit_clause = (
+            f"after KSAFE1 has closed once and then stayed open for {VISIT_MS // 1000} s with KEST1 closed"
+            if is_commercial
+            else f"after KSAFE1 has been open for {VISIT_MS // 1000} s with KEST1 closed{' and STOW1 showing the deck down' if fold_switch else ''}"
+        )
         rule_faults.append(
             (
                 f"A reset, a power cut{', a lowered deck' if fold_switch else ''} or a broken or shorted status wire looks like a dog leaving, so a wash starts",
                 ["MCU1", "LED1", *switches],
-                f"Software only. MCU1 starts a wash only after KSAFE1 has been open for {VISIT_MS // 1000} s with KEST1 closed"
-                f"{' and STOW1 showing the deck down' if fold_switch else ''}. Each relay"
+                f"Software only. MCU1 starts a wash only {visit_clause}. Each relay"
                 f"{' and STOW1' if fold_switch else ''} reports a complementary NO/NC pair; any broken or shorted-to-24V wire makes the pair disagree, "
                 f"wiping the visit, lighting LED1 and latching washes off within {SKEW_MS} ms until power is cycled. A dog on the deck still opens KSAFE1.",
             )
@@ -410,6 +427,15 @@ def _powered_blueprint(
                 ["DIAL1", "WKEY1", "KWALK1", "MCU1", belt_id],
                 f"Software only. MCU1 starts {belt_id} only after DIAL1 has been at zero with KWALK1 closed, and a broken DIAL1 wire reads zero. "
                 f"Pulling the walk key or pressing the E-stop still stops {belt_id}.",
+            )
+        )
+    service_faults: list[tuple[str, list[str], str]] = []
+    if is_commercial and "FAN1" in reports:
+        service_faults.append(
+            (
+                "120 CFM exhaust blower stalls during potty pause or wash",
+                ["FAN1", "LED1", passive_element[0]],
+                "FAN1 reports its speed. When it stops, MCU1 lights LED1 and starts no new wash while UV_SH and closed tunnel flanks slow vapor escape.",
             )
         )
     # No relay or rule notices this one, so the owner has to look for it.
@@ -425,7 +451,10 @@ def _powered_blueprint(
             )
         )
     for faults, residual_risk in (
-        (more_faults, "low_pending_bench_proof"), (rule_faults, "medium_software_only"), (hidden_faults, "medium_needs_manual_check"),
+        (more_faults, "low_pending_bench_proof"),
+        (rule_faults, "medium_software_only"),
+        (service_faults, "medium_odor_or_service_notice"),
+        (hidden_faults, "medium_needs_manual_check"),
     ):
         for scenario, affected, mitigation in faults:
             fmea.append(
@@ -649,11 +678,11 @@ def build_safety_wiring(machine_id: str, profile: dict[str, Any]) -> dict[str, A
             "d06",
             profile,
             arch_class="industrial_240v_sto_commercial_tunnel",
-            supply_spec="240 V AC commercial GFCI washdown breaker -> isolated 48 V / 24 V industrial safety PSU",
+            supply_spec="240 V AC commercial GFCI washdown breaker -> 10 A fuse -> isolated 48 V DC 10 A + 24 V DC 20 A industrial safety PSU",
             occupancy_spec="Dual IP67 entry/exit light curtains + dual floor weight pads in series on industrial STO contactor",
             extra_interlock=("PULL1", "Dual-End E-Stop Pull Cords", "Positive-opening emergency pull-cord switches spanning both tunnel ends"),
             actuators=[
-                ("CONV_M", "Heavy Conveyor Motor", "48 V industrial washdown slat conveyor drive (<= 65 kg dogs)"),
+                ("CONV_M", "Heavy Conveyor Motor", "48 V industrial washdown slat conveyor drive (<= 2.2 m/s, <= 65 kg dogs) with 16 N*m spring-applied brake"),
                 ("MAC_P", "Plumbed Macerator & Flush", "Sanitary P-trap flush solenoid and macerator drain pump"),
                 ("UVC_H", "Interlocked UV-C & Hot Rinse", "Overhead UV-C sanitizer hood + hot-rinse rail gated by KSAFE1 + 40 C wash cutoff"),
             ],
@@ -661,11 +690,13 @@ def build_safety_wiring(machine_id: str, profile: dict[str, Any]) -> dict[str, A
             passive_element=("UV_SH", "Fail-Closed UV-C Shutter", "Spring-loaded opaque stainless shutter physically blocks UV-C tube whenever KSAFE1 opens or power drops"),
             passive_link_from="UVC_H",
             passive_link_label="Fail-Closed UV Shutter",
+            belt_brake_element=("SPR_BRK", "Zero-Power Conveyor Brake", f"Spring-applied 16 N*m brake that needs 24 V to release. It grips about {BRAKE_GRIP_MS} ms after losing power (unmeasured assumption), then holds the belt at 0.00 m/s"),
             fmea_extra={
                 "scenario": "Dog enters tunnel while UV-C sanitize cycle is armed",
                 "affected_components": ["OCC1", "KSAFE1", "UV_SH", "UVC_H"],
                 "hardware_mitigation": "IP67 light curtains + weight pads open KSAFE1 directly, de-energizing UV-C ballast and snapping mechanical shutter closed.",
             },
+            reports=("FAN1", "DIAL1", "LED1"),
         )
     else:
         raise SchemaValidationError(f"Unsupported machine_id for safety_wiring: {machine_id!r}")
@@ -743,7 +774,7 @@ def _validate_relays(
         require("KWALK1" in sources(belt, "switched_actuator"), f"{belt} needs a KWALK1 feed")
     # A belt motor can keep its own supply up after a relay opens, so its brake needs contacts of its own.
     brakes = {n["to_id"] for n in nets if n["signal_type"] == "switched_actuator"} - actuators
-    require(brakes == ({"SPR_BRK"} if "BELT_M" in belts else set()), "SPR_BRK on D02 is the one brake that needs power to release")
+    require(brakes == ({"SPR_BRK"} if belts else set()), "a walking belt needs SPR_BRK with its own KSAFE1 and KWALK1 contacts")
     for brake in brakes:
         require(sources(brake, "switched_actuator") == load_relays, f"{brake} needs its own contact on each of {sorted(load_relays)}")
     if belts:
@@ -1162,32 +1193,32 @@ def _buying_section(boms: dict[str, dict[str, Any]]) -> list[str]:
     """What to check before buying the relays, the belt brake, the main fuse and the cutoff, with ratings from the parts lists."""
     rated = {
         mid.upper(): {part: row["rating"] for row in boms[mid]["electrical_parts"] for part in row["ids"]}
-        for mid in ("d01", "d02", "d03", "d04")
+        for mid in ("d01", "d02", "d03", "d04", "d06")
     }
-    estop = {code: parts["KEST1"]["contacts_a"]["13-14"] for code, parts in rated.items()}
+    estop = {code: max(parts["KEST1"]["contacts_a"].values()) for code, parts in rated.items()}
     safety = max(amps for parts in rated.values() for amps in parts["KSAFE1"]["contacts_a"].values())
     # The PNOZ s10 carries 12 A, and allows a slow fuse of up to 10 A.
-    weak = " and ".join(code for code, amps in estop.items() if amps > 12.0)
+    weak_list = [code for code, amps in estop.items() if amps > 12.0]
+    weak = ", ".join(weak_list[:-1]) + f" and {weak_list[-1]}" if len(weak_list) > 1 else weak_list[0]
     *others, last = [code for code, parts in rated.items() if parts["F2"]["fuse_a"]["F2"] > 10.0]
     return [
         "## 4. Buying the Electrical Parts",
         "",
-        "Each `sub-bom.json` lists every electrical part in the wiring diagram and harness, under the same name. The D01–D04 build "
+        "Each `sub-bom.json` lists every electrical part in the wiring diagram and harness, under the same name. The D01–D04 and D06 build "
         "manuals print that list with the rating each part needs. A check fails if a rating stops matching the wire harness, "
-        "the start delay, the cutoff temperature or the brake's grip time. D06 has no harness yet, so its parts have no "
-        "current ratings.",
+        "the start delay, the cutoff temperature or the brake's grip time.",
         "",
         "Seven parts are easy to get wrong:",
         "",
-        f"- **Relay contacts.** Each must carry 1.25 times its circuit's current at 24 V DC. That is `{min(estop.values()):g}` to "
-        f"`{max(estop.values()):g} A` for `KEST1` and up to `{safety:g} A` for `KSAFE1`. Each safety relay on D01–D04 also needs both "
-        "a `Y32` status output and a separate NC auxiliary contact (`41-42`, or `51-52` on a 4-NO D02 `KSAFE1`) so `MCU1` reads a "
-        "complementary pair. Common safety relays carry less current than the heater circuits need. A Pilz "
+        f"- **Relay contacts.** Each must carry 1.25 times its circuit's current. That is `{min(estop.values()):g}` to "
+        f"`{max(estop.values()):g} A` for `KEST1` (with separate `48 V` and `24 V` poles on D06) and up to `{safety:g} A` for `KSAFE1`. Each safety relay on D01–D04 and D06 also needs both "
+        "a `Y32` status output and a separate NC auxiliary contact (`41-42`, or `51-52` on a 4-NO relay such as D02/D06 `KSAFE1` and D06 `KEST1`) so `MCU1` reads a "
+        "complementary pair, and D06's `RST1` needs two isolated NO contact blocks (`2 NO`) so `KEST1` and `KSAFE1` reset loops never cross-couple. Common safety relays carry less current than the heater circuits need. A Pilz "
         "PNOZ s4 is rated for [6 A per contact](https://www.pilz.com/download/open/PNOZ_s4_Operat_Man_21396-EN-16.pdf) (it does include "
         "both `Y32` and `41-42`). The "
         "[PNOZ s10 contact block](https://www.pilz.com/download/open/PNOZ_s10_Operat_Man_21402-EN-16.pdf) carries 12 A (with 4 NO + 1 NC "
-        f"aux `51-52`), which is still too little for `KEST1` on {weak}. For motors and other inductive loads its limit drops to 7.5 A. The "
-        f"belt brake gives D02's `KSAFE1` a fourth contact, and a PNOZ s4 has three. A "
+        f"aux `51-52`), which is still too little for `KEST1` on {weak} (and `KSAFE1` on D06 needs `12.5 A` on `MAC_P`/`UVC_H`). For motors and other inductive loads its limit drops to 7.5 A. The "
+        f"belt brake gives D02's and D06's `KSAFE1` a fourth contact, and a PNOZ s4 has three. A "
         "[PNOZ s7 expansion](https://www.pilz.com/download/open/PNOZ_s7_Operat_Man_21399-EN-10.pdf) adds four, but they can take "
         f"30 ms to open, and this design allows `{STO_DROP_LIMIT_MS} ms`.",
         "- **Command-off relays (`KCMD1`, `KCMD2`).** Both sit in series in every load relay's start loop and must be independent "
@@ -1197,9 +1228,9 @@ def _buying_section(boms: dict[str, dict[str, Any]]) -> list[str]:
         "- **D03 fold switch (`STOW1`).** Needs **3 NC + 1 NO** slow-action positive-opening contacts (2 NC for dual-channel STO, plus "
         "complementary `AUX_NC` + `AUX_NO` for `MCU1`). Compact 3-pole bodies like the Omron D4N stop at 2 NC + 1 NO; a 4-pole safety "
         "interlock switching element (such as Euchner `3131H`, 3 NC + 1 NO) or two mechanically linked switches is needed.",
-        f"- **Belt brake.** `SPR_BRK` must grip within `{BRAKE_GRIP_MS} ms` of losing power. The 8 N·m "
+        f"- **Belt brake.** `SPR_BRK` (`8 N·m` on D02, `16 N·m` on D06) must grip within `{BRAKE_GRIP_MS} ms` of losing power. The 8 N·m "
         "[INTORQ BFK458](https://www.kendrion.com/fileadmin/user_upload/Downloads/Datasheets_Operating_instructions/Industrial_Brakes_INTORQ/operating-instructions-spring-applied-brake-BFK458.pdf) "
-        "averages that with a 205 V coil, when a contact on its DC side cuts the power. D02's coil is 24 V, so ask the maker for "
+        "averages that with a 205 V coil, when a contact on its DC side cuts the power. Both D02's and D06's coils are 24 V (and a larger 16 N·m brake can grip slower), so ask the maker for "
         "that figure, and expect some brakes to be slower. The "
         "[D02 engineering pack](D02_BENCH_PROTOTYPE.md) gives the slowest brake that still stops in time. Put a varistor across the coil. "
         "With a plain diode instead, a brake can take [6 to 10 times longer](https://mayr.com.sg/wp-content/uploads/2025/03/IO_b.8.8.en_.pdf).",
@@ -1209,8 +1240,8 @@ def _buying_section(boms: dict[str, dict[str, Any]]) -> list[str]:
         f"`{THERMAL_CUTOFF_LIMIT_C} °C` and stay open until someone resets it. That means a manual-reset part set to 38 °C and "
         "accurate to 2 °C. The [KSD301](http://www.mantech.co.za/Datasheets/Products/KSD301-H31-SERIES.pdf) and "
         "[AT-T24](https://www.alpha-therm.com/wp-content/uploads/2023/02/AT-T24-Series.pdf) datasheets offer 3 °C at best, but "
-        "the AT-T24's maker takes custom orders. The AT-T24 was lab-tested at 10 A and 24 V DC. The KSD301 datasheet lists no DC rating.",
-        f"- **Start delay.** `KSAFE1` must wait at least `{RESTART_DWELL_MS} ms`. A timer can close before its setting, so set it "
+        "the AT-T24's maker takes custom orders. The AT-T24 was lab-tested at 10 A and 24 V DC (D06 needs 12.5 A or a pilot-duty safety contactor). The KSD301 datasheet lists no DC rating.",
+        f"- **Start delay.** `KSAFE1` on D01–D04 must wait at least `{RESTART_DWELL_MS} ms`. A timer can close before its setting, so set it "
         "longer. If a part inside it fails, a [PNOZ s9](https://www.pilz.com/download/open/PNOZ_s9_Operat_Man_21401-EN-16.pdf) "
         "can close 15% plus 20 ms early. Its 1 s setting then guarantees only 0.83 s, and its 1.5 s setting 1.25 s.",
         "",
@@ -1272,7 +1303,7 @@ def render_safety_and_sub_bom_markdown(
             "a restart while the welded relay's mechanically linked NO EDM contact (`33-34`) fails to close and causes `MCU1` to "
             f"latch `LED1` and cut every command within `{SKEW_MS} ms`. Every command is a steady signal, because a relay could miss a pulsed one.",
             "",
-            "On D01–D04, `MCU1` reads a complementary NO/NC status pair from each relay (`Y32` plus the isolated NC aux contact) "
+            "On D01–D04 and D06, `MCU1` reads a complementary NO/NC status pair from each relay (`Y32` plus the isolated NC aux contact) "
             "and from D03's `STOW1` (`AUX_NC` plus `AUX_NO`), which is how it knows when to wash and detects any broken or "
             "shorted-to-24 V status wire. It cannot switch a relay. [The simulation report](SAFETY_HIL_VERIFICATION.md#what-starts-a-wash) "
             "says what it waits for.",

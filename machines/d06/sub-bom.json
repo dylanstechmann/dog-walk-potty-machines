@@ -126,7 +126,7 @@
           "est_mass_kg": 9.8,
           "moving": true,
           "cad_modeled": true,
-          "description": "240 V / 48 V industrial washdown gearmotor and stainless drum rollers"
+          "description": "240 V / 48 V industrial washdown gearmotor, 16 N*m spring-applied brake, and stainless drum rollers"
         },
         {
           "name": "plumbed_macerator_sump_cassette",
@@ -199,11 +199,78 @@
   "electrical_parts": [
     {
       "ids": [
+        "AC_GFCI"
+      ],
+      "item": "240 V AC commercial GFCI washdown breaker and feeder cord",
+      "qty_est": 1,
+      "rating": {
+        "min_a": 10.0,
+        "at": "240 V AC"
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
         "PSU1"
       ],
-      "item": "240 V AC industrial supply with isolated 48 V and 24 V DC outputs",
+      "item": "240 V AC industrial safety PSU with isolated 48 V DC and 24 V DC outputs",
       "qty_est": 1,
-      "rating": {},
+      "rating": {
+        "min_a": 20.0,
+        "min_48v_a": 10.0
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F7",
+        "F8",
+        "F9",
+        "F10",
+        "F11"
+      ],
+      "item": "DIN-rail fuse holders with fuses. F1 is on 240 V AC, F6 and F11 on 48 V DC, and the rest on 24 V DC",
+      "qty_est": 11,
+      "rating": {
+        "fuse_a": {
+          "F1": 10.0,
+          "F2": 15.0,
+          "F3": 6.0,
+          "F4": 1.0,
+          "F5": 1.0,
+          "F6": 10.0,
+          "F7": 15.0,
+          "F8": 15.0,
+          "F9": 1.0,
+          "F10": 3.0,
+          "F11": 10.0
+        }
+      },
+      "counted_in": null
+    },
+    {
+      "ids": [
+        "TB1",
+        "TB2",
+        "TB3",
+        "TB4"
+      ],
+      "item": "DIN-rail terminals, plus a 24 V 0 V bridge bar for TB4 (separate from the 48 V 0 V conveyor return)",
+      "qty_est": 86,
+      "rating": {
+        "terminals": {
+          "TB1": 2,
+          "TB2": 49,
+          "TB3": 26,
+          "TB4": 9
+        }
+      },
       "counted_in": null
     },
     {
@@ -212,16 +279,26 @@
       ],
       "item": "Dual-channel force-guided E-stop relay with a monitored manual start",
       "qty_est": 1,
-      "rating": {},
+      "rating": {
+        "no": 4,
+        "nc": 1,
+        "contacts_a": {
+          "13-14": 9.4,
+          "43-44": 15.0
+        },
+        "status_a": 0.01
+      },
       "counted_in": null
     },
     {
       "ids": [
         "RST1"
       ],
-      "item": "Reset button that springs back when released",
+      "item": "Dual-NO reset button that springs back when released (separate contact blocks for KEST1 and KSAFE1)",
       "qty_est": 1,
-      "rating": {},
+      "rating": {
+        "no": 2
+      },
       "counted_in": null
     },
     {
@@ -230,7 +307,17 @@
       ],
       "item": "Dual-channel force-guided safety relay that a second press of RST1 closes",
       "qty_est": 1,
-      "rating": {},
+      "rating": {
+        "no": 4,
+        "nc": 1,
+        "contacts_a": {
+          "13-14": 9.4,
+          "23-24": 12.5,
+          "33-34": 12.5,
+          "43-44": 1.9
+        },
+        "status_a": 0.01
+      },
       "counted_in": null
     },
     {
@@ -239,7 +326,15 @@
       ],
       "item": "Dual-channel force-guided belt relay with a start loop",
       "qty_est": 1,
-      "rating": {},
+      "rating": {
+        "no": 2,
+        "nc": 1,
+        "contacts_a": {
+          "13-14": 9.4,
+          "23-24": 1.9
+        },
+        "status_a": 0.01
+      },
       "counted_in": null
     },
     {
@@ -256,20 +351,33 @@
     },
     {
       "ids": [
+        "DIAL1"
+      ],
+      "item": "Walk speed dial, a 10 k\u03a9 linear potentiometer with a 1.2 k\u03a9 resistor at each end",
+      "qty_est": 1,
+      "rating": {},
+      "counted_in": null
+    },
+    {
+      "ids": [
         "OCC1"
       ],
       "item": "IP67 light curtain and floor weight pad, one pair for each end of the tunnel",
       "qty_est": 2,
-      "rating": {},
+      "rating": {
+        "nc": 2
+      },
       "counted_in": null
     },
     {
       "ids": [
         "PULL1"
       ],
-      "item": "Emergency pull-cord switches, one for each end of the tunnel",
+      "item": "Emergency pull-cord switches, one for each end of the tunnel, each dual-NC",
       "qty_est": 2,
-      "rating": {},
+      "rating": {
+        "nc": 2
+      },
       "counted_in": null
     },
     {
@@ -279,6 +387,7 @@
       "item": "Bimetallic thermal cutoff that stays open after a trip",
       "qty_est": 1,
       "rating": {
+        "min_a": 12.5,
         "trip_c": 40
       },
       "counted_in": null
@@ -298,7 +407,9 @@
       ],
       "item": "Controller board with an isolated 24 V to 5 V converter, and an optocoupler for every signal to or from the 24 V side",
       "qty_est": 1,
-      "rating": {},
+      "rating": {
+        "max_a": 0.5
+      },
       "counted_in": null
     },
     {
@@ -308,52 +419,82 @@
       ],
       "item": "IEC 61810-3 Class A force-guided relays that sense every command, block restarts in series, and report NO EDM contacts to MCU1",
       "qty_est": 2,
-      "rating": {},
-      "counted_in": null
-    },
-    {
-      "ids": [
-        "LED1"
-      ],
-      "item": "LED panel light for a command-relay EDM fault",
-      "qty_est": 1,
-      "rating": {},
+      "rating": {
+        "no": 1,
+        "nc": 2
+      },
       "counted_in": null
     },
     {
       "ids": [
         "CONV_M"
       ],
-      "item": "48 V washdown conveyor gearmotor",
+      "item": "48 V washdown conveyor gearmotor with an enable input, a PWM speed input and an output that releases the brake while it runs",
       "qty_est": 1,
-      "rating": {},
+      "rating": {
+        "max_a": 7.5,
+        "at": "48 V DC",
+        "contacts_a": {
+          "BRK_OUT": 1.9
+        }
+      },
       "counted_in": "commercial_conveyor_rollers_motor"
+    },
+    {
+      "ids": [
+        "SPR_BRK"
+      ],
+      "item": "Spring-applied 16 N\u00b7m conveyor brake that needs 24 V to release, with a varistor across its coil",
+      "qty_est": 1,
+      "rating": {
+        "max_a": 1.5,
+        "grip_ms": 31
+      },
+      "counted_in": "commercial_conveyor_rollers_motor"
+    },
+    {
+      "ids": [
+        "LED1"
+      ],
+      "item": "LED panel light for a stopped blower, status-wire or EDM fault",
+      "qty_est": 1,
+      "rating": {
+        "max_a": 0.02,
+        "at": "5 V DC"
+      },
+      "counted_in": null
     },
     {
       "ids": [
         "MAC_P"
       ],
-      "item": "Macerator pump and flush valve",
+      "item": "Plumbed macerator pump and flush valve with an enable input",
       "qty_est": 1,
-      "rating": {},
+      "rating": {
+        "max_a": 10.0
+      },
       "counted_in": "plumbed_macerator_sump_cassette"
     },
     {
       "ids": [
         "UVC_H"
       ],
-      "item": "UV-C lamp hood, and the hot-rinse valve and its heater",
+      "item": "UV-C lamp hood, and the hot-rinse valve and its trim heater, switched by an enable input",
       "qty_est": 1,
-      "rating": {},
+      "rating": {
+        "max_a": 10.0
+      },
       "counted_in": "hot_rinse_and_interlocked_uvc_hood"
     },
     {
       "ids": [
         "FAN1"
       ],
-      "item": "120 CFM exhaust blower motor",
+      "item": "120 CFM exhaust blower motor with an open-collector speed output",
       "qty_est": 1,
-      "rating": {},
+      "rating": {
+        "max_a": 4.0
+      },
       "counted_in": null
     }
   ],

@@ -1,9 +1,9 @@
-"""Try every order of events on the wash rules, with the same relay models as the D01-D04 fault cases.
+"""Try every order of events on the wash rules, with the same relay models as the D01-D04 and D06 fault cases.
 
 Time runs in coarse ticks, so a few thousand states cover every order of events, however long. In each tick a dog can
-come or go, the E-stop, reset, walk key, dial and deck can change, power can fail, MCU1 can restart, D02's blower or
-filter can fail, any one status wire can break for good, and any one complementary status wire can short to +24 V for
-good. What should happen is worked out from the events alone.
+come or go, the E-stop, reset, walk key, dial and deck can change, power can fail, MCU1 can restart, D02's or D06's
+blower or filter can fail, any one status wire can break for good, and any one complementary status wire can short to
++24 V for good. What should happen is worked out from the events alone.
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ from itertools import product
 from math import ceil
 from typing import Any, NamedTuple
 
+from dog_machines.d06_hil import D06PlantSim
 from dog_machines.hil_sweep import MACHINES
 from dog_machines.safety_relay import SafetyRelay
 from dog_machines.safety_wiring import RESTART_DWELL_MS
@@ -33,14 +34,23 @@ WIRES = {
     ),
     "d03": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc", "deck_down", "deck_up", "kcmd1_no", "kcmd2_no"),
     "d04": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc", "kcmd1_no", "kcmd2_no"),
+    "d06": (
+        "kest1", "kest1_nc", "ksafe1", "ksafe1_nc", "kwalk1", "kwalk1_nc",
+        "kcmd1_no", "kcmd2_no", "dial", "fan_turns",
+    ),
 }
 PAIRED_WIRES = {
     "d01": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc", "kcmd1_no", "kcmd2_no"),
     "d02": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc", "kwalk1", "kwalk1_nc", "kcmd1_no", "kcmd2_no"),
     "d03": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc", "deck_down", "deck_up", "kcmd1_no", "kcmd2_no"),
     "d04": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc", "kcmd1_no", "kcmd2_no"),
+    "d06": ("kest1", "kest1_nc", "ksafe1", "ksafe1_nc", "kwalk1", "kwalk1_nc", "kcmd1_no", "kcmd2_no"),
 }
-OWN_EVENTS = {"d02": ("key_in", "dial_up", "fan_stopped", "filter_clogged"), "d03": ("deck_up",)}
+OWN_EVENTS = {
+    "d02": ("key_in", "dial_up", "fan_stopped", "filter_clogged"),
+    "d03": ("deck_up",),
+    "d06": ("key_in", "dial_up", "fan_stopped"),
+}
 WALK = frozenset({"BELT_M"})
 
 
@@ -63,20 +73,37 @@ class Watch(NamedTuple):
     """What the events so far call for."""
 
     armed: bool = False
-    quiet: int = 0  # Ticks since anything last kept KSAFE1 open
+    quiet: int = 0  # Ticks since anything last kept KSAFE1 open (or ticks KSAFE1 stayed closed on D06)
     stay: int = 0  # Ticks that KSAFE1 has been open
     owed: bool = False
     ran: int = 0  # Wash steps so far
     dial_was_down: bool = False  # In the last tick
     walking: bool = False
+    ready: bool = False  # D06: KSAFE1 or KWALK1 has closed since KEST1 closed
 
 
 def scaled(machine_id: str) -> Rules:
     """The machine's own wash, at one tick a step (skew_ms=SKEW exercises the non-latched stagger branch)."""
-    return Rules(tuple((1, loads) for _, loads in RULES[machine_id].steps), visit_ms=VISIT, clear_ms=CLEAR, skew_ms=SKEW)
+    base = RULES[machine_id]
+    return Rules(
+        tuple((1, loads) for _, loads in base.steps),
+        visit_ms=VISIT,
+        clear_ms=CLEAR,
+        skew_ms=SKEW,
+        walk_load=base.walk_load,
+        manual_ksafe_reset=base.manual_ksafe_reset,
+    )
 
 
-def expect(rules: Rules, was: Watch, now: Events, *, kest1: bool, kwalk1: bool) -> tuple[Watch, frozenset[str]]:
+def expect(
+    rules: Rules,
+    was: Watch,
+    now: Events,
+    *,
+    kest1: bool,
+    kwalk1: bool,
+    ksafe1: bool = False,
+) -> tuple[Watch, frozenset[str]]:
     """What the next tick should run. A wash starts CLEAR ticks after KSAFE1 closes, and at no other time.
 
     The dial has to be at zero with KWALK1 already closed.
@@ -86,12 +113,26 @@ def expect(rules: Rules, was: Watch, now: Events, *, kest1: bool, kwalk1: bool) 
         was = Watch()
     if not kest1 or not was.armed or now.deck_up:
         return Watch(armed=was.armed if kest1 else not now.mains_off, dial_was_down=dial_down), NOTHING
+    if rules.manual_ksafe_reset:
+        if not ksafe1:
+            ready = was.ready or kwalk1
+            stay = min(was.stay + 1, VISIT) if ready else 0
+            walking = kwalk1 and now.dial_up and (was.dial_was_down or was.walking)
+            owed = was.owed or (ready and stay == VISIT)
+            return Watch(True, 0, stay, owed, 0, dial_down, walking, ready), rules.walk_load if walking else NOTHING
+        quiet = min(was.quiet + 1, CLEAR)
+        owed = was.owed and (was.ran > 0 or not (now.fan_stopped or now.filter_clogged))
+        if owed and quiet == CLEAR:
+            if was.ran < len(rules.steps):
+                return Watch(True, quiet, 0, True, was.ran + 1, dial_down, False, True), rules.steps[was.ran][1]
+            owed = False
+        return Watch(True, quiet, 0, owed, 0, dial_down, False, True), NOTHING
     quiet = 0 if now.dog or now.key_in else min(was.quiet + 1, HOLD + CLEAR)
     if quiet < HOLD:
         stay = min(was.stay + 1, VISIT)
         walking = kwalk1 and now.dial_up and (was.dial_was_down or was.walking)
         after = Watch(True, quiet, stay, was.owed or stay == VISIT, 0, dial_down, walking)
-        return after, WALK if walking else NOTHING
+        return after, rules.walk_load if walking else NOTHING
     owed = was.owed and (was.ran > 0 or not (now.fan_stopped or now.filter_clogged))
     if owed and quiet >= HOLD + CLEAR - 1:
         if was.ran < len(rules.steps):
@@ -115,9 +156,15 @@ def explore(machine_id: str, *, control: Any = step, stuck: str | None = None) -
         faults: tuple[tuple[str, bool], ...] = ((stuck, True),)
     else:
         faults = tuple((w, False) for w in WIRES[machine_id]) + tuple((w, True) for w in PAIRED_WIRES[machine_id])
-    plant = MACHINES[machine_id].plant()
-    names = ["kest1", "ksafe1", *(["kwalk1"] if machine_id == "d02" else [])]
-    relays = [SafetyRelay(closed=False, drop_ms=1, start_delay_ms=HOLD if name == "ksafe1" else 0) for name in names]
+    is_d06 = machine_id == "d06"
+    has_walk = machine_id in ("d02", "d06")
+    walk_load = rules.walk_load
+    plant: Any = D06PlantSim("conveyor", relay_delay_ms=1, mains_ok=False, command_on=False) if is_d06 else MACHINES[machine_id].plant()
+    names = ["kest1", "ksafe1", *(["kwalk1"] if has_walk else [])]
+    relays = [
+        SafetyRelay(closed=False, drop_ms=1, start_delay_ms=HOLD if (name == "ksafe1" and not is_d06) else 0)
+        for name in names
+    ]
     for name, relay in zip(names, relays):
         setattr(plant, name, relay)
     kinds = ("dog", "estop", "rst1", "mains_off", "restart", *OWN_EVENTS.get(machine_id, ()))
@@ -213,7 +260,6 @@ def explore(machine_id: str, *, control: Any = step, stuck: str | None = None) -
     relay_ids: dict[tuple[Any, ...], int] = {start_relays: 0}
     relay_objs: list[tuple[Any, ...]] = [start_relays]
     relay_table: dict[tuple[int, bool], tuple[tuple[int, int, int, bool, bool, bool], ...]] = {}
-    is_d02 = machine_id == "d02"
     is_d03 = machine_id == "d03"
 
     def get_relay_row(relay_id: int, command_on: bool) -> tuple[tuple[int, int, int, bool, bool, bool], ...]:
@@ -227,9 +273,12 @@ def explore(machine_id: str, *, control: Any = step, stuck: str | None = None) -
             plant._rst1_was_pressed, plant.rst1_pressed = was[0], now.rst1
             for relay, (relay.closed, relay._open_ms, relay._healthy_ms) in zip(relays, was[1:]):
                 pass
-            if is_d02:
+            if has_walk:
                 plant.walk_key_in = now.key_in
-            if is_d03:
+            if is_d06:
+                plant.mains_ok = not now.mains_off
+                plant._step_relays(occupied=now.dog, pulled=now.estop, cmd_on=command_on)
+            elif is_d03:
                 plant._step_relays(
                     occupied=now.dog, estop_open=now.estop, command_on=command_on,
                     supply_ok=not now.mains_off, supply_lost=now.mains_off, guard_open=now.deck_up,
@@ -247,9 +296,9 @@ def explore(machine_id: str, *, control: Any = step, stuck: str | None = None) -
                 relay_objs.append(after)
             kest1_r = relays[0].closed
             ksafe1_r = relays[1].closed
-            kwalk1_r = is_d02 and relays[2].closed
+            kwalk1_r = has_walk and relays[2].closed
             relay_base = ((kest1_r << 3) | (ksafe1_r << 2) | (kwalk1_r << 1)) * n_sound_ev
-            kw_bits = (kest1_r << 1) | kwalk1_r
+            kw_bits = ((kest1_r << 2) | (ksafe1_r << 1) | kwalk1_r) if is_d06 else ((kest1_r << 1) | kwalk1_r)
             entries.append((next_rid, relay_base, kw_bits, kest1_r, ksafe1_r, kwalk1_r))
         row = tuple(entries)
         relay_table[rkey] = row
@@ -265,17 +314,19 @@ def explore(machine_id: str, *, control: Any = step, stuck: str | None = None) -
     control_memo: dict[int, tuple[int, int, frozenset[str], frozenset[str]]] = {}
     expect_table: dict[int, tuple[tuple[int, frozenset[str], bool], ...]] = {}
 
-    def get_expect_row(ekey: int, watch_id: int, kest1_b: bool, kwalk1_b: bool) -> tuple[tuple[int, frozenset[str], bool], ...]:
+    def get_expect_row(
+        ekey: int, watch_id: int, kest1_b: bool, ksafe1_b: bool, kwalk1_b: bool
+    ) -> tuple[tuple[int, frozenset[str], bool], ...]:
         was_watch = watch_objs[watch_id]
         entries: list[tuple[int, frozenset[str], bool]] = []
         for ev in exp_events:
-            watched, wanted = expect(rules, was_watch, ev, kest1=kest1_b, kwalk1=kwalk1_b)
+            watched, wanted = expect(rules, was_watch, ev, kest1=kest1_b, kwalk1=kwalk1_b, ksafe1=ksafe1_b)
             next_wid = watch_ids.get(watched)
             if next_wid is None:
                 next_wid = len(watch_objs)
                 watch_ids[watched] = next_wid
                 watch_objs.append(watched)
-            entries.append((next_wid, wanted, watched.quiet >= HOLD))
+            entries.append((next_wid, wanted, (not is_d06) and watched.quiet >= HOLD))
         row = tuple(entries)
         expect_table[ekey] = row
         return row
@@ -291,7 +342,7 @@ def explore(machine_id: str, *, control: Any = step, stuck: str | None = None) -
         if next_oid is None:
             next_oid = len(on_ids)
             on_ids[on] = next_oid
-        val = (next_sid, next_oid, on, on & WALK if on else NOTHING)
+        val = (next_sid, next_oid, on, on & walk_load if on else NOTHING)
         control_memo[ckey] = val
         return val
 
@@ -340,7 +391,7 @@ def explore(machine_id: str, *, control: Any = step, stuck: str | None = None) -
         states += 1
         was_empty = on_id == 0
         relay_row = get_relay_row(relay_id, not was_empty)
-        watch_shift = watch_id << 2
+        watch_shift = watch_id << (3 if is_d06 else 2)
         base_state_off = state_id * n_seen
 
         for c_idx, f_idx, exp_idx, sound_idx, now_dog, now_mains_off, now_reset in choice_rows:
@@ -348,7 +399,7 @@ def explore(machine_id: str, *, control: Any = step, stuck: str | None = None) -
             ekey = watch_shift | kw_bits
             exp_row = expect_get(ekey)
             if exp_row is None:
-                exp_row = get_expect_row(ekey, watch_id, kest1, kwalk1)
+                exp_row = get_expect_row(ekey, watch_id, kest1, ksafe1, kwalk1)
             next_wid, wanted, quiet_ge_hold = exp_row[exp_idx]
             ksafe1_stuck = quiet_ge_hold and not ksafe1
             state_off = 0 if now_reset else base_state_off
@@ -394,7 +445,7 @@ def explore(machine_id: str, *, control: Any = step, stuck: str | None = None) -
                         fed = on if ksafe1 else (on_walk if kwalk1 else NOTHING)
                         if now_dog and fed and not fed <= wanted:
                             problem: str | None = "a load runs under a dog"
-                        elif not kwalk1 and fed == WALK:
+                        elif not kwalk1 and fed == walk_load:
                             problem = "the belt walks with the key out"
                         elif non_paired_jam:
                             problem = None
@@ -454,17 +505,34 @@ def rehearse(
     ``kcmd1_welded_closed`` / ``kcmd2_welded_closed`` simulate a welded NC contact mechanically blocking that relay's NO EDM contact.
     Returns the time of every change in which loads run.
     """
-    rules, machine = RULES[machine_id], MACHINES[machine_id]
-    plant = machine.plant(
-        kest1=SafetyRelay(closed=False),
-        ksafe1=SafetyRelay(closed=False, start_delay_ms=RESTART_DWELL_MS),
-        kcmd1_welded_closed=kcmd1_welded_closed,
-        kcmd2_welded_closed=kcmd2_welded_closed,
-    )
-    memory, prev_on, prev_fed, changes, now = _EMPTY_STATE, NOTHING, NOTHING, [], Events()
+    rules = RULES[machine_id]
+    is_d06 = machine_id == "d06"
     is_d02 = machine_id == "d02"
-    estop_attr, fold_attr = machine.estop, machine.fold
-    plant_commands = tuple((load, cmd) for load, cmd in COMMANDS.items() if hasattr(plant, cmd))
+    if is_d06:
+        plant: Any = D06PlantSim(
+            "conveyor",
+            mains_ok=False,
+            command_on=False,
+            kcmd1_welded_closed=kcmd1_welded_closed,
+            kcmd2_welded_closed=kcmd2_welded_closed,
+        )
+        plant.kest1 = SafetyRelay(closed=False)
+        plant.ksafe1 = SafetyRelay(closed=False)
+        plant.kwalk1 = SafetyRelay(closed=False)
+        estop_attr, fold_attr = "", ""
+        plant_commands: tuple[tuple[str, str], ...] = ()
+    else:
+        machine = MACHINES[machine_id]
+        plant = machine.plant(
+            kest1=SafetyRelay(closed=False),
+            ksafe1=SafetyRelay(closed=False, start_delay_ms=RESTART_DWELL_MS),
+            kcmd1_welded_closed=kcmd1_welded_closed,
+            kcmd2_welded_closed=kcmd2_welded_closed,
+        )
+        estop_attr, fold_attr = machine.estop, machine.fold
+        plant_commands = tuple((load, cmd) for load, cmd in COMMANDS.items() if hasattr(plant, cmd))
+    memory, prev_on, prev_fed, changes, now = _EMPTY_STATE, NOTHING, NOTHING, [], Events()
+    walk_load = rules.walk_load
 
     skew_wire, skew_ms = skew
     skew_idx = Seen._fields.index(skew_wire) if (skew_wire and skew_ms > 0) else -1
@@ -487,7 +555,7 @@ def rehearse(
         edges.add(ceil(break_ms))
     step_plant = plant.step_1ms
     kest1_relay, ksafe1_relay = plant.kest1, plant.ksafe1
-    kwalk1_relay = plant.kwalk1 if is_d02 else None
+    kwalk1_relay = plant.kwalk1 if (is_d02 or is_d06) else None
     seen_make = Seen._make
 
     dial_val = 0.0
@@ -497,15 +565,22 @@ def rehearse(
     for ms in range(1, round(seconds * 1000) + 1):
         if ms in edges:
             now = Events(**{name: any(start * 1000 <= ms < end * 1000 for start, end in times) for name, times in spans.items()})
-            plant.dog_mass_kg = 5.0 * now.dog
-            plant.rst1_pressed = now.rst1
-            plant.ac_mains_ok = not now.mains_off
-            setattr(plant, estop_attr, now.estop)
-            if fold_attr:
-                setattr(plant, fold_attr, now.deck_up)
-            if is_d02:
+            if is_d06:
+                plant.pads = (now.dog, False)
+                plant.pull_cords = (now.estop, False)
+                plant.rst1_pressed = now.rst1
+                plant.mains_ok = not now.mains_off
                 plant.walk_key_in = now.key_in
-                plant.fan_stalled = now.fan_stopped
+            else:
+                plant.dog_mass_kg = 5.0 * now.dog
+                plant.rst1_pressed = now.rst1
+                plant.ac_mains_ok = not now.mains_off
+                setattr(plant, estop_attr, now.estop)
+                if fold_attr:
+                    setattr(plant, fold_attr, now.deck_up)
+                if is_d02:
+                    plant.walk_key_in = now.key_in
+                    plant.fan_stalled = now.fan_stopped
             dial_val = float(now.dial_up)
             deck_down = not now.deck_up
             deck_up = now.deck_up
@@ -560,15 +635,19 @@ def rehearse(
                 if break_idx >= 0 and ms >= break_ms:
                     vals[break_idx] = break_val
                 seen = seen_make(vals)
-        if plant.psu_voltage_v >= 12.0 and not restarting:
+        powered_mcu = plant.mains_ok if is_d06 else (plant.psu_voltage_v >= 12.0)
+        if powered_mcu and not restarting:
             memory, on = step(rules, memory, seen)
         else:
             memory, on = _EMPTY_STATE, NOTHING
         if on != prev_on:
-            for load, command in plant_commands:
-                setattr(plant, command, load in on)
+            if is_d06:
+                plant.command_on = bool(on)
+            else:
+                for load, command in plant_commands:
+                    setattr(plant, command, load in on)
             prev_on = on
-        fed = (on if ksafe1 else (on & WALK if kwalk1 else NOTHING)) if on else NOTHING
+        fed = (on if ksafe1 else (on & walk_load if kwalk1 else NOTHING)) if on else NOTHING
         if fed != prev_fed:
             prev_fed = fed
             changes.append((ms / 1000, " ".join(sorted(fed))))

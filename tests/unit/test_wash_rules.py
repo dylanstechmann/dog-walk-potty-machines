@@ -87,13 +87,13 @@ def on_deck(now: State, seen: Seen) -> bool:
 class TestWashRules(unittest.TestCase):
     def test_every_order_of_events_runs_what_it_should(self) -> None:
         # The counts are here so that a check that starts skipping events shows up (with skew_ms=2).
-        for machine_id, states in (("d01", 2393), ("d02", 12296), ("d03", 3738), ("d04", 2393)):
+        for machine_id, states in (("d01", 2363), ("d02", 12088), ("d03", 3706), ("d04", 2363), ("d06", 13456)):
             with self.subTest(machine=machine_id):
                 result = explore(machine_id)
                 self.assertIsNone(result["problem"], result)
                 self.assertEqual(result["states"], states)
                 self.assertGreater(result["washes_started"], 0)
-                self.assertEqual(result["walks_started"] > 0, machine_id == "d02")
+                self.assertEqual(result["walks_started"] > 0, machine_id in ("d02", "d06"))
 
     def test_a_wire_that_jams_on_runs_nothing_under_a_dog(self) -> None:
         for machine_id, wires in PAIRED_WIRES.items():
@@ -129,7 +129,11 @@ class TestWashRules(unittest.TestCase):
             ("a reset counts as a visit", "d03", with_rules(visit_ms=2), wrong_loads),
             ("the wait is too short", "d01", with_rules(clear_ms=1), wrong_loads),
             ("the wait is too long", "d01", with_rules(clear_ms=CLEAR + 1), wrong_loads),
-            ("skew window outlasts KSAFE1 hold", "d01", with_rules(skew_ms=HOLD + 1), "a broken ksafe1_nc wire starts a load"),
+            ("skew window outlasts KSAFE1 hold and preserves clear_ms", "d01",
+             lambda r, was, seen: (
+                 lambda now, on: (now._replace(clear_ms=was.clear_ms) if not now.wire_fault and now.bad_ms > was.bad_ms else now, on)
+             )(*step(replace(r, skew_ms=HOLD + 1), was, seen)),
+             "a broken ksafe1_nc wire starts a load"),
             ("KEST1/STOW1 disagreement preserves pending visit during stagger", "d03",
              after(lambda was, now, seen: was._replace(bad_ms=now.bad_ms, dial_zeroed=False)
                    if not now.wire_fault and now.bad_ms > was.bad_ms else now),
@@ -137,6 +141,16 @@ class TestWashRules(unittest.TestCase):
             ("complementary NC wires go unread", "d01",
              lambda r, was, seen: step(r, was, seen._replace(kest1_nc=not seen.kest1, ksafe1_nc=not seen.ksafe1)),
              "a shorted kest1 wire starts a load"),
+            ("D06 counts pause between RST1 #1 and RST1 #2 as a visit", "d06",
+             lambda r, was, seen: step(r, was._replace(ready=True) if was.armed else was, seen),
+             wrong_loads),
+            ("D06 blower goes unread", "d06", misread(fan_turns=True), wrong_loads),
+            ("D06 belt starts with the dial up", "d06",
+             lambda r, was, seen: step(r, was._replace(dial_zeroed=True) if seen.kwalk1 else was, seen), wrong_loads),
+            ("D06 command outlasts the relay", "d06", commands_outlast_the_relay, wrong_loads),
+            ("D06 broken ksafe1_nc wire skips clear wait", "d06",
+             after(lambda was, now, seen: now._replace(clear_ms=was.clear_ms) if not now.wire_fault and now.bad_ms > was.bad_ms else now),
+             "a broken ksafe1_nc wire starts a load"),
         ):
             with self.subTest(name=name, machine=machine_id):
                 result = explore(machine_id, control=control)
@@ -191,6 +205,23 @@ class TestWashRules(unittest.TestCase):
         # The key comes out with the dial still up, and goes back in.
         self.assert_runs("d02", 20, [(4.0, "BELT_M"), (10.0 + drop, "")], key_in=[(2, 10), (12, 40)], dog=[(3, 40)], dial_up=[(4, 30)])
 
+        # D06 manual-reset rules: a 10 s pause between RST1 #1 (KEST1) and RST1 #2 (KSAFE1) must start NOTHING (ready latch).
+        self.assert_runs("d06", 35, [], rst1=[*RESET, (11.0, 11.2)])
+        # D06 full wash: after RST1 #2 arms ready=True, a dog visits (12..22 s), leaves, operator presses RST1 #3 (24.0..24.2 s),
+        # and after the 10 s clear wait (at 34.2 s), CONV_M+MAC_P runs for 15 s (to 49.2 s) then CONV_M+UVC_H for 25 s (to 74.2 s).
+        self.assert_runs(
+            "d06", 80,
+            [(34.2, "CONV_M MAC_P"), (49.2, "CONV_M UVC_H"), (74.2, "")],
+            rst1=[*RESET, (1.5, 1.7), (24.0, 24.2)], dog=[(12, 22)],
+        )
+        # D06 walk + DIAL1 zero-start guard + stopped FAN1 before vs during wash.
+        d06_walk = {"rst1": [*RESET, (1.5, 1.7), (22.0, 22.2)], "key_in": [(2, 20)], "dog": [(3, 19)], "dial_up": [(4, 18)]}
+        d06_walked = [(4.0, "CONV_M"), (18.0, "")]
+        self.assert_runs("d06", 80, [*d06_walked, (32.2, "CONV_M MAC_P"), (47.2, "CONV_M UVC_H"), (72.2, "")], **d06_walk)
+        self.assert_runs("d06", 60, d06_walked, **d06_walk, fan_stopped=[(25, 35)])
+        self.assert_runs("d06", 80, [*d06_walked, (32.2, "CONV_M MAC_P"), (47.2, "CONV_M UVC_H"), (72.2, "")], **d06_walk, fan_stopped=[(35, 40)])
+        self.assert_runs("d06", 20, [(10.0, "CONV_M"), (18.0, "")], key_in=[(2, 40)], dog=[(3, 40)], dial_up=[(1, 8), (10, 18)])
+
     def test_shorted_and_broken_paired_status_wires_latch_safe_and_tolerate_stagger(self) -> None:
         # Jammed on since power-up, any paired status wire latches a wire fault the moment its contact disagrees
         # (immediately at power-up for NO wires, or on first actuation for NC wires whose startup state is high).
@@ -200,6 +231,8 @@ class TestWashRules(unittest.TestCase):
                     events: dict[str, Any] = dict(WALK)
                 elif wire == "deck_down":
                     events = {"deck_up": [(5, 20)]}
+                elif machine_id == "d06":
+                    events = {"rst1": [*RESET, (1.5, 1.7), (20.0, 20.2)], "dog": [(3, 15)]}
                 else:
                     events = {"dog": [(3, 15)]}
                 with self.subTest(phase="startup_jam", machine=machine_id, wire=wire):
@@ -232,6 +265,12 @@ class TestWashRules(unittest.TestCase):
              rehearse("d01", 45, rst1=[*RESET, (12.01, 12.035)], dog=[(3, 10)], estop=[(12.0, 12.01)], break_wire=("kest1_nc", 1.0))),
             ("D01 brief (<50 ms) E-stop+reset after visit with KEST1 Y32 shorted to +24 V",
              rehearse("d01", 45, rst1=[*RESET, (12.01, 12.035)], dog=[(3, 10)], estop=[(12.0, 12.01)], jam=("kest1", 1.0))),
+            ("D06 visit with KSAFE1 NC aux shorted to +24 V",
+             rehearse("d06", 55, rst1=[*RESET, (1.5, 1.7), (20.0, 20.2)], dog=[(3, 15)], jam=("ksafe1_nc", 10.0))),
+            ("D06 visit with KSAFE1 NC aux broken open",
+             rehearse("d06", 55, rst1=[*RESET, (1.5, 1.7), (20.0, 20.2)], dog=[(3, 15)], break_wire=("ksafe1_nc", 10.0))),
+            ("D06 walk key with KWALK1 Y32 shorted to +24 V",
+             rehearse("d06", 20, rst1=RESET, key_in=[(4, 15)], dog=[(5, 14)], dial_up=[(2, 6), (8, 10)], jam=("kwalk1", 0.1))),
         ):
             with self.subTest(attack=name):
                 self.assertEqual(changes, [], f"{name} started loads: {changes}")
@@ -309,18 +348,18 @@ class TestWashRules(unittest.TestCase):
         ignore_edm: Control = lambda r, was, seen: step(
             r, was, seen._replace(kcmd1_no=was.cmd_on, kcmd2_no=was.cmd_on)
         )
-        for mid in ("d01", "d02"):
+        for mid in ("d01", "d02", "d06"):
             for wire in ("kcmd1_no", "kcmd2_no"):
                 with self.subTest(phase="explore_edm", machine=mid, wire=wire):
                     real_res = explore(mid, stuck=wire)
                     self.assertIsNone(real_res["problem"])
                     mutant_res = explore(mid, stuck=wire, control=ignore_edm)
                     self.assertGreater(mutant_res["washes_started"], real_res["washes_started"])
-                    if mid == "d02":
+                    if mid in ("d02", "d06"):
                         self.assertGreater(mutant_res["walks_started"], real_res["walks_started"])
             # Direct step() check: stuck-high EDM wire while idle latches wire_fault at SKEW_MS, whereas ignore_edm starts loads.
             rules = RULES[mid]
-            real_st = State(armed=True, owed=True, clear_ms=rules.clear_ms - SKEW_MS - 5)
+            real_st = State(armed=True, owed=True, clear_ms=rules.clear_ms - SKEW_MS - 5, ready=rules.manual_ksafe_reset)
             mut_st = real_st
             mut_ran = False
             for _ in range(SKEW_MS + 10):
@@ -336,6 +375,7 @@ class TestWashRules(unittest.TestCase):
         for wire in ("kcmd1_no", "kcmd2_no"):
             self.assertEqual(rehearse("d01", 55, rst1=RESET, dog=[(3, 15)], jam=(wire, 1.0)), [])
             self.assertEqual(rehearse("d02", 70, rst1=RESET, **WALK, jam=(wire, 1.0)), [])
+            self.assertEqual(rehearse("d06", 70, rst1=[*RESET, (1.5, 1.7), (22.0, 22.2)], **WALK, jam=(wire, 1.0)), [])
 
         # 1 ms rehearse(): dormant KCMD1 or KCMD2 NC weld blocks its 33-34 NO EDM contact, latching off at SKEW_MS (50 ms)
         # and blocking all subsequent visits until power is cycled.
@@ -350,6 +390,11 @@ class TestWashRules(unittest.TestCase):
                 self.assertEqual([loads for _, loads in found2], ["BELT_M", ""])
                 self.assertAlmostEqual(found2[0][0], 4.0, delta=0.005)
                 self.assertAlmostEqual(found2[1][0] - found2[0][0], SKEW_MS / 1000.0, delta=0.002)
+            with self.subTest(phase="rehearse_d06_weld", weld=weld):
+                found6 = rehearse("d06", 70, rst1=[*RESET, (1.5, 1.7), (22.0, 22.2)], **WALK, **weld)
+                self.assertEqual([loads for _, loads in found6], ["CONV_M", ""])
+                self.assertAlmostEqual(found6[0][0], 4.0, delta=0.005)
+                self.assertAlmostEqual(found6[1][0] - found6[0][0], SKEW_MS / 1000.0, delta=0.002)
 
         # A dog stepping back onto the deck during the < 50 ms EDM pickup window cuts outputs immediately on KSAFE1 drop.
         drop = RELAY_DROP_MS / 1000.0
@@ -367,16 +412,17 @@ class TestWashRules(unittest.TestCase):
             to_zero = pull_down if broken == "0 V" else below * pull_down / (below + pull_down)
             return 5.0 * to_zero / (above + to_zero)
 
-        # The values are the ones D02's manual gives in its parts list, wires, step and power-off check.
-        manual = (REPO_ROOT / "docs" / "D02_BUILD_AND_WIRING_MANUAL.md").read_text(encoding="utf-8")
-        at_ends = re.findall(r"a ([\d.]+) k(?:Ω|Ohm) resistor (?:in series )?at (?:each end|the dial)", manual)
-        self.assertEqual((len(at_ends), len(set(at_ends))), (4, 1), at_ends)
-        [at_end, whole_track, to_ground] = map(float, [
-            at_ends[0], *re.findall(r"a ([\d.]+) kΩ linear potentiometer", manual), *re.findall(r"Fit ([\d.]+) kOhm from this input to 0 V", manual),
-        ])
-        ideal = (at_end, whole_track, at_end, to_ground, 0.0)
-        self.assertIn(f"The dial reads from about {at_end:g} to {at_end + whole_track:g} kOhm.", manual)
-        self.assertIn(f"Reads about {volts(0.0, *ideal):.1f} to {volts(1.0, *ideal):.1f} V while all three wires are sound.", manual)
+        # The values are the ones the D02 and D06 manuals give in their parts list, wires, step and power-off check.
+        for code in ("D02", "D06"):
+            manual = (REPO_ROOT / "docs" / f"{code}_BUILD_AND_WIRING_MANUAL.md").read_text(encoding="utf-8")
+            at_ends = re.findall(r"a ([\d.]+) k(?:Ω|Ohm) resistor (?:in series )?at (?:each end|the dial)", manual)
+            self.assertEqual((len(at_ends), len(set(at_ends))), (4, 1), (code, at_ends))
+            [at_end, whole_track, to_ground] = map(float, [
+                at_ends[0], *re.findall(r"a ([\d.]+) kΩ linear potentiometer", manual), *re.findall(r"Fit ([\d.]+) kOhm from this input to 0 V", manual),
+            ])
+            ideal = (at_end, whole_track, at_end, to_ground, 0.0)
+            self.assertIn(f"The dial reads from about {at_end:g} to {at_end + whole_track:g} kOhm.", manual)
+            self.assertIn(f"Reads about {volts(0.0, *ideal):.1f} to {volts(1.0, *ideal):.1f} V while all three wires are sound.", manual)
         five, twenty = (0.95, 1.05), (0.8, 1.2)
         for top, track, bottom, pull_down, end in product(five, twenty, five, five, (0.0, 0.1)):
             parts = (at_end * top, whole_track * track, at_end * bottom, to_ground * pull_down, end)
@@ -401,6 +447,7 @@ class TestWashRules(unittest.TestCase):
                 self.assertEqual(frozenset().union(*(loads for _, loads in rules.steps)), commanded - {"KCMD1", "KCMD2"})
                 for _, loads in rules.steps:
                     self.assertFalse(loads & {"GATE_M", "SCRP_M"} and loads & {"WASH_V", "MIST_V"}, loads)
+                    self.assertFalse(loads & {"MAC_P"} and loads & {"UVC_H"}, loads)
 
     def test_the_documents_give_the_same_rules(self) -> None:
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8").split("## What starts a wash (Wave 29)\n")[1].split("\n## ")[0]
@@ -413,7 +460,18 @@ class TestWashRules(unittest.TestCase):
                 for loads, seconds in zip(cells[::2], cells[1::2])
             )
             printed.update(dict.fromkeys(codes.lower().split(", "), steps))
-        self.assertEqual(printed, {machine_id: rules.steps for machine_id, rules in RULES.items()})
+        self.assertEqual(printed, {mid: rules.steps for mid, rules in RULES.items() if mid != "d06"})
+
+        hil_md = (REPO_ROOT / "docs" / "SAFETY_HIL_VERIFICATION.md").read_text(encoding="utf-8").split("## What starts a wash\n")[1].split("\n## ")[0]
+        hil_printed = {}
+        for code, *cells in re.findall(r"^\| (D0\d) \| (`[^|]+`) for `(\d+) s`, then (`[^|]+`) for `(\d+) s` \|$", hil_md, re.M):
+            steps = tuple(
+                (int(seconds) * 1000, frozenset(re.findall(r"`([A-Z_]+)`", loads)))
+                for loads, seconds in zip(cells[::2], cells[1::2])
+            )
+            hil_printed[code.lower()] = steps
+        self.assertEqual(hil_printed, {mid: rules.steps for mid, rules in RULES.items()})
+
         for machine_id in RULES:
             manual = (REPO_ROOT / "docs" / f"{machine_id.upper()}_BUILD_AND_WIRING_MANUAL.md").read_text(encoding="utf-8")
             section = manual.split("## 6. What the MCU1 Software Must Do\n")[1].split("\n## ")[0]
@@ -439,6 +497,15 @@ class TestWashRules(unittest.TestCase):
                 parts["Visit"].add("STOW1")
             if machine_id == "d01":
                 parts["Fault light"] = {"LED1", "FAN1"}
+            if machine_id == "d06":
+                parts["Power-up"].add("KWALK1")
+                parts["Paired status wires"].add("KWALK1")
+                parts["Visit"] |= {"KWALK1", "RST1"}
+                parts["Wash"].add("RST1")
+                parts |= {
+                    "Blower": {"FAN1"}, "Walk": {"CONV_M", "KWALK1", "DIAL1"}, "Dial": set(),
+                    "Impossible reading": {"KSAFE1", "KWALK1"}, "Fault light": {"LED1", "FAN1"},
+                }
             with self.subTest(machine=machine_id):
                 self.assertEqual(named, parts)
                 # Every status wire is used by at least one rule.

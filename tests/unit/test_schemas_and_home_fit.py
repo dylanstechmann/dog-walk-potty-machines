@@ -145,9 +145,16 @@ class TestSchemasAndHomeFit(unittest.TestCase):
             places=1,
         )
         self.assertEqual(d02_pwr["walk_max_w"], d02_pack["drive_and_safety_screening"]["steady_walk_power_w"])
-        # D02's is the only brake that needs power, and its coil draws 1.25 A at 24 V.
+        # D02 (1.25 A @ 24 V = 30 W) and D06 (1.5 A @ 24 V = 36 W) brakes need power to release.
         self.assertEqual({mid: m["power_profile_w"].get("belt_brake_w") for mid, m in by_id.items()},
-                         {"d01": None, "d02": 1.25 * 24.0, "d03": None, "d04": None, "d05": None, "d06": None})
+                         {"d01": None, "d02": 1.25 * 24.0, "d03": None, "d04": None, "d05": None, "d06": 1.5 * 24.0})
+        d06_pwr = by_id["d06"]["power_profile_w"]
+        self.assertAlmostEqual(float(d06_pwr["psu_rated_w"]), 960.0, places=1)
+        self.assertAlmostEqual(
+            float(d06_pwr["standby_w"]) + float(d06_pwr["fan_w"]) + float(d06_pwr["walk_max_w"]) + float(d06_pwr["belt_brake_w"]),
+            510.0,
+            places=1,
+        )
         self.assertAlmostEqual(
             float(d02_pwr["standby_w"]) + float(d02_pwr["fan_w"]) + float(d02_pwr["wash_and_dry_w"]),
             float(d02_pack["drive_and_safety_screening"]["concurrent_peak_power_w"]),
@@ -218,6 +225,7 @@ class TestSchemasAndHomeFit(unittest.TestCase):
             ("d03", 7, 60),
             ("d04", 7, 54),
             ("d05", 7, 0),
+            ("d06", 6, 88),
         ):
             bg = by_id[mid].get("build_guide", {})
             self.assertEqual(bg.get("stage_count"), expected_stages)
@@ -235,17 +243,16 @@ class TestSchemasAndHomeFit(unittest.TestCase):
                     set(completed).issubset(valid_rig_parts),
                     f"{mid} stage {stg['stage_num']} invalid completed_parts: {completed}",
                 )
-        self.assertEqual(by_id["d06"].get("build_guide", {}), {})
 
-        # catalog.json embeds full 33-scenario safety_hil payload with trace_channels & trace_samples
+        # catalog.json embeds full 36-scenario safety_hil payload with trace_channels & trace_samples
         self.assertIn("safety_hil", cat)
         shil = cat["safety_hil"]
-        self.assertEqual(shil.get("scenario_count"), 33)
-        self.assertEqual(shil.get("passed_count"), 33)
-        self.assertEqual(shil.get("overall_simulation_verdict"), "ALL_33_SIMULATED_PASS")
+        self.assertEqual(shil.get("scenario_count"), 36)
+        self.assertEqual(shil.get("passed_count"), 36)
+        self.assertEqual(shil.get("overall_simulation_verdict"), "ALL_36_SIMULATED_PASS")
         self.assertEqual(shil.get("hardware_status"), "unmeasured")
         scenarios = shil.get("scenarios", [])
-        self.assertEqual(len(scenarios), 33)
+        self.assertEqual(len(scenarios), 36)
         by_sid = {sc["scenario_id"]: sc for sc in scenarios}
         for sc in scenarios:
             self.assertTrue(sc.get("trace_channels"), f"{sc['scenario_id']} missing trace_channels")
@@ -254,7 +261,7 @@ class TestSchemasAndHomeFit(unittest.TestCase):
             self.assertGreaterEqual(len(sc.get("trace_samples", [])), 8)
             self.assertTrue(sc["short_title"])
             if sc["machine_id"] == "d06":
-                discrete = set(sc["trace_samples"][0]) - {"t_ms", "shutter_pct", "temp_c"}
+                discrete = set(sc["trace_samples"][0]) - {"t_ms", "shutter_pct", "temp_c", "belt_mps", "fault_timer_ms"}
                 self.assertEqual(set(sc["step_keys"]), discrete)
                 self.assertEqual(sc["fault_onset_x"], 20)
                 for channel in sc["trace_channels"]:
@@ -276,6 +283,9 @@ class TestSchemasAndHomeFit(unittest.TestCase):
         self.assertEqual(by_sid["HIL-31"]["events"], {"Fault latched (LED1)": 69.0, "Short cleared": 120.0})
         self.assertEqual(by_sid["HIL-32"]["events"], {"KCMD2 EDM closed": 30.0, "EDM fault (LED1)": 70.0, "KCMD2 EDM open": 80.0})
         self.assertEqual(by_sid["HIL-33"]["events"], {"KCMD2 EDM closed": 30, "EDM fault (LED1)": 70, "Retry blocked": 140})
+        self.assertEqual(by_sid["HIL-34"]["events"], {"Relay open": 34, "SPR_BRK grips": 65, "Belt stopped": 241})
+        self.assertEqual(by_sid["HIL-35"]["events"], {"Fault latched (LED1)": 69, "Short cleared": 120})
+        self.assertEqual(by_sid["HIL-36"]["events"], {"KWALK1 closed": 21, "DIAL1 zeroed": 80, "Walk started": 120})
         self.assertIn("Reset let go", by_sid["HIL-28"]["events"])
         self.assertIn("Key back in", by_sid["HIL-29"]["events"])
         hil16_keys = [ch["key"] for ch in by_sid["HIL-16"]["trace_channels"]]
@@ -286,7 +296,7 @@ class TestSchemasAndHomeFit(unittest.TestCase):
 
         cat = loads_strict_json(REPO_ROOT / "godot" / "data" / "catalog.json")
         scenarios = cat["safety_hil"]["scenarios"]
-        self.assertEqual(len(scenarios), 33)
+        self.assertEqual(len(scenarios), 36)
         by_sid = {sc["scenario_id"]: sc for sc in scenarios}
         for sc in scenarios:
             sid = sc["scenario_id"]
@@ -374,21 +384,25 @@ class TestSchemasAndHomeFit(unittest.TestCase):
         cat = json.loads((REPO_ROOT / "godot" / "data" / "catalog.json").read_text(encoding="utf-8"))
         by_id = {m["machine_id"]: m for m in cat["machines"]}
 
-        # Dog-paced powered units (D01, D03, D04) have no BELT_M; D03/D04/D06 have no SPR_BRK
+        # Dog-paced powered units (D01, D03, D04) have no BELT_M; D03/D04 have no SPR_BRK
         for mid in ("d01", "d03", "d04"):
             belt_note = by_id[mid]["part_inspector"]["belt"]["sto_chain_note"]
             self.assertIn("dog-paced", belt_note.lower())
             self.assertNotIn("BELT_M", belt_note)
-        for mid in ("d03", "d04", "d06"):
+        for mid in ("d03", "d04"):
             belt_note = by_id[mid]["part_inspector"]["belt"]["sto_chain_note"]
             self.assertNotIn("spring brake", belt_note.lower())
             self.assertNotIn("SPR_BRK", belt_note)
 
-        # D02 motorized belt must reference BELT_M, KSAFE1, and SPR_BRK
+        # D02 and D06 motorized belts must reference their drive motor, KSAFE1, and SPR_BRK
         d02_belt = by_id["d02"]["part_inspector"]["belt"]["sto_chain_note"]
         self.assertIn("BELT_M", d02_belt)
         self.assertIn("KSAFE1", d02_belt)
         self.assertIn("SPR_BRK", d02_belt)
+        d06_belt = by_id["d06"]["part_inspector"]["belt"]["sto_chain_note"]
+        self.assertIn("CONV_M", d06_belt)
+        self.assertIn("KSAFE1", d06_belt)
+        self.assertIn("SPR_BRK", d06_belt)
 
         # Machine-specific STO guard switches must match safety-wiring.json (not generic copy)
         d03_guard_note = by_id["d03"]["part_inspector"]["safety_guard"]["sto_chain_note"]

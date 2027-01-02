@@ -19,7 +19,7 @@
     {
       "domain_id": "DOM-SUPPLY",
       "name": "Commercial 240 V AC GFCI & Isolated Safety PSU",
-      "nominal_rating": "240 V AC commercial GFCI washdown breaker -> isolated 48 V / 24 V industrial safety PSU",
+      "nominal_rating": "240 V AC commercial GFCI washdown breaker -> 10 A fuse -> isolated 48 V DC 10 A + 24 V DC 20 A industrial safety PSU",
       "safety_isolated": true
     },
     {
@@ -59,7 +59,7 @@
       "label": "240V Commercial GFCI PSU",
       "domain": "DOM-SUPPLY",
       "safety_role": "power_source",
-      "spec": "240 V AC commercial GFCI washdown breaker -> isolated 48 V / 24 V industrial safety PSU",
+      "spec": "240 V AC commercial GFCI washdown breaker -> 10 A fuse -> isolated 48 V DC 10 A + 24 V DC 20 A industrial safety PSU",
       "hardware_status": "unmeasured"
     },
     {
@@ -115,7 +115,7 @@
       "label": "Walk-Mode Belt Relay",
       "domain": "DOM-STO",
       "safety_role": "hardware_cutoff",
-      "spec": "Dual-channel force-guided relay supplied by KEST1 and feeding only CONV_M. It closes when the walk key is in and every command is off, and opens when the key is pulled",
+      "spec": "Dual-channel force-guided relay supplied by KEST1 and feeding only CONV_M and its brake. It closes when the walk key is in and every command is off, and opens when the key is pulled",
       "hardware_status": "unmeasured"
     },
     {
@@ -131,7 +131,7 @@
       "label": "Heavy Conveyor Motor",
       "domain": "DOM-ACT",
       "safety_role": "actuator",
-      "spec": "48 V industrial washdown slat conveyor drive (<= 65 kg dogs)",
+      "spec": "48 V industrial washdown slat conveyor drive (<= 2.2 m/s, <= 65 kg dogs) with 16 N*m spring-applied brake",
       "hardware_status": "unmeasured"
     },
     {
@@ -167,6 +167,14 @@
       "hardware_status": "unmeasured"
     },
     {
+      "id": "SPR_BRK",
+      "label": "Zero-Power Conveyor Brake",
+      "domain": "DOM-PASSIVE",
+      "safety_role": "passive_mechanical",
+      "spec": "Spring-applied 16 N*m brake that needs 24 V to release. It grips about 31 ms after losing power (unmeasured assumption), then holds the belt at 0.00 m/s",
+      "hardware_status": "unmeasured"
+    },
+    {
       "id": "MCU1",
       "label": "Non-Safety Cycle MCU",
       "domain": "DOM-LOGIC",
@@ -199,11 +207,19 @@
       "hardware_status": "unmeasured"
     },
     {
+      "id": "DIAL1",
+      "label": "Walk Speed Dial",
+      "domain": "DOM-LOGIC",
+      "safety_role": "logic_non_safety",
+      "spec": "Sets the walking speed. MCU1 starts the belt only after the dial has been at zero with the walk key in",
+      "hardware_status": "unmeasured"
+    },
+    {
       "id": "LED1",
       "label": "Fault Light",
       "domain": "DOM-LOGIC",
       "safety_role": "logic_non_safety",
-      "spec": "MCU1 lights it on a command-relay EDM fault",
+      "spec": "MCU1 lights it on a stopped blower, status-wire or EDM fault",
       "hardware_status": "unmeasured"
     }
   ],
@@ -363,6 +379,34 @@
       "label": "Walk-Mode Power"
     },
     {
+      "net_id": "NET-D06-PASS2",
+      "from_id": "CONV_M",
+      "to_id": "SPR_BRK",
+      "signal_type": "mechanical_link",
+      "label": "Zero-Power Brake"
+    },
+    {
+      "net_id": "NET-D06-BRAKE1",
+      "from_id": "KSAFE1",
+      "to_id": "SPR_BRK",
+      "signal_type": "switched_actuator",
+      "label": "Brake Release"
+    },
+    {
+      "net_id": "NET-D06-BRAKE2",
+      "from_id": "KWALK1",
+      "to_id": "SPR_BRK",
+      "signal_type": "switched_actuator",
+      "label": "Walk-Mode Brake Release"
+    },
+    {
+      "net_id": "NET-D06-BRAKE3",
+      "from_id": "CONV_M",
+      "to_id": "SPR_BRK",
+      "signal_type": "non_safety_cmd",
+      "label": "Released Only While Running"
+    },
+    {
       "net_id": "NET-D06-TEMP",
       "from_id": "TEMP1",
       "to_id": "MCU1",
@@ -370,11 +414,46 @@
       "label": "Heater Temperature"
     },
     {
+      "net_id": "NET-D06-TACH",
+      "from_id": "FAN1",
+      "to_id": "MCU1",
+      "signal_type": "status_signal",
+      "label": "Fan Speed"
+    },
+    {
+      "net_id": "NET-D06-DIAL",
+      "from_id": "DIAL1",
+      "to_id": "MCU1",
+      "signal_type": "status_signal",
+      "label": "Walk Speed"
+    },
+    {
       "net_id": "NET-D06-FAULT",
       "from_id": "MCU1",
       "to_id": "LED1",
       "signal_type": "status_signal",
       "label": "Fault Light On"
+    },
+    {
+      "net_id": "NET-D06-KEST",
+      "from_id": "KEST1",
+      "to_id": "MCU1",
+      "signal_type": "status_signal",
+      "label": "E-Stop Reset (NO/NC)"
+    },
+    {
+      "net_id": "NET-D06-KSAFE",
+      "from_id": "KSAFE1",
+      "to_id": "MCU1",
+      "signal_type": "status_signal",
+      "label": "Loads Powered (NO/NC)"
+    },
+    {
+      "net_id": "NET-D06-KWALK",
+      "from_id": "KWALK1",
+      "to_id": "MCU1",
+      "signal_type": "status_signal",
+      "label": "Belt Powered (NO/NC)"
     },
     {
       "net_id": "NET-D06-EDM1",
@@ -421,7 +500,7 @@
         "OCC1",
         "KSAFE1"
       ],
-      "hardware_mitigation": "Dual-NC occupancy switches open KSAFE1 coil upstream of actuators; zero software path can energize scraper, gate, or wash manifold. KWALK1 can feed only CONV_M, and only with the walk key in.",
+      "hardware_mitigation": "Dual-NC occupancy switches open KSAFE1 coil upstream of actuators; zero software path can energize scraper, gate, or wash manifold. KWALK1 can feed only CONV_M and its brake, and only with the walk key in.",
       "residual_risk": "low_pending_bench_proof",
       "hardware_status": "unmeasured"
     },
@@ -515,6 +594,72 @@
       ],
       "hardware_mitigation": "KCMD1 and KCMD2 are independent IEC 61810-3 force-guided relays with NC contacts in series in every start loop. If either welds shut, the other still holds KSAFE1 and KWALK1 open until the stuck command goes off, and the welded relay's mechanically linked NO EDM contact (33-34) cannot close so MCU1 latches LED1 and cuts commands within 50 ms.",
       "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D06-09",
+      "scenario": "Charge stored in the belt motor keeps its supply up after a relay opens",
+      "affected_components": [
+        "CONV_M",
+        "SPR_BRK",
+        "KSAFE1",
+        "KWALK1"
+      ],
+      "hardware_mitigation": "SPR_BRK has its own KSAFE1 and KWALK1 contacts, so CONV_M cannot hold it open. With a varistor across its coil, it grips about 31 ms after its contact opens. A plain diode there would make it far slower.",
+      "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D06-10",
+      "scenario": "The motor's brake output sticks on, so the brake stays released while the belt is stopped",
+      "affected_components": [
+        "CONV_M",
+        "SPR_BRK",
+        "OCC1",
+        "WKEY1"
+      ],
+      "hardware_mitigation": "SPR_BRK still loses power when KSAFE1 and KWALK1 open, so it grips when a dog steps on or the walk key is pulled. With the key in, the stopped belt can roll.",
+      "residual_risk": "low_pending_bench_proof",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D06-11",
+      "scenario": "A reset, a power cut or a broken or shorted status wire looks like a dog leaving, so a wash starts",
+      "affected_components": [
+        "MCU1",
+        "LED1",
+        "KEST1",
+        "KSAFE1",
+        "KWALK1"
+      ],
+      "hardware_mitigation": "Software only. MCU1 starts a wash only after KSAFE1 has closed once and then stayed open for 5 s with KEST1 closed. Each relay reports a complementary NO/NC pair; any broken or shorted-to-24V wire makes the pair disagree, wiping the visit, lighting LED1 and latching washes off within 50 ms until power is cycled. A dog on the deck still opens KSAFE1.",
+      "residual_risk": "medium_software_only",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D06-12",
+      "scenario": "The walk key goes in while DIAL1 is still turned up",
+      "affected_components": [
+        "DIAL1",
+        "WKEY1",
+        "KWALK1",
+        "MCU1",
+        "CONV_M"
+      ],
+      "hardware_mitigation": "Software only. MCU1 starts CONV_M only after DIAL1 has been at zero with KWALK1 closed, and a broken DIAL1 wire reads zero. Pulling the walk key or pressing the E-stop still stops CONV_M.",
+      "residual_risk": "medium_software_only",
+      "hardware_status": "unmeasured"
+    },
+    {
+      "fault_id": "FMEA-D06-13",
+      "scenario": "120 CFM exhaust blower stalls during potty pause or wash",
+      "affected_components": [
+        "FAN1",
+        "LED1",
+        "UV_SH"
+      ],
+      "hardware_mitigation": "FAN1 reports its speed. When it stops, MCU1 lights LED1 and starts no new wash while UV_SH and closed tunnel flanks slow vapor escape.",
+      "residual_risk": "medium_odor_or_service_notice",
       "hardware_status": "unmeasured"
     }
   ],

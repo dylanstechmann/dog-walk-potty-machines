@@ -326,7 +326,7 @@ func build_ui(machines: Array, hil_scenarios: Array, rig_data: Dictionary) -> vo
 	bg_m_row.add_theme_constant_override("h_separation", 4)
 	bg_m_row.add_theme_constant_override("v_separation", 3)
 	_build_guide_box.add_child(bg_m_row)
-	for bpair in [["d01", "D01 (7)"], ["d02", "D02 (8)"], ["d03", "D03 (7)"], ["d04", "D04 (7)"], ["d05", "D05 (7)"]]:
+	for bpair in [["d01", "D01 (7)"], ["d02", "D02 (8)"], ["d03", "D03 (7)"], ["d04", "D04 (7)"], ["d05", "D05 (7)"], ["d06", "D06 (6)"]]:
 		var bmid: String = bpair[0]
 		var bmbtn := Button.new()
 		bmbtn.text = bpair[1]

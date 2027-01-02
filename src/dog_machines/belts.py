@@ -84,3 +84,9 @@ D02_BRAKE_NM = 8.0
 D02_ROLLERS_KG = 7.6
 D02_BELT_KG = round(BELTS["d02"].slats * BELTS["d02"].slat_kg + D02_ROLLERS_KG, 2)
 D02_BRAKE_MPS2 = round(D02_BRAKE_NM / (BELTS["d02"].roller_dia_mm / 2000.0) / D02_BELT_KG, 3)
+
+# D06's conveyor brake works on one roller. It has to stop 64 heavy POM-C slats and 9.8 kg of rollers and drive.
+D06_BRAKE_NM = 16.0
+D06_ROLLERS_KG = 9.8
+D06_BELT_KG = round(BELTS["d06"].slats * BELTS["d06"].slat_kg + D06_ROLLERS_KG, 2)
+D06_BRAKE_MPS2 = round(D06_BRAKE_NM / (BELTS["d06"].roller_dia_mm / 2000.0) / D06_BELT_KG, 3)

@@ -1,7 +1,9 @@
 """D06 commercial tunnel fault simulations. All times and signals are unmeasured.
 
-The electrical model follows the D06 netlist. A shutter position is an illustrative
-mechanical state only. No irradiance, exposure, brake travel or liquid flow is modeled.
+The electrical model follows the D06 netlist, including the 16 N*m spring-applied
+conveyor brake (SPR_BRK), paired NO/NC relay status readbacks, DIAL1 walk-speed
+zero-start guard, and KCMD1/KCMD2 33-34 NO EDM monitoring. Shutter travel (120 ms)
+and brake grip delay (31 ms) are unmeasured assumptions. UV exposure is not modeled.
 """
 
 from __future__ import annotations
@@ -10,18 +12,20 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from dog_machines.belts import D06_BRAKE_MPS2
 from dog_machines.ledger import loads_strict_json, validate_machine_profile
 from dog_machines.safety_relay import RELAY_DROP_MS, SafetyRelay
 from dog_machines.safety_wiring import (
+    BRAKE_GRIP_MS,
     OCCUPANCY_TEST_KG,
     STO_DROP_LIMIT_MS,
     THERMAL_CUTOFF_LIMIT_C,
     build_safety_wiring,
 )
 from dog_machines.schemas import SchemaValidationError
-from dog_machines.wash_controller import SKEW_MS
+from dog_machines.wash_controller import NOTHING, RULES, SKEW_MS, Rules, Seen, State, read_dial, step as wash_step
 
-CONTINUOUS_KEYS = {"t_ms", "temp_c", "shutter_pct"}
+CONTINUOUS_KEYS = {"t_ms", "temp_c", "shutter_pct", "belt_mps", "fault_timer_ms"}
 FAULT_MS = 20
 RELEASE_MS = 60
 # HIL-23 and HIL-24 try to restart the conveyor while its command is stuck on.
@@ -29,12 +33,16 @@ RESET_PRESS_MS, RESET_LET_GO_MS = 120, 160
 KEY_RETURN_MS = 210
 COMMAND_OFF_MS, COMMAND_ON_MS = 260, 320
 EDM_RETRY_MS = 140
+STATUS_CLEAR_MS = 120
+DIAL_ZERO_MS, DIAL_WALK_MS = 80, 120
 # Assumed force-guided command-relay (KCMD1/KCMD2) operate/release time in ms (Omron G7SA ~10-20 ms; unmeasured).
 KCMD_SWITCH_MS = 10
 # Illustrative plant parameters, distinct from the netlist's acceptance targets.
 SHUTTER_TRAVEL_MS = 120
 FUSE_TRIP_MC = 39_600
 RAMP_MC_PER_MS = 5
+D06_WALK_MPS = 2.2
+D06_WASH_MPS = 0.45
 
 Sample = dict[str, int | float]
 
@@ -52,6 +60,7 @@ class TunnelCase:
     marks: tuple[tuple[int, str], ...] = ()  # Labels for the inputs that change after the fault.
     kcmd1_welded_closed: bool = False
     edm_monitor: bool = False
+    brake_output_stuck_on: bool = False
 
 
 CASES = {
@@ -66,7 +75,7 @@ CASES = {
         "FMEA-D06-02", "CTP-02", "Conveyor pull cord",
         "D06 · Conveyor pull cord",
         "The exit cord trips PULL1 for 40 ms while the conveyor walks a dog.",
-        "KEST1 cuts CONV_M and stays open after the cord is released. Belt coast is outside this model.",
+        "KEST1 cuts CONV_M and SPR_BRK and stays open after the cord is released.",
         "conveyor", "pull",
     ),
     "HIL-20": TunnelCase(
@@ -126,6 +135,32 @@ CASES = {
         kcmd1_welded_closed=True,
         edm_monitor=True,
     ),
+    "HIL-34": TunnelCase(
+        "FMEA-D06-09", "CTP-03", "Conveyor SPR_BRK stop",
+        "D06 · Conveyor 16 N*m SPR_BRK stop from 2.2 m/s with BRK_OUT stuck on",
+        f"PULL1 trips at {FAULT_MS} ms during a 2.2 m/s walk while CONV_M:BRK_OUT is stuck closed.",
+        f"Dedicated KEST1/KWALK1 contacts cut both 48 V CONV_M and 24 V SPR_BRK in {RELAY_DROP_MS} ms; "
+        f"SPR_BRK grips after {BRAKE_GRIP_MS} ms (unmeasured) and halts the 35.46 kg belt to 0.00 m/s.",
+        "conveyor", "brake",
+        brake_output_stuck_on=True,
+    ),
+    "HIL-35": TunnelCase(
+        "FMEA-D06-11", "CTP-01", "KSAFE1 NC status short",
+        "D06 · Paired KSAFE1 NC status-wire +24 V short latches LED1 and blocks wash",
+        f"KSAFE1:52 NC status wire shorts to +24 V at {FAULT_MS} ms (before a queued wash at 80 ms) and clears at {STATUS_CLEAR_MS} ms.",
+        f"MCU1 sees KSAFE1:Y32 and KSAFE1:52 both high, latches a wire fault and LED1 in {SKEW_MS} ms, "
+        "and keeps MAC_P and UVC_H at 0 V even after the short clears.",
+        "wash_flush", "status_short",
+        ((FAULT_MS + SKEW_MS - 1, "Fault latched (LED1)"), (STATUS_CLEAR_MS, "Short cleared")),
+    ),
+    "HIL-36": TunnelCase(
+        "FMEA-D06-12", "CTP-03", "DIAL1 high on walk key",
+        "D06 · Walk key inserted while DIAL1 is turned up (zero-start guard)",
+        f"WKEY1 is inserted at {FAULT_MS} ms while DIAL1 reads 3.4 V (75%). DIAL1 returns to 0.5 V (0%) at {DIAL_ZERO_MS} ms and turns up again at {DIAL_WALK_MS} ms.",
+        "KWALK1 closes with the walk key in, but MCU1 holds CONV_M at 0 V until DIAL1 has read zero after KWALK1 closed; turning DIAL1 up afterward starts a controlled walk.",
+        "conveyor", "dial_high",
+        ((FAULT_MS + 1, "KWALK1 closed"), (DIAL_ZERO_MS, "DIAL1 zeroed"), (DIAL_WALK_MS, "Walk started")),
+    ),
 }
 
 
@@ -137,6 +172,8 @@ class D06PlantSim:
     relay_delay_ms: int = RELAY_DROP_MS
     shutter_travel_ms: int = SHUTTER_TRAVEL_MS
     fuse_trip_mc: int = FUSE_TRIP_MC
+    brake_grip_ms: int = BRAKE_GRIP_MS
+    target_belt_mps: float = D06_WALK_MPS
     mains_ok: bool = True
     pads: tuple[bool, bool] = (False, False)
     curtains: tuple[bool, bool] = (False, False)
@@ -148,6 +185,7 @@ class D06PlantSim:
     kcmd1_welded_closed: bool = False
     kcmd2_welded_closed: bool = False
     edm_monitor: bool = False
+    brake_output_stuck_on: bool = False
     t_ms: int = 0
     shutter_open_ms: int = 0
     temp_mc: int = 36_000
@@ -164,6 +202,9 @@ class D06PlantSim:
     _edm_was_cmd: bool = False
     _edm_bad_ms: int = 0
     edm_fault_latched: bool = False
+    belt_speed_mps: float = 0.0
+    belt_travel_mm: float = 0.0
+    _brake_drop_ms: int = 0
 
     def __post_init__(self) -> None:
         """An input that is open at startup keeps its relay from starting closed."""
@@ -176,6 +217,8 @@ class D06PlantSim:
             self.kcmd1_edm_no = not self.kcmd1_welded_closed
             self.kcmd2_edm_no = not self.kcmd2_welded_closed
             self._edm_was_cmd = True
+        if self.mode == "conveyor" and self.command_on and estop_ok and (self.ksafe1.closed or self.kwalk1.closed):
+            self.belt_speed_mps = self.target_belt_mps
 
     @staticmethod
     def _step_kcmd_edm(target: bool, current: bool, wait: int, welded: bool, supply_lost: bool) -> tuple[bool, int]:
@@ -194,7 +237,8 @@ class D06PlantSim:
         return (self.kcmd1_welded_closed or not cmd_on) and (self.kcmd2_welded_closed or not cmd_on)
 
     def _step_relays(self, occupied: bool, pulled: bool, cmd_on: bool) -> None:
-        """Advance every relay by 1 ms. KEST1 goes last, so one press of RST1 cannot also close KSAFE1."""
+        """Advance every relay by 1 ms. Step KEST1 first so downstream relays drop synchronously,
+        while gating KSAFE1's reset on kest1_was_closed so one press of RST1 cannot close both."""
         released = self._rst1_was_pressed and not self.rst1_pressed
         self._rst1_was_pressed = self.rst1_pressed
         kcmd_target = cmd_on and self.mains_ok
@@ -205,15 +249,16 @@ class D06PlantSim:
             kcmd_target, self.kcmd2_edm_no, self._kcmd2_wait_ms, self.kcmd2_welded_closed, not self.mains_ok,
         )
         self._edm_was_cmd = cmd_on
+        kest1_was_closed = self.kest1.closed
+        self.kest1.step(not pulled, not pulled, start=released,
+                        supply_ok=self.mains_ok, supply_lost=not self.mains_ok)
         powered = self.mains_ok and self.kest1.closed
         clear = not occupied and not self.walk_key_in and powered
         start_ok = self._start_loop_closed(cmd_on)
-        self.ksafe1.step(clear, clear, start=released and start_ok,
+        self.ksafe1.step(clear, clear, start=released and kest1_was_closed and start_ok,
                          supply_ok=self.mains_ok, supply_lost=not self.mains_ok)
         self.kwalk1.step(self.walk_key_in, self.walk_key_in, start=start_ok,
                          supply_ok=powered, supply_lost=not powered)
-        self.kest1.step(not pulled, not pulled, start=released,
-                        supply_ok=self.mains_ok, supply_lost=not self.mains_ok)
 
     def step_1ms(self) -> Sample:
         """Apply inputs at t, sample outputs at t, then advance to the next tick."""
@@ -253,6 +298,18 @@ class D06PlantSim:
             self.shutter_open_ms = max(0, self.shutter_open_ms - 1)
 
         conveyor_on = (ksafe_on or kwalk_on) and self.mode == "conveyor" and effective_cmd
+        brake_on = (ksafe_on or kwalk_on) and self.mode == "conveyor" and (effective_cmd or self.brake_output_stuck_on)
+        belt_mps_now = round(self.belt_speed_mps, 4)
+        if conveyor_on:
+            self._brake_drop_ms = 0
+            self.belt_speed_mps = self.target_belt_mps
+            belt_mps_now = round(self.belt_speed_mps, 4)
+        elif not brake_on:
+            if self._brake_drop_ms >= self.brake_grip_ms:
+                self.belt_speed_mps = max(0.0, self.belt_speed_mps - D06_BRAKE_MPS2 / 1000.0)
+            self._brake_drop_ms += 1
+        self.belt_travel_mm += self.belt_speed_mps  # m/s * 1 ms = mm
+
         self._step_relays(occ, pull, effective_cmd)
         self.t_ms += 1
         sample: Sample = {
@@ -266,6 +323,7 @@ class D06PlantSim:
             "ksafe_v": 24 * int(ksafe_on),
             "kwalk_v": 24 * int(kwalk_on),
             "conv_v": 48 * int(conveyor_on),
+            "brake_v": 24 * int(brake_on),
             "mac_v": 24 * int(ksafe_on and self.mode == "wash_flush" and effective_cmd),
             "rinse_v": 24 * int(rinse_on),
             "hood_v": 24 * int(hood_on),
@@ -273,6 +331,7 @@ class D06PlantSim:
             "heater_on": int(self.heating),
             "temp_c": self.temp_mc / 1000,
             "shutter_pct": shutter_pct,
+            "belt_mps": belt_mps_now,
         }
         if self.edm_monitor:
             sample["kcmd1_edm"] = int(kcmd1_now)
@@ -295,7 +354,7 @@ def _inputs(case: TunnelCase, t: int) -> dict[str, Any]:
     return {
         "pads": (walking and not (kind == "key" and t >= RELEASE_MS) or kind == "pad" and faulted, False),
         "curtains": (kind == "curtain" and pulse, False),
-        "pull_cords": (False, kind in ("pull", "reset") and pulse),
+        "pull_cords": (False, kind in ("pull", "reset", "brake") and pulse),
         "mains_ok": not (kind == "mains" and faulted),
         "heater_shorted": kind == "short" and faulted,
         "walk_key_in": walking and not (kind == "key" and FAULT_MS <= t < KEY_RETURN_MS),
@@ -304,7 +363,100 @@ def _inputs(case: TunnelCase, t: int) -> dict[str, Any]:
     }
 
 
+def _simulate_status_short(*, inject_short: bool) -> list[Sample]:
+    """Run real D06 wash_controller.step() on D06PlantSim with a queued clear-tunnel wash at 80 ms."""
+    rules = Rules(
+        RULES["d06"].steps,
+        visit_ms=50,
+        clear_ms=80,
+        skew_ms=SKEW_MS,
+        walk_load=RULES["d06"].walk_load,
+        manual_ksafe_reset=True,
+    )
+    plant = D06PlantSim("wash_flush", command_on=False)
+    memory = State(armed=True, owed=True, ready=True)
+    ticks: list[Sample] = []
+    for t in range(201):
+        short_active = inject_short and FAULT_MS <= t < STATUS_CLEAR_MS
+        seen = Seen(
+            kest1=plant.kest1.closed,
+            ksafe1=plant.ksafe1.closed,
+            kest1_nc=not plant.kest1.closed,
+            ksafe1_nc=(not plant.ksafe1.closed) or short_active,
+            kwalk1=plant.kwalk1.closed,
+            kwalk1_nc=not plant.kwalk1.closed,
+            kcmd1_no=plant.kcmd1_edm_no,
+            kcmd2_no=plant.kcmd2_edm_no,
+        )
+        memory, loads = wash_step(rules, memory, seen)
+        plant.command_on = bool(loads)
+        sample = plant.step_1ms()
+        sample["status_short"] = int(short_active)
+        sample["led1_on"] = int(memory.wire_fault)
+        sample["fault_timer_ms"] = SKEW_MS if memory.wire_fault else memory.bad_ms
+        ticks.append(sample)
+    return ticks
+
+
+def _simulate_dial_high() -> list[Sample]:
+    """Run real D06 wash_controller.step() + read_dial() when WKEY1 goes in with DIAL1 already turned up."""
+    rules = RULES["d06"]
+    plant = D06PlantSim("conveyor", pads=(True, False), walk_key_in=False, command_on=False)
+    memory = State(armed=True, ready=True)
+    ticks: list[Sample] = []
+    for t in range(201):
+        plant.walk_key_in = t >= FAULT_MS
+        dial_v = 0.5 if DIAL_ZERO_MS <= t < DIAL_WALK_MS else 3.4
+        dial_frac = read_dial(dial_v)
+        seen = Seen(
+            kest1=plant.kest1.closed,
+            ksafe1=plant.ksafe1.closed,
+            kest1_nc=not plant.kest1.closed,
+            ksafe1_nc=not plant.ksafe1.closed,
+            kwalk1=plant.kwalk1.closed,
+            kwalk1_nc=not plant.kwalk1.closed,
+            dial=dial_frac,
+            kcmd1_no=plant.kcmd1_edm_no,
+            kcmd2_no=plant.kcmd2_edm_no,
+        )
+        memory, loads = wash_step(rules, memory, seen)
+        plant.command_on = "CONV_M" in loads
+        plant.target_belt_mps = round(D06_WALK_MPS * dial_frac, 4)
+        sample = plant.step_1ms()
+        sample["dial_pct"] = round(dial_frac * 100.0, 1)
+        sample["led1_on"] = int(memory.wire_fault)
+        ticks.append(sample)
+    return ticks
+
+
+def _simulate_brake_run(initial_mps: float, *, brake_output_stuck_on: bool = True) -> tuple[list[Sample], float]:
+    """Run a 1 ms D06 PULL1 brake-stop trace at the given initial conveyor speed."""
+    plant = D06PlantSim(
+        "conveyor",
+        pads=(initial_mps > D06_WASH_MPS, False),
+        walk_key_in=initial_mps > D06_WASH_MPS,
+        command_on=True,
+        target_belt_mps=initial_mps,
+        brake_output_stuck_on=brake_output_stuck_on,
+    )
+    ticks: list[Sample] = []
+    travel_at_trip = 0.0
+    for t in range(301):
+        if t == FAULT_MS:
+            travel_at_trip = plant.belt_travel_mm
+        plant.pull_cords = (False, FAULT_MS <= t < RELEASE_MS)
+        ticks.append(plant.step_1ms())
+    return ticks, round(plant.belt_travel_mm - travel_at_trip, 2)
+
+
 def _simulate(case: TunnelCase) -> list[Sample]:
+    if case.stimulus == "brake":
+        ticks, _ = _simulate_brake_run(D06_WALK_MPS, brake_output_stuck_on=case.brake_output_stuck_on)
+        return ticks
+    if case.stimulus == "status_short":
+        return _simulate_status_short(inject_short=True)
+    if case.stimulus == "dial_high":
+        return _simulate_dial_high()
     start = _inputs(case, 0)
     plant = D06PlantSim(
         case.mode,
@@ -313,6 +465,7 @@ def _simulate(case: TunnelCase) -> list[Sample]:
         command_on=start["command_on"],
         kcmd1_welded_closed=case.kcmd1_welded_closed,
         edm_monitor=case.edm_monitor,
+        brake_output_stuck_on=case.brake_output_stuck_on,
     )
     ticks = []
     # HIL-24 stops before the new command, which may run the conveyor.
@@ -356,6 +509,85 @@ def _evaluate(case: TunnelCase, ticks: list[Sample]) -> dict[str, int | float | 
             "edm_latch_elapsed_ms": latch - FAULT_MS,
             "post_latch_conv_v": max(s["conv_v"] for s in ticks[latch:]),
             "retry_blocked": all(s["conv_v"] == 0 and s["led1_on"] == 1 for s in ticks[EDM_RETRY_MS:]),
+        }
+
+    if case.stimulus == "brake":
+        drop = next((i for i, s in enumerate(ticks) if s["conv_v"] == 0), None)
+        if drop is None or not FAULT_MS <= drop <= FAULT_MS + STO_DROP_LIMIT_MS:
+            raise SchemaValidationError(f"{case.fmea}: missing or late conveyor relay drop")
+        check(all(s["conv_v"] == 48 and s["brake_v"] == 24 and s["belt_mps"] == D06_WALK_MPS for s in ticks[:drop]),
+              "missing energized 2.2 m/s conveyor & brake baseline")
+        check(all(s["conv_v"] == 0 and s["brake_v"] == 0 and s["kwalk_v"] == 0 for s in ticks[drop:]),
+              "dedicated relay contacts must keep both CONV_M and SPR_BRK de-energized despite BRK_OUT stuck on")
+        grip_tick = drop + BRAKE_GRIP_MS
+        check(all(s["belt_mps"] == D06_WALK_MPS for s in ticks[drop : grip_tick + 1]),
+              "belt decelerated before SPR_BRK grip delay elapsed")
+        check(ticks[grip_tick + 1]["belt_mps"] < D06_WALK_MPS,
+              "SPR_BRK failed to decelerate belt immediately after grip delay")
+        stopped = next((i for i in range(grip_tick + 1, len(ticks)) if ticks[i]["belt_mps"] == 0.0), None)
+        if stopped is None:
+            raise SchemaValidationError(f"{case.fmea}: conveyor did not reach 0.0 m/s")
+        check(all(s["belt_mps"] == 0.0 for s in ticks[stopped:]), "belt crept after full brake stop")
+        trot_stop_mm = round(sum(float(s["belt_mps"]) for s in ticks[FAULT_MS:stopped]), 2)
+        wash_ticks, _ = _simulate_brake_run(D06_WASH_MPS, brake_output_stuck_on=True)
+        wash_stopped = next((i for i in range(FAULT_MS, len(wash_ticks)) if wash_ticks[i]["belt_mps"] == 0.0), None)
+        if wash_stopped is None:
+            raise SchemaValidationError(f"{case.fmea}: 0.45 m/s wash-index belt did not stop")
+        wash_stop_mm = round(sum(float(s["belt_mps"]) for s in wash_ticks[FAULT_MS:wash_stopped]), 2)
+        check(wash_stop_mm <= 50.0, f"0.45 m/s wash-index stop {wash_stop_mm} mm exceeds 50 mm limit")
+        return {
+            "sto_drop_time_ms": drop - FAULT_MS,
+            "brake_grip_elapsed_ms": BRAKE_GRIP_MS,
+            "belt_stopped_at_ms": stopped,
+            "trot_stopping_distance_mm": trot_stop_mm,
+            "wash_index_stopping_distance_mm": wash_stop_mm,
+            "brake_out_stuck_on": True,
+            "final_belt_speed_mps": float(ticks[-1]["belt_mps"]),
+            "post_drop_brake_v": max(int(s["brake_v"]) for s in ticks[drop:]),
+        }
+
+    if case.stimulus == "status_short":
+        control = _simulate_status_short(inject_short=False)
+        control_mac_v = max(int(s["mac_v"]) for s in control)
+        check(control_mac_v == 24, "sound-wire control must energize MAC_P for queued wash")
+        latch = next((i for i, s in enumerate(ticks) if s["led1_on"] == 1), None)
+        if latch is None:
+            raise SchemaValidationError(f"{case.fmea}: missing paired status-short fault latch")
+        elapsed = latch - FAULT_MS + 1
+        check(elapsed == SKEW_MS, f"expected {SKEW_MS} ms fault latch, got {elapsed} ms")
+        check(all(s["status_short"] == int(FAULT_MS <= int(s["t_ms"]) < STATUS_CLEAR_MS) for s in ticks),
+              "unexpected status_short stimulus schedule")
+        check(all(s["led1_on"] == 0 for s in ticks[:latch]), "LED1 lit before fault latch")
+        check(all(s["led1_on"] == 1 for s in ticks[latch:]), "LED1 did not remain latched after short cleared")
+        check(all(s["mac_v"] == 0 and s["rinse_v"] == 0 and s["hood_v"] == 0 and s["conv_v"] == 0 for s in ticks),
+              "load energized during or after paired status-wire short")
+        return {
+            "control_mac_v": control_mac_v,
+            "fault_latch_elapsed_ms": elapsed,
+            "led1_fault_latched": True,
+            "blocked_mac_v": max(int(s["mac_v"]) for s in ticks[FAULT_MS:STATUS_CLEAR_MS]),
+            "post_clear_mac_v": max(int(s["mac_v"]) for s in ticks[STATUS_CLEAR_MS:]),
+        }
+
+    if case.stimulus == "dial_high":
+        kwalk_close = next((i for i, s in enumerate(ticks) if s["kwalk_v"] == 24), None)
+        walk_start = next((i for i, s in enumerate(ticks) if s["conv_v"] == 48), None)
+        if kwalk_close is None or walk_start is None:
+            raise SchemaValidationError(f"{case.fmea}: missing KWALK1 close or post-zero walk start")
+        check(kwalk_close == FAULT_MS + 1, f"expected KWALK1 close at {FAULT_MS + 1} ms, got {kwalk_close}")
+        check(walk_start == DIAL_WALK_MS, f"expected walk start at {DIAL_WALK_MS} ms, got {walk_start}")
+        check(all(s["conv_v"] == 0 and s["brake_v"] == 0 for s in ticks[:DIAL_WALK_MS]),
+              "CONV_M energized before DIAL1 returned to zero")
+        check(all(s["conv_v"] == 48 and s["brake_v"] == 24 and s["led1_on"] == 0 for s in ticks[DIAL_WALK_MS:]),
+              "CONV_M failed to run cleanly after DIAL1 zeroed and turned up")
+        check(all(s["dial_pct"] == 0.0 for s in ticks[DIAL_ZERO_MS:DIAL_WALK_MS]),
+              "DIAL1 zero window mismatch")
+        return {
+            "kwalk1_closed_ms": kwalk_close,
+            "max_conv_v_before_zero": max(int(s["conv_v"]) for s in ticks[:DIAL_ZERO_MS]),
+            "dial_zeroed_at_ms": DIAL_ZERO_MS,
+            "walk_started_at_ms": walk_start,
+            "post_zero_conv_v": int(ticks[-1]["conv_v"]),
         }
 
     loaded = {
@@ -438,22 +670,30 @@ def _evaluate(case: TunnelCase, ticks: list[Sample]) -> dict[str, int | float | 
     return metrics
 
 
-def _plot_samples(ticks: list[Sample]) -> list[Sample]:
+def _plot_samples(ticks: list[Sample], *, include_belt_mps: bool = False) -> list[Sample]:
     # Preserve both sides of every step and the exact end of mechanical travel.
     stride = 20 if len(ticks) > 500 else 5
     keep = set(range(0, len(ticks), stride)) | {len(ticks) - 1}
     discrete = ticks[0].keys() - CONTINUOUS_KEYS
     for i, (a, b) in enumerate(zip(ticks, ticks[1:])):
-        if any(a[k] != b[k] for k in discrete) or (a["shutter_pct"] > 0 and b["shutter_pct"] == 0):
+        if (
+            any(a[k] != b[k] for k in discrete)
+            or (a["shutter_pct"] > 0 and b["shutter_pct"] == 0)
+            or (include_belt_mps and a["belt_mps"] > 0 and b["belt_mps"] == 0)
+            or (include_belt_mps and a["belt_mps"] == D06_WALK_MPS and b["belt_mps"] < D06_WALK_MPS)
+        ):
             keep.update((i, i + 1))
     # Keep the active inputs and loads plus common rail signals. Omit idle channels.
     keys = {"t_ms", "ksafe_v", "fan_on"}
     keys.update(k for k in discrete if any(s[k] for s in ticks))
-    if "kcmd1_edm" in ticks[0]:
-        keys.add("kcmd1_edm")
+    for k in ("kcmd1_edm", "conv_v", "mac_v", "led1_on", "status_short", "dial_pct"):
+        if k in ticks[0] and (k == "kcmd1_edm" or k in ("led1_on", "status_short", "dial_pct") or any(s[k] for s in ticks)):
+            keys.add(k)
     if all(s["command"] for s in ticks):
         keys.discard("command")
-    keys.update(k for k in ("shutter_pct", "temp_c") if ticks[0][k] != ticks[-1][k])
+    keys.update(k for k in ("shutter_pct", "temp_c", "fault_timer_ms") if k in ticks[0] and ticks[0][k] != ticks[-1][k])
+    if include_belt_mps:
+        keys.add("belt_mps")
     return [{k: v for k, v in ticks[i].items() if k in keys} for i in sorted(keep)]
 
 
@@ -471,29 +711,37 @@ def run_d06_scenarios(root: Path) -> list[dict[str, Any]]:
         scenarios.append({
             "scenario_id": sid, "machine_id": "d06", "fmea_ref": case.fmea, "ctp_ref": case.ctp,
             "title": case.title, "fault_injected": case.fault, "expected_safe_behavior": case.response,
-            "measured_sim_metrics": metrics, "trace_samples": _plot_samples(ticks),
+            "measured_sim_metrics": metrics, "trace_samples": _plot_samples(ticks, include_belt_mps=case.stimulus == "brake"),
             "passed": True, "hardware_status": "unmeasured",
         })
     return scenarios
 
 
-def _channel(key: str, label: str, unit: str, upper: float, color: str,
-             lower: float = 0.0) -> dict[str, Any]:
+def _channel(
+    key: str,
+    label: str,
+    unit: str,
+    upper: float,
+    color: str,
+    lower: float = 0.0,
+    limit_val: float = 0.0,
+    limit_label: str = "",
+) -> dict[str, Any]:
     thermal = key == "temp_c"
     return {
         "key": key, "label": label, "unit": unit, "min_val": lower, "max_val": upper,
-        "limit_val": THERMAL_CUTOFF_LIMIT_C if thermal else 0.0,
-        "limit_label": f"{THERMAL_CUTOFF_LIMIT_C} C TFUSE1" if thermal else "",
+        "limit_val": THERMAL_CUTOFF_LIMIT_C if thermal else limit_val,
+        "limit_label": f"{THERMAL_CUTOFF_LIMIT_C} C TFUSE1" if thermal else limit_label,
         "color_hex": color, "step": key not in CONTINUOUS_KEYS,
     }
 
 
 def d06_console_meta() -> dict[str, dict[str, Any]]:
     """Use identical signals, ranges and step edges in the timing diagram and viewer."""
-    blue, amber = "#38bdf8", "#fbbf24"
+    blue, amber, green, red = "#38bdf8", "#fbbf24", "#34d399", "#ef4444"
     conveyor = _channel("conv_v", "CONV_M", "V", 60, blue)
     hood = _channel("hood_v", "Hood supply", "V", 30, blue)
-    shutter = _channel("shutter_pct", "UV_SH open", "%", 105, "#34d399")
+    shutter = _channel("shutter_pct", "UV_SH open", "%", 105, green)
     channels = {
         "HIL-18": (["potty_gate", "wash_bar"], _channel("mac_v", "MAC_P", "V", 30, blue),
                    _channel("occ_trip", "Pad trip", "", 1.1, amber)),
@@ -505,7 +753,12 @@ def d06_console_meta() -> dict[str, dict[str, Any]]:
         "HIL-23": (["belt", "safety_guard"], conveyor, _channel("command", "Command", "", 1.1, amber)),
         "HIL-24": (["belt"], conveyor, _channel("walk_key", "Walk key", "", 1.1, amber)),
         "HIL-30": (["belt", "safety_guard"], conveyor, _channel("command", "Command", "", 1.1, amber)),
-        "HIL-33": (["belt", "safety_guard"], conveyor, _channel("led1_on", "LED1 fault", "", 1.1, "#ef4444")),
+        "HIL-33": (["belt", "safety_guard"], conveyor, _channel("led1_on", "LED1 fault", "", 1.1, red)),
+        "HIL-34": (["belt", "safety_guard"], conveyor, _channel("belt_mps", "Belt speed", "m/s", 2.5, green)),
+        "HIL-35": (["potty_gate", "wash_bar"],
+                   _channel("fault_timer_ms", "Fault timer", "ms", 75, amber, limit_val=float(SKEW_MS), limit_label=f"{SKEW_MS} ms SKEW_MS"),
+                   _channel("led1_on", "LED1 fault", "", 1.1, red)),
+        "HIL-36": (["belt"], conveyor, _channel("dial_pct", "DIAL1", "%", 110, amber)),
     }
     return {
         sid: {
@@ -525,8 +778,11 @@ def playback_markers(sid: str, metrics: dict[str, int | float | bool]) -> dict[s
     events: dict[str, float] = {}
     if "trip_elapsed_ms" in metrics:
         events["Thermal cutoff"] = FAULT_MS + metrics["trip_elapsed_ms"]
-    elif "edm_latch_elapsed_ms" not in metrics and metrics["sto_drop_time_ms"] > 0:
+    elif "sto_drop_time_ms" in metrics and metrics["sto_drop_time_ms"] > 0:
         events["Relay open"] = FAULT_MS + metrics["sto_drop_time_ms"]
+    if "brake_grip_elapsed_ms" in metrics:
+        events["SPR_BRK grips"] = FAULT_MS + metrics["sto_drop_time_ms"] + metrics["brake_grip_elapsed_ms"]
+        events["Belt stopped"] = metrics["belt_stopped_at_ms"]
     if "shutter_travel_ms" in metrics:
         closed = FAULT_MS + metrics["fault_to_closed_ms"]
         events["Shutter halfway"] = closed - metrics["shutter_travel_ms"] / 2

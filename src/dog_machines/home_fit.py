@@ -339,6 +339,14 @@ BUILD_GUIDE_STAGE_PARTS: dict[str, dict[str, tuple[list[str], list[str]]]] = {
         "STG-D05-06": (["waste_drawer", "wash_bar", "odor_fan"], ["frame", "belt", "potty_gate"]),
         "STG-D05-07": (["safety_guard"], ["frame", "belt", "potty_gate", "waste_drawer", "wash_bar", "odor_fan"]),
     },
+    "d06": {
+        "STG-D06-01": (["frame", "waste_drawer"], []),
+        "STG-D06-02": (["belt", "potty_gate"], ["frame", "waste_drawer"]),
+        "STG-D06-03": (["safety_guard"], ["frame", "waste_drawer", "belt", "potty_gate"]),
+        "STG-D06-04": (["wash_bar", "odor_fan"], ["frame", "waste_drawer", "belt", "potty_gate", "safety_guard"]),
+        "STG-D06-05": (["belt", "potty_gate", "wash_bar", "odor_fan"], ["frame", "waste_drawer", "belt", "potty_gate", "safety_guard", "wash_bar", "odor_fan"]),
+        "STG-D06-06": (["frame", "belt", "potty_gate", "waste_drawer", "wash_bar", "odor_fan", "safety_guard"], ["frame", "belt", "potty_gate", "waste_drawer", "wash_bar", "odor_fan", "safety_guard"]),
+    },
 }
 
 # Analytical electrical power draw profiles (W, hardware_status="unmeasured")
@@ -394,13 +402,16 @@ MACHINE_POWER_PROFILES_W: dict[str, dict[str, Any]] = {
         "wash_and_dry_w": 0.0,
         "hardware_status": "unmeasured",
     },
+    # D06 dual-rail 960 W PSU (48 V 10 A = 480 W + 24 V 20 A = 480 W); 16 N*m SPR_BRK draws 36 W (1.5 A @ 24 V).
+    # Sequential wash steps: 96 W CONV_M index + 36 W SPR_BRK + 240 W MAC_P (or UVC_H) = 372 W.
     "d06": {
-        "psu_rated_w": 1200.0,
+        "psu_rated_w": 960.0,
         "standby_w": 18.0,
-        "fan_w": 95.0,
+        "fan_w": 96.0,
         "walk_max_w": 360.0,
-        "waste_capture_w": 420.0,
-        "wash_and_dry_w": 780.0,
+        "belt_brake_w": 36.0,
+        "waste_capture_w": 372.0,
+        "wash_and_dry_w": 372.0,
         "hardware_status": "unmeasured",
     },
 }
@@ -447,7 +458,7 @@ def _part_safety_metadata(
         belt_note = "BELT_M soft-start belt drive fed by KWALK1 while the walk key is in, or by KSAFE1 for the wash index on a clear deck; SPR_BRK spring brake holds without power (unmeasured)"
     else:
         belt_domain = "DOM-ACT (STO-GATED)"
-        belt_note = "CONV_M commercial slat conveyor fed by KWALK1 while the walk key is in, or by KSAFE1 in a clear tunnel; PULL1 E-stop cords open KEST1 ahead of both (unmeasured)"
+        belt_note = "CONV_M commercial 48 V slat conveyor fed by KWALK1 while the walk key is in, or by KSAFE1 in a clear tunnel; dedicated 24 V 16 N*m SPR_BRK spring brake holds without power; PULL1 cords open KEST1 ahead of both (unmeasured)"
 
     # Safety guard / physical trip sensor derived from safety-wiring components
     if "STOW1" in comp_ids:

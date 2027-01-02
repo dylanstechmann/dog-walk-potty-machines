@@ -12,12 +12,14 @@ from typing import Any
 from dog_machines.build_manual import (
     BUILD_MANUAL_MACHINES,
     ESTOP_SWITCH,
+    RESIDENTIAL_MANUAL_MACHINES,
     _load_shared_context,
     build_machine_manual,
     render_harness_or_linkage_svg,
     validate_all_build_manuals,
     validate_build_manual,
 )
+from dog_machines.home_fit import MACHINE_POWER_PROFILES_W
 from dog_machines.schemas import BUILD_MANUAL_SCHEMA, SchemaValidationError
 from dog_machines.sub_bom import part_label
 
@@ -217,7 +219,7 @@ class TestBuildManual(unittest.TestCase):
             validate_build_manual(bad, bad["machine_id"], REPO_ROOT, ctx=self.ctx)
 
     def test_tracked_d01_d02_d03_and_d05_build_manuals_svgs_and_checklists_pass_parity(self) -> None:
-        self.assertEqual(BUILD_MANUAL_MACHINES, ("d01", "d02", "d03", "d04", "d05"))
+        self.assertEqual(BUILD_MANUAL_MACHINES, ("d01", "d02", "d03", "d04", "d05", "d06"))
         manuals = validate_all_build_manuals(REPO_ROOT)
         self.assertEqual(tuple(sorted(manuals.keys())), BUILD_MANUAL_MACHINES)
 
@@ -351,6 +353,28 @@ class TestBuildManual(unittest.TestCase):
         self.assertEqual(len(d05["mechanical_linkages"]), 8)
         self.assertEqual(len(d05["assembly_stages"]), 7)
 
+        d06 = manuals["d06"]
+        self.assertEqual(d06["schema"], BUILD_MANUAL_SCHEMA)
+        self.assertEqual(d06["cad_revision"], "concept_v1")
+        self.assertEqual(d06["hardware_status"], "unmeasured")
+        self.assertEqual(d06["bench_measurements"], [])
+        self.assertEqual(d06["electrical_wire_count"], 88)
+        self.assertEqual(len(d06["wiring_harness"]), 88)
+        self.assertEqual(len(d06["terminal_blocks"]), 4)
+        self.assertEqual(len(d06["mechanical_linkages"]), 2)
+        self.assertEqual(len(d06["assembly_stages"]), 6)
+        self.assertEqual(len(d06["pre_power_safety_gates"]), 6)
+        d06_tf_in = {w["via_terminal_block"] for w in d06["wiring_harness"] if w["to_component"] == "TFUSE1"}
+        d06_tf_out = {w["via_terminal_block"] for w in d06["wiring_harness"] if w["from_component"] == "TFUSE1"}
+        self.assertEqual(d06_tf_in, {"TB4:5"})
+        self.assertEqual(d06_tf_out, {"TB4:6"})
+        d06_pull_in = [w for w in d06["wiring_harness"] if w["to_component"] == "PULL1"]
+        d06_pull_out = [w for w in d06["wiring_harness"] if w["from_component"] == "PULL1"]
+        self.assertEqual(len(d06_pull_in), 2)
+        self.assertEqual({(w["to_component"], w["to_terminal"]) for w in d06_pull_out}, {("KEST1", "S12"), ("KEST1", "S22")})
+        d06_rst_out = [w for w in d06["wiring_harness"] if w["from_component"] == "RST1"]
+        self.assertEqual({(w["to_component"], w["to_terminal"]) for w in d06_rst_out}, {("KEST1", "S34"), ("KSAFE1", "S34")})
+
         for mid, manual in manuals.items():
             svg_path = REPO_ROOT / manual["diagram_svg_path"]
             md_path = REPO_ROOT / manual["manual_md_path"]
@@ -364,7 +388,7 @@ class TestBuildManual(unittest.TestCase):
             self.assertGreaterEqual(node_count, 10)
             self.assertGreaterEqual(tag_count, 6)
             self.assertEqual(svg_txt, render_harness_or_linkage_svg(manual))
-            if mid in ("d01", "d02", "d03", "d04"):
+            if mid in ("d01", "d02", "d03", "d04", "d06"):
                 self.assertIn("75 C DIN Terminal", svg_txt)
                 self.assertIn("105 C UL 1015", svg_txt)
                 self.assertIn('data-id="TAG-TB23"', svg_txt)
@@ -395,6 +419,19 @@ class TestBuildManual(unittest.TestCase):
                     d04_chk = chk_path.read_text(encoding="utf-8")
                     self.assertIn("heavy gravity base", d04_chk)
                     self.assertNotIn("heavy_gravity_base", d04_chk)
+                elif mid == "d06":
+                    self.assertIn("W-D06-09/12 KSAFE1-&gt;TB3", svg_txt)
+                    self.assertIn("LK-D06-02 16 N*m Brake", svg_txt)
+                    self.assertIn("LK-D06-01 Fail-Closed", svg_txt)
+                    d06_md = md_path.read_text(encoding="utf-8")
+                    self.assertIn("W-D06-88", d06_md)
+                    self.assertIn("`UVC_H` strictly downstream of `TFUSE1`", d06_md)
+                    self.assertNotIn("Class-II", d06_md)
+                    self.assertNotIn("household mains", d06_md)
+                    d06_chk = chk_path.read_text(encoding="utf-8")
+                    self.assertIn("Commercial Tier C tunnel", d06_chk)
+                    self.assertIn("is intentionally omitted", d06_chk)
+                    self.assertNotIn("bench_intake --grade", d06_chk)
             else:
                 self.assertIn("Roller-&gt;Eddy", svg_txt)
                 self.assertNotIn('d="M 168 378 L 168 428"', svg_txt)
@@ -588,7 +625,7 @@ class TestBuildManual(unittest.TestCase):
                 with self.subTest(machine=machine_id, enter=enter, leave=leave):
                     self.assertRegex(gates, rf"{enter}(-| to ){leave.split(':')[1]}\b")
             pairs_checked[machine_id] = len(pairs)
-        self.assertEqual(pairs_checked, {"d01": 13, "d02": 20, "d03": 17, "d04": 13})
+        self.assertEqual(pairs_checked, {"d01": 13, "d02": 20, "d03": 17, "d04": 13, "d06": 21})
 
     def test_the_power_off_check_covers_every_controller_wire(self) -> None:
         def listed(text: str) -> set[int]:
@@ -615,7 +652,7 @@ class TestBuildManual(unittest.TestCase):
                 self.assertIn("With F4 removed", gate["check_procedure"])
                 self.assertIn("Re-seat F4 afterward.", gate["check_procedure"])
                 self.assertEqual((listed(read), listed(left_out), listed(status)), (at["signal"] | at["status"], at["supply"], at["status"]))
-                self.assertEqual(set(re.findall(r"\w+1\b", relays)), {"KEST1", "KSAFE1"} | ({"KWALK1"} if machine_id == "d02" else set()))
+                self.assertEqual(set(re.findall(r"\w+1\b", relays)), {"KEST1", "KSAFE1"} | ({"KWALK1"} if machine_id in ("d02", "d06") else set()))
         # D03 PPG-D03-03 must remove/re-seat F4 for TB2 STOW1 aux checks and distinguish landed (>1 kOhm) vs lifted (>1 MOhm).
         d03_manual = build_machine_manual("d03", REPO_ROOT, ctx=self.ctx)
         [ppg03] = [g for g in d03_manual["pre_power_safety_gates"] if g["gate_id"] == "PPG-D03-03"]
@@ -706,7 +743,7 @@ class TestBuildManual(unittest.TestCase):
                     self.assertIn(route, on_terminal)
             routes_checked[machine_id] = len(printed)
             self.assertEqual(len(printed), sum(t["terminal"].startswith("TB3:") for t in terminals))
-        self.assertEqual(routes_checked, {"d01": 15, "d02": 24, "d03": 17, "d04": 15})
+        self.assertEqual(routes_checked, {"d01": 15, "d02": 24, "d03": 17, "d04": 15, "d06": 26})
 
     def test_miswired_relay_loops_and_feeds_are_named(self) -> None:
         d02 = build_machine_manual("d02", REPO_ROOT, ctx=self.ctx)
@@ -833,6 +870,26 @@ class TestBuildManual(unittest.TestCase):
             ("d04", "MCU1:TEMP_0V must be fed by ['TEMP1:0V'] alone (got [])", {"W-D04-45": {"to": "MCU1:SPARE"}}),
             ("d04", "WASH_V:EN must be fed by ['MCU1:OPTO_TX2'] alone", {"W-D04-43": {"from": "MCU1:OPTO_TX"}}),
             ("d04", "MCU1:KCMD1_NO_IN must be fed by ['KCMD1:34'] alone (got ['KCMD2:34'])", {"W-D04-52": {"from": "KCMD2:34"}}),
+            # D06 dual-rail 48 V / 24 V commercial tunnel fail-closed harness checks:
+            ("d06", "loop KEST1:S11 must run", {"W-D06-38": {"to": "KEST1:S12"}}),
+            ("d06", "loop KEST1:S33 must run", {"W-D06-42": {"to": "KEST1:S34"}}),
+            ("d06", "loop KSAFE1:S33 must run", {"W-D06-44": {"to": "KSAFE1:S34"}}),
+            ("d06", "loop KSAFE1:Y1 must run", {"W-D06-32": {"to": "KSAFE1:Y2"}}),
+            ("d06", "loop KWALK1:Y1 must run", {"W-D06-58": {"to": "KWALK1:Y2"}}),
+            ("d06", "SPR_BRK:+24V must be fed by ['KSAFE1:44', 'KWALK1:24'] alone", {"W-D06-67": {"from": "KSAFE1:14"}}),
+            ("d06", "must stay isolated from 24 V terminals", {"W-D06-67": {"via": "TB4:1"}}),
+            ("d06", "CONV_M:BRK_OUT must be fed by ['SPR_BRK:0V'] alone (got [])", {"W-D06-69": {"to": "TB4:0V_24V_COMB_BAR"}}),
+            ("d06", "W-D06-24: MCU1 wire MUST NOT connect to KSAFE1/STO components or TB3", {"W-D06-24": {"via": "TB3:1"}}),
+            ("d06", "W-D06-24: MCU1 wire MUST NOT connect to KSAFE1/STO components or TB3", {"W-D06-24": {"to": "KSAFE1:A1"}}),
+            ("d06", "MCU1:KSAFE_NC_IN must be fed by ['KSAFE1:52'] alone (got ['KWALK1:42'])", {"W-D06-84": {"from": "KWALK1:42"}}),
+            ("d06", "MCU1:KCMD1_NO_IN must be fed by ['KCMD1:34'] alone (got ['KCMD2:34'])", {"W-D06-86": {"from": "KCMD2:34"}}),
+            ("d06", "CONV_M:EN must be fed by ['MCU1:OPTO_TX_PAIR'] alone (got ['MCU1:SPEED_TX'])",
+             {"W-D06-24": {"to": "CONV_M:SPEED_IN"}, "W-D06-74": {"to": "CONV_M:EN"}}),
+            ("d06", "MCU1:DIAL_5V must be fed by ['DIAL1:TOP'] alone (got ['DIAL1:WIPER'])",
+             {"W-D06-75": {"to": "MCU1:DIAL_IN"}, "W-D06-76": {"to": "MCU1:DIAL_5V"}}),
+            ("d06", "UVC_H power feed MUST originate strictly downstream of TFUSE1", {"W-D06-20": {"from": "KSAFE1:34"}}),
+            ("d06", "must stay isolated from 24 V terminals", {"W-D06-15": {"via": "TB4:3"}}),
+            ("d06", "must stay isolated from 24 V terminals", {"W-D06-25": {"via": "TB2:1"}}),
         ):
             with self.subTest(machine=machine_id, message=message):
                 self.assert_wires_rejected(build_machine_manual(machine_id, REPO_ROOT, ctx=self.ctx), message, changes)
@@ -845,7 +902,7 @@ class TestBuildManual(unittest.TestCase):
                     validate_build_manual(manual, manual["machine_id"], REPO_ROOT, ctx=ctx)
 
         nudged = 0
-        for machine_id in ("d01", "d02", "d03", "d04"):
+        for machine_id in ("d01", "d02", "d03", "d04", "d06"):
             manual = build_machine_manual(machine_id, REPO_ROOT, ctx=self.ctx)
             bom = self.ctx["sub_boms"][machine_id]
             for n, row in enumerate(bom["electrical_parts"]):
@@ -861,7 +918,7 @@ class TestBuildManual(unittest.TestCase):
                         figures[name] = "12 V DC" if name == "at" else figures[name] + 0.1
                         assert_rejected(manual, bad, f"the harness needs {part_label(row['ids'])} rated")
                         nudged += 1
-        self.assertEqual(nudged, 37 + 52 + 39 + 37)  # figures on the D01, D02, D03 and D04 lists
+        self.assertEqual(nudged, 37 + 52 + 39 + 37 + 54)  # figures on the D01, D02, D03, D04 and D06 lists
 
         # A part nobody wired, and a harness that changes under the list.
         d02 = build_machine_manual("d02", REPO_ROOT, ctx=self.ctx)
@@ -892,6 +949,12 @@ class TestBuildManual(unittest.TestCase):
             ("d04", ("| `OCC1` | Set: sprung deck switches, each on an aluminum angle, with a pointed plunger, two NC contacts and an adjustable "
                      "spring: four under the potty dock and four under the belt, and one portal light beam with two safety outputs | "
                      "2 NC contacts; opens within 1 mm of travel at 0.4 kg (potty dock) or 0.6 kg (belt) more than the deck's own weight | 1 |",)),
+            ("d06", (
+                "| `PSU1` | 240 V AC industrial safety PSU with isolated 48 V DC and 24 V DC outputs | at least 20 A at 24 V DC and 10 A at 48 V DC | 1 |",
+                "| `RST1` | Dual-NO reset button that springs back when released (separate contact blocks for KEST1 and KSAFE1) | 2 NO contacts | 1 |",
+                "| `SPR_BRK` | Spring-applied 16 N·m conveyor brake that needs 24 V to release, with a varistor across its coil | "
+                "draws at most 1.5 A at 24 V DC; grips within 31 ms of losing power | 1 |",
+            )),
         ):
             manual = (REPO_ROOT / "docs" / f"{machine_id.upper()}_BUILD_AND_WIRING_MANUAL.md").read_text(encoding="utf-8")
             section = manual.split("## Electrical Parts to Buy\n")[1].split("\n## ")[0].splitlines()
@@ -920,7 +983,7 @@ class TestBuildManual(unittest.TestCase):
                 self.assertEqual(set(printed), {(code, count)})
 
     def test_drawings_print_the_peak_load_from_the_engineering_pack(self) -> None:
-        for machine_id in ESTOP_SWITCH:
+        for machine_id in tuple(m for m in RESIDENTIAL_MANUAL_MACHINES if m != "d05"):
             drive = self.ctx["packs_all"][machine_id]["drive_and_safety_screening"]
             svg = (REPO_ROOT / "docs" / "manuals" / f"{machine_id}_harness_diagram.svg").read_text(encoding="utf-8")
             printed = [(float(watts), float(percent)) for watts, percent in re.findall(r"Peak Load (?:&lt;= )?(\d+) W \(([\d.]+)%\)", svg)]
@@ -928,6 +991,12 @@ class TestBuildManual(unittest.TestCase):
             with self.subTest(machine=machine_id):
                 self.assertEqual([watts for watts, _ in printed], [peak])
                 self.assertAlmostEqual(printed[0][1], 100.0 * peak / drive["psu_rated_power_w"], delta=0.6)
+        d06_svg = (REPO_ROOT / "docs" / "manuals" / "d06_harness_diagram.svg").read_text(encoding="utf-8")
+        d06_printed = [(float(w), float(p)) for w, p in re.findall(r"Peak Load (\d+) W \(([\d.]+)%\)", d06_svg)]
+        d06_pwr = MACHINE_POWER_PROFILES_W["d06"]
+        d06_peak = d06_pwr["standby_w"] + d06_pwr["fan_w"] + d06_pwr["walk_max_w"] + d06_pwr["belt_brake_w"]
+        self.assertEqual([w for w, _ in d06_printed], [d06_peak])
+        self.assertAlmostEqual(d06_printed[0][1], 100.0 * d06_peak / d06_pwr["psu_rated_w"], delta=0.2)
 
     def test_every_table_row_in_the_docs_fits_its_header(self) -> None:
         """A bare | inside a cell splits it, and GitHub then drops the last cells of the row."""

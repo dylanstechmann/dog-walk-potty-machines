@@ -87,9 +87,9 @@ class TestSafetyHil(unittest.TestCase):
         self.assertEqual(report["schema"], SAFETY_HIL_SCHEMA)
         self.assertEqual(report["hardware_status"], "unmeasured")
         self.assertEqual(report["bench_measurements"], [])
-        self.assertEqual(report["scenario_count"], 33)
-        self.assertEqual(report["passed_count"], 33)
-        self.assertEqual(report["overall_simulation_verdict"], "ALL_33_SIMULATED_PASS")
+        self.assertEqual(report["scenario_count"], 36)
+        self.assertEqual(report["passed_count"], 36)
+        self.assertEqual(report["overall_simulation_verdict"], "ALL_36_SIMULATED_PASS")
         self.assertEqual(tuple(s["scenario_id"] for s in report["scenarios"]), EXPECTED_HIL_SCENARIO_IDS)
 
         # Every HIL scenario must provide >= 8 waveform trace_samples for Godot HIL Console
@@ -140,12 +140,15 @@ class TestSafetyHil(unittest.TestCase):
         self.assertGreaterEqual(d04_svg_txt.count("<polyline"), 4)
 
         d06_svg = (REPO_ROOT / report["d06_timing_svg_path"]).read_text(encoding="utf-8")
-        self.assertEqual(_check_svg_no_overlap(d06_svg), 9)
+        self.assertEqual(_check_svg_no_overlap(d06_svg), 12)
         self.assertEqual(d06_svg, render_d06_hil_timing_svg(report))
         self.assertEqual(d06_svg.count('data-channel="shutter_pct"'), 2)
         self.assertIn("Closed in 134 ms", d06_svg)
         self.assertIn("Closed in 120 ms", d06_svg)
         self.assertIn("EDM latch in 50 ms", d06_svg)
+        self.assertIn("SPR_BRK stop", d06_svg)
+        self.assertIn("Status latch in 50 ms", d06_svg)
+        self.assertIn("Walks at 120 ms (48 V)", d06_svg)
 
         # Review Important #2 & #4 + Wave 7A Minor #9: t=0 anchor, inclusive 14.0 ms STO drop, HIL-03 dual regimes, D03 HIL-09..11
         by_id = {s["scenario_id"]: s for s in report["scenarios"]}
@@ -267,6 +270,19 @@ class TestSafetyHil(unittest.TestCase):
         self.assertTrue(m33["kcmd1_welded_closed"])
         self.assertEqual((m33["kcmd2_edm_close_ms"], m33["edm_latch_elapsed_ms"], m33["post_latch_conv_v"]), (10, 50, 0))
         self.assertTrue(m33["retry_blocked"])
+        # Wave 33: D06 16 N*m SPR_BRK stop (HIL-34), paired status-wire short (HIL-35), and DIAL1 zero-start guard (HIL-36)
+        m34 = by_id["HIL-34"]["measured_sim_metrics"]
+        self.assertEqual((m34["sto_drop_time_ms"], m34["brake_grip_elapsed_ms"], m34["belt_stopped_at_ms"]), (14, 31, 241))
+        self.assertAlmostEqual(m34["trot_stopping_distance_mm"], 293.18, delta=0.5)
+        self.assertAlmostEqual(m34["wash_index_stopping_distance_mm"], 28.55, delta=0.5)
+        self.assertLessEqual(m34["wash_index_stopping_distance_mm"], 50.0)
+        self.assertTrue(m34["brake_out_stuck_on"])
+        self.assertEqual((m34["final_belt_speed_mps"], m34["post_drop_brake_v"]), (0.0, 0))
+        m35 = by_id["HIL-35"]["measured_sim_metrics"]
+        self.assertEqual((m35["control_mac_v"], m35["fault_latch_elapsed_ms"], m35["blocked_mac_v"], m35["post_clear_mac_v"]), (24, 50, 0, 0))
+        self.assertTrue(m35["led1_fault_latched"])
+        m36 = by_id["HIL-36"]["measured_sim_metrics"]
+        self.assertEqual((m36["kwalk1_closed_ms"], m36["max_conv_v_before_zero"], m36["dial_zeroed_at_ms"], m36["walk_started_at_ms"], m36["post_zero_conv_v"]), (21, 0, 80, 120, 48))
 
     def test_series_kcmd1_and_kcmd2_survive_any_single_weld_across_all_plants(self) -> None:
         plants = ((D01PlantSim, "mcu_force_wash_cmd"), (D02PlantSim, "mcu_force_wash_cmd"),
@@ -604,6 +620,13 @@ class TestSafetyHil(unittest.TestCase):
             lambda d: d["scenarios"][31]["measured_sim_metrics"].__setitem__("post_latch_actuator_power_w", 52.0),
             lambda d: d["scenarios"][32]["measured_sim_metrics"].__setitem__("post_latch_conv_v", 48),
             lambda d: d["scenarios"][32]["measured_sim_metrics"].__setitem__("retry_blocked", False),
+            # Wave 33 HIL-34..36 fail-closed tamper checks:
+            lambda d: d["scenarios"][33]["measured_sim_metrics"].__setitem__("wash_index_stopping_distance_mm", 55.0),
+            lambda d: d["scenarios"][33]["measured_sim_metrics"].__setitem__("post_drop_brake_v", 24),
+            lambda d: d["scenarios"][34]["measured_sim_metrics"].__setitem__("fault_latch_elapsed_ms", 60),
+            lambda d: d["scenarios"][34]["measured_sim_metrics"].__setitem__("post_clear_mac_v", 24),
+            lambda d: d["scenarios"][35]["measured_sim_metrics"].__setitem__("max_conv_v_before_zero", 48),
+            lambda d: d["scenarios"][35]["measured_sim_metrics"].__setitem__("post_zero_conv_v", 0),
             # D03 HIL-09..11 tamper checks:
             lambda d: d["scenarios"][8]["measured_sim_metrics"].__setitem__("sto_drop_time_ms", 42.0),
             lambda d: d["scenarios"][9]["measured_sim_metrics"].__setitem__("peak_fold_rate_deg_s", 75.0),

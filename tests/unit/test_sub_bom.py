@@ -20,7 +20,7 @@ from dog_machines.sub_bom import (
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FASTENER_ROWS = {"d01": 5, "d02": 4, "d03": 7, "d04": 5, "d05": 5, "d06": 2}
-ELECTRICAL_ROWS = {"d01": 17, "d02": 23, "d03": 18, "d04": 17, "d05": 0, "d06": 17}
+ELECTRICAL_ROWS = {"d01": 17, "d02": 23, "d03": 18, "d04": 17, "d05": 0, "d06": 22}
 
 
 class TestSubBom(unittest.TestCase):
@@ -104,6 +104,26 @@ class TestSubBom(unittest.TestCase):
         ):
             with self.subTest(part=label):
                 self.assertEqual(describe_rating(rows[label]["rating"]), text)
+
+        d06_rows = {part_label(row["ids"]): row for row in validate_all_sub_boms(REPO_ROOT)["d06"]["electrical_parts"]}
+        for label, text in (
+            ("AC_GFCI", "at least 10 A at 240 V AC"),
+            ("PSU1", "at least 20 A at 24 V DC and 10 A at 48 V DC"),
+            ("F1-F11", "F1 10 A, F2 15 A, F3 6 A, F4 1 A, F5 1 A, F6 10 A, F7 15 A, F8 15 A, F9 1 A, F10 3 A, F11 10 A"),
+            ("TB1-TB4", "TB1 2, TB2 49, TB3 26, TB4 9"),
+            ("KEST1", "4 NO + 1 NC contacts; at least 9.4 A on 13-14, 15 A on 43-44 at 24 V DC; status output for 0.01 A, on while the contacts are closed"),
+            ("RST1", "2 NO contacts"),
+            ("KSAFE1", "4 NO + 1 NC contacts; at least 9.4 A on 13-14, 12.5 A on 23-24, 12.5 A on 33-34, 1.9 A on 43-44 at 24 V DC; "
+                       "status output for 0.01 A, on while the contacts are closed"),
+            ("KWALK1", "2 NO + 1 NC contacts; at least 9.4 A on 13-14, 1.9 A on 23-24 at 24 V DC; "
+                       "status output for 0.01 A, on while the contacts are closed"),
+            ("TFUSE1", "at least 12.5 A at 24 V DC; opens by 40 °C"),
+            ("CONV_M", "at least 1.9 A on BRK_OUT at 48 V DC; draws at most 7.5 A at 48 V DC"),
+            ("SPR_BRK", "draws at most 1.5 A at 24 V DC; grips within 31 ms of losing power"),
+            ("FAN1", "draws at most 4 A at 24 V DC"),
+        ):
+            with self.subTest(machine="d06", part=label):
+                self.assertEqual(describe_rating(d06_rows[label]["rating"]), text)
 
     def test_rejects_cad_modeled_fastener_mass_drift_and_currency(self) -> None:
         profiles = validate_all_profiles(REPO_ROOT)

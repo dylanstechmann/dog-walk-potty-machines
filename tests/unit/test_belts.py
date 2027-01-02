@@ -7,7 +7,19 @@ import unittest
 from collections import defaultdict
 from pathlib import Path
 
-from dog_machines.belts import BELTS, BIRCH_KG_M3, D02_BELT_KG, D02_BRAKE_MPS2, D02_BRAKE_NM, D02_ROLLERS_KG, POM_KG_M3
+from dog_machines.belts import (
+    BELTS,
+    BIRCH_KG_M3,
+    D02_BELT_KG,
+    D02_BRAKE_MPS2,
+    D02_BRAKE_NM,
+    D02_ROLLERS_KG,
+    D06_BELT_KG,
+    D06_BRAKE_MPS2,
+    D06_BRAKE_NM,
+    D06_ROLLERS_KG,
+    POM_KG_M3,
+)
 from dog_machines.cradle_fit import part_vertices
 from dog_machines.dxf_packs import DXF_PACK_MACHINES, parse_dxf_geometry
 from dog_machines.ledger import loads_strict_json
@@ -145,6 +157,15 @@ class TestBelts(unittest.TestCase):
         self.assertAlmostEqual(D02_BELT_KG, listed, delta=0.01)
         self.assertGreater(D02_BELT_KG, D02_ROLLERS_KG + 18.0)
         self.assertAlmostEqual(D02_BRAKE_MPS2 * D02_BELT_KG * BELTS["d02"].roller_dia_mm / 2000.0, D02_BRAKE_NM, delta=0.01)
+
+        d06_parts = _parts("d06")
+        d06_listed = sum(d06_parts[name]["qty"] * d06_parts[name]["unit_mass_kg"] for name in (
+            "heavy_perforated_conveyor_slats", "commercial_conveyor_rollers_motor"))
+        self.assertAlmostEqual(D06_BELT_KG, d06_listed, delta=0.01)
+        self.assertEqual(D06_ROLLERS_KG, 9.8)
+        self.assertAlmostEqual(D06_BELT_KG, 35.46, places=2)
+        self.assertAlmostEqual(D06_BRAKE_MPS2, 12.534, places=3)
+        self.assertAlmostEqual(D06_BRAKE_MPS2 * D06_BELT_KG * BELTS["d06"].roller_dia_mm / 2000.0, D06_BRAKE_NM, delta=0.01)
 
     def test_nothing_in_a_parts_list_weighs_less_than_its_cut_plates(self) -> None:
         for mid in DXF_PACK_MACHINES:

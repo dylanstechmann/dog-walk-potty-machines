@@ -152,7 +152,8 @@ class TestSafetyWiring(unittest.TestCase):
                 software = [row for row in nl["single_fault_fmea"] if row["residual_risk"] == "medium_software_only"]
                 self.assertEqual([set(row["affected_components"]) for row in software], {
                     "d01": [wash], "d02": [wash | {"KWALK1"}, {"DIAL1", "WKEY1", "KWALK1", "MCU1", "BELT_M"}],
-                    "d03": [wash | {"STOW1"}], "d04": [wash], "d06": [],
+                    "d03": [wash | {"STOW1"}], "d04": [wash],
+                    "d06": [wash | {"KWALK1"}, {"DIAL1", "WKEY1", "KWALK1", "MCU1", "CONV_M"}],
                 }[mid])
                 self.assertTrue(all(row["hardware_mitigation"].startswith("Software only.") for row in software))
 
@@ -164,7 +165,7 @@ class TestSafetyWiring(unittest.TestCase):
                     "d02": "MCU1 lights it on a stopped blower, clogged filter, status-wire or EDM fault",
                     "d03": "MCU1 lights it on a status-wire or EDM fault",
                     "d04": "MCU1 lights it on a status-wire or EDM fault",
-                    "d06": "MCU1 lights it on a command-relay EDM fault",
+                    "d06": "MCU1 lights it on a stopped blower, status-wire or EDM fault",
                 }[mid]
                 self.assertEqual(components["LED1"]["spec"], expected_led_spec)
 
@@ -174,7 +175,7 @@ class TestSafetyWiring(unittest.TestCase):
             mid: {(n["from_id"], n["to_id"]) for n in nl["nets"] if n["signal_type"] == "status_signal"} for mid, nl in netlists.items()
         }
         heater, blower, lamp = ("TEMP1", "MCU1"), ("FAN1", "MCU1"), ("MCU1", "LED1")
-        relays = {("KEST1", "MCU1"), ("KSAFE1", "MCU1")}  # The wash rules start from these. D06 has no such rules yet
+        relays = {("KEST1", "MCU1"), ("KSAFE1", "MCU1")}
         edm = {("KCMD1", "MCU1"), ("KCMD2", "MCU1")}
         self.assertEqual(reports, {
             "d01": {heater, blower, lamp, *relays, *edm},
@@ -182,20 +183,22 @@ class TestSafetyWiring(unittest.TestCase):
             "d03": {heater, lamp, *relays, *edm, ("STOW1", "MCU1")},
             "d04": {heater, lamp, *relays, *edm},
             "d05": set(),
-            "d06": {heater, lamp, *edm},
+            "d06": {heater, blower, lamp, *relays, *edm, ("DIAL1", "MCU1"), ("KWALK1", "MCU1")},
         })
-        # D02's brake has its own contact on both relays, and its power also runs through the motor's output.
-        into_brake = {(n["from_id"], n["signal_type"]) for n in netlists["d02"]["nets"] if n["to_id"] == "SPR_BRK"}
-        self.assertEqual(into_brake, {
-            ("KSAFE1", "switched_actuator"), ("KWALK1", "switched_actuator"),
-            ("BELT_M", "non_safety_cmd"), ("BELT_M", "mechanical_link"),
-        })
-        faults = {row["scenario"]: row for row in netlists["d02"]["single_fault_fmea"]}
-        self.assertEqual(len(faults), 14)
-        charge = next(row for scenario, row in faults.items() if scenario.startswith("Charge stored in the belt motor"))
-        self.assertIn(f"grips about {BRAKE_GRIP_MS} ms after its contact opens", charge["hardware_mitigation"])
-        stuck = next(row for scenario, row in faults.items() if "brake output sticks on" in scenario)
-        self.assertIn("With the key in, the stopped belt can roll", stuck["hardware_mitigation"])
+        # Both D02 and D06 belt brakes have their own contact on both relays, and their power also runs through the motor's output.
+        for mid, motor, fmea_count in (("d02", "BELT_M", 14), ("d06", "CONV_M", 13)):
+            with self.subTest(machine=mid):
+                into_brake = {(n["from_id"], n["signal_type"]) for n in netlists[mid]["nets"] if n["to_id"] == "SPR_BRK"}
+                self.assertEqual(into_brake, {
+                    ("KSAFE1", "switched_actuator"), ("KWALK1", "switched_actuator"),
+                    (motor, "non_safety_cmd"), (motor, "mechanical_link"),
+                })
+                faults = {row["scenario"]: row for row in netlists[mid]["single_fault_fmea"]}
+                self.assertEqual(len(faults), fmea_count)
+                charge = next(row for scenario, row in faults.items() if scenario.startswith("Charge stored in the belt motor"))
+                self.assertIn(f"grips about {BRAKE_GRIP_MS} ms after its contact opens", charge["hardware_mitigation"])
+                stuck = next(row for scenario, row in faults.items() if "brake output sticks on" in scenario)
+                self.assertIn("With the key in, the stopped belt can roll", stuck["hardware_mitigation"])
 
     def test_fault_table_may_only_count_on_drawn_parts(self) -> None:
         profile = validate_all_profiles(REPO_ROOT)["d02"]
@@ -267,7 +270,7 @@ class TestSafetyWiring(unittest.TestCase):
             ("BELT_M needs a KWALK1 feed", (("KWALK1", "BELT_M", switched),), ()),
             ("KWALK1 may feed only the belt and its brake", (), (("KWALK1", "SCRP_M", switched),)),
             # The brake on the motor's supply alone, as it was before Wave 26, or on one relay of the two.
-            ("SPR_BRK on D02 is the one brake that needs power to release",
+            ("a walking belt needs SPR_BRK with its own KSAFE1 and KWALK1 contacts",
              (("KSAFE1", "SPR_BRK", switched), ("KWALK1", "SPR_BRK", switched)), ()),
             ("SPR_BRK needs its own contact on each of ['KSAFE1', 'KWALK1']", (("KSAFE1", "SPR_BRK", switched),), ()),
             ("SPR_BRK needs its own contact on each of ['KSAFE1', 'KWALK1']", (("KWALK1", "SPR_BRK", switched),), ()),
@@ -301,12 +304,18 @@ class TestSafetyWiring(unittest.TestCase):
         assert_rejected("d02", "a walking belt needs DIAL1 to set its speed", parts=("DIAL1",), drop=(("DIAL1", "MCU1", status),))
         assert_rejected("d02", "MCU1 holds back washes when DP1 shows a clogged filter, so LED1 must say so",
                         parts=("LED1",), drop=(("MCU1", "LED1", status),))
-        # D06 shares the rules but calls its belt CONV_M and its E-stop PULL1.
+        # D06 shares the rules (including SPR_BRK, DIAL1, FAN1 tach, and paired relay status) calling its belt CONV_M and E-stop PULL1.
+        d06_reports = ["DIAL1", "KCMD1", "KCMD2", "KEST1", "KSAFE1", "KWALK1", "LED1", "TEMP1"]
         assert_rejected("d06", "KEST1 must be opened by ['PULL1'] alone", drop=(("PULL1", "KEST1", sto),))
         assert_rejected("d06", "CONV_M needs a KWALK1 feed", drop=(("KWALK1", "CONV_M", switched),))
-        assert_rejected("d06", "SPR_BRK on D02 is the one brake", add=(("KSAFE1", "UV_SH", switched),))
-        assert_rejected("d06", "['KCMD1', 'KCMD2', 'LED1', 'TEMP1'] must each be wired to MCU1 for status alone", drop=(("KCMD1", "MCU1", status),))
-        assert_rejected("d06", "['KCMD1', 'KCMD2', 'LED1', 'TEMP1'] must each be wired to MCU1 for status alone", drop=(("KCMD2", "MCU1", status),))
+        assert_rejected("d06", "a walking belt needs SPR_BRK with its own KSAFE1 and KWALK1 contacts",
+                        drop=(("KSAFE1", "SPR_BRK", switched), ("KWALK1", "SPR_BRK", switched)))
+        assert_rejected("d06", "SPR_BRK needs its own contact on each of ['KSAFE1', 'KWALK1']", drop=(("KSAFE1", "SPR_BRK", switched),))
+        assert_rejected("d06", "a walking belt needs SPR_BRK with its own KSAFE1 and KWALK1 contacts", add=(("KSAFE1", "UV_SH", switched),))
+        assert_rejected("d06", "a walking belt needs DIAL1 to set its speed", parts=("DIAL1",), drop=(("DIAL1", "MCU1", status),))
+        assert_rejected("d06", "LED1 shows a stopped blower, so FAN1 must report its speed", drop=(("FAN1", "MCU1", status),))
+        for part in ("KCMD1", "KCMD2", "KEST1", "KSAFE1", "KWALK1", "DIAL1"):
+            assert_rejected("d06", f"{d06_reports} must each be wired to MCU1 for status alone", drop=((part, "MCU1", status),))
         for mid in ("d01", "d02", "d03", "d04", "d06"):
             assert_rejected(mid, "MCU1 needs TEMP1 to know how hot the rinse heater is",
                             parts=("TEMP1",), drop=(("TEMP1", "MCU1", status),))
@@ -371,6 +380,8 @@ class TestSafetyWiring(unittest.TestCase):
             ("d06", "TFUSE1 needs trip_c 40, not None", lambda bom: _rating(bom, "TFUSE1").pop("trip_c")),
             ("d02", "SPR_BRK needs grip_ms 31, not 57", lambda bom: _rating(bom, "SPR_BRK").update(grip_ms=57)),
             ("d02", "SPR_BRK needs grip_ms 31, not None", lambda bom: _rating(bom, "SPR_BRK").pop("grip_ms")),
+            ("d06", "SPR_BRK needs grip_ms 31, not 57", lambda bom: _rating(bom, "SPR_BRK").update(grip_ms=57)),
+            ("d06", "SPR_BRK needs grip_ms 31, not None", lambda bom: _rating(bom, "SPR_BRK").pop("grip_ms")),
         ):
             assert_rejected(mid, message, change)
 

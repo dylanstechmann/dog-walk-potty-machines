@@ -64,7 +64,7 @@ EXPECTED_SCENARIO_META: dict[str, tuple[str, str, str]] = {
     "HIL-15": ("d04", "FMEA-D04-01", "CTP-01"),
     "HIL-16": ("d04", "FMEA-D04-05", "CTP-03"),
     "HIL-17": ("d04", "FMEA-D04-04", "CTP-04"),
-    **{sid: ("d06", case.fmea, case.ctp) for sid, case in D06_CASES.items() if sid not in ("HIL-30", "HIL-33")},
+    **{sid: ("d06", case.fmea, case.ctp) for sid, case in D06_CASES.items() if sid not in ("HIL-30", "HIL-33", "HIL-34", "HIL-35", "HIL-36")},
     "HIL-25": ("d02", "FMEA-D02-07", "CTP-03"),
     "HIL-26": ("d02", "FMEA-D02-08", "CTP-03"),
     "HIL-27": ("d03", "FMEA-D03-07", "CTP-03"),
@@ -74,6 +74,9 @@ EXPECTED_SCENARIO_META: dict[str, tuple[str, str, str]] = {
     "HIL-31": ("d02", "FMEA-D02-12", "CTP-01"),
     "HIL-32": ("d02", "FMEA-D02-11", "CTP-01"),
     "HIL-33": ("d06", D06_CASES["HIL-33"].fmea, D06_CASES["HIL-33"].ctp),
+    "HIL-34": ("d06", D06_CASES["HIL-34"].fmea, D06_CASES["HIL-34"].ctp),
+    "HIL-35": ("d06", D06_CASES["HIL-35"].fmea, D06_CASES["HIL-35"].ctp),
+    "HIL-36": ("d06", D06_CASES["HIL-36"].fmea, D06_CASES["HIL-36"].ctp),
 }
 EXPECTED_HIL_SCENARIO_IDS = tuple(EXPECTED_SCENARIO_META)
 PASS_VERDICT = f"ALL_{len(EXPECTED_HIL_SCENARIO_IDS)}_SIMULATED_PASS"
@@ -2114,9 +2117,11 @@ def run_all_hil_scenarios(repo_root: Path | None = None) -> dict[str, Any]:
     thresholds = _load_hil_thresholds(root)
     d05_pack = thresholds["d05_pack"]
     d06_scenarios = run_d06_scenarios(root)
-    d06_base = [s for s in d06_scenarios if s["scenario_id"] not in ("HIL-30", "HIL-33")]
-    d06_hil30 = next(s for s in d06_scenarios if s["scenario_id"] == "HIL-30")
-    d06_hil33 = next(s for s in d06_scenarios if s["scenario_id"] == "HIL-33")
+    d06_by_sid = {s["scenario_id"]: s for s in d06_scenarios}
+    d06_base = [s for s in d06_scenarios if s["scenario_id"] not in ("HIL-30", "HIL-33", "HIL-34", "HIL-35", "HIL-36")]
+    d06_hil30 = d06_by_sid["HIL-30"]
+    d06_hil33 = d06_by_sid["HIL-33"]
+    d06_tail = [d06_by_sid["HIL-34"], d06_by_sid["HIL-35"], d06_by_sid["HIL-36"]]
     scenarios = [
         _run_hil_01_frozen_mcu_occupancy(thresholds),
         _run_hil_02_paw1_estop_wash_index(thresholds),
@@ -2145,6 +2150,7 @@ def run_all_hil_scenarios(repo_root: Path | None = None) -> dict[str, Any]:
         _run_hil_31_paired_status_wire_fault_latch(),
         _run_hil_32_kcmd1_weld_edm_latch(),
         d06_hil33,
+        *d06_tail,
     ]
     passed_cnt = sum(1 for s in scenarios if s["passed"])
     report: dict[str, Any] = {
@@ -3250,8 +3256,8 @@ def render_d06_hil_timing_svg(report: dict[str, Any]) -> str:
         end = f' text-anchor="{anchor}"' if anchor else ""
         svg.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}"{end}>{html.escape(label)}</text>')
 
-    text(36, 40, "D06   /   Commercial tunnel interlocks", 24)
-    text(36, 68, "Red marker at 20 ms shows fault onset (or command start exposing a dormant KCMD1 weld on HIL-33).", 15, "#aabdd4")
+    text(36, 40, "D06   /   Commercial tunnel interlocks, SPR_BRK & control faults", 24)
+    text(36, 68, "Red marker at 20 ms shows fault onset (command start on HIL-33; walk-key insert on HIL-36).", 15, "#aabdd4")
     text(917, 40, "SIMULATION ONLY   ·   1 ms ticks", 15, "#fbbf24")
     text(917, 68, "Hardware unmeasured", 14, "#aabdd4")
     for i, (sid, meta) in enumerate(console_meta.items()):
@@ -3293,11 +3299,15 @@ def render_d06_hil_timing_svg(report: dict[str, Any]) -> str:
                 prev_y = sy
             svg.append(f'<polyline data-channel="{key}" points="{" ".join(points)}" '
                        f'fill="none" stroke="{col}" stroke-width="2.5"/>')
+            if ch.get("limit_label"):
+                lim_y = y + 92 - 80 * (ch["limit_val"] - low) / (high - low)
+                svg.append(f'<path d="M296 {lim_y:.1f} h592" stroke="#f59e0b" stroke-dasharray="5 4" stroke-width="1.2"/>')
+        mark_y0, mark_dy = (52, 16) if sid in ("HIL-35", "HIL-36") else (42, 17)
         for row, (tick, label) in enumerate(D06_CASES[sid].marks):
             x = 296 + 592 * tick / duration
             svg.append(f'<path d="M{x:.1f} {y+12} v80" stroke="#aabdd4" stroke-dasharray="3 4"/>')
             near_edge = tick > 0.85 * duration
-            text(round(x) + (-5 if near_edge else 5), y + 42 + 17 * row, label, 12, "#aabdd4", "end" if near_edge else "")
+            text(round(x) + (-5 if near_edge else 5), y + mark_y0 + mark_dy * row, label, 12, "#aabdd4", "end" if near_edge else "")
         text(944, y + 33, sc["fmea_ref"], 13, "#aabdd4")
         if "trip_elapsed_ms" in metrics:
             text(944, y + 62, f'TFUSE1 at {metrics["thermal_cutoff_trip_c"]} °C', 16)
@@ -3305,6 +3315,15 @@ def render_d06_hil_timing_svg(report: dict[str, Any]) -> str:
         elif "edm_latch_elapsed_ms" in metrics:
             text(944, y + 62, f'EDM latch in {metrics["edm_latch_elapsed_ms"]} ms', 16)
             text(944, y + 87, "LED1 on · retry blocked", 14, "#34d399")
+        elif "trot_stopping_distance_mm" in metrics:
+            text(944, y + 62, f'Stop {metrics["trot_stopping_distance_mm"]} mm (2.2 m/s)', 15)
+            text(944, y + 87, f'Wash {metrics["wash_index_stopping_distance_mm"]} mm · SPR_BRK', 14, "#34d399")
+        elif "fault_latch_elapsed_ms" in metrics:
+            text(944, y + 62, f'Status latch in {metrics["fault_latch_elapsed_ms"]} ms', 15)
+            text(944, y + 87, "LED1 on · wash blocked", 14, "#34d399")
+        elif "walk_started_at_ms" in metrics:
+            text(944, y + 62, f'Blocked until {metrics["dial_zeroed_at_ms"]} ms', 15)
+            text(944, y + 87, f'Walks at {metrics["walk_started_at_ms"]} ms (48 V)', 14, "#34d399")
         else:
             text(944, y + 62, f'Power off in {metrics["sto_drop_time_ms"]} ms', 16)
             if "fault_to_closed_ms" in metrics:
@@ -3313,7 +3332,7 @@ def render_d06_hil_timing_svg(report: dict[str, Any]) -> str:
                 text(944, y + 87, "Stuck command cannot restart it", 14, "#34d399")
             else:
                 text(944, y + 87, "FAN1 stays on")
-    text(36, height - 28, "The 25 ms target applies to the relay. Shutter travel is an illustrative 120 ms. No UV exposure or belt coast is modeled.", 14, "#aabdd4")
+    text(36, height - 28, "25 ms relay target; shutter (120 ms), SPR_BRK grip (31 ms), and 50 ms status/EDM skew are unmeasured assumptions. UV exposure not modeled.", 13, "#aabdd4")
     svg.append("</svg>\n")
     out = "\n".join(svg)
     validate_no_host_paths(out, report["d06_timing_svg_path"])
@@ -3351,12 +3370,13 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
         "",
         "## Reading the commercial tunnel traces",
         "",
-        "D06 runs `HIL-18`–`HIL-24` and `HIL-30` start with an energized load and change a single input at `20 ms`; "
-        "`HIL-33` starts idle with `KCMD1` NC welded shut and commands `CONV_M` at `20 ms` to exercise runtime EDM. "
+        "D06 runs `HIL-18`–`HIL-24`, `HIL-30`, and `HIL-34` start with an energized load and change a single input at `20 ms`; "
+        "`HIL-33` starts idle with `KCMD1` NC welded shut and commands `CONV_M` at `20 ms` to exercise runtime EDM; "
+        "`HIL-35` shorts `KSAFE1:52` NC status to `+24 V` ahead of a queued wash; and `HIL-36` inserts `WKEY1` with `DIAL1` already turned up. "
         "The [D06 netlist](../machines/d06/safety-wiring.json) supplies the `25 ms` relay target "
         "and the `40 °C` thermal limit. The following parameters are simulation assumptions.",
         "",
-        "- The model uses a `48 V` conveyor drive and a `24 V` control and wash supply. "
+        "- The model uses an isolated `48 V` conveyor drive (`CONV_M`) and a `24 V` wash, brake (`SPR_BRK`), and control supply. "
         f"A pad, curtain or pull cord starts a `{RELAY_DROP_MS} ms` relay delay. The relay stays open after a "
         "`40 ms` pull or curtain pulse ends. Only mains loss cuts the separate fan rail.",
         "- `HIL-23`, `HIL-24` and `HIL-30` try to restart the conveyor while its command is stuck on. `HIL-23` resets a "
@@ -3365,13 +3385,17 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
         f"- `HIL-33` monitors the forcibly-guided NO EDM contacts (`KCMD1:33-34`, `KCMD2:33-34`) with an assumed `{KCMD_SWITCH_MS} ms` relay switch time. "
         f"When `CONV_M` is commanded at `20 ms` with `KCMD1` NC welded shut, healthy `KCMD2:33-34` closes at `30 ms` while `KCMD1:33-34` stays mechanically open; "
         f"`MCU1` latches an EDM fault and `LED1` at `{SKEW_MS} ms` (`t=70 ms`), cuts `CONV_M` to `0 V`, and blocks a retry at `140 ms`.",
+        f"- `HIL-34` tests the `16.0 N·m` `24 V` `SPR_BRK` conveyor brake (`35.46 kg` belt+rollers, `12.534 m/s²`, assumed `{BRAKE_GRIP_MS} ms` grip delay) with `CONV_M:BRK_OUT` stuck closed; "
+        f"dedicated `KEST1`/`KWALK1` contacts drop both `48 V` `CONV_M` and `24 V` `SPR_BRK` in `{RELAY_DROP_MS} ms`, stopping from `2.2 m/s` in `293.18 mm` (`1 ms` sim; `~292.1 mm` continuous) and from `0.45 m/s` wash speed in `28.55 mm <= 50 mm` (`~28.3 mm` continuous).",
+        f"- `HIL-35` runs the D06 `wash_controller.step()` rules on `D06PlantSim` and shorts `KSAFE1:52` NC status to `+24 V` at `20 ms` (clearing at `120 ms`); `MCU1` latches `LED1` in `{SKEW_MS} ms` and holds `MAC_P`/`UVC_H` at `0 V` (vs `24 V` in a sound-wire control).",
+        "- `HIL-36` inserts `WKEY1` at `20 ms` while `DIAL1` reads `3.4 V` (`75%`); `MCU1` holds `CONV_M` at `0 V` until `DIAL1` returns to `0.5 V` (`0%`) at `80 ms` and turns up again at `120 ms`.",
         "- The heater short drives a linear `5 °C/s` rise from `36 °C` to a modeled `39.6 °C` fuse trip. "
         "Temperature is held after the trip. The model omits residual heat and water flow.",
         "- The spring shutter travels linearly for `120 ms` after hood power drops. "
         "The closure time includes any relay delay. No shutter deadline is specified in the netlist.",
         "",
-        "CTP links identify related components. These traces cover electrical isolation and illustrative "
-        "travel only. They cannot establish UV shielding or exposure, belt stopping distance, "
+        "CTP links identify related components. These traces cover electrical isolation, modeled brake deceleration, and illustrative "
+        "travel only. They cannot establish UV shielding or exposure, physical brake grip timing, "
         "pinch clearance, water ingress protection or physical qualification.",
         "",
         "## When a relay closes again",
@@ -3410,12 +3434,12 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
         "",
         "## What starts a wash",
         "",
-        "On D01–D04, only a visit that ends by itself starts a wash. A reset, a power cut, a lowered deck, a repaired blower, "
+        "On D01–D04 and D06, only a visit that ends by itself starts a wash (on D06, after an operator inspects the clear tunnel and presses `RST1`, and only once `KSAFE1` or `KWALK1` has closed since `KEST1` closed so pauses between `RST1` presses never count as a visit). A reset, a power cut, a lowered deck, a repaired blower, "
         "or a broken or `+24 V`-shorted status or EDM wire starts nothing. "
         "[The wash rules](../src/dog_machines/wash_controller.py) read every relay (`KEST1`, `KSAFE1`, `KWALK1`) and D03's fold switch (`STOW1`) "
         f"as a complementary NO/NC pair and continuously compare the forcibly-guided `KCMD1:33-34` and `KCMD2:33-34` NO EDM contacts against `MCU1`'s commanded load state, "
         f"sharing a `{SKEW_MS} ms` leaky-bucket mismatch tolerance before latching a `wire_fault` and lighting `LED1` "
-        "(any `KEST1` or `STOW1` disagreement wipes pending visits immediately on the first tick; `HIL-31` and `HIL-32` trace paired-status and EDM fault latching at `1 ms`). "
+        "(any `KEST1` or `STOW1` disagreement wipes pending visits immediately on the first tick, and any pair disagreement restarts the clear-deck wait; `HIL-31`, `HIL-32`, `HIL-33`, `HIL-35`, and `HIL-36` trace status, EDM, and `DIAL1` rules at `1 ms`). "
         "Section 6 of each build manual puts the rules in words.",
         "",
         f"| Machine | The wash, once the deck has been clear for `{CLEAR_MS / 1000:g} s` |",
@@ -3443,7 +3467,7 @@ def render_hil_markdown(report: dict[str, Any]) -> str:
         "Nothing warns a person before a wash starts.",
         "- **Remaining status-wire edge cases.** Complementary NO/NC pairs now catch every single open circuit or `+24 V` short on `KEST1`, `KSAFE1`, `KWALK1` and `STOW1` "
         "(and `DIAL1`'s end resistors catch open/short dial wires), but a short-to-`0 V` across `DP1` can still mask a clogged filter, and simultaneous double faults across both wires of a pair are not modeled.",
-        "- **D06.** `MCU1` now reads `KCMD1:33-34` and `KCMD2:33-34` EDM contacts (`HIL-33`), but nothing yet specifies D06's wash-start rules, conveyor speed control, point-to-point harness, or `KEST1`/`KSAFE1`/`KWALK1` status wires.",
+        "- **D06 commercial boundaries.** D06 now has a complete 88-wire dual-rail (`48 V` / `24 V`) harness manual, `16 N·m` `SPR_BRK` conveyor brake model (`HIL-34`), paired NO/NC status monitoring (`HIL-35`), `DIAL1` zero-start guard (`HIL-36`), and bounded `wash_sweep` verification, but UV-C shielding/exposure, commercial plumbing/macerator flow, and physical brake grip timing remain unmeasured and D06 has no residential DXF/bench-intake pack.",
         f"- **Command-relay EDM timing assumptions.** `KCMD1` and `KCMD2` are independent IEC 61810-3 Class A force-guided relays in series, so any single welded NC contact still blocks restart even if `MCU1` is frozen (`HIL-28`–`HIL-30` and `kcmd_weld`), and runtime EDM on `33-34` NO now latches `LED1` and cuts every command within `{SKEW_MS} ms` on a dormant weld, open diode-OR coil feed, or shorted EDM wire (`HIL-32`, `HIL-33`, and `wash_sweep.py`). "
         f"Both the `{KCMD_SWITCH_MS} ms` relay operate/release time and `{SKEW_MS} ms` EDM window are unmeasured simulation assumptions pending physical bench testing (`PPG-*-06` and `CTP-01` `kcmd_edm_fault_latches_off`), and a simultaneous double weld across both relays is outside single-fault scope.",
         "- **Relay choice.** A stock safety relay may switch on sooner than the hold allows. The [Pilz PNOZ s4](https://www.pilz.com/download/open/PNOZ_s4_Operat_Man_21396-EN-16.pdf) "

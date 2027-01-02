@@ -277,6 +277,18 @@ func _init() -> void:
 			"D02 at %.1f m/s should draw %.1f W, got %.1f" % [walk_mps, 64.0 + 139.2 * walk_mps / 1.8, ctrl.power_draw_w]
 		)
 
+	# D06 walks on 18 W standby, 96 W fan, 36 W for its 16 N*m SPR_BRK brake at any speed, and up to 360 W for CONV_M.
+	for walk_mps: float in [1.1, 2.2]:
+		ctrl.configure_machine(by_id["d06"])
+		ctrl.set_target_walk_speed(walk_mps)
+		ctrl.request_phase("WALK")
+		ctrl.step(0.25)
+		_assert_true(is_equal_approx(ctrl.belt_speed_mps, walk_mps), "D06 must walk at %.1f m/s, got %.2f" % [walk_mps, ctrl.belt_speed_mps])
+		_assert_true(
+			absf(ctrl.power_draw_w - (150.0 + 360.0 * walk_mps / 2.2)) < 0.01,
+			"D06 at %.1f m/s should draw %.1f W, got %.1f" % [walk_mps, 150.0 + 360.0 * walk_mps / 2.2, ctrl.power_draw_w]
+		)
+
 	ctrl.configure_machine(by_id["d05"])
 	ctrl.request_phase("WALK")
 	ctrl.step(0.5)
@@ -504,7 +516,7 @@ func _init() -> void:
 		root.add_child(hp)
 		var shil: Dictionary = catalog.get("safety_hil", {})
 		var scs: Array = shil.get("scenarios", [])
-		_assert_true(scs.size() == 33, "catalog safety_hil must provide 33 scenarios, got %d" % scs.size())
+		_assert_true(scs.size() == 36, "catalog safety_hil must provide 36 scenarios, got %d" % scs.size())
 		for sc in scs:
 			hp.set_scenario(sc, 0.5)
 			_assert_true(hp.progress >= 0.0 and hp.progress <= 1.0, "HILConsolePanel progress in [0,1]")
@@ -720,6 +732,15 @@ func _process(_dt: float) -> bool:
 			_main_node.step_build_guide_stage(1)
 		_assert_true(_main_node.build_guide_stage_index == 6, "D05 Build Guide clamps cleanly at Stage 7 (index 6)")
 
+		# Wave 33: Switch to D06 in Build Guide mode -> 6 commercial stages (all 6/6 machines)
+		_main_node.select_machine("d06", true)
+		_assert_true(_main_node.build_guide_mode, "Switching D05 -> D06 keeps Build Guide mode active")
+		_assert_true(_main_node.build_guide_stage_index == 0, "Switching to D06 resets stage index to 0")
+		_assert_true(_main_node._hud._inspector_body.text.contains("STG-D06-01"), "D06 Build Guide shows STG-D06-01")
+		for _s in range(10):
+			_main_node.step_build_guide_stage(1)
+		_assert_true(_main_node.build_guide_stage_index == 5, "D06 Build Guide clamps cleanly at Stage 6 (index 5)")
+
 		# Transition directly Build Guide -> Print Kit (P)
 		_main_node.set_print_kit_mode(true, true)
 		_assert_true(_main_node.print_kit_mode, "Print Kit mode active")
@@ -922,8 +943,9 @@ func _process(_dt: float) -> bool:
 			_assert_true(tunnel._d06_shutter.visible and not tunnel._d06_supply_indicator.emission_enabled, "HIL-20 mains loss")
 			_assert_true(is_equal_approx(tunnel._d06_leaves[1].position.x, 0.048), "HIL-20 halfway closed at 80 ms")
 
-			# Verify ALL 33 HIL scenarios (HIL-01..HIL-33) have valid step_keys,
+			# Verify ALL 36 HIL scenarios (HIL-01..HIL-36) have valid step_keys,
 			# monotonic in-bounds semantic events, event jump buttons, and discrete edge holding.
+			_assert_true(_main_node._hil_scenarios.size() == 36, "Expected 36 HIL scenarios, got %d" % _main_node._hil_scenarios.size())
 			for sc_i in range(_main_node._hil_scenarios.size()):
 				var sc_d: Dictionary = _main_node._hil_scenarios[sc_i]
 				var sid_s: String = str(sc_d["scenario_id"])
@@ -1060,7 +1082,29 @@ func _process(_dt: float) -> bool:
 			hud._hil_events[32].get_node("Retry blocked").pressed.emit()
 			var h33_retry: Dictionary = hud._hil_panel.get_interpolated_sample()
 			_assert_true(float(h33_retry["led1_on"]) == 1.0 and float(h33_retry["conv_v"]) == 0.0, "HIL-33 keeps D06 CONV_M blocked on retry")
-			print("HIL-01..HIL-33 · all 33 scenarios verified with step_keys & semantic event jumps")
+			# Wave 33: verify D06 SPR_BRK stop (HIL-34), paired status-wire short (HIL-35), and DIAL1 zero-start guard (HIL-36)
+			_main_node.select_hil_scenario(33, true) # HIL-34
+			hud._hil_events[33].get_node("SPR_BRK grips").pressed.emit()
+			var h34_grip: Dictionary = hud._hil_panel.get_interpolated_sample()
+			_assert_true(float(h34_grip["conv_v"]) == 0.0 and float(h34_grip["belt_mps"]) > 2.0, "HIL-34 cuts CONV_M before SPR_BRK grips")
+			hud._hil_events[33].get_node("Belt stopped").pressed.emit()
+			var h34_stop: Dictionary = hud._hil_panel.get_interpolated_sample()
+			_assert_true(float(h34_stop["belt_mps"]) == 0.0 and float(h34_stop["conv_v"]) == 0.0, "HIL-34 halts D06 conveyor to 0.0 m/s")
+			_main_node.select_hil_scenario(34, true) # HIL-35
+			hud._hil_events[34].get_node("Fault latched (LED1)").pressed.emit()
+			var h35_latch: Dictionary = hud._hil_panel.get_interpolated_sample()
+			_assert_true(float(h35_latch["led1_on"]) == 1.0 and float(h35_latch["fault_timer_ms"]) == 50.0, "HIL-35 latches D06 LED1 at 50 ms short")
+			hud._hil_events[34].get_node("Short cleared").pressed.emit()
+			var h35_clr: Dictionary = hud._hil_panel.get_interpolated_sample()
+			_assert_true(float(h35_clr["led1_on"]) == 1.0 and float(h35_clr["status_short"]) == 0.0, "HIL-35 stays latched after short clears")
+			_main_node.select_hil_scenario(35, true) # HIL-36
+			hud._hil_events[35].get_node("DIAL1 zeroed").pressed.emit()
+			var h36_zero: Dictionary = hud._hil_panel.get_interpolated_sample()
+			_assert_true(float(h36_zero["conv_v"]) == 0.0 and float(h36_zero["dial_pct"]) == 0.0, "HIL-36 holds CONV_M at 0 V when DIAL1 zeroes")
+			hud._hil_events[35].get_node("Walk started").pressed.emit()
+			var h36_walk: Dictionary = hud._hil_panel.get_interpolated_sample()
+			_assert_true(float(h36_walk["conv_v"]) == 48.0 and float(h36_walk["dial_pct"]) == 75.0, "HIL-36 energizes 48 V CONV_M after DIAL1 zero-start")
+			print("HIL-01..HIL-36 · all 36 scenarios verified with step_keys & semantic event jumps")
 
 			# Exit HIL Console -> resets D03 fold to 0 deg, resets D04 LOUV1 to 10 deg, restores pre-HIL machine_id ("d02"), and restores saved live cycle
 			_main_node.set_hil_console_mode(false, 0, true)
@@ -2008,7 +2052,7 @@ func _verify_fixture_fits(mid: String, fit: Dictionary) -> void:
 
 func _finish() -> void:
 	if _failures.is_empty():
-		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures, 505 cradle positions, 537 opening and blade pairs, 1074 gauge approaches, 522 slot depth sweeps, 1044 rod placements, 10 deck-end roller aprons, 4 rear relief grates, 15 fixture-fit checks, 30 protocol assignments + 20 FDM printables bound, all %d HIL scenarios with step_keys & event jumps, D06 shutter, 5/5 Residential Build Guides, D04 LOUV1, D03 fold/STOW1 & splash wings, Print Kit & ray-pick assertions passed." % _main_node._hil_scenarios.size())
+		print("GODOT HEADLESS VERIFY PASS: 8/8 GLBs loaded, 48/48 articulated parts + 6 CTP fixtures, 505 cradle positions, 537 opening and blade pairs, 1074 gauge approaches, 522 slot depth sweeps, 1044 rod placements, 10 deck-end roller aprons, 4 rear relief grates, 15 fixture-fit checks, 30 protocol assignments + 20 FDM printables bound, all %d HIL scenarios with step_keys & event jumps, D06 shutter, 6/6 Build Guides (D01-D06), D04 LOUV1, D03 fold/STOW1 & splash wings, Print Kit & ray-pick assertions passed." % _main_node._hil_scenarios.size())
 		quit(0)
 	else:
 		printerr("GODOT HEADLESS VERIFY FAILED (%d failures)" % _failures.size())

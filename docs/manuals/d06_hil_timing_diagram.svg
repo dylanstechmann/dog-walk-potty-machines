@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1338" viewBox="0 0 1200 1338" font-family="system-ui,sans-serif">
-<title>D06 commercial tunnel · 9 simulated interlock events</title>
-<rect width="1200" height="1338" fill="#0b111b"/>
-<text x="36" y="40" font-size="24" fill="#e2e8f0">D06   /   Commercial tunnel interlocks</text>
-<text x="36" y="68" font-size="15" fill="#aabdd4">Red marker at 20 ms shows fault onset (or command start exposing a dormant KCMD1 weld on HIL-33).</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1734" viewBox="0 0 1200 1734" font-family="system-ui,sans-serif">
+<title>D06 commercial tunnel · 12 simulated interlock events</title>
+<rect width="1200" height="1734" fill="#0b111b"/>
+<text x="36" y="40" font-size="24" fill="#e2e8f0">D06   /   Commercial tunnel interlocks, SPR_BRK &amp; control faults</text>
+<text x="36" y="68" font-size="15" fill="#aabdd4">Red marker at 20 ms shows fault onset (command start on HIL-33; walk-key insert on HIL-36).</text>
 <text x="917" y="40" font-size="15" fill="#fbbf24">SIMULATION ONLY   ·   1 ms ticks</text>
 <text x="917" y="68" font-size="14" fill="#aabdd4">Hardware unmeasured</text>
 <rect data-role="hil-panel" data-id="HIL-18" x="20" y="90" width="1160" height="120" rx="8" fill="#131d2d" stroke="#28374b"/>
@@ -90,6 +90,7 @@
 <polyline data-channel="rinse_v" points="296.0,514.0 307.2,514.0 307.8,514.0 319.7,514.0 331.5,514.0 343.4,514.0 355.2,514.0 367.0,514.0 378.9,514.0 390.7,514.0 402.6,514.0 414.4,514.0 426.2,514.0 438.1,514.0 449.9,514.0 461.8,514.0 473.6,514.0 485.4,514.0 497.3,514.0 509.1,514.0 521.0,514.0 532.8,514.0 544.6,514.0 556.5,514.0 568.3,514.0 580.2,514.0 592.0,514.0 603.8,514.0 615.7,514.0 627.5,514.0 639.4,514.0 651.2,514.0 663.0,514.0 674.9,514.0 686.7,514.0 698.6,514.0 710.4,514.0 722.2,514.0 733.5,514.0 734.1,514.0 734.1,578.0 745.9,578.0 757.8,578.0 769.6,578.0 781.4,578.0 793.3,578.0 805.1,578.0 817.0,578.0 828.8,578.0 840.6,578.0 852.5,578.0 864.3,578.0 876.2,578.0 888.0,578.0" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
 <text x="38" y="572" font-size="14" fill="#fb7185">Heater   36 → 39.6 C</text>
 <polyline data-channel="temp_c" points="296.0,564.7 307.2,564.7 307.8,564.7 319.7,563.3 331.5,562.0 343.4,560.7 355.2,559.3 367.0,558.0 378.9,556.7 390.7,555.3 402.6,554.0 414.4,552.7 426.2,551.3 438.1,550.0 449.9,548.7 461.8,547.3 473.6,546.0 485.4,544.7 497.3,543.3 509.1,542.0 521.0,540.7 532.8,539.3 544.6,538.0 556.5,536.7 568.3,535.3 580.2,534.0 592.0,532.7 603.8,531.3 615.7,530.0 627.5,528.7 639.4,527.3 651.2,526.0 663.0,524.7 674.9,523.3 686.7,522.0 698.6,520.7 710.4,519.3 722.2,518.0 733.5,516.7 734.1,516.7 745.9,516.7 757.8,516.7 769.6,516.7 781.4,516.7 793.3,516.7 805.1,516.7 817.0,516.7 828.8,516.7 840.6,516.7 852.5,516.7 864.3,516.7 876.2,516.7 888.0,516.7" fill="none" stroke="#fb7185" stroke-width="2.5"/>
+<path d="M296 511.3 h592" stroke="#f59e0b" stroke-dasharray="5 4" stroke-width="1.2"/>
 <text x="944" y="519" font-size="13" fill="#aabdd4">FMEA-D06-04</text>
 <text x="944" y="548" font-size="16" fill="#e2e8f0">TFUSE1 at 39.6 °C</text>
 <text x="944" y="573" font-size="14" fill="#e2e8f0">720 ms after short</text>
@@ -227,5 +228,82 @@
 <text x="944" y="1179" font-size="13" fill="#aabdd4">FMEA-D06-08</text>
 <text x="944" y="1208" font-size="16" fill="#e2e8f0">EDM latch in 50 ms</text>
 <text x="944" y="1233" font-size="14" fill="#34d399">LED1 on · retry blocked</text>
-<text x="36" y="1310" font-size="14" fill="#aabdd4">The 25 ms target applies to the relay. Shutter travel is an illustrative 120 ms. No UV exposure or belt coast is modeled.</text>
+<rect data-role="hil-panel" data-id="HIL-34" x="20" y="1278" width="1160" height="120" rx="8" fill="#131d2d" stroke="#28374b"/>
+<text x="38" y="1307" font-size="16" fill="#e2e8f0">HIL-34   /   Conveyor SPR_BRK stop</text>
+<rect x="296" y="1290" width="592" height="80" fill="#090f1a"/>
+<path d="M296 1290 v80" stroke="#26364c"/>
+<text x="292" y="1387" font-size="11" fill="#aabdd4">0</text>
+<path d="M444 1290 v80" stroke="#26364c"/>
+<text x="440" y="1387" font-size="11" fill="#aabdd4">75</text>
+<path d="M592 1290 v80" stroke="#26364c"/>
+<text x="588" y="1387" font-size="11" fill="#aabdd4">150</text>
+<path d="M740 1290 v80" stroke="#26364c"/>
+<text x="736" y="1387" font-size="11" fill="#aabdd4">225</text>
+<path d="M888 1290 v80" stroke="#26364c"/>
+<text x="884" y="1387" font-size="11" fill="#aabdd4">300 ms</text>
+<path d="M335.5 1290 v80" stroke="#f87171" stroke-width="2"/>
+<path d="M330.5 1283 h10 l-5 8 Z" fill="#f87171"/>
+<text x="38" y="1338" font-size="14" fill="#38bdf8">CONV_M   48 → 0 V</text>
+<polyline data-channel="conv_v" points="296.0,1306.0 305.9,1306.0 315.7,1306.0 325.6,1306.0 333.5,1306.0 335.5,1306.0 345.3,1306.0 355.2,1306.0 361.1,1306.0 363.1,1306.0 363.1,1370.0 365.1,1370.0 374.9,1370.0 384.8,1370.0 394.7,1370.0 404.5,1370.0 412.4,1370.0 414.4,1370.0 424.3,1370.0 426.2,1370.0 434.1,1370.0 444.0,1370.0 453.9,1370.0 463.7,1370.0 473.6,1370.0 483.5,1370.0 493.3,1370.0 503.2,1370.0 513.1,1370.0 522.9,1370.0 532.8,1370.0 542.7,1370.0 552.5,1370.0 562.4,1370.0 572.3,1370.0 582.1,1370.0 592.0,1370.0 601.9,1370.0 611.7,1370.0 621.6,1370.0 631.5,1370.0 641.3,1370.0 651.2,1370.0 661.1,1370.0 670.9,1370.0 680.8,1370.0 690.7,1370.0 700.5,1370.0 710.4,1370.0 720.3,1370.0 730.1,1370.0 740.0,1370.0 749.9,1370.0 759.7,1370.0 769.6,1370.0 771.6,1370.0 779.5,1370.0 789.3,1370.0 799.2,1370.0 809.1,1370.0 818.9,1370.0 828.8,1370.0 838.7,1370.0 848.5,1370.0 858.4,1370.0 868.3,1370.0 878.1,1370.0 888.0,1370.0" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+<text x="38" y="1364" font-size="14" fill="#34d399">Belt speed   2.2 → 0 m/s</text>
+<polyline data-channel="belt_mps" points="296.0,1299.6 305.9,1299.6 315.7,1299.6 325.6,1299.6 333.5,1299.6 335.5,1299.6 345.3,1299.6 355.2,1299.6 361.1,1299.6 363.1,1299.6 365.1,1299.6 374.9,1299.6 384.8,1299.6 394.7,1299.6 404.5,1299.6 412.4,1299.6 414.4,1299.6 424.3,1299.6 426.2,1300.0 434.1,1301.6 444.0,1303.6 453.9,1305.6 463.7,1307.6 473.6,1309.6 483.5,1311.6 493.3,1313.6 503.2,1315.6 513.1,1317.6 522.9,1319.7 532.8,1321.7 542.7,1323.7 552.5,1325.7 562.4,1327.7 572.3,1329.7 582.1,1331.7 592.0,1333.7 601.9,1335.7 611.7,1337.7 621.6,1339.7 631.5,1341.7 641.3,1343.7 651.2,1345.7 661.1,1347.7 670.9,1349.7 680.8,1351.7 690.7,1353.7 700.5,1355.8 710.4,1357.8 720.3,1359.8 730.1,1361.8 740.0,1363.8 749.9,1365.8 759.7,1367.8 769.6,1369.8 771.6,1370.0 779.5,1370.0 789.3,1370.0 799.2,1370.0 809.1,1370.0 818.9,1370.0 828.8,1370.0 838.7,1370.0 848.5,1370.0 858.4,1370.0 868.3,1370.0 878.1,1370.0 888.0,1370.0" fill="none" stroke="#34d399" stroke-width="2.5"/>
+<text x="944" y="1311" font-size="13" fill="#aabdd4">FMEA-D06-09</text>
+<text x="944" y="1340" font-size="15" fill="#e2e8f0">Stop 293.18 mm (2.2 m/s)</text>
+<text x="944" y="1365" font-size="14" fill="#34d399">Wash 28.55 mm · SPR_BRK</text>
+<rect data-role="hil-panel" data-id="HIL-35" x="20" y="1410" width="1160" height="120" rx="8" fill="#131d2d" stroke="#28374b"/>
+<text x="38" y="1439" font-size="16" fill="#e2e8f0">HIL-35   /   KSAFE1 NC status short</text>
+<rect x="296" y="1422" width="592" height="80" fill="#090f1a"/>
+<path d="M296 1422 v80" stroke="#26364c"/>
+<text x="292" y="1519" font-size="11" fill="#aabdd4">0</text>
+<path d="M444 1422 v80" stroke="#26364c"/>
+<text x="440" y="1519" font-size="11" fill="#aabdd4">50</text>
+<path d="M592 1422 v80" stroke="#26364c"/>
+<text x="588" y="1519" font-size="11" fill="#aabdd4">100</text>
+<path d="M740 1422 v80" stroke="#26364c"/>
+<text x="736" y="1519" font-size="11" fill="#aabdd4">150</text>
+<path d="M888 1422 v80" stroke="#26364c"/>
+<text x="884" y="1519" font-size="11" fill="#aabdd4">200 ms</text>
+<path d="M355.2 1422 v80" stroke="#f87171" stroke-width="2"/>
+<path d="M350.2 1415 h10 l-5 8 Z" fill="#f87171"/>
+<text x="38" y="1470" font-size="14" fill="#fbbf24">Fault timer   0 → 50 ms</text>
+<polyline data-channel="fault_timer_ms" points="296.0,1502.0 310.8,1502.0 325.6,1502.0 340.4,1502.0 352.2,1502.0 355.2,1500.9 370.0,1495.6 384.8,1490.3 399.6,1484.9 414.4,1479.6 429.2,1474.3 444.0,1468.9 458.8,1463.6 473.6,1458.3 488.4,1452.9 497.3,1449.7 500.2,1448.7 503.2,1448.7 518.0,1448.7 532.8,1448.7 547.6,1448.7 562.4,1448.7 577.2,1448.7 592.0,1448.7 606.8,1448.7 621.6,1448.7 636.4,1448.7 648.2,1448.7 651.2,1448.7 666.0,1448.7 680.8,1448.7 695.6,1448.7 710.4,1448.7 725.2,1448.7 740.0,1448.7 754.8,1448.7 769.6,1448.7 784.4,1448.7 799.2,1448.7 814.0,1448.7 828.8,1448.7 843.6,1448.7 858.4,1448.7 873.2,1448.7 888.0,1448.7" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+<path d="M296 1448.7 h592" stroke="#f59e0b" stroke-dasharray="5 4" stroke-width="1.2"/>
+<text x="38" y="1496" font-size="14" fill="#ef4444">LED1 fault   0 / 1</text>
+<polyline data-channel="led1_on" points="296.0,1502.0 310.8,1502.0 325.6,1502.0 340.4,1502.0 352.2,1502.0 355.2,1502.0 370.0,1502.0 384.8,1502.0 399.6,1502.0 414.4,1502.0 429.2,1502.0 444.0,1502.0 458.8,1502.0 473.6,1502.0 488.4,1502.0 497.3,1502.0 500.2,1502.0 500.2,1429.3 503.2,1429.3 518.0,1429.3 532.8,1429.3 547.6,1429.3 562.4,1429.3 577.2,1429.3 592.0,1429.3 606.8,1429.3 621.6,1429.3 636.4,1429.3 648.2,1429.3 651.2,1429.3 666.0,1429.3 680.8,1429.3 695.6,1429.3 710.4,1429.3 725.2,1429.3 740.0,1429.3 754.8,1429.3 769.6,1429.3 784.4,1429.3 799.2,1429.3 814.0,1429.3 828.8,1429.3 843.6,1429.3 858.4,1429.3 873.2,1429.3 888.0,1429.3" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+<path d="M500.2 1422 v80" stroke="#aabdd4" stroke-dasharray="3 4"/>
+<text x="505" y="1462" font-size="12" fill="#aabdd4">Fault latched (LED1)</text>
+<path d="M651.2 1422 v80" stroke="#aabdd4" stroke-dasharray="3 4"/>
+<text x="656" y="1478" font-size="12" fill="#aabdd4">Short cleared</text>
+<text x="944" y="1443" font-size="13" fill="#aabdd4">FMEA-D06-11</text>
+<text x="944" y="1472" font-size="15" fill="#e2e8f0">Status latch in 50 ms</text>
+<text x="944" y="1497" font-size="14" fill="#34d399">LED1 on · wash blocked</text>
+<rect data-role="hil-panel" data-id="HIL-36" x="20" y="1542" width="1160" height="120" rx="8" fill="#131d2d" stroke="#28374b"/>
+<text x="38" y="1571" font-size="16" fill="#e2e8f0">HIL-36   /   DIAL1 high on walk key</text>
+<rect x="296" y="1554" width="592" height="80" fill="#090f1a"/>
+<path d="M296 1554 v80" stroke="#26364c"/>
+<text x="292" y="1651" font-size="11" fill="#aabdd4">0</text>
+<path d="M444 1554 v80" stroke="#26364c"/>
+<text x="440" y="1651" font-size="11" fill="#aabdd4">50</text>
+<path d="M592 1554 v80" stroke="#26364c"/>
+<text x="588" y="1651" font-size="11" fill="#aabdd4">100</text>
+<path d="M740 1554 v80" stroke="#26364c"/>
+<text x="736" y="1651" font-size="11" fill="#aabdd4">150</text>
+<path d="M888 1554 v80" stroke="#26364c"/>
+<text x="884" y="1651" font-size="11" fill="#aabdd4">200 ms</text>
+<path d="M355.2 1554 v80" stroke="#f87171" stroke-width="2"/>
+<path d="M350.2 1547 h10 l-5 8 Z" fill="#f87171"/>
+<text x="38" y="1602" font-size="14" fill="#38bdf8">CONV_M   0 → 48 V</text>
+<polyline data-channel="conv_v" points="296.0,1634.0 310.8,1634.0 325.6,1634.0 340.4,1634.0 352.2,1634.0 355.2,1634.0 358.2,1634.0 370.0,1634.0 384.8,1634.0 399.6,1634.0 414.4,1634.0 429.2,1634.0 444.0,1634.0 458.8,1634.0 473.6,1634.0 488.4,1634.0 503.2,1634.0 518.0,1634.0 529.8,1634.0 532.8,1634.0 547.6,1634.0 562.4,1634.0 577.2,1634.0 592.0,1634.0 606.8,1634.0 621.6,1634.0 636.4,1634.0 648.2,1634.0 651.2,1634.0 651.2,1570.0 666.0,1570.0 680.8,1570.0 695.6,1570.0 710.4,1570.0 725.2,1570.0 740.0,1570.0 754.8,1570.0 769.6,1570.0 784.4,1570.0 799.2,1570.0 814.0,1570.0 828.8,1570.0 843.6,1570.0 858.4,1570.0 873.2,1570.0 888.0,1570.0" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+<text x="38" y="1628" font-size="14" fill="#fbbf24">DIAL1   75 → 75 %</text>
+<polyline data-channel="dial_pct" points="296.0,1579.5 310.8,1579.5 325.6,1579.5 340.4,1579.5 352.2,1579.5 355.2,1579.5 358.2,1579.5 370.0,1579.5 384.8,1579.5 399.6,1579.5 414.4,1579.5 429.2,1579.5 444.0,1579.5 458.8,1579.5 473.6,1579.5 488.4,1579.5 503.2,1579.5 518.0,1579.5 529.8,1579.5 532.8,1579.5 532.8,1634.0 547.6,1634.0 562.4,1634.0 577.2,1634.0 592.0,1634.0 606.8,1634.0 621.6,1634.0 636.4,1634.0 648.2,1634.0 651.2,1634.0 651.2,1579.5 666.0,1579.5 680.8,1579.5 695.6,1579.5 710.4,1579.5 725.2,1579.5 740.0,1579.5 754.8,1579.5 769.6,1579.5 784.4,1579.5 799.2,1579.5 814.0,1579.5 828.8,1579.5 843.6,1579.5 858.4,1579.5 873.2,1579.5 888.0,1579.5" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+<path d="M358.2 1554 v80" stroke="#aabdd4" stroke-dasharray="3 4"/>
+<text x="363" y="1594" font-size="12" fill="#aabdd4">KWALK1 closed</text>
+<path d="M532.8 1554 v80" stroke="#aabdd4" stroke-dasharray="3 4"/>
+<text x="538" y="1610" font-size="12" fill="#aabdd4">DIAL1 zeroed</text>
+<path d="M651.2 1554 v80" stroke="#aabdd4" stroke-dasharray="3 4"/>
+<text x="656" y="1626" font-size="12" fill="#aabdd4">Walk started</text>
+<text x="944" y="1575" font-size="13" fill="#aabdd4">FMEA-D06-12</text>
+<text x="944" y="1604" font-size="15" fill="#e2e8f0">Blocked until 80 ms</text>
+<text x="944" y="1629" font-size="14" fill="#34d399">Walks at 120 ms (48 V)</text>
+<text x="36" y="1706" font-size="13" fill="#aabdd4">25 ms relay target; shutter (120 ms), SPR_BRK grip (31 ms), and 50 ms status/EDM skew are unmeasured assumptions. UV exposure not modeled.</text>
 </svg>

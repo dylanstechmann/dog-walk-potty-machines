@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from dog_machines.belts import BELTS, D02_ROLLERS_KG, Belt
+from dog_machines.belts import BELTS, D02_ROLLERS_KG, D06_ROLLERS_KG, Belt
 from dog_machines.deck_switches import OPENS_MM, PIECES, switch_count
 from dog_machines.ledger import (
     EXPECTED_MACHINE_IDS,
@@ -153,7 +153,10 @@ def describe_rating(rating: dict[str, Any]) -> str:
     if "status_a" in rating:
         text.append(f"status output for {rating['status_a']:g} A, on while the contacts are closed")
     if "min_a" in rating:
-        text.append(f"at least {rating['min_a']:g} A{at}")
+        if "min_48v_a" in rating:
+            text.append(f"at least {rating['min_a']:g} A{at} and {rating['min_48v_a']:g} A at 48 V DC")
+        else:
+            text.append(f"at least {rating['min_a']:g} A{at}")
     if "max_a" in rating:
         text.append(f"draws at most {rating['max_a']:g} A{at}")
     if "start_delay_ms" in rating:
@@ -476,7 +479,7 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
                 {"name": "rooftop_120cfm_impeller_rotor", "scad_part": "odor_fan", "material": "glass_filled_nylon", "qty": 1, "unit_mass_kg": 1.6, "moving": True, "description": "135 mm radius centrifugal commercial exhaust rotor"},
             ],
             "cots_hardware_and_drive": [
-                {"name": "commercial_conveyor_rollers_motor", "scad_part": "belt", "material": "stainless_copper_assembly", "qty": 1, "unit_mass_kg": 9.8, "moving": True, "description": "240 V / 48 V industrial washdown gearmotor and stainless drum rollers"},
+                {"name": "commercial_conveyor_rollers_motor", "scad_part": "belt", "material": "stainless_copper_assembly", "qty": 1, "unit_mass_kg": D06_ROLLERS_KG, "moving": True, "description": "240 V / 48 V industrial washdown gearmotor, 16 N*m spring-applied brake, and stainless drum rollers"},
                 {"name": "plumbed_macerator_sump_cassette", "scad_part": "waste_drawer", "material": "stainless_316", "qty": 1, "unit_mass_kg": 7.5, "moving": True, "description": "Plumbed macerator hopper and sanitary P-trap drain coupling"},
                 {"name": "hot_rinse_and_interlocked_uvc_hood", "ids": ["UV_SH"], "scad_part": "wash_bar", "material": "stainless_quartz_uvc", "qty": 1, "unit_mass_kg": 4.2, "moving": True, "description": "High-flow hot-rinse rail + overhead fail-closed shuttered UV-C sanitizer bar (4.20 kg overhead moving mass -> Tier C)"},
             ],
@@ -490,23 +493,57 @@ MACHINE_SUB_BOM_DATA: dict[str, dict[str, Any]] = {
             {"item": "2-inch sanitary P-trap flange & backflow preventer (facility sewer connection)", "qty_est": 1, "cad_modeled": False},
         ],
         "electrical_parts": [
-            _part("PSU1", "240 V AC industrial supply with isolated 48 V and 24 V DC outputs"),
-            _part("KEST1"),
-            _part("RST1"),
-            _part("KSAFE1", "Dual-channel force-guided safety relay that a second press of RST1 closes"),
-            _part("KWALK1"),
+            _part("AC_GFCI", "240 V AC commercial GFCI washdown breaker and feeder cord", min_a=10.0, at="240 V AC"),
+            _part("PSU1", "240 V AC industrial safety PSU with isolated 48 V DC and 24 V DC outputs", min_a=20.0, min_48v_a=10.0),
+            _part(
+                "F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11",
+                "DIN-rail fuse holders with fuses. F1 is on 240 V AC, F6 and F11 on 48 V DC, and the rest on 24 V DC",
+                11,
+                fuse_a={
+                    "F1": 10.0, "F2": 15.0, "F3": 6.0, "F4": 1.0, "F5": 1.0,
+                    "F6": 10.0, "F7": 15.0, "F8": 15.0, "F9": 1.0, "F10": 3.0, "F11": 10.0,
+                },
+            ),
+            _part(
+                "TB1 TB2 TB3 TB4",
+                "DIN-rail terminals, plus a 24 V 0 V bridge bar for TB4 (separate from the 48 V 0 V conveyor return)",
+                86,
+                terminals={"TB1": 2, "TB2": 49, "TB3": 26, "TB4": 9},
+            ),
+            _part("KEST1", no=4, nc=1, contacts_a={"13-14": 9.4, "43-44": 15.0}, status_a=0.01),
+            _part("RST1", "Dual-NO reset button that springs back when released (separate contact blocks for KEST1 and KSAFE1)", no=2),
+            _part(
+                "KSAFE1",
+                "Dual-channel force-guided safety relay that a second press of RST1 closes",
+                no=4, nc=1,
+                contacts_a={"13-14": 9.4, "23-24": 12.5, "33-34": 12.5, "43-44": 1.9},
+                status_a=0.01,
+            ),
+            _part("KWALK1", no=2, nc=1, contacts_a={"13-14": 9.4, "23-24": 1.9}, status_a=0.01),
             _part("WKEY1", no=2, nc=2),
-            _part("OCC1", "IP67 light curtain and floor weight pad, one pair for each end of the tunnel", 2),
-            _part("PULL1", "Emergency pull-cord switches, one for each end of the tunnel", 2),
-            _part("TFUSE1", trip_c=40),
+            _part("DIAL1"),
+            _part("OCC1", "IP67 light curtain and floor weight pad, one pair for each end of the tunnel", 2, nc=2),
+            _part("PULL1", "Emergency pull-cord switches, one for each end of the tunnel, each dual-NC", 2, nc=2),
+            _part("TFUSE1", min_a=12.5, trip_c=40),
             _part("TEMP1"),
-            _part("MCU1"),
-            _part("KCMD1 KCMD2", "IEC 61810-3 Class A force-guided relays that sense every command, block restarts in series, and report NO EDM contacts to MCU1", 2),
-            _part("LED1", "LED panel light for a command-relay EDM fault"),
-            _part("CONV_M", "48 V washdown conveyor gearmotor", counted_in="commercial_conveyor_rollers_motor"),
-            _part("MAC_P", "Macerator pump and flush valve", counted_in="plumbed_macerator_sump_cassette"),
-            _part("UVC_H", "UV-C lamp hood, and the hot-rinse valve and its heater", counted_in="hot_rinse_and_interlocked_uvc_hood"),
-            _part("FAN1", "120 CFM exhaust blower motor"),
+            _part("MCU1", max_a=0.5),
+            _part("KCMD1 KCMD2", "IEC 61810-3 Class A force-guided relays that sense every command, block restarts in series, and report NO EDM contacts to MCU1", 2, no=1, nc=2),
+            _part(
+                "CONV_M",
+                "48 V washdown conveyor gearmotor with an enable input, a PWM speed input and an output that releases the brake while it runs",
+                counted_in="commercial_conveyor_rollers_motor",
+                max_a=7.5, at="48 V DC", contacts_a={"BRK_OUT": 1.9},
+            ),
+            _part(
+                "SPR_BRK",
+                "Spring-applied 16 N·m conveyor brake that needs 24 V to release, with a varistor across its coil",
+                counted_in="commercial_conveyor_rollers_motor",
+                max_a=1.5, grip_ms=31,
+            ),
+            _part("LED1", "LED panel light for a stopped blower, status-wire or EDM fault", max_a=0.02, at="5 V DC"),
+            _part("MAC_P", "Plumbed macerator pump and flush valve with an enable input", counted_in="plumbed_macerator_sump_cassette", max_a=10.0),
+            _part("UVC_H", "UV-C lamp hood, and the hot-rinse valve and its trim heater, switched by an enable input", counted_in="hot_rinse_and_interlocked_uvc_hood", max_a=10.0),
+            _part("FAN1", "120 CFM exhaust blower motor with an open-collector speed output", max_a=4.0),
         ],
         "assembly_sequence": [
             "1. Anchor the 2100 x 940 mm welded stainless trough to commercial floor concrete and couple the sanitary P-trap drain and macerator sump.",
